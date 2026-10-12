@@ -120,7 +120,8 @@ compile the page's own code as it runs (`src/compiler/tier.scm`, attached by `sr
 │   ├── run_ahead.js                # Canonical suite built with --build and run as one file, beside the tier at its calibrated counts
 │   ├── run_ahead_startup.js        # Small programs as one file against today: size, and start-up under Node and on a page
 │   ├── run_bundle.js               # Canonical suite through the page's entry, source modules against dist/scheme.js, in Node and Chrome
-│   ├── compare_r7rs.js             # Canonical suite: both tiers vs Gambit (gsi, C, JS), Racket, plain JS
+│   ├── compare_r7rs.js             # Canonical suite across columns: our configurations, main's interpreter, and Gambit, Racket,
+│   │                               #   Chez, Petite, Chibi, Guile, BiwaScheme, LIPS, plain JS; every run recorded as JSON lines
 │   ├── decline_reasons.js          # Why the tier declines procedures: this repository's Scheme, or --corpus
 │   ├── run_escapes.js              # The capture policy on escapes: interpreted, default, captures compiled
 │   ├── corpus/                     # Real R7RS code, for decline_reasons.js --corpus and run_tier.js --set corpus
@@ -147,10 +148,14 @@ compile the page's own code as it runs (`src/compiler/tier.scm`, attached by `sr
 │   ├── record_progress.js          # Regenerates docs/performance_progress.md
 │   ├── lib/
 │   │   ├── harness.js              # A run as the REPL runs a program, the standard libraries imported, each in a registry of its own; timing
-│   │   ├── r7rs_harness.js         # Canonical-suite protocol, sizing, calibration
+│   │   ├── r7rs_protocol.js        # Canonical-suite protocol, apart from any interpreter: assembling, input, result line, calibration
+│   │   ├── r7rs_harness.js         # One program under this branch, in a mode: nothing compiled, interpreted, tier, up front
 │   │   ├── r7rs_worker.js          # One measurement per child process, under a budget
+│   │   ├── r7rs_main_worker.js     # One measurement under main's interpreter, loaded from a copy of its tree
+│   │   ├── main_snapshot.js        # A branch's tree extracted once, by commit, for r7rs_main_worker.js
+│   │   ├── r7rs_columns.js         # compare_r7rs.js's columns: how each configuration or Scheme builds, runs, and tells its clock
 │   │   ├── bundle_worker.js        # One benchmark through the page's entry, source or bundled, in a process of its own
-│   │   ├── r7rs_compare.js         # Cross-implementation arithmetic: per-class ratios, reading a saved run
+│   │   ├── r7rs_compare.js         # Cross-implementation arithmetic: per-class ratios, medians, a saved run's records
 │   │   ├── corpus_libraries.js     # The corpus's libraries and test programs, and a resolver over them and the bundle
 │   │   ├── coverage.js             # Calls counted by name, the share inlined, and the test runner's environment
 │   │   ├── step_counts.js          # Deterministic dispatch counting
@@ -165,8 +170,9 @@ compile the page's own code as it runs (`src/compiler/tier.scm`, attached by `sr
 │       ├── README.md               # Provenance, protocol, sizing, blocked programs
 │       ├── UPSTREAM_COMMIT         # Pinned ecraven/r7rs-benchmarks revision
 │       ├── manifest.js             # Workload class, sizes, status per program
-│       ├── src/*.scm               # 52 programs, verbatim, plus common.scm and
-│       │                           #   the Gambit and Racket preludes
+│       ├── src/*.scm               # 52 programs, verbatim, plus common.scm and upstream's preludes and
+│       │                           #   postludes for Gambit, Racket, Petite Chez, Chibi and Guile
+│       ├── preludes/               # Preludes of ours, for the Schemes upstream does not run: BiwaScheme, LIPS
 │       └── inputs/*                # Canonical inputs and data files, verbatim
 ├── experiments/                    # Throwaway prototypes, not production code
 │   └── stage2a/                    # Calling-convention bake-off (see compiler_design.md)
@@ -504,6 +510,7 @@ compile the page's own code as it runs (`src/compiler/tier.scm`, attached by `sr
 │       ├── repl_debug_commands_tests.js # The REPLs' debug commands
 │       ├── repl_parens_tests.js    # The browser REPL colouring and indenting by delimiter parentheses
 │       ├── r7rs_compare_tests.js   # The benchmark harness's arithmetic
+│       ├── r7rs_protocol_tests.js  # Assembling the canonical suite's runs for each Scheme (Node only)
 │       └── page_libraries_tests.js # Loading libraries as a page does: restored, stale, not shipped
 │
 ├── docs/

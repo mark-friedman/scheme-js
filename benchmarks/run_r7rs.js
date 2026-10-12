@@ -190,7 +190,7 @@ function main() {
       speedup = interpreted.seconds / compiled.seconds;
     }
 
-    const row = { name: bench.name, workload: bench.workload, interpreted, compiled, speedup };
+    const row = { name: bench.name, workload: bench.workload, inMeans: bench.inMeans !== false, interpreted, compiled, speedup };
     rows.push(row);
 
     const detail = compiled
@@ -228,7 +228,9 @@ function main() {
 
   const byClass = new Map();
   for (const row of rows) {
-    if (row.speedup === null) continue;
+    // A program the manifest keeps out of the means (`inMeans`) measures
+    // nothing worth averaging.
+    if (row.speedup === null || row.inMeans === false) continue;
     if (!byClass.has(row.workload)) byClass.set(row.workload, []);
     byClass.get(row.workload).push(row);
   }

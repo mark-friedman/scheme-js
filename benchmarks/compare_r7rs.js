@@ -1,5 +1,6 @@
 /**
- * Runs the canonical R7RS suite under every available Scheme implementation.
+ * Runs the canonical R7RS suite under configurations of this implementation
+ * and under other Scheme implementations, and compares them.
  *
  * ## Why this exists
  *
@@ -22,55 +23,76 @@
  * one is evidence about *this harness*, before it is evidence about anything
  * else.
  *
+ * ## Columns
+ *
+ * Each configuration or implementation is a column, described in
+ * `lib/r7rs_columns.js`: ours, from `main`'s interpreter to a program compiled
+ * ahead of time, and the others -- Gambit, Racket in its three modes, Chez,
+ * Petite Chez, Chibi, Guile, BiwaScheme, LIPS and plain JavaScript. `--columns`
+ * chooses them: `default`, the two of ours this script has always measured
+ * beside Gambit, Racket and plain JavaScript; `stock`, every configuration of
+ * ours a user can run beside every other Scheme; `all`; or names.
+ *
  * ## Measurement
  *
  * Every implementation is timed inside the Scheme program by
- * `run-r7rs-benchmark`, using R7RS `current-jiffy`, on the same source. The
- * reference implementations run under upstream's own preludes, unmodified.
+ * `run-r7rs-benchmark`, using R7RS `current-jiffy`, on the same source at the
+ * same size, and reported per iteration. Repetition counts are **calibrated per
+ * column** -- Racket's clock ticks a thousand times a second, so a count giving
+ * an interpreter a second of work gives Racket one or two ticks, and a two-tick
+ * measurement is not a measurement -- starting from the count a column of about
+ * the same speed needed, where there is one (`HINTS`). Each column's clock is
+ * asked, and a time it cannot resolve is labelled rather than assumed away.
  *
- * Repetition counts are **calibrated per implementation** and results reported
- * per iteration. This matters more than it sounds: Racket's clock ticks a
- * thousand times a second, so a count giving this interpreter a second of work
- * gives Racket one or two ticks, and a two-tick measurement is not a
- * measurement. Three earlier comparisons in this project were wrong for
- * precisely this family of reasons -- a clock too coarse for what was being
- * timed, a startup cost larger than the work, and one side charged for
- * compilation the others did once -- so the clock is probed and inadequate
- * resolution is labelled rather than assumed away.
+ * Every cell is measured more than once: the calibrating run, then more at the
+ * same count, five in all when a run takes under ten seconds, three under a
+ * minute, one beyond, the columns taking turns round by round so that a
+ * machine's drift falls on all of them alike. A cell is its median, and its
+ * spread -- the largest sample over the smallest -- is reported; above 1.15 the
+ * cell is marked unsteady. A build -- Gambit's, Guile's, ours ahead of time --
+ * is made once per program, before that program is timed.
  *
- * Racket needs its R7RS language: `raco pkg install r7rs`.
+ * Everything is written to the `--out` file as it happens, a line of JSON
+ * each, so that the figures can be analyzed again later in ways this script
+ * does not: a `session` record of the machine, the versions, the commits and
+ * each column's clock; a `build` record of each build, with its time and size
+ * or why it was refused; a `run` record of **every run**, the calibrating ones
+ * too -- its count, the total time the program printed, the time per
+ * iteration, how long the process took, the load average, the lines the
+ * program printed its result with, and what failed; and a `cell` record of
+ * each finished cell, its samples and their median. `--resume` measures only
+ * the cells the file lacks, so a run of hours survives being stopped;
+ * `--report-only FILE` reports from such a file, and `--markdown FILE` writes
+ * the report as Markdown too.
  *
- * Both our tiers are measured: the interpreter, and the compiled tier as a
- * user would run it -- the standard library compiled and the program's
- * definitions compiled. Gambit compiled to JavaScript (`gsc -target js`) is the
- * closest reference there is: another Scheme compiled to JavaScript, run by the
- * same V8. Gambit compiled to C needs the C compiler Gambit was configured
- * with, and is measured when a trial build works; `r7rs/README.md` says what to
- * do when that compiler is not the one installed.
+ * Usage: node benchmarks/compare_r7rs.js [--profile default|full] [--target SECONDS]
+ *          [--only name,name] [--columns default|stock|all|name,name] [--budget SECONDS]
+ *          [--out FILE.jsonl] [--resume] [--report-only FILE.jsonl] [--markdown FILE.md]
+ *          [--main-src DIR] [--lips PATH] [--max-load N] [--probe]
+ *          [--tiers interpreter,compiled] [--ours RUN_R7RS_OUTPUT]
  *
- * Our figures can come from an earlier `run_r7rs.js` run (`--ours`) instead of
- * being measured again. Measuring both our tiers is most of this script's
- * running time, and nothing about the references changes when our code does.
- *
- * Usage: node benchmarks/compare_r7rs.js [--profile default|full]
- *                                        [--target SECONDS] [--only name,name]
- *                                        [--tiers interpreter,compiled]
- *                                        [--ours RUN_R7RS_OUTPUT]
+ * `--tiers` and `--ours` are as before the columns: with the default columns,
+ * `--tiers` narrows ours to the interpreter (`sjs-libsrc`) or the compiled tier
+ * (`sjs-upfront`), and `--ours` takes their figures from a saved `run_r7rs.js`
+ * run instead of measuring them. `--lips` names LIPS's `bin/lips.js`, or the
+ * environment variable `R7RS_LIPS` does.
  */
 
-import { execFileSync } from 'child_process';
+import { execFileSync, spawnSync } from 'child_process';
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
-
 import { fileURLToPath } from 'url';
 
 import { selectBenchmarks } from './r7rs/manifest.js';
-import { PLAIN_JS_PROGRAMS } from './r7rs/plain_js_kernels.js';
-import { R7RS_DIR, buildInput, parseCsvLine, calibrate } from './lib/r7rs_harness.js';
-import { extractJsonResults, oursFromR7rsResults, summarizeByClass } from './lib/r7rs_compare.js';
+import { calibrate, checkResolution } from './lib/r7rs_protocol.js';
+import { COLUMNS, GROUPS, PROGRESSION, makeProbeSuite } from './lib/r7rs_columns.js';
+import { ensureSnapshot } from './lib/main_snapshot.js';
+import {
+  extractJsonResults, median, oursFromR7rsResults, rowsFromRecords, spread, summarizeColumns
+} from './lib/r7rs_compare.js';
 
-const WORKER = path.join(path.dirname(fileURLToPath(import.meta.url)), 'lib', 'r7rs_worker.js');
+const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 const args = process.argv.slice(2);
 const valueOf = (flag, fallback) => {
@@ -81,401 +103,479 @@ const valueOf = (flag, fallback) => {
 const PROFILE = valueOf('--profile', 'default');
 const TARGET = parseFloat(valueOf('--target', '1.0'));
 const ONLY = valueOf('--only', null);
-const TIERS = valueOf('--tiers', 'interpreter,compiled').split(',');
+const BUDGET = parseFloat(valueOf('--budget', '180'));
+const OUT = valueOf('--out', null);
+const RESUME = args.includes('--resume');
+const REPORT_ONLY = valueOf('--report-only', null);
+const MARKDOWN = valueOf('--markdown', null);
+const MAX_LOAD = parseFloat(valueOf('--max-load', '1.5'));
+const PROBE = args.includes('--probe');
+const TIERS = valueOf('--tiers', null);
 const OURS_FROM = valueOf('--ours', null);
 
-/** Wall-clock budget for one measurement, in seconds. */
-const BUDGET = parseFloat(valueOf('--budget', '180'));
+/** Above this, a cell's samples disagree too much for its median to be trusted. */
+const UNSTEADY = 1.15;
+
+/** The columns each `--columns` set names. @type {Object<string, string[]>} */
+const COLUMN_SETS = {
+  default: ['sjs-libsrc', 'sjs-upfront', 'gambit-gsi', 'racket', 'gambit-js', 'gambit-c', 'plain-js'],
+  stock: ['sjs-main', 'sjs-pure', 'sjs-interp', 'sjs-tier', 'sjs-upfront', 'sjs-ahead',
+    'gambit-gsi', 'gambit-js', 'gambit-c', 'racket', 'racket-jit', 'racket-interp', 'chez', 'petite',
+    'chibi', 'guile', 'guile-interp', 'biwascheme', 'lips', 'plain-js'],
+  all: COLUMNS.map((c) => c.name)
+};
+
+/** `--tiers`' names for the two columns of ours it has always measured. */
+const TIER_COLUMNS = { interpreter: 'sjs-libsrc', compiled: 'sjs-upfront' };
 
 /**
- * Options for every build with `gsc` to C.
- *
- * Gambit refuses to load compiled code whose layout of the runtime's own
- * structures differs from the runtime's, and a C compiler newer than the one
- * that built the runtime can produce such code: one that supports
- * `__attribute__((musttail))` (GCC 15 and later) switches how compiled code
- * returns to the runtime, and the result is "Module is incompatible", or a
- * standalone executable that exits with status 71 and prints nothing. This
- * define is Gambit's own switch for code built by a different compiler than the
- * runtime; it keeps the return path the runtime expects and changes nothing
- * when the two compilers are the same.
- * @type {string[]}
+ * Where a column's calibration starts: from a column of about the same speed
+ * already calibrated on the same program, its count times a factor chosen to
+ * fall short, since a count too small costs a short run and one too large a
+ * long one.
+ * @type {Object<string, [string, number]>}
  */
-const GSC_C_OPTIONS = ['-cc-options', '-D___SUPPORT_MULTIPLE_C_COMPILERS'];
+const HINTS = {
+  'sjs-interp': ['sjs-libsrc', 0.5],
+  'sjs-pure': ['sjs-interp', 0.5],
+  'sjs-libsrc': ['sjs-interp', 0.5],
+  'sjs-main': ['sjs-interp', 0.2],
+  'sjs-tier': ['sjs-upfront', 0.3],
+  'sjs-ahead': ['sjs-upfront', 0.7],
+  'racket-jit': ['racket', 0.3],
+  'racket-interp': ['racket', 0.02],
+  'petite': ['chez', 0.05],
+  'chibi': ['chez', 0.02],
+  'guile-interp': ['guile', 0.02],
+  'gambit-js': ['gambit-c', 0.05],
+  'gambit-gsi': ['gambit-c', 0.01],
+  'lips': ['biwascheme', 0.2]
+};
 
 /**
- * Reference implementations, each with the prelude upstream uses for it.
- *
- * The preludes are vendored unmodified in `r7rs/src/`. Substituting our own
- * would mean measuring a different program than the published results measure.
- * @type {Array<Object>}
+ * The columns to measure.
+ * @returns {Array<Object>}
  */
-const REFERENCES = [
-  {
-    name: 'gambit-gsi',
-    label: 'Gambit gsi (interpreter)',
-    command: 'gsi',
-    prelude: 'GambitC-prelude.scm',
-    extension: '.scm'
-  },
-  {
-    name: 'racket',
-    label: 'Racket CS (compiled)',
-    command: 'racket',
-    prelude: 'Racket-prelude.scm',
-    extension: '.rkt'
-  },
-  {
-    // Built once per program, then run by Node like our own code.
-    name: 'gambit-js',
-    label: 'Gambit compiled to JavaScript',
-    command: 'gsc',
-    prelude: 'GambitC-prelude.scm',
-    extension: '.scm',
-    build: (file) => {
-      const out = file.replace(/\.scm$/, '.js');
-      execFileSync('gsc', ['-target', 'js', '-exe', '-o', out, file], { stdio: 'pipe', timeout: 600000 });
-      return [process.execPath, [out]];
-    }
-  },
-  {
-    name: 'gambit-c',
-    label: 'Gambit compiled to C',
-    command: 'gsc',
-    prelude: 'GambitC-prelude.scm',
-    extension: '.scm',
-    build: (file) => {
-      const out = file.replace(/\.scm$/, '');
-      execFileSync('gsc', [...GSC_C_OPTIONS, '-exe', '-o', out, file], { stdio: 'pipe', timeout: 600000 });
-      return [out, []];
-    },
-    // `gsc` is there without a C toolchain, and then cannot build anything.
-    // On macOS, asking the stub `cc` would offer to install one, so the
-    // developer directory is looked for first. A toolchain can be there and
-    // still not be the compiler Gambit was configured with, so a small program
-    // is then built and run, and the reason reported if that fails.
-    usable: () => {
+function selectedColumns() {
+  let names = valueOf('--columns', 'default');
+  names = COLUMN_SETS[names] ?? names.split(',');
+  if (TIERS !== null && valueOf('--columns', 'default') === 'default') {
+    const ours = TIERS.split(',').map((t) => TIER_COLUMNS[t]);
+    names = [...ours, ...names.filter((n) => !Object.values(TIER_COLUMNS).includes(n))];
+  }
+  const unknown = names.filter((n) => !COLUMNS.some((c) => c.name === n));
+  if (unknown.length > 0) throw new Error(`no column ${unknown.join(', ')}: ${COLUMNS.map((c) => c.name).join(', ')}`);
+  return COLUMNS.filter((c) => names.includes(c.name));
+}
+
+/**
+ * How many samples a cell takes, from how long one run of it took: five for a
+ * short run, fewer for a long one, whose own length smooths what one sample of
+ * a short run cannot.
+ * @param {number} seconds - The run's total time.
+ * @returns {number}
+ */
+const samplesFor = (seconds) => (seconds < 10 ? 5 : seconds < 60 ? 3 : 1);
+
+/**
+ * The columns in the order they are calibrated: each one a hint starts from
+ * after the column it starts from.
+ * @param {Array<Object>} columns - The columns.
+ * @returns {Array<Object>}
+ */
+function calibrationOrder(columns) {
+  const sources = new Set(Object.values(HINTS).map(([source]) => source));
+  return [...columns.filter((c) => sources.has(c.name)), ...columns.filter((c) => !sources.has(c.name))];
+}
+
+/**
+ * Some versions of the implementations, as each reports itself, for the record.
+ * @returns {Object<string, string>}
+ */
+function versions() {
+  const ask = (command, commandArgs) => {
+    const ran = spawnSync(command, commandArgs, { encoding: 'utf8', timeout: 30000 });
+    return `${ran.stdout ?? ''}${ran.stderr ?? ''}`.trim().split('\n')[0] ?? '';
+  };
+  return {
+    node: process.version,
+    gambit: ask('gsi', ['-v']),
+    racket: ask('racket', ['--version']),
+    chez: ask('chez', ['--version']),
+    chibi: ask('chibi-scheme', ['-V']),
+    guile: ask('guile', ['--version']),
+    biwascheme: ask(process.execPath, [ctxTemplate().biwas ?? '', '--version'])
+  };
+}
+
+/**
+ * The context every column is given: a scratch directory, the budget, and
+ * where `main`'s tree, LIPS and BiwaScheme are.
+ * @returns {Object}
+ */
+function ctxTemplate() {
+  return {
+    budget: BUDGET,
+    lips: valueOf('--lips', process.env.R7RS_LIPS ?? null),
+    biwas: (() => {
       try {
-        if (process.platform === 'darwin') {
-          const developer = execFileSync('xcode-select', ['-p'], { stdio: 'pipe', encoding: 'utf8' }).trim();
-          if (!fs.existsSync(path.join(developer, 'usr', 'bin', 'clang'))) return 'no C toolchain';
-        } else {
-          execFileSync('cc', ['--version'], { stdio: 'pipe' });
-        }
+        return fs.realpathSync(execFileSync('which', ['biwas'], { encoding: 'utf8', stdio: 'pipe' }).trim());
       } catch {
-        return 'no C toolchain';
+        return null;
       }
-      const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'scheme-r7rs-gsc-'));
-      try {
-        const source = path.join(dir, 'probe.scm');
-        fs.writeFileSync(source, '(display "ok")\n(newline)\n');
-        execFileSync('gsc', [...GSC_C_OPTIONS, '-exe', '-o', path.join(dir, 'probe'), source],
-          { stdio: 'pipe', encoding: 'utf8', timeout: 120000 });
-        const out = execFileSync(path.join(dir, 'probe'), [], { stdio: 'pipe', encoding: 'utf8' });
-        return out.trim() === 'ok' ? true : 'a trial build ran but printed nothing';
-      } catch (e) {
-        const detail = `${e.stderr || ''}${e.stdout || ''}`.split('\n').find((l) => l.trim());
-        return `a trial build failed: ${(detail || e.message || 'failed').slice(0, 100)}`;
-      } finally {
-        fs.rmSync(dir, { recursive: true, force: true });
-      }
-    }
-  },
-  {
-    // What a JavaScript programmer would write for the same work, for the few
-    // programs where that means something: `r7rs/plain_js_kernels.js`.
-    name: 'plain-js',
-    label: 'plain JavaScript',
-    command: 'node',
-    prelude: null,
-    extension: '.js',
-    supports: (bench) => PLAIN_JS_PROGRAMS.includes(bench.name),
-    build: (file, bench) => [process.execPath, [
-      path.join(path.dirname(fileURLToPath(import.meta.url)), 'r7rs', 'plain_js_kernels.js'), bench.name]]
-  }
-];
-
-/**
- * Checks whether a command exists on PATH.
- * @param {string} command - Executable name.
- * @returns {boolean} True if found.
- */
-function isAvailable(command) {
-  try { execFileSync('which', [command], { stdio: 'pipe' }); return true; } catch { return false; }
-}
-
-/**
- * Asks an implementation how fine its clock is.
- *
- * Reported with every result. A time is only as meaningful as the clock behind
- * it, and two implementations here differ by three orders of magnitude.
- *
- * @param {Object} ref - A reference implementation entry.
- * @param {string} dir - Scratch directory.
- * @returns {number|null} Jiffies per second, or null if it could not be asked.
- */
-function probeClock(ref, dir) {
-  const prelude = fs.readFileSync(path.join(R7RS_DIR, 'src', ref.prelude), 'utf8');
-  const file = path.join(dir, `clock${ref.extension}`);
-  fs.writeFileSync(file, `${prelude}\n(import (scheme time) (scheme write))\n(write (jiffies-per-second))\n`);
-  try {
-    const out = execFileSync(ref.command, [file], { stdio: 'pipe', encoding: 'utf8', timeout: 60000 });
-    const value = parseInt(out.trim(), 10);
-    return Number.isFinite(value) ? value : null;
-  } catch {
-    return null;
-  }
-}
-
-/**
- * Runs one benchmark under one reference implementation.
- * @param {Object} ref - A reference implementation entry.
- * @param {Object} bench - Manifest entry.
- * @param {number} count - Repetitions.
- * @param {string} dir - Scratch directory.
- * @returns {{seconds: (number|null), incorrect: boolean, error: (string|null)}} Outcome.
- */
-function runReference(ref, bench, count, dir) {
-  const file = path.join(dir, `${ref.name}-${bench.name}${ref.extension}`);
-  const inputFile = path.join(dir, `${bench.name}.input`);
-  fs.writeFileSync(inputFile, buildInput(bench.name, bench.params, count));
-
-  try {
-    const [command, commandArgs] = buildReference(ref, bench, file);
-    const out = execFileSync(command, commandArgs, {
-      stdio: ['pipe', 'pipe', 'pipe'],
-      encoding: 'utf8',
-      timeout: 600000,
-      cwd: R7RS_DIR,
-      input: fs.readFileSync(inputFile, 'utf8')
-    });
-    const parsed = parseCsvLine(out);
-    return { seconds: parsed.seconds, incorrect: parsed.incorrect, error: null };
-  } catch (e) {
-    return { seconds: null, incorrect: false, error: (e.message || 'failed').slice(0, 80) };
-  }
-}
-
-/**
- * Writes one program for a reference implementation, and builds it if the
- * implementation compiles ahead of time -- once per program, since the program
- * is the same at every repetition count and only its input changes.
- * @param {Object} ref - A reference implementation entry.
- * @param {Object} bench - Manifest entry.
- * @param {string} file - Where to write the program.
- * @returns {[string, Array<string>]} The command that runs it, and its arguments.
- */
-function buildReference(ref, bench, file) {
-  if (built.has(file)) return built.get(file);
-  if (ref.prelude === null) {
-    const run = ref.build(file, bench);
-    built.set(file, run);
-    return run;
-  }
-  const prelude = fs.readFileSync(path.join(R7RS_DIR, 'src', ref.prelude), 'utf8');
-  const common = fs.readFileSync(path.join(R7RS_DIR, 'src', 'common.scm'), 'utf8');
-  const postlude = fs.readFileSync(path.join(R7RS_DIR, 'src', 'common-postlude.scm'), 'utf8');
-  // The reference implementations get the program with its `(import ...)`
-  // intact -- unlike us, they support it, and removing it would be a change to
-  // the program under measurement.
-  const program = fs.readFileSync(path.join(R7RS_DIR, 'src', `${bench.name}.scm`), 'utf8');
-  fs.writeFileSync(file, [prelude, program, common, postlude].join('\n'));
-  const run = ref.build ? ref.build(file) : [ref.command, [file]];
-  built.set(file, run);
-  return run;
-}
-
-/**
- * Programs already written, and built where their implementation builds, by
- * file.
- * @type {Map<string, [string, Array<string>]>}
- */
-const built = new Map();
-
-/**
- * Measures one benchmark under one reference, calibrating the count first.
- * @param {Object} ref - A reference implementation entry.
- * @param {Object} bench - Manifest entry.
- * @param {string} dir - Scratch directory.
- * @returns {{seconds: (number|null), count: number, error: (string|null),
- *   incorrect: boolean}} Per-iteration seconds and supporting detail.
- */
-function measureReference(ref, bench, dir) {
-  if (ref.supports && !ref.supports(bench)) {
-    return { seconds: null, count: 0, error: null, incorrect: false };
-  }
-  const c = calibrate((count) => runReference(ref, bench, count, dir), TARGET);
-  return {
-    seconds: c.seconds,
-    count: c.count,
-    error: c.unmeasurable ? 'below clock resolution' : c.result.error,
-    incorrect: c.result.incorrect
+    })()
   };
 }
 
 /**
- * Runs one measurement of ours in a child process, under a wall-clock budget.
- *
- * The reference implementations already get a budget from `execFileSync`'s
- * timeout; ours needs the same treatment for the same reason, and a benchmark
- * that hangs should be reported as hanging rather than stalling the run.
- *
- * @param {Object} bench - Manifest entry.
- * @param {number} count - Repetitions.
- * @returns {{seconds: (number|null), incorrect: boolean, error: (string|null)}} Outcome.
+ * The records an earlier run wrote, if any.
+ * @param {string} file - The file.
+ * @returns {Array<Object>}
  */
-function runOurs(bench, count, useCompiler) {
-  const request = JSON.stringify({
-    name: bench.name, params: bench.params, count, useCompiler
+function readRecords(file) {
+  if (!fs.existsSync(file)) return [];
+  return fs.readFileSync(file, 'utf8').split('\n').filter((l) => l.trim()).map((l) => JSON.parse(l));
+}
+
+/**
+ * Measures one program under every column, writing each cell's record.
+ * @param {Object} bench - Manifest entry.
+ * @param {Array<Object>} columns - The usable columns.
+ * @param {Object} ctx - The columns' context.
+ * @param {Set<string>} done - The cells already measured, as `program/column`.
+ * @param {function(Object): void} write - Writes a record.
+ * @returns {Array<Object>} The records of the cells measured now.
+ */
+function measureProgram(bench, columns, ctx, done, write) {
+  const cells = new Map();
+  const base = (column) => ({
+    type: 'cell', program: bench.name, workload: bench.workload, column: column.name, params: bench.params,
+    ...(bench.inMeans === false ? { inMeans: false } : {})
   });
-  try {
-    return JSON.parse(execFileSync(process.execPath, [WORKER, request], {
-      stdio: ['pipe', 'pipe', 'pipe'], encoding: 'utf8', timeout: BUDGET * 1000
-    }));
-  } catch (e) {
-    const killed = e.killed || e.signal === 'SIGTERM';
-    return {
-      seconds: null, incorrect: false,
-      error: killed ? `exceeded the ${BUDGET}s budget` : (e.message || 'failed').slice(0, 80)
+  for (const column of columns) {
+    if (done.has(`${bench.name}/${column.name}`)) continue;
+    if (column.supports && !column.supports(bench)) continue;
+    const start = performance.now();
+    const state = column.prepare(bench, ctx);
+    const prepareMs = performance.now() - start;
+    if (state.refused || state.buildMs !== undefined || prepareMs > 1000) {
+      write({
+        type: 'build', program: bench.name, column: column.name, at: new Date().toISOString(), wallMs: prepareMs,
+        refused: state.refused ?? null, buildMs: state.buildMs ?? null, bytes: state.bytes ?? null
+      });
+    }
+    if (state.refused) {
+      write({ ...base(column), seconds: null, refused: state.refused });
+      continue;
+    }
+    cells.set(column.name, { column, state, samples: [], count: 0, wanted: 0, error: null, incorrect: false, extra: {} });
+  }
+  // Every run, the calibrating ones too, is written as it is made, raw: its
+  // count, its total time as the program printed it, how long the process
+  // took, and the lines that printed it. A cell's figure is made from these.
+  const runOnce = (cell, count, phase) => {
+    const result = cell.column.run(cell.state, bench, count, ctx);
+    write({
+      type: 'run', program: bench.name, workload: bench.workload, column: cell.column.name, phase, count,
+      at: new Date().toISOString(), load: os.loadavg()[0],
+      seconds: result.seconds ?? null, perIteration: result.seconds > 0 ? result.seconds / count : null,
+      incorrect: Boolean(result.incorrect), error: result.error ?? null, wallMs: result.wallMs ?? null,
+      status: result.status ?? null, lines: result.lines ?? [], stderr: result.stderr ?? null, ...extraOf(result)
+    });
+    return result;
+  };
+  // Calibration, each column from a hint where it has one.
+  for (const column of calibrationOrder(columns)) {
+    const cell = cells.get(column.name);
+    if (!cell) continue;
+    const hint = HINTS[column.name];
+    const source = hint && cells.get(hint[0]);
+    const start = source && source.count > 0 && source.samples.length > 0 ? Math.floor(source.count * hint[1]) : 1;
+    const c = calibrate((count) => runOnce(cell, count, 'calibrate'), TARGET, null, 4, start);
+    cell.count = c.count;
+    cell.incorrect = Boolean(c.result.incorrect);
+    cell.error = c.unmeasurable ? 'below clock resolution' : (c.result.error ?? null);
+    cell.extra = extraOf(c.result);
+    if (c.seconds !== null && c.seconds > 0) {
+      cell.samples.push(c.seconds);
+      cell.wanted = samplesFor(c.seconds * c.count);
+    }
+  }
+  // More samples, the columns taking turns.
+  const order = [...cells.values()];
+  for (let round = 1; round < 5; round++) {
+    for (let i = 0; i < order.length; i++) {
+      const cell = order[(i + round) % order.length];
+      if (cell.samples.length === 0 || cell.samples.length >= cell.wanted || cell.error) continue;
+      const result = runOnce(cell, cell.count, 'sample');
+      if (result.seconds !== null && result.seconds > 0) cell.samples.push(result.seconds / cell.count);
+      else cell.error = result.error ?? (result.incorrect ? 'a later run answered wrongly' : 'a later run gave no time');
+    }
+  }
+  const records = [];
+  for (const cell of cells.values()) {
+    const seconds = cell.samples.length > 0 ? median(cell.samples) : null;
+    const resolution = cell.column.resolution ?? ctx.clocks[cell.column.name] ?? null;
+    const check = seconds !== null && resolution !== null ? checkResolution(seconds * cell.count, resolution) : null;
+    const record = {
+      ...base(cell.column), seconds, samples: cell.samples, count: cell.count,
+      spread: spread(cell.samples), incorrect: cell.incorrect, error: cell.error,
+      lowResolution: check !== null && !check.ok ? check.message : null,
+      ...(cell.state.buildMs !== undefined ? { buildMs: cell.state.buildMs, bytes: cell.state.bytes } : {}),
+      ...cell.extra
     };
+    write(record);
+    records.push(record);
   }
+  return records;
 }
 
 /**
- * Measures one benchmark under this implementation, calibrating the count.
- * @param {Object} bench - Manifest entry.
- * @param {string} tier - `interpreter` or `compiled`.
- * @returns {{seconds: (number|null), count: number, error: (string|null),
- *   incorrect: boolean}} Per-iteration seconds and supporting detail.
+ * What of a run's result is worth keeping beside its time: what the tier
+ * compiled and how long it took, and what the configuration checks found.
+ * @param {Object} result - A column's result.
+ * @returns {Object}
  */
-function measureOurs(bench, tier) {
-  const c = calibrate((count) => runOurs(bench, count, tier === 'compiled'), TARGET);
-  return {
-    seconds: c.seconds,
-    count: c.count,
-    error: c.unmeasurable ? 'below clock resolution' : c.result.error,
-    incorrect: c.result.incorrect
-  };
+function extraOf(result) {
+  const extra = {};
+  if (typeof result.compilingMs === 'number' && result.compilingMs > 0) extra.compilingMs = result.compilingMs;
+  if (typeof result.compiled === 'number') extra.compiled = result.compiled;
+  if (typeof result.definitions === 'number') extra.definitions = result.definitions;
+  if (result.checks) extra.checks = result.checks;
+  return extra;
 }
 
 /**
- * Where our figures come from: a previous `run_r7rs.js` run, or a fresh
- * measurement per program.
- * @returns {function(Object): Object<string, Object>} For one manifest entry,
- *   each requested tier's `{seconds, count, error, incorrect}`.
+ * Our cells from a saved `run_r7rs.js` run, as `--ours` takes them.
+ * @param {Array<Object>} benchmarks - The programs.
+ * @param {Array<Object>} columns - The columns measured.
+ * @param {function(Object): void} write - Writes a record.
+ * @returns {Set<string>} The cells written, as `program/column`.
  */
-function oursSource() {
-  if (!OURS_FROM) {
-    return (bench) => Object.fromEntries(TIERS.map((tier) => [tier, measureOurs(bench, tier)]));
-  }
+function oursFromFile(benchmarks, columns, write) {
   const results = extractJsonResults(fs.readFileSync(OURS_FROM, 'utf8'));
-  if (results.profile !== PROFILE || results.target !== TARGET) {
-    console.log(`  note: ${OURS_FROM} was run with profile '${results.profile}', target `
-      + `${results.target}; references use '${PROFILE}', ${TARGET}`);
-  }
   const saved = oursFromR7rsResults(results);
-  return (bench) => {
-    const row = saved.get(bench.name) || {};
-    return Object.fromEntries(TIERS.map((tier) => [tier, {
-      seconds: row[tier] ?? null, count: null,
-      error: row[tier] == null ? `not in ${path.basename(OURS_FROM)}` : null, incorrect: false
-    }]));
-  };
+  const written = new Set();
+  for (const bench of benchmarks) {
+    const row = saved.get(bench.name) ?? {};
+    for (const [tier, name] of Object.entries(TIER_COLUMNS)) {
+      if (!columns.some((c) => c.name === name)) continue;
+      const seconds = row[tier] ?? null;
+      write({
+        type: 'cell', program: bench.name, workload: bench.workload, column: name, seconds,
+        samples: seconds === null ? [] : [seconds], count: null, spread: null, incorrect: false,
+        error: seconds === null ? `not in ${path.basename(OURS_FROM)}` : null,
+        ...(bench.inMeans === false ? { inMeans: false } : {})
+      });
+      written.add(`${bench.name}/${name}`);
+    }
+  }
+  return written;
 }
+
+// =============================================================================
+// The report
+// =============================================================================
+
+/**
+ * A time per iteration, in milliseconds, for a table.
+ * @param {number|null} seconds - Seconds.
+ * @returns {string}
+ */
+const ms = (seconds) => (seconds === null || seconds === undefined ? '--'
+  : (seconds * 1000).toFixed(seconds < 0.001 ? 4 : seconds < 0.01 ? 3 : seconds < 1 ? 2 : 0));
+
+/**
+ * What a cell shows when it has no time, or a mark beside its time.
+ * @param {Object|undefined} cell - The cell's record.
+ * @returns {string}
+ */
+function cellText(cell) {
+  if (cell === undefined) return '';
+  if (cell.refused) return 'refused';
+  if (cell.incorrect) return 'wrong';
+  if (cell.seconds === null) return /budget/.test(cell.error ?? '') ? 'over' : 'failed';
+  return ms(cell.seconds) + ((cell.spread ?? 1) > UNSTEADY || cell.lowResolution ? '*' : '');
+}
+
+/**
+ * A ratio for a table: how many times, to two places, to one above ten, and
+ * to two significant figures below a tenth.
+ * @param {Object|undefined} s - A summary entry.
+ * @returns {string}
+ */
+const ratio = (s) => (s === undefined ? '' : `${s.geometricMean >= 10 ? s.geometricMean.toFixed(1)
+  : s.geometricMean >= 0.1 ? s.geometricMean.toFixed(2) : s.geometricMean.toPrecision(2)}x (${s.programs})`);
+
+/**
+ * The report, as Markdown, from the records.
+ * @param {Array<Object>} records - Every record.
+ * @returns {string}
+ */
+function report(records) {
+  const rows = rowsFromRecords(records);
+  const sessions = records.filter((r) => r.type === 'session');
+  const columnNames = COLUMNS.map((c) => c.name).filter((name) => rows.some((r) => r.cells[name]));
+  const label = (name) => COLUMNS.find((c) => c.name === name)?.label ?? name;
+  const classes = [...new Set(rows.map((r) => r.workload))];
+  const lines = [];
+  const table = (head, body) => {
+    lines.push(`| ${head.join(' | ')} |`, `|${head.map(() => '---').join('|')}|`);
+    for (const row of body) lines.push(`| ${row.join(' | ')} |`);
+    lines.push('');
+  };
+
+  lines.push('## Setup', '');
+  for (const s of sessions) {
+    lines.push(`- ${s.started}: ${s.machine}, ${s.cores} cores, load ${s.load.map((l) => l.toFixed(2)).join(' ')}; `
+      + `profile ${s.profile}, target ${s.target} s, budget ${s.budget} s; commit ${s.commit}`
+      + (s.mainCommit ? `, main ${s.mainCommit}` : '') + (s.gscShim ? `; gcc shim ${s.gscShim}` : ''));
+  }
+  const last = sessions[sessions.length - 1];
+  if (last?.versions) {
+    lines.push('', ...Object.entries(last.versions).filter(([, v]) => v).map(([k, v]) => `- ${k}: ${v}`));
+  }
+  if (last?.clocks) {
+    lines.push('', `- clocks (jiffies/s): ${Object.entries(last.clocks).map(([k, v]) => `${k} ${v ?? '?'}`).join(', ')}`);
+  }
+  lines.push('');
+
+  lines.push('## Coverage', '', 'Of the programs each column was given: run, answered wrongly, failed, '
+    + 'over the budget, refused by a build, and how many runs were unsteady (spread above '
+    + `${UNSTEADY}) or below the clock's resolution.`, '');
+  table(['column', 'what', 'ran', 'wrong', 'failed', 'over', 'refused', 'unsteady'],
+    columnNames.map((name) => {
+      const cells = rows.map((r) => r.cells[name]).filter(Boolean);
+      const count = (pred) => cells.filter(pred).length;
+      return [name, label(name), count((c) => c.seconds !== null && !c.incorrect), count((c) => c.incorrect),
+        count((c) => c.seconds === null && !c.incorrect && !c.refused && !/budget/.test(c.error ?? '')),
+        count((c) => /budget/.test(c.error ?? '')), count((c) => c.refused),
+        count((c) => (c.spread ?? 1) > UNSTEADY || c.lowResolution)];
+    }));
+
+  for (const group of GROUPS) {
+    const ours = group.ours.filter((n) => columnNames.includes(n));
+    const theirs = group.theirs.filter((n) => columnNames.includes(n));
+    if (ours.length === 0 || theirs.length === 0) continue;
+    lines.push(`## ${group.title}`, '', `Ours over theirs, by class: above 1, ours is slower. ${group.about}. `
+      + 'Each figure is a geometric mean over the programs both columns ran, how many in parentheses.', '');
+    for (const one of ours) {
+      const summary = summarizeColumns(rows, [one], theirs);
+      lines.push(`**${one}** (${label(one)})`, '');
+      table(['class', ...theirs], classes.map((workload) => [workload,
+        ...theirs.map((t) => ratio(summary.find((s) => s.workload === workload && s.reference === t)))]));
+    }
+  }
+
+  const steps = PROGRESSION.filter((n) => columnNames.includes(n));
+  if (steps.length > 1) {
+    lines.push('## Our progression', '', 'How many times faster each configuration is than the one before it, '
+      + 'by class: the earlier time over the later.', '');
+    const pairs = steps.slice(1).map((later, i) => [steps[i], later]);
+    table(['class', ...pairs.map(([a, b]) => `${a} -> ${b}`), `${steps[0]} -> ${steps[steps.length - 1]}`],
+      classes.map((workload) => [workload,
+        ...[...pairs, [steps[0], steps[steps.length - 1]]].map(([earlier, later]) =>
+          ratio(summarizeColumns(rows, [earlier], [later]).find((s) => s.workload === workload)))]));
+  }
+
+  lines.push('## Every program', '', 'Milliseconds per iteration, the median of each cell\'s samples; '
+    + `\`*\` marks a cell whose samples spread more than ${UNSTEADY} or whose run its clock could not resolve. `
+    + 'A program kept out of the means is in italics.', '');
+  table(['program', 'class', ...columnNames], rows.map((row) => [
+    row.inMeans === false ? `*${row.name}*` : row.name, row.workload,
+    ...columnNames.map((name) => cellText(row.cells[name]))]));
+
+  const problems = rows.flatMap((row) => columnNames.map((name) => [row, name, row.cells[name]])
+    .filter(([, , c]) => c && (c.refused || c.incorrect || c.seconds === null)))
+    .map(([row, name, c]) => `- ${row.name} under ${name}: ${c.refused ?? (c.incorrect ? 'answered wrongly' : c.error)}`);
+  if (problems.length > 0) lines.push('## What did not run', '', ...problems, '');
+  return lines.join('\n');
+}
+
+// =============================================================================
+// Running
+// =============================================================================
 
 /**
  * Entry point.
  * @returns {void}
  */
 function main() {
+  if (REPORT_ONLY) {
+    const text = report(readRecords(REPORT_ONLY));
+    console.log(text);
+    if (MARKDOWN) fs.writeFileSync(MARKDOWN, text);
+    return;
+  }
   let benchmarks = selectBenchmarks(PROFILE);
   if (ONLY) {
     const wanted = new Set(ONLY.split(','));
     benchmarks = benchmarks.filter((b) => wanted.has(b.name));
   }
-
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'scheme-r7rs-compare-'));
-  // Why each reference cannot be run, or true when it can.
-  const usability = new Map(REFERENCES.map((r) => [r,
-    !isAvailable(r.command) ? `${r.command} not on PATH` : (r.usable ? r.usable() : true)]));
-  const available = REFERENCES.filter((r) => usability.get(r) === true);
-
-  console.log(`Canonical R7RS suite across implementations -- profile '${PROFILE}', `
-    + `${benchmarks.length} programs`);
-  console.log('');
-  console.log(`  scheme-js-4 (${TIERS.join(', ')}): clock 1,000 jiffies/s`
-    + (OURS_FROM ? `, figures from ${OURS_FROM}` : ''));
-  for (const ref of REFERENCES) {
-    if (!available.includes(ref)) {
-      console.log(`  ${ref.label}: NOT AVAILABLE (${usability.get(ref)})`);
-      continue;
-    }
-    const clock = ref.build ? null : probeClock(ref, dir);
-    console.log(`  ${ref.label}${clock ? `: clock ${clock.toLocaleString()} jiffies/s` : ''}`);
-  }
-  console.log('');
-  console.log(`  ${'program'.padEnd(12)} ${'class'.padEnd(13)}`
-    + TIERS.map((t) => t.padStart(12)).join('')
-    + available.map((r) => r.name.padStart(12)).join('') + '   (ms per iteration)');
-
-  const oursFor = oursSource();
-  const rows = [];
-  for (const bench of benchmarks) {
-    const ours = oursFor(bench);
-    const refs = {};
-    for (const ref of available) refs[ref.name] = measureReference(ref, bench, dir);
-    rows.push({ name: bench.name, workload: bench.workload, ours, refs });
-
-    const ms = (r) => (r && r.seconds !== null ? (r.seconds * 1000).toFixed(r.seconds < 0.01 ? 3 : 1) : '--');
-    const problems = [...Object.entries(ours), ...Object.entries(refs)]
-      .filter(([, r]) => r.error || r.incorrect)
-      .map(([k, r]) => `${k}: ${r.incorrect ? 'WRONG ANSWER' : r.error.slice(0, 40)}`);
-    console.log(`  ${bench.name.padEnd(12)} ${bench.workload.padEnd(13)}`
-      + TIERS.map((t) => ms(ours[t]).padStart(12)).join('')
-      + available.map((r) => ms(refs[r.name]).padStart(12)).join('')
-      + (problems.length ? '  ' + problems.join('; ') : ''));
+  const columns = selectedColumns();
+  const ctx = { ...ctxTemplate(), dir: fs.mkdtempSync(path.join(os.tmpdir(), 'scheme-r7rs-compare-')) };
+  ctx.probeSuite = makeProbeSuite(ctx.dir);
+  let mainCommit = null;
+  if (columns.some((c) => c.name === 'sjs-main')) {
+    const snapshot = ensureSnapshot('main', valueOf('--main-src', null));
+    ctx.mainSrc = snapshot.dir;
+    mainCommit = snapshot.commit;
   }
 
-  console.log('');
-  console.log('=== How far behind, by workload class ===');
-  console.log('');
-  console.log('Per class, never blended: there is no average Scheme program to weight these');
-  console.log('against, and one number is what hid the overfitting of the earlier suite.');
-  console.log('Each figure is our time over theirs: above 1, we are slower.');
-  console.log('');
+  const usability = new Map(columns.map((c) => [c.name, c.available(ctx)]));
+  const usable = columns.filter((c) => usability.get(c.name) === true);
+  ctx.clocks = Object.fromEntries(usable.map((c) => [c.name, c.clock(ctx)]));
 
-  const seconds = (tiers) => Object.fromEntries(Object.entries(tiers).map(([k, v]) => [k, v.seconds]));
-  const summary = summarizeByClass(
-    rows.map((r) => ({ ...r, ours: seconds(r.ours), refs: seconds(r.refs) })),
-    TIERS, available.map((r) => r.name));
-  for (const tier of TIERS) {
-    for (const ref of available) {
-      console.log(`  ${tier} vs ${ref.label}:`);
-      for (const s of summary.filter((x) => x.tier === tier && x.reference === ref.name)) {
-        console.log(`    ${s.workload.padEnd(13)} ${s.geometricMean.toFixed(2)}x`.padEnd(30)
-          + ` (${s.min.toFixed(2)}x to ${s.max.toFixed(2)}x, ${s.programs} programs)`);
+  console.log(`Canonical R7RS suite across implementations -- profile '${PROFILE}', ${benchmarks.length} programs`);
+  for (const column of columns) {
+    const why = usability.get(column.name);
+    console.log(`  ${column.name.padEnd(14)} ${column.label}`
+      + (why === true ? `: clock ${ctx.clocks[column.name]?.toLocaleString() ?? '?'} jiffies/s`
+        + (column.resolution ? `, resolving 1/${column.resolution.toLocaleString()} s` : '') : `: NOT AVAILABLE (${why})`));
+  }
+  if (ctx.gscShim) console.log(`  gsc builds with ${ctx.gscShim}`);
+  if (PROBE) {
+    fs.rmSync(ctx.dir, { recursive: true, force: true });
+    return;
+  }
+
+  const records = OUT && RESUME ? readRecords(OUT) : [];
+  if (OUT && !RESUME && fs.existsSync(OUT)) throw new Error(`${OUT} exists: --resume to go on with it`);
+  const write = (record) => {
+    records.push(record);
+    if (OUT) fs.appendFileSync(OUT, `${JSON.stringify(record)}\n`);
+  };
+  write({
+    type: 'session', started: new Date().toISOString(), profile: PROFILE, target: TARGET, budget: BUDGET,
+    machine: os.cpus()[0]?.model ?? os.arch(), cores: os.cpus().length, load: os.loadavg(),
+    commit: execFileSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: ROOT, encoding: 'utf8' }).trim(),
+    mainCommit, gscShim: ctx.gscShim ?? null, versions: versions(), clocks: ctx.clocks,
+    columns: usable.map((c) => c.name), unavailable: Object.fromEntries([...usability].filter(([, v]) => v !== true))
+  });
+  const done = new Set(records.filter((r) => r.type === 'cell').map((r) => `${r.program}/${r.column}`));
+  if (OURS_FROM) for (const key of oursFromFile(benchmarks, usable, write)) done.add(key);
+
+  console.log('');
+  console.log(`  ${'program'.padEnd(12)} ${'class'.padEnd(13)}${usable.map((c) => c.name.padStart(14)).join('')}   (ms per iteration)`);
+  try {
+    for (const bench of benchmarks) {
+      if (os.loadavg()[0] > MAX_LOAD) {
+        console.log(`  (load ${os.loadavg()[0].toFixed(2)} is above ${MAX_LOAD}: the next figures may be slow)`);
       }
-      console.log('');
+      measureProgram(bench, usable, ctx, done, write);
+      const cells = Object.fromEntries(records.filter((r) => r.type === 'cell' && r.program === bench.name)
+        .map((r) => [r.column, r]));
+      console.log(`  ${bench.name.padEnd(12)} ${bench.workload.padEnd(13)}`
+        + usable.map((c) => cellText(cells[c.name]).padStart(14)).join(''));
     }
+  } finally {
+    fs.rmSync(ctx.dir, { recursive: true, force: true });
   }
 
-  fs.rmSync(dir, { recursive: true, force: true });
-
-  console.log('--- JSON Results ---');
-  console.log(JSON.stringify({
-    profile: PROFILE,
-    target: TARGET,
-    oursFrom: OURS_FROM,
-    byClass: summary,
-    rows: rows.map((r) => ({
-      name: r.name,
-      workload: r.workload,
-      ours: Object.fromEntries(Object.entries(r.ours).map(([k, v]) =>
-        [k, { seconds: v.seconds, count: v.count }])),
-      references: Object.fromEntries(Object.entries(r.refs).map(([k, v]) =>
-        [k, { seconds: v.seconds, count: v.count }]))
-    }))
-  }, null, 2));
+  const text = report(records);
+  console.log('');
+  console.log(text);
+  if (MARKDOWN) fs.writeFileSync(MARKDOWN, text);
 }
 
 main();

@@ -37,8 +37,9 @@ count, its own parameters and the expected result, and hands them to
 `run-r7rs-benchmark`, which runs the thunk that many times, **checks the result**, and
 prints the elapsed time measured with R7RS `current-jiffy`.
 
-Gambit and Racket are run exactly that way, with their own vendored preludes. This
-implementation differs in two respects, both in `benchmarks/lib/r7rs_harness.js`:
+The other Schemes are run that way, with their own vendored preludes, but where
+*The comparison's columns*, below, says otherwise. This implementation differs in two
+respects, both in `benchmarks/lib/r7rs_harness.js`:
 
 - The `(import ...)` form is removed, and the standard libraries are imported at the top
   level instead, as the REPL imports them (`withBenchmarkInterpreter` in
@@ -96,26 +97,96 @@ about 444 s an iteration interpreted, 12 s compiled, where Gambit takes 0.08 s).
 |---|---|
 | `read0` | Does not finish within the correctness runner's 120 s in either tier: it reads every two-character string from `a` and U+0000 to `a` and U+10FFFF, twice each, and exercises reader syntax we do not accept. It and `parsing` were also blocked on `read-char` and `peek-char` returning strings rather than characters; `parsing` runs since that was fixed. |
 
+## A program kept out of the means
+
+`slatex` runs everywhere and measures nothing: its input names `inputs/slatex-data/test`,
+which upstream's data and this copy do not have, so each iteration only searches for the
+file and prints its name, and its check accepts any result. The manifest marks it
+`inMeans: false`; it is reported, and left out of every mean.
+
 ## Running
 
 ```
 npm run benchmark:r7rs                  # this implementation, both tiers, by workload class
-npm run benchmark:r7rs-implementations  # both tiers against Gambit (gsi, C, JS), Racket and plain JS
+npm run benchmark:r7rs-implementations  # two of ours against Gambit (gsi, C, JS), Racket and plain JS
 ```
 
 Both accept `--profile full` to include the `slow` entries — programs with no parameter
 that can be reduced without changing what they measure — and `--target SECONDS` to change
 the calibration target.
 
-The comparison measures both of our tiers again unless told not to. Measuring us is most of
-its running time, and the references do not change when our code does, so it can take our
-figures from a saved `benchmark:r7rs` run instead; `--tiers interpreter` or `--tiers compiled`
-narrows it to one tier:
+### The comparison's columns
+
+`benchmarks/compare_r7rs.js` runs each program under columns, each a configuration of ours
+or another Scheme (`../lib/r7rs_columns.js`), chosen with `--columns`:
+
+- `default` — the interpreter with its libraries interpreted from source (`sjs-libsrc`), every
+  definition compiled before the clock starts (`sjs-upfront`), Gambit, Racket and plain
+  JavaScript, as this script has always run;
+- `stock` — every configuration of ours a user can run, and every other Scheme there is:
+  - `sjs-main`, `main`'s interpreter, from a copy of its tree that `../lib/main_snapshot.js`
+    extracts once (`--main-src DIR` gives one instead);
+  - `sjs-pure`, nothing of ours compiled, the library system's seed included;
+  - `sjs-interp`, the system compiled and the program interpreted, as `node repl.js --no-compile`;
+  - `sjs-tier`, the compiler tier as `node repl.js` runs it, its compiling timed with the program;
+  - `sjs-upfront`;
+  - `sjs-ahead`, the program built with `node repl.js --build` and run as one file;
+  - Gambit's interpreter and compilers to C and JavaScript;
+  - Racket CS in its three modes: machine code, `PLT_CS_JIT` and `PLT_CS_INTERP`;
+  - Chez Scheme compiled and Petite Chez interpreting;
+  - Chibi;
+  - Guile compiled with `-O3` and interpreting;
+  - BiwaScheme and LIPS, Schemes written in JavaScript;
+  - plain JavaScript;
+- `all`, or names separated by commas.
+
+A column whose Scheme is not installed is reported as not available, with the reason. LIPS
+is not looked for on `PATH`: `--lips` names its `bin/lips.js`, or `R7RS_LIPS` does.
+
+The other Schemes are given the programs as upstream's runner gives them, with upstream's
+preludes and postludes, vendored in `src/`, and upstream's commands, but for these:
+
+- **Chez Scheme 10 has no R7RS libraries.** Upstream ran it with its programs' imports
+  against a directory of libraries on its author's machine, never published. So Chez is
+  given upstream's wrapper for Petite Chez instead — R6RS, with an R7RS
+  `define-record-type` and the few R7RS names the programs use, the programs' imports
+  removed — run compiled, at upstream's `--optimize-level 2`. Its clock counts seconds as
+  exact fractions made from nanoseconds, so it resolves a nanosecond whatever its
+  `jiffies-per-second` of 1 says.
+- **BiwaScheme and LIPS**, which upstream does not run, get preludes of ours, in
+  `preludes/`: BiwaScheme's defines the clock and the two other names `common.scm` calls
+  that BiwaScheme lacks, and nothing else; LIPS's only names it. Neither can read the input
+  from standard input as the protocol does — BiwaScheme's `read` of a string port gives its
+  first datum every time, and LIPS's of standard input gives the first and ends the
+  program — so each is given its input as data, as a program built ahead of time is.
+- **Guile** is compiled with upstream's `guild compile -O3`, to a file of its own, which is
+  loaded; `guile-interp` runs the source with Guile's own compiling turned off.
+- **Racket** compiles each program when it loads it, in each mode, where upstream runs
+  `raco make` first: the time inside the program is the same, and the mode then applies to
+  the program.
+
+Each cell is calibrated, from a column of about the same speed where there is one, then
+measured again at the same count — five runs in all when one is under ten seconds, three
+under a minute, one beyond — the columns taking turns, and reported as its median, marked
+when its runs spread by more than 15% or its clock could not resolve them.
+
+### What a comparison records
+
+`--out FILE.jsonl` writes everything as it happens, a line of JSON each: a `session` record
+(machine, versions, commits, each column's clock); a `build` record of each build; a `run`
+record of **every run**, the calibrating ones too — its count, the total the program
+printed, the time per iteration, how long its process took, the load average, the lines
+the program printed its result with, and what failed — and a `cell` record of each cell's
+samples and median. `--resume` measures only the cells the file lacks; `--report-only FILE`
+reports from it; `--markdown FILE` writes the report as Markdown.
 
 ```
-npm run benchmark:r7rs > ours.log
-npm run benchmark:r7rs-implementations -- --ours ours.log
+node benchmarks/compare_r7rs.js --columns stock --profile full --out results.jsonl --markdown results.md
 ```
+
+The older `--tiers` and `--ours` still work with the default columns: `--tiers` narrows ours
+to `interpreter` or `compiled`, and `--ours` takes their figures from a saved
+`benchmark:r7rs` run instead of measuring them.
 
 ### Gambit's compiler
 
@@ -129,20 +200,13 @@ the harness runs each build at every calibrated count:
   `gsc -target wasm` reports the module unavailable.)
 
 The C build needs the C compiler Gambit was configured with, and a Homebrew Gambit names a
-versioned GCC — `gsc -exe` fails with
-`gcc-13: command not found` when a different one is installed. Any recent GCC works: put a
-link under the configured name ahead of it on `PATH`, for the run only. Passing `-cc` to
-`gsc` instead is not a substitute, since it also drops every C flag Gambit was configured
-with. The harness already passes the define that lets code from a newer compiler load into
-the older runtime; see `GSC_C_OPTIONS` in `../compare_r7rs.js`.
-
-```
-mkdir -p /tmp/gccshim && ln -sf "$(command -v gcc-16)" /tmp/gccshim/gcc-13
-PATH=/tmp/gccshim:$PATH npm run benchmark:r7rs-implementations
-```
-
-On macOS, if the comparison reports Gambit compiled to C as having no C toolchain, or the
-compiler reports that `xcodebuild` failed while looking for `as`, the selected Xcode lacks
-its compiler or is broken; `DEVELOPER_DIR=/Library/Developer/CommandLineTools` on the same
-command uses the Command Line Tools instead. If a trial build still fails, Gambit compiled
-to C is reported as not available, with the reason, and the comparison runs without it.
+versioned GCC — `gsc -exe` fails with `gcc-13: command not found` once Homebrew's GCC has
+moved on. The comparison sees to that itself: when the configured compiler is missing, it
+puts a link under that name to the newest `gcc-NN` installed ahead on the `PATH` of `gsc`,
+and nothing else, and on macOS gives `gsc` the Command Line Tools as its developer
+directory, since the selected Xcode may lack its compiler. Passing `-cc` to `gsc` instead
+is not a substitute, since it also drops every C flag Gambit was configured with. The
+harness also passes the define that lets code from a newer compiler load into the older
+runtime; see `GSC_C_OPTIONS` in `../lib/r7rs_columns.js`. If a trial build still fails,
+Gambit compiled to C is reported as not available, with the reason, and the comparison
+runs without it.

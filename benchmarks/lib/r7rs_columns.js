@@ -1,0 +1,533 @@
+/**
+ * Every configuration of this implementation, and every other Scheme, that the
+ * canonical R7RS comparison (`benchmarks/compare_r7rs.js`) can run a program
+ * under: a column of its table.
+ *
+ * ## Ours
+ *
+ * Each of ours runs a program in a process of its own, under a wall-clock
+ * budget, as `r7rs_worker.js` does:
+ *
+ *  - `sjs-main`: `main`'s interpreter, before the compiler effort
+ *    (`r7rs_main_worker.js`, over a copy of `main`'s tree, `main_snapshot.js`);
+ *  - `sjs-pure`, `sjs-interp`, `sjs-tier`, `sjs-upfront`, `sjs-libsrc`: this
+ *    branch in each of the modes `r7rs_harness.js` describes -- nothing
+ *    compiled; the system compiled and the program interpreted; the compiler
+ *    tier as `node repl.js` runs it; every definition compiled before the clock
+ *    starts; the libraries interpreted from source and the seed compiled;
+ *  - `sjs-ahead`: the program compiled ahead of time with `node repl.js --build`,
+ *    built once, its count read from the environment as it starts
+ *    (`assembleAhead`), and run as a user runs it, `node PROGRAM.mjs`.
+ *
+ * ## Others
+ *
+ * Each is given the program as upstream's runner gives it -- its prelude, the
+ * program, `common.scm`, its postlude, the shared postlude, and the input on
+ * standard input -- with upstream's prelude and postlude, vendored unmodified
+ * in `r7rs/src/`, and run by upstream's command, but where noted:
+ *
+ *  - Racket in its three modes, chosen by environment variable, each compiling
+ *    the program in its process: machine code (the default), `PLT_CS_JIT` (each
+ *    function compiled when first called), and `PLT_CS_INTERP` (interpreted).
+ *    Racket's own libraries are machine code in every mode.
+ *  - Chez Scheme 10 has no R7RS libraries, and upstream ran it against
+ *    libraries of its author's that were never published; so `chez` takes
+ *    upstream's wrapper for Petite Chez -- R6RS with an R7RS `define-record-type`
+ *    and the few R7RS names the programs use -- and runs it compiled, at
+ *    upstream's `--optimize-level 2`, and `petite`, Chez's interpreter, runs it
+ *    as upstream does.
+ *  - Guile, compiled with `guild compile -O3` and the result loaded, as upstream
+ *    compiles it, and `guile-interp`, Guile's evaluator on the source, never
+ *    compiled.
+ *  - Gambit compiled to C needs the C compiler Gambit was configured with,
+ *    which Homebrew names by version (`gcc-13`): when that one is not installed,
+ *    a link under its name to the newest `gcc-NN` there is, on the `PATH` of
+ *    `gsc` only, with the Command Line Tools as the developer directory. Passing
+ *    `gsc -cc` instead would drop every C flag Gambit was configured with.
+ *  - BiwaScheme and LIPS, two Schemes written in JavaScript, which upstream does
+ *    not run: each gets a prelude of this project's (`r7rs/preludes/`), the
+ *    program without its imports, and its input as data, since neither can read
+ *    it from standard input as the protocol does (`assembleEmbedded`).
+ *  - Plain JavaScript, for the few programs where that means something
+ *    (`r7rs/plain_js_kernels.js`).
+ */
+
+import { execFileSync, spawnSync } from 'child_process';
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
+
+import {
+  R7RS_DIR, assembleAhead, assembleEmbedded, assembleUpstream, buildInput, parseCsvLine
+} from './r7rs_protocol.js';
+import { PLAIN_JS_PROGRAMS } from '../r7rs/plain_js_kernels.js';
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.join(HERE, '..', '..');
+const WORKER = path.join(HERE, 'r7rs_worker.js');
+const MAIN_WORKER = path.join(HERE, 'r7rs_main_worker.js');
+
+/**
+ * Options for every build with `gsc` to C.
+ *
+ * Gambit refuses to load compiled code whose layout of the runtime's own
+ * structures differs from the runtime's, and a C compiler newer than the one
+ * that built the runtime can produce such code: one that supports
+ * `__attribute__((musttail))` (GCC 15 and later) switches how compiled code
+ * returns to the runtime, and the result is "Module is incompatible", or a
+ * standalone executable that exits with status 71 and prints nothing. This
+ * define is Gambit's own switch for code built by a different compiler than the
+ * runtime; it keeps the return path the runtime expects and changes nothing
+ * when the two compilers are the same.
+ * @type {string[]}
+ */
+const GSC_C_OPTIONS = ['-cc-options', '-D___SUPPORT_MULTIPLE_C_COMPILERS'];
+
+/**
+ * The resolution of the clock upstream's Petite Chez postlude gives: its
+ * `jiffies-per-second` is 1 and its `current-jiffy` an exact count of seconds
+ * made from the system clock's nanoseconds, so what it can resolve is a
+ * nanosecond, whatever its jiffies say.
+ * @type {number}
+ */
+const PETITE_RESOLUTION = 1e9;
+
+/** How long building one program may take, in milliseconds. */
+const BUILD_MS = 600000;
+
+/**
+ * A program that only reports its implementation's clock, in place of a
+ * benchmark: `common-postlude.scm` calls `run-benchmark`.
+ * @type {string}
+ */
+const CLOCK_PROGRAM = `(import (scheme base) (scheme write) (scheme time))
+(define (run-benchmark) (write (jiffies-per-second)) (newline))
+`;
+
+/**
+ * Whether a command is on `PATH`.
+ * @param {string} command - The command.
+ * @returns {boolean}
+ */
+export function onPath(command) {
+  try { execFileSync('which', [command], { stdio: 'pipe' }); return true; } catch { return false; }
+}
+
+/**
+ * The real path of a command on `PATH`, or null.
+ * @param {string} command - The command.
+ * @returns {string|null}
+ */
+function realPathOf(command) {
+  try {
+    return fs.realpathSync(execFileSync('which', [command], { encoding: 'utf8', stdio: 'pipe' }).trim());
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * The environment a process is given, without anything that would change how
+ * Racket compiles, and with the variables given.
+ * @param {Object<string, string>} [extra] - Variables to set.
+ * @returns {Object<string, string>}
+ */
+function cleanEnvironment(extra = {}) {
+  const env = { ...process.env };
+  for (const key of Object.keys(env)) {
+    if (/^(PLT_CS_|PLT_ZO|PLT_LINKLET_|PLTCOMPILEDROOTS)/.test(key)) delete env[key];
+  }
+  return { ...env, ...extra };
+}
+
+/**
+ * Runs a command and reads the result line it prints, under a budget.
+ * @param {string} command - The command.
+ * @param {string[]} commandArgs - Its arguments.
+ * @param {{input: (string|undefined), env: (Object|undefined), budget: number}} options -
+ *   Its standard input, its environment, and its budget in seconds.
+ * @returns {{seconds: (number|null), incorrect: boolean, error: (string|null)}}
+ */
+function runCommand(command, commandArgs, options) {
+  const start = performance.now();
+  const ran = spawnSync(command, commandArgs, {
+    cwd: R7RS_DIR, encoding: 'utf8', input: options.input ?? '', env: options.env ?? process.env,
+    timeout: options.budget * 1000, maxBuffer: 1 << 26, killSignal: 'SIGKILL'
+  });
+  const raw = { wallMs: performance.now() - start, lines: resultLines(ran.stdout ?? ''), status: ran.status };
+  const parsed = parseCsvLine(ran.stdout ?? '');
+  if (ran.error?.code === 'ETIMEDOUT' || ran.signal === 'SIGKILL') {
+    return { seconds: null, incorrect: false, error: `exceeded the ${options.budget}s budget`, ...raw };
+  }
+  if (parsed.seconds !== null || parsed.incorrect) return { ...parsed, error: null, ...raw };
+  const reason = `${ran.stderr ?? ''}\n${ran.stdout ?? ''}`.split('\n').map((l) => l.trim()).filter(Boolean);
+  return {
+    seconds: null, incorrect: false,
+    error: (reason.find((l) => /error|exception|unbound|not found|undefined|unknown|cannot|failed/i.test(l))
+      ?? reason[reason.length - 1] ?? ran.error?.message ?? `exited with status ${ran.status}`).slice(0, 300),
+    stderr: String(ran.stderr ?? '').slice(-2000),
+    ...raw
+  };
+}
+
+/**
+ * The lines of a run's output that say what it measured: `run-r7rs-benchmark`'s
+ * elapsed time by both its clocks, its result line, and a wrong result's report.
+ * Kept with every run, so that a figure can be traced to what printed it.
+ * @param {string} output - What the run printed.
+ * @returns {string[]}
+ */
+export function resultLines(output) {
+  return output.split('\n').filter((l) => /^(Elapsed time|\+!CSVLINE!\+|ERROR)/.test(l.trim())).map((l) => l.trim());
+}
+
+/**
+ * Runs one of our workers, which writes a JSON result.
+ * @param {string} worker - The worker's file.
+ * @param {Object} request - Its request.
+ * @param {number} budget - Seconds.
+ * @returns {Object} Its result, with `seconds`, `incorrect` and `error`.
+ */
+function runWorker(worker, request, budget) {
+  const start = performance.now();
+  const ran = spawnSync(process.execPath, [worker, JSON.stringify(request)], {
+    encoding: 'utf8', timeout: budget * 1000, maxBuffer: 1 << 26, killSignal: 'SIGKILL'
+  });
+  const wallMs = performance.now() - start;
+  if (ran.error?.code === 'ETIMEDOUT' || ran.signal === 'SIGKILL') {
+    return { seconds: null, incorrect: false, error: `exceeded the ${budget}s budget`, wallMs };
+  }
+  try {
+    return { ...JSON.parse(ran.stdout), wallMs };
+  } catch {
+    const reason = `${ran.stderr ?? ''}`.split('\n').map((l) => l.trim()).filter(Boolean);
+    return {
+      seconds: null, incorrect: false, error: (reason.find((l) => /Error/.test(l)) ?? reason[0] ?? 'no result').slice(0, 300),
+      stderr: String(ran.stderr ?? '').slice(-2000), wallMs
+    };
+  }
+}
+
+/**
+ * A column of ours that runs a program through `r7rs_worker.js` in a mode.
+ * @param {string} name - The column's name.
+ * @param {string} label - What it is.
+ * @param {string} mode - The harness mode.
+ * @returns {Object} The column.
+ */
+function workerColumn(name, label, mode) {
+  return {
+    name, label, ours: true, clock: () => 1000,
+    available: () => true,
+    prepare: () => ({}),
+    run: (state, bench, count, ctx) => runWorker(WORKER, { name: bench.name, params: bench.params, count, mode }, ctx.budget)
+  };
+}
+
+/**
+ * A column of another Scheme's that writes the program as upstream assembles
+ * it and runs it with its input on standard input.
+ * @param {Object} spec - `name`, `label`, `command` (on `PATH`), `wrapper`
+ *   (`assembleUpstream`'s), `extension`, and `run(file, ctx)` giving the
+ *   command and arguments, with optional `env` and `build(file, ctx)`, which
+ *   builds the program and gives what `run` takes in place of the file.
+ * @returns {Object} The column.
+ */
+function upstreamColumn(spec) {
+  const write = (dir, bench, suiteDir) => {
+    const file = path.join(dir, `${spec.name}-${bench.name}${spec.extension}`);
+    fs.writeFileSync(file, assembleUpstream(bench.name, spec.wrapper, suiteDir));
+    return file;
+  };
+  const prepare = (bench, ctx, suiteDir = R7RS_DIR) => {
+    const file = write(ctx.dir, bench, suiteDir);
+    if (!spec.build) return { target: file };
+    try {
+      const start = performance.now();
+      const target = spec.build(file, ctx);
+      return { target, buildMs: performance.now() - start, bytes: fs.statSync(target).size };
+    } catch (e) {
+      const detail = `${e.stderr ?? ''}${e.stdout ?? ''}`.split('\n').map((l) => l.trim()).find(Boolean);
+      return { refused: `the build failed: ${(detail ?? e.message ?? 'failed').slice(0, 200)}` };
+    }
+  };
+  const run = (state, bench, count, ctx) => {
+    let command, commandArgs;
+    try {
+      [command, commandArgs] = spec.run(state.target, ctx);
+    } catch (e) {
+      return { seconds: null, incorrect: false, error: e.message };
+    }
+    return runCommand(command, commandArgs, {
+      input: buildInput(bench.name, bench.params, count), budget: ctx.budget,
+      env: spec.env ? spec.env(ctx) : process.env
+    });
+  };
+  return {
+    name: spec.name, label: spec.label, ours: false, resolution: spec.resolution,
+    available: (ctx) => (onPath(spec.command) ? (spec.usable ? spec.usable(ctx) : true) : `${spec.command} not on PATH`),
+    prepare: (bench, ctx) => prepare(bench, ctx),
+    run,
+    clock: (ctx) => {
+      const state = prepare({ name: 'clock-probe', params: null }, ctx, ctx.probeSuite);
+      if (state.refused) return null;
+      const [command, commandArgs] = spec.run(state.target, ctx);
+      const ran = spawnSync(command, commandArgs, {
+        cwd: R7RS_DIR, encoding: 'utf8', input: '', timeout: 120000,
+        env: spec.env ? spec.env(ctx) : process.env
+      });
+      const value = parseInt(String(ran.stdout ?? '').trim().split('\n').pop(), 10);
+      return Number.isFinite(value) ? value : null;
+    }
+  };
+}
+
+/**
+ * A column of a Scheme written in JavaScript, given its input as data after a
+ * prelude of this project's.
+ * @param {Object} spec - `name`, `label`, `prelude` (a file in
+ *   `r7rs/preludes/`), and `script(ctx)`, the script Node runs, or null.
+ * @returns {Object} The column.
+ */
+function embeddedColumn(spec) {
+  const prelude = () => fs.readFileSync(path.join(R7RS_DIR, 'preludes', spec.prelude), 'utf8');
+  return {
+    name: spec.name, label: spec.label, ours: false,
+    available: (ctx) => (spec.script(ctx) ? true : spec.missing),
+    prepare: () => ({}),
+    run: (state, bench, count, ctx) => {
+      const file = path.join(ctx.dir, `${spec.name}-${bench.name}.scm`);
+      fs.writeFileSync(file, assembleEmbedded(bench.name, bench.params, count, prelude()));
+      return runCommand(process.execPath, [spec.script(ctx), file], { budget: ctx.budget });
+    },
+    clock: (ctx) => {
+      const file = path.join(ctx.dir, `${spec.name}-clock.scm`);
+      fs.writeFileSync(file, `${prelude()}\n(write (jiffies-per-second))\n(newline)\n`);
+      const ran = spawnSync(process.execPath, [spec.script(ctx), file], { encoding: 'utf8', timeout: 120000 });
+      const value = parseInt(String(ran.stdout ?? '').trim().split('\n').pop(), 10);
+      return Number.isFinite(value) ? value : null;
+    }
+  };
+}
+
+/**
+ * The environment `gsc` builds to C with: a link named for the C compiler
+ * Gambit was configured with, when that one is not installed, to the newest
+ * `gcc-NN` there is, first on `PATH`; and on macOS the Command Line Tools as
+ * the developer directory, since the selected Xcode may lack its compiler.
+ * @param {Object} ctx - The run's context, whose `dir` holds the link.
+ * @returns {Object<string, string>|string} The environment, or why there is none.
+ */
+export function gscEnvironment(ctx) {
+  if (ctx.gscEnv !== undefined) return ctx.gscEnv;
+  let env = { ...process.env };
+  try {
+    const configured = /'CC=([^']+)'/.exec(execFileSync('gsc', ['-v'], { encoding: 'utf8', stdio: 'pipe' }))?.[1];
+    if (configured && !onPath(configured)) {
+      const found = (process.env.PATH ?? '').split(':').filter((dir) => dir && fs.existsSync(dir))
+        .flatMap((dir) => fs.readdirSync(dir).filter((c) => /^gcc-\d+$/.test(c)).map((c) => path.join(dir, c)))
+        .sort((a, b) => Number(path.basename(b).slice(4)) - Number(path.basename(a).slice(4)));
+      if (found.length === 0) return (ctx.gscEnv = `${configured}, which Gambit was configured with, is not installed, nor any gcc-NN`);
+      const shim = path.join(ctx.dir, 'gcc-shim');
+      fs.mkdirSync(shim, { recursive: true });
+      const link = path.join(shim, configured);
+      if (!fs.existsSync(link)) fs.symlinkSync(fs.realpathSync(found[0]), link);
+      env = { ...env, PATH: `${shim}:${env.PATH}` };
+      ctx.gscShim = `${configured} -> ${fs.realpathSync(found[0])}`;
+    }
+  } catch (e) {
+    return (ctx.gscEnv = `gsc -v failed: ${e.message}`);
+  }
+  if (process.platform === 'darwin' && fs.existsSync('/Library/Developer/CommandLineTools/usr/bin/clang')) {
+    env.DEVELOPER_DIR = '/Library/Developer/CommandLineTools';
+  }
+  return (ctx.gscEnv = env);
+}
+
+/**
+ * Every column, in the order the comparison lists them.
+ * @type {Array<Object>}
+ */
+export const COLUMNS = [
+  {
+    name: 'sjs-main', label: "scheme-js, main's interpreter", ours: true, clock: () => 1000,
+    available: (ctx) => (ctx.mainSrc ? true : 'no copy of main'),
+    prepare: () => ({}),
+    run: (state, bench, count, ctx) => runWorker(MAIN_WORKER,
+      { name: bench.name, params: bench.params, count, mainSrc: ctx.mainSrc }, ctx.budget)
+  },
+  workerColumn('sjs-pure', 'scheme-js, nothing compiled', 'interp-pure'),
+  workerColumn('sjs-libsrc', 'scheme-js, libraries interpreted from source', 'interp-libsrc'),
+  workerColumn('sjs-interp', 'scheme-js, system compiled, program interpreted', 'interp'),
+  workerColumn('sjs-tier', 'scheme-js, compiler tier', 'tier'),
+  workerColumn('sjs-upfront', 'scheme-js, compiled before the clock', 'upfront'),
+  {
+    name: 'sjs-ahead', label: 'scheme-js, compiled ahead of time', ours: true, clock: () => 1000,
+    available: () => true,
+    prepare: (bench, ctx) => {
+      const program = path.join(ctx.dir, `ahead-${bench.name}.scm`);
+      const output = path.join(ctx.dir, `ahead-${bench.name}.mjs`);
+      fs.writeFileSync(program, assembleAhead(bench.name, bench.params, 1, 'scheme-js-4-ahead', R7RS_DIR,
+        { countFromEnvironment: true }));
+      const start = performance.now();
+      const built = spawnSync(process.execPath, ['repl.js', '--build', program, '-o', output],
+        { cwd: ROOT, encoding: 'utf8', timeout: BUILD_MS });
+      if (built.status !== 0) {
+        return { refused: `refused: ${(built.stderr || String(built.error)).trim().split('\n').join('; ').slice(0, 300)}` };
+      }
+      return { target: output, buildMs: performance.now() - start, bytes: fs.statSync(output).size };
+    },
+    run: (state, bench, count, ctx) => runCommand(process.execPath, [state.target],
+      { budget: ctx.budget, env: { ...process.env, R7RS_COUNT: String(count) } })
+  },
+  upstreamColumn({
+    name: 'gambit-gsi', label: 'Gambit, interpreter (gsi)', command: 'gsi', extension: '.scm',
+    wrapper: { prelude: 'GambitC-prelude.scm' },
+    run: (file) => ['gsi', [file]]
+  }),
+  upstreamColumn({
+    name: 'gambit-js', label: 'Gambit, compiled to JavaScript', command: 'gsc', extension: '.scm',
+    wrapper: { prelude: 'GambitC-prelude.scm' },
+    build: (file) => {
+      const out = file.replace(/\.scm$/, '.js');
+      execFileSync('gsc', ['-target', 'js', '-exe', '-o', out, file], { stdio: 'pipe', timeout: BUILD_MS });
+      return out;
+    },
+    run: (target) => [process.execPath, [target]]
+  }),
+  upstreamColumn({
+    name: 'gambit-c', label: 'Gambit, compiled to C', command: 'gsc', extension: '.scm',
+    wrapper: { prelude: 'GambitC-prelude.scm' },
+    usable: (ctx) => {
+      const env = gscEnvironment(ctx);
+      return typeof env === 'string' ? env : true;
+    },
+    build: (file, ctx) => {
+      const out = file.replace(/\.scm$/, '');
+      execFileSync('gsc', [...GSC_C_OPTIONS, '-exe', '-o', out, file], { stdio: 'pipe', timeout: BUILD_MS, env: gscEnvironment(ctx) });
+      return out;
+    },
+    run: (target) => [target, []]
+  }),
+  ...[['racket', 'Racket CS, machine code', {}],
+    ['racket-jit', 'Racket CS, JIT mode', { PLT_CS_JIT: '1' }],
+    ['racket-interp', 'Racket CS, interpreter mode', { PLT_CS_INTERP: '1' }]].map(([name, label, vars]) => upstreamColumn({
+    name, label, command: 'racket', extension: '.rkt',
+    wrapper: { prelude: 'Racket-prelude.scm' },
+    env: () => cleanEnvironment(vars),
+    // Compiled in the process from source, so the mode applies to the
+    // program: a `compiled/` directory beside it would be loaded instead.
+    run: (file) => {
+      if (fs.existsSync(path.join(path.dirname(file), 'compiled'))) {
+        throw new Error(`${path.dirname(file)}/compiled exists, and Racket would load it`);
+      }
+      return ['racket', [file]];
+    }
+  })),
+  upstreamColumn({
+    name: 'chez', label: 'Chez Scheme, compiled', command: 'chez', extension: '.scm',
+    wrapper: { prelude: 'Petite-Chez-prelude.scm', postlude: 'Petite-Chez-postlude.scm', stripImports: true },
+    run: (file) => ['chez', ['--optimize-level', '2', '--program', file]],
+    resolution: PETITE_RESOLUTION
+  }),
+  upstreamColumn({
+    name: 'petite', label: 'Petite Chez Scheme, interpreter', command: 'petite', extension: '.scm',
+    wrapper: { prelude: 'Petite-Chez-prelude.scm', postlude: 'Petite-Chez-postlude.scm', stripImports: true },
+    run: (file) => ['petite', ['--program', file]],
+    resolution: PETITE_RESOLUTION
+  }),
+  upstreamColumn({
+    name: 'chibi', label: 'Chibi Scheme, interpreter', command: 'chibi-scheme', extension: '.scm',
+    wrapper: { prelude: 'Chibi-prelude.scm', postlude: 'Chibi-postlude.scm' },
+    run: (file) => ['chibi-scheme', ['-m', 'scheme.load', '-e', `(load "${file}")`]]
+  }),
+  upstreamColumn({
+    name: 'guile', label: 'Guile, compiled (-O3)', command: 'guild', extension: '.scm',
+    wrapper: { prelude: 'Guile-prelude.scm' },
+    env: () => ({ ...process.env, GC_INITIAL_HEAP_SIZE: '100000000', GUILE_AUTO_COMPILE: '0' }),
+    build: (file) => {
+      const out = file.replace(/\.scm$/, '.go');
+      execFileSync('guild', ['compile', '-O3', '-o', out, file], { stdio: 'pipe', timeout: BUILD_MS });
+      return out;
+    },
+    run: (target) => ['guile', ['--no-auto-compile', '-c', `(load-compiled "${target}")`]]
+  }),
+  upstreamColumn({
+    name: 'guile-interp', label: 'Guile, interpreter', command: 'guile', extension: '.scm',
+    wrapper: { prelude: 'Guile-prelude.scm' },
+    env: () => ({ ...process.env, GC_INITIAL_HEAP_SIZE: '100000000', GUILE_AUTO_COMPILE: '0' }),
+    run: (file) => ['guile', ['--no-auto-compile', file]]
+  }),
+  embeddedColumn({
+    name: 'biwascheme', label: 'BiwaScheme, interpreter (JavaScript)', prelude: 'BiwaScheme-prelude.scm',
+    script: (ctx) => ctx.biwas ?? (ctx.biwas = realPathOf('biwas')),
+    missing: 'biwas not on PATH'
+  }),
+  embeddedColumn({
+    name: 'lips', label: 'LIPS, interpreter (JavaScript)', prelude: 'LIPS-prelude.scm',
+    script: (ctx) => ctx.lips,
+    missing: 'no LIPS: give --lips PATH-TO-lips.js, or R7RS_LIPS'
+  }),
+  {
+    name: 'plain-js', label: 'plain JavaScript', ours: false, clock: () => 1000,
+    available: () => true,
+    supports: (bench) => PLAIN_JS_PROGRAMS.includes(bench.name),
+    prepare: () => ({}),
+    run: (state, bench, count, ctx) => runCommand(process.execPath,
+      [path.join(R7RS_DIR, 'plain_js_kernels.js'), bench.name],
+      { input: buildInput(bench.name, bench.params, count), budget: ctx.budget })
+  }
+];
+
+/**
+ * Makes a copy of the suite's `src/` in which the program `clock-probe` reports
+ * its implementation's clock, for asking each column's clock the way it runs a
+ * program.
+ * @param {string} dir - Where to make it.
+ * @returns {string} The copy's root, a suite directory.
+ */
+export function makeProbeSuite(dir) {
+  const root = path.join(dir, 'probe-suite');
+  fs.mkdirSync(path.join(root, 'src'), { recursive: true });
+  for (const file of fs.readdirSync(path.join(R7RS_DIR, 'src'))) {
+    const link = path.join(root, 'src', file);
+    if (!fs.existsSync(link)) fs.symlinkSync(path.join(R7RS_DIR, 'src', file), link);
+  }
+  fs.writeFileSync(path.join(root, 'src', 'clock-probe.scm'), CLOCK_PROGRAM);
+  return root;
+}
+
+/**
+ * The columns compared, by group, as the comparison reports them: what each of
+ * ours is set beside, and why.
+ * @type {Array<{title: string, ours: string[], theirs: string[], about: string}>}
+ */
+export const GROUPS = [
+  {
+    title: 'Interpreters, the program interpreted',
+    ours: ['sjs-main', 'sjs-pure', 'sjs-interp'],
+    theirs: ['biwascheme', 'lips', 'gambit-gsi', 'racket-interp', 'petite', 'chibi', 'guile-interp'],
+    about: "BiwaScheme and LIPS are interpreters on the same V8; the rest interpret on a native runtime, their own libraries compiled, as sjs-interp's are"
+  },
+  {
+    title: 'Compiling as the program runs',
+    ours: ['sjs-tier'],
+    theirs: ['racket-jit', 'guile'],
+    about: "Racket's JIT mode compiles each function when it is first called; Guile runs code compiled to bytecode and compiles hot code to machine code"
+  },
+  {
+    title: 'Compiled, on V8',
+    ours: ['sjs-ahead', 'sjs-upfront'],
+    theirs: ['gambit-js', 'plain-js'],
+    about: 'Gambit compiled to JavaScript runs on the same Node; plain JavaScript is what V8 does with hand-written code, for seven programs'
+  },
+  {
+    title: 'Compiled to machine code, for scale',
+    ours: ['sjs-ahead'],
+    theirs: ['racket', 'chez', 'gambit-c'],
+    about: 'Native compilers, which no Scheme on V8 is expected to reach'
+  }
+];
+
+/** The progression of our configurations, oldest and least compiled first. @type {string[]} */
+export const PROGRESSION = ['sjs-main', 'sjs-pure', 'sjs-interp', 'sjs-tier', 'sjs-upfront', 'sjs-ahead'];

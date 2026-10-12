@@ -112,3 +112,69 @@ export function summarizeByClass(rows, tiers, references) {
   }
   return summary;
 }
+
+/**
+ * The median of a cell's samples.
+ * @param {number[]} values - The samples.
+ * @returns {number|null} The median, or null if there are none.
+ */
+export function median(values) {
+  if (values.length === 0) return null;
+  const sorted = [...values].sort((a, b) => a - b);
+  const middle = Math.floor(sorted.length / 2);
+  return sorted.length % 2 === 1 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
+}
+
+/**
+ * How far apart a cell's samples are: the largest over the smallest. A cell
+ * whose samples disagree by more than a few percent is reported as unsteady,
+ * since its median may be a machine's mood rather than the program's.
+ * @param {number[]} values - The samples.
+ * @returns {number|null} The ratio, or null with fewer than two samples.
+ */
+export function spread(values) {
+  if (values.length < 2) return null;
+  const least = Math.min(...values);
+  return least > 0 ? Math.max(...values) / least : null;
+}
+
+/**
+ * The comparison's table, from the records it writes as each cell is measured
+ * (`compare_r7rs.js --out`): one row per program, in the order met, with each
+ * column's latest record -- a run resumed measures a cell again only when it
+ * had none, but a cell measured twice keeps the later.
+ * @param {Array<Object>} records - The records; those not of a cell are skipped.
+ * @returns {Array<{name: string, workload: string, inMeans: boolean,
+ *   cells: Object<string, Object>}>}
+ */
+export function rowsFromRecords(records) {
+  const rows = new Map();
+  for (const record of records) {
+    if (record.type !== 'cell') continue;
+    if (!rows.has(record.program)) {
+      rows.set(record.program, { name: record.program, workload: record.workload, inMeans: true, cells: {} });
+    }
+    const row = rows.get(record.program);
+    if (record.inMeans === false) row.inMeans = false;
+    row.cells[record.column] = record;
+  }
+  return [...rows.values()];
+}
+
+/**
+ * Per workload class, how columns of ours compare with columns of theirs:
+ * `summarizeByClass` over the rows' cells, each cell's time its median, and a
+ * program whose row says it is kept out of the means left out.
+ * @param {Array<{workload: string, inMeans: boolean, cells: Object<string, {seconds: (number|null)}>}>} rows -
+ *   As `rowsFromRecords` gives them.
+ * @param {string[]} ours - Columns whose times are the numerators.
+ * @param {string[]} theirs - Columns whose times are the denominators.
+ * @returns {Array<Object>} As `summarizeByClass` gives it, `tier` naming our
+ *   column and `reference` theirs.
+ */
+export function summarizeColumns(rows, ours, theirs) {
+  const seconds = (row) => Object.fromEntries(Object.entries(row.cells).map(([k, v]) => [k, v.seconds ?? null]));
+  const kept = rows.filter((row) => row.inMeans !== false)
+    .map((row) => ({ name: row.name, workload: row.workload, ours: seconds(row), refs: seconds(row) }));
+  return summarizeByClass(kept, ours, theirs);
+}

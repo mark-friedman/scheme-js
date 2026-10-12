@@ -14,7 +14,11 @@ import {
   extractJsonResults,
   oursFromR7rsResults,
   geometricMean,
-  summarizeByClass
+  summarizeByClass,
+  median,
+  spread,
+  rowsFromRecords,
+  summarizeColumns
 } from '../../benchmarks/lib/r7rs_compare.js';
 import { assert } from '../harness/helpers.js';
 
@@ -112,4 +116,35 @@ export function runR7rsCompareTests(logger) {
   assert(logger, 'classes appear in the order the programs do',
     summary.map((s) => s.workload).filter((w, i, all) => all.indexOf(w) === i).join(','),
     'call,bignum');
+
+  // === A cell's samples ===
+
+  assert(logger, 'median of nothing is null', median([]), null);
+  assert(logger, 'median of an odd number of samples is the middle one', median([3, 1, 2]), 2);
+  assert(logger, 'median of an even number is the mean of the middle two', median([4, 1, 3, 2]), 2.5);
+  assert(logger, 'spread is the largest sample over the smallest', spread([2, 3, 2.5]), 1.5);
+  assert(logger, 'spread of one sample is null: nothing to spread', spread([2]), null);
+
+  // === Records written as cells are measured ===
+
+  {
+    const records = [
+      { type: 'session', commit: 'abc' },
+      { type: 'cell', program: 'fib', workload: 'call', column: 'sjs-tier', seconds: 0.004 },
+      { type: 'cell', program: 'fib', workload: 'call', column: 'racket', seconds: 0.001 },
+      { type: 'cell', program: 'slatex', workload: 'string', column: 'racket', seconds: 0.002, inMeans: false },
+      { type: 'cell', program: 'fib', workload: 'call', column: 'sjs-tier', seconds: 0.003 }
+    ];
+    const rows = rowsFromRecords(records);
+    assert(logger, 'rowsFromRecords keeps one row per program, in the order met',
+      rows.map((r) => r.name).join(','), 'fib,slatex');
+    assert(logger, 'a cell measured again replaces the earlier record (a resumed run)',
+      rows[0].cells['sjs-tier'].seconds, 0.003);
+    assert(logger, 'a program kept out of the means says so', rows[1].inMeans, false);
+    const pairs = summarizeColumns(rows, ['sjs-tier'], ['racket']);
+    assert(logger, 'summarizeColumns compares a column of ours with one of theirs (0.003/0.001)',
+      Math.abs(pairs[0].geometricMean - 3) < 1e-12, true);
+    assert(logger, 'and leaves a program out of the means when its row says to',
+      pairs.length, 1);
+  }
 }

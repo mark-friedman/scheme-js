@@ -51,7 +51,9 @@ const BUDGET_MS = 300000;
  */
 function underTier(bench, count) {
   const request = JSON.stringify({ name: bench.name, params: bench.params, count, useCompiler: true });
-  return JSON.parse(execFileSync(process.execPath, ['--expose-gc', R7RS_WORKER, request],
+  // With Node's flags as the program built ahead of time is run with, none,
+  // so that the two differ only in how the program was compiled.
+  return JSON.parse(execFileSync(process.execPath, [R7RS_WORKER, request],
     { timeout: BUDGET_MS, maxBuffer: 1 << 26 }).toString());
 }
 

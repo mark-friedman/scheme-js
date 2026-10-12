@@ -53,6 +53,9 @@
  *   when the benchmark size is too slow to run on every commit. Same form as
  *   `params`, and its expected result comes from Gambit for the same reason.
  * @property {string} [note] - Why the size was changed, or what blocks it.
+ * @property {boolean} [inMeans] - False for a program that runs but measures
+ *   nothing worth averaging, which a comparison reports and leaves out of its
+ *   means.
  */
 
 /**
@@ -237,8 +240,10 @@ export const R7RS_BENCHMARKS = [
   },
 
   {
-    name: 'slatex', workload: 'string', status: 'ok', params: null,
-    note: '`slatex.ormap` and friends, read with dot notation off'
+    name: 'slatex', workload: 'string', status: 'ok', params: null, inMeans: false,
+    note: '`slatex.ormap` and friends, read with dot notation off. Kept out of every mean: its '
+      + 'input, inputs/slatex-data/, is not vendored, so each iteration only looks for the file and '
+      + 'prints its name, and its check accepts any result'
   },
 
   // --- Continuations --------------------------------------------------------
