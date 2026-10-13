@@ -97,12 +97,19 @@ about 444 s an iteration interpreted, 12 s compiled, where Gambit takes 0.08 s).
 |---|---|
 | `read0` | Does not finish within the correctness runner's 120 s in either tier: it reads every two-character string from `a` and U+0000 to `a` and U+10FFFF, twice each, and exercises reader syntax we do not accept. It and `parsing` were also blocked on `read-char` and `peek-char` returning strings rather than characters; `parsing` runs since that was fixed. |
 
-## A program kept out of the means
+## A program that writes files
 
-`slatex` runs everywhere and measures nothing: its input names `inputs/slatex-data/test`,
-which upstream's data and this copy do not have, so each iteration only searches for the
-file and prints its name, and its check accepts any result. The manifest marks it
-`inMeans: false`; it is reported, and left out of every mean.
+`slatex` typesets `inputs/slatex-data/test.tex`, SLaTeX's manual, which upstream keeps beside
+the inputs and this copy vendored on 2026-10-13, with `slatex.sty`, from the same commit:
+until then each iteration only searched for the missing file. It writes auxiliary files
+into `outputs/` under where it runs, under new names each iteration -- thousands in a long
+run -- so every harness runs it in `outputs/slatex/`, which git ignores, with `inputs/`
+linked into it and an `outputs/` of its own, keeping them apart from `ray`'s
+(`workingDirectory` in `../lib/r7rs_protocol.js`). Its check accepts any result, as upstream's does: its time is
+of real work, but an answer it gets wrong is not caught.
+
+The manifest's `inMeans: false` keeps a program that measures nothing out of every mean;
+no program has it now.
 
 ## Running
 
@@ -177,8 +184,9 @@ when its runs spread by more than 15% or its clock could not resolve them.
 record of **every run**, the calibrating ones too — its count, the total the program
 printed, the time per iteration, how long its process took, the load average, the lines
 the program printed its result with, and what failed — and a `cell` record of each cell's
-samples and median. `--resume` measures only the cells the file lacks; `--report-only FILE`
-reports from it; `--markdown FILE` writes the report as Markdown.
+samples and median. `--resume` measures only the cells the file lacks, and with `--again`
+measures the programs `--only` names again, their new cells replacing the old;
+`--report-only FILE` reports from it; `--markdown FILE` writes the report as Markdown.
 
 ```
 node benchmarks/compare_r7rs.js --columns stock --profile full --out results.jsonl --markdown results.md

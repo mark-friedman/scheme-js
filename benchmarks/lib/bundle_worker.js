@@ -11,17 +11,18 @@
  *
  * Usage (not intended to be run by hand):
  *   node benchmarks/lib/bundle_worker.js '<json request>'
- * where the request is `{entry, source}`: the entry's path, and the program.
+ * where the request is `{entry, source, name}`: the entry's path, the program,
+ * and its name in the suite.
  */
 
 import { pathToFileURL } from 'url';
-import { R7RS_DIR } from './r7rs_harness.js';
+import { workingDirectory } from './r7rs_harness.js';
+
+const { entry, source, name } = JSON.parse(process.argv[2]);
 
 // Several programs open their data by a path relative to the suite's root,
-// as r7rs_worker.js says.
-process.chdir(R7RS_DIR);
-
-const { entry, source } = JSON.parse(process.argv[2]);
+// and one writes files where it runs (`workingDirectory`).
+process.chdir(workingDirectory(name));
 const page = await import(pathToFileURL(entry).href);
 await page.loadCompiler();
 page.setUserCodeCompilation(true);

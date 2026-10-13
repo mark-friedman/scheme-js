@@ -58,7 +58,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 
 import {
-  R7RS_DIR, assembleAhead, assembleEmbedded, assembleUpstream, buildInput, parseCsvLine
+  R7RS_DIR, assembleAhead, assembleEmbedded, assembleUpstream, buildInput, parseCsvLine, workingDirectory
 } from './r7rs_protocol.js';
 import { PLAIN_JS_PROGRAMS } from '../r7rs/plain_js_kernels.js';
 
@@ -94,6 +94,25 @@ const PETITE_RESOLUTION = 1e9;
 
 /** How long building one program may take, in milliseconds. */
 const BUILD_MS = 600000;
+
+/**
+ * How long Gambit's build of one program to C may take, in milliseconds:
+ * `compiler`, 459 KB of Scheme, becomes C that GCC takes more than ten minutes
+ * over.
+ */
+const C_BUILD_MS = 2400000;
+
+/**
+ * Stops whatever a build left running when it was stopped: stopping `gsc`
+ * leaves the C compiler it started at work on its file, which, compiling
+ * `compiler`, kept a core busy for many minutes of the measurements after it.
+ * Everything a build starts names its program's file, in a scratch directory
+ * of the comparison's own, so that is what is looked for.
+ * @param {string} file - The program's file.
+ */
+function stopWhatBuilds(file) {
+  spawnSync('pkill', ['-KILL', '-f', file.replace(/\.scm$/, '')], { stdio: 'ignore' });
+}
 
 /**
  * A program that only reports its implementation's clock, in place of a
@@ -144,14 +163,15 @@ function cleanEnvironment(extra = {}) {
  * Runs a command and reads the result line it prints, under a budget.
  * @param {string} command - The command.
  * @param {string[]} commandArgs - Its arguments.
- * @param {{input: (string|undefined), env: (Object|undefined), budget: number}} options -
- *   Its standard input, its environment, and its budget in seconds.
+ * @param {{input: (string|undefined), env: (Object|undefined), budget: number, cwd: (string|undefined)}} options -
+ *   Its standard input, its environment, its budget in seconds, and where it
+ *   runs, the suite's directory unless given.
  * @returns {{seconds: (number|null), incorrect: boolean, error: (string|null)}}
  */
 function runCommand(command, commandArgs, options) {
   const start = performance.now();
   const ran = spawnSync(command, commandArgs, {
-    cwd: R7RS_DIR, encoding: 'utf8', input: options.input ?? '', env: options.env ?? process.env,
+    cwd: options.cwd ?? R7RS_DIR, encoding: 'utf8', input: options.input ?? '', env: options.env ?? process.env,
     timeout: options.budget * 1000, maxBuffer: 1 << 26, killSignal: 'SIGKILL'
   });
   const raw = { wallMs: performance.now() - start, lines: resultLines(ran.stdout ?? ''), status: ran.status };
@@ -260,7 +280,7 @@ function upstreamColumn(spec) {
     }
     return runCommand(command, commandArgs, {
       input: buildInput(bench.name, bench.params, count), budget: ctx.budget,
-      env: spec.env ? spec.env(ctx) : process.env
+      env: spec.env ? spec.env(ctx) : process.env, cwd: workingDirectory(bench.name)
     });
   };
   return {
@@ -298,7 +318,7 @@ function embeddedColumn(spec) {
     run: (state, bench, count, ctx) => {
       const file = path.join(ctx.dir, `${spec.name}-${bench.name}.scm`);
       fs.writeFileSync(file, assembleEmbedded(bench.name, bench.params, count, prelude()));
-      return runCommand(process.execPath, [spec.script(ctx), file], { budget: ctx.budget });
+      return runCommand(process.execPath, [spec.script(ctx), file], { budget: ctx.budget, cwd: workingDirectory(bench.name) });
     },
     clock: (ctx) => {
       const file = path.join(ctx.dir, `${spec.name}-clock.scm`);
@@ -378,7 +398,7 @@ export const COLUMNS = [
       return { target: output, buildMs: performance.now() - start, bytes: fs.statSync(output).size };
     },
     run: (state, bench, count, ctx) => runCommand(process.execPath, [state.target],
-      { budget: ctx.budget, env: { ...process.env, R7RS_COUNT: String(count) } })
+      { budget: ctx.budget, env: { ...process.env, R7RS_COUNT: String(count) }, cwd: workingDirectory(bench.name) })
   },
   upstreamColumn({
     name: 'gambit-gsi', label: 'Gambit, interpreter (gsi)', command: 'gsi', extension: '.scm',
@@ -404,7 +424,12 @@ export const COLUMNS = [
     },
     build: (file, ctx) => {
       const out = file.replace(/\.scm$/, '');
-      execFileSync('gsc', [...GSC_C_OPTIONS, '-exe', '-o', out, file], { stdio: 'pipe', timeout: BUILD_MS, env: gscEnvironment(ctx) });
+      try {
+        execFileSync('gsc', [...GSC_C_OPTIONS, '-exe', '-o', out, file], { stdio: 'pipe', timeout: C_BUILD_MS, env: gscEnvironment(ctx) });
+      } catch (e) {
+        stopWhatBuilds(file);
+        throw e;
+      }
       return out;
     },
     run: (target) => [target, []]

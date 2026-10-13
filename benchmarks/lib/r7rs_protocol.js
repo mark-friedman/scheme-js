@@ -28,6 +28,8 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 
+import { R7RS_BENCHMARKS } from '../r7rs/manifest.js';
+
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 /** Default location of the vendored suite. */
@@ -51,6 +53,35 @@ function importExtent(source) {
     }
   }
   return null;
+}
+
+/**
+ * The directory a program runs in. Upstream runs every program from the
+ * suite's root, and several open their data by a path relative to it --
+ * `dynamic` reads "inputs/dynamic.data", `read1` "inputs/parsing.data" -- so
+ * that is where one runs, rather than rewriting paths inside sources meant to
+ * stay verbatim. A program that writes many files (`writesFiles` in the
+ * manifest) -- `slatex` writes auxiliary files into `outputs/` under where it
+ * runs, under new names each iteration, thousands in a long run -- runs in a
+ * directory of its own under the suite's `outputs/`, which git ignores, with
+ * the suite's `inputs/` linked into it and an `outputs/` of its own, so that
+ * its paths mean what they mean from the root and its files are kept together
+ * apart from the others'.
+ * @param {string} name - Program name.
+ * @param {string} [dir] - Suite directory.
+ * @returns {string} The directory.
+ */
+export function workingDirectory(name, dir = R7RS_DIR) {
+  const bench = R7RS_BENCHMARKS.find((b) => b.name === name);
+  if (!bench?.writesFiles) return dir;
+  const own = path.join(dir, 'outputs', name);
+  fs.mkdirSync(path.join(own, 'outputs'), { recursive: true });
+  try {
+    fs.symlinkSync(path.join('..', '..', 'inputs'), path.join(own, 'inputs'));
+  } catch (e) {
+    if (e.code !== 'EEXIST') throw e;
+  }
+  return own;
 }
 
 /**

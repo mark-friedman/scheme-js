@@ -61,7 +61,7 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { withBenchmarkInterpreter, PROGRAM_DIR } from './lib/harness.js';
-import { assembleParts, R7RS_DIR } from './lib/r7rs_harness.js';
+import { assembleParts, R7RS_DIR, workingDirectory } from './lib/r7rs_harness.js';
 import { countPrimitives, coverage, silenced, silencedNow, testEnvironment } from './lib/coverage.js';
 import { BENCHMARKS } from './programs/manifest.js';
 import { R7RS_BENCHMARKS } from './r7rs/manifest.js';
@@ -176,7 +176,7 @@ if (ONLY.includes('canonical')) {
     const counts = withBenchmarkInterpreter({}, (pair) => {
       pair.run(prelude);
       // Run where the suite keeps its data files, which some programs open.
-      process.chdir(R7RS_DIR);
+      process.chdir(workingDirectory(bench.name));
       try {
         return counted(pair, body);
       } finally {

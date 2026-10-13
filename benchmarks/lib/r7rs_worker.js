@@ -19,7 +19,7 @@
  *   node benchmarks/lib/r7rs_worker.js '<json request>'
  */
 
-import { runR7rsBenchmark, R7RS_DIR } from './r7rs_harness.js';
+import { runR7rsBenchmark, workingDirectory } from './r7rs_harness.js';
 
 /**
  * The lines of a run's output that say what it measured, as
@@ -30,13 +30,12 @@ import { runR7rsBenchmark, R7RS_DIR } from './r7rs_harness.js';
 const resultLines = (output) => output.split('\n')
   .filter((l) => /^(Elapsed time|\+!CSVLINE!\+|ERROR)/.test(l.trim())).map((l) => l.trim());
 
-// Several programs open their data by a path relative to the suite root --
-// `dynamic` reads "inputs/dynamic.data", `read1` reads "inputs/parsing.data".
-// Upstream runs every benchmark from that directory, so we do too, rather than
-// rewriting paths inside vendored sources that are meant to stay verbatim.
-process.chdir(R7RS_DIR);
-
 const request = JSON.parse(process.argv[2]);
+
+// Where upstream runs the program: the suite's root, whose data files several
+// programs open by relative paths, or a directory of its own for one that
+// writes files (`workingDirectory`).
+process.chdir(workingDirectory(request.name));
 
 // The workload's own output would otherwise be interleaved with the result.
 const chunks = [];

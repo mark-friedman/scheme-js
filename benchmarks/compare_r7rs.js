@@ -61,13 +61,14 @@
  * iteration, how long the process took, the load average, the lines the
  * program printed its result with, and what failed; and a `cell` record of
  * each finished cell, its samples and their median. `--resume` measures only
- * the cells the file lacks, so a run of hours survives being stopped;
+ * the cells the file lacks, so a run of hours survives being stopped, and with
+ * `--again` measures the programs chosen again, whose new cells replace the old;
  * `--report-only FILE` reports from such a file, and `--markdown FILE` writes
  * the report as Markdown too.
  *
  * Usage: node benchmarks/compare_r7rs.js [--profile default|full] [--target SECONDS]
  *          [--only name,name] [--columns default|stock|all|name,name] [--budget SECONDS]
- *          [--out FILE.jsonl] [--resume] [--report-only FILE.jsonl] [--markdown FILE.md]
+ *          [--out FILE.jsonl] [--resume [--again]] [--report-only FILE.jsonl] [--markdown FILE.md]
  *          [--main-src DIR] [--lips PATH] [--max-load N] [--probe]
  *          [--tiers interpreter,compiled] [--ours RUN_R7RS_OUTPUT]
  *
@@ -111,6 +112,7 @@ const MARKDOWN = valueOf('--markdown', null);
 const MAX_LOAD = parseFloat(valueOf('--max-load', '1.5'));
 const PROBE = args.includes('--probe');
 const TIERS = valueOf('--tiers', null);
+const AGAIN = args.includes('--again');
 const OURS_FROM = valueOf('--ours', null);
 
 /** Above this, a cell's samples disagree too much for its median to be trusted. */
@@ -273,8 +275,12 @@ function measureProgram(bench, columns, ctx, done, write) {
   // Every run, the calibrating ones too, is written as it is made, raw: its
   // count, its total time as the program printed it, how long the process
   // took, and the lines that printed it. A cell's figure is made from these.
+  // A run that reports an error alongside its time -- a configuration that
+  // was not the one named, a procedure the compiler failed on -- is written
+  // with its time, and is not a measurement.
   const runOnce = (cell, count, phase) => {
     const result = cell.column.run(cell.state, bench, count, ctx);
+    const measured = result.error ? { ...result, seconds: null } : result;
     write({
       type: 'run', program: bench.name, workload: bench.workload, column: cell.column.name, phase, count,
       at: new Date().toISOString(), load: os.loadavg()[0],
@@ -282,7 +288,7 @@ function measureProgram(bench, columns, ctx, done, write) {
       incorrect: Boolean(result.incorrect), error: result.error ?? null, wallMs: result.wallMs ?? null,
       status: result.status ?? null, lines: result.lines ?? [], stderr: result.stderr ?? null, ...extraOf(result)
     });
-    return result;
+    return measured;
   };
   // Calibration, each column from a hint where it has one.
   for (const column of calibrationOrder(columns)) {
@@ -552,7 +558,10 @@ function main() {
     mainCommit, gscShim: ctx.gscShim ?? null, versions: versions(), clocks: ctx.clocks,
     columns: usable.map((c) => c.name), unavailable: Object.fromEntries([...usability].filter(([, v]) => v !== true))
   });
-  const done = new Set(records.filter((r) => r.type === 'cell').map((r) => `${r.program}/${r.column}`));
+  // With `--again`, the programs chosen are measured again even where the file
+  // has them, and the new cells replace the old in the report.
+  const done = new Set(records.filter((r) => r.type === 'cell' && !(AGAIN && benchmarks.some((b) => b.name === r.program)))
+    .map((r) => `${r.program}/${r.column}`));
   if (OURS_FROM) for (const key of oursFromFile(benchmarks, usable, write)) done.add(key);
 
   console.log('');

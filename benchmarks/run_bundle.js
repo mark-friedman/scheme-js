@@ -68,11 +68,12 @@ function reading(output, error) {
  * Runs a benchmark through an entry in Node, in a process of its own.
  * @param {string} entry - `source` or `bundle`.
  * @param {string} source - The program.
+ * @param {string} name - Its name in the suite.
  * @returns {{seconds: (number|null), error: (string|null)}}
  */
-function inNode(entry, source) {
+function inNode(entry, source, name) {
   try {
-    const request = JSON.stringify({ entry: path.join(ROOT, ENTRIES[entry]), source });
+    const request = JSON.stringify({ entry: path.join(ROOT, ENTRIES[entry]), source, name });
     const result = JSON.parse(execFileSync(process.execPath, [WORKER, request],
       { cwd: ROOT, timeout: BUDGET_MS, maxBuffer: 1 << 26 }).toString());
     return reading(result.output, result.error);
@@ -191,14 +192,14 @@ try {
   for (const bench of selectBenchmarks(PROFILE)) {
     if (only !== null && !only.includes(bench.name)) continue;
     const at = (count) => assembleProgram(bench.name, bench.params, count, 'scheme-js-4');
-    const calibrated = calibrate((count) => inNode('source', at(count)), TARGET);
+    const calibrated = calibrate((count) => inNode('source', at(count), bench.name), TARGET);
     if (calibrated.seconds === null) {
       console.log(`${bench.name.padEnd(12)} did not run: ${calibrated.result.error}`);
       continue;
     }
     const count = calibrated.count;
     const source = at(count);
-    const runs = [calibrated.result, inNode('bundle', source)];
+    const runs = [calibrated.result, inNode('bundle', source, bench.name)];
     if (BROWSER) {
       runs.push(await inChrome(browser, served.port, 'source', source));
       runs.push(await inChrome(browser, served.port, 'bundle', source));

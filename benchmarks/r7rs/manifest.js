@@ -56,6 +56,9 @@
  * @property {boolean} [inMeans] - False for a program that runs but measures
  *   nothing worth averaging, which a comparison reports and leaves out of its
  *   means.
+ * @property {boolean} [writesFiles] - True for a program that writes many
+ *   files where it runs, which then runs in a directory of its own
+ *   (`workingDirectory` in `benchmarks/lib/r7rs_protocol.js`).
  */
 
 /**
@@ -240,10 +243,10 @@ export const R7RS_BENCHMARKS = [
   },
 
   {
-    name: 'slatex', workload: 'string', status: 'ok', params: null, inMeans: false,
-    note: '`slatex.ormap` and friends, read with dot notation off. Kept out of every mean: its '
-      + 'input, inputs/slatex-data/, is not vendored, so each iteration only looks for the file and '
-      + 'prints its name, and its check accepts any result'
+    name: 'slatex', workload: 'string', status: 'ok', params: null, writesFiles: true,
+    note: '`slatex.ormap` and friends, read with dot notation off. Typesets inputs/slatex-data/test.tex, '
+      + "SLaTeX's manual, writing auxiliary files into outputs/; its check accepts any result, as "
+      + "upstream's does"
   },
 
   // --- Continuations --------------------------------------------------------

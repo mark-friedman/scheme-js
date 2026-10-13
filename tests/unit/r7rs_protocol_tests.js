@@ -10,8 +10,12 @@
  * suite is read from disk.
  */
 
+import fs from 'fs';
+import path from 'path';
+
 import {
-  assembleAhead, assembleEmbedded, assembleUpstream, buildInput, calibrate, importsOf, withoutImports
+  R7RS_DIR, assembleAhead, assembleEmbedded, assembleUpstream, buildInput, calibrate, importsOf, withoutImports,
+  workingDirectory
 } from '../../benchmarks/lib/r7rs_protocol.js';
 import { assert } from '../harness/helpers.js';
 
@@ -77,6 +81,19 @@ export function runR7rsProtocolTests(logger) {
       { prelude: 'Petite-Chez-prelude.scm', postlude: 'Petite-Chez-postlude.scm', stripImports: true });
     assert(logger, 'or removed, for a Scheme upstream gives them without',
       petite.includes('(import (scheme base)'), false);
+  }
+
+  // === Where a program runs ===
+
+  assert(logger, 'a program runs in the suite\'s directory, whose data it opens by relative paths',
+    workingDirectory('fib'), R7RS_DIR);
+  {
+    const own = workingDirectory('slatex');
+    assert(logger, 'one that writes files runs in a directory of its own, under outputs/, which git ignores',
+      own, path.join(R7RS_DIR, 'outputs', 'slatex'));
+    assert(logger, 'with the suite\'s inputs/ linked into it, so its paths mean what they do from the root',
+      fs.existsSync(path.join(own, 'inputs', 'slatex-data', 'test.tex')), true);
+    assert(logger, 'and asking again finds it made', workingDirectory('slatex'), own);
   }
 
   // === Calibration from a hint ===

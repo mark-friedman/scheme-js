@@ -24,7 +24,7 @@ import fs from 'fs';
 import path from 'path';
 import { pathToFileURL } from 'url';
 
-import { R7RS_DIR, assembleParts, parseCsvLine } from './r7rs_protocol.js';
+import { assembleParts, parseCsvLine, workingDirectory } from './r7rs_protocol.js';
 
 /**
  * The standard libraries `main`'s CLI imports at its top level, but for those
@@ -99,7 +99,8 @@ async function run(request) {
 }
 
 // Programs open their data by a path relative to the suite, as upstream runs
-// them (`r7rs_worker.js`).
-process.chdir(R7RS_DIR);
-const result = await run(JSON.parse(process.argv[2]));
+// them (`workingDirectory`).
+const request = JSON.parse(process.argv[2]);
+process.chdir(workingDirectory(request.name));
+const result = await run(request);
 process.stdout.write(JSON.stringify(result));

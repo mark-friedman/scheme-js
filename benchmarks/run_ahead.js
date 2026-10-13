@@ -27,7 +27,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 
 import { selectBenchmarks } from './r7rs/manifest.js';
-import { calibrate, assembleAhead, parseCsvLine, R7RS_DIR } from './lib/r7rs_harness.js';
+import { calibrate, assembleAhead, parseCsvLine, workingDirectory } from './lib/r7rs_harness.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.join(HERE, '..');
@@ -77,7 +77,7 @@ function ahead(bench, count, dir) {
   }
   // From the suite's directory, as r7rs_worker.js runs a benchmark: some open
   // their data by a path relative to it.
-  const ran = spawnSync(process.execPath, [output], { cwd: R7RS_DIR, encoding: 'utf8', timeout: BUDGET_MS });
+  const ran = spawnSync(process.execPath, [output], { cwd: workingDirectory(bench.name), encoding: 'utf8', timeout: BUDGET_MS });
   const parsed = parseCsvLine(ran.stdout ?? '');
   return {
     seconds: parsed.seconds,

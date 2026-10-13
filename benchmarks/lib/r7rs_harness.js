@@ -87,7 +87,7 @@ import { describeCompilerFailures, takeCompilerFailures } from '../../tests/harn
 export {
   R7RS_DIR, schemeStringLiteral, buildPrelude, programSource, importsOf, withoutImports, readProgram,
   suiteFile, buildInput, assemble, assembleParts, assembleProgram, assembleAhead, assembleEmbedded,
-  assembleUpstream, parseCsvLine, calibrateCount, calibrate, checkResolution
+  assembleUpstream, parseCsvLine, calibrateCount, calibrate, checkResolution, workingDirectory
 } from './r7rs_protocol.js';
 
 /** The configurations `runR7rsBenchmark` runs a program in. @type {string[]} */
@@ -211,10 +211,14 @@ function runAsProgram(name, params, count, mode, dir) {
       for (const form of run.forms) runProgramForm(form, analyze, interpreter, run.env, RAW);
       const own = [...env.bindings.keys()].filter((key) => !earlier.has(key));
       definitions = own.length;
-      const ownValues = own.map((key) => env.bindings.get(key));
+      // A name the program binds to a library's procedure -- `slatex` has
+      // `(define slatex.member-string member)` -- holds the library's
+      // procedure, compiled as the library is, not code of the program's.
+      const imported = new Set([...earlier].map((key) => env.bindings.get(key)));
+      const ownValues = own.map((key) => env.bindings.get(key)).filter((value) => !imported.has(value));
       compiled = tier === null ? compiledAmong(ownValues)
         : [...tier.outcomes].filter(([key, outcome]) => outcome === 'compiled' && !earlier.has(key)).length;
-      checks = configurationChecks(mode, env, earlier, ownValues, compiled);
+      checks = configurationChecks(mode, env, earlier, compiled);
     });
   } catch (e) {
     error = e.message;
@@ -243,13 +247,12 @@ function runAsProgram(name, params, count, mode, dir) {
  * @param {string} mode - The mode.
  * @param {Environment} env - The program's environment.
  * @param {Set<*>} earlier - The names bound before the program ran.
- * @param {Array<*>} ownValues - The values of the names the program bound.
- * @param {number} compiled - How many of those were compiled.
+ * @param {number} compiled - How many of the procedures the program made ran
+ *   compiled.
  * @returns {{wrong: (string|null), libraryCompiled: number, seedCompiled: (number|undefined)}}
  */
-function configurationChecks(mode, env, earlier, ownValues, compiled) {
-  const imported = [...earlier].map((key) => env.bindings.get(key));
-  const libraryCompiled = compiledAmong(imported);
+function configurationChecks(mode, env, earlier, compiled) {
+  const libraryCompiled = compiledAmong([...earlier].map((key) => env.bindings.get(key)));
   if (mode === 'interp-pure') {
     const seed = [
       seedLibrarySystem().get('load-library'),
@@ -263,7 +266,7 @@ function configurationChecks(mode, env, earlier, ownValues, compiled) {
     return { wrong, libraryCompiled, seedCompiled };
   }
   const wrong = libraryCompiled === 0 ? 'no imported procedure ran compiled'
-    : mode === 'interp' && compiledAmong(ownValues) > 0 ? "some of the program's procedures ran compiled" : null;
+    : mode === 'interp' && compiled > 0 ? `${compiled} of the program's procedures ran compiled` : null;
   return { wrong, libraryCompiled };
 }
 

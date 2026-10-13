@@ -82,7 +82,7 @@ import { programEnvironment, runProgramForm } from '../src/core/interpreter/libr
 import { callSchemeProcedure, SCHEME_PRIMITIVE } from '../src/core/interpreter/values.js';
 import { attachTier } from '../src/compiler/tiering.js';
 import { compilerEnvironment } from '../src/compiler/lowering.js';
-import { assembleParts, R7RS_DIR } from './lib/r7rs_harness.js';
+import { assembleParts, R7RS_DIR, workingDirectory } from './lib/r7rs_harness.js';
 import { asOwnPage, shippedLibraries, STANDARD_IMPORTS } from './lib/harness.js';
 import { corpusIndex, corpusResolver, isBundled } from './lib/corpus_libraries.js';
 import { pageLibraries } from '../tests/harness/page_libraries.js';
@@ -172,7 +172,7 @@ function canonicalPrograms() {
   return R7RS_BENCHMARKS.filter((bench) => bench.status === 'ok').map((bench) => ({
     name: bench.name,
     kind: bench.workload,
-    cwd: R7RS_DIR,
+    cwd: workingDirectory(bench.name),
     libraries: shippedLibraries,
     setup(interpreter, env, evaluate) {
       const { prelude, body } = assembleParts(bench.name, bench.params, 1, 'scheme-js-4', R7RS_DIR);
