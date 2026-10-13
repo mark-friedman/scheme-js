@@ -141,6 +141,10 @@ export function runR7rsCompareTests(logger) {
     assert(logger, 'a cell measured again replaces the earlier record (a resumed run)',
       rows[0].cells['sjs-tier'].seconds, 0.003);
     assert(logger, 'a program kept out of the means says so', rows[1].inMeans, false);
+    const again = rowsFromRecords([...records,
+      { type: 'cell', program: 'slatex', workload: 'string', column: 'racket', seconds: 0.03 }]);
+    assert(logger, 'and is back in them once measured again without being kept out',
+      again[1].inMeans, true);
     const pairs = summarizeColumns(rows, ['sjs-tier'], ['racket']);
     assert(logger, 'summarizeColumns compares a column of ours with one of theirs (0.003/0.001)',
       Math.abs(pairs[0].geometricMean - 3) < 1e-12, true);

@@ -142,7 +142,9 @@ export function spread(values) {
  * The comparison's table, from the records it writes as each cell is measured
  * (`compare_r7rs.js --out`): one row per program, in the order met, with each
  * column's latest record -- a run resumed measures a cell again only when it
- * had none, but a cell measured twice keeps the later.
+ * had none, but a cell measured twice keeps the later. A row is kept out of
+ * the means when one of its latest cells says so: a program measured again,
+ * once it measures something, is back in them.
  * @param {Array<Object>} records - The records; those not of a cell are skipped.
  * @returns {Array<{name: string, workload: string, inMeans: boolean,
  *   cells: Object<string, Object>}>}
@@ -152,12 +154,11 @@ export function rowsFromRecords(records) {
   for (const record of records) {
     if (record.type !== 'cell') continue;
     if (!rows.has(record.program)) {
-      rows.set(record.program, { name: record.program, workload: record.workload, inMeans: true, cells: {} });
+      rows.set(record.program, { name: record.program, workload: record.workload, cells: {} });
     }
-    const row = rows.get(record.program);
-    if (record.inMeans === false) row.inMeans = false;
-    row.cells[record.column] = record;
+    rows.get(record.program).cells[record.column] = record;
   }
+  for (const row of rows.values()) row.inMeans = !Object.values(row.cells).some((cell) => cell.inMeans === false);
   return [...rows.values()];
 }
 

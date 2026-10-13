@@ -15600,3 +15600,70 @@ first lost the DevTools suite to its "did not become ready" under the rebuild's 
 failed, headless.
 
 JavaScript under `src/`: none. `benchmarks/run_codegen.js` gains the workload.
+
+# Taking stock: the canonical suite across our configurations and other Schemes (2026-10-12)
+
+Asked for by the user, to take stock of the compiler effort: every configuration of this implementation
+a user can run, `main`'s interpreter from before the effort, and every other Scheme installable here, on
+all 51 programs of the canonical suite, with every raw measurement kept for analysis later.
+
+**The comparison.** `benchmarks/compare_r7rs.js` runs each program under columns
+(`benchmarks/lib/r7rs_columns.js`):
+
+- ours: `main`'s interpreter, from a copy of its tree (`r7rs_main_worker.js`, `main_snapshot.js`);
+  nothing compiled, the library system's seed included, checked to have run no compiled procedure;
+  the system compiled and the program interpreted; the tier as `node repl.js` runs a program, its
+  compiling timed with it; every definition compiled up front; and a program built ahead of time;
+- Gambit's interpreter and its compilers to C and JavaScript;
+- Racket CS as machine code, in JIT mode and in interpreter mode;
+- Chez Scheme and Petite Chez, on upstream's Petite wrapper, since Chez 10 has no R7RS libraries;
+- Chibi;
+- Guile compiled with `-O3` and interpreting;
+- BiwaScheme and LIPS, with preludes of ours;
+- plain JavaScript.
+
+Chez, Chibi, Guile and LIPS were installed for it, with the user's leave; upstream's preludes and
+postludes for them are vendored. Each cell is calibrated from a column of like speed, then measured
+up to five times, the columns taking turns, and reported as its median and spread. Every run,
+calibrating runs included, is written as a line of JSON -- its count, the time the program printed,
+the process's wall time, the load, the lines it printed -- with build and cell records beside them;
+a run resumes from its file, and `--again` measures programs again into it. The protocol moved to
+`r7rs_protocol.js`, which loads no interpreter. Gambit compiled to C builds with a link to the newest
+GCC under the name Gambit was configured with.
+
+**`slatex` measures something.** Its input, SLaTeX's manual, was never vendored, so every earlier
+figure for it was a search for a missing file. It is now vendored from upstream's pinned commit, with
+the user's leave, and runs where its auxiliary files go into a directory of their own.
+
+**What it found**, in `docs/r7rs_benchmark_results.md`, whose new first section has the tables; every
+run is in `benchmarks/results/stock-2026-10-12.jsonl` and the full report beside it:
+
+- **From `main` to a program built ahead of time**, 30 to 460 times faster per class, 2,100 on
+  vectors, but 1.35 on strings. The interpreter alone is twice `main`'s, twenty times on bignums and vectors. The compiler is
+  worth 44 to 161 times on calls, integers, floats, lists and vectors.
+- **With nothing compiled, strings are 8 times slower than `main`**, because `read` is the library
+  system's Scheme, interpreted. Compiled, `read1` takes 6.2 ms, 1.7 times `main`'s JavaScript reader.
+- **On V8**, faster than Gambit compiled to JavaScript in every class (1.1 to 6 times, 60 on bignums),
+  and 1.4 to 3 times plain JavaScript.
+- **Against native compilers**, 1.7 to 10 times behind but for continuations, 8.5 to 36, and level on
+  bignums.
+- **Interpreting**, the fastest of the three Schemes in JavaScript, and 1.1 to 7 times behind Racket's
+  interpreter mode.
+- **The tier is 3 to 7.5 times slower than compiling up front on four programs** (`scheme`, `lattice`,
+  `matrix`, `compiler`), in steady state, with every procedure compiled: task 112.
+- **`equal?` on circular structure** takes 10 to 12 s an iteration where Gambit takes 0.9 ms.
+
+**The harness's own faults the first run showed**, fixed and the programs measured again:
+
+- A program binding a library's procedure to a name of its own was reported as running compiled.
+- A run reporting an error beside its time was taken as a measurement.
+- A Gambit build to C that timed out left GCC compiling `compiler` -- it needs more than this
+  machine's 16 GB -- through 45 minutes of measurements.
+- A program kept out of the means stayed out once measured again.
+
+**Tests.** `tests/unit/r7rs_protocol_tests.js` (Node only): assembling each Scheme's runs, the count
+from the environment, where a program runs, and calibration from a hint.
+`tests/unit/r7rs_compare_tests.js`: medians, spread, records into rows, a program back in the means,
+columns compared.
+
+No JavaScript under `src/`.

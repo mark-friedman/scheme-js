@@ -398,7 +398,7 @@ const ms = (seconds) => (seconds === null || seconds === undefined ? '--'
  */
 function cellText(cell) {
   if (cell === undefined) return '';
-  if (cell.refused) return 'refused';
+  if (cell.refused) return cell.refused.startsWith('refused') ? 'refused' : 'no build';
   if (cell.incorrect) return 'wrong';
   if (cell.seconds === null) return /budget/.test(cell.error ?? '') ? 'over' : 'failed';
   return ms(cell.seconds) + ((cell.spread ?? 1) > UNSTEADY || cell.lowResolution ? '*' : '');
@@ -447,7 +447,7 @@ function report(records) {
   lines.push('');
 
   lines.push('## Coverage', '', 'Of the programs each column was given: run, answered wrongly, failed, '
-    + 'over the budget, refused by a build, and how many runs were unsteady (spread above '
+    + 'over the budget, refused by a build or not built, and how many runs were unsteady (spread above '
     + `${UNSTEADY}) or below the clock's resolution.`, '');
   table(['column', 'what', 'ran', 'wrong', 'failed', 'over', 'refused', 'unsteady'],
     columnNames.map((name) => {

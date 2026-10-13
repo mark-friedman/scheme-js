@@ -21,6 +21,179 @@ target workload into every future decision — which is exactly how the eight mi
 
 ---
 
+## Taking stock, 2026-10-12
+
+Every configuration of this implementation a user can run, `main`'s interpreter from before the
+compiler effort, and every other Scheme installable here, on all 51 programs of `--profile full`, at
+the manifest's sizes, each cell the median of up to five runs, the columns taking turns
+(`benchmarks/compare_r7rs.js --columns stock`, described in
+[benchmarks/r7rs/README.md](../benchmarks/r7rs/README.md)). Apple M1 Pro, 10 cores, 16 GB, Node
+v24.11.1, commits `2f6dfc4` and `353fdcc`, `main` at `00e8359`. **Every run is kept**, the
+calibrating ones too, in [benchmarks/results/stock-2026-10-12.jsonl](../benchmarks/results/stock-2026-10-12.jsonl)
+(6,215 runs, 1,166 cells, with each run's count, time, wall time, load and result lines), and the
+full report, every program under every column, is
+[benchmarks/results/stock-2026-10-12.md](../benchmarks/results/stock-2026-10-12.md); the
+sections below September's, from *What is run* on, are the September run and are not revised.
+
+The columns:
+
+| ours | what it is |
+|---|---|
+| `sjs-main` | `main`'s interpreter (Stage 0), from a copy of its tree, no debugger attached |
+| `sjs-pure` | nothing compiled, the library system's reader, expander and `(scheme core)` included |
+| `sjs-interp` | the system compiled, the program interpreted: `node repl.js --no-compile` |
+| `sjs-tier` | the compiler tier as `node repl.js` runs a program, its compiling in the time |
+| `sjs-upfront` | every definition compiled before the clock starts, as September's "compiled tier" |
+| `sjs-ahead` | built with `node repl.js --build` and run as one file |
+
+Theirs: Gambit 4.9.5 interpreting (`gsi`) and compiled to C and to JavaScript; Racket CS 8.6 as
+machine code, in JIT mode and in interpreter mode; Chez Scheme 10.4.1 compiled and Petite Chez
+interpreting; Chibi 0.12; Guile 3.0.11 compiled with `-O3` and interpreting; BiwaScheme 0.7.5 and
+LIPS 1.0.0-beta.23.1, Schemes written in JavaScript; and plain JavaScript for seven programs.
+
+Each figure below is ours over theirs, a geometric mean over the class's programs both ran (how
+many in parentheses): above 1, ours is slower.
+
+### Our progression
+
+How many times faster each configuration is than the one before it.
+
+| class | main -> pure | pure -> interp | interp -> tier | tier -> upfront | upfront -> ahead | main -> ahead |
+|---|---|---|---|---|---|---|
+| call | 2.36x (8) | 1.14x (8) | 81.1x (8) | 0.99x (8) | 1.25x (8) | 269x (8) |
+| fixnum | 2.44x (4) | 0.98x (4) | 161x (4) | 0.99x (4) | 1.22x (4) | 463x (4) |
+| bignum | 23.7x (2) | 1.02x (2) | 5.99x (2) | 1.01x (2) | 1.01x (2) | 147x (2) |
+| flonum | 2.45x (9) | 1.01x (9) | 118x (9) | 1.02x (9) | 1.07x (9) | 319x (9) |
+| list | 2.04x (15) | 1.32x (16) | 43.7x (17) | 1.34x (17) | 1.14x (17) | 257x (15) |
+| vector | 19.4x (2) | 1.04x (4) | 45.1x (4) | 1.44x (4) | 0.97x (4) | 2102x (2) |
+| string | 0.12x (2) | 3.41x (4) | 3.76x (4) | 1.03x (4) | 1.02x (4) | 1.35x (2) |
+| continuation | 2.11x (3) | 1.96x (3) | 5.64x (3) | 1.07x (3) | 1.26x (3) | 31.6x (3) |
+
+- The interpreter itself is twice as fast as `main`'s, and 20 times on bignums and vectors, where
+  `main` held every exact integer as a `BigInt` (43): `array1` 33 s an iteration to 235 ms.
+- With nothing compiled, strings are 8 times slower than `main`: `read1` and `parsing` spend their
+  time in `read`, which is the library system's Scheme, here interpreted (`read1` 446 ms against
+  `main`'s JavaScript reader's 3.6). Compiled, as shipped, it is 6.2 ms -- still 1.7 times the
+  JavaScript reader, and fifteen times Gambit's interpreter (0.40 ms).
+- The compiler is worth 44 to 161 times on calls, small integers, floats, lists and vectors, and 4
+  to 6 on strings, bignums and continuations, where the time is in the runtime.
+- A program built ahead of time runs up to a quarter faster than the same code compiled under the
+  interpreter.
+
+### Interpreters, the program interpreted
+
+`sjs-interp`, the program interpreted on the compiled system, as BiwaScheme and LIPS are on the same
+V8 and the others on a native runtime:
+
+| class | biwascheme | lips | gsi | racket-interp | petite | chibi | guile-interp |
+|---|---|---|---|---|---|---|---|
+| call | 0.70x (8) | 0.016x (8) | 10.7x (8) | 5.84x (8) | 58.7x (8) | 14.8x (8) | 9.74x (8) |
+| fixnum | 0.67x (3) | 0.045x (3) | 11.5x (4) | 6.00x (4) | 59.5x (4) | 20.4x (4) | 10.2x (4) |
+| bignum | | 0.0014x (2) | 2.36x (2) | 2.26x (2) | 4.55x (2) | 0.0060x (2) | 7.68x (2) |
+| flonum | 0.44x (6) | 0.044x (5) | 11.8x (9) | 6.83x (9) | 46.2x (9) | 7.59x (9) | 9.63x (9) |
+| list | 0.61x (9) | 0.0018x (4) | 17.3x (17) | 5.89x (17) | 51.0x (17) | 6.18x (17) | 7.85x (16) |
+| vector | 0.42x (1) | 0.066x (1) | 7.81x (4) | 5.26x (4) | 36.4x (4) | 15.6x (3) | 5.98x (4) |
+| string | 0.48x (1) | 0.0098x (2) | 3.62x (3) | 1.13x (3) | 7.59x (3) | 0.17x (3) | 3.18x (3) |
+| continuation | 0.74x (2) | 0.097x (2) | 10.2x (3) | 4.75x (3) | 44.6x (3) | 1.92x (3) | 3.70x (3) |
+
+The fastest of the three Scheme interpreters written in JavaScript here, 1.4 to 2.4 times as fast
+as BiwaScheme and far beyond LIPS, and behind every interpreter for a native runtime but Chibi,
+which it is ahead of on bignums and strings: 1.1 to 7 times Racket's interpreter mode, 2.4 to 17
+times Gambit's, 4.5 to 60 times Petite Chez's, the fastest interpreter measured.
+
+### Compiling as the program runs
+
+`sjs-tier` against Racket's JIT mode, which compiles each function when it is first called, and
+Guile, compiled to bytecode ahead of time and compiling hot code to machine code as it runs:
+
+| class | racket-jit | guile |
+|---|---|---|
+| call | 5.42x (8) | 2.44x (8) |
+| fixnum | 3.82x (4) | 2.06x (4) |
+| bignum | 0.75x (2) | 3.01x (2) |
+| flonum | 1.81x (9) | 0.77x (9) |
+| list | 4.84x (17) | 4.23x (16) |
+| vector | 4.82x (4) | 4.19x (4) |
+| string | 1.64x (3) | 2.71x (3) |
+| continuation | 9.49x (3) | 1.14x (3) |
+
+### Compiled, on V8
+
+`sjs-ahead` against Gambit compiled to JavaScript, run by the same Node, and plain JavaScript:
+
+| class | gambit-js | plain-js |
+|---|---|---|
+| call | 0.70x (8) | 1.39x (3) |
+| fixnum | 0.38x (4) | 3.01x (2) |
+| bignum | 0.016x (2) | |
+| flonum | 0.22x (9) | 1.65x (2) |
+| list | 0.44x (14) | |
+| vector | 0.57x (3) | |
+| string | 0.16x (3) | |
+| continuation | 0.93x (3) | |
+
+Faster than Gambit's JavaScript in every class, 1.1 to 6 times and 60 times on bignums, and Gambit's
+fails four programs (`quicksort` exhausts the JavaScript stack; `graphs` and `matrix` call Gambit's
+own `fold` where they define theirs; `equal` exceeds the budget). Within 1.4 to 3 times of what V8
+does with the same kernels written in JavaScript.
+
+### Compiled to machine code, for scale
+
+| class | racket | chez | gambit-c |
+|---|---|---|---|
+| call | 4.90x (8) | 6.16x (8) | 5.13x (8) |
+| fixnum | 3.32x (4) | 3.77x (4) | 3.01x (4) |
+| bignum | 0.76x (2) | 0.90x (2) | 0.57x (2) |
+| flonum | 1.82x (9) | 2.19x (9) | 2.34x (9) |
+| list | 4.75x (17) | 9.62x (17) | 7.65x (16) |
+| vector | 4.17x (4) | 6.89x (4) | 2.83x (4) |
+| string | 1.66x (3) | 4.75x (3) | 5.05x (3) |
+| continuation | 8.51x (3) | 36.3x (3) | 10.3x (3) |
+
+Within 1.7 to 10 times of the native compilers but for continuations, 8.5 to 36 times, where every
+capture has each compiled frame beneath it save itself as an object, which a native stack keeps in
+place; level with them, or ahead, on bignums, which are V8's own `BigInt`.
+
+### What else it showed
+
+- **The tier is slower than compiling everything up front on four programs**, in steady state:
+  `scheme` 7.5 times, `lattice` 4.9, `matrix` 4.3, `compiler` 3.0, and level on the other 47. Not
+  warm-up -- at ten times the count `scheme` still takes 1.16 ms an iteration under the tier against
+  0.16 -- nor procedures left interpreted by name: the tier compiles all 94 of `scheme`'s. Recorded
+  in `docs/compiler_plan.md`.
+- **`equal?` on circular structure** takes 10 to 12 s an iteration of `equal` in every configuration
+  of ours that finishes it, where Gambit takes 0.88 ms, Chez 15 ms and Racket 1.6 s; Chibi takes
+  25 s, and Guile does not finish.
+- **`gcbench`**, allocation and collection: 5.8 s an iteration against Gambit's C 5.4 s, Racket's
+  1.0 s, Chez's 0.46 s.
+- **Strings** are a class we lead in: `string` 1.45 ms against Chez's 8.3 and Gambit's 4.7 compiled,
+  since its operations are JavaScript's on whole strings.
+
+### Coverage
+
+Every configuration of ours ran every program, but `main`, which fails five as expected -- `compiler`
+(immutable strings), `gcbench`, `matrix` and `slatex` (dot notation), `parsing` (`read-char` gave
+strings) -- and exceeds the budget on `equal`, as `sjs-pure` does. Gambit compiled to C could not
+build `compiler`: GCC needed more than this machine's 16 GB and ran past 40 minutes. BiwaScheme ran
+30 of 51 -- it lacks `exact-integer?`, `exact`, `square`, `string->utf8` and file ports, among
+others, and answered `puzzle` and `conform` wrongly; LIPS ran 27, slowly, with nine over the 180-second budget,
+and reads a symbol followed by `;;` with the comment's semicolons as part of the symbol.
+
+### Caveats
+
+- **One machine, in use.** The load average was 1.5 to 3.5 for most of the run, on ten cores, with
+  5 to 7 GB of swap in use. A Gambit build to C of `compiler` that timed out left GCC running for
+  45 minutes, and two other spikes reached `matrix` and `gcbench`; the eight programs measured
+  through them were measured again, and `slatex` and `dynamic` a third time, at the same figures to
+  1%: the load `slatex` raises is macOS indexing the files it writes. Each run's load is recorded.
+- **Our sizes, not upstream's**: the manifest's, the same for every column.
+- **The tier's figures include its compiling**, spread over runs of about a second; a program that
+  runs longer pays less of it.
+- **Chez and Petite Chez ran on upstream's Petite wrapper** -- R6RS with the few R7RS names the
+  programs use -- since Chez 10 has no R7RS libraries; BiwaScheme and LIPS on preludes of ours.
+- **`slatex`'s check accepts any answer**, as upstream's does. Its input data were vendored for this
+  run; before, it measured a search for a missing file.
+
 ## What is run
 
 Every program is assembled the way upstream assembles it -- the program, then `common.scm`, then a
