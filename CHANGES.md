@@ -15788,3 +15788,15 @@ on record field names its records write into JavaScript as they are, BiwaScheme 
 
 JavaScript under `src/`: none. The two record renames are Scheme; the harness and its tests are
 `benchmarks/` and `tests/`.
+
+# The stocktake's page and dashboard with sjscompiler (2026-10-14)
+
+The stocktake's page (`benchmarks/results/stock-2026-10-12.html`) and its dashboard now have
+`sjscompiler` beside the 51 programs, from its own records: the skill's export takes several files
+of records, read as one, so the compiler's measurement joins the stocktake without its records
+being copied into the stocktake's file. The 51 programs' cells are as they were; the page's dates
+run to 2026-10-14 and its commits include `9266bb4`, and a column for Kawa appears, with the one
+program it was measured on. The page says what `sjscompiler` is, where it ran. The dashboard took
+the page as it now is, with the Kawa column's name and the caveats that follow the data, and new
+data files; three of the four it replaced were removed from it, and removing the old `times.csv`
+was refused by this session's permissions.

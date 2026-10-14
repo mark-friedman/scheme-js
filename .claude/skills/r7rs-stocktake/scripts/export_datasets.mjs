@@ -8,25 +8,31 @@
  * them in the standalone page.
  *
  * Each cell is the latest record for its program and column, as the comparison's own report takes
- * it, so cells measured again with `--again` replace the first measurement. A failure's reason has
- * local file paths reduced to their file names: the files are published with the charts.
+ * it, so cells measured again with `--again` replace the first measurement. Several files of records
+ * are read as one, in the order given: a program measured on its own later -- `sjscompiler`, on
+ * 2026-10-14 -- joins a stocktake without its records being copied into the stocktake's file. A
+ * failure's reason has local file paths reduced to their file names: the files are published with
+ * the charts.
  *
  * Usage:
- *   node export_datasets.mjs RECORDS.jsonl OUT_DIR [--machine "Apple M1 Pro, 10 cores, 16 GB, macOS"]
+ *   node export_datasets.mjs RECORDS.jsonl [MORE.jsonl ...] OUT_DIR [--machine "Apple M1 Pro, 10 cores, 16 GB, macOS"]
  */
 
 import fs from 'fs';
 import path from 'path';
 
-const [recordsFile, outDir, ...rest] = process.argv.slice(2);
-if (!recordsFile || !outDir) {
-  console.error('usage: node export_datasets.mjs RECORDS.jsonl OUT_DIR [--machine TEXT]');
+const args = process.argv.slice(2);
+const flag = (name) => {
+  const i = args.indexOf(name);
+  return i >= 0 ? args[i + 1] : null;
+};
+const positional = args.filter((a, i) => !a.startsWith('--') && !(i > 0 && args[i - 1] === '--machine'));
+const recordsFiles = positional.slice(0, -1);
+const outDir = positional[positional.length - 1];
+if (recordsFiles.length === 0 || !outDir) {
+  console.error('usage: node export_datasets.mjs RECORDS.jsonl [MORE.jsonl ...] OUT_DIR [--machine TEXT]');
   process.exit(2);
 }
-const flag = (name) => {
-  const i = rest.indexOf(name);
-  return i >= 0 ? rest[i + 1] : null;
-};
 
 /**
  * Every column the charts know, in the order they show them: its label, whether it is ours, and
@@ -67,7 +73,8 @@ const COLUMN_META = [
  */
 const OUR_PROGRAMS = ['sjscompiler'];
 
-const records = fs.readFileSync(recordsFile, 'utf8').split('\n').filter((l) => l.trim()).map((l) => JSON.parse(l));
+const records = recordsFiles.flatMap((file) => fs.readFileSync(file, 'utf8').split('\n').filter((l) => l.trim())
+  .map((l) => JSON.parse(l)));
 const sessions = records.filter((r) => r.type === 'session');
 const cells = new Map();
 const programs = [];

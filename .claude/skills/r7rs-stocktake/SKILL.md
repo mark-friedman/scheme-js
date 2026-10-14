@@ -96,7 +96,9 @@ node .claude/skills/r7rs-stocktake/scripts/check_page.mjs benchmarks/results/sto
 ```
 
 The export writes the four data files the charts read: `times.csv`, `outcomes.csv`, `columns.csv`
-and `setup.json`. The machine's description comes from the session records. Records from before
+and `setup.json`. It takes several records files before the output directory, read as one: a
+program measured on its own afterwards joins the stocktake's page without its records being copied
+into the stocktake's file, as `sjscompiler-2026-10-14.jsonl` joined `stock-2026-10-12.jsonl`. The machine's description comes from the session records. Records from before
 2026-10-14 name only the processor and its cores, so for those, describe it in full with
 `--machine`; for the 2026-10-12 records, `--machine "Apple M1 Pro, 10 cores, 16 GB, macOS"`. The build embeds them in the page. The check loads the page in headless Chrome,
 fails on any console error or an empty chart, and saves light and dark screenshots. Look at the

@@ -39,7 +39,10 @@ commit `9266bb4`. Every run is in
 [benchmarks/results/sjscompiler-2026-10-14.jsonl](../benchmarks/results/sjscompiler-2026-10-14.jsonl)
 (98 runs) and the report in
 [benchmarks/results/sjscompiler-2026-10-14.md](../benchmarks/results/sjscompiler-2026-10-14.md);
-every cell's runs agree within 9%.
+every cell's runs agree within 9%. Its figures are on the stocktake's page,
+[benchmarks/results/stock-2026-10-12.html](../benchmarks/results/stock-2026-10-12.html), and its
+dashboard as well, beside the 51 programs', which are unchanged: in the `list` class's means it is
+one program of 18, measured two days and a commit later.
 
 | column | ms per iteration | ours compiled up front over it |
 |---|---:|---:|

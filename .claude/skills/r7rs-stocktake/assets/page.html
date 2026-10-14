@@ -127,6 +127,7 @@
         <li>The compiler tier's times include its compiling, spread over each run's iterations.</li>
         <li>Chez and Petite Chez ran on upstream's Petite Chez wrapper, since Chez has no R7RS libraries; BiwaScheme and LIPS on preludes written for this comparison, their input given as data; Kawa on one that only names it, with <code>--full-tailcalls</code> for R7RS's proper tail calls.</li>
         <li>Gambit, Racket, Chibi and Guile ran with upstream's own preludes and commands.</li>
+        <li id="caveat-sjscompiler" hidden><code>sjscompiler</code> is Scheme-JS's own compiler, compiling its lowering pass to JavaScript, made from the compiler's source. Each Scheme gave it the procedures of SRFI 1, 151 and 152 it calls from its own libraries where they work, and otherwise from Scheme-JS's portable ones.</li>
         <li>Every run, the calibrating ones too, is kept in the repository under <code>benchmarks/results/</code>, with the commits <span data-source="setup" data-field="value" data-where="key=commits">—</span>.</li>
       </ul>
     </section>
@@ -270,6 +271,10 @@
     } else {
       document.getElementById('takeaway-tier-noun').textContent = lagging === 1 ? 'program' : 'programs';
     }
+    // What sjscompiler is, said only where it ran.
+    const times = dash.data('times');
+    document.getElementById('caveat-sjscompiler').hidden =
+      !(times.status === 'ok' && times.data.some((r) => r.program === 'sjscompiler'));
     const s = dash.data('setup');
     for (const el of document.querySelectorAll('[data-source="setup"]')) {
       const key = el.dataset.where.split('=')[1];
