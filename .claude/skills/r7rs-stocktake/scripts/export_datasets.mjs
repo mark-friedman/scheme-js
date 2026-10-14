@@ -1,0 +1,150 @@
+#!/usr/bin/env node
+/**
+ * Turns a stocktake's records -- the JSON lines `benchmarks/compare_r7rs.js --out` writes -- into
+ * the four files the charts are drawn from: `times.csv` (each program's median milliseconds per
+ * iteration under each column, blank where it did not run), `outcomes.csv` (what each cell came
+ * to, and why), `columns.csv` (each column's name and kind) and `setup.json` (how it was
+ * measured). The stocktake dashboard attaches these as its datasets, and `build_page.mjs` embeds
+ * them in the standalone page.
+ *
+ * Each cell is the latest record for its program and column, as the comparison's own report takes
+ * it, so cells measured again with `--again` replace the first measurement. A failure's reason has
+ * local file paths reduced to their file names: the files are published with the charts.
+ *
+ * Usage:
+ *   node export_datasets.mjs RECORDS.jsonl OUT_DIR [--machine "Apple M1 Pro, 10 cores, 16 GB, macOS"]
+ */
+
+import fs from 'fs';
+import path from 'path';
+
+const [recordsFile, outDir, ...rest] = process.argv.slice(2);
+if (!recordsFile || !outDir) {
+  console.error('usage: node export_datasets.mjs RECORDS.jsonl OUT_DIR [--machine TEXT]');
+  process.exit(2);
+}
+const flag = (name) => {
+  const i = rest.indexOf(name);
+  return i >= 0 ? rest[i + 1] : null;
+};
+
+/**
+ * Every column the charts know, in the order they show them: its label, whether it is ours, and
+ * its kind -- interpreting, compiling as it runs, or compiling first -- and where it runs. A column
+ * the comparison gains goes here too (and in `assets/page.html`'s short names); one that is not
+ * here is shown under its own name, its kind unknown.
+ * @type {Array<[string, string, string, string, string]>}
+ */
+const COLUMN_META = [
+  ['sjs-main', "Scheme-JS: main's interpreter", 'ours', 'interpreter', 'V8'],
+  ['sjs-pure', 'Scheme-JS: nothing compiled', 'ours', 'interpreter', 'V8'],
+  ['sjs-libsrc', 'Scheme-JS: libraries from source', 'ours', 'interpreter', 'V8'],
+  ['sjs-interp', 'Scheme-JS: program interpreted', 'ours', 'interpreter', 'V8'],
+  ['sjs-tier', 'Scheme-JS: compiler tier', 'ours', 'adaptive', 'V8'],
+  ['sjs-upfront', 'Scheme-JS: compiled up front', 'ours', 'compiled', 'V8'],
+  ['sjs-ahead', 'Scheme-JS: built ahead of time', 'ours', 'compiled', 'V8'],
+  ['gambit-gsi', 'Gambit: interpreter (gsi)', 'other', 'interpreter', 'native'],
+  ['gambit-js', 'Gambit: compiled to JavaScript', 'other', 'compiled', 'V8'],
+  ['gambit-c', 'Gambit: compiled to C', 'other', 'compiled', 'native'],
+  ['racket', 'Racket CS: machine code', 'other', 'compiled', 'native'],
+  ['racket-jit', 'Racket CS: JIT mode', 'other', 'adaptive', 'native'],
+  ['racket-interp', 'Racket CS: interpreter mode', 'other', 'interpreter', 'native'],
+  ['chez', 'Chez Scheme: compiled', 'other', 'compiled', 'native'],
+  ['petite', 'Petite Chez: interpreter', 'other', 'interpreter', 'native'],
+  ['chibi', 'Chibi: interpreter', 'other', 'interpreter', 'native'],
+  ['guile', 'Guile: compiled (-O3)', 'other', 'adaptive', 'native'],
+  ['guile-interp', 'Guile: interpreter', 'other', 'interpreter', 'native'],
+  ['biwascheme', 'BiwaScheme: interpreter', 'other', 'interpreter', 'V8'],
+  ['lips', 'LIPS: interpreter', 'other', 'interpreter', 'V8'],
+  ['plain-js', 'Plain JavaScript', 'other', 'compiled', 'V8']
+];
+
+const records = fs.readFileSync(recordsFile, 'utf8').split('\n').filter((l) => l.trim()).map((l) => JSON.parse(l));
+const sessions = records.filter((r) => r.type === 'session');
+const cells = new Map();
+const programs = [];
+const workload = new Map();
+for (const r of records) {
+  if (r.type !== 'cell') continue;
+  if (!workload.has(r.program)) { programs.push(r.program); workload.set(r.program, r.workload); }
+  cells.set(`${r.program}/${r.column}`, r);
+}
+const present = new Set([...cells.values()].map((c) => c.column));
+const known = COLUMN_META.filter(([id]) => present.has(id));
+const unknown = [...present].filter((id) => !COLUMN_META.some(([m]) => m === id))
+  .map((id) => [id, id, id.startsWith('sjs-') ? 'ours' : 'other', 'unknown', 'unknown']);
+const columns = [...known, ...unknown];
+const ids = columns.map(([id]) => id);
+
+/** A CSV field, quoted when it must be. */
+const field = (v) => {
+  const s = v === null || v === undefined ? '' : String(v);
+  return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+};
+const csv = (rows) => rows.map((r) => r.map(field).join(',')).join('\n') + '\n';
+/** Milliseconds to four significant figures, as text without trailing zeros. */
+const ms = (seconds) => String(Number((seconds * 1000).toPrecision(4)));
+/** A reason with local paths reduced to file names, and BiwaScheme's call stacks dropped. */
+const clean = (reason) => (reason ?? '')
+  .replace(/(?:\/[^\s"']+)+\/([^/\s"']+)/g, '$1')
+  .replace(/\s*\[(?:run-benchmark|run-r7rs-benchmark|\(anon\)|[\w.>-]+)(?:, [^\]]*)?\]/g, '')
+  .trim().slice(0, 140);
+
+const timeRows = [['program', 'class', ...ids]];
+for (const p of programs) {
+  timeRows.push([p, workload.get(p), ...ids.map((c) => {
+    const cell = cells.get(`${p}/${c}`);
+    return cell && cell.seconds !== null && cell.seconds !== undefined ? ms(cell.seconds) : '';
+  })]);
+}
+
+const outcomeRows = [['program', 'class', 'column', 'status', 'reason', 'samples', 'spread']];
+const tally = {};
+for (const p of programs) {
+  for (const c of ids) {
+    const r = cells.get(`${p}/${c}`);
+    if (!r) continue;
+    let status;
+    let why;
+    if (r.refused) {
+      status = 'no build';
+      why = /ETIMEDOUT/.test(r.refused) ? 'the build did not finish within its time limit' : r.refused;
+    } else if (r.incorrect) { status = 'wrong answer'; why = 'the program rejected its result'; }
+    else if (r.seconds === null && /budget/.test(r.error ?? '')) { status = 'over budget'; why = r.error; }
+    else if (r.seconds === null) { status = 'failed'; why = r.error; }
+    else { status = 'ran'; why = ''; }
+    tally[status] = (tally[status] ?? 0) + 1;
+    outcomeRows.push([p, workload.get(p), c, status, clean(why), (r.samples ?? []).length,
+      r.spread ? r.spread.toFixed(3) : '']);
+  }
+}
+
+const columnRows = [['column', 'label', 'family', 'kind', 'host', 'order'], ...columns.map((c, i) => [...c, i])];
+
+// How it was measured, from the sessions that wrote the records.
+const days = [...new Set(sessions.map((s) => s.started.slice(0, 10)))].sort();
+const last = sessions[sessions.length - 1] ?? {};
+const machine = flag('--machine')
+  ?? [last.machine, last.cores && `${last.cores} cores`, last.memoryGB && `${last.memoryGB} GB`, last.system]
+    .filter(Boolean).join(', ');
+const commits = [...new Set(sessions.map((s) => s.commit).filter(Boolean))];
+const mains = [...new Set(sessions.map((s) => s.mainCommit).filter(Boolean))].map((c) => c.slice(0, 7));
+const profile = last.profile ?? 'full';
+const setup = [
+  { key: 'measured', value: days.length <= 1 ? (days[0] ?? '') : `${days[0]} to ${days[days.length - 1]}` },
+  { key: 'machine', value: machine },
+  { key: 'host', value: `Node ${last.versions?.node ?? process.version}` },
+  { key: 'suite', value: `ecraven/r7rs-benchmarks, ${programs.length} programs (${profile} profile), the manifest's sizes` },
+  { key: 'runs', value: String(records.filter((r) => r.type === 'run').length) },
+  { key: 'method', value: 'Each cell is the median of up to five runs of about a second, the columns taking turns' },
+  { key: 'commits', value: `scheme-js ${commits.join(', ')}${mains.length ? `; main ${mains.join(', ')}` : ''}` }
+];
+
+fs.mkdirSync(outDir, { recursive: true });
+fs.writeFileSync(path.join(outDir, 'times.csv'), csv(timeRows));
+fs.writeFileSync(path.join(outDir, 'outcomes.csv'), csv(outcomeRows));
+fs.writeFileSync(path.join(outDir, 'columns.csv'), csv(columnRows));
+fs.writeFileSync(path.join(outDir, 'setup.json'), `${JSON.stringify(setup, null, 2)}\n`);
+console.log(`${programs.length} programs, ${columns.length} columns, ${outcomeRows.length - 1} cells:`
+  + ` ${Object.entries(tally).map(([k, v]) => `${v} ${k}`).join(', ')}; written to ${outDir}`);
+if (unknown.length) console.log(`columns with no entry in COLUMN_META, shown under their own names: ${unknown.map((c) => c[0]).join(', ')}`);

@@ -1,0 +1,652 @@
+<style>
+  /* A finding read top to bottom: a takeaway, then one card per question, then every program. */
+  .sx { display: flex; flex-direction: column; gap: var(--cds-gap-lg); font-family: var(--font-anthropic-sans); color: var(--color-fg); }
+  .sx-head { display: flex; flex-direction: column; gap: var(--cds-gap-sm); }
+  .sx-title { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; text-wrap: balance; }
+  .sx-take { font-size: var(--cds-font-size-body); margin: 0; max-width: 72ch; line-height: 1.5; }
+  .sx-take b, .sx-num { font-weight: 600; font-variant-numeric: tabular-nums; }
+  .sx-setup { display: flex; flex-wrap: wrap; gap: var(--cds-gap-xs) var(--cds-gap-md); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: 0; padding: 0; list-style: none; }
+  .sx-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 30rem), 1fr)); gap: var(--cds-gap-md); }
+  .sx-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); display: flex; flex-direction: column; gap: var(--cds-gap-sm); min-width: 0; position: relative; }
+  .sx-card h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0; text-wrap: balance; }
+  .sx-note { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: 0; line-height: 1.45; max-width: 80ch; }
+  .sx-chips { display: flex; flex-wrap: wrap; gap: var(--cds-gap-xs); }
+  .sx-chip { font: inherit; font-size: var(--cds-font-size-caption); padding: var(--cds-pad-xs) var(--cds-pad-sm); border-radius: 999px; border: 1px solid var(--color-border-line); background: transparent; color: var(--color-fg); cursor: pointer; }
+  .sx-chip[aria-pressed="true"] { background: var(--color-fg); color: var(--color-bg); border-color: var(--color-fg); }
+  .sx-chip:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px; }
+  .sx-chart { width: 100%; min-height: 220px; }
+  .sx-chart svg { display: block; overflow: visible; }
+  .sx-chart text { fill: var(--color-fg-muted); font-size: var(--cds-font-size-caption); font-family: var(--font-anthropic-sans); }
+  .sx-chart .sx-strong { fill: var(--color-fg); }
+  .sx-chart .sx-halo { paint-order: stroke; stroke: var(--color-panel); stroke-width: 4px; stroke-linejoin: round; }
+  .sx-legend { display: flex; flex-wrap: wrap; gap: var(--cds-gap-xs) var(--cds-gap-md); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+  .sx-legend span { display: inline-flex; align-items: center; gap: var(--cds-gap-xs); }
+  .sx-swatch { width: .75rem; height: .75rem; border-radius: 3px; display: inline-block; }
+  .sx-tip { position: absolute; z-index: 5; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); border-radius: var(--cds-radius); box-shadow: var(--cds-shadow-popover); padding: var(--cds-pad-xs) var(--cds-pad-sm); font-size: var(--cds-font-size-caption); pointer-events: none; max-width: 22rem; line-height: 1.4; }
+  .sx-tip .sx-tip-head { color: var(--cds-text-secondary); }
+  .sx-table-wrap { overflow: auto; max-height: 34rem; border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); }
+  .sx-table { border-collapse: separate; border-spacing: 0; font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; width: max-content; min-width: 100%; }
+  .sx-table th, .sx-table td { padding: 3px 6px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--color-border-line); }
+  .sx-table th { position: sticky; top: 0; background: var(--color-panel); font-weight: var(--cds-font-weight-medium); z-index: 2; vertical-align: bottom; }
+  .sx-table th:first-child, .sx-table td:first-child { position: sticky; left: 0; text-align: left; background: var(--color-panel); z-index: 1; }
+  .sx-table th:first-child { z-index: 3; }
+  .sx-table td:nth-child(2), .sx-table th:nth-child(2) { text-align: left; color: var(--color-fg-muted); }
+  .sx-table th.sx-ours { color: var(--color-fg); }
+  .sx-table td.sx-none { color: var(--color-fg-muted); }
+  .sx-small { width: 100%; border-collapse: collapse; font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
+  .sx-small th, .sx-small td { text-align: right; padding: 4px 6px; border-bottom: 1px solid var(--color-border-line); }
+  .sx-small th:first-child, .sx-small td:first-child, .sx-small th:nth-child(2), .sx-small td:nth-child(2) { text-align: left; }
+  .sx-small th { font-weight: var(--cds-font-weight-medium); }
+  .sx-list { margin: 0; padding-left: 1.1rem; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); line-height: 1.5; display: flex; flex-direction: column; gap: 2px; max-width: 80ch; }
+  [data-dash-source-state=empty] { color: transparent; }
+  [data-dash-source-state=refreshing] { opacity: .5; transition: opacity var(--cds-dur-slow); }
+</style>
+
+<div class="sx">
+  <header class="sx-head" id="top">
+    <h1 class="sx-title">Scheme-JS benchmark stocktake</h1>
+    <p class="sx-take" id="takeaway">
+      Built ahead of time, Scheme-JS runs
+      <b data-source="headline" data-field="mainToAheadMin" data-row="0">—</b>× to
+      <b data-source="headline" data-field="mainToAheadMax" data-row="0">—</b>× faster than <code>main</code>'s
+      interpreter, class by class, and is faster than Gambit compiled to JavaScript in
+      <b data-source="headline" data-field="beatsGambitJs" data-row="0">—</b> of
+      <b data-source="headline" data-field="classes" data-row="0">—</b> workload classes. The compiler tier, what
+      a program gets by default, still takes at least half as long again as compiling everything up front on
+      <b data-source="headline" data-field="tierLagging" data-row="0">—</b> programs.
+    </p>
+    <ul class="sx-setup">
+      <li><span data-source="setup" data-field="value" data-where="key=measured">—</span></li>
+      <li><span data-source="setup" data-field="value" data-where="key=machine">—</span></li>
+      <li><span data-source="setup" data-field="value" data-where="key=host">—</span></li>
+      <li><span data-source="setup" data-field="value" data-where="key=suite">—</span></li>
+      <li><span data-source="setup" data-field="value" data-where="key=runs">—</span> runs recorded</li>
+    </ul>
+  </header>
+
+  <section class="sx-card" id="standing">
+    <h2>Where each Scheme stands</h2>
+    <p class="sx-note">Time per iteration against Scheme-JS built ahead of time (1×), for one workload class at a time: a bar to the left is faster than ours, to the right slower. Each is the geometric mean over the class's programs both ran, how many in parentheses. Classes are never averaged together.</p>
+    <div class="sx-chips" id="class-chips" role="group" aria-label="Workload class" data-source="times"></div>
+    <div class="sx-chart dash-skeleton" id="standing-chart" data-source="standing columns" style="min-height: 460px"></div>
+    <div class="sx-legend" id="standing-legend" data-source="columns"></div>
+  </section>
+
+  <div class="sx-grid">
+    <section class="sx-card" id="progression">
+      <h2>How far Scheme-JS has come</h2>
+      <p class="sx-note">How many times faster each configuration is than <code>main</code>'s interpreter, from before the compiler, by class: nothing compiled, the system compiled with the program interpreted, the compiler tier, everything compiled up front, built ahead of time.</p>
+      <div class="sx-chart dash-skeleton" id="progression-chart" data-source="progression" style="min-height: 320px"></div>
+    </section>
+
+    <section class="sx-card" id="tier-gap">
+      <h2>Where the tier lags compiling up front</h2>
+      <p class="sx-note">The programs on which the compiler tier, as <code>node repl.js</code> runs a program, takes at least half as long again per iteration as with every definition compiled before the clock starts. On the rest the two are level. The gap holds at ten times the iterations, so it is not warm-up.</p>
+      <table class="sx-small" data-source="tier_gap" data-row-key="program">
+        <thead><tr>
+          <th data-field="program">Program</th><th data-field="class">Class</th>
+          <th data-field="tier">Tier, ms</th><th data-field="upfront">Up front, ms</th><th data-field="ratio">Ratio</th>
+        </tr></thead>
+        <tbody id="tier-gap-body"></tbody>
+      </table>
+    </section>
+  </div>
+
+  <section class="sx-card" id="programs">
+    <h2>Every program</h2>
+    <p class="sx-note">Milliseconds per iteration, the median of each cell's runs. Shading compares each time with Scheme-JS built ahead of time in the same row: warm where it is slower, cool where it is faster, stronger the further off. A dash is a program that did not run there; hover it for why.</p>
+    <div class="sx-legend" id="programs-legend">
+      <span><i class="sx-swatch" id="swatch-faster"></i>faster than ours built ahead of time</span>
+      <span><i class="sx-swatch" id="swatch-slower"></i>slower</span>
+    </div>
+    <div class="sx-table-wrap" id="programs-wrap">
+      <table class="sx-table" id="programs-table" data-source="times" data-row-key="program">
+        <thead><tr id="programs-head"></tr></thead>
+        <tbody id="programs-body"></tbody>
+      </table>
+    </div>
+    <div class="sx-tip" id="programs-tip" data-source="outcomes" hidden></div>
+  </section>
+
+  <div class="sx-grid">
+    <section class="sx-card" id="coverage">
+      <h2>What ran</h2>
+      <p class="sx-note">For each column, how many of the programs it was given ran and answered correctly, answered wrongly, failed, ran past the three-minute budget, or could not be built.</p>
+      <div class="sx-chart dash-skeleton" id="coverage-chart" data-source="coverage" style="min-height: 440px"></div>
+      <div class="sx-legend" id="coverage-legend"></div>
+    </section>
+
+    <section class="sx-card" id="method">
+      <h2>How it was measured</h2>
+      <p class="sx-note"><span data-source="setup" data-field="value" data-where="key=method">—</span>. Each column was calibrated to its own repetition count and timed inside the program with R7RS <code>current-jiffy</code>, as the suite's authors time every Scheme.</p>
+      <ul class="sx-list">
+        <li>One machine, in use: other applications ran throughout, and the programs measured through load spikes were measured again.</li>
+        <li>Every Scheme ran the same programs at the same sizes, the suite manifest's, smaller than upstream's for some programs.</li>
+        <li>The compiler tier's times include its compiling, spread over runs of about a second.</li>
+        <li>Chez and Petite Chez ran on upstream's Petite Chez wrapper, since Chez has no R7RS libraries; BiwaScheme and LIPS on preludes written for this comparison, their input given as data.</li>
+        <li>Gambit, Racket, Chibi and Guile ran with upstream's own preludes and commands.</li>
+        <li>Every run, the calibrating ones too, is kept in the repository under <code>benchmarks/results/</code>, with the commits <span data-source="setup" data-field="value" data-where="key=commits">—</span>.</li>
+      </ul>
+    </section>
+  </div>
+</div>
+
+<script>
+  // Calculations, each from the datasets as they are: times arrive as text, a blank where no time.
+  dash.calc('standing', {
+    title: 'Time against ours built ahead of time',
+    description: 'Per class and column, the geometric mean over the programs both ran of the column’s time per iteration over Scheme-JS built ahead of time.',
+    inputs: ['times', 'columns'],
+    fn: (times, columns) => {
+      // A blank cell, a program that did not run there, is no time.
+      const time = (v) => (v === '' || v === null || v === undefined ? null : Number(v));
+      const rows = [];
+      for (const cls of [...new Set(times.map((t) => t.class))]) {
+        for (const c of columns) {
+          const ratios = times
+            .filter((t) => t.class === cls && time(t[c.column]) > 0 && time(t['sjs-ahead']) > 0)
+            .map((t) => time(t[c.column]) / time(t['sjs-ahead']));
+          if (ratios.length === 0) continue;
+          const ratio = Math.exp(ratios.reduce((sum, r) => sum + Math.log(r), 0) / ratios.length);
+          rows.push({ class: cls, column: c.column, ratio, programs: ratios.length });
+        }
+      }
+      return rows;
+    }
+  });
+
+  dash.calc('progression', {
+    title: 'Faster than main’s interpreter',
+    description: 'Per class and configuration of ours, the geometric mean over the programs both ran of main’s interpreter’s time over the configuration’s.',
+    inputs: ['times'],
+    fn: (times) => {
+      const time = (v) => (v === '' || v === null || v === undefined ? null : Number(v));
+      const ours = ['sjs-main', 'sjs-pure', 'sjs-interp', 'sjs-tier', 'sjs-upfront', 'sjs-ahead'];
+      const rows = [];
+      for (const cls of [...new Set(times.map((t) => t.class))]) {
+        for (const column of ours) {
+          const ratios = times
+            .filter((t) => t.class === cls && time(t[column]) > 0 && time(t['sjs-main']) > 0)
+            .map((t) => time(t['sjs-main']) / time(t[column]));
+          if (ratios.length === 0) continue;
+          const speedup = Math.exp(ratios.reduce((sum, r) => sum + Math.log(r), 0) / ratios.length);
+          rows.push({ class: cls, column, speedup, programs: ratios.length });
+        }
+      }
+      return rows;
+    }
+  });
+
+  dash.calc('tier_gap', {
+    title: 'Tier against compiling up front',
+    description: 'The programs whose time per iteration under the compiler tier is at least one and a half times their time compiled up front.',
+    inputs: ['times'],
+    fn: (times) => times
+      .filter((t) => Number(t['sjs-tier']) > 0 && Number(t['sjs-upfront']) > 0)
+      .map((t) => ({ program: t.program, class: t.class, tier: Number(t['sjs-tier']),
+        upfront: Number(t['sjs-upfront']), ratio: Number(t['sjs-tier']) / Number(t['sjs-upfront']) }))
+      .filter((r) => r.ratio >= 1.5)
+      .sort((a, b) => b.ratio - a.ratio)
+  });
+
+  dash.calc('coverage', {
+    title: 'What ran, by column',
+    description: 'For each column, how many programs had each outcome.',
+    inputs: ['outcomes'],
+    fn: (outcomes) => {
+      const byColumn = new Map();
+      for (const o of outcomes) {
+        const row = byColumn.get(o.column) ?? { column: o.column, ran: 0, 'wrong answer': 0, failed: 0, 'over budget': 0, 'no build': 0 };
+        row[o.status] += 1;
+        byColumn.set(o.column, row);
+      }
+      return [...byColumn.values()];
+    }
+  });
+
+  dash.calc('headline', {
+    title: 'The takeaway’s figures',
+    description: 'From the two calculations above: the least and greatest class speedup of ours built ahead of time over main’s interpreter; in how many classes Gambit compiled to JavaScript is slower than ours; how many programs the tier lags on.',
+    inputs: ['progression', 'standing', 'tier_gap'],
+    fn: (progression, standing, tier_gap) => {
+      const ahead = progression.filter((r) => r.column === 'sjs-ahead').map((r) => r.speedup);
+      const gambit = standing.filter((r) => r.column === 'gambit-js');
+      return [{
+        mainToAheadMin: Math.min(...ahead), mainToAheadMax: Math.max(...ahead),
+        beatsGambitJs: gambit.filter((r) => r.ratio > 1).length, classes: gambit.length,
+        tierLagging: tier_gap.length
+      }];
+    }
+  });
+</script>
+
+<script>
+  // Shared helpers, on window for the scripts below.
+  window.sxFormat = (x) => (x >= 100 ? d3.format(',.0f')(x) : x >= 10 ? d3.format('.1f')(x) : x >= 1 ? d3.format('.2f')(x) : d3.format('.2~g')(x));
+  window.sxShort = {
+    'sjs-main': 'main', 'sjs-pure': 'pure', 'sjs-interp': 'interp', 'sjs-tier': 'tier', 'sjs-upfront': 'up front',
+    'sjs-ahead': 'ahead', 'gambit-gsi': 'gsi', 'gambit-js': 'Gambit JS', 'gambit-c': 'Gambit C', 'racket': 'Racket',
+    'racket-jit': 'Racket JIT', 'racket-interp': 'Racket int.', 'chez': 'Chez', 'petite': 'Petite', 'chibi': 'Chibi',
+    'guile': 'Guile', 'guile-interp': 'Guile int.', 'biwascheme': 'BiwaScheme', 'lips': 'LIPS', 'plain-js': 'plain JS'
+  };
+  window.sxTip = (tip, box, event, html) => {
+    tip.replaceChildren(...html);
+    tip.hidden = false;
+    const r = box.getBoundingClientRect();
+    let x = event.clientX - r.left + 14;
+    let y = event.clientY - r.top + 14;
+    const w = tip.offsetWidth;
+    if (x + w > box.clientWidth) x = Math.max(0, event.clientX - r.left - w - 14);
+    tip.style.left = `${x}px`;
+    tip.style.top = `${y}px`;
+  };
+  window.sxLine = (cls, text) => {
+    const el = document.createElement('div');
+    if (cls) el.className = cls;
+    el.textContent = text;
+    return el;
+  };
+</script>
+
+<script>
+  // Takeaway figures.
+  dash.onData(() => {
+    const h = dash.data('headline');
+    const row = h.status === 'ok' ? h.data[0] : null;
+    for (const el of document.querySelectorAll('#takeaway [data-source="headline"]')) {
+      const v = row ? row[el.dataset.field] : null;
+      el.textContent = v === null || v === undefined ? '—'
+        : el.dataset.field.startsWith('mainTo') ? sxFormat(v) : String(v);
+    }
+    const s = dash.data('setup');
+    for (const el of document.querySelectorAll('[data-source="setup"]')) {
+      const key = el.dataset.where.split('=')[1];
+      const found = s.status === 'ok' ? s.data.find((r) => r.key === key) : null;
+      el.textContent = found ? found.value : '—';
+    }
+  });
+</script>
+
+<script>
+  // Drawing helpers shared by the charts: each chart draws from its box's own width, and draws
+  // again when that width changes or the page's font arrives, since its layout is measured text.
+  window.sxWhenSized = (el, draw) => {
+    let last = 0;
+    const run = () => {
+      const w = el.clientWidth;
+      if (w > 0) { last = w; draw(w); }
+    };
+    new ResizeObserver(() => { if (el.clientWidth > 0 && el.clientWidth !== last) run(); }).observe(el);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(run);
+    return run;
+  };
+  // The widths of some texts as the chart's text style draws them.
+  window.sxMeasure = (svg, texts, cls) => {
+    const g = svg.append('g').attr('visibility', 'hidden');
+    const widths = texts.map((t) => {
+      const n = g.append('text').attr('class', cls ?? null).text(t).node();
+      return n.getComputedTextLength() || t.length * 7;
+    });
+    g.remove();
+    return widths;
+  };
+  // Of some ticks, those whose labels do not meet their neighbours'.
+  window.sxSpaced = (ticks, at, widths, gap = 10) => {
+    const kept = [];
+    let edge = -Infinity;
+    ticks.forEach((t, i) => {
+      const left = at(t) - widths[i] / 2;
+      if (left >= edge + gap) { kept.push(t); edge = at(t) + widths[i] / 2; }
+    });
+    return kept;
+  };
+</script>
+
+<script>
+  // Where each Scheme stands: one class at a time, every column against ours built ahead of time.
+  (() => {
+    const el = document.getElementById('standing-chart');
+    const chips = document.getElementById('class-chips');
+    const legend = document.getElementById('standing-legend');
+    const tip = document.createElement('div');
+    tip.className = 'sx-tip';
+    tip.hidden = true;
+    el.parentElement.appendChild(tip);
+
+    const key = (color, text) => {
+      const s = document.createElement('span');
+      const i = document.createElement('i');
+      i.className = 'sx-swatch';
+      i.style.background = color;
+      s.append(i, text);
+      return s;
+    };
+    legend.replaceChildren(key(dash.colors[0], 'Scheme-JS'), key('var(--cds-chart-muted)', 'other Schemes and plain JavaScript'));
+
+    const draw = (width) => {
+      const standing = dash.data('standing');
+      const columns = dash.data('columns');
+      const cls = dash.params().cls ?? 'call';
+      el.replaceChildren();
+      if (standing.status !== 'ok' || columns.status !== 'ok') return;
+      el.classList.remove('dash-skeleton');
+      const label = new Map(columns.data.map((c) => [c.column, c.label]));
+      const rows = standing.data.filter((r) => r.class === cls).sort((a, b) => a.ratio - b.ratio);
+      if (rows.length === 0) return;
+      const svg = d3.create('svg').attr('width', '100%');
+      el.appendChild(svg.node());
+      const names = rows.map((d) => label.get(d.column) ?? d.column);
+      const values = rows.map((d) => `${sxFormat(d.ratio)}× (${d.programs})`);
+      const nameW = d3.max(sxMeasure(svg, names, 'sx-strong'));
+      const valueW = d3.max(sxMeasure(svg, values));
+      // Names beside their bars where there is room for both, above them where there is not.
+      const beside = nameW + 12 <= width * 0.4;
+      const left = beside ? nameW + 12 : 0;
+      const right = valueW + 8;
+      const barH = 14;
+      const rowH = beside ? 22 : 36;
+      const top = 22;
+      const height = top + rows.length * rowH + 4;
+      svg.attr('viewBox', `0 0 ${width} ${height}`).attr('height', height).style('height', `${height}px`);
+      const lo = Math.min(d3.min(rows, (d) => d.ratio), 1) / 1.4;
+      const hi = Math.max(d3.max(rows, (d) => d.ratio), 1) * 1.4;
+      const x = d3.scaleLog([lo, hi], [left + 4, width - right]);
+      const decades = d3.range(Math.ceil(Math.log10(lo)), Math.floor(Math.log10(hi)) + 1).map((e) => 10 ** e);
+      const tickText = (t) => `${d3.format('~g')(t)}×`;
+      const ticks = sxSpaced(decades, x, sxMeasure(svg, decades.map(tickText)));
+      svg.append('g').selectAll('line').data(decades).join('line')
+        .attr('x1', (t) => x(t)).attr('x2', (t) => x(t)).attr('y1', top - 6).attr('y2', height)
+        .attr('stroke', 'var(--cds-chart-grid)');
+      svg.append('g').selectAll('text').data(ticks).join('text')
+        .attr('x', (t) => x(t)).attr('y', top - 10).attr('text-anchor', 'middle').text(tickText);
+      svg.append('line').attr('x1', x(1)).attr('x2', x(1)).attr('y1', top - 6).attr('y2', height)
+        .attr('stroke', 'var(--cds-chart-reference)').attr('stroke-dasharray', '3 3');
+      const barY = (i) => top + i * rowH + (beside ? (rowH - barH) / 2 : rowH - barH - 3);
+      svg.append('g').selectAll('text').data(rows).join('text')
+        .attr('class', (d) => `${d.column.startsWith('sjs-') ? 'sx-strong' : ''}${beside ? '' : ' sx-halo'}`.trim() || null)
+        .attr('x', beside ? left - 8 : 0).attr('text-anchor', beside ? 'end' : 'start')
+        .attr('y', (d, i) => (beside ? barY(i) + barH / 2 + 4 : top + i * rowH + 12))
+        .text((d, i) => names[i]);
+      svg.append('g').selectAll('rect').data(rows).join('rect')
+        .attr('x', (d) => Math.min(x(d.ratio), x(1)))
+        .attr('width', (d) => Math.max(2, Math.abs(x(d.ratio) - x(1))))
+        .attr('y', (d, i) => barY(i)).attr('height', barH).attr('rx', 4)
+        .attr('fill', (d) => (d.column.startsWith('sjs-') ? dash.colors[0] : 'var(--cds-chart-muted)'))
+        .on('mousemove', (event, d) => sxTip(tip, el.parentElement, event, [
+          sxLine('sx-tip-head', `${label.get(d.column) ?? d.column} · ${cls}`),
+          sxLine(null, `${sxFormat(d.ratio)}× ours built ahead of time, over ${d.programs} program${d.programs === 1 ? '' : 's'}`)]))
+        .on('mouseleave', () => { tip.hidden = true; });
+      svg.append('g').selectAll('text').data(rows).join('text')
+        .attr('x', (d) => Math.max(x(d.ratio), x(1)) + 6).attr('y', (d, i) => barY(i) + barH / 2 + 4)
+        .text((d, i) => values[i]);
+    };
+    const run = sxWhenSized(el, draw);
+
+    dash.onData(() => {
+      const times = dash.data('times');
+      const cls = dash.params().cls ?? 'call';
+      const classes = times.status === 'ok' ? [...new Set(times.data.map((t) => t.class))] : [];
+      chips.replaceChildren(...classes.map((c) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'sx-chip';
+        b.textContent = c;
+        b.setAttribute('aria-pressed', String(c === cls));
+        b.addEventListener('click', () => dash.setParams({ cls: c }));
+        return b;
+      }));
+      run();
+    });
+  })();
+</script>
+
+<script>
+  // How far Scheme-JS has come: speedup over main's interpreter, a line per class.
+  (() => {
+    const el = document.getElementById('progression-chart');
+    const order = ['sjs-main', 'sjs-pure', 'sjs-interp', 'sjs-tier', 'sjs-upfront', 'sjs-ahead'];
+    const names = { 'sjs-main': 'main', 'sjs-pure': 'nothing compiled', 'sjs-interp': 'interpreted', 'sjs-tier': 'tier', 'sjs-upfront': 'up front', 'sjs-ahead': 'ahead of time' };
+    const tip = document.createElement('div');
+    tip.className = 'sx-tip';
+    tip.hidden = true;
+    el.parentElement.appendChild(tip);
+
+    const draw = (width) => {
+      const p = dash.data('progression');
+      el.replaceChildren();
+      if (p.status !== 'ok') return;
+      el.classList.remove('dash-skeleton');
+      const classes = [...new Set(p.data.map((r) => r.class))];
+      const series = classes.map((cls, i) => ({
+        cls, color: dash.colors[i % dash.colors.length],
+        points: order.map((c) => p.data.find((r) => r.class === cls && r.column === c)).filter(Boolean)
+      }));
+      const svg = d3.create('svg').attr('width', '100%');
+      el.appendChild(svg.node());
+      const endText = (s) => `${s.cls} ${sxFormat(s.points[s.points.length - 1].speedup)}×`;
+      const endW = d3.max(sxMeasure(svg, series.map(endText)));
+      const all = p.data.map((r) => r.speedup);
+      const yDomain = [Math.min(d3.min(all), 1) / 1.5, d3.max(all) * 1.5];
+      const yTicks = d3.range(Math.ceil(Math.log10(yDomain[0])), Math.floor(Math.log10(yDomain[1])) + 1).map((e) => 10 ** e);
+      const yText = (t) => `${d3.format('~g')(t)}×`;
+      const left = d3.max(sxMeasure(svg, yTicks.map(yText))) + 10;
+      // The configurations' names in full where they fit, shortened where they do not, and on two
+      // staggered rows where even those would meet.
+      const x = d3.scalePoint(order, [left + 10, width - endW - 18]);
+      const fits = (texts) => {
+        const w = sxMeasure(svg, texts);
+        return w.every((wi, i) => i === 0 || (w[i - 1] + wi) / 2 + 8 <= x.step());
+      };
+      const full = order.map((c) => names[c]);
+      const short = order.map((c) => sxShort[c]);
+      const xTexts = fits(full) ? full : short;
+      const stagger = !fits(xTexts);
+      const bottom = stagger ? 36 : 22;
+      const height = 300;
+      svg.attr('viewBox', `0 0 ${width} ${height}`).attr('height', height).style('height', `${height}px`);
+      const y = d3.scaleLog(yDomain, [height - bottom - 6, 10]);
+      svg.append('g').selectAll('line').data(yTicks).join('line')
+        .attr('x1', left).attr('x2', width - endW - 12).attr('y1', (t) => y(t)).attr('y2', (t) => y(t))
+        .attr('stroke', (t) => (t === 1 ? 'var(--cds-chart-reference)' : 'var(--cds-chart-grid)'));
+      svg.append('g').selectAll('text').data(yTicks).join('text')
+        .attr('x', left - 6).attr('y', (t) => y(t) + 4).attr('text-anchor', 'end').text(yText);
+      svg.append('g').selectAll('text').data(order).join('text')
+        .attr('x', (c) => x(c)).attr('y', (c, i) => height - 6 - (stagger && i % 2 === 0 ? 14 : 0))
+        .attr('text-anchor', 'middle').text((c, i) => xTexts[i]);
+      const line = d3.line().x((d) => x(d.column)).y((d) => y(d.speedup));
+      svg.append('g').selectAll('path').data(series).join('path')
+        .attr('d', (s) => line(s.points)).attr('fill', 'none').attr('stroke', (s) => s.color)
+        .attr('stroke-width', 2).attr('stroke-linecap', 'round').attr('stroke-linejoin', 'round');
+      // End labels, moved apart where they would meet, and kept inside the chart.
+      const placed = series.map((s) => ({ s, y: y(s.points[s.points.length - 1].speedup) + 4 })).sort((a, b) => a.y - b.y);
+      for (let i = 1; i < placed.length; i++) placed[i].y = Math.max(placed[i].y, placed[i - 1].y + 13);
+      const overflow = placed.length ? placed[placed.length - 1].y - (height - bottom) : 0;
+      if (overflow > 0) placed.forEach((pl) => { pl.y -= overflow; });
+      svg.append('g').selectAll('text').data(placed).join('text')
+        .attr('x', width - endW - 6).attr('y', (pl) => pl.y).attr('fill', (pl) => pl.s.color)
+        .text((pl) => endText(pl.s));
+      // Hover a configuration for every class's figure there.
+      svg.append('g').selectAll('rect').data(order).join('rect')
+        .attr('x', (c) => x(c) - x.step() / 2).attr('width', x.step()).attr('y', 0).attr('height', height - bottom)
+        .attr('fill', 'transparent')
+        .on('mousemove', (event, c) => sxTip(tip, el.parentElement, event, [
+          sxLine('sx-tip-head', names[c]),
+          ...series.map((s) => {
+            const pt = s.points.find((d) => d.column === c);
+            return sxLine(null, `${s.cls}: ${pt ? `${sxFormat(pt.speedup)}× (${pt.programs})` : '—'}`);
+          })]))
+        .on('mouseleave', () => { tip.hidden = true; });
+    };
+    const run = sxWhenSized(el, draw);
+    dash.onData(run);
+  })();
+</script>
+
+<script>
+  // Where the tier lags compiling up front.
+  dash.onData(() => {
+    const g = dash.data('tier_gap');
+    const body = document.getElementById('tier-gap-body');
+    body.replaceChildren();
+    if (g.status !== 'ok') return;
+    for (const r of g.data) {
+      const tr = document.createElement('tr');
+      for (const v of [r.program, r.class, d3.format('.4~r')(r.tier), d3.format('.4~r')(r.upfront), `${d3.format('.2f')(r.ratio)}×`]) {
+        const td = document.createElement('td');
+        td.textContent = v;
+        tr.appendChild(td);
+      }
+      body.appendChild(tr);
+    }
+  });
+</script>
+
+<script>
+  // Every program: times, shaded against ours built ahead of time in the same row.
+  (() => {
+    const head = document.getElementById('programs-head');
+    const body = document.getElementById('programs-body');
+    const wrap = document.getElementById('programs-wrap');
+    const tip = document.getElementById('programs-tip');
+    const card = document.getElementById('programs');
+    const slower = dash.colors[3];
+    const faster = dash.colors[1];
+    document.getElementById('swatch-faster').style.background = `color-mix(in srgb, ${faster} 55%, transparent)`;
+    document.getElementById('swatch-slower').style.background = `color-mix(in srgb, ${slower} 55%, transparent)`;
+    dash.onData(() => {
+      const times = dash.data('times');
+      const columns = dash.data('columns');
+      const outcomes = dash.data('outcomes');
+      head.replaceChildren();
+      body.replaceChildren();
+      if (times.status !== 'ok' || columns.status !== 'ok') return;
+      const cols = columns.data.map((c) => c.column);
+      const label = new Map(columns.data.map((c) => [c.column, c.label]));
+      const why = new Map((outcomes.status === 'ok' ? outcomes.data : []).map((o) => [`${o.program}/${o.column}`, o]));
+      for (const field of ['program', 'class', ...cols]) {
+        const th = document.createElement('th');
+        th.dataset.field = field;
+        th.textContent = field === 'program' ? 'Program' : field === 'class' ? 'Class' : sxShort[field] ?? field;
+        if (field.startsWith('sjs-')) th.className = 'sx-ours';
+        if (label.has(field)) th.title = label.get(field);
+        head.appendChild(th);
+      }
+      for (const t of times.data) {
+        const tr = document.createElement('tr');
+        const missing = (v) => v === '' || v === null || v === undefined;
+        const ours = missing(t['sjs-ahead']) ? null : Number(t['sjs-ahead']);
+        for (const field of ['program', 'class', ...cols]) {
+          const td = document.createElement('td');
+          const raw = t[field];
+          if (field === 'program' || field === 'class') {
+            td.textContent = raw;
+          } else if (missing(raw)) {
+            td.textContent = '—';
+            td.className = 'sx-none';
+            td.dataset.column = field;
+          } else {
+            td.textContent = String(raw);
+            td.dataset.column = field;
+            if (ours !== null) {
+              const r = Number(raw) / ours;
+              const strength = Math.min(Math.abs(Math.log10(r)) / 3, 1);
+              if (Math.abs(Math.log10(r)) > 0.04) {
+                td.style.background = `color-mix(in srgb, ${r > 1 ? slower : faster} ${Math.round(8 + strength * 52)}%, transparent)`;
+              }
+            }
+          }
+          tr.appendChild(td);
+        }
+        body.appendChild(tr);
+      }
+    });
+    wrap.addEventListener('mousemove', (event) => {
+      const td = event.target.closest('td[data-column]');
+      if (!td) { tip.hidden = true; return; }
+      const program = td.parentElement.firstChild.textContent;
+      const column = td.dataset.column;
+      const columns = dash.data('columns');
+      const outcomes = dash.data('outcomes');
+      const name = columns.status === 'ok' ? columns.data.find((c) => c.column === column)?.label ?? column : column;
+      const o = outcomes.status === 'ok' ? outcomes.data.find((r) => r.program === program && r.column === column) : null;
+      const lines = [sxLine('sx-tip-head', `${program} · ${name}`)];
+      if (td.classList.contains('sx-none')) {
+        lines.push(sxLine(null, o ? `${o.status}${o.reason ? `: ${o.reason}` : ''}` : 'not run: no version of this program for it'));
+      } else {
+        lines.push(sxLine(null, `${td.textContent} ms per iteration`));
+        if (o && Number(o.samples) > 0) lines.push(sxLine(null, `median of ${o.samples} run${Number(o.samples) === 1 ? '' : 's'}${Number(o.spread) > 0 ? `, spread ${d3.format('.2f')(Number(o.spread))}` : ''}`));
+      }
+      sxTip(tip, card, event, lines);
+    });
+    wrap.addEventListener('mouseleave', () => { tip.hidden = true; });
+  })();
+</script>
+
+<script>
+  // What ran: a stacked bar per column.
+  (() => {
+    const el = document.getElementById('coverage-chart');
+    const legend = document.getElementById('coverage-legend');
+    const kinds = [
+      ['ran', dash.colors[0]], ['wrong answer', 'var(--cds-chart-status-critical)'], ['failed', dash.colors[4]],
+      ['over budget', dash.colors[2]], ['no build', dash.colors[6]]
+    ];
+    legend.replaceChildren(...kinds.map(([k, color]) => {
+      const s = document.createElement('span');
+      const i = document.createElement('i');
+      i.className = 'sx-swatch';
+      i.style.background = color;
+      s.append(i, k);
+      return s;
+    }));
+    const tip = document.createElement('div');
+    tip.className = 'sx-tip';
+    tip.hidden = true;
+    el.parentElement.appendChild(tip);
+    const draw = (width) => {
+      const cov = dash.data('coverage');
+      const columns = dash.data('columns');
+      el.replaceChildren();
+      if (cov.status !== 'ok' || columns.status !== 'ok') return;
+      el.classList.remove('dash-skeleton');
+      const byColumn = new Map(cov.data.map((r) => [r.column, r]));
+      const rows = columns.data.map((c) => ({ c, r: byColumn.get(c.column) })).filter((d) => d.r);
+      const rowH = 20;
+      const height = rows.length * rowH + 8;
+      const svg = d3.create('svg').attr('width', '100%').attr('viewBox', `0 0 ${width} ${height}`).attr('height', height)
+        .style('height', `${height}px`);
+      el.appendChild(svg.node());
+      const names = svg.append('g');
+      names.selectAll('text').data(rows).join('text').text((d) => sxShort[d.c.column] ?? d.c.column)
+        .attr('class', (d) => (d.c.column.startsWith('sjs-') ? 'sx-strong' : null));
+      const nameW = d3.max(names.selectAll('text').nodes(), (n) => n.getComputedTextLength()) ?? 0;
+      const total = d3.max(rows, (d) => kinds.reduce((s, [k]) => s + d.r[k], 0));
+      const x = d3.scaleLinear([0, total], [nameW + 10, width - 34]);
+      names.selectAll('text').attr('x', nameW + 4).attr('y', (d, i) => i * rowH + rowH / 2 + 4).attr('text-anchor', 'end');
+      rows.forEach((d, i) => {
+        let at = 0;
+        for (const [k, color] of kinds) {
+          const n = d.r[k];
+          if (!n) continue;
+          svg.append('rect').attr('x', x(at)).attr('width', Math.max(1, x(at + n) - x(at) - 1))
+            .attr('y', i * rowH + 3).attr('height', rowH - 6).attr('fill', color)
+            .on('mousemove', (event) => sxTip(tip, el.parentElement, event, [
+              sxLine('sx-tip-head', d.c.label), sxLine(null, `${k}: ${n}`)]))
+            .on('mouseleave', () => { tip.hidden = true; });
+          at += n;
+        }
+        svg.append('text').attr('x', x(at) + 4).attr('y', i * rowH + rowH / 2 + 4).text(String(at));
+      });
+    };
+    const run = sxWhenSized(el, draw);
+    dash.onData(run);
+  })();
+</script>
+
+<script>
+  // A link to a section opens it in view.
+  dash.onData(() => {
+    const named = location.hash && document.getElementById(location.hash.slice(1));
+    if (named && !window.sxLinked) { window.sxLinked = true; named.scrollIntoView(); dash.setLink(named.id); }
+  });
+</script>

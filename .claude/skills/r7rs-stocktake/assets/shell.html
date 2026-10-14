@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__</title>
+<!--
+  The canonical R7RS suite under every configuration of Scheme-JS and every other Scheme measured,
+  __MEASURED__, as one page that opens in any browser. Its data are the cells of __RECORDS__, beside
+  it: each program's median time under each column, what each cell came to, the columns, and how it
+  was measured. Its charts are the stocktake dashboard's page, run on a small stand-in for the
+  dashboard's `dash` interface, below. d3 is loaded from cdnjs. Made by the r7rs-stocktake skill
+  (.claude/skills/r7rs-stocktake/scripts/build_page.mjs); edit its assets, not this file.
+-->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<style>
+  /* Neutral paper and ink with a cool blue accent; system faces. */
+  :root {
+    color-scheme: light;
+    --color-bg: #f5f5f2; --color-panel: #ffffff; --color-fg: #1c1d1f; --color-fg-muted: #64666b;
+    --color-border-line: #dfe0dc; --color-ok: #2e7d32; --color-warn: #a35f00; --color-bad: #c62828;
+    --cds-chart-muted: #c3c5c2; --cds-chart-status-critical: #d33a2c; --cds-chart-grid: #ebebe7;
+    --cds-chart-axis: #9a9c98; --cds-chart-reference: #6f716d; --cds-surface-popover: #ffffff;
+    --cds-border: #d8d9d5; --cds-shadow-popover: 0 4px 14px rgba(20, 22, 26, .14); --cds-text-secondary: #64666b;
+    --series-1: #2f6fd1; --series-2: #12907c; --series-3: #c98400; --series-4: #c8463d;
+    --series-5: #7a5bbf; --series-6: #4f8f3a; --series-7: #b5683b; --series-8: #44619e;
+    --cds-font-size-caption: 12px; --cds-font-size-body: 15px; --cds-font-size-heading: 16px;
+    --cds-font-size-title: 30px; --cds-font-weight-medium: 550;
+    --cds-gap-xs: 4px; --cds-gap-sm: 8px; --cds-gap-md: 14px; --cds-gap-lg: 22px; --cds-gap-xl: 32px;
+    --cds-pad-xs: 4px; --cds-pad-sm: 8px; --cds-pad-md: 12px; --cds-pad-lg: 18px; --cds-pad-xl: 28px;
+    --cds-radius: 10px; --cds-dur-slow: 300ms;
+    --font-anthropic-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-anthropic-serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --color-bg: #111213; --color-panel: #1b1c1e; --color-fg: #ecedea; --color-fg-muted: #9fa19d;
+      --color-border-line: #2e3032; --color-ok: #7bc47f; --color-warn: #e0a54a; --color-bad: #ef7a72;
+      --cds-chart-muted: #4b4e51; --cds-chart-status-critical: #ef6a5d; --cds-chart-grid: #26282a;
+      --cds-chart-axis: #6c6f72; --cds-chart-reference: #8d908c; --cds-surface-popover: #232527;
+      --cds-border: #383a3d; --cds-shadow-popover: 0 4px 14px rgba(0, 0, 0, .5); --cds-text-secondary: #a3a5a1;
+      --series-1: #6c9cf0; --series-2: #3fbfa8; --series-3: #e6a93a; --series-4: #ec7a70;
+      --series-5: #a690e0; --series-6: #7fbf68; --series-7: #d4936a; --series-8: #8aa3d8;
+    }
+  }
+  html, body { margin: 0; background: var(--color-bg); }
+  #dash-root { color: var(--color-fg); font-size: 14px; line-height: 1.45; max-width: 1280px; margin-inline: auto;
+    padding-inline: clamp(16px, 4vw, 40px); padding-block: 28px 48px; }
+  #dash-root svg { display: block; max-width: 100%; }
+  code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: .92em; }
+</style>
+<script>
+  // The stand-in for the dashboard's `dash`: datasets from the data below, calculations worked
+  // out when read, a filter kept in the page, and every drawing run again when the filter or the
+  // window changes. A blank CSV cell is null, as the dashboard gives it.
+  (() => {
+    const RAW = __DATA__;
+    const blanks = (rows) => Object.assign(
+      rows.map((r) => Object.fromEntries(Object.entries(r).map(([k, v]) => [k, v === '' ? null : v]))),
+      { columns: rows.columns });
+    const datasets = {
+      times: blanks(d3.csvParse(RAW.times)), outcomes: blanks(d3.csvParse(RAW.outcomes)),
+      columns: blanks(d3.csvParse(RAW.columns)), setup: RAW.setup
+    };
+    const calcs = {};
+    const memo = {};
+    const drawings = [];
+    let params = { cls: 'call' };
+    const redraw = () => drawings.forEach((fn) => fn());
+    window.dash = {
+      colors: [1, 2, 3, 4, 5, 6, 7, 8].map((i) => `var(--series-${i})`),
+      calc(id, spec) { calcs[id] = spec; },
+      data(id) {
+        if (datasets[id]) return { status: 'ok', data: datasets[id], columns: datasets[id].columns, meta: [] };
+        if (!calcs[id]) return { status: 'missing', data: [], meta: [] };
+        if (!(id in memo)) memo[id] = calcs[id].fn(...calcs[id].inputs.map((input) => dash.data(input).data));
+        return { status: 'ok', data: memo[id], meta: [] };
+      },
+      onData(fn) { drawings.push(fn); fn(); },
+      params() { return params; },
+      setParams(next) { params = { ...params, ...next }; redraw(); },
+      resetParams() { params = { cls: 'call' }; redraw(); },
+      setLink(name) { if (name) history.replaceState(null, '', `#${name}`); },
+      refresh() {}
+    };
+    window.addEventListener('resize', redraw);
+  })();
+</script>
+</head>
+<body>
+<div id="dash-root">
+__PAGE__
+</div>
+</body>
+</html>

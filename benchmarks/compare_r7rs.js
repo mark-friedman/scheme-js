@@ -553,7 +553,8 @@ function main() {
   };
   write({
     type: 'session', started: new Date().toISOString(), profile: PROFILE, target: TARGET, budget: BUDGET,
-    machine: os.cpus()[0]?.model ?? os.arch(), cores: os.cpus().length, load: os.loadavg(),
+    machine: os.cpus()[0]?.model ?? os.arch(), cores: os.cpus().length,
+    memoryGB: Math.round(os.totalmem() / 2 ** 30), system: `${os.type()} ${os.release()}`, load: os.loadavg(),
     commit: execFileSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: ROOT, encoding: 'utf8' }).trim(),
     mainCommit, gscShim: ctx.gscShim ?? null, versions: versions(), clocks: ctx.clocks,
     columns: usable.map((c) => c.name), unavailable: Object.fromEntries([...usability].filter(([, v]) => v !== true))
