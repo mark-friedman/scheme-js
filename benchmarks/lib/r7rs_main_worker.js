@@ -24,7 +24,7 @@ import fs from 'fs';
 import path from 'path';
 import { pathToFileURL } from 'url';
 
-import { assembleParts, parseCsvLine, workingDirectory } from './r7rs_protocol.js';
+import { R7RS_DIR, assembleParts, parseCsvLine, workingDirectory } from './r7rs_protocol.js';
 
 /**
  * The standard libraries `main`'s CLI imports at its top level, but for those
@@ -73,8 +73,10 @@ async function run(request) {
   const { setFileResolver } = await load('src/core/interpreter/library_loader.js');
 
   // The tree's interpreter does not take the directive this branch's reader
-  // reads its programs with, so it is not named for it (`assembleParts`).
-  const { prelude, body } = assembleParts(request.name, request.params, request.count, 'scheme-js-main');
+  // reads its programs with, so it is not named for it (`assembleParts`); and
+  // it has none of the SRFIs a program may need, so takes its own glue.
+  const { prelude, body } = assembleParts(request.name, request.params, request.count, 'scheme-js-main', R7RS_DIR,
+    'main');
   const chunks = [];
   const realLog = console.log;
   console.log = (...args) => chunks.push(args.join(' '));

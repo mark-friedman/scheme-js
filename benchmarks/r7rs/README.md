@@ -111,6 +111,66 @@ of real work, but an answer it gets wrong is not caught.
 The manifest's `inMeans: false` keeps a program that measures nothing out of every mean;
 no program has it now.
 
+## This implementation's compiler, as a program
+
+`sjscompiler` is ours, not upstream's: this implementation's compiler, which is Scheme,
+compiling to JavaScript the 62 procedures of its own lowering pass. Every Scheme that runs it
+runs the same compiler on the same input, so set beside each other they say how much of what
+the compiler costs here is the compiler and how much is the Scheme running it.
+`sjscompiler/make.scm` makes it from `src/compiler/`, and is run again whenever the compiler
+changes (`npm run build:sjscompiler`; `tests/unit/sjscompiler_tests.js` fails until it is):
+
+- `src/sjscompiler.scm`, the program: the passes that turn a lambda into JavaScript, each
+  file as it is but for its record types, which come first, since Guile's SRFI 9 makes a
+  record's procedures macros that code above the definition cannot use; between stand-ins
+  for what the passes take from the JavaScript host (`sjscompiler/host.scm`) and the
+  benchmark around them (`sjscompiler/driver.scm`).
+- `inputs/sjscompiler.data`, the corpus, as the expander gives it, and
+  `inputs/sjscompiler.input`, with what compiling it must give. That is Scheme-JS's own
+  compiler's answer, not Gambit's as for the manifest's replacement sizes, since the
+  program is that compiler; Gambit, Racket, Chez, Chibi, Guile and Kawa give the same.
+- `glue/sjscompiler/<scheme>.scm`: what each Scheme needs to run it that R7RS-small lacks.
+
+The program's check reads the generated JavaScript as R7RS leaves it alike everywhere:
+without digits, in lower case and in any order, since the compiler numbers temporaries in
+the order a call's arguments are evaluated, which R7RS leaves to the implementation, and
+writes base 16 in names, whose digits' case it leaves too (`digest` in
+`sjscompiler/driver.scm`).
+
+### Glue
+
+The compiler calls 26 procedures of SRFIs 1, 151 and 152. Each Scheme gives them from its
+own implementation of those SRFIs, or of SRFI 13, 60 or 130 where they have the same
+procedure, with an adapter where only a name or an argument's place differs; where it has
+none that works, from Scheme-JS's, which are portable Scheme; and where that is not
+portable -- Scheme-JS's bitwise operations are JavaScript primitives -- from SRFI 151's
+reference implementation. `make.scm` says which for each Scheme, and why. The harness
+inserts a Scheme's glue after the program's import declaration (`programGlue` in
+`../lib/r7rs_protocol.js`); each column names its Scheme. Chez gets a prelude of its own
+for the program (`glue/sjscompiler/chez-prelude.scm`), since upstream's takes no record
+field without a modifier.
+
+The reference implementation is other people's code and is not kept here:
+`references.json` pins it, `node benchmarks/r7rs/fetch_references.js` fetches it into
+`downloads/`, which git ignores, and a glue file names the lines it copies with
+`;;@reference`. LIPS's and `main`'s glue need it.
+
+What it found, 2026-10-14:
+
+- **Every Scheme runs it but three.** `main`'s interpreter writes a record's field names
+  into a JavaScript class as they are, which a field like `calls-unknown?` breaks;
+  BiwaScheme's `define-record-type` refuses R7RS's form; LIPS's reads a field named
+  `self` as a property.
+- **Some Schemes' own SRFI procedures could not serve.** Racket's SRFI 1 takes Racket's
+  immutable pairs, and its R7RS's pairs are mutable. Chibi's SRFI 130 `string-every`
+  answers `#f` whenever it is given a start, and Kawa's `string-contains-right` reads past
+  the start of a string shorter than what it looks for. A program Gambit compiles to C, as
+  the harness builds it, stops before it starts when it imports Gambit's SRFI 1.
+- **The compiler was not quite R7RS.** Two of its record types had the names of
+  procedures, which R7RS forbids and Scheme-JS took as the second replacing the first; they
+  are `<original-scopes>` and `<loop-target>` now. Upstream's Chez prelude asks `exact?`
+  whether a symbol is exact, in its `exact-integer?`, which R6RS refuses.
+
 ## Running
 
 ```

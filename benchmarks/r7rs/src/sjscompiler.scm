@@ -1,0 +1,6691 @@
+;;; sjscompiler.scm -- the Scheme-JS compiler, as a program of the canonical suite.
+;;;
+;;; Made by benchmarks/r7rs/sjscompiler/make.scm, which says what it is and why:
+;;; the compiler's passes from src/compiler/, as they are but for their record
+;;; types, gathered first, between host.scm and driver.scm beside make.scm.
+;;; Change those, and run `npm run build:sjscompiler`, rather than this file.
+;;;
+;;; It compiles to JavaScript the lambdas of inputs/sjscompiler.data, the
+;;; procedures of the compiler's lowering pass, and checks what it generated. What
+;;; it calls of SRFI 1, 151 and 152 each Scheme gives in glue, which the harness
+;;; inserts after the import declaration (benchmarks/r7rs/glue/sjscompiler/).
+
+(import (scheme base) (scheme char) (scheme cxr) (scheme file) (scheme read) (scheme write)
+        (scheme time))
+
+;;; ==========================================================================
+;;; What the compiler takes from its host (benchmarks/r7rs/sjscompiler/host.scm)
+;;; ==========================================================================
+
+;; /**
+;;  * A new, empty table.
+;;  * @returns {pair}
+;;  */
+(define (make-weak-table) (list 'weak-table))
+
+;; /**
+;;  * What a table holds for a key, or #f, as `weak-table-ref` answers in
+;;  * src/compiler/host.js.
+;;  * @param {pair} table - The table.
+;;  * @param {*} key - The key, compared with `eq?`.
+;;  * @returns {*}
+;;  */
+(define (weak-table-ref table key)
+  (let ((entry (assq key (cdr table))))
+    (if entry (cdr entry) #f)))
+
+;; /**
+;;  * Makes a table hold a value for a key.
+;;  * @param {pair} table - The table.
+;;  * @param {*} key - The key, compared with `eq?`.
+;;  * @param {*} value - The value.
+;;  */
+(define (weak-table-set! table key value)
+  (let ((entry (assq key (cdr table))))
+    (if entry
+        (set-cdr! entry value)
+        (set-cdr! table (cons (cons key value) (cdr table))))))
+
+;; The value a property read gives here: one no other value is `eq?` to.
+(define undefined-property (list 'undefined))
+
+;; /**
+;;  * A JavaScript object's property: undefined, since there are none.
+;;  * @param {*} object - The object.
+;;  * @param {string} key - The property.
+;;  * @returns {*}
+;;  */
+(define (js-ref object key) undefined-property)
+
+;; /**
+;;  * Whether a value is JavaScript's `undefined`.
+;;  * @param {*} x - The value.
+;;  * @returns {boolean}
+;;  */
+(define (js-undefined? x) (eq? x undefined-property))
+
+;; /**
+;;  * Whether a value is JavaScript's `null`, which nothing here is.
+;;  * @param {*} x - The value.
+;;  * @returns {boolean}
+;;  */
+(define (js-null? x) #f)
+;;; ==========================================================================
+;;; The compiler's record types, from the files below. They come first, since Guile's
+;;; SRFI 9 makes a record's procedures macros, which code above their definition
+;;; takes for variables
+;;; ==========================================================================
+
+;; /**
+;;  * A lambda lowered: its IR, and what it references.
+;;  * @property {list} ir - The IR.
+;;  * @property {list} globals - The globals it names, as symbols, in the order
+;;  *   first named.
+;;  * @property {list} library-globals - Those that are a library's own
+;;  *   bindings, as (key name . env) (`library-global-key`).
+;;  * @property {boolean} calls-unknown? - Whether it calls a callee the lowering
+;;  *   cannot name.
+;;  * @property {boolean} captures? - Whether it captures a continuation.
+;;  */
+(define-record-type lowered-lambda
+  (make-lowered-lambda ir globals library-globals calls-unknown? captures?)
+  lowered-lambda?
+  (ir lowered-ir)
+  (globals lowered-globals)
+  (library-globals lowered-library-globals)
+  (calls-unknown? lowered-calls-unknown?)
+  (captures? lowered-captures?))
+
+;; /**
+;;  * A lambda the lowering cannot express.
+;;  * @property {string} reason - Why.
+;;  */
+(define-record-type lowering-failure
+  (make-lowering-failure reason)
+  lowering-failure?
+  (reason lowering-failure-reason))
+
+;; /**
+;;  * What lifting decided about one unit.
+;;  *
+;;  * `free` maps each nested lambda node to its free variables, in the order
+;;  * first seen -- its factory's parameter list, which both forms of its parent
+;;  * must pass in the same order. `boxed` is every local held in a box. `self`
+;;  * maps a `letrec` initializer to the name it binds inside its own factory.
+;;  * Lambda nodes are keys by identity, in association lists: a unit has few.
+;;  */
+(define-record-type lift-plan
+  (make-lift-plan free boxed self)
+  lift-plan?
+  (free plan-free)
+  (boxed plan-boxed)
+  (self plan-self))
+
+;; /**
+;;  * The bit each local of one analysis has, numbered as they are met.
+;;  * @property {weak-table} bits - Each local's bit.
+;;  * @property {integer} count - How many locals are numbered.
+;;  * @property {list} locals - The locals, the last numbered first.
+;;  */
+(define-record-type numbering
+  (make-numbering bits count locals)
+  numbering?
+  (bits numbering-bits)
+  (count numbering-count set-numbering-count!)
+  (locals numbering-locals set-numbering-locals!))
+
+;; /**
+;;  * What a statement does to the set of live locals, going backwards -- its
+;;  * transfer function: the
+;;  * locals still live above it are those live below it that it does not
+;;  * write, with those it reads, and with those live where it spills a frame.
+;;  * @property {integer} keeps - Every local but the one it writes.
+;;  * @property {integer} reads - The locals it reads.
+;;  * @property {integer|boolean} spill - The block it spills a frame for, or #f.
+;;  */
+(define-record-type transfer
+  (make-transfer keeps reads spill)
+  transfer?
+  (keeps transfer-keeps)
+  (reads transfer-reads)
+  (spill transfer-spill))
+
+;; /**
+;;  * What the analysis found: the locals live on entry to each block.
+;;  * @property {numbering} numbering - Each local's bit.
+;;  * @property {vector} live - For each block, the set live on entry.
+;;  */
+(define-record-type liveness
+  (make-liveness numbering live)
+  liveness?
+  (numbering liveness-numbering)
+  (live liveness-live))
+
+;; /**
+;;  * A scope of the Scheme source.
+;;  * @property {string} kind - "function", "block" or "global", as a
+;;  *   debugger titles it.
+;;  * @property {string|boolean} name - A procedure's name, or #f.
+;;  * @property {pair} start - Where it begins, (line . column) from zero.
+;;  * @property {pair} end - Where it ends.
+;;  * @property {original-scope|boolean} parent - The scope it is in, or #f.
+;;  * @property {list} locals - What it binds, as the code knows them: renamed
+;;  *   locals, or, the file's, globals.
+;;  * @property {list} variables - Their names, as the source writes them.
+;;  * @property {list} children - The scopes in it, in order.
+;;  */
+(define-record-type original-scope
+  (%make-original-scope kind name start end parent locals variables children)
+  original-scope?
+  (kind original-scope-kind)
+  (name original-scope-name)
+  (start original-scope-start)
+  (end original-scope-end)
+  (parent original-scope-parent)
+  (locals original-scope-locals set-original-scope-locals!)
+  (variables original-scope-variables set-original-scope-variables!)
+  (children original-scope-children set-original-scope-children!))
+
+;; /**
+;;  * The scopes of the Scheme a unit is compiled from. The type is named
+;;  * apart from `original-scopes`, the procedure that makes them, since R7RS
+;;  * binds a record type's name and a body may define a name only once.
+;;  * @property {string|boolean} file - The file they are of, or #f.
+;;  * @property {original-scope} root - The file's scope.
+;;  * @property {weak-table} table - Each IR node that makes a scope, by node.
+;;  */
+(define-record-type <original-scopes>
+  (make-original-scopes file root table)
+  original-scopes?
+  (file original-scopes-file)
+  (root original-scopes-root)
+  (table original-scopes-table))
+
+;; /**
+;;  * A range of the generated code.
+;;  * @property {pair} start - Where it begins, (line . column) from zero.
+;;  * @property {pair} end - The line after its last, as (line . 0).
+;;  * @property {original-scope} scope - The scope it is.
+;;  * @property {list} bindings - For each of the scope's variables, the
+;;  *   JavaScript that reads it here, or #f.
+;;  * @property {boolean} stack-frame? - Whether it is a function's, which an
+;;  *   engine makes a frame of.
+;;  * @property {list} children - The ranges in it, in order.
+;;  */
+(define-record-type generated-range
+  (make-generated-range start end scope bindings stack-frame? children)
+  generated-range?
+  (start generated-range-start)
+  (end generated-range-end)
+  (scope generated-range-scope)
+  (bindings generated-range-bindings)
+  (stack-frame? generated-range-stack-frame?)
+  (children generated-range-children))
+
+;; /**
+;;  * The scopes a unit's source map gives (`source-map` in sourcemap.scm).
+;;  * @property {string|boolean} file - The file of the source's scopes, or #f.
+;;  * @property {original-scope} root - The file's scope.
+;;  * @property {list} ranges - The unit's outermost ranges.
+;;  */
+(define-record-type unit-scopes
+  (make-unit-scopes file root ranges)
+  unit-scopes?
+  (file unit-scopes-file)
+  (root unit-scopes-root)
+  (ranges unit-scopes-ranges))
+
+;; /**
+;;  * Items the emitter renders whose lines are in a block of the function
+;;  * they are in (`render-items` in emit.scm).
+;;  * @property {original-scope} scope - The innermost scope they are in.
+;;  * @property {list} items - The items.
+;;  */
+(define-record-type scoped-items
+  (make-scoped-items scope items)
+  scoped-items?
+  (scope scoped-items-scope)
+  (items scoped-items-items))
+
+;; /**
+;;  * Items the emitter renders that are a function, a factory or a unit: a
+;;  * range for each of some scopes, the last a frame if the items are a
+;;  * function's.
+;;  * @property {list} scopes - The scopes, outermost first.
+;;  * @property {boolean} frame? - Whether the last is a frame.
+;;  * @property {procedure} binder - The JavaScript that reads a local there,
+;;  *   or #f; a block inside takes it too.
+;;  * @property {integer} column - Where in their first line's text the
+;;  *   ranges begin.
+;;  * @property {list} items - The items.
+;;  */
+(define-record-type ranged-items
+  (make-ranged-items scopes frame? binder column items)
+  ranged-items?
+  (scopes ranged-items-scopes)
+  (frame? ranged-items-frame?)
+  (binder ranged-items-binder)
+  (column ranged-items-column)
+  (items ranged-items-items))
+
+;; /**
+;;  * A range still being rendered.
+;;  * @property {original-scope} scope - The scope it is.
+;;  * @property {procedure} binder - As for `ranged-items`.
+;;  * @property {boolean} frame? - Whether it is a frame.
+;;  * @property {boolean} block? - Whether it is a block of the function it is in.
+;;  * @property {pair} start - Where it begins, (line . column).
+;;  * @property {list} children - The ranges finished in it, latest first.
+;;  */
+(define-record-type open-range
+  (make-open-range scope binder frame? block? start children)
+  open-range?
+  (scope open-range-scope)
+  (binder open-range-binder)
+  (frame? open-range-frame?)
+  (block? open-range-block?)
+  (start open-range-start)
+  (children open-range-children))
+
+;; /**
+;;  * The JavaScript names of one unit's locals. A local is named wherever the
+;;  * code reads it, so its name is worked out once and kept.
+;;  * @property {weak-table} by-local - Each local's name, by the local.
+;;  * @property {weak-table} taken - The names given, each as a symbol.
+;;  */
+(define-record-type local-names
+  (make-local-names* by-local taken)
+  local-names?
+  (by-local local-names-by-local)
+  (taken local-names-taken))
+
+;; /**
+;;  * What rendering items has written so far.
+;;  * @property {string|boolean} text - The text, #f until the first line.
+;;  * @property {list} spans - Each line's span, most recent first.
+;;  * @property {integer} line - How many lines have been written.
+;;  * @property {list} open - The ranges open, innermost first (`open-range`
+;;  *   in scopes.scm).
+;;  * @property {list} ranges - The outermost ranges finished, most recent
+;;  *   first.
+;;  * @property {original-scope|boolean|symbol} scope - The scope of the last
+;;  *   line written, as `enter-scope` takes it, or `unknown` once a range has
+;;  *   opened or closed since: most lines are in the scope of the line before,
+;;  *   and need nothing opened or closed.
+;;  */
+(define-record-type rendering
+  (make-rendering text spans line open ranges scope)
+  rendering?
+  (text rendering-text)
+  (spans rendering-spans)
+  (line rendering-line)
+  (open rendering-open)
+  (ranges rendering-ranges)
+  (scope rendering-scope))
+
+;; /**
+;;  * What every procedure in one compilation unit shares: the lifting plan,
+;;  * how each global is reached -- each a library's own binding, by the key
+;;  * the lowering gave it, from the library's environment (`library-global-key`
+;;  * in ir.scm) -- the constant pool, the factories emitted so
+;;  * far, where each call site resumes, the runtime values its code names
+;;  * (see `runtime`), each of its functions' locals' names (see
+;;  * `function-names`), whether each procedure its code makes can be made
+;;  * an interpreted closure again (see `way-back`), the scopes of its
+;;  * Scheme, or #f if its source map is to have none (see scopes.scm), and its
+;;  * globals that hold a record's constructor, predicate, accessor or
+;;  * modifier, as (global kind . what) (see "Records").
+;;  *
+;;  * A call site's resume block and saved locals are decided by the twin,
+;;  * which is generated first, and read by the fast form, which has to spill
+;;  * into exactly the frame the twin restores.
+;;  */
+(define-record-type unit
+  (make-unit plan globals library-globals global-indices guarded constants factories emitted resume-points
+             runtime names ways-back? source-scopes records)
+  unit?
+  (plan unit-plan)
+  (globals unit-globals)
+  (library-globals unit-library-globals)
+  (global-indices unit-global-indices)
+  (guarded unit-guarded)
+  (constants unit-constants set-unit-constants!)
+  (factories unit-factories set-unit-factories!)
+  (emitted unit-emitted set-unit-emitted!)
+  (resume-points unit-resume-points set-unit-resume-points!)
+  (runtime unit-runtime set-unit-runtime!)
+  (names unit-names)
+  (ways-back? unit-ways-back?)
+  (source-scopes unit-source-scopes)
+  (records unit-records))
+
+;; /**
+;;  * The state of one emission -- one form of one procedure.
+;;  *
+;;  * Each emission counts its temporaries from zero, the two forms of the same
+;;  * procedure included. That is the point: they must arrive at the same name
+;;  * for the same value, and they only do if neither inherits a count.
+;;  *
+;;  * `out` is the statements so far, most recent first -- in the twin, those of
+;;  * the current block. `declared` is every local the emission introduced, most
+;;  * recent first. `loop-targets` is the stack of loops a looping call can jump
+;;  * to. `blocks` holds the twin's finished blocks by number, and `sites` its
+;;  * suspension points with the block each resumes at. `span` is the source
+;;  * span of the call being emitted, which each statement emitted meanwhile is
+;;  * noted as coming from (`emit!`), or #f; `placing` is the span the next
+;;  * statement is to be placed at instead, the first of a node's code, or #f
+;;  * (`with-node-placed`). `scope` is the innermost scope of the Scheme the
+;;  * code being emitted is in, below the procedure's own, or #f
+;;  * (`with-scope-of`). `lazy-rest` is the procedure's rest parameter, where
+;;  * the fast form makes it a list only where it must, or #f (see "A rest
+;;  * parameter"). `unshared` is how many temporaries the fast form took for
+;;  * code the resumable form has none of (`check-temporaries!`). `doubles` is
+;;  * the locals that hold
+;;  * raw doubles where the emission is, inside a loop run on them (see "Loops
+;;  * on raw doubles").
+;;  */
+(define-record-type form
+  (make-form name ir unit mode path counter labels loops loop-targets declared
+             out blocks block-count current sites frames depth span placing scope lazy-rest unshared doubles)
+  form?
+  (name form-name)
+  (ir form-ir)
+  (unit form-unit)
+  (mode form-mode)
+  (path form-path)
+  (counter form-counter set-form-counter!)
+  (labels form-labels set-form-labels!)
+  (loops form-loops set-form-loops!)
+  (loop-targets form-loop-targets set-form-loop-targets!)
+  (declared form-declared set-form-declared!)
+  (out form-out set-form-out!)
+  (blocks form-blocks set-form-blocks!)
+  (block-count form-block-count set-form-block-count!)
+  (current form-current set-form-current!)
+  (sites form-sites set-form-sites!)
+  (frames form-frames set-form-frames!)
+  (depth form-depth set-form-depth!)
+  (span form-span set-form-span!)
+  (placing form-placing set-form-placing!)
+  (scope form-scope set-form-scope!)
+  (lazy-rest form-lazy-rest)
+  (unshared form-unshared set-form-unshared!)
+  (doubles form-doubles set-form-doubles!))
+
+(define-record-type <loop-target>
+  (make-loop-target name params fixed-arity procedure assign jump)
+  loop-target?
+  (name loop-name)
+  (params loop-params)
+  (fixed-arity loop-fixed-arity?)
+  (procedure loop-procedure?)
+  (assign loop-assign)
+  (jump loop-jump))
+;;; ==========================================================================
+;;; src/compiler/ir.scm, but for its record types
+;;; ==========================================================================
+
+;;; ir.scm -- lowering core forms to compiler IR.
+;;;
+;;; This is the compiler's lowering pass, and it is Scheme because the compiler
+;;; is meant to end up in Scheme. It lowers the core forms the expander,
+;;; `(scheme-js expander)`, makes of a program, and the IR it returns goes,
+;;; still as Scheme data, to code generation in `emit.scm`.
+;;;
+;;; ## Running this at a useful speed
+;;;
+;;; A self-hosted pass has to be compiled by the tier it is part of, and the
+;;; tier has to reach the standard library too. Lowering calls `memq` and `assq`
+;;; on every scope lookup and every global it records, and those are themselves
+;;; Scheme; with them interpreted, this module crosses into the interpreter on
+;;; its hottest path and the tier is worth 1.5x. With them compiled it is worth
+;;; 20x. Both this file and the library are therefore compiled at build time
+;;; into `src/packaging/`, and `lowering.js` installs that code rather than
+;;; generating any.
+;;;
+;;; The bootstrap underneath is the interpreter, which can always run this file
+;;; from source. That is what makes the chain terminate without a compiler
+;;; written in another language: a checkout with no prebuilt code at all still
+;;; compiles, slowly, and the first thing it produces is the code that makes it
+;;; fast.
+;;;
+;;; ## Two constraints the language imposes
+;;;
+;;;   - Sets and maps here are lists, although SRFI 125 hash tables exist,
+;;;     because the lists are short. Measured over the 993 lambdas in
+;;;     `npm run benchmark:self-host`, a scope lookup's `assq` scans 1.85
+;;;     entries on average and a `memq` on the lowering state 6.8; even
+;;;     `earley:make-parser`, the deepest nesting in the corpus, averages 2.5.
+;;;     A compiled hash-table lookup costs about 100 ns, which a scan that
+;;;     short should never need. What the lists do cost is the compiled `assq`
+;;;     and `memq` themselves: about 300 ns a call, almost none of it spent
+;;;     scanning, because each call and each step of its loop goes through the
+;;;     tier's trampoline. That is 39% of lowering time, and a matter for the
+;;;     code the tier generates for loops, not for this file.
+;;;   - Nothing here names a form the tier declines -- an exception handler,
+;;;     `dynamic-wind`, `parameterize` -- since the tier would leave the
+;;;     procedure that names it interpreted. `apply`, `values` and `call/cc`
+;;;     it compiles, and a lowering that fails escapes through a continuation
+;;;     (`fail!`) rather than returning a sentinel every caller checks.
+;;;
+;;; ## Representation
+;;;
+;;; A core form is a list whose head is a tag (`src/core/scheme/expander.sld`
+;;; lists them); this pass reads
+;;;
+;;;     (lit value) (var name) (if test then else) (seq exprs)
+;;;     (lambda params rest name body ...) (let var init body)
+;;;     (letrec names inits body ...) (set name value) (define name value)
+;;;     (app fn args)
+;;;
+;;; and declines the rest, and `(other description)`, a form the host could
+;;; not give as a core form. A core form's span is where it was read from,
+;;; the reader's, kept as its `source` (`core-span`); data written by hand has
+;;; none, and nor has what a macro's template made, but the expansion's
+;;; outermost form, which the expander gives its use's span.
+;;;
+;;; An IR node is the same idea, with the fields the JavaScript version stores
+;;; in an object, in the same order:
+;;;
+;;;     (const value tail) (local name tail callable) (global name tail callable)
+;;;     (if test then else tail callable) (seq exprs tail callable)
+;;;     (lambda params rest name body tail callable)
+;;;     (let name init body tail callable)
+;;;     (letrec names inits body tail callable inline)
+;;;     (set name local value tail) (define name value tail)
+;;;     (call fn args tail loop span)
+;;;
+;;; A call's `span` is its application's, which the source map of the code
+;;; generated for it reads (`sourcemap.scm`); the calls this pass synthesizes
+;;; carry none, and may stop before `loop`. Any other node made from a form
+;;; with a span has it beside it (`node-span`).
+;;;
+;;; A call's `loop` is `local` or `global` when the call is a tail call to the
+;;; procedure that contains it, which the emitter compiles as a jump back to
+;;; the procedure's top rather than a trip through the trampoline; see
+;;; "Loops" below. Otherwise it is `#f`. A `letrec`'s `inline` is `#t` when
+;;; the group is a loop the emitter can place inside the enclosing procedure;
+;;; see `inline-loop?`.
+;;;
+;;; Names are symbols, so membership tests are pointer comparisons. The
+;;; JavaScript version compares strings, which V8 also makes a pointer
+;;; comparison for interned strings, so neither side is favoured.
+;;;
+;;; A lowering that fails escapes, out of the whole lambda, with why
+;;; (`fail!`): nothing a failed lowering made is kept, so there is nothing to
+;;; undo, and no step need check what the step before it answered.
+
+;; /**
+;;  * Globals whose primitives transfer control, or whose semantics involve the
+;;  * continuation. A procedure that references one is left to the interpreter.
+;;  */
+(define control-globals
+  '(call/cc call-with-current-continuation dynamic-wind
+    call-with-values eval
+    with-exception-handler raise raise-continuable guard
+    call-with-escape-continuation exit emergency-exit
+    parameterize))
+
+;; `values` is not here. It builds a multiple-values object and returns it,
+;; which is an ordinary value; it never transfers control. `apply` is not here
+;; either, although it returns a tail call rather than a value: it transfers to
+;; an ordinary procedure with ordinary arguments, and a compiled trampoline can
+;; continue that itself. What used to keep `apply` on the list was the shape of
+;; the tail call it built -- one carrying an expression for the interpreter to
+;; evaluate, which compiled code has no evaluator for. It names the procedure
+;; and the arguments now.
+;;
+;; `call-with-values` stays, because its primitive hands the interpreter an
+;; expression to evaluate. A direct two-argument call to it is rewritten during
+;; lowering into calls the compiler can already make, and that rewrite records
+;; no name, so reaching it by any other route still declines.
+;;
+;; `make-parameter` is not here: it is a procedure of (scheme core)'s that makes
+;; a closure over a cell (parameter.scm), and calling it transfers no control.
+;; What binds a parameter for a dynamic extent, `parameterize`, does, through
+;; `dynamic-wind`.
+
+;; ---------------------------------------------------------------------------
+;; Lexical scope
+;; ---------------------------------------------------------------------------
+;;
+;; A scope is a list of frames, innermost first. A frame is a one-element
+;; vector holding an association list from name to "is this bound to a lambda
+;; we lowered?". The vector exists because a frame is extended in place: an
+;; internal `define` adds to the scope it is already being lowered in.
+;;
+;; Holding both facts in one alist entry is what makes shadowing fall out for
+;; free. A name bound plainly in an inner scope hides a callable binding
+;; outside it, because the inner entry is found first.
+
+;; /**
+;;  * Creates a scope nested inside another.
+;;  * @param {list} parent - The enclosing scope, or '() at the outermost level.
+;;  * @returns {list} The new scope.
+;;  */
+(define (make-scope parent)
+  (cons (vector '()) parent))
+
+;; /**
+;;  * Records a name as bound in the innermost frame of a scope.
+;;  * @param {list} scope - The scope to extend.
+;;  * @param {symbol} name - The renamed variable.
+;;  * @param {boolean|list} callable - Whether it is bound to a lambda we
+;;  *   lowered; or, for a name bound to a constant and never assigned, the
+;;  *   constant's IR node, which a reference to the name becomes
+;;  *   (`constant-binding`).
+;;  * @returns {unspecified}
+;;  */
+(define (scope-declare! scope name callable)
+  (let ((frame (car scope)))
+    (vector-set! frame 0 (cons (cons name callable) (vector-ref frame 0)))))
+
+;; /**
+;;  * Finds a name's binding entry, innermost frame first.
+;;  * @param {list} scope - The scope to search.
+;;  * @param {symbol} name - The renamed variable.
+;;  * @returns {pair|boolean} The (name . callable) entry, or #f if unbound.
+;;  */
+(define (scope-lookup scope name)
+  (if (null? scope)
+      #f
+      (let ((hit (assq name (vector-ref (car scope) 0))))
+        (if hit hit (scope-lookup (cdr scope) name)))))
+
+;; /**
+;;  * @param {list} scope - The scope to search.
+;;  * @param {symbol} name - The renamed variable.
+;;  * @returns {boolean} Whether the name is lexically bound.
+;;  */
+(define (scope-has? scope name)
+  (if (scope-lookup scope name) #t #f))
+
+;; /**
+;;  * @param {list} scope - The scope to search.
+;;  * @param {symbol} name - The renamed variable.
+;;  * @returns {boolean} Whether the name is bound to a lambda we lowered.
+;;  */
+(define (scope-callable? scope name)
+  (let ((hit (scope-lookup scope name)))
+    (and hit (eq? (cdr hit) #t))))
+
+;; /**
+;;  * The names a core form assigns anywhere in it, with `set`, added to those
+;;  * found already. A local's name is unique to its binding, so a name found
+;;  * is a binding assigned somewhere.
+;;  *
+;;  * Each form is searched by its shape (src/core/scheme/expander.sld), and
+;;  * only in the parts that are forms. The others are data, whatever they look
+;;  * like: a quoted datum, and the names a lambda or a letrec binds, which it
+;;  * keeps as written beside their renamed forms -- `(lambda (set) set)` has
+;;  * the list `(set)` in it, which is not an assignment. A form the lowering
+;;  * does not lower is not searched, since its procedure is declined.
+;;  * @param {list} form - A core form.
+;;  * @param {list} found - The names found so far.
+;;  * @returns {list}
+;;  */
+(define (assigned-names form found)
+  (case (car form)
+    ((set) (assigned-names (caddr form) (cons (cadr form) found)))
+    ((library-set) (assigned-names (cadddr form) found))
+    ((define) (assigned-names (caddr form) found))
+    ((if) (assigned-names-in (cdr form) found))
+    ((seq) (assigned-names-in (cadr form) found))
+    ((app) (assigned-names-in (caddr form) (assigned-names (cadr form) found)))
+    ((lambda) (assigned-names (list-ref form 4) found))
+    ((letrec) (assigned-names (cadddr form) (assigned-names-in (caddr form) found)))
+    (else found)))
+
+;; /**
+;;  * The names a list of core forms assigns (`assigned-names`).
+;;  * @param {list} forms - The forms.
+;;  * @param {list} found - The names found so far.
+;;  * @returns {list}
+;;  */
+(define (assigned-names-in forms found)
+  (fold assigned-names found forms))
+
+;; /**
+;;  * What a binding's name is declared as: the constant its initializer is, if
+;;  * it is one and the name is never assigned -- so that a reference to the
+;;  * name is the constant, as a literal would be: an inexact integer is then a
+;;  * double in arithmetic rather than a box read from a variable
+;;  * (`fast-operands` in inline.scm) -- or else whether it is a lambda.
+;;  * @param {symbol} name - The renamed variable.
+;;  * @param {list} init - The initializer's IR node.
+;;  * @param {vector} st - The lowering state, which holds the names the
+;;  *   procedure assigns.
+;;  * @returns {boolean|list}
+;;  */
+(define (constant-binding name init st)
+  (cond ((eq? (car init) 'lambda) #t)
+        ((and (eq? (car init) 'const) (not (memq name (vector-ref st 13))))
+         (list 'const (cadr init)))
+        (else #f)))
+
+;; ---------------------------------------------------------------------------
+;; Lowering state
+;; ---------------------------------------------------------------------------
+;;
+;; One mutable record threaded through the whole traversal, as a vector:
+;;
+;;   0  globals           symbols referenced free anywhere in the form
+;;   1  calls-unknown?    whether any call has a callee this pass cannot name
+;;   2  called-locals     locals that were called, having been bound to a lambda
+;;   3  assigned-locals   locals that are the target of a set!
+;;   4  abort             the escape a failure takes out of the lowering
+;;                        (`fail!`), set as the lowering starts
+;;   5  synthesized       counter for names this pass invents rather than reads
+;;   6  captures?         whether the form captures a continuation itself
+;;   7  suspends?         whether it has a point it can be suspended at
+;;   8  self              the procedure being lowered, if a call can loop to it
+;;   9  pending-self      the binding the next lambda lowered is bound to
+;;  10  local-loops       calls tagged as local loops, checked once all is seen
+;;  11  defined           names bound by internal definitions, in order
+;;  12  library-globals   each library's binding referred to, as
+;;                        (key name . env): see `library-global-key`
+;;  13  assigned          the names the procedure assigns anywhere, found
+;;                        before it is lowered, so that a binding is known
+;;                        constant where it is declared (`constant-binding`)
+;;  14  receiver          the local holding `this` for the innermost lambda
+;;                        being lowered that reads it, or #f (`receiver-local`)
+;;  15  enclosing         the loops around the innermost lambda that a tail
+;;                        call in it could jump to, were it and every loop
+;;                        between placed inline (`enclosing-loop`)
+;;  16  tentative         the calls tagged as such jumps in the group of
+;;                        lambdas being lowered, each (call . loop), settled
+;;                        once the group's placement is decided
+;;                        (`settle-enclosing-jumps!`)
+;;  17  deferred          a named `let`'s group, lowered as an operator, with
+;;                        its tentative calls, until its call is lowered
+;;                        (`lower-named-let-call`)
+
+;; /**
+;;  * Creates an empty lowering state.
+;;  * @returns {vector} The state.
+;;  */
+(define (make-state) (vector '() #f '() '() #f 0 #f #f #f #f '() '() '() '() #f '() '() '()))
+
+(define (state-globals st) (vector-ref st 0))
+(define (state-calls-unknown? st) (vector-ref st 1))
+(define (state-captures? st) (vector-ref st 6))
+
+;; /**
+;;  * Records a free reference to a global, without duplicating it.
+;;  * @param {vector} st - The lowering state.
+;;  * @param {symbol} name - The global's renamed name.
+;;  * @returns {unspecified}
+;;  */
+(define (state-add-global! st name)
+  (if (memq name (vector-ref st 0))
+      #f
+      (vector-set! st 0 (cons name (vector-ref st 0)))))
+
+;; /**
+;;  * The global a library's own binding is known by: a name of its own, the
+;;  * binding's and the library's, `eqv?@scheme.control`, which no other global
+;;  * has, so that everything after this pass treats it as a global of the
+;;  * procedure's; what reads its value, or writes it, finds the library's
+;;  * environment by it (`lowered-library-globals`). A library's macro refers
+;;  * so to the library's binding, where the macro is used outside it
+;;  * (`library-binding-env` in src/core/scheme/expander.scm).
+;;  * @param {vector} st - The lowering state.
+;;  * @param {symbol} name - The binding's name.
+;;  * @param {object} env - The library's environment.
+;;  * @returns {symbol}
+;;  */
+(define (library-global-key st name env)
+  (let ((known (find (lambda (entry) (and (eq? (cadr entry) name) (eq? (cddr entry) env)))
+                     (vector-ref st 12))))
+    (if known
+        (car known)
+        (let ((key (string->symbol
+                    (string-append (symbol->string name) "@" (library-key-of env)))))
+          (vector-set! st 12 (cons (cons key (cons name env)) (vector-ref st 12)))
+          key))))
+
+;; /**
+;;  * A library's environment's name, its parts joined with dots, as the
+;;  * library system keys it: `scheme.control`.
+;;  * @param {object} env - The environment.
+;;  * @returns {string}
+;;  */
+(define (library-key-of env)
+  (let ((name (js-ref env "libraryName")))
+    (if (and (vector? name) (> (vector-length name) 0))
+        (let join ((parts (cdr (vector->list name))) (key (vector-ref name 0)))
+          (if (null? parts) key (join (cdr parts) (string-append key "." (car parts)))))
+        "library")))
+
+;; /**
+;;  * Records that some call in this form has a callee the pass cannot name.
+;;  * @param {vector} st - The lowering state.
+;;  * @returns {unspecified}
+;;  */
+(define (state-calls-unknown! st) (vector-set! st 1 #t))
+
+;; /**
+;;  * Records that the form captures a continuation itself.
+;;  * @param {vector} st - The lowering state.
+;;  * @returns {unspecified}
+;;  */
+(define (state-captures! st) (vector-set! st 6 #t))
+
+;; /**
+;;  * Records that the form has a point it can be suspended at -- a non-tail
+;;  * call or a capture. A form with neither is never reified into a frame.
+;;  * @param {vector} st - The lowering state.
+;;  * @returns {unspecified}
+;;  */
+(define (state-suspends! st) (vector-set! st 7 #t))
+
+;; /**
+;;  * Records that a local bound to a lambda was called.
+;;  * @param {vector} st - The lowering state.
+;;  * @param {symbol} name - The local's name.
+;;  * @returns {unspecified}
+;;  */
+(define (state-called-local! st name)
+  (if (memq name (vector-ref st 2))
+      #f
+      (vector-set! st 2 (cons name (vector-ref st 2)))))
+
+;; /**
+;;  * Records that a local is assigned by set!.
+;;  * @param {vector} st - The lowering state.
+;;  * @param {symbol} name - The local's name.
+;;  * @returns {unspecified}
+;;  */
+(define (state-assigned-local! st name)
+  (if (memq name (vector-ref st 3))
+      #f
+      (vector-set! st 3 (cons name (vector-ref st 3)))))
+
+;; /**
+;;  * Fails the lowering: escapes out of it, with why, which is what
+;;  * `lower-lambda` answers. Nothing is undone on the way out, since a failed
+;;  * lowering's state is dropped whole.
+;;  * @param {vector} st - The lowering state.
+;;  * @param {string} reason - Human-readable cause.
+;;  * @returns {never}
+;;  */
+(define (fail! st reason)
+  ((vector-ref st 4) (make-lowering-failure reason)))
+
+;; ---------------------------------------------------------------------------
+;; Loops
+;; ---------------------------------------------------------------------------
+;;
+;; A tail call returns a pending call to the trampoline, which allocates and
+;; round-trips on every iteration: measured, about 95 ns an iteration of an
+;; empty compiled loop, and most of what a compiled `assq` costs on a
+;; two-entry list. When the callee is certainly the procedure making the call,
+;; the emitter can instead reassign the parameters and jump back to the top.
+;; This pass decides when that is, because it is the one that knows which
+;; lambda each name is bound to.
+;;
+;; Two bindings qualify. A procedure bound by `letrec` -- a named `let`, a
+;; `do` -- or by an internal definition is certainly itself when its body
+;; calls that name, provided the name is never assigned and defined only once;
+;; both are known only at the end, so such calls are tagged as they are seen
+;; and untagged afterwards if either fails. A top-level procedure calling its
+;; own global name is itself only while the global is not redefined, which can
+;; happen after this code was compiled, so that call is tagged `global` and the
+;; emitter guards it on the binding.
+;;
+;; "The procedure making the call" is the innermost lambda. A lambda nested
+;; inside a loop is a different procedure, and a call from it to the loop's
+;; name is an ordinary call; `self` is reset on entering every lambda for that
+;; reason. The argument count must match and there must be no rest parameter,
+;; so that reassigning the parameters is the whole of the call.
+;;
+;; But a loop placed inline (`inline-loop?`) is the enclosing procedure's code,
+;; so a tail call from its body to a loop around it -- the one it was entered
+;; from, or the procedure itself -- is a jump to that loop's head, as long as
+;; every loop between is placed inline too: the evaluator's loop, whose inner
+;; loop over an application's operands ends by going round the outer one
+;; again, made a trip through the trampoline at every step without it. Whether
+;; a group is placed inline is known only once it is lowered, so such a call
+;; is tagged `outer` as it is seen (`enclosing-loop`), and settled as each
+;; group around it is decided (`settle-enclosing-jumps!`): dropped if the group
+;; is not placed inline, tagged as a jump once the group directly inside its
+;; loop is, and otherwise left to the group outside.
+
+;; /**
+;;  * Names the binding the next lambda lowered is bound to.
+;;  * @param {vector} st - The lowering state.
+;;  * @param {symbol} kind - 'local or 'global.
+;;  * @param {symbol} name - The binding's name.
+;;  * @returns {unspecified}
+;;  */
+(define (state-pending-self! st kind name)
+  (vector-set! st 9 (cons kind name)))
+
+;; /**
+;;  * The binding a lambda about to be lowered is bound to, as a `self` record,
+;;  * consuming it so that no lambda nested inside can claim it.
+;;  * @param {vector} st - The lowering state.
+;;  * @param {list} node - The lambda's AST node.
+;;  * @returns {list|boolean} (kind name arity), or #f if calls cannot loop.
+;;  */
+(define (take-self! st node)
+  (let ((pending (vector-ref st 9)))
+    (vector-set! st 9 #f)
+    (if (and pending (not (ast-2 node)))
+        (list (car pending) (cdr pending) (length (ast-1 node)))
+        #f)))
+
+;; /**
+;;  * The loop tag for a call, and a note of it if it has to be checked later.
+;;  * @param {list} fn - The lowered callee.
+;;  * @param {list} args - The lowered arguments.
+;;  * @param {boolean} tail - Whether the call is in tail position.
+;;  * @param {vector} st - The lowering state.
+;;  * @returns {symbol|boolean} 'local, 'global or #f.
+;;  */
+(define (loop-kind fn args tail st)
+  (let ((self (vector-ref st 8)))
+    (if (and tail self (calls-loop? fn args self))
+        (car self)
+        #f)))
+
+;; /**
+;;  * Whether a lowered callee and arguments are a call of a loop: its binding,
+;;  * with as many arguments as it has parameters.
+;;  * @param {list} fn - The lowered callee.
+;;  * @param {list} args - The lowered arguments.
+;;  * @param {list} self - The loop, as `take-self!` answers.
+;;  * @returns {boolean}
+;;  */
+(define (calls-loop? fn args self)
+  (and (eq? (car fn) (car self))
+       (eq? (ast-1 fn) (cadr self))
+       (= (length args) (caddr self))))
+
+;; /**
+;;  * The loop around the innermost lambda that a tail call is to, if it is to
+;;  * one: a jump to its head, should the lambda and every loop between be
+;;  * placed inline.
+;;  * @param {list} fn - The lowered callee.
+;;  * @param {list} args - The lowered arguments.
+;;  * @param {boolean} tail - Whether the call is in tail position.
+;;  * @param {vector} st - The lowering state.
+;;  * @returns {list|boolean} The loop, as `take-self!` answers, or #f.
+;;  */
+(define (enclosing-loop fn args tail st)
+  (and tail (find (lambda (loop) (calls-loop? fn args loop)) (vector-ref st 15))))
+
+;; /**
+;;  * Settles the calls tagged as jumps to loops around a group of lambdas, now
+;;  * that whether it is placed inline is decided: each is dropped if it is not;
+;;  * tagged as a jump if it is and the call's loop is the lambda the group is
+;;  * in, all the groups between having been placed inline already; and left to
+;;  * the group outside otherwise.
+;;  * @param {vector} st - The lowering state, its `tentative` the calls made
+;;  *   outside the group so far.
+;;  * @param {list} calls - The group's calls, each (call . loop).
+;;  * @param {boolean} inline - Whether the group is placed inline.
+;;  * @returns {unspecified}
+;;  */
+(define (settle-enclosing-jumps! st calls inline)
+  (let ((self (vector-ref st 8)))
+    (vector-set! st 16
+      (fold (lambda (entry outside)
+              (let ((call (car entry)) (loop (cdr entry)))
+                (cond ((not inline) (set-car! (cddddr call) #f) outside)
+                      ((eq? loop self)
+                       (set-car! (cddddr call) (car loop))
+                       (if (eq? (car loop) 'local) (vector-set! st 10 (cons call (vector-ref st 10))))
+                       outside)
+                      (else (cons entry outside)))))
+            (vector-ref st 16)
+            calls))))
+
+;; /**
+;;  * Whether a `letrec` group can be emitted as a loop in the procedure that
+;;  * enters it, rather than as a procedure of its own.
+;;  *
+;;  * Iterating already jumps; entering still makes a closure and returns a
+;;  * pending call, once per call of the enclosing procedure -- for `assq` on a
+;;  * two-entry list, nearly the whole cost. A group qualifies when it is one
+;;  * lambda without a rest parameter; its body is a single tail call to that
+;;  * name with the right number of arguments; and every other mention of the
+;;  * name is one of the lambda's own looping calls. Then the name is never
+;;  * needed as a value, and the lambda is only ever running as a loop entered
+;;  * from here. It can be decided now rather than at the end, because every
+;;  * mention of the name lies inside the group, which is fully lowered.
+;;  *
+;;  * @param {list} names - The group's names.
+;;  * @param {list} inits - Their lowered initializers.
+;;  * @param {list} body - The lowered body.
+;;  * @param {boolean} tail - Whether the group is in tail position.
+;;  * @param {vector} st - Lowering state.
+;;  * @returns {boolean}
+;;  */
+(define (inline-loop? names inits body tail st)
+  (and tail
+       (null? (cdr names))
+       (let ((name (car names))
+             (lam (car inits)))
+         (and (not (caddr lam))
+              (eq? (car body) 'call)
+              (eq? (car (cadr body)) 'local)
+              (eq? (cadr (cadr body)) name)
+              (= (length (caddr body)) (length (cadr lam)))
+              (not (memq name (vector-ref st 3)))
+              (equal? (mentions-all name (caddr body) (cons 0 0)) (cons 0 0))
+              (let ((uses (mentions name lam (cons 0 0))))
+                ;; No mention except as a callee, and every call a looping one.
+                (and (= (car uses) 0)
+                     (= (cdr uses) (looping-calls name lam))))))))
+
+;; /**
+;;  * Counts a name's mentions in an IR subtree: as the callee of a call, and
+;;  * anywhere else. Nested lambdas are searched too, since a mention there is
+;;  * still a mention.
+;;  * @param {symbol} name - The name.
+;;  * @param {list} node - An IR node.
+;;  * @param {pair} counts - (other . calls) so far.
+;;  * @returns {pair} (other . calls).
+;;  */
+(define (mentions name node counts)
+  (let ((tag (car node)))
+    (cond ((eq? tag 'const) counts)
+          ((eq? tag 'global) counts)
+          ((eq? tag 'local)
+           (if (eq? (cadr node) name) (cons (+ (car counts) 1) (cdr counts)) counts))
+          ((eq? tag 'call)
+           (let ((fn (cadr node)))
+             (mentions-all name (caddr node)
+                           (if (and (eq? (car fn) 'local) (eq? (cadr fn) name))
+                               (cons (car counts) (+ (cdr counts) 1))
+                               (mentions name fn counts)))))
+          ((eq? tag 'if)
+           (mentions name (cadddr node)
+                     (mentions name (caddr node) (mentions name (cadr node) counts))))
+          ((eq? tag 'seq) (mentions-all name (cadr node) counts))
+          ((eq? tag 'lambda) (mentions name (car (cddddr node)) counts))
+          ((eq? tag 'let) (mentions name (cadddr node) (mentions name (caddr node) counts)))
+          ((eq? tag 'letrec)
+           (mentions name (cadddr node) (mentions-all name (caddr node) counts)))
+          ((eq? tag 'set)
+           (mentions name (cadddr node)
+                     (if (eq? (cadr node) name) (cons (+ (car counts) 1) (cdr counts)) counts)))
+          ((eq? tag 'define) (mentions name (caddr node) counts))
+          ((eq? tag 'capture) (mentions name (cadr node) counts))
+          (else (cons (+ (car counts) 1) (cdr counts))))))
+
+;; /**
+;;  * `mentions` over a list of IR nodes.
+;;  * @param {symbol} name - The name.
+;;  * @param {list} nodes - IR nodes.
+;;  * @param {pair} counts - (other . calls) so far.
+;;  * @returns {pair} (other . calls).
+;;  */
+(define (mentions-all name nodes counts)
+  (if (null? nodes)
+      counts
+      (mentions-all name (cdr nodes) (mentions name (car nodes) counts))))
+
+;; /**
+;;  * How many calls to a name inside a lambda are tagged as that lambda's own
+;;  * looping calls. Those are only ever in the lambda's own body, or the body
+;;  * of a loop placed inline in it, since any other nested lambda is a
+;;  * different procedure, so only those bodies are searched.
+;;  * @param {symbol} name - The lambda's name.
+;;  * @param {list} lam - The lambda's IR node.
+;;  * @returns {integer}
+;;  */
+(define (looping-calls name lam)
+  (let count ((node (car (cddddr lam))))
+    (let ((tag (car node)))
+      (cond ((eq? tag 'call)
+             (let ((fn (cadr node)))
+               (if (and (eq? (car fn) 'local) (eq? (cadr fn) name)
+                        (car (cddddr node)))
+                   1
+                   0)))
+            ((eq? tag 'if) (+ (count (caddr node)) (count (cadddr node))))
+            ((eq? tag 'seq) (if (null? (cadr node)) 0 (count (last-of (cadr node)))))
+            ((eq? tag 'let) (count (cadddr node)))
+            ;; A loop placed inline is this lambda's code, its body's jumps
+            ;; included.
+            ((eq? tag 'letrec)
+             (+ (count (cadddr node))
+                (if (eq? (list-ref node 6) #t) (count (car (cddddr (car (caddr node))))) 0)))
+            (else 0)))))
+
+;; /**
+;;  * Records an internal definition's name, so that one defined twice is
+;;  * known not to be a single binding.
+;;  * @param {vector} st - The lowering state.
+;;  * @param {symbol} name - The defined name.
+;;  * @returns {unspecified}
+;;  */
+(define (state-defined! st name)
+  (vector-set! st 11 (cons name (vector-ref st 11))))
+
+;; /**
+;;  * Untags every local loop whose name turned out to be assigned or defined
+;;  * more than once, now that the whole procedure has been seen, and every
+;;  * call to a loop around it that was never settled as a jump.
+;;  * @param {vector} st - The lowering state.
+;;  * @returns {unspecified}
+;;  */
+(define (confirm-local-loops! st)
+  ;; A call still tagged as a jump to a loop around it was never settled: its
+  ;; group was a named `let`'s operator never called.
+  (for-each (lambda (entry) (set-car! (cddddr (car entry)) #f))
+            (append (vector-ref st 16) (append-map cdr (vector-ref st 17))))
+  (let ((assigned (vector-ref st 3))
+        (defined (vector-ref st 11)))
+    (for-each
+      (lambda (call)
+        (let ((name (ast-1 (cadr call))))
+          (if (or (memq name assigned)
+                  (let ((first (memq name defined)))
+                    (and first (memq name (cdr first)))))
+              (set-car! (cddddr call) #f)
+              #f)))
+      (vector-ref st 10))))
+
+;; ---------------------------------------------------------------------------
+;; Reading the analyzed AST
+;; ---------------------------------------------------------------------------
+
+(define (ast-tag node) (car node))
+(define (ast-1 node) (cadr node))
+(define (ast-2 node) (caddr node))
+(define (ast-3 node) (cadddr node))
+(define (ast-4 node) (car (cddddr node)))
+
+;; /**
+;;  * A core form's source span, or #f: its `source`, where the expander keeps
+;;  * the span of the text it was made from.
+;;  * @param {list} node - A core form.
+;;  * @returns {object|boolean}
+;;  */
+(define (core-span node)
+  (let ((span (js-ref node "source")))
+    (if (or (js-undefined? span) (js-null? span)) #f span)))
+
+;; /**
+;;  * The source span of each IR node made from a core form that had one, but a
+;;  * call, which keeps its own (`call`'s `span`). Kept beside the nodes rather
+;;  * than in them, so that no node changes shape; the emitter places the code
+;;  * it generates for a node at the node's span (`emit.scm`).
+;;  */
+(define node-spans (make-weak-table))
+
+;; /**
+;;  * The source span of the core form an IR node was made from, or #f.
+;;  * @param {list} node - An IR node.
+;;  * @returns {object|boolean}
+;;  */
+(define (node-span node) (weak-table-ref node-spans node))
+
+;; /**
+;;  * The core form each `lambda` node was made from, and the local each
+;;  * constant a reference to a local bound to a constant became was read
+;;  * as: what a procedure compiled code makes needs, to be made an interpreted
+;;  * closure again over what it captured (`way-back` in `emit.scm`), the core
+;;  * form naming that local where the code has the constant.
+;;  */
+(define lambda-cores (make-weak-table))
+(define constant-origins (make-weak-table))
+
+;; /**
+;;  * The core form a `lambda` node was made from, or #f.
+;;  * @param {list} lam - A `lambda` IR node.
+;;  * @returns {list|boolean}
+;;  */
+(define (lambda-core lam) (weak-table-ref lambda-cores lam))
+
+;; /**
+;;  * The local a `const` node stands for, read where it was bound to the
+;;  * constant, or #f.
+;;  * @param {list} node - A `const` IR node.
+;;  * @returns {symbol|boolean}
+;;  */
+(define (constant-origin node) (weak-table-ref constant-origins node))
+
+;; /**
+;;  * Whether an IR node denotes something this pass can name as a callee.
+;;  *
+;;  * A global can be looked up and followed; a lambda, and a local bound to
+;;  * one, were lowered here so their references are already recorded. Anything
+;;  * else -- a bare parameter, most often -- is whatever the caller handed
+;;  * over, and may capture a continuation without this procedure's text saying
+;;  * so.
+;;  *
+;;  * @param {list} node - An IR node.
+;;  * @returns {boolean} Whether the callee is nameable.
+;;  */
+(define (ir-callable? node)
+  (let ((tag (car node)))
+    (cond ((eq? tag 'local) (ast-3 node))
+          ((eq? tag 'global) (ast-3 node))
+          ((eq? tag 'lambda) (car (cdr (cddddr (cdr node)))))
+          ((eq? tag 'if) (car (cddddr (cdr node))))
+          ((eq? tag 'seq) (ast-3 node))
+          ((eq? tag 'let) (car (cddddr (cdr node))))
+          ((eq? tag 'letrec) (car (cddddr (cdr node))))
+          (else #f))))
+
+;; ---------------------------------------------------------------------------
+;; Lowering
+;; ---------------------------------------------------------------------------
+
+;; /**
+;;  * Lowers an analyzed AST node to IR, noting its source span beside it
+;;  * (`node-spans`).
+;;  * @param {list} node - An analyzed AST node.
+;;  * @param {list} scope - The enclosing lexical scope.
+;;  * @param {boolean} tail - Whether the node is in tail position.
+;;  * @param {vector} st - Lowering state.
+;;  * @returns {list} An IR node; a form it cannot lower fails the lowering
+;;  *   (`fail!`).
+;;  */
+(define (lower-node node scope tail st)
+  (let ((ir (lower-core-form node scope tail st))
+        (span (core-span node)))
+    ;; A node made from an inner form, as a local bound to a constant becomes
+    ;; that constant, keeps the span it has.
+    (if (and span (not (eq? (car ir) 'call)) (not (node-span ir)))
+        (weak-table-set! node-spans ir span))
+    (if (and (eq? (car ir) 'lambda) (eq? (ast-tag node) 'lambda))
+        (weak-table-set! lambda-cores ir node))
+    ir))
+
+;; /**
+;;  * Lowers an analyzed AST node to IR (`lower-node`).
+;;  * @param {list} node - An analyzed AST node.
+;;  * @param {list} scope - The enclosing lexical scope.
+;;  * @param {boolean} tail - Whether the node is in tail position.
+;;  * @param {vector} st - Lowering state.
+;;  * @returns {list} An IR node.
+;;  */
+(define (lower-core-form node scope tail st)
+  (let ((tag (ast-tag node)))
+    (cond
+      ((eq? tag 'lit)
+       (list 'const (ast-1 node) tail))
+
+      ((eq? tag 'var)
+       (let ((name (ast-1 node)))
+         ;; One lookup decides all three: a local bound to a constant, a
+         ;; local, or a global.
+         (let ((hit (scope-lookup scope name)))
+           (cond
+             ;; `this` is no global: it is a method's receiver, which the
+             ;; innermost lambda reading it took as it was entered
+             ;; (`receiver-local`).
+             ((and (not hit) (eq? name 'this) (vector-ref st 14))
+              (receiver-read (vector-ref st 14) tail st))
+             ((not hit)
+              (state-add-global! st name)
+              ;; A global callee is nameable in the sense this flag means: the
+              ;; safety analysis can look it up and follow it. Not that it is
+              ;; safe.
+              (list 'global name tail #t))
+             ((pair? (cdr hit))
+              (let ((const (list 'const (cadr (cdr hit)) tail)))
+                (weak-table-set! constant-origins const name)
+                const))
+             (else (list 'local name tail (eq? (cdr hit) #t)))))))
+
+      ((eq? tag 'if)
+       (let* ((test (lower-node (ast-1 node) scope #f st))
+              (then (lower-node (ast-2 node) scope tail st))
+              (other (lower-node (ast-3 node) scope tail st)))
+         (list 'if test then other tail
+               (if (ir-callable? then) (if (ir-callable? other) #t #f) #f))))
+
+      ((eq? tag 'seq)
+       (let ((body (lower-sequence (ast-1 node) scope tail st)))
+         (list 'seq body tail
+               (if (null? body) #f (if (ir-callable? (last-of body)) #t #f)))))
+
+      ((eq? tag 'lambda)
+       (let ((inner (make-scope scope))
+             (outer-self (vector-ref st 8))
+             (outer-enclosing (vector-ref st 15))
+             (outer-receiver (vector-ref st 14))
+             (receiver (and (mentions-this? (ast-4 node)) (receiver-name! st))))
+         (declare-all! inner (ast-1 node))
+         (if (ast-2 node) (scope-declare! inner (ast-2 node) #f) #f)
+         (if receiver (scope-declare! inner receiver #f) #f)
+         ;; This lambda is now the procedure a tail call could loop to, and
+         ;; stops being it once its body is lowered; and, if it reads `this`,
+         ;; the one whose receiver the reads find.
+         (vector-set! st 8 (take-self! st node))
+         ;; A loop's body could jump to the loops around it, were it placed
+         ;; inline; any other lambda's is a procedure of its own.
+         (vector-set! st 15 (cond ((not (vector-ref st 8)) '())
+                                  (outer-self (cons outer-self outer-enclosing))
+                                  (else outer-enclosing)))
+         (if receiver (vector-set! st 14 receiver) #f)
+         (let ((body (lower-body (ast-4 node) inner st)))
+           (vector-set! st 8 outer-self)
+           (vector-set! st 15 outer-enclosing)
+           (vector-set! st 14 outer-receiver)
+           (list 'lambda (ast-1 node) (ast-2 node) (ast-3 node)
+                 (if receiver (receiver-binding receiver outer-receiver body) body)
+                 tail #t))))
+
+      ((eq? tag 'let)
+       (let* ((init (lower-node (ast-2 node) scope #f st))
+              (inner (make-scope scope)))
+         (scope-declare! inner (ast-1 node) (constant-binding (ast-1 node) init st))
+         (let ((body (lower-node (ast-3 node) inner tail st)))
+           (list 'let (ast-1 node) init body tail
+                 (if (ir-callable? body) #t #f)))))
+
+      ((eq? tag 'letrec)
+       ;; Every name is in scope in every initializer, which is what makes the
+       ;; group mutually recursive, and every initializer is a lambda -- the
+       ;; expander only builds this shape. Declaring them all callable before
+       ;; lowering any of them is what lets a recursive or mutually recursive
+       ;; call be recognised as a callee this pass can name.
+       (let ((inner (make-scope scope))
+             (outside (vector-ref st 16)))
+         (declare-all-callable! inner (ast-1 node))
+         (vector-set! st 16 '())
+         (let* ((inits (lower-letrec-inits (ast-1 node) (ast-2 node) inner st))
+                (calls (vector-ref st 16)))
+           (vector-set! st 16 outside)
+           (let* ((body (lower-node (ast-3 node) inner tail st))
+                  (inline (inline-loop? (ast-1 node) inits body tail st))
+                  (group (list 'letrec (ast-1 node) inits body tail (if (ir-callable? body) #t #f) inline)))
+             ;; A named `let`'s group is placed when its call is lowered.
+             (if (named-let-operator? group)
+                 (vector-set! st 17 (cons (cons group calls) (vector-ref st 17)))
+                 (settle-enclosing-jumps! st calls inline))
+             group))))
+
+      ((eq? tag 'library-var)
+       (let ((key (library-global-key st (ast-1 node) (ast-2 node))))
+         (state-add-global! st key)
+         (list 'global key tail #t)))
+
+      ((eq? tag 'library-set)
+       (let* ((value (lower-node (ast-3 node) scope #f st))
+              (key (library-global-key st (ast-1 node) (ast-2 node))))
+         (state-add-global! st key)
+         (list 'set key #f value tail)))
+
+      ((eq? tag 'set)
+       (let* ((value (lower-node (ast-2 node) scope #f st))
+              (name (ast-1 node))
+              (local (scope-has? scope name)))
+         (if local
+             (state-assigned-local! st name)
+             (state-add-global! st name))
+         (list 'set name local value tail)))
+
+      ((eq? tag 'define)
+       ;; Only reachable for an internal definition; the top-level case is
+       ;; handled by the caller. The expander has already hoisted the name.
+       (begin
+         (state-defined! st (ast-1 node))
+         (if (eq? (ast-tag (ast-2 node)) 'lambda)
+             (state-pending-self! st 'local (ast-1 node))
+             #f)
+         (let ((value (lower-node (ast-2 node) scope #f st)))
+           (scope-declare! scope (ast-1 node) (eq? (car value) 'lambda))
+           (list 'define (ast-1 node) value tail))))
+
+      ((eq? tag 'app)
+       (let ((direct (lower-direct-application node scope tail st)))
+         (if (not (eq? direct 'not-this-shape))
+             direct
+             (let ((values-call (lower-call-with-values node scope tail st)))
+               (if (not (eq? values-call 'not-this-shape))
+                   values-call
+                   (let ((captured (lower-call-cc node scope tail st)))
+                     (if (not (eq? captured 'not-this-shape))
+                         captured
+                         (lower-ordinary-application node scope tail st))))))))
+
+      (else (fail! st (unsupported-form-reason node))))))
+
+;; /**
+;;  * Why a core form this pass does not lower is declined.
+;;  * @param {list} node - The form.
+;;  * @returns {string}
+;;  */
+(define (unsupported-form-reason node)
+  (case (ast-tag node)
+    ((other) (ast-1 node))
+    ((scoped-var) "refers to a binding found by scopes as it runs")
+    (else (string-append "unsupported form: " (symbol->string (ast-tag node))))))
+
+;; /**
+;;  * Lowers `(call/cc receiver)` as a capture made by compiled code.
+;;  *
+;;  * A continuation is the interpreter's frame stack, which the compiled frames
+;;  * between the call and the interpreter do not appear in, so the primitive
+;;  * cannot be called. The capture is emitted as a call site that suspends
+;;  * instead: the procedure records what the capture needs, spills its locals
+;;  * and reports the unwind outward, and the captured value arrives at the
+;;  * resume point rather than from the call.
+;;  *
+;;  * @param {list} node - An `app` AST node.
+;;  * @param {list} scope - The enclosing lexical scope.
+;;  * @param {boolean} tail - Whether the application is in tail position.
+;;  * @param {vector} st - Lowering state.
+;;  * @returns {list|symbol} IR, or 'not-this-shape.
+;;  */
+(define (lower-call-cc node scope tail st)
+  (let ((fn (ast-1 node)))
+    (if (not (memq (ast-tag fn) '(var library-var)))
+        'not-this-shape
+        (if (not (if (eq? (ast-1 fn) 'call/cc)
+                     #t
+                     (eq? (ast-1 fn) 'call-with-current-continuation)))
+            'not-this-shape
+            ;; A local of the same name is not the primitive at all. A
+            ;; library's binding, which a library's macro refers to -- `guard`
+            ;; in (scheme control) -- is never a local.
+            (if (and (eq? (ast-tag fn) 'var) (scope-has? scope (ast-1 fn)))
+                'not-this-shape
+                (if (not (= (length (ast-2 node)) 1))
+                    'not-this-shape
+                    (let ((receiver (lower-node (car (ast-2 node)) scope #f st)))
+                      ;; The receiver is handed the continuation and called,
+                      ;; so it is a callee this pass cannot name.
+                      (state-calls-unknown! st)
+                      (state-captures! st)
+                      (state-suspends! st)
+                      (list 'capture receiver tail))))))))
+
+;; /**
+;;  * Lowers `(call-with-values producer consumer)` without the primitive.
+;;  *
+;;  * The primitive returns something only the interpreter can continue, and it
+;;  * cannot be a plain procedure either, because the pending consumer
+;;  * application would then sit in a frame a captured continuation could not
+;;  * restore. Rewriting it as `(apply consumer (%values->list (producer)))`
+;;  * avoids both: every part is something the compiler already emits, and the
+;;  * producer call becomes an ordinary call site, which is what gives a capture
+;;  * inside it somewhere to resume.
+;;  *
+;;  * The producer expression is bound first so the operands are still evaluated
+;;  * left to right, matching the interpreter.
+;;  *
+;;  * `%apply` and `%values->list` are the primitives, read from the runtime
+;;  * rather than the environment (`runtime-globals` in emit.scm): a library sees
+;;  * only what it imports, and need not import `apply` to call
+;;  * `call-with-values`, nor be stopped by defining an `apply` of its own.
+;;  *
+;;  * @param {list} node - An `app` AST node.
+;;  * @param {list} scope - The enclosing lexical scope.
+;;  * @param {boolean} tail - Whether the application is in tail position.
+;;  * @param {vector} st - Lowering state.
+;;  * @returns {list|symbol} IR, or 'not-this-shape.
+;;  */
+(define (lower-call-with-values node scope tail st)
+  (let ((fn (ast-1 node)))
+    (if (not (and (memq (ast-tag fn) '(var library-var))
+                  (eq? (ast-1 fn) 'call-with-values)
+                  ;; A local of the same name is not the primitive at all. A
+                  ;; library's binding, which a library's macro refers to --
+                  ;; `define-values` in (scheme control) -- is never a local.
+                  (not (and (eq? (ast-tag fn) 'var) (scope-has? scope (ast-1 fn))))
+                  (= (length (ast-2 node)) 2)))
+        'not-this-shape
+        (let* ((producer (lower-node (car (ast-2 node)) scope #f st))
+               (consumer (lower-node (cadr (ast-2 node)) scope #f st)))
+          ;; Neither `call-with-values`, which would decline the procedure for
+          ;; mentioning what it no longer mentions, nor the two primitives is
+          ;; recorded as a global: the primitives are read from the runtime.
+          ;; The producer is whatever the caller was handed, so calling it is
+          ;; calling something this pass cannot name.
+          (state-calls-unknown! st)
+          (let ((nm (synthesized-name! st)))
+            (list 'let nm producer
+                  (list 'call (list 'global '%apply #f #t)
+                        (list consumer
+                              (list 'call
+                                    (list 'global '%values->list #f #t)
+                                    (list (list 'call (list 'local nm #f #f) '() #f))
+                                    #f))
+                        tail)
+                  tail #f))))))
+
+;; /**
+;;  * A name this pass invents, distinct from anything the expander produces.
+;;  * @param {vector} st - The lowering state.
+;;  * @returns {symbol} A fresh name.
+;;  */
+(define (synthesized-name! st)
+  (let ((n (vector-ref st 5)))
+    (vector-set! st 5 (+ n 1))
+    (string->symbol (string-append "%cwv" (number->string n)))))
+
+;; ---------------------------------------------------------------------------
+;; `this`
+;; ---------------------------------------------------------------------------
+;;
+;; `this` is the receiver JavaScript calls a procedure as a method of. The
+;; interpreter binds it at each application while a method's call runs, and a
+;; procedure made then sees, called after, the receiver it was made under
+;; (frames.js). The runtime keeps the receiver of the call running (`thisAt`
+;; in src/compiler/runtime.js), so compiled code does the same: a lambda that
+;; reads `this`, itself or in a lambda inside it, takes the receiver as it is
+;; entered into a local, or, where there is none, the one the lambda around it
+;; took; a read of `this` is of that local, and of no receiver at all an
+;; unbound variable, as in the interpreter.
+
+;; /**
+;;  * Whether a core form reads `this` free anywhere inside it, a lambda inside
+;;  * it included, followed by its shape (`subforms` in `driver.scm`), never into
+;;  * a lambda's parameters as written. A local is never `this`, which the
+;;  * expander renames, so a variable of that name is the receiver.
+;;  * @param {list} form - The core form.
+;;  * @returns {boolean}
+;;  */
+(define (mentions-this? form)
+  (case (ast-tag form)
+    ((var) (eq? (ast-1 form) 'this))
+    ((library-set) (mentions-this? (ast-3 form)))
+    (else (any mentions-this? (subforms form)))))
+
+;; /**
+;;  * A name for the local a lambda holds its receiver in.
+;;  * @param {vector} st - Lowering state.
+;;  * @returns {symbol}
+;;  */
+(define (receiver-name! st)
+  (let ((n (vector-ref st 5)))
+    (vector-set! st 5 (+ n 1))
+    (string->symbol (string-append "%this" (number->string n)))))
+
+;; /**
+;;  * A lambda's body, with its receiver bound first: the receiver of the
+;;  * method call running as it is entered, or else the one the lambda around
+;;  * it took (`%this-at`, `R.thisAt`).
+;;  * @param {symbol} receiver - The local.
+;;  * @param {symbol|boolean} outer - The local of the lambda around it that
+;;  *   reads `this`, or #f.
+;;  * @param {list} body - The lowered body.
+;;  * @returns {list}
+;;  */
+(define (receiver-binding receiver outer body)
+  (list 'let receiver
+        (list 'call (list 'global '%this-at #f #t) (if outer (list (list 'local outer #f #f)) '()) #f)
+        body #t (if (ir-callable? body) #t #f)))
+
+;; /**
+;;  * A read of `this`: the receiver the local holds, or, where there was none,
+;;  * an unbound variable's error (`%this-of`, `R.thisOf`).
+;;  * @param {symbol} receiver - The local.
+;;  * @param {boolean} tail - Whether the read is in tail position.
+;;  * @param {vector} st - Lowering state.
+;;  * @returns {list}
+;;  */
+(define (receiver-read receiver tail st)
+  (let ((nm (synthesized-name! st)))
+    (list 'let nm (list 'call (list 'global '%this-of #f #t) (list (list 'local receiver #f #f)) #f)
+          (list 'local nm tail #f) tail #f)))
+
+;; /**
+;;  * Lowers `((lambda (a b) body) x y)` as bindings rather than as a call.
+;;  *
+;;  * Every `let` reaches the compiler in this shape, because that is what the
+;;  * expander expands it to, so a chain of bindings would otherwise be a chain
+;;  * of nested procedures -- one per clause of a `let*`. Reducing it is sound
+;;  * because the operator is a literal lambda applied exactly here: nothing
+;;  * else can call it and nothing can capture it.
+;;  *
+;;  * The body takes on the *call's* tail position rather than being a procedure
+;;  * body of its own, which is the part that has to be right: inlined into a
+;;  * caller that wants a value, a call in the body must produce one.
+;;  *
+;;  * @param {list} node - An `app` AST node.
+;;  * @param {list} scope - The enclosing lexical scope.
+;;  * @param {boolean} tail - Whether the application is in tail position.
+;;  * @param {vector} st - Lowering state.
+;;  * @returns {list|symbol} IR, or the symbol
+;;  *   'not-this-shape if the caller should emit an ordinary call.
+;;  */
+(define (lower-direct-application node scope tail st)
+  (let ((fn (ast-1 node)))
+    (if (not (eq? (ast-tag fn) 'lambda))
+        'not-this-shape
+        ;; A rest parameter would have to be built from the arguments, and a
+        ;; mismatched count is an arity error the ordinary path reports.
+        (if (ast-2 fn)
+            'not-this-shape
+            (let ((params (ast-1 fn))
+                  (args (ast-2 node)))
+              (if (not (= (length params) (length args)))
+                  'not-this-shape
+                  (let ((inits (lower-each args scope st))
+                        (inner (make-scope scope)))
+                    (declare-bindings! inner params inits st)
+                    (wrap-bindings params inits (lower-body-in (ast-4 fn) inner st tail) tail))))))))
+
+;; /**
+;;  * Declares each parameter, noting the ones bound to a lambda, and those
+;;  * bound to a constant the body never assigns (`constant-binding`).
+;;  * @param {list} scope - The scope to extend.
+;;  * @param {list} params - Renamed parameter names.
+;;  * @param {list} inits - Their lowered initializers, in the same order.
+;;  * @param {vector} st - The lowering state.
+;;  * @returns {unspecified}
+;;  */
+(define (declare-bindings! scope params inits st)
+  (if (null? params)
+      #f
+      (begin
+        (scope-declare! scope (car params) (constant-binding (car params) (car inits) st))
+        (declare-bindings! scope (cdr params) (cdr inits) st))))
+
+;; /**
+;;  * Wraps a body in one binding per parameter, the first outermost.
+;;  * @param {list} params - Renamed parameter names.
+;;  * @param {list} inits - Their lowered initializers.
+;;  * @param {list} body - The lowered body.
+;;  * @param {boolean} tail - Whether the whole form is in tail position.
+;;  * @returns {list} An IR node.
+;;  */
+(define (wrap-bindings params inits body tail)
+  (if (null? params)
+      body
+      (let ((inner (wrap-bindings (cdr params) (cdr inits) body tail)))
+        (list 'let (car params) (car inits) inner tail
+              (if (ir-callable? inner) #t #f)))))
+
+;; /**
+;;  * Lowers an ordinary application, whose callee is evaluated like any other
+;;  * expression.
+;;  * @param {list} node - An `app` AST node.
+;;  * @param {list} scope - The enclosing lexical scope.
+;;  * @param {boolean} tail - Whether the application is in tail position.
+;;  * @param {vector} st - Lowering state.
+;;  * @returns {list} An IR node.
+;;  */
+(define (lower-ordinary-application node scope tail st)
+  (let* ((fn (lower-node (ast-1 node) scope #f st))
+         (args (lower-each (ast-2 node) scope st)))
+    (if (named-let-operator? fn)
+        (lower-named-let-call fn args tail (core-span node) st)
+        (begin
+          (if (ir-callable? fn)
+              (if (eq? (car fn) 'local) (state-called-local! st (ast-1 fn)) #f)
+              (state-calls-unknown! st))
+          (if tail #f (state-suspends! st))
+          (let* ((loop (loop-kind fn args tail st))
+                 (outer (and (not loop) (enclosing-loop fn args tail st)))
+                 (call (list 'call fn args tail (if outer 'outer loop) (core-span node))))
+            (if outer (vector-set! st 16 (cons (cons call outer) (vector-ref st 16))))
+            (if (eq? loop 'local)
+                (vector-set! st 10 (cons call (vector-ref st 10)))
+                #f)
+            call)))))
+
+;; /**
+;;  * Whether a lowered callee is a named `let`'s operator: a one-lambda
+;;  * `letrec` whose body is just its own name.
+;;  * @param {list} fn - A lowered callee.
+;;  * @returns {boolean}
+;;  */
+(define (named-let-operator? fn)
+  (and (eq? (car fn) 'letrec)
+       (null? (cdr (cadr fn)))
+       (eq? (car (cadddr fn)) 'local)
+       (eq? (cadr (cadddr fn)) (car (cadr fn)))))
+
+;; /**
+;;  * Lowers a named `let`'s application with the call moved inside the group:
+;;  * `((letrec ((loop L)) loop) a b)` becomes `(letrec ((loop L)) (loop a b))`.
+;;  *
+;;  * The expander expands a named `let` to the first shape, where the call is
+;;  * outside the group and the group can only be a procedure. In the second the
+;;  * group's body is the call that enters the loop, which is the shape
+;;  * `inline-loop?` recognises. The two mean the same thing: the arguments were
+;;  * lowered outside the group and renaming keeps its name out of them, and the
+;;  * closure is still made before they are evaluated.
+;;  *
+;;  * @param {list} fn - The lowered `letrec` operator.
+;;  * @param {list} args - The lowered arguments.
+;;  * @param {boolean} tail - Whether the application is in tail position.
+;;  * @param {object|boolean} span - The application's source span, or #f.
+;;  * @param {vector} st - Lowering state.
+;;  * @returns {list} A `letrec` IR node.
+;;  */
+(define (lower-named-let-call fn args tail span st)
+  (let* ((names (cadr fn))
+         (inits (caddr fn))
+         (call (list 'call (cadddr fn) args tail #f span))
+         (deferred (assq fn (vector-ref st 17))))
+    (state-called-local! st (car names))
+    (if tail #f (state-suspends! st))
+    (let ((inline (inline-loop? names inits call tail st)))
+      (if deferred
+          (begin
+            (vector-set! st 17 (remove (lambda (entry) (eq? entry deferred)) (vector-ref st 17)))
+            (settle-enclosing-jumps! st (cdr deferred) inline)))
+      (list 'letrec names inits call tail #f inline))))
+
+;; /**
+;;  * Declares each of a lambda's parameters as a plain binding.
+;;  * @param {list} scope - The scope to extend.
+;;  * @param {list} names - Renamed parameter names.
+;;  * @returns {unspecified}
+;;  */
+(define (declare-all! scope names)
+  (if (null? names)
+      #f
+      (begin (scope-declare! scope (car names) #f)
+             (declare-all! scope (cdr names)))))
+
+;; /**
+;;  * Declares each name as bound to a lambda this pass lowered.
+;;  * @param {list} scope - The scope to extend.
+;;  * @param {list} names - Renamed names.
+;;  * @returns {unspecified}
+;;  */
+(define (declare-all-callable! scope names)
+  (if (null? names)
+      #f
+      (begin (scope-declare! scope (car names) #t)
+             (declare-all-callable! scope (cdr names)))))
+
+;; /**
+;;  * @param {list} lst - A non-empty list.
+;;  * @returns {*} Its last element.
+;;  */
+(define (last-of lst)
+  (if (null? (cdr lst)) (car lst) (last-of (cdr lst))))
+
+;; /**
+;;  * Lowers every node in a list, none of them in tail position.
+;;  * @param {list} nodes - Analyzed nodes.
+;;  * @param {list} scope - Enclosing scope.
+;;  * @param {vector} st - Lowering state.
+;;  * @returns {list} IR nodes.
+;;  */
+(define (lower-each nodes scope st)
+  (if (null? nodes)
+      '()
+      (let ((head (lower-node (car nodes) scope #f st)))
+        (cons head (lower-each (cdr nodes) scope st)))))
+
+;; /**
+;;  * Lowers a `letrec` group's initializers, each knowing the name it is bound
+;;  * to so that a tail call to that name inside it can loop.
+;;  * @param {list} names - The group's names.
+;;  * @param {list} inits - Their initializers, all lambdas.
+;;  * @param {list} scope - The group's scope.
+;;  * @param {vector} st - Lowering state.
+;;  * @returns {list} IR nodes.
+;;  */
+(define (lower-letrec-inits names inits scope st)
+  (if (null? inits)
+      '()
+      (begin
+        (state-pending-self! st 'local (car names))
+        (let ((head (lower-node (car inits) scope #f st)))
+          (cons head (lower-letrec-inits (cdr names) (cdr inits) scope st))))))
+
+;; /**
+;;  * Lowers a sequence, marking only its last expression as tail.
+;;  * @param {list} nodes - Analyzed nodes.
+;;  * @param {list} scope - Enclosing scope.
+;;  * @param {boolean} tail - Whether the sequence is in tail position.
+;;  * @param {vector} st - Lowering state.
+;;  * @returns {list} IR nodes.
+;;  */
+(define (lower-sequence nodes scope tail st)
+  (if (null? nodes)
+      '()
+      (let* ((last? (null? (cdr nodes)))
+             (head (lower-node (car nodes) scope (if last? tail #f) st)))
+        (cons head (lower-sequence (cdr nodes) scope tail st)))))
+
+;; /**
+;;  * Lowers a procedure body, which is in tail position by definition.
+;;  *
+;;  * Internal definitions are declared before the body is lowered, or a forward
+;;  * reference between two internal procedures would be mistaken for a global.
+;;  * One naming a procedure is a callee this pass can name, so calling it is not
+;;  * calling an unknown.
+;;  *
+;;  * @param {list} node - The body node.
+;;  * @param {list} scope - The procedure's scope.
+;;  * @param {vector} st - Lowering state.
+;;  * @returns {list} An IR node.
+;;  */
+(define (lower-body node scope st)
+  (lower-body-in node scope st #t))
+
+;; /**
+;;  * Lowers a body in a caller-supplied tail position.
+;;  *
+;;  * A real procedure body is in tail position by definition; a body being
+;;  * inlined into its caller is in whatever position the caller was.
+;;  *
+;;  * @param {list} node - The body node.
+;;  * @param {list} scope - The scope to lower in.
+;;  * @param {vector} st - Lowering state.
+;;  * @param {boolean} tail - Whether the body is in tail position.
+;;  * @returns {list} An IR node.
+;;  */
+(define (lower-body-in node scope st tail)
+  (let ((tag (ast-tag node)))
+    (cond ((eq? tag 'seq) (predeclare-definitions! (ast-1 node) scope))
+          ((eq? tag 'define)
+           (scope-declare! scope (ast-1 node) (eq? (car (ast-2 node)) 'lambda)))
+          (else #f))
+    (lower-node node scope tail st)))
+
+;; /**
+;;  * Declares the internal definitions among a body's expressions.
+;;  * @param {list} exprs - The body's expressions.
+;;  * @param {list} scope - The procedure's scope.
+;;  * @returns {unspecified}
+;;  */
+(define (predeclare-definitions! exprs scope)
+  (if (null? exprs)
+      #f
+      (begin
+        (if (eq? (ast-tag (car exprs)) 'define)
+            (scope-declare! scope (ast-1 (car exprs))
+                            (eq? (car (ast-2 (car exprs))) 'lambda))
+            #f)
+        (predeclare-definitions! (cdr exprs) scope))))
+
+
+;; /**
+;;  * A global's name as the code it names it in has it: a library's binding
+;;  * known by a key of its own, by the binding's name.
+;;  * @param {list} library-globals - (key name . env) for each library's
+;;  *   binding.
+;;  * @param {symbol} global - The global.
+;;  * @returns {symbol}
+;;  */
+(define (global-written-name library-globals global)
+  (let ((entry (assq global library-globals)))
+    (if entry (cadr entry) global)))
+
+
+;; /**
+;;  * Lowers a lambda to IR, reporting what it references.
+;;  *
+;;  * Lowering failure and safety are kept apart, because they are different
+;;  * questions. A form the compiler cannot express is a failure, reported as a
+;;  * reason. A form it can express but should not compile is a judgement the
+;;  * caller makes, and needs more than this one lambda to make.
+;;  *
+;;  * @param {list} node - An analyzed lambda node.
+;;  * @returns {lowered-lambda|lowering-failure}
+;;  */
+(define (lower-lambda node)
+  (let ((st (make-state)))
+    (vector-set! st 13 (assigned-names node '()))
+    ;; A top-level procedure is bound to the global its definition names, for
+    ;; as long as nobody redefines it -- which the emitter checks at run time.
+    (if (string? (ast-3 node))
+        (state-pending-self! st 'global (string->symbol (ast-3 node)))
+        #f)
+    (lower-top-lambda node st)))
+
+;; /**
+;;  * The body of `lower-lambda`, once the state is set up.
+;;  * @param {list} node - An analyzed lambda node.
+;;  * @param {vector} st - A fresh lowering state.
+;;  * @returns {lowered-lambda|lowering-failure} As for `lower-lambda`.
+;;  */
+(define (lower-top-lambda node st)
+  (call/cc
+    (lambda (abort)
+      (vector-set! st 4 abort)
+      (let ((ir (lower-node node (make-scope '()) #f st)))
+        (confirm-local-loops! st)
+        ;; A local that was both called and assigned is not the lambda we
+        ;; lowered, so the call does not reach a callee this pass can name.
+        (make-lowered-lambda ir (reverse (state-globals st)) (vector-ref st 12)
+                             (if (state-calls-unknown? st)
+                                 #t
+                                 (any-assigned? (vector-ref st 2) (vector-ref st 3)))
+                             (state-captures? st))))))
+
+;; /**
+;;  * Whether any called local is also assigned.
+;;  * @param {list} called - Locals that were called.
+;;  * @param {list} assigned - Locals that are assigned.
+;;  * @returns {boolean} True if the two lists intersect.
+;;  */
+(define (any-assigned? called assigned)
+  (if (null? called)
+      #f
+      (if (memq (car called) assigned)
+          #t
+          (any-assigned? (cdr called) assigned))))
+
+
+;;; ==========================================================================
+;;; src/compiler/lift.scm, but for its record types
+;;; ==========================================================================
+
+;;; lift.scm -- deciding which nested procedures to emit once, at top level.
+;;;
+;;; ## The problem
+;;;
+;;; A procedure is emitted twice -- a fast form and a resumable one -- and each
+;;; of those used to emit both forms of every procedure nested inside it. So a
+;;; lambda at nesting depth d appeared about 4^d times. Measured, that was 4.2x
+;;; per level: `earley.scm:make-parser` reached 3.6 MB of generated source, and
+;;; `map`, `for-each`, `vector-map` and `string-map` together were a third of the
+;;; compiled standard library's bundle.
+;;;
+;;; ## The fix
+;;;
+;;; Each nested procedure is emitted once, at the top level of the generated
+;;; unit, as a factory taking its free variables:
+;;;
+;;;     function $mk$fn0(a, b) {
+;;;       function $fn0(x) { ... uses a, b, and $fn0 for recursion ... }
+;;;       function $fn0$r($pc, $f) { ... }
+;;;       $fn0.$resume = $fn0$r;
+;;;       return $fn0;
+;;;     }
+;;;
+;;; and created with `$t5 = $mk$fn0(a, b)`. Every form of every parent
+;;; shares that one emission, so code size is linear in the program rather than
+;;; exponential in its nesting. Variable *references* do not change, which is
+;;; what makes this cheap: the inner function closes over the factory's
+;;; parameters, and those have the names the body already used.
+;;;
+;;; ## Why free variables can be passed by value
+;;;
+;;; A free variable that is never assigned cannot be observed to differ from a
+;;; copy, so passing it is safe. One that *is* assigned is held in a
+;;; one-element array, so what gets passed is the array, and every reader still
+;;; shares one binding.
+;;;
+;;; ## `letrec`, which is the whole difficulty
+;;;
+;;; A `letrec`-bound lambda refers to names its group is still defining, so
+;;; they cannot be passed by value when it is created -- they have no value yet.
+;;;
+;;; Self-reference needs nothing: the factory declares the name and assigns the
+;;; procedure to it before returning, so the recursive call resolves lexically
+;;; inside the factory. That is the common case and the hot one.
+;;;
+;;; Mutual reference does need indirection, so a name referenced by one of its
+;;; *siblings* is boxed. The boxes exist before any initializer runs and are
+;;; passed to each factory, so the group can refer to itself in any order. Only
+;;; such names pay for it: in `map`, `loop` reads `any-null?`, `all-cars` and
+;;; `all-cdrs`, so those three are boxed while `loop` itself is not.
+
+
+;; /**
+;;  * A nested lambda's free variables, which become its factory's parameters.
+;;  * @param {lift-plan} plan - The plan.
+;;  * @param {list} lam - A nested lambda IR node.
+;;  * @returns {list} The names.
+;;  */
+(define (plan-free-of plan lam)
+  (cond ((assq lam (plan-free plan)) => cdr) (else '())))
+
+;; /**
+;;  * The group names a `letrec` initializer binds inside its own factory.
+;;  * @param {lift-plan} plan - The plan.
+;;  * @param {list} lam - A lambda IR node.
+;;  * @returns {list} Its own name, or '().
+;;  */
+(define (plan-self-of plan lam)
+  (cond ((assq lam (plan-self plan)) => cdr) (else '())))
+
+;; /**
+;;  * Whether a local is held in a box.
+;;  * @param {lift-plan} plan - The plan.
+;;  * @param {symbol} name - A renamed local.
+;;  * @returns {boolean}
+;;  */
+(define (boxed? plan name) (memq name (plan-boxed plan)))
+
+;; ---------------------------------------------------------------------------
+;; Walking the IR
+;; ---------------------------------------------------------------------------
+;;
+;; Every walk here goes through `ir-children`, so none can disagree with
+;; another about order. Order matters: a factory lists its parameters in the
+;; order its free variables are first seen, and both forms of its parent pass
+;; them in that order.
+
+;; /**
+;;  * The IR nodes directly inside a node, in the order they are evaluated.
+;;  * @param {list} node - An IR node.
+;;  * @returns {list} Its children.
+;;  */
+(define (ir-children node)
+  (case (car node)
+    ((if) (list (cadr node) (caddr node) (cadddr node)))
+    ((seq) (cadr node))
+    ((lambda) (list (lambda-body node)))
+    ((let) (list (caddr node) (cadddr node)))
+    ((letrec) (append (caddr node) (list (cadddr node))))
+    ((set) (list (cadddr node)))
+    ((define) (list (caddr node)))
+    ((call) (cons (cadr node) (caddr node)))
+    ((capture) (list (cadr node)))
+    (else '())))
+
+(define (lambda-params lam) (cadr lam))
+(define (lambda-rest lam) (caddr lam))
+(define (lambda-name lam) (cadddr lam))
+(define (lambda-body lam) (car (cddddr lam)))
+
+;; /**
+;;  * The names a lambda binds on entry: its parameters and rest parameter.
+;;  * @param {list} lam - A lambda IR node.
+;;  * @returns {list} The names.
+;;  */
+(define (lambda-bound lam)
+  (if (lambda-rest lam)
+      (cons (lambda-rest lam) (lambda-params lam))
+      (lambda-params lam)))
+
+;; /**
+;;  * Every node in a subtree satisfying a predicate, parents before children.
+;;  * @param {procedure} keep? - The predicate.
+;;  * @param {list} node - An IR node.
+;;  * @returns {list} The nodes.
+;;  */
+(define (ir-find keep? node)
+  (let ((below (append-map (lambda (child) (ir-find keep? child)) (ir-children node))))
+    (if (keep? node) (cons node below) below)))
+
+;; /**
+;;  * The lambdas directly inside a subtree: found, but not searched inside,
+;;  * since what they contain belongs to them.
+;;  * @param {list} node - An IR node.
+;;  * @returns {list} The lambda nodes.
+;;  */
+(define (outermost-lambdas node)
+  (if (eq? (car node) 'lambda)
+      (list node)
+      (append-map outermost-lambdas (ir-children node))))
+
+(define (tagged? tag) (lambda (node) (eq? (car node) tag)))
+
+;; /**
+;;  * Whether a subtree reads or assigns a local, nested lambdas included.
+;;  * Names are unique after the expander's renaming, so any mention is a
+;;  * mention of that one binding.
+;;  * @param {list} node - An IR node.
+;;  * @param {symbol} name - A renamed local.
+;;  * @returns {boolean}
+;;  */
+(define (mentions? node name)
+  (case (car node)
+    ((local) (eq? (cadr node) name))
+    ((set) (or (and (caddr node) (eq? (cadr node) name))
+               (mentions? (cadddr node) name)))
+    (else (any (lambda (child) (mentions? child name)) (ir-children node)))))
+
+;; ---------------------------------------------------------------------------
+;; Free variables
+;; ---------------------------------------------------------------------------
+
+;; /**
+;;  * The locals a lambda reads or assigns without binding, in the order first
+;;  * seen.
+;;  * @param {list} lam - A lambda IR node.
+;;  * @returns {list} Its free variables.
+;;  */
+(define (free-variables lam)
+  (reverse (free-in (lambda-body lam) (lambda-bound lam) '())))
+
+;; /**
+;;  * Adds a subtree's free variables to those found so far.
+;;  *
+;;  * Every internal definition in a body is in scope throughout it, not only
+;;  * after itself -- that is what lets two internal procedures call each other
+;;  * -- so a sequence binds all its definitions before scanning any of its
+;;  * expressions. Binding them in order instead once reported a self-recursive
+;;  * internal definition as free in its own procedure, and left the caller
+;;  * passing a variable it never declared.
+;;  *
+;;  * @param {list} node - An IR node.
+;;  * @param {list} bound - Names bound by enclosing forms.
+;;  * @param {list} found - Free variables so far, most recent first.
+;;  * @returns {list} The free variables, most recent first.
+;;  */
+(define (free-in node bound found)
+  (define (scan-all nodes bound found)
+    (fold (lambda (n acc) (free-in n bound acc)) found nodes))
+  (define (note name)
+    (if (or (memq name bound) (memq name found)) found (cons name found)))
+  (case (car node)
+    ((local) (note (cadr node)))
+    ((set) (free-in (cadddr node) bound (if (caddr node) (note (cadr node)) found)))
+    ((lambda) (free-in (lambda-body node) (append (lambda-bound node) bound) found))
+    ((let) (free-in (cadddr node) (cons (cadr node) bound)
+                    (free-in (caddr node) bound found)))
+    ((letrec) (let ((inner (append (cadr node) bound)))
+                (scan-all (ir-children node) inner found)))
+    ((seq) (let ((inner (append (map cadr (filter (tagged? 'define) (cadr node))) bound)))
+             (scan-all (cadr node) inner found)))
+    (else (scan-all (ir-children node) bound found))))
+
+;; ---------------------------------------------------------------------------
+;; The plan
+;; ---------------------------------------------------------------------------
+
+;; /**
+;;  * Plans lifting for a lowered procedure.
+;;  *
+;;  * Which nested procedures to lift, what each is passed, and which locals
+;;  * must be shared rather than copied are one question asked three ways, so
+;;  * every reason a local is boxed is decided here.
+;;  *
+;;  * @param {list} ir - The unit's top-level lambda IR node.
+;;  * @returns {lift-plan} The plan.
+;;  */
+(define (plan-lifting ir)
+  (let* ((groups (ir-find (tagged? 'letrec) ir))
+         (boxed (delete-duplicates (append (assigned-locals ir)
+                                           (sibling-references groups)
+                                           (defined-and-captured ir))
+                                   eq?))
+         (self (self-bindings groups boxed)))
+    (make-lift-plan (factory-parameters ir self) boxed self)))
+
+;; /**
+;;  * The locals assigned by `set!` anywhere in a unit.
+;;  *
+;;  * A spilled frame copies each local's value, while Scheme shares the
+;;  * binding: an assignment made after a continuation is captured is seen when
+;;  * that continuation is invoked again, and by every closure over the
+;;  * variable. Copying is right for temporaries, which are always written before
+;;  * they are read, and wrong for a variable the program can name.
+;;  *
+;;  * @param {list} ir - An IR node.
+;;  * @returns {list} The names.
+;;  */
+(define (assigned-locals ir)
+  (map cadr (filter caddr (ir-find (tagged? 'set) ir))))
+
+;; /**
+;;  * The `letrec` names one of their siblings refers to. The sibling is
+;;  * created before the name has a value, so it has to be handed a box.
+;;  * @param {list} groups - Every `letrec` node in the unit.
+;;  * @returns {list} The names.
+;;  */
+(define (sibling-references groups)
+  (append-map
+    (lambda (group)
+      (let ((names (cadr group)) (inits (caddr group)))
+        (filter (lambda (name)
+                  (any (lambda (own init) (and (not (eq? own name)) (mentions? init name)))
+                       names inits))
+                names)))
+    groups))
+
+;; /**
+;;  * The internal definitions a nested procedure refers to.
+;;  *
+;;  * An internal definition has the difficulty a `letrec` group has: its name
+;;  * takes its value when the definition runs, so a procedure created earlier
+;;  * in the same body that refers to it -- the way mutually recursive internal
+;;  * definitions are written -- would capture nothing.
+;;  *
+;;  * @param {list} ir - The unit's top-level lambda.
+;;  * @returns {list} The names.
+;;  */
+(define (defined-and-captured ir)
+  (let ((nested (ir-find (tagged? 'lambda) (lambda-body ir))))
+    (filter (lambda (name) (any (lambda (lam) (mentions? lam name)) nested))
+            (map cadr (ir-find (tagged? 'define) ir)))))
+
+;; /**
+;;  * The name each `letrec` initializer may bind inside its own factory rather
+;;  * than receive: its own, when that is not boxed. A boxed name is shared
+;;  * through its box, so the factory has to be handed the box instead.
+;;  * @param {list} groups - Every `letrec` node in the unit.
+;;  * @param {list} boxed - Every boxed name.
+;;  * @returns {list} Alist from initializer to a list of names.
+;;  */
+(define (self-bindings groups boxed)
+  (append-map
+    (lambda (group)
+      (filter-pairs (lambda (name init)
+                      (and (eq? (car init) 'lambda) (not (memq name boxed))))
+                    (cadr group) (caddr group)))
+    groups))
+
+;; /**
+;;  * `(init . (name))` for each name and initializer that satisfy a predicate.
+;;  * @param {procedure} keep? - Takes a name and its initializer.
+;;  * @param {list} names - Names.
+;;  * @param {list} inits - Their initializers.
+;;  * @returns {list} The alist.
+;;  */
+(define (filter-pairs keep? names inits)
+  (cond ((null? names) '())
+        ((keep? (car names) (car inits))
+         (cons (cons (car inits) (list (car names)))
+               (filter-pairs keep? (cdr names) (cdr inits))))
+        (else (filter-pairs keep? (cdr names) (cdr inits)))))
+
+;; /**
+;;  * Every nested lambda's factory parameters: its free variables, less the
+;;  * name it binds itself.
+;;  * @param {list} lam - A lambda IR node.
+;;  * @param {list} self - The self-binding alist.
+;;  * @returns {list} Alist from lambda node to parameter names.
+;;  */
+(define (factory-parameters lam self)
+  (append-map
+    (lambda (nested)
+      (let ((own (cond ((assq nested self) => cdr) (else '()))))
+        (cons (cons nested (remove (lambda (v) (memq v own)) (free-variables nested)))
+              (factory-parameters nested self))))
+    (outermost-lambdas (lambda-body lam))))
+
+;;; ==========================================================================
+;;; src/compiler/inline.scm, but for its record types
+;;; ==========================================================================
+
+;;; inline.scm -- inline expansions for primitives, used by the emitter.
+;;;
+;;; Profiling the first compiler tier put 25% of its runtime in primitive calls
+;;; and only 17% in the generated code itself. A call such as `(+ a b)` was
+;;; going through a variadic primitive that allocates a rest array, type-checks
+;;; each argument and dispatches across the numeric tower -- all to add two
+;;; integers.
+;;;
+;;; Each entry here gives a fast path for the overwhelmingly common operand
+;;; shape and falls back to the real primitive for everything else, so the
+;;; numeric tower's semantics are preserved rather than approximated: a
+;;; rational, a flonum, a complex or a wrong type all take the fallback and
+;;; behave exactly as they do in the interpreter.
+;;;
+;;; Every expansion is also guarded on the binding, by the emitter. Scheme
+;;; allows `+` to be redefined, so an expansion is used only while `+` still
+;;; denotes the primitive, and otherwise calls through whatever `+` is bound to
+;;; now. The guard is normally one property load, on a cell the interpreter
+;;; clears the first time anything rebinds the name
+;;; (`src/core/interpreter/primitive_bindings.js`).
+;;;
+;;; An entry is (name arity test value), or (name arity test value applies?),
+;;; and a name may have an entry for each of several arities.
+;;; `test` and `value` take the operands, as expressions in the emitter's
+;;; representation (see `emit.scm`), and return an expression: `test` the
+;;; run-time condition under which the fast path is valid, or #f when it always
+;;; is; `value` the fast path itself. A `value` that is a symbol instead names
+;;; the runtime helper the fast path calls with the operands, by the local name
+;;; generated code knows it by (`runtime-constants` in `emit.scm`), so that the
+;;; emitter declares the helper where it is used; and one that is a pair, of
+;;; such a name and a procedure, is an expression the procedure makes of the
+;;; operands, the helper's name and the operands' IR nodes, for a fast path
+;;; that calls the helper only for some of its operands. `applies?`, where there is
+;;; one, takes the operands' IR nodes and decides at compile time whether to
+;;; expand the call at all, for an expansion that is only worth having for some
+;;; operands.
+
+;; /**
+;;  * The JavaScript literal of an operand that is an inexact real constant,
+;;  * which is a double in arithmetic, though an integral one is boxed where it
+;;  * is a value (`constant` in emit.scm); #f for any other operand.
+;;  * @param {list} node - The operand's IR node.
+;;  * @returns {list|boolean} An expression, or #f.
+;;  */
+(define (inexact-literal node)
+  (and (eq? (car node) 'const)
+       (let ((v (cadr node)))
+         (and (real? v) (inexact? v) (js "(" (js-number v) ")")))))
+
+;; /**
+;;  * Expressions joined by `&&`, or `true` for none.
+;;  * @param {list} exprs - The expressions.
+;;  * @returns {list} An expression.
+;;  */
+(define (all-of exprs)
+  (if (null? exprs)
+      (js "true")
+      (fold (lambda (e acc) (js acc " && " e)) (car exprs) (cdr exprs))))
+
+;; /**
+;;  * A binary operation one of whose operands is an inexact constant: inline
+;;  * on the other's double, whether that operand is a number or a box, since
+;;  * the result is inexact whatever it is -- `fibfp` in benchmarks/r7rs/src
+;;  * passes boxes to `(- n 1.)` and `(< n 2.)` on every call -- and otherwise,
+;;  * for a BigInt, a rational, a complex number or a wrong type, the runtime's.
+;;  * Two constants are computed on their doubles alone.
+;;  * @param {list} ops - The operand expressions.
+;;  * @param {list} nodes - Their IR nodes, at least one an inexact constant.
+;;  * @param {string} op - The JavaScript operator.
+;;  * @param {symbol} helper - The runtime operation's local name.
+;;  * @param {procedure} finish - The result made of the operator's expression
+;;  *   on the two doubles.
+;;  * @returns {list} An expression.
+;;  */
+(define (against-inexact-constant ops nodes op helper finish)
+  (let* ((ka (inexact-literal (car nodes)))
+         (kb (inexact-literal (cadr nodes)))
+         (on (lambda (a b) (finish (js (or ka a) " " op " " (or kb b))))))
+    (if (and ka kb)
+        (on ka kb)
+        (let ((x (if ka (cadr ops) (car ops)))
+              (on-x (lambda (v) (if ka (on ka v) (on v kb)))))
+          (js "(typeof " x " === 'number' ? " (on-x x)
+              " : " x " instanceof R.Flonum ? " (on-x (js x ".value"))
+              " : " helper "(" (car ops) ", " (cadr ops) "))")))))
+
+;; /**
+;;  * Whether either of two operands is an inexact constant.
+;;  * @param {list} nodes - The operands' IR nodes.
+;;  * @returns {boolean}
+;;  */
+(define (inexact-constant-operand? nodes)
+  (or (inexact-literal (car nodes)) (inexact-literal (cadr nodes))))
+
+;; /**
+;;  * A binary arithmetic operation: inline, the JavaScript operator on two
+;;  * numbers whose result needs no deciding -- one that is not an integer, an
+;;  * inexact real, or an integer in the safe range of two integers, an exact
+;;  * integer -- which V8 keeps in a register; otherwise the runtime's, which
+;;  * decides exactness, boxes an inexact integer, takes BigInts and boxes, and
+;;  * hands anything else to the primitive (`add` and the rest in
+;;  * src/compiler/runtime.js). A product of zero is decided by the runtime,
+;;  * which gives exact zero rather than JavaScript's -0. Against an inexact
+;;  * constant the result is inexact, and is boxed where it is an integer
+;;  * (`against-inexact-constant`).
+;;  * @param {string} name - The Scheme name.
+;;  * @param {string} op - The JavaScript operator.
+;;  * @param {symbol} local - The runtime operation's local name.
+;;  * @returns {list} A table entry.
+;;  */
+(define (numeric-arithmetic name op local)
+  (list name 2 (lambda (ops) #f)
+        (cons local
+              (lambda (ops helper nodes)
+                (if (inexact-constant-operand? nodes)
+                    (against-inexact-constant ops nodes op helper
+                                              (lambda (e) (js "R.inexactReal(" e ")")))
+                    (let* ((a (car ops)) (b (cadr ops))
+                           (r (js "(" a " " op " " b ")")))
+                      (js "(typeof " a " === 'number' && typeof " b " === 'number'"
+                          " && (!Number.isInteger(" r ")"
+                          " || (Number.isSafeInteger(" r ")"
+                          (if (string=? op "*") (js " && " r " !== 0") (js ""))
+                          " && Number.isInteger(" a ") && Number.isInteger(" b "))"
+                          ")) ? " r " : " helper "(" a ", " b ")")))))))
+
+;; /**
+;;  * A numeric comparison: inline, the JavaScript operator on two numbers,
+;;  * which compares across exactness as the tower does -- `=` as `===` agrees
+;;  * on NaN, and every ordering with a NaN is false -- and against an inexact
+;;  * constant on a box's double too (`against-inexact-constant`); otherwise
+;;  * the runtime's (`lt` and the rest in src/compiler/runtime.js).
+;;  * @param {string} name - The Scheme name.
+;;  * @param {string} op - The JavaScript operator.
+;;  * @param {symbol} local - The runtime operation's local name.
+;;  * @returns {list} A table entry.
+;;  */
+(define (numeric-comparison name op local)
+  (list name 2 (lambda (ops) #f)
+        (cons local
+              (lambda (ops helper nodes)
+                (if (inexact-constant-operand? nodes)
+                    (against-inexact-constant ops nodes op helper (lambda (e) e))
+                    (let ((a (car ops)) (b (cadr ops)))
+                      (js "(typeof " a " === 'number' && typeof " b " === 'number') ? "
+                          a " " op " " b " : " helper "(" a ", " b ")")))))))
+
+;; /**
+;;  * An expansion whose fast path is exactly what the primitive computes for
+;;  * every input, so only the binding guard applies.
+;;  * @param {string} name - The Scheme name.
+;;  * @param {integer} arity - Its argument count.
+;;  * @param {procedure} value - Operands to the fast-path expression.
+;;  * @returns {list} A table entry.
+;;  */
+(define (total name arity value)
+  (list name arity (lambda (ops) #f) value))
+
+;; /**
+;;  * An expansion whose fast path calls a runtime helper with the operands, the
+;;  * helper doing the primitive's work for every input or handing it to the
+;;  * primitive, so only the binding guard applies.
+;;  * @param {string} name - The Scheme name.
+;;  * @param {integer} arity - Its argument count.
+;;  * @param {symbol} local - The helper's local name in generated code.
+;;  * @returns {list} A table entry.
+;;  */
+(define (helper name arity local)
+  (total name arity local))
+
+;; /**
+;;  * When an exact division's fast path holds: two integers held as numbers --
+;;  * not an integral inexact, which is a box, nor a BigInt -- and a divisor
+;;  * that is not zero, for which `%` is exact.
+;;  * @param {list} ops - The operands.
+;;  * @returns {list} An expression.
+;;  */
+(define (exact-division-test ops)
+  (let ((a (car ops)) (b (cadr ops)))
+    (js "typeof " a " === 'number' && typeof " b " === 'number'"
+        " && Number.isInteger(" a ") && Number.isInteger(" b ") && " b " !== 0")))
+
+;; /**
+;;  * Whether an operand is a constant whose identity is its value: a symbol, a
+;;  * boolean, the empty list or a character. `eqv?` against one is JavaScript
+;;  * `===`, since symbols are interned, two are immediates, and there is one
+;;  * character object a code point (src/core/primitives/char_class.js);
+;;  * against a number it is not, since numbers compare by value and exactness.
+;;  * @param {list} node - An operand's IR node.
+;;  * @returns {boolean}
+;;  */
+(define (identity-constant? node)
+  (and (eq? (car node) 'const)
+       (let ((value (cadr node)))
+         (or (symbol? value) (boolean? value) (null? value) (char? value)))))
+
+;; ---------------------------------------------------------------------------
+;; Characters, and what a value is
+;; ---------------------------------------------------------------------------
+;;
+;; There is one character object a code point, so two characters are equal as
+;; one object, and are ordered by their code points, as R7RS orders them,
+;; through `char->integer`. A reader asks it of every character it reads, and
+;; a printer what each value it writes is; called, each cost a call through
+;; the primitive and, for a comparison, the list its rest parameter makes. A
+;; comparison is expanded for two characters and for three -- a reader's
+;; `(char<=? #\a c #\z)` -- and taken only when every operand is a
+;; character; a type test is what the primitive computes, for any value.
+
+;; /**
+;;  * Whether every operand is a character.
+;;  * @param {list} ops - The operand expressions.
+;;  * @returns {list} An expression.
+;;  */
+(define (all-characters ops)
+  (all-of (map (lambda (op) (js op " instanceof R.Char")) ops)))
+
+;; /**
+;;  * A relation of each operand to the next, all of them holding.
+;;  * @param {list} ops - The operand expressions.
+;;  * @param {procedure} relation - Two operands to an expression.
+;;  * @returns {list} An expression.
+;;  */
+(define (each-to-next ops relation)
+  (let ((pairs (map relation (drop-right ops 1) (cdr ops))))
+    (fold (lambda (r acc) (js acc " && " r)) (car pairs) (cdr pairs))))
+
+;; /**
+;;  * A comparison of characters at an arity, by a relation of two.
+;;  * @param {symbol} name - The Scheme name.
+;;  * @param {integer} arity - How many characters.
+;;  * @param {procedure} relation - Two operands to an expression.
+;;  * @returns {list} A table entry.
+;;  */
+(define (character-comparison name arity relation)
+  (list name arity all-characters (lambda (ops) (each-to-next ops relation))))
+
+;; /**
+;;  * The entries of a comparison of characters, for two and for three.
+;;  * @param {symbol} name - The Scheme name.
+;;  * @param {procedure} relation - Two operands to an expression.
+;;  * @returns {list} Table entries.
+;;  */
+(define (character-comparisons name relation)
+  (list (character-comparison name 2 relation) (character-comparison name 3 relation)))
+
+;; /**
+;;  * The relation of two characters' code points by a JavaScript operator.
+;;  * @param {string} op - The operator.
+;;  * @returns {procedure}
+;;  */
+(define (by-code-point op)
+  (lambda (a b) (js a ".codePoint " op " " b ".codePoint")))
+
+;; /**
+;;  * The entries for characters and for what a value is.
+;;  */
+(define character-expansions
+  (append
+    (character-comparisons 'char=? (lambda (a b) (js a " === " b)))
+    (character-comparisons 'char<? (by-code-point "<"))
+    (character-comparisons 'char>? (by-code-point ">"))
+    (character-comparisons 'char<=? (by-code-point "<="))
+    (character-comparisons 'char>=? (by-code-point ">="))
+    (list
+      (list 'char->integer 1 all-characters (lambda (ops) (js (car ops) ".codePoint")))
+      (total 'char? 1 (lambda (ops) (js (car ops) " instanceof R.Char")))
+      (total 'symbol? 1 (lambda (ops) (js (car ops) " instanceof R.SchemeSymbol")))
+      ;; A string JavaScript made is a string too.
+      (total 'string? 1 (lambda (ops) (js "typeof " (car ops) " === 'string' || " (car ops) " instanceof R.SchemeString")))
+      (total 'vector? 1 (lambda (ops) (js "Array.isArray(" (car ops) ")")))
+      (total 'boolean? 1 (lambda (ops) (js "typeof " (car ops) " === 'boolean'")))
+      ;; Every procedure is a function: a closure, a continuation, a
+      ;; primitive, a compiled procedure, a JavaScript function.
+      (total 'procedure? 1 (lambda (ops) (js "typeof " (car ops) " === 'function'"))))))
+
+;; /**
+;;  * An operand as what a property is read of: in parentheses if it is a
+;;  * number written out, since JavaScript reads `1.car` as a malformed number
+;;  * and `-2.cdr` as the negation of a property of 2.
+;;  * @param {list} op - The operand's expression.
+;;  * @returns {list} An expression.
+;;  */
+(define (property-object op)
+  (let ((first (and (pair? op) (car op))))
+    (if (and (string? first)
+             (> (string-length first) 0)
+             (let ((c (string-ref first 0)))
+               (or (char-numeric? c) (char=? c #\-))))
+        (js "(" op ")")
+        op)))
+
+;; /**
+;;  * Every primitive with an inline expansion.
+;;  */
+(define inline-expansions
+  (cons*
+    ;; Arithmetic and comparison: inline on two numbers, the runtime's
+    ;; otherwise, tower fallback.
+    (numeric-arithmetic '+ "+" '$add)
+    (numeric-arithmetic '- "-" '$sub)
+    (numeric-arithmetic '* "*" '$mul)
+    (numeric-comparison '< "<" '$lt)
+    (numeric-comparison '> ">" '$gt)
+    (numeric-comparison '<= "<=" '$le)
+    (numeric-comparison '>= ">=" '$ge)
+    (numeric-comparison '= "===" '$numEq)
+    ;; Pairs: the representation is a plain class, so these are direct.
+    (list 'car 1
+          (lambda (ops) (js (car ops) " instanceof R.Cons"))
+          (lambda (ops) (js (property-object (car ops)) ".car")))
+    (list 'cdr 1
+          (lambda (ops) (js (car ops) " instanceof R.Cons"))
+          (lambda (ops) (js (property-object (car ops)) ".cdr")))
+    (total 'cons 2 (lambda (ops) (js "new R.Cons(" (car ops) ", " (cadr ops) ")")))
+    (total 'pair? 1 (lambda (ops) (js (car ops) " instanceof R.Cons")))
+    (total 'null? 1 (lambda (ops) (js (car ops) " === null")))
+    (total 'not 1 (lambda (ops) (js (car ops) " === false")))
+    (total 'eq? 2 (lambda (ops) (js (car ops) " === " (cadr ops))))
+    ;; Vectors are JavaScript arrays. An access calls a runtime helper rather
+    ;; than the primitive through the generic call path, which cost
+    ;; vector-heavy programs up to half their time; the helper checks the
+    ;; common case and passes everything else to the primitive, so every error
+    ;; is its own.
+    (helper 'vector-ref 2 '$vectorRef)
+    (helper 'vector-set! 3 '$vectorSet)
+    (list 'vector-length 1
+          (lambda (ops) (js "Array.isArray(" (car ops) ")"))
+          (lambda (ops) (js (property-object (car ops)) ".length")))
+    ;; Exact division, inline on two integers and a divisor that is not zero,
+    ;; as the primitives' own fast paths are (`dividingIntegers` in
+    ;; src/core/primitives/math.js), the primitive otherwise: V8 in Node inlines
+    ;; the primitive into compiled code, and V8 in Chrome does not, where
+    ;; `benchmarks/r7rs/src/bv2string.scm` spent nearly half its time calling
+    ;; it. `+ 0` makes JavaScript's -0 exact zero; `modulo` takes the sign of
+    ;; the divisor, adding it to a remainder of the other sign.
+    (list 'quotient 2 exact-division-test
+          (lambda (ops) (let ((a (car ops)) (b (cadr ops)))
+                          (js "((" a " - " a " % " b ") / " b " + 0)"))))
+    (list 'remainder 2 exact-division-test
+          (lambda (ops) (js "(" (car ops) " % " (cadr ops) " + 0)")))
+    (list 'modulo 2 exact-division-test
+          (lambda (ops) (let ((a (car ops)) (b (cadr ops)))
+                          (js "((" a " % " b ") * " b " < 0 ? " a " % " b " + " b " : " a " % " b " + 0)"))))
+    ;; Only against a constant `===` is exact for. That is what `case` tests
+    ;; its key with, one datum at a time; anything else calls the primitive.
+    (list 'eqv? 2
+          (lambda (ops) #f)
+          (lambda (ops) (js (car ops) " === " (cadr ops)))
+          (lambda (args) (any identity-constant? args)))
+    ;; Characters, and what a value is.
+    character-expansions))
+
+;; /**
+;;  * The expansion for a call, if this primitive has one for these operands.
+;;  * @param {symbol} name - The global called.
+;;  * @param {list} args - The operands' IR nodes.
+;;  * @returns {list|boolean} The table entry, or #f.
+;;  */
+(define (inline-expansion name args)
+  (find (lambda (entry)
+          (and (eq? (car entry) name)
+               (= (cadr entry) (length args))
+               (let ((applies? (cddddr entry)))
+                 (or (null? applies?) ((car applies?) args)))))
+        inline-expansions))
+
+;; /**
+;;  * The names that have an expansion at any arity, for the JavaScript side
+;;  * to find out which of them are bound to their primitive.
+;;  */
+(define (inline-expansion-names) (delete-duplicates (map car inline-expansions) eq?))
+
+;;; ==========================================================================
+;;; src/compiler/liveness.scm, but for its record types
+;;; ==========================================================================
+
+;;; liveness.scm -- which locals are live where a suspended frame will resume.
+;;;
+;;; When a continuation is captured beneath a compiled procedure, the procedure
+;;; saves its locals into a frame and its resumable form restores them later.
+;;; Saving every local at every suspension point is quadratic -- a procedure
+;;; with n locals and n call sites writes n^2 names -- and measured, frame
+;;; literals were once 57% of all generated code in the benchmark corpus. A
+;;; frame only needs what can still be read after it resumes, and this works
+;;; that out per block of the resumable form, with ordinary backward liveness.
+;;;
+;;; It runs over the twin's statements rather than over the IR because what a
+;;; frame must save includes values the IR has no name for: in
+;;; `(list (one) (capturer))` the result of `(one)` sits in a temporary while
+;;; `(capturer)` runs, and is live across it. The statements are data
+;;; (`emit.scm`), with every local an expression reads marked as a symbol, so
+;;; reads and writes are read off them directly.
+;;;
+;;; Getting it wrong one way loses a value on resume; the other way saves a
+;;; name unnecessarily. So where a statement is only conditionally a write --
+;;; an assignment inside a guarded jump -- it counts as a read and not a write.
+
+;; ---------------------------------------------------------------------------
+;; Sets of locals, as bits
+;; ---------------------------------------------------------------------------
+
+;; Each set is an exact integer with a bit for each local in it (SRFI 151), so
+;; that a union, or what is left once a local is written, is one operation
+;; whatever the sets' sizes. As lists, those were most of the analysis: a large
+;; procedure has hundreds of locals live across its call sites, and a list's
+;; union tests each member of one set against the whole of the other.
+
+
+;; /**
+;;  * A local's bit, numbering it if it has none yet.
+;;  * @param {numbering} numbering - The analysis's numbering.
+;;  * @param {symbol} local - The local.
+;;  * @returns {integer} Its bit's index.
+;;  */
+(define (local-bit numbering local)
+  (or (weak-table-ref (numbering-bits numbering) local)
+      (let ((k (numbering-count numbering)))
+        (weak-table-set! (numbering-bits numbering) local k)
+        (set-numbering-count! numbering (+ k 1))
+        (set-numbering-locals! numbering (cons local (numbering-locals numbering)))
+        k)))
+
+;; /**
+;;  * The set of some locals.
+;;  * @param {numbering} numbering - The analysis's numbering.
+;;  * @param {list} locals - The locals, possibly with repeats.
+;;  * @returns {integer} The set.
+;;  */
+(define (set-of numbering locals)
+  (fold (lambda (local set) (bitwise-ior set (arithmetic-shift 1 (local-bit numbering local))))
+        0 locals))
+
+
+;; /**
+;;  * A statement's transfer.
+;;  * @param {list} st - The statement.
+;;  * @param {numbering} numbering - The analysis's numbering.
+;;  * @returns {transfer}
+;;  */
+(define (statement-transfer st numbering)
+  (let ((def (statement-def st)))
+    (make-transfer (if def (bitwise-not (arithmetic-shift 1 (local-bit numbering def))) -1)
+                   (set-of numbering (statement-reads st))
+                   (statement-spill st))))
+
+;; ---------------------------------------------------------------------------
+;; The analysis
+;; ---------------------------------------------------------------------------
+
+
+;; /**
+;;  * The locals live on entry to each block of a resumable form.
+;;  *
+;;  * Every symbol a statement names is followed, not only the frame's slots: a
+;;  * nested procedure's statements also name its factory's parameters, which
+;;  * are never written here, so they are live everywhere and harmless, and the
+;;  * caller asks only about the slots when it builds each frame (`live-among`).
+;;  *
+;;  * @param {list} blocks - Each block's statements, in block order; a block's
+;;  *   position is the `$pc` that selects it.
+;;  * @returns {liveness} What is live on entry to each block.
+;;  */
+(define (live-in blocks)
+  (let* ((numbering (make-numbering (make-weak-table) 0 '()))
+         ;; Each block's transfers, last statement first, for going backwards.
+         (code (list->vector
+                 (map (lambda (stmts)
+                        (reverse (map (lambda (st) (statement-transfer st numbering)) stmts)))
+                      blocks)))
+         (n (vector-length code))
+         (successors (list->vector
+                       (map (lambda (stmts i)
+                              (filter (lambda (s) (< s n)) (block-successors stmts i)))
+                            blocks (iota n))))
+         (live (make-vector n 0)))
+    ;; Standard backward dataflow. Each set only grows, so one that has not
+    ;; changed is at its fixed point, and visiting the blocks last-first makes
+    ;; one pass nearly always enough, because the twin mostly jumps forward.
+    (let sweep ()
+      (let ((changed
+             (fold (lambda (i changed)
+                     (let ((entry (block-entry (vector-ref code i)
+                                               (fold (lambda (s set) (bitwise-ior (vector-ref live s) set))
+                                                     0 (vector-ref successors i))
+                                               live)))
+                       (if (= entry (vector-ref live i))
+                           changed
+                           (begin (vector-set! live i entry) #t))))
+                   #f
+                   (reverse (iota n)))))
+        (if changed (sweep) (make-liveness numbering live))))))
+
+;; /**
+;;  * The locals live on entry to a block, given those live on its exit.
+;;  * @param {list} transfers - The block's transfers, last statement first.
+;;  * @param {integer} exit - Locals live on exit.
+;;  * @param {vector} live - Live-in sets so far, for what a spill reads.
+;;  * @returns {integer} Locals live on entry.
+;;  */
+(define (block-entry transfers exit live)
+  (fold (lambda (transfer current)
+          (bitwise-ior (bitwise-and current (transfer-keeps transfer))
+                       (transfer-reads transfer)
+                       (let ((n (transfer-spill transfer))) (if n (vector-ref live n) 0))))
+        exit
+        transfers))
+
+;; /**
+;;  * Those of some locals that are live on entry to a block, in their order.
+;;  * @param {liveness} liveness - The analysis.
+;;  * @param {integer} block - The block.
+;;  * @param {list} locals - The locals asked about.
+;;  * @returns {list} The live ones.
+;;  */
+(define (live-among liveness block locals)
+  (let ((set (vector-ref (liveness-live liveness) block))
+        (bits (numbering-bits (liveness-numbering liveness))))
+    (filter (lambda (local)
+              (let ((bit (weak-table-ref bits local)))
+                (and bit (bit-set? bit set))))
+            locals)))
+
+;; /**
+;;  * Every local live on entry to a block, in the order they were numbered.
+;;  * @param {liveness} liveness - The analysis.
+;;  * @param {integer} block - The block.
+;;  * @returns {list} The live locals.
+;;  */
+(define (live-locals liveness block)
+  (live-among liveness block (reverse (numbering-locals (liveness-numbering liveness)))))
+
+;; /**
+;;  * The local a statement certainly writes: the target of an assignment that
+;;  * is a local on its own. A write through a box reads the box.
+;;  * @param {list} st - A statement.
+;;  * @returns {symbol|boolean} The local, or #f.
+;;  */
+(define (statement-def st)
+  (and (eq? (car st) 'assign)
+       (let ((target (cadr st)))
+         (and (null? (cdr target)) (symbol? (car target)) (car target)))))
+
+;; /**
+;;  * The locals a statement reads.
+;;  * @param {list} st - A statement.
+;;  * @returns {list} The locals, possibly with repeats.
+;;  */
+(define (statement-reads st)
+  (case (car st)
+    ((assign) (append (if (statement-def st) '() (expr-locals (cadr st)))
+                      (expr-locals (caddr st))))
+    ((eval return raw) (expr-locals (cadr st)))
+    ((branch) (expr-locals (cadr st)))
+    ((spill) (if (cadr st) (expr-locals (cadr st)) '()))
+    ;; Conditional, so a write inside it is not certain: everything it names
+    ;; counts as read.
+    ((guarded) (append (expr-locals (cadr st))
+                       (append-map statement-mentions (caddr st))))
+    ((tail) (append (expr-locals (cadr st)) (append-map expr-locals (caddr st))))
+    (else '())))
+
+;; /**
+;;  * Every local a statement names, written or read.
+;;  * @param {list} st - A statement.
+;;  * @returns {list} The locals.
+;;  */
+(define (statement-mentions st)
+  (case (car st)
+    ((assign) (append (expr-locals (cadr st)) (expr-locals (caddr st))))
+    (else (statement-reads st))))
+
+;; /**
+;;  * The block a statement spills a frame for, whose live-in set it reads:
+;;  * the frame is the only way those values reach the code after a capture.
+;;  * @param {list} st - A statement.
+;;  * @returns {integer|boolean} The resume block, or #f.
+;;  */
+(define (statement-spill st)
+  (and (eq? (car st) 'spill) (caddr st)))
+
+;; /**
+;;  * The blocks control can reach after a block: its jumps, and the next block
+;;  * if it may fall through -- which it may unless it ends in a return, a tail
+;;  * call, which returns whichever way it is made, or an unconditional jump.
+;;  * @param {list} stmts - The block's statements.
+;;  * @param {integer} index - The block's own number.
+;;  * @returns {list} Successor block numbers.
+;;  */
+(define (block-successors stmts index)
+  (let ((jumps (append-map statement-jumps stmts))
+        (ends (and (pair? stmts)
+                   (memq (car (list-ref stmts (- (length stmts) 1))) '(return goto branch tail)))))
+    (delete-duplicates (if ends jumps (append jumps (list (+ index 1)))) eqv?)))
+
+;; /**
+;;  * The blocks a statement can jump to.
+;;  * @param {list} st - A statement.
+;;  * @returns {list} Block numbers.
+;;  */
+(define (statement-jumps st)
+  (case (car st)
+    ((goto) (list (cadr st)))
+    ((branch) (list (caddr st) (cadddr st)))
+    ((guarded) (append-map statement-jumps (caddr st)))
+    (else '())))
+
+;;; ==========================================================================
+;;; src/compiler/scopes.scm, but for its record types
+;;; ==========================================================================
+
+;;; scopes.scm -- where each variable of the Scheme is in the generated code,
+;;; for a debugger.
+;;;
+;;; A source map's `scopes` (ECMA-426's scopes proposal, which sourcemap.scm
+;;; writes) give a debugger two trees. One is the scopes of the source: each
+;;; procedure's, each `let`'s and `letrec`'s, and the file's, with the
+;;; variables each binds by the names the source gives them. The other is the
+;;; ranges of the generated code: for each stretch of it, the scope it is, and
+;;; for each of that scope's variables the JavaScript that reads it there -- a
+;;; local by the name the emitter gave it, one a procedure assigns and a
+;;; closure captures through its box, a global through its cell -- or nothing,
+;;; where the code cannot reach it. A debugger paused in compiled code then
+;;; shows the frame's variables as Scheme names them, each scope as the source
+;;; nests them, and none of the compiler's temporaries. DevTools does with its
+;;; `use-source-map-scopes` experiment on, and otherwise shows the generated
+;;; names, which `local-name` in emit.scm keeps readable.
+;;;
+;;; The source's scopes are made from a unit's IR before its code is
+;;; generated (`original-scopes`), each node that binds a variable noted with
+;;; its scope. The emitter notes the scope each statement it emits is in
+;;; (`form-scope` in emit.scm) and wraps each function and factory it renders
+;;; in the scopes it is (`ranged-items`); `render-items` makes the ranges from
+;;; them as it writes the lines, a line at a time, so a range is whole lines
+;;; but for a function's, which begins at its head's `function`. That is
+;;; exact enough: the emitter writes each statement on a line of its own.
+;;; DevTools names a frame by the scope at its function's start, and a
+;;; factory's statement that makes the function begins before it.
+;;;
+;;; A macro's expansion is not a scope of its own. DevTools could show one as
+;;; a procedure inlined at its use, but steps over source-mapped JavaScript by
+;;; its mappings alone, so it would step through the template's code on a
+;;; step over the use; an expansion's code is placed at its use instead
+;;; (`with-use-span` in expander.scm).
+
+;; ---------------------------------------------------------------------------
+;; The source's scopes
+;; ---------------------------------------------------------------------------
+
+
+;; /**
+;;  * A scope with nothing in it yet.
+;;  * @returns {original-scope}
+;;  */
+(define (make-original-scope kind name start end parent)
+  (%make-original-scope kind name start end parent '() '() '()))
+
+;; /**
+;;  * Whether a scope is a procedure's, which a debugger shows as a frame.
+;;  * @param {original-scope} s - The scope.
+;;  * @returns {boolean}
+;;  */
+(define (original-scope-stack-frame? s) (string=? (original-scope-kind s) "function"))
+
+
+;; /**
+;;  * The scopes of a unit's Scheme: the file's, whose variables are the
+;;  * globals the unit reads, and inside it the procedure's and the scopes
+;;  * within that.
+;;  * @param {list} lam - The unit's lambda IR node.
+;;  * @param {list} globals - The globals it reads, as symbols.
+;;  * @param {list} library-globals - (key name . env) for each that is a
+;;  *   library's own binding.
+;;  * @returns {original-scopes}
+;;  */
+(define (original-scopes lam globals library-globals)
+  (let* ((span (node-span lam))
+         (root (make-original-scope "global" #f '(0 . 0) (span-end span) #f))
+         (table (make-weak-table)))
+    (procedure-scope! lam root table)
+    (finish-scope! root)
+    ;; The globals the lowering introduces are the runtime's, which the
+    ;; source never names (`runtime-globals` in emit.scm).
+    (let ((read (remove (lambda (g) (assq g runtime-globals)) globals)))
+      (set-original-scope-locals! root read)
+      (set-original-scope-variables! root (map (lambda (g) (global-shown g library-globals)) read)))
+    (make-original-scopes (and span (span-file span)) root table)))
+
+;; /**
+;;  * A global's name as the source writes it: a library's own binding by its
+;;  * name in the library, any other by its own.
+;;  * @param {symbol} g - The global, as the lowering keys it.
+;;  * @param {list} library-globals - As for `original-scopes`.
+;;  * @returns {string}
+;;  */
+(define (global-shown g library-globals)
+  (let ((library (assq g library-globals)))
+    (symbol->string (if library (cadr library) g))))
+
+;; /**
+;;  * Where a span begins, (line . column) from zero, or the file's start if
+;;  * there is no span.
+;;  * @param {object|boolean} span - A source span, or #f.
+;;  * @returns {pair}
+;;  */
+(define (span-start span)
+  (if span (cons (- (js-ref span "line") 1) (- (js-ref span "column") 1)) '(0 . 0)))
+
+;; /**
+;;  * Where a span ends, (line . column) from zero: where it begins, if the
+;;  * span does not say.
+;;  * @param {object|boolean} span - A source span, or #f.
+;;  * @returns {pair}
+;;  */
+(define (span-end span)
+  (if (and span (not (js-undefined? (js-ref span "endLine"))))
+      (cons (- (js-ref span "endLine") 1) (- (js-ref span "endColumn") 1))
+      (span-start span)))
+
+;; /**
+;;  * A new scope in another, noted as the scope of the node that makes it, if
+;;  * one does.
+;;  * @param {string} kind - Its kind.
+;;  * @param {string|boolean} name - Its name, or #f.
+;;  * @param {object|boolean} span - The span of the form that makes it.
+;;  * @param {original-scope} parent - The scope it is in.
+;;  * @param {weak-table} table - The unit's scopes by node.
+;;  * @param {list|boolean} node - The IR node that makes it, or #f.
+;;  * @returns {original-scope}
+;;  */
+(define (new-scope! kind name span parent table node)
+  (let ((s (make-original-scope kind name (span-start span) (span-end span) parent)))
+    (set-original-scope-children! parent (cons s (original-scope-children parent)))
+    (if node (weak-table-set! table node s))
+    s))
+
+;; /**
+;;  * Notes a local as a variable of a scope, unless the system made it.
+;;  * @param {original-scope} scope - The scope.
+;;  * @param {symbol} local - The renamed local.
+;;  * @returns {unspecified}
+;;  */
+(define (add-local! scope local)
+  (if (not (system-name? local))
+      (set-original-scope-locals! scope (cons local (original-scope-locals scope)))))
+
+;; /**
+;;  * Whether a local is one the system made, not the source: its name begins
+;;  * with `%`, as the lowering's own locals' do (`%cwv0`, `%this0`).
+;;  * @param {symbol} local - The local.
+;;  * @returns {boolean}
+;;  */
+(define (system-name? local)
+  (char=? (string-ref (symbol->string local) 0) #\%))
+
+;; /**
+;;  * Puts a scope's children and variables in order, and names its variables
+;;  * as the source writes them, and its children's.
+;;  * @param {original-scope} scope - The scope.
+;;  * @returns {unspecified}
+;;  */
+(define (finish-scope! scope)
+  (let ((locals (reverse (original-scope-locals scope))))
+    (set-original-scope-locals! scope locals)
+    (set-original-scope-variables! scope (map (lambda (local) (written-name (symbol->string local))) locals))
+    (set-original-scope-children! scope (reverse (original-scope-children scope)))
+    (for-each finish-scope! (original-scope-children scope))))
+
+;; /**
+;;  * Makes the scopes inside an IR node, in a scope.
+;;  * @param {list} node - The node.
+;;  * @param {original-scope} scope - The scope it is in.
+;;  * @param {weak-table} table - The unit's scopes by node.
+;;  * @returns {unspecified}
+;;  */
+(define (scopes-within! node scope table)
+  (case (car node)
+    ((lambda) (procedure-scope! node scope table))
+    ((let) (let-scope! node scope table))
+    ((letrec) (letrec-scope! node scope table))
+    ;; An internal definition binds a variable of the body it is in.
+    ((define) (add-local! scope (cadr node)) (scopes-within! (caddr node) scope table))
+    (else (for-each (lambda (child) (scopes-within! child scope table)) (ir-children node)))))
+
+;; /**
+;;  * Makes a procedure's scope, its parameters its first variables.
+;;  * @param {list} lam - Its lambda IR node.
+;;  * @param {original-scope} parent - The scope it is in.
+;;  * @param {weak-table} table - The unit's scopes by node.
+;;  * @param {symbol} [variable] - The variable it is the value of, which
+;;  *   names it if its definition does not.
+;;  * @returns {unspecified}
+;;  */
+(define (procedure-scope! lam parent table . variable)
+  (let ((scope (new-scope! "function" (shown-procedure-name lam variable) (node-span lam) parent table lam)))
+    (for-each (lambda (p) (add-local! scope p)) (parameters-in-order lam))
+    (scopes-within! (lambda-body lam) scope table)))
+
+;; /**
+;;  * A procedure's name: the one its definition gives it, or else that of the
+;;  * variable a `let` or `letrec` binds to it, as JavaScript names a function
+;;  * by the variable it initializes; or #f. The expander names only a
+;;  * definition's lambda, and any other `anonymous`.
+;;  * @param {list} lam - Its lambda IR node.
+;;  * @param {list} variable - The variable it is bound to, in a list, or '().
+;;  * @returns {string|boolean}
+;;  */
+(define (shown-procedure-name lam variable)
+  (let ((name (lambda-name lam)))
+    (cond ((and (string? name) (not (string=? name "anonymous"))) name)
+          ((pair? variable) (written-name (symbol->string (car variable))))
+          (else #f))))
+
+;; /**
+;;  * Makes the scopes inside a variable's initial value: a procedure's, named
+;;  * for the variable, if the value is a lambda.
+;;  * @param {list} init - The value's IR node.
+;;  * @param {symbol} variable - The variable.
+;;  * @param {original-scope} scope - The scope the value is in.
+;;  * @param {weak-table} table - The unit's scopes by node.
+;;  * @returns {unspecified}
+;;  */
+(define (value-scopes! init variable scope table)
+  (if (eq? (car init) 'lambda)
+      (procedure-scope! init scope table variable)
+      (scopes-within! init scope table)))
+
+;; /**
+;;  * The `let` nodes one `let` of the source was lowered to: a node, and each
+;;  * `let` with no span of its own that is the body of the one before -- a
+;;  * `let` of several variables lowers to one node a variable, the outermost
+;;  * given its span (`wrap-bindings` in ir.scm).
+;;  * @param {list} node - A `let` IR node.
+;;  * @returns {list} The nodes, outermost first.
+;;  */
+(define (let-group node)
+  (cons node
+        (let more ((body (cadddr node)))
+          (if (and (eq? (car body) 'let) (not (node-span body)))
+              (cons body (more (cadddr body)))
+              '()))))
+
+;; /**
+;;  * Makes a `let`'s block: one for the variables of its group (`let-group`),
+;;  * whose initial values are outside it, as they are evaluated before any is
+;;  * bound. A group binding only names the system made makes none.
+;;  * @param {list} node - A `let` IR node.
+;;  * @param {original-scope} scope - The scope it is in.
+;;  * @param {weak-table} table - The unit's scopes by node.
+;;  * @returns {unspecified}
+;;  */
+(define (let-scope! node scope table)
+  (let ((group (let-group node)))
+    (for-each (lambda (n) (value-scopes! (caddr n) (cadr n) scope table)) group)
+    (let ((block (if (every system-name? (map cadr group))
+                     scope
+                     (new-scope! "block" #f (node-span node) scope table #f))))
+      (if (not (eq? block scope))
+          (for-each (lambda (n) (weak-table-set! table n block)) group))
+      (for-each (lambda (n) (add-local! block (cadr n))) group)
+      (scopes-within! (cadddr (last group)) block table))))
+
+;; /**
+;;  * Makes a `letrec`'s block, its procedures' scopes inside it -- but a loop
+;;  * the emitter places inside the procedure around it binds no variable
+;;  * there, its name never one, and its procedure's scope is in the scope
+;;  * around it.
+;;  * @param {list} node - A `letrec` IR node.
+;;  * @param {original-scope} scope - The scope it is in.
+;;  * @param {weak-table} table - The unit's scopes by node.
+;;  * @returns {unspecified}
+;;  */
+(define (letrec-scope! node scope table)
+  (if (letrec-inline? node)
+      (begin (for-each (lambda (name lam) (procedure-scope! lam scope table name)) (cadr node) (caddr node))
+             (scopes-within! (cadddr node) scope table))
+      (let ((block (new-scope! "block" #f (node-span node) scope table node)))
+        (for-each (lambda (name) (add-local! block name)) (cadr node))
+        (for-each (lambda (name init) (value-scopes! init name block table)) (cadr node) (caddr node))
+        (scopes-within! (cadddr node) block table))))
+
+;; /**
+;;  * The scope an IR node makes, or #f.
+;;  * @param {original-scopes|boolean} scopes - The unit's, or #f.
+;;  * @param {list} node - The node.
+;;  * @returns {original-scope|boolean}
+;;  */
+(define (scope-of-node scopes node)
+  (and scopes (weak-table-ref (original-scopes-table scopes) node)))
+
+;; /**
+;;  * The scopes a scope is in, outermost first, but the file's.
+;;  * @param {original-scope} scope - The scope.
+;;  * @returns {list}
+;;  */
+(define (enclosing-scopes scope)
+  (let up ((s (original-scope-parent scope)) (outer '()))
+    (if (or (not s) (not (original-scope-parent s)))
+        outer
+        (up (original-scope-parent s) (cons s outer)))))
+
+;; ---------------------------------------------------------------------------
+;; The generated code's ranges
+;; ---------------------------------------------------------------------------
+
+
+
+
+
+
+;; /**
+;;  * A range finished at a line.
+;;  * @param {open-range} open - The range.
+;;  * @param {integer} line - The line after its last.
+;;  * @returns {generated-range}
+;;  */
+(define (finished-range open line)
+  (let ((scope (open-range-scope open)))
+    (make-generated-range (open-range-start open) (cons line 0) scope
+                          (map (open-range-binder open) (original-scope-locals scope))
+                          (open-range-frame? open)
+                          (reverse (open-range-children open)))))
+
+;; /**
+;;  * An open range with one more range finished in it.
+;;  * @param {open-range} open - The range.
+;;  * @param {generated-range} child - The range finished in it.
+;;  * @returns {open-range}
+;;  */
+(define (open-range-adding open child)
+  (make-open-range (open-range-scope open) (open-range-binder open) (open-range-frame? open)
+                   (open-range-block? open) (open-range-start open)
+                   (cons child (open-range-children open))))
+
+;; /**
+;;  * The scopes a line in a scope is in below a function's, outermost first:
+;;  * none for a line in the function's own scope.
+;;  * @param {original-scope|boolean} scope - The line's innermost scope, or
+;;  *   #f for the function's.
+;;  * @param {original-scope} function-scope - The function's.
+;;  * @returns {list}
+;;  */
+(define (blocks-between scope function-scope)
+  (let up ((s scope) (blocks '()))
+    (cond ((not s) '())
+          ((eq? s function-scope) blocks)
+          (else (up (original-scope-parent s) (cons s blocks))))))
+
+;;; ==========================================================================
+;;; src/compiler/emit.scm, but for its record types
+;;; ==========================================================================
+
+;;; emit.scm -- JavaScript for a lowered procedure.
+;;;
+;;; ## Two forms of every procedure
+;;;
+;;; A compiled procedure runs as straight-line JavaScript -- the *fast form*:
+;;; ordinary `if`s, a non-tail call as a JavaScript call, a tail call made as a
+;;; JavaScript call too while the stack allows and otherwise returned to the
+;;; trampoline as a `TailCall`. One live Scheme frame is one JavaScript frame,
+;;; which is what lets a debugger show a Scheme stack.
+;;;
+;;; A JavaScript function cannot be resumed part-way through, and Scheme needs
+;;; exactly that when a continuation captured beneath a compiled frame is
+;;; invoked. So each procedure is also emitted as its *resumable form*, the
+;;; twin: the same body as a state machine,
+;;;
+;;;     function name$r($pc, $f) {
+;;;       let a, $t1, ..., $r;
+;;;       ({ a, $t1, ..., $r } = $f);
+;;;       for (;;) switch ($pc) {
+;;;         case 0: ...            // ordinary entry
+;;;         case 1: $t3 = $r; ...  // resumed just after call site 1
+;;;       }
+;;;     }
+;;;
+;;; in which every branch and every call ends a block, so every point the
+;;; procedure can be suspended at begins one. When a callee reports a capture,
+;;; the fast form saves its live locals and the block to resume at, and
+;;; returns; the twin later restores them and carries on. The arrangement is
+;;; Marshall's, after Pettyjohn et al.: a capture is signalled by *returning* a
+;;; distinguished value rather than throwing, which costs orders of magnitude
+;;; less on a JavaScript engine.
+;;;
+;;; The two forms differ only in control flow -- `if`, calls, captures, loop
+;;; heads -- so one emitter produces both, with a mode. Everything else is the
+;;; same code, and that is what keeps them agreeing: the fast form spills
+;;; locals by name into a frame the twin restores by name, so both must give
+;;; every value the same name, and they do because they allocate names in the
+;;; same order.
+;;;
+;;; ## Statements are data
+;;;
+;;; The emitter builds statements as tagged lists and renders them to text
+;;; last. An expression is a list of parts: a string is JavaScript text, and a
+;;; symbol is a local the frame can hold -- not a temporary the expression
+;;; writes and reads itself, which is text (`scratch!`). So which locals a
+;;; statement reads is in the data, and the liveness that decides what a frame
+;;; saves reads it there rather than scanning text -- where a local's name
+;;; inside a string literal used to count as a read.
+;;;
+;;;   (assign target expr)     target = expr;   (a symbol target defines it)
+;;;   (eval expr)              expr;
+;;;   (return expr)            return expr;
+;;;   (raw expr)               a statement written out whole, such as a loop
+;;;   (text string)            a fixed line: a loop label, a closing brace
+;;;   (if test then else)      a JavaScript if, in the fast form only
+;;;   (goto n)                 $pc = n; continue;
+;;;   (branch test n m)        to block n if test is not #f, else to m
+;;;   (spill result n)         if result is the unwind sentinel, save the frame
+;;;                            to resume at block n and return; with result #f,
+;;;                            unconditionally
+;;;   (guarded test stmts)     if (test) { stmts }, for a guarded loop jump
+;;;   (suspend result n slots) the fast form's spill, into its twin's block n
+;;;   (tail callee args entry) a tail call, made directly to the callee's raw
+;;;                            entry, which `entry` holds, or returned to the
+;;;                            trampoline; it returns either way
+;;;
+;;; ## Nested procedures
+;;;
+;;; Every nested lambda is emitted once, at the top of the unit, as a factory
+;;; over its free variables (`lift.scm`), and created by calling it. Both forms
+;;; of a parent ask for the same node and get the same factory.
+
+;; ---------------------------------------------------------------------------
+;; Locals' names
+;; ---------------------------------------------------------------------------
+;;
+;; A Scheme local is named in the JavaScript as it was written, as near as
+;; JavaScript allows, since a debugger shows the generated code's variables:
+;; `items`, `found_p` and `list_to_vector`, not `items_$12`. The expander's
+;; number is dropped, and a character JavaScript does not allow in an
+;; identifier is spelled with a word, or with its code.
+;;
+;; A name only has to be unique in the JavaScript function it is a variable
+;; of, and each procedure the unit lifts is a function of its own, emitted
+;; beside its parent as a factory rather than inside it: a nested procedure's
+;; `x` and its parent's are both `x`, each shown in its own frame. Inside one
+;; function, though, two locals spelled alike -- `x` bound twice, or `a-b`
+;; beside `a_b` -- must be told apart, since a frame saved while both are live
+;; holds both, by name; the later one bound gets a suffix, `x_2`. A function's
+;; locals are named in the order the source binds them (`local-names-for`),
+;; before any code is generated, so a parameter keeps its name when the body
+;; binds it again, and a factory's free variables keep theirs. Each function's
+;; names are kept in the unit (`function-names`).
+;;
+;; The emitter's own names are kept apart from them. They begin with `$` --
+;; temporaries, the runtime values a unit declares, its functions and labels
+;; -- or are a capital and digits -- the runtime `R`, the environment `E`, the
+;; constants `K`, a global's cell and accessors `C0`, `G0`, `P0` and `W0`. No
+;; local's name has a `$`, and one that would be a capital and digits, a word
+;; JavaScript reserves, or a global the code names gets a trailing `_`.
+
+
+;; /**
+;;  * The names of a unit's locals, none given yet.
+;;  * @returns {local-names}
+;;  */
+(define (make-local-names) (make-local-names* (make-weak-table) (make-weak-table)))
+
+;; /**
+;;  * A local's JavaScript name in a unit: the one it was given, or a new one.
+;;  * @param {local-names} names - The unit's names.
+;;  * @param {symbol} local - The local, as the expander renamed it.
+;;  * @returns {string} A JavaScript identifier.
+;;  */
+(define (local-name names local)
+  (or (weak-table-ref (local-names-by-local names) local)
+      (let ((name (untaken-name names (readable-name local))))
+        (weak-table-set! (local-names-by-local names) local name)
+        (weak-table-set! (local-names-taken names) (string->symbol name) #t)
+        name)))
+
+;; /**
+;;  * A name not yet given in a unit: the one wanted, or the first of it with a
+;;  * suffix, `_2`, `_3`, that is not.
+;;  * @param {local-names} names - The unit's names.
+;;  * @param {string} wanted - The name wanted.
+;;  * @returns {string}
+;;  */
+(define (untaken-name names wanted)
+  (let try ((n 1))
+    (let ((name (if (= n 1) wanted (string-append wanted "_" (number->string n)))))
+      (if (weak-table-ref (local-names-taken names) (string->symbol name))
+          (try (+ n 1))
+          name))))
+
+;; /**
+;;  * A local's name as written, as a JavaScript identifier: the expander's
+;;  * numbers dropped, its characters spelled as JavaScript allows, `_` before
+;;  * a leading digit, and `_` after a name the emitter's code or JavaScript
+;;  * already has a use for.
+;;  * @param {symbol} local - The local.
+;;  * @returns {string}
+;;  */
+(define (readable-name local)
+  (let* ((spelled (spell-identifier (written-name (symbol->string local))))
+         (name (if (or (string=? spelled "") (char-numeric? (string-ref spelled 0)))
+                   (string-append "_" spelled)
+                   spelled)))
+    (if (or (member name javascript-words) (emitter-name? name))
+        (string-append name "_")
+        name)))
+
+;; /**
+;;  * A name as it was written, without the numbers the expander appends to a
+;;  * local it renames (`x_$12`), once for each time it renamed it.
+;;  * @param {string} s - The name.
+;;  * @returns {string}
+;;  */
+(define (written-name s)
+  (let ((at (string-contains-right s "_$")))
+    (if (and at
+             (< (+ at 2) (string-length s))
+             (string-every char-numeric? s (+ at 2)))
+        (written-name (substring s 0 at))
+        s)))
+
+;; /**
+;;  * Text as the characters of a JavaScript identifier: an ASCII letter, digit
+;;  * or `_` kept, `->` as `_to_`, and any other character as a word
+;;  * (`character-words`) or as `_` and its code in hex.
+;;  * @param {string} s - The text.
+;;  * @returns {string}
+;;  */
+(define (spell-identifier s)
+  (let spell ((chars (string->list s)) (pieces '()))
+    (cond ((null? chars) (string-concatenate-reverse pieces))
+          ((and (char=? (car chars) #\-) (pair? (cdr chars)) (char=? (cadr chars) #\>))
+           (spell (cddr chars) (cons "_to_" pieces)))
+          (else (spell (cdr chars) (cons (spell-character (car chars)) pieces))))))
+
+;; /**
+;;  * The words the characters common in Scheme names are spelled with: `?` as
+;;  * `_p`, as Lisp has long named a predicate, `-` and `/` as `_`, and `%`,
+;;  * which begins the names the system makes for itself, as `_`.
+;;  */
+(define character-words
+  '((#\- . "_") (#\? . "_p") (#\! . "_bang") (#\* . "_star") (#\+ . "_plus")
+    (#\< . "_lt") (#\> . "_gt") (#\= . "_eq") (#\/ . "_") (#\% . "_")))
+
+;; /**
+;;  * A character as part of a JavaScript identifier.
+;;  * @param {char} c - The character.
+;;  * @returns {string}
+;;  */
+(define (spell-character c)
+  (cond ((and (< (char->integer c) 128)
+              (or (char-alphabetic? c) (char-numeric? c) (char=? c #\_)))
+         (string c))
+        ((assv c character-words) => cdr)
+        (else (string-append "_" (number->string (char->integer c) 16)))))
+
+;; /**
+;;  * The names a local cannot have: the words JavaScript reserves, those
+;;  * strict code cannot bind, and the globals generated code names --
+;;  * `undefined` for an unspecified value, `arguments` to check a call's
+;;  * arity, `Number` for the infinities and the checks of integers, `Error`
+;;  * and `Array`. A global the emitter comes to name belongs here.
+;;  */
+(define javascript-words
+  '("await" "break" "case" "catch" "class" "const" "continue" "debugger" "default" "delete"
+    "do" "else" "enum" "export" "extends" "false" "finally" "for" "function" "if"
+    "implements" "import" "in" "instanceof" "interface" "let" "new" "null" "package"
+    "private" "protected" "public" "return" "static" "super" "switch" "this" "throw"
+    "true" "try" "typeof" "var" "void" "while" "with" "yield"
+    "arguments" "eval"
+    "undefined" "Array" "Error" "Number"))
+
+;; /**
+;;  * Whether a name has the shape of the emitter's own short names: a capital
+;;  * and digits, or a capital alone.
+;;  * @param {string} name - The name.
+;;  * @returns {boolean}
+;;  */
+(define (emitter-name? name)
+  (and (char-upper-case? (string-ref name 0))
+       (< (char->integer (string-ref name 0)) 128)
+       (string-every char-numeric? name 1)))
+
+;; /**
+;;  * The names of the locals of the function a procedure of a unit is emitted
+;;  * as, worked out the first time they are asked for.
+;;  * @param {unit} u - The unit.
+;;  * @param {list} lam - The procedure's lambda IR node: the unit's own, or
+;;  *   one it lifts.
+;;  * @returns {local-names}
+;;  */
+(define (function-names u lam)
+  (or (weak-table-ref (unit-names u) lam)
+      (let ((names (local-names-for u lam)))
+        (weak-table-set! (unit-names u) lam names)
+        names)))
+
+;; /**
+;;  * The names of a procedure's function's locals, given in the order the
+;;  * source binds them: what its factory takes -- its free variables, and the
+;;  * name it binds itself by -- then its parameters, then what its body binds,
+;;  * each binding before what is inside it. A local the lowering made, which
+;;  * none of these binds, is named where the code first reads it.
+;;  * @param {unit} u - The unit.
+;;  * @param {list} lam - The procedure's lambda IR node.
+;;  * @returns {local-names}
+;;  */
+(define (local-names-for u lam)
+  (let ((names (make-local-names))
+        (plan (unit-plan u)))
+    (for-each (lambda (local) (local-name names local))
+              (append (plan-free-of plan lam)
+                      (plan-self-of plan lam)
+                      (parameters-in-order lam)
+                      (bound-in-order (lambda-body lam))))
+    names))
+
+;; /**
+;;  * A lambda's parameters, its rest parameter last.
+;;  * @param {list} lam - A lambda IR node.
+;;  * @returns {list} The names.
+;;  */
+(define (parameters-in-order lam)
+  (if (lambda-rest lam)
+      (append (lambda-params lam) (list (lambda-rest lam)))
+      (lambda-params lam)))
+
+;; /**
+;;  * The locals a subtree binds in the function it is emitted in, each binding
+;;  * before what is inside it. A loop emitted inline is part of that function,
+;;  * its parameters among its locals, and its name never a variable; any other
+;;  * nested procedure is a function of its own.
+;;  * @param {list} node - An IR node.
+;;  * @returns {list} The locals.
+;;  */
+(define (bound-in-order node)
+  (define (inside node) (append-map bound-in-order (ir-children node)))
+  (case (car node)
+    ((lambda) '())
+    ((let define) (cons (cadr node) (inside node)))
+    ((letrec)
+     (if (letrec-inline? node)
+         (let ((lam (car (caddr node))))
+           (append (parameters-in-order lam)
+                   (bound-in-order (lambda-body lam))
+                   (bound-in-order (cadddr node))))
+         (append (cadr node) (inside node))))
+    (else (inside node))))
+
+;; /**
+;;  * A local's JavaScript name in the function an emission makes.
+;;  * @param {form} form - The emission.
+;;  * @param {symbol} name - A renamed Scheme local.
+;;  * @returns {string} A JavaScript identifier.
+;;  */
+(define (js-name form name)
+  (local-name (function-names (form-unit form) (form-ir form)) name))
+
+;; /**
+;;  * The symbol that stands for a Scheme local in an expression.
+;;  * @param {form} form - The emission.
+;;  * @param {symbol} name - A renamed Scheme local.
+;;  * @returns {symbol} Its JavaScript name, as a symbol.
+;;  */
+(define (js-local form name) (string->symbol (js-name form name)))
+
+;; ---------------------------------------------------------------------------
+;; JavaScript text
+;; ---------------------------------------------------------------------------
+
+
+;; /**
+;;  * A string as a JavaScript string literal, escaped as `JSON.stringify` does.
+;;  * @param {string} s - The string.
+;;  * @returns {string} The literal.
+;;  */
+(define (js-string s)
+  (let ((out (open-output-string)))
+    (write-char #\" out)
+    (string-for-each
+      (lambda (c)
+        (let ((code (char->integer c)))
+          (cond ((char=? c #\") (write-string "\\\"" out))
+                ((char=? c #\\) (write-string "\\\\" out))
+                ((= code 8) (write-string "\\b" out))
+                ((= code 9) (write-string "\\t" out))
+                ((= code 10) (write-string "\\n" out))
+                ((= code 12) (write-string "\\f" out))
+                ((= code 13) (write-string "\\r" out))
+                ((< code 32)
+                 (write-string "\\u00" out)
+                 (if (< code 16) (write-char #\0 out))
+                 (write-string (number->string code 16) out))
+                (else (write-char c out)))))
+      s)
+    (write-char #\" out)
+    (get-output-string out)))
+
+;; /**
+;;  * A flonum as a JavaScript number literal. Scheme writes an integral flonum
+;;  * as `1.0`, which JavaScript reads the same, but JavaScript's own spelling
+;;  * drops the `.0`, and that is kept. The infinities and NaN have no literal.
+;;  * @param {number} x - An inexact real.
+;;  * @returns {string} A JavaScript expression.
+;;  */
+(define (js-number x)
+  (cond ((not (= x x)) "Number(\"NaN\")")
+        ((= x (/ 1. 0)) "Number(\"Infinity\")")
+        ((= x (/ -1. 0)) "Number(\"-Infinity\")")
+        (else (let* ((s (number->string x))
+                     (n (string-length s)))
+                (if (and (> n 2) (string=? (substring s (- n 2) n) ".0"))
+                    (substring s 0 (- n 2))
+                    s)))))
+
+;; ---------------------------------------------------------------------------
+;; Expressions and statements
+;; ---------------------------------------------------------------------------
+
+;; /**
+;;  * Builds an expression from parts: strings, locals as symbols, integers,
+;;  * and other expressions, which are spliced in.
+;;  * @param {...*} parts - The parts.
+;;  * @returns {list} The expression.
+;;  */
+(define (js . parts)
+  (append-map (lambda (part)
+                (cond ((or (string? part) (symbol? part)) (list part))
+                      ((number? part) (list (number->string part)))
+                      (else part)))
+              parts))
+
+;; /**
+;;  * An expression rendered as JavaScript text.
+;;  * @param {list} expr - The expression.
+;;  * @returns {string} Its text.
+;;  */
+(define (expr->string expr)
+  (apply string-append
+         (map (lambda (part) (if (symbol? part) (symbol->string part) part)) expr)))
+
+;; /**
+;;  * The locals an expression reads.
+;;  * @param {list} expr - The expression.
+;;  * @returns {list} The symbols in it.
+;;  */
+(define (expr-locals expr) (filter symbol? expr))
+
+;; /**
+;;  * Whether an expression is a literal or a lone variable -- something that
+;;  * can be written twice without evaluating anything twice.
+;;  * @param {list} expr - The expression.
+;;  * @returns {boolean}
+;;  */
+(define (repeatable? expr)
+  (and (pair? expr)
+       (null? (cdr expr))
+       (or (symbol? (car expr)) (literal-text? (car expr)))))
+
+;; /**
+;;  * Whether an expression is a literal, or a temporary: something no parameter
+;;  * assignment can change, so a loop's jump can assign it without first
+;;  * copying it aside.
+;;  * @param {list} expr - The expression.
+;;  * @returns {boolean}
+;;  */
+(define (settled? expr)
+  (and (pair? expr)
+       (null? (cdr expr))
+       (if (symbol? (car expr))
+           (temporary? (car expr))
+           (or (literal-text? (car expr)) (string=? (car expr) "undefined")))))
+
+;; /**
+;;  * Whether a symbol names one of this emitter's temporaries, `$t` and digits.
+;;  * @param {symbol} sym - A local.
+;;  * @returns {boolean}
+;;  */
+(define (temporary? sym)
+  (let ((s (symbol->string sym)))
+    (and (> (string-length s) 2)
+         (string=? (substring s 0 2) "$t")
+         (string-every char-numeric? (substring s 2 (string-length s))))))
+
+;; /**
+;;  * Whether text is a literal the emitter writes inline: an exact integer, a
+;;  * `null`/`true`/`false`, or a reference into the constant pool.
+;;  * @param {string} s - The text.
+;;  * @returns {boolean}
+;;  */
+(define (literal-text? s)
+  (define (digits? str) (and (> (string-length str) 0) (string-every char-numeric? str)))
+  (let ((n (string-length s)))
+    (or (member s '("null" "true" "false"))
+        (let* ((unsigned (if (and (> n 0) (char=? (string-ref s 0) #\-)) (substring s 1 n) s))
+               (m (string-length unsigned)))
+          (or (digits? unsigned)
+              (and (> m 1) (char=? (string-ref unsigned (- m 1)) #\n)
+                   (digits? (substring unsigned 0 (- m 1))))))
+        (and (> n 3)
+             (string=? (substring s 0 2) "K[")
+             (char=? (string-ref s (- n 1)) #\])
+             (digits? (substring s 2 (- n 1)))))))
+
+;; /**
+;;  * A statement as a line of JavaScript: any but the fast form's `if`, whose
+;;  * branches are lines of their own (`statement-lines`).
+;;  * @param {form} form - The emission it belongs to, which names the
+;;  *   procedure and says what a spill saves.
+;;  * @param {list} st - The statement.
+;;  * @returns {string} Its text.
+;;  */
+(define (render-statement form st)
+  (let ((expr (lambda (e) (expr->string e)))
+        (unwind (lambda () (runtime form '$UNWIND))))
+    (case (car st)
+      ((assign) (string-append (expr (cadr st)) " = " (expr (caddr st)) ";"))
+      ((eval) (string-append (expr (cadr st)) ";"))
+      ((return) (string-append "return " (expr (cadr st)) ";"))
+      ((raw) (expr (cadr st)))
+      ((text) (cadr st))
+      ((goto) (goto-text (cadr st)))
+      ((branch) (string-append "if (" (expr (cadr st)) " !== false) { "
+                               (goto-text (caddr st)) " } " (goto-text (cadddr st))))
+      ((spill)
+       (let ((reify (string-append "R.reify(" (form-name form) ", "
+                                   (number->string (caddr st)) ", "
+                                   (frame-literal form (form-frame form (caddr st))) ");")))
+         (if (cadr st)
+             (string-append "if (" (expr (cadr st)) " === " (unwind) ") { " reify " return " (unwind) "; }")
+             reify)))
+      ((guarded) (string-append "if (" (expr (cadr st)) ") { "
+                                (string-join (map (lambda (s) (render-statement form s)) (caddr st)) " ")
+                                " }"))
+      ((suspend)
+       (let ((spill (string-append "R.reify(" (form-name form) "$r, " (number->string (caddr st))
+                                   ", " (frame-literal form (cadddr st)) "); return " (unwind) ";")))
+         (if (cadr st)
+             (string-append "if (" (expr (cadr st)) " === " (unwind) ") { " spill " }")
+             spill)))
+      ((tail)
+       (let* ((callee (expr (cadr st)))
+              (entry (expr (cadddr st)))
+              (arglist (string-join (map expr (caddr st)) ", "))
+              (fallback (string-append "return " (runtime form '$tailCall) "(" callee ", [" arglist "]);")))
+         ;; The resumable form runs only when a continuation is resumed, so it
+         ;; always takes the fallback, which halves what direct calls add to
+         ;; the generated code.
+         (if (twin? form)
+             fallback
+             (string-append "if ($d > 0 && (" entry " = " callee "?.[" (runtime form '$RAW) "] ?? " callee
+                            ")?.[" (runtime form '$PRIM) "] === true) { "
+                            (runtime form '$stack) ".room = $d; return " entry "(" arglist "); } "
+                            fallback))))
+      (else (error "emit: unknown statement" st)))))
+
+;; /**
+;;  * An estimate of the stack a procedure's frame takes, in slots: one for each
+;;  * local and parameter, and the fixed part of a V8 interpreter frame -- return
+;;  * address, frame pointer, context, function, argument count, bytecode and
+;;  * its offset, and the receiver. A frame the optimizing compiler has built is
+;;  * smaller, so this overestimates hot code, which errs the safe way. It is
+;;  * what a procedure takes from the room it is entered with (see `depth-entry`).
+;;  * @param {form} form - The emission, after every local has been declared.
+;;  * @returns {integer} Slots.
+;;  */
+(define (frame-size form)
+  (let ((ir (form-ir form)))
+    (+ (length (form-declared form))
+       (length (lambda-params ir))
+       (if (lambda-rest ir) 1 0)
+       8)))
+
+;; /**
+;;  * The lines that begin a procedure which calls anything: the room it leaves,
+;;  * `$d`, and in the fast form the test that moves compiled frames to the heap.
+;;  *
+;;  * Compiled frames live on the JavaScript stack, which holds a few thousand of
+;;  * them, where the interpreter's live on the heap. So how much more stack the
+;;  * compiled frames above the nearest interpreter frame may take is kept, in
+;;  * slots (see `frame-size`), in `R.stack.room`: each call site stores the room
+;;  * its procedure leaves before calling, and a procedure entered takes its own
+;;  * frame from what it finds there. A fast form entered with no room left does
+;;  * not run: it returns the unwind sentinel with itself and its arguments
+;;  * recorded as a pending call (`R.flush`), each compiled frame beneath it saves
+;;  * itself on the way out as it would for a continuation capture, and the
+;;  * interpreter puts the saved frames on its heap stack and makes the call from
+;;  * there, with the JavaScript stack empty again -- if the interpreter is there
+;;  * to do it, which `R.stack.flushable` says; see `compiledStack` in
+;;  * `src/core/interpreter/unwind.js`. The test is at entry rather than at each
+;;  * call site because a procedure is entered once and may call from many
+;;  * places: the arguments recorded for the call are its parameters.
+;;  *
+;;  * Room is stored before a call rather than taken before and given back
+;;  * after, so returning restores nothing and an exception that skips the code
+;;  * after a call cannot leave it wrong: the next call site stores it again.
+;;  * Counting that way, on every call, measured at 1-4% on programs made of
+;;  * calls, against 5-12% for taking and giving back, testing at each call. A procedure that calls
+;;  * nothing cannot deepen the stack and gets none of it.
+;;  *
+;;  * The resumable form is entered only by the interpreter, directly above its
+;;  * frames, so it keeps room for its callees but never moves its frames.
+;;  *
+;;  * @param {form} form - The emission, after its body.
+;;  * @param {list} args - The fast form's arguments, as JavaScript text.
+;;  * @returns {list} Lines of JavaScript.
+;;  */
+(define (depth-entry form args)
+  (let* ((rest (lambda-rest (form-ir form)))
+         ;; Arguments arrive on the stack, and a rest parameter's can be any
+         ;; number: `apply` spreading a long list is the case.
+         (spread (if (and rest (not (twin? form))) (string-append " - " (js-name form rest) "$raw.length") ""))
+         (depth (lambda ()
+                  (string-append "const $d = " (runtime form '$stack) ".room - "
+                                 (number->string (frame-size form)) spread ";"))))
+    (cond ((not (form-depth form)) '())
+          ((and (eq? (form-depth form) 'call) (not (twin? form)))
+           (list (depth)
+                 (string-append "if ($d < 0 && " (runtime form '$stack) ".flushable) return "
+                                (runtime form '$flush) "(" (procedure-value-name form)
+                                ", [" (string-join args ", ") "]);")))
+          (else (list (depth))))))
+
+(define (goto-text n) (string-append "$pc = " (number->string n) "; continue;"))
+
+(define (frame-literal form slots)
+  (let ((lazy (and (form-lazy-rest form) (js-local form (form-lazy-rest form)))))
+    (string-append "{ "
+                   (string-join (map (lambda (slot)
+                                       ;; The frame holds the rest parameter as the list
+                                       ;; the resumable form reads.
+                                       (if (eq? slot lazy)
+                                           (string-append (symbol->string slot) ": "
+                                                          (expr->string (rest-list form)))
+                                           (symbol->string slot)))
+                                     slots)
+                                ", ")
+                   " }")))
+
+;; ---------------------------------------------------------------------------
+;; Lines
+;; ---------------------------------------------------------------------------
+;;
+;; A procedure is rendered as a list of items, each a line or a group of them:
+;;
+;;   string            a line
+;;   (text . span)     a line the source map maps to `span`
+;;   #(prefix items)   items, each line of them indented by `prefix`
+;;   scoped-items      items in a block of the function they are in
+;;   ranged-items      items that are a function, a factory or the unit
+;;
+;; The function, the factory and the unit around a procedure each wrap the
+;; items inside rather than indenting every line again, and the unit's text is
+;; written once, at the end (`render-items`), which also lists the span of
+;; each line it writes, for the source map (`sourcemap.scm`), and the ranges
+;; the scoped and ranged items make, for its scopes (`scopes.scm`).
+
+;; /**
+;;  * A statement's items: one line, but for the fast form's `if`, whose
+;;  * branches are lines of their own, indented; in the block the statement is
+;;  * in, if it is in one.
+;;  * @param {form} form - The emission.
+;;  * @param {list} st - The statement.
+;;  * @returns {list}
+;;  */
+(define (statement-lines form st)
+  (let ((lines (if (eq? (car st) 'if)
+                   (list (spanned (string-append "if (" (expr->string (cadr st)) " !== false) {")
+                                  (statement-span st))
+                         (vector "  " (append-map (lambda (s) (statement-lines form s)) (caddr st)))
+                         "} else {"
+                         (vector "  " (append-map (lambda (s) (statement-lines form s)) (cadddr st)))
+                         "}")
+                   (list (spanned (render-statement form st) (statement-span st)))))
+        (scope (statement-scope st)))
+    (if scope (list (make-scoped-items scope lines)) lines)))
+
+;; /**
+;;  * A line, with its span if it has one.
+;;  * @param {string} text - The line.
+;;  * @param {object|boolean} span - Its span, or #f.
+;;  * @returns {string|pair}
+;;  */
+(define (spanned text span) (if span (cons text span) text))
+
+
+;; /**
+;;  * Items as text, and the span of each line, in order: #f for a line with
+;;  * none. The text is appended to line by line, which a JavaScript engine
+;;  * does as a rope, joined once when the code is read; a string port, which
+;;  * checks its port at each write, made rendering a unit a third dearer.
+;;  * A scoped or ranged group's lines are rendered as any group's, and make no
+;;  * range: a unit with scopes is rendered by `render-items-with-ranges`,
+;;  * whose rendering of a line, a record where this conses a pair, made
+;;  * generating every unit 4% dearer.
+;;  * @param {list} items - The items.
+;;  * @returns {list} (text spans ranges), the ranges none.
+;;  */
+(define (render-items items)
+  ;; The accumulator is (text . spans), the text #f until the first line and
+  ;; the spans most recent first.
+  (define (add acc indent text span)
+    (cons (if (car acc) (string-append (car acc) "\n" indent text) (string-append indent text))
+          (cons span (cdr acc))))
+  (define (walk items indent acc)
+    (fold (lambda (item acc)
+            (cond ((string? item) (add acc indent item #f))
+                  ((pair? item) (add acc indent (car item) (cdr item)))
+                  ((vector? item) (walk (vector-ref item 1) (string-append indent (vector-ref item 0)) acc))
+                  (else (walk (group-items item) indent acc))))
+          acc
+          items))
+  (let ((acc (walk items "" (cons #f '()))))
+    (list (or (car acc) "") (reverse (cdr acc)) '())))
+
+;; /**
+;;  * `render-items`, with the ranges its scoped and ranged items make.
+;;  * @param {list} items - The items.
+;;  * @returns {list} (text spans ranges).
+;;  */
+(define (render-items-with-ranges items)
+  (define (line r indent text span scope)
+    (let ((r (if (eq? scope (rendering-scope r)) r (enter-scope r scope))))
+      (make-rendering (if (rendering-text r)
+                          (string-append (rendering-text r) "\n" indent text)
+                          (string-append indent text))
+                      (cons span (rendering-spans r)) (+ (rendering-line r) 1)
+                      (rendering-open r) (rendering-ranges r) scope)))
+  ;; `scope` is the innermost scope the lines are in, or #f for the scope of
+  ;; the function they are in.
+  (define (walk items indent scope r)
+    (fold (lambda (item r)
+            (cond ((string? item) (line r indent item #f scope))
+                  ((pair? item) (line r indent (car item) (cdr item) scope))
+                  ((vector? item) (walk (vector-ref item 1) (string-append indent (vector-ref item 0)) scope r))
+                  ((scoped-items? item) (walk (scoped-items-items item) indent (scoped-items-scope item) r))
+                  (else
+                   (let* ((start (cons (rendering-line r) (+ (string-length indent) (ranged-items-column item))))
+                          (inside (walk (ranged-items-items item) indent #f (open-ranged (enter-scope r #f) item start))))
+                     (close-ranges inside (+ (open-blocks inside) (length (ranged-items-scopes item))))))))
+          r
+          items))
+  (let ((r (walk items "" #f (make-rendering #f '() 0 '() '() 'unknown))))
+    (list (or (rendering-text r) "") (reverse (rendering-spans r)) (reverse (rendering-ranges r)))))
+
+;; /**
+;;  * How many of the ranges open are blocks of the function they are in.
+;;  * @param {rendering} r - The rendering.
+;;  * @returns {integer}
+;;  */
+(define (open-blocks r)
+  (length (take-while open-range-block? (rendering-open r))))
+
+;; /**
+;;  * The rendering with the ranges of a function, a factory or the unit
+;;  * opened.
+;;  * @param {rendering} r - The rendering.
+;;  * @param {ranged-items} item - The items.
+;;  * @param {pair} start - Where in the next line they begin, (line . column).
+;;  * @returns {rendering}
+;;  */
+(define (open-ranged r item start)
+  (let open ((scopes (ranged-items-scopes item)) (r r))
+    (if (null? scopes)
+        r
+        (open (cdr scopes)
+              (opening r (car scopes) (ranged-items-binder item)
+                       (and (null? (cdr scopes)) (ranged-items-frame? item)) #f start)))))
+
+;; /**
+;;  * The rendering with a range opened.
+;;  * @param {rendering} r - The rendering.
+;;  * @param {original-scope} scope - The scope it is.
+;;  * @param {procedure} binder - The JavaScript reading a local there.
+;;  * @param {boolean} frame? - Whether it is a frame.
+;;  * @param {boolean} block? - Whether it is a block of a function.
+;;  * @param {pair} start - Where it begins, (line . column).
+;;  * @returns {rendering}
+;;  */
+(define (opening r scope binder frame? block? start)
+  (make-rendering (rendering-text r) (rendering-spans r) (rendering-line r)
+                  (cons (make-open-range scope binder frame? block? start '()) (rendering-open r))
+                  (rendering-ranges r) 'unknown))
+
+;; /**
+;;  * The rendering with the innermost ranges open closed, at the next line.
+;;  * @param {rendering} r - The rendering.
+;;  * @param {integer} n - How many.
+;;  * @returns {rendering}
+;;  */
+(define (close-ranges r n)
+  (if (zero? n)
+      r
+      (let* ((range (finished-range (car (rendering-open r)) (rendering-line r)))
+             (outer (cdr (rendering-open r))))
+        (close-ranges
+          (make-rendering (rendering-text r) (rendering-spans r) (rendering-line r)
+                          (if (null? outer) '() (cons (open-range-adding (car outer) range) (cdr outer)))
+                          (if (null? outer) (cons range (rendering-ranges r)) (rendering-ranges r))
+                          'unknown)
+          (- n 1)))))
+
+;; /**
+;;  * The rendering with the blocks open those a line in a scope is in: those
+;;  * of the blocks open it is still in kept, the others closed, and those it
+;;  * enters opened, each with the function's binder.
+;;  * @param {rendering} r - The rendering.
+;;  * @param {original-scope|boolean} scope - The line's innermost scope, or
+;;  *   #f for the function's.
+;;  * @returns {rendering}
+;;  */
+(define (enter-scope r scope)
+  (let* ((open (rendering-open r))
+         (blocks (reverse (take-while open-range-block? open)))
+         (function (find (lambda (o) (not (open-range-block? o))) open))
+         (wanted (if function (blocks-between scope (open-range-scope function)) '()))
+         (kept (let count ((blocks blocks) (wanted wanted) (n 0))
+                 (if (and (pair? blocks) (pair? wanted) (eq? (open-range-scope (car blocks)) (car wanted)))
+                     (count (cdr blocks) (cdr wanted) (+ n 1))
+                     n))))
+    (fold (lambda (block r) (opening r block (open-range-binder function) #f #t (cons (rendering-line r) 0)))
+          (close-ranges r (- (length blocks) kept))
+          (drop wanted kept))))
+
+;; ---------------------------------------------------------------------------
+;; The unit
+;; ---------------------------------------------------------------------------
+
+
+;; /**
+;;  * The local name generated code knows a runtime value by, noted as one its
+;;  * unit uses, so that the unit declares it (see `runtime-prelude`). Every
+;;  * piece of generated code that names a runtime value names it through this.
+;;  * @param {form} form - The emission.
+;;  * @param {symbol} name - The value's local name, one of `runtime-constants`.
+;;  * @returns {string} The name, as text.
+;;  */
+(define (runtime form name)
+  (let ((u (form-unit form)))
+    (if (not (memq name (unit-runtime u)))
+        (set-unit-runtime! u (cons name (unit-runtime u))))
+    (symbol->string name)))
+
+;; /**
+;;  * The globals the lowering itself introduces, which are the runtime's
+;;  * procedures whatever the environment binds under their names
+;;  * (`lower-call-with-values` and `receiver-binding` in ir.scm), each with
+;;  * what reads it.
+;;  */
+(define runtime-globals
+  '((%apply . "R.applyProcedure") (%values->list . "R.valuesToList")
+    (%this-at . "R.thisAt") (%this-of . "R.thisOf")))
+
+;; /**
+;;  * The JavaScript expression that reads a global: its cell's value, or, before
+;;  * the first read resolves the cell -- or when the value is `null` or
+;;  * `undefined`, which the cell cannot tell from unresolved -- its resolver's
+;;  * answer. See `R.globalCell` for why a global is read through a cell. One
+;;  * the lowering introduced is read from the runtime (`runtime-globals`).
+;;  * @param {unit} u - The unit.
+;;  * @param {symbol} name - The global.
+;;  * @returns {string} The expression.
+;;  */
+(define (global-read u name)
+  (cond ((assq name runtime-globals) => cdr)
+        (else (let ((i (global-index u name)))
+                (string-append "(C" i ".v ?? G" i "())")))))
+
+;; /**
+;;  * A global's position in the unit's list, which numbers its accessor.
+;;  * @param {unit} u - The unit.
+;;  * @param {symbol} name - The global.
+;;  * @returns {string} The position, as text.
+;;  */
+(define (global-index u name)
+  (or (weak-table-ref (unit-global-indices u) name)
+      (error "emit: not a global of this unit" name)))
+
+;; /**
+;;  * Each of some globals' positions in their list, as text, for
+;;  * `global-index`: a global is read wherever the code names it, and finding
+;;  * it in the list each time grew with the square of the globals.
+;;  * @param {list} globals - The globals, as symbols.
+;;  * @returns {weak-table} Each global's position.
+;;  */
+(define (global-indices globals)
+  (let ((table (make-weak-table)))
+    (for-each (lambda (g i) (weak-table-set! table g (number->string i)))
+              globals (iota (length globals)))
+    table))
+
+;; /**
+;;  * A value that survived to compile time, as a JavaScript expression.
+;;  *
+;;  * Only immediates are written inline. Pairs, symbols, vectors and the like
+;;  * go into the constant pool: they have identity `eq?` can observe, so
+;;  * re-creating them per evaluation would be wrong as well as slow.
+;;  *
+;;  * @param {unit} u - The unit, holding the pool.
+;;  * @param {*} v - The value.
+;;  * @returns {string} A JavaScript expression.
+;;  */
+(define (constant u v)
+  (cond ((null? v) "null")
+        ((js-undefined? v) "undefined")
+        ((eq? v #t) "true")
+        ((eq? v #f) "false")
+        ;; An exact integer is a JavaScript number in the safe range, a BigInt
+        ;; beyond it; an inexact real a number unless its value is an integer,
+        ;; when it is boxed, and goes into the pool
+        ;; (src/core/interpreter/number_representation.js).
+        ((exact-integer? v)
+         (if (<= (abs v) 9007199254740991)
+             (number->string v)
+             (string-append (number->string v) "n")))
+        ((and (real? v) (inexact? v) (not (integer? v))) (js-number v))
+        ((string? v) (js-string v))
+        (else
+         (let ((index (length (unit-constants u))))
+           (set-unit-constants! u (cons v (unit-constants u)))
+           (string-append "K[" (number->string index) "]")))))
+
+;; ---------------------------------------------------------------------------
+;; One emission of one procedure
+;; ---------------------------------------------------------------------------
+
+
+;; /**
+;;  * A fresh emission of a procedure.
+;;  * @param {string} name - The JavaScript function's name.
+;;  * @param {list} ir - The procedure's lambda IR node.
+;;  * @param {unit} u - The unit.
+;;  * @param {symbol} mode - 'fast or 'twin.
+;;  * @param {string} path - Where the procedure sits in the tree of procedures.
+;;  * @returns {form} The emission.
+;;  */
+(define (new-form name ir u mode path)
+  (make-form name ir u mode path 0 0 #f '() '() '() '() 1 0 '() '() #f #f #f #f
+             (and (eq? mode 'fast) (lazy-rest ir (unit-plan u))) 0 '()))
+
+(define (twin? form) (eq? (form-mode form) 'twin))
+(define (plan-of form) (unit-plan (form-unit form)))
+
+;; /**
+;;  * The source span each statement was emitted from: the node's whose code it
+;;  * begins (`form-placing`), or the call's it was emitted while (`form-span`).
+;;  * It is what the line the statement renders to maps to in the source map
+;;  * (`sourcemap.scm`). Kept beside the statements rather
+;;  * than in them, since every reader of a statement -- liveness, the blocks of
+;;  * the resumable form, rendering -- would otherwise have to step over it.
+;;  */
+(define statement-spans (make-weak-table))
+
+;; /**
+;;  * The source span a statement was emitted from, or #f.
+;;  * @param {list} st - The statement.
+;;  * @returns {object|boolean}
+;;  */
+(define (statement-span st) (weak-table-ref statement-spans st))
+
+;; /**
+;;  * The innermost scope of the Scheme each statement was emitted in, below
+;;  * its procedure's (`form-scope`), which the lines it renders to are in. Kept
+;;  * beside the statements, as their spans are.
+;;  */
+(define statement-scopes (make-weak-table))
+
+;; /**
+;;  * The scope a statement was emitted in, below its procedure's, or #f.
+;;  * @param {list} st - The statement.
+;;  * @returns {original-scope|boolean}
+;;  */
+(define (statement-scope st) (weak-table-ref statement-scopes st))
+
+;; /**
+;;  * Appends a statement to the emission, noting the span it comes from: the
+;;  * node's whose code it is the first of, or else the call's it is emitted
+;;  * while. A fixed line, a closing brace or a label, is no node's code. It
+;;  * notes the scope it is emitted in, too.
+;;  * @param {form} form - The emission.
+;;  * @param {list} st - The statement.
+;;  * @returns {unspecified}
+;;  */
+(define (emit! form st)
+  (let ((placing (and (not (eq? (car st) 'text)) (form-placing form))))
+    (if placing (set-form-placing! form #f))
+    (let ((span (or placing (form-span form))))
+      (if span (weak-table-set! statement-spans st span) #f)))
+  (if (form-scope form) (weak-table-set! statement-scopes st (form-scope form)))
+  (set-form-out! form (cons st (form-out form))))
+
+;; /**
+;;  * Emits a node, placing the first statement of its code at its span, if it
+;;  * has one. A node inside it with a span, whose code comes first, takes that
+;;  * place, and the rest of the node's code -- the `if` after its test's call,
+;;  * a binding after its value's -- is placed as the code around it is: a
+;;  * debugger, stepping from the inner node to a line placed at the outer
+;;  * node's start, would seem to step back. A node that emits no statement,
+;;  * a constant written into its parent's, leaves the place to its parent.
+;;  * @param {form} form - The emission.
+;;  * @param {list} node - An IR node.
+;;  * @param {procedure} emit - Emits it, and returns what it returns.
+;;  * @returns {*} What `emit` returns.
+;;  */
+(define (with-node-placed form node emit)
+  (let ((span (node-span node)))
+    (if (not span)
+        (emit)
+        (let ((outer (form-placing form)))
+          (set-form-placing! form span)
+          (let ((result (emit)))
+            (if (eq? (form-placing form) span) (set-form-placing! form outer))
+            result)))))
+
+;; /**
+;;  * Emits a call node with its source span as the emission's, so that the
+;;  * statements it makes are noted as coming from it; a call with none leaves
+;;  * the span of the call it is in, and its first statement may begin the
+;;  * node it is in (`with-node-placed`).
+;;  * @param {form} form - The emission.
+;;  * @param {list} node - A `call` IR node.
+;;  * @param {procedure} emit - Emits it, and returns what it returns.
+;;  * @returns {*} What `emit` returns.
+;;  */
+(define (with-call-span form node emit)
+  (let ((span (call-span node)))
+    (if (not span)
+        (emit)
+        (let ((outer (form-span form)))
+          (set-form-span! form span)
+          ;; The call's code comes first in any node it begins.
+          (set-form-placing! form #f)
+          (let ((result (emit)))
+            (set-form-span! form outer)
+            result)))))
+
+;; /**
+;;  * Emits code with the scope a node makes, if it makes one, as the scope it
+;;  * is in (`form-scope`): a `let`'s or `letrec`'s body, an inline loop's.
+;;  * @param {form} form - The emission.
+;;  * @param {list} node - The node.
+;;  * @param {procedure} emit - Emits the code, and returns what it returns.
+;;  * @returns {*} What `emit` returns.
+;;  */
+(define (with-scope-of form node emit)
+  (let ((scope (scope-of-node (unit-source-scopes (form-unit form)) node)))
+    (if (not scope)
+        (emit)
+        (let ((outer (form-scope form)))
+          (set-form-scope! form scope)
+          (let ((result (emit)))
+            (set-form-scope! form outer)
+            result)))))
+
+;; /**
+;;  * Records a local as introduced by this emission, keeping first-seen order.
+;;  * @param {form} form - The emission.
+;;  * @param {symbol} sym - The local.
+;;  * @returns {unspecified}
+;;  */
+(define (declare! form sym)
+  (if (not (memq sym (form-declared form)))
+      (set-form-declared! form (cons sym (form-declared form)))))
+
+;; /**
+;;  * Takes the next number from the emission's counter, which names both
+;;  * temporaries and nested procedures.
+;;  * @param {form} form - The emission.
+;;  * @returns {integer} The number.
+;;  */
+(define (next-number! form)
+  (let ((n (form-counter form)))
+    (set-form-counter! form (+ n 1))
+    n))
+
+;; /**
+;;  * A fresh temporary. It is declared without `declare!`'s search of what the
+;;  * emission has declared, which cannot hold it: its number is new to the
+;;  * emission, and only temporaries are named `$t`.
+;;  * @param {form} form - The emission.
+;;  * @returns {symbol} Its name.
+;;  */
+(define (temp! form)
+  (let ((sym (string->symbol (string-append "$t" (number->string (next-number! form))))))
+    (set-form-declared! form (cons sym (form-declared form)))
+    sym))
+
+;; /**
+;;  * A fresh temporary that one expression writes and then reads, with no call
+;;  * between that could suspend the procedure, so that no frame ever needs it.
+;;  * It is text in the expression rather than a local: liveness sees no write
+;;  * inside an expression, so as a local it would be live, and saved, at every
+;;  * call before it -- in a loop, at every call in every arm.
+;;  * @param {form} form - The emission.
+;;  * @returns {string} Its name.
+;;  */
+(define (scratch! form) (symbol->string (temp! form)))
+
+;; /**
+;;  * The name and position of the next procedure nested directly in this one.
+;;  * The name spells out where it sits -- `$fn2_0` is the first inside the
+;;  * third inside the outermost -- which makes it unique in the unit without a
+;;  * shared counter. It must be: a procedure refers to its own resumable form
+;;  * by name, and a nested name that collided with its parent's would shadow it.
+;;  * @param {form} form - The emission.
+;;  * @returns {pair} (name . path).
+;;  */
+(define (nested-name! form)
+  (let* ((index (number->string (next-number! form)))
+         (path (if (string=? (form-path form) "") index
+                   (string-append (form-path form) "_" index))))
+    (cons (string-append "$fn" path) path)))
+
+;; /**
+;;  * The statements a thunk emits, collected apart from the emission's own and
+;;  * returned in order. The fast form emits the branches of a JavaScript `if`
+;;  * this way.
+;;  * @param {form} form - The emission.
+;;  * @param {procedure} thunk - Emits the statements.
+;;  * @returns {list} The statements.
+;;  */
+(define (collect-statements form thunk)
+  (let ((saved (form-out form))
+        (placing (form-placing form)))
+    ;; The statement the collected ones go into, emitted after them, is what
+    ;; begins the node being placed, if any is.
+    (set-form-out! form '())
+    (set-form-placing! form #f)
+    (thunk)
+    (let ((collected (reverse (form-out form))))
+      (set-form-out! form saved)
+      (set-form-placing! form placing)
+      collected)))
+
+;; --- Locals ----------------------------------------------------------------
+
+(define (boxed-local? form name) (boxed? (plan-of form) name))
+
+;; /**
+;;  * An expression reading a local; a boxed one is read through its box, and a
+;;  * rest parameter not yet made a list is made one (`rest-list`).
+;;  * @param {form} form - The emission.
+;;  * @param {symbol} name - A renamed local.
+;;  * @returns {list} The expression.
+;;  */
+(define (read-local form name)
+  (cond ((boxed-local? form name) (js (js-local form name) "[0]"))
+        ((eq? name (form-lazy-rest form)) (rest-list form))
+        (else (js (js-local form name)))))
+
+;; /**
+;;  * The statement binding a local to its first value. A boxed local's box is
+;;  * made here, so every reader -- a closure, a resumed frame -- reaches it.
+;;  * @param {form} form - The emission.
+;;  * @param {symbol} name - A renamed local.
+;;  * @param {list} value - Its value.
+;;  * @returns {list} The statement.
+;;  */
+(define (bind-local form name value)
+  (declare! form (js-local form name))
+  (list 'assign (js (js-local form name))
+        (if (boxed-local? form name) (js "[" value "]") value)))
+
+;; /**
+;;  * Makes the boxes for the internal definitions in a body, before any of it
+;;  * runs. A procedure defined earlier in a body can refer to one defined later,
+;;  * so it has to be handed something that will hold that procedure once the
+;;  * later definition runs. Only names some nested procedure refers to are
+;;  * boxed, so an ordinary internal helper stays a plain variable. A loop that
+;;  * stands for a fresh call makes them again each iteration.
+;;  * @param {form} form - The emission.
+;;  * @param {list} body - The body.
+;;  * @returns {unspecified}
+;;  */
+(define (emit-define-boxes! form body)
+  (for-each (lambda (def)
+              (let ((name (cadr def)))
+                (if (boxed-local? form name)
+                    (begin (declare! form (js-local form name))
+                           (emit! form (list 'assign (js (js-local form name)) (js "[undefined]")))))))
+            (definitions-in body)))
+
+;; /**
+;;  * The internal definitions in a procedure's own body -- in any branch, but
+;;  * not inside a nested procedure, which makes its own.
+;;  * @param {list} node - An IR node.
+;;  * @returns {list} The `define` nodes.
+;;  */
+(define (definitions-in node)
+  (case (car node)
+    ((lambda) '())
+    ((define) (cons node (definitions-in (caddr node))))
+    (else (append-map definitions-in (ir-children node)))))
+
+;; ---------------------------------------------------------------------------
+;; Expressions
+;; ---------------------------------------------------------------------------
+
+;; /**
+;;  * Emits an IR node whose value is wanted, returning an expression for it,
+;;  * its code placed at its span (`with-node-placed`).
+;;  * @param {form} form - The emission.
+;;  * @param {list} node - An IR node.
+;;  * @returns {list} The expression.
+;;  */
+(define (emit-value! form node)
+  (with-node-placed form node (lambda () (emit-value-of! form node))))
+
+;; /**
+;;  * Emits an IR node whose value is wanted (`emit-value!`).
+;;  * @param {form} form - The emission.
+;;  * @param {list} node - An IR node.
+;;  * @returns {list} The expression.
+;;  */
+(define (emit-value-of! form node)
+  (case (car node)
+    ((const) (js (constant (form-unit form) (cadr node))))
+    ((local) (if (memq (cadr node) (form-doubles form))
+                 (js "R.inexactReal(" (js-local form (cadr node)) ")")
+                 (read-local form (cadr node))))
+    ;; Read through its cell on every reference, because a top-level binding
+    ;; can be redefined after this code was compiled -- by the REPL running it,
+    ;; for one.
+    ((global) (js (global-read (form-unit form) (cadr node))))
+    ((lambda) (emit-closure! form node))
+    ((set) (emit-assignment! form node))
+    ((define) (emit-definition! form node))
+    ((seq) (fold (lambda (expr last) (emit-value! form expr)) (js "undefined") (cadr node)))
+    ((if) (if (twin? form) (emit-twin-value-if! form node) (emit-value-if! form node)))
+    ;; A `let`'s body, and a `letrec`'s bindings and body, are in its block.
+    ((let)
+     (declare! form (js-local form (cadr node)))
+     (if (double-let? form node)
+         (with-double form (cadr node) (caddr node)
+           (lambda () (with-scope-of form node (lambda () (emit-value! form (cadddr node))))))
+         (let ((init (emit-value! form (caddr node))))
+           (emit! form (bind-local form (cadr node) init))
+           (with-scope-of form node (lambda () (emit-value! form (cadddr node)))))))
+    ((letrec)
+     (with-scope-of form node
+       (lambda ()
+         (emit-letrec-bindings! form node)
+         (emit-value! form (cadddr node)))))
+    ((capture) (emit-capture! form node))
+    ((call) (with-call-span form node (lambda () (or (emit-inline! form node) (emit-call! form node)))))
+    (else (error "emit: cannot emit IR node" (car node)))))
+
+;; /**
+;;  * Emits operands, left to right, each settled before any after it can
+;;  * change what it reads.
+;;  *
+;;  * A call's value is a statement and a temporary, but a global read, a boxed
+;;  * local's read or a sequence's last expression is an expression, written into
+;;  * the call that uses it -- and so evaluated after every operand to its right.
+;;  * If one of those assigns what it reads, the operand sees the new value:
+;;  * `(list g (f))`, with `f` assigning `g`, was `(5 10)` compiled where the
+;;  * interpreter says `(0 10)`. R7RS leaves the order unspecified, so both are
+;;  * Scheme; but the interpreter is the reference semantics, and a program that
+;;  * depended on the order would change its answer when compiled. So such an
+;;  * operand goes into a temporary first, when an operand after it could have
+;;  * an effect at all -- anything but a literal, a variable or a lambda. A
+;;  * literal and an unassigned local are left alone, since nothing can change
+;;  * them.
+;;  *
+;;  * @param {form} form - The emission.
+;;  * @param {list} nodes - The operands' IR nodes, in order.
+;;  * @returns {list} Their expressions.
+;;  */
+(define (emit-operands! form nodes)
+  (let loop ((nodes nodes) (acc '()))
+    (if (null? nodes)
+        (reverse acc)
+        (let ((expr (emit-value! form (car nodes))))
+          (loop (cdr nodes)
+                (cons (if (and (not (repeatable? expr)) (any effectful? (cdr nodes)))
+                          (let ((t (temp! form)))
+                            (emit! form (list 'assign (js t) expr))
+                            (js t))
+                          expr)
+                      acc))))))
+
+;; /**
+;;  * Whether evaluating an IR node could change what another reads: anything
+;;  * but a literal, a variable read or the making of a procedure.
+;;  * @param {list} node - The node.
+;;  * @returns {boolean}
+;;  */
+(define (effectful? node)
+  (not (memq (car node) '(const local global lambda))))
+
+;; /**
+;;  * Creates a nested procedure by calling its factory with its free variables.
+;;  * @param {form} form - The emission.
+;;  * @param {list} lam - A lambda IR node.
+;;  * @returns {list} The expression holding the procedure.
+;;  */
+(define (emit-closure! form lam)
+  (let* ((named (nested-name! form))
+         (factory (factory-for! (form-unit form) (car named) (cdr named) lam))
+         (args (map (lambda (v) (js-local form v)) (plan-free-of (plan-of form) lam)))
+         (result (temp! form)))
+    (emit! form (list 'assign (js result)
+                      (js factory "(" (join-exprs (map js args) ", ") ")")))
+    (js result)))
+
+;; /**
+;;  * Expressions joined by a separator, as one expression.
+;;  * @param {list} exprs - The expressions.
+;;  * @param {string} separator - The separator.
+;;  * @returns {list} The expression.
+;;  */
+(define (join-exprs exprs separator)
+  (if (null? exprs)
+      '()
+      (fold (lambda (e acc) (js acc separator e)) (car exprs) (cdr exprs))))
+
+;; /**
+;;  * Emits `set!`, whose value is unspecified.
+;;  * @param {form} form - The emission.
+;;  * @param {list} node - A `set` IR node.
+;;  * @returns {list} The expression for its value.
+;;  */
+(define (emit-assignment! form node)
+  (let* ((value (emit-value! form (cadddr node)))
+         (name (cadr node))
+         (u (form-unit form))
+         (library (assq name (unit-library-globals u))))
+    (emit! form (cond ((caddr node) (list 'assign (read-local form name) value))
+                      (library
+                       (list 'eval (js (constant u (cddr library)) ".set("
+                                       (js-string (symbol->string (cadr library))) ", " value ")")))
+                      (else (list 'eval (js "E.set(" (js-string (symbol->string name)) ", " value ")")))))
+    (js "undefined")))
+
+;; /**
+;;  * Emits an internal definition. A boxed name's box already exists -- made
+;;  * at the head of the body, since something defined earlier may hold it --
+;;  * so the definition fills it rather than making one.
+;;  * @param {form} form - The emission.
+;;  * @param {list} node - A `define` IR node.
+;;  * @returns {list} The expression for its value.
+;;  */
+(define (emit-definition! form node)
+  (let ((name (cadr node)))
+    (if (boxed-local? form name)
+        (begin
+          (declare! form (js-local form name))
+          (let ((value (emit-value! form (caddr node))))
+            (emit! form (list 'assign (js (js-local form name) "[0]") value))))
+        (let ((value (emit-value! form (caddr node))))
+          (emit! form (bind-local form name value))))
+    (js "undefined")))
+
+;; /**
+;;  * Emits a `letrec` group's bindings.
+;;  *
+;;  * Every name is declared, and every boxed name's box made, before any
+;;  * initializer, so an initializer can refer to a sibling in either order: a
+;;  * name a sibling refers to is boxed exactly so that the sibling, built first,
+;;  * can be handed something that will hold it later. Every initializer is a
+;;  * lambda, so their order is unobservable.
+;;  * @param {form} form - The emission.
+;;  * @param {list} node - A `letrec` IR node.
+;;  * @returns {unspecified}
+;;  */
+(define (emit-letrec-bindings! form node)
+  (let ((names (cadr node)))
+    (for-each (lambda (name) (declare! form (js-local form name))) names)
+    (for-each (lambda (name)
+                (if (boxed-local? form name)
+                    (emit! form (list 'assign (js (js-local form name)) (js "[undefined]")))))
+              names)
+    (for-each (lambda (name init)
+                (let ((value (emit-value! form init)))
+                  (emit! form (list 'assign
+                                    (if (boxed-local? form name)
+                                        (js (js-local form name) "[0]")
+                                        (js (js-local form name)))
+                                    value))))
+              names (caddr node))))
+
+;; /**
+;;  * Emits an `if` whose value is wanted, in the fast form: a JavaScript `if`
+;;  * assigning a temporary in each branch.
+;;  * @param {form} form - The emission.
+;;  * @param {list} node - An `if` IR node.
+;;  * @returns {list} The expression holding its value.
+;;  */
+(define (emit-value-if! form node)
+  (let* ((test (emit-value! form (cadr node)))
+         (result (temp! form))
+         (arm (lambda (branch)
+                (collect-statements form
+                  (lambda ()
+                    (let ((value (emit-value! form branch)))
+                      (emit! form (list 'assign (js result) value)))))))
+         (then (arm (caddr node)))
+         (other (arm (cadddr node))))
+    (emit! form (list 'if test then other))
+    (js result)))
+
+;; /**
+;;  * Attempts to expand a call to a primitive inline, returning #f when the
+;;  * call is not one: the operator must be a global with an expansion at this
+;;  * argument count, bound to its primitive when this was compiled.
+;;  *
+;;  * The expansion is guarded on the binding, since Scheme allows the
+;;  * primitive to be redefined afterwards: it is used while the primitive's
+;;  * cell says the name has never been rebound, or failing that while the
+;;  * binding is the primitive anyway, and otherwise the call goes to whatever
+;;  * the name is bound to now. Operands are evaluated into temporaries first,
+;;  * since an expansion may mention one more than once.
+;;  *
+;;  * @param {form} form - The emission.
+;;  * @param {list} node - A `call` IR node.
+;;  * @returns {list|boolean} The expression holding the value, or #f.
+;;  */
+(define (emit-inline! form node)
+  (or (and (pair? (form-doubles form)) (emit-double-inline form node))
+      (emit-rest-view! form node)
+      (emit-guarded-inline! form node)
+      (emit-record-access! form node)))
+
+;; /**
+;;  * An inline expansion of a call to a primitive whose binding is guarded, or
+;;  * #f (`emit-inline!`).
+;;  * @param {form} form - The emission.
+;;  * @param {list} node - A `call` IR node.
+;;  * @returns {list|boolean} The expression holding the value, or #f.
+;;  */
+(define (emit-guarded-inline! form node)
+  (let* ((fn (cadr node))
+         (u (form-unit form))
+         (entry (and (eq? (car fn) 'global)
+                     (memq (cadr fn) (unit-guarded u))
+                     (inline-expansion (global-written-name (unit-library-globals u) (cadr fn))
+                                       (caddr node)))))
+    (and entry
+         (let* ((operands (map-in-order (lambda (arg) (emit-repeatable! form arg)) (caddr node)))
+                (index (global-index u (cadr fn)))
+                (read (global-read u (cadr fn)))
+                (shape ((caddr entry) operands))
+                (fast (let ((value (cadddr entry)))
+                        (cond ((symbol? value)
+                               (js (runtime form value) "(" (join-exprs operands ", ") ")"))
+                              ((pair? value)
+                               ((cdr value) operands (runtime form (car value)) (caddr node)))
+                              (else (value operands)))))
+                (binding (js "(W" index ".intact || " read " === P" index ")"))
+                (result (temp! form)))
+           (emit! form (list 'assign (js result)
+                             (js (if shape (js binding " && (" shape ")") binding)
+                                 " ? (" fast ") : R.callBinding(" read ", ["
+                                 (join-exprs operands ", ") "])")))
+           (js result)))))
+
+;; /**
+;;  * Emits an operand an inline expansion reads, as an expression it may read
+;;  * more than once: a temporary holding it, unless it is one already.
+;;  * @param {form} form - The emission.
+;;  * @param {list} node - The operand's IR node.
+;;  * @returns {list} The expression.
+;;  */
+(define (emit-repeatable! form node)
+  (let ((value (emit-value! form node)))
+    (if (repeatable? value)
+        value
+        (let ((t (temp! form)))
+          (emit! form (list 'assign (js t) value))
+          (js t)))))
+
+;; ---------------------------------------------------------------------------
+;; Records
+;; ---------------------------------------------------------------------------
+;;
+;; Every record accessor is one function, made over a field's name, so the
+;; read inside it, of a property named as it runs, is one site for every
+;; record type and field there is, which V8 reads by hashing: a call of one
+;; cost compiled code 10 ns, a modifier's 11, where `car`'s field read costs
+;; 3 (`run_codegen.js`'s `records` group). A constructor is worse: it took its
+;; arguments as an array, and the record type's class, one function for every
+;; type, set each field by a name it read from a list, so that a record of two
+;; fields cost 68 ns to make and one of four 95, where a pair costs about 10.
+;; And a call of any of them is a call, which V8 inlines into a small
+;; procedure but not into a large one -- the loop of an evaluator, say -- and
+;; which has a resume point beneath it.
+;;
+;; So a call of a global that held a record's constructor, predicate, accessor
+;; or modifier as the code was compiled (`record-globals` in driver.scm) does
+;; what it does itself, at a site of its own, by the field's name: makes the
+;; record and sets each field (`record-make`), tests the record's type
+;; (`record-test`), or reads or writes the field (`record-read`,
+;; `record-write`). As it runs it checks that the global still holds one that
+;; does the same, whose record type it carries (`src/core/primitives/
+;; record.js`) -- a constructor of a type with those fields from those
+;; arguments, by the key it carries; a predicate; an accessor or modifier of
+;; that field, and the record of its type -- and otherwise calls what the global
+;; holds, which signals the procedure's error, or is what the name was bound to
+;; since. Only names and the key are written into the code, so a prebuilt table
+;; holds it. A number read or written goes through the table of inexacts stored
+;; as numbers, as the procedures' do (`storedToScheme`, `noteSchemeStore` in
+;; js_interop.js). As for a primitive expanded inline, a procedure the name was
+;; bound to since runs with no resume point beneath it (`callBinding` in
+;; runtime.js).
+
+;; /**
+;;  * The inline making, testing, reading or writing of a record, for a call
+;;  * of a global holding its constructor, predicate, accessor or modifier, or
+;;  * #f.
+;;  * @param {form} form - The emission.
+;;  * @param {list} node - A `call` IR node.
+;;  * @returns {list|boolean} The expression holding the value, or #f.
+;;  */
+(define (emit-record-access! form node)
+  (let* ((fn (cadr node))
+         (u (form-unit form))
+         (record (and (eq? (car fn) 'global) (assq (cadr fn) (unit-records u))))
+         (args (caddr node)))
+    (and record
+         (= (length args) (record-arity (cdr record)))
+         (let ((callee (temp! form)))
+           (emit! form (list 'assign (js callee) (js (global-read u (cadr fn)))))
+           (let* ((operands (map-in-order (lambda (arg) (emit-repeatable! form arg)) args))
+                  (kind (cadr record))
+                  (result (temp! form)))
+             (emit! form (list 'assign (js result)
+                               (case kind
+                                 ((accessor) (record-read form callee (car operands) (field-key (cddr record))))
+                                 ((modifier) (record-write form callee (car operands) (cadr operands)
+                                                           (field-key (cddr record))))
+                                 ((predicate) (record-test form callee (car operands)))
+                                 (else (record-make form callee operands (cddr record))))))
+             (js result))))))
+
+;; /**
+;;  * How many arguments a record's procedure takes.
+;;  * @param {list} kind - What it does, as `%record-procedure-kind` answers.
+;;  * @returns {number}
+;;  */
+(define (record-arity kind)
+  (case (car kind)
+    ((accessor predicate) 1)
+    ((modifier) 2)
+    (else (length (constructor-tags (cdr kind))))))
+
+;; A constructor's (key fields tags): the key it carries, its record type's
+;; fields in field order, and the fields its arguments set, in argument order.
+(define constructor-key car)
+(define constructor-fields cadr)
+(define constructor-tags caddr)
+
+;; /**
+;;  * A field's name as a JavaScript string literal, a property's key.
+;;  * @param {symbol} field - The field.
+;;  * @returns {string}
+;;  */
+(define (field-key field) (js-string (symbol->string field)))
+
+;; /**
+;;  * The read of a field by its accessor, held in a temporary.
+;;  * @param {form} form - The emission.
+;;  * @param {symbol} callee - The temporary holding what the global holds.
+;;  * @param {list} record - The record's expression.
+;;  * @param {string} key - The field's name, as a JavaScript string literal.
+;;  * @returns {list} The expression.
+;;  */
+(define (record-read form callee record key)
+  (let ((value (scratch! form)))
+    (js callee "?.[" (runtime form '$READS) "] === " key
+        " && " record " instanceof " callee "[" (runtime form '$RTYPE) "]"
+        " ? ((" value " = " (property-object record) "[" key "]), typeof " value " === 'number'"
+        " ? R.storedToScheme(" record ", " key ", " value ") : " value ")"
+        " : R.callBinding(" callee ", [" record "])")))
+
+;; /**
+;;  * The write of a field by its modifier, held in a temporary.
+;;  * @param {form} form - The emission.
+;;  * @param {symbol} callee - The temporary holding what the global holds.
+;;  * @param {list} record - The record's expression.
+;;  * @param {list} value - The value's expression.
+;;  * @param {string} key - The field's name, as a JavaScript string literal.
+;;  * @returns {list} The expression.
+;;  */
+(define (record-write form callee record value key)
+  (js callee "?.[" (runtime form '$WRITES) "] === " key
+      " && " record " instanceof " callee "[" (runtime form '$RTYPE) "]"
+      " ? (" (property-object record) "[" key "] = " value
+      ", (typeof " value " === 'number' || " value " instanceof R.Flonum) && R.noteSchemeStore("
+      record ", " key ", " value "), undefined)"
+      " : R.callBinding(" callee ", [" record ", " value "])"))
+
+;; /**
+;;  * The test of a value's type by a record's predicate.
+;;  * @param {form} form - The emission.
+;;  * @param {symbol} callee - The temporary holding what the global holds.
+;;  * @param {list} value - The value's expression.
+;;  * @returns {list} The expression.
+;;  */
+(define (record-test form callee value)
+  (js callee "?.[" (runtime form '$TESTS) "] === true"
+      " ? " value " instanceof " callee "[" (runtime form '$RTYPE) "]"
+      " : R.callBinding(" callee ", [" value "])"))
+
+;; /**
+;;  * The making of a record by its constructor: the record type's class made
+;;  * with no arguments, which sets no field, then every field set, in field
+;;  * order, from its argument or else undefined -- as the constructor sets
+;;  * them, so that records made either way share one shape. A record just
+;;  * made has no notes in the table of inexacts, so only an inexact number
+;;  * needs one (`noteConstructorStores` in record.js).
+;;  * @param {form} form - The emission.
+;;  * @param {symbol} callee - The temporary holding what the global holds.
+;;  * @param {list} operands - The arguments' expressions, each repeatable.
+;;  * @param {list} made - The constructor's (key fields tags).
+;;  * @returns {list} The expression.
+;;  */
+(define (record-make form callee operands made)
+  (let ((record (scratch! form))
+        (tags (constructor-tags made)))
+    (define (argument-of field)
+      (let loop ((tags tags) (operands operands))
+        (cond ((null? tags) (js "undefined"))
+              ((eq? (car tags) field) (car operands))
+              (else (loop (cdr tags) (cdr operands))))))
+    (js callee "?.[" (runtime form '$MAKES) "] === " (js-string (constructor-key made))
+        " ? (" record " = new (" callee "[" (runtime form '$RTYPE) "])()"
+        (append-map (lambda (field) (js ", " record "[" (field-key field) "] = " (argument-of field)))
+                    (constructor-fields made))
+        (append-map (lambda (tag operand)
+                      (js ", " operand " instanceof R.Flonum && R.noteSchemeStore("
+                          record ", " (field-key tag) ", " operand ")"))
+                    tags operands)
+        ", " record ")"
+        " : R.callBinding(" callee ", [" (join-exprs operands ", ") "])")))
+
+;; ---------------------------------------------------------------------------
+;; A rest parameter
+;; ---------------------------------------------------------------------------
+;;
+;; A rest parameter arrives as JavaScript's arguments, an array, and making it
+;; a list on every call cost a procedure taking an optional argument 3 ns a
+;; call more than one of fixed arity (`run_codegen.js`'s `optional` group), and
+;; a `case-lambda`, which takes its arguments as one, more. Most such procedures
+;; only take the list apart: is there an argument, what is it. So in the fast
+;; form a rest parameter the procedure neither assigns nor lets a procedure
+;; inside it capture (`lazy-rest`) stays the array until it is used as a list:
+;; `null?`, `pair?` and `car` of it, and of its tails by `cdr`, read the array
+;; (`emit-rest-view!`), and any other reading of it -- passing it on, returning
+;; it, saving the frame, which the resumable form reads a list from -- makes
+;; it, once, in the local that holds it (`rest-list`). Once made, a list that is
+;; not empty may have been changed by whatever it was passed to, so the array
+;; is read only while the local holds no list or the empty one, which nothing
+;; can change; and only while the operators are still the primitives, as for
+;; any expansion. Otherwise the list is made and the operators called on it.
+
+;; /**
+;;  * The rest parameter of a procedure, if its fast form need make it a list
+;;  * only where it is used as one: one the procedure does not assign, nor any
+;;  * procedure inside it read -- which is conservative for a loop placed inline,
+;;  * whose procedure reads it as the procedure around it does.
+;;  * @param {list} lam - The procedure's lambda IR node.
+;;  * @param {lift-plan} plan - The unit's lifting plan.
+;;  * @returns {symbol|boolean} The parameter, or #f.
+;;  */
+(define (lazy-rest lam plan)
+  (let ((rest (lambda-rest lam)))
+    (and rest
+         (not (boxed? plan rest))
+         (not (memq rest (assigned-locals lam)))
+         (not (any (lambda (inner) (mentions? inner rest)) (outermost-lambdas (lambda-body lam))))
+         rest)))
+
+;; /**
+;;  * The rest parameter as a list, made from the arguments the first time.
+;;  * The empty list, which is `null`, is made again each time, which costs
+;;  * nothing. Making it again is no change, so the expression may be written
+;;  * twice, as a variable may, and it is one part, which `repeatable?` takes:
+;;  * the resumable form, where the parameter is a variable, gives an operand
+;;  * no temporary for it, and the two forms must number their temporaries
+;;  * alike, since a frame one saves the other restores by name.
+;;  * @param {form} form - The fast form's emission.
+;;  * @returns {list} The expression.
+;;  */
+(define (rest-list form)
+  (let ((name (symbol->string (js-local form (form-lazy-rest form)))))
+    (js (string->symbol (string-append "(" name " ??= R.listFrom(" name "$raw))")))))
+
+;; /**
+;;  * The global a call calls, by its written name, if it is still bound to its
+;;  * primitive where the code runs, or #f.
+;;  * @param {unit} u - The unit.
+;;  * @param {list} fn - The callee's IR node.
+;;  * @returns {symbol|boolean}
+;;  */
+(define (guarded-primitive u fn)
+  (and (eq? (car fn) 'global)
+       (memq (cadr fn) (unit-guarded u))
+       (global-written-name (unit-library-globals u) (cadr fn))))
+
+;; /**
+;;  * The `cdr`s a node takes of the rest parameter, as the globals they call,
+;;  * outermost first: '() for the parameter itself, and #f for a node that is
+;;  * no tail of it.
+;;  * @param {unit} u - The unit.
+;;  * @param {list} node - An IR node.
+;;  * @param {symbol} rest - The rest parameter.
+;;  * @returns {list|boolean}
+;;  */
+(define (rest-tail u node rest)
+  (case (car node)
+    ((local) (and (eq? (cadr node) rest) '()))
+    ((call) (and (eq? (guarded-primitive u (cadr node)) 'cdr)
+                 (= (length (caddr node)) 1)
+                 (let ((inner (rest-tail u (car (caddr node)) rest)))
+                   (and inner (cons (cadr (cadr node)) inner)))))
+    (else #f)))
+
+;; /**
+;;  * `null?`, `pair?` or `car` of the rest parameter, or of a tail of it, read
+;;  * from the arguments while it is not a list that might have changed, or #f
+;;  * for any other call.
+;;  * @param {form} form - The emission.
+;;  * @param {list} node - A `call` IR node.
+;;  * @returns {list|boolean} The expression holding the value, or #f.
+;;  */
+(define (emit-rest-view! form node)
+  (let ((rest (form-lazy-rest form))
+        (u (form-unit form)))
+    (and rest
+         (= (length (caddr node)) 1)
+         (let ((op (guarded-primitive u (cadr node))))
+           (and (memq op '(null? pair? car))
+                (let ((cdrs (rest-tail u (car (caddr node)) rest)))
+                  (and cdrs
+                       ;; The resumable form expands each `cdr` into a
+                       ;; temporary of its own; the fast form takes them too,
+                       ;; unused, so the temporaries after are numbered alike.
+                       (begin
+                         (for-each (lambda (c) (temp! form)) cdrs)
+                         (let ((result (temp! form)))
+                           (emit! form (list 'assign (js result) (rest-view form op (cadr (cadr node)) cdrs)))
+                           (js result))))))))))
+
+;; /**
+;;  * The reading of the arguments `null?`, `pair?` or `car` of a tail is, and
+;;  * the list's otherwise.
+;;  * @param {form} form - The emission.
+;;  * @param {symbol} op - The operator's written name.
+;;  * @param {symbol} op-global - The global it is.
+;;  * @param {list} cdrs - The globals of the `cdr`s taken, outermost first.
+;;  * @returns {list} The expression.
+;;  */
+(define (rest-view form op op-global cdrs)
+  (let* ((u (form-unit form))
+         (name (js-local form (form-lazy-rest form)))
+         (raw (string-append (symbol->string name) "$raw"))
+         (k (number->string (length cdrs)))
+         (guards (map (lambda (g)
+                        (let ((i (global-index u g)))
+                          (js "(W" i ".intact || " (global-read u g) " === P" i ")")))
+                      (delete-duplicates (cons op-global cdrs) eq?)))
+         ;; Whether the tail exists -- the arguments themselves always do --
+         ;; and what the operator gives of it.
+         (exists (if (null? cdrs) '() (list (js raw ".length >= " k))))
+         (shape (case op
+                  ((null?) (cons exists (js raw ".length === " k)))
+                  ((pair?) (cons exists (js raw ".length > " k)))
+                  (else (cons (list (js raw ".length > " k)) (js raw "[" k "]")))))
+         (made (fold (lambda (g inner) (js "R.callBinding(" (global-read u g) ", [" inner "])"))
+                     (rest-list form)
+                     (reverse cdrs))))
+    (js (join-exprs (append guards (list (js name " == null")) (car shape)) " && ") " ? " (cdr shape)
+        " : R.callBinding(" (global-read u op-global) ", [" made "])")))
+
+;; /**
+;;  * Emits a call whose value is wanted.
+;;  *
+;;  * A primitive takes Scheme values directly. An interpreted closure or a
+;;  * compiled procedure is a callable function too, but calling it that way
+;;  * enters Scheme from JavaScript and converts -- exact integers to doubles --
+;;  * so it is called through its raw entry. Which kind the callee is belongs to
+;;  * the value, not the name, so it is tested at the call.
+;;  *
+;;  * Before any of that the callee is tested for being a function at all:
+;;  * called, anything else makes JavaScript report the temporary holding it --
+;;  * "$t0 is not a function" -- where the interpreter says "application: not a
+;;  * procedure", and reading the raw entry of the empty list, which is `null`,
+;;  * fails before that. How it is tested was measured, since it runs on every
+;;  * call. Written into the call expression -- only a callee with no raw entry,
+;;  * the entry read with `?.` -- it made `benchmarks/r7rs/src/divrec.scm` 9%
+;;  * slower; as a statement of its own, 2-4.5% on the programs made of calls
+;;  * between compiled procedures. Catching the call's failure in a `try`
+;;  * instead cost those nothing but a call into an interpreted procedure 15%,
+;;  * which is what the compiled library calling a program's callbacks makes,
+;;  * so `benchmarks/r7rs/src/quicksort.scm` ran 9% slower. The callee may
+;;  * return a pending tail call, which is run out here, or report a capture --
+;;  * or that there was no room on the stack for it to run (see `depth-entry`)
+;;  * -- which this frame then joins.
+;;  *
+;;  * Before the call it stores the room this procedure leaves for the callee,
+;;  * and again before each step of a pending tail call, since whatever returned
+;;  * it had stored room of its own.
+;;  *
+;;  * @param {form} form - The emission.
+;;  * @param {list} node - A `call` IR node.
+;;  * @returns {list} The expression holding the value.
+;;  */
+(define (emit-call! form node)
+  ;; The procedure first, as the interpreter evaluates it (`emit-operands!`).
+  (let* ((operands (emit-operands! form (cons (cadr node) (caddr node))))
+         (fn (car operands))
+         (args (cdr operands))
+         (callee (temp! form))
+         (raw (temp! form))
+         (result (temp! form))
+         (arglist (join-exprs args ", ")))
+    (emit! form (list 'assign (js callee) fn))
+    (emit! form (list 'raw (js "if (typeof " callee " !== 'function') " (runtime form '$notProc) "(" callee ");")))
+    (emit! form (list 'assign (js raw) (js callee "[" (runtime form '$RAW) "]")))
+    (set-form-depth! form 'call)
+    (emit! form (list 'text (string-append (runtime form '$stack) ".room = $d;")))
+    ;; No raw entry: a primitive, called directly, or anything else -- a
+    ;; JavaScript function -- through `$foreign`, which converts its arguments
+    ;; as the interpreter does.
+    (emit! form (list 'assign (js result)
+                      (js raw " === undefined ? (" callee "[" (runtime form '$PRIM) "] === true ? "
+                          callee "(" arglist ") : " (runtime form '$foreign) "(" callee ", [" arglist "])) : "
+                          raw "(" arglist ")")))
+    (emit! form (list 'raw (js "while (" result " instanceof " (runtime form '$TailCall) ") { "
+                               (runtime form '$stack) ".room = $d; "
+                               result " = " (runtime form '$step) "(" result "); }")))
+    (if (twin? form)
+        (resume-after! form node result)
+        (emit! form (suspension form node (js result))))
+    (js result)))
+
+;; /**
+;;  * Emits a continuation capture. It always suspends; the value the
+;;  * continuation is later invoked with arrives where the procedure resumes.
+;;  * @param {form} form - The emission.
+;;  * @param {list} node - A `capture` IR node.
+;;  * @returns {list} The expression holding the captured value.
+;;  */
+(define (emit-capture! form node)
+  (let* ((receiver (emit-value! form (cadr node)))
+         (result (temp! form)))
+    (emit! form (list 'eval (js "R.capture(" receiver ")")))
+    (if (twin? form)
+        (let ((resume (new-block! form)))
+          (note-resume-site! form node resume)
+          (emit! form (list 'spill #f resume))
+          (emit! form (list 'return (js (runtime form '$UNWIND))))
+          (switch-to! form resume)
+          (emit! form (list 'assign (js result) (js "$r"))))
+        (emit! form (suspension form node #f)))
+    (js result)))
+
+;; /**
+;;  * The fast form's statement for when a callee reports a capture beneath this
+;;  * frame: save the locals the twin needs at the block it resumes at, and pass
+;;  * the report outward, so every frame between the capture and the
+;;  * interpreter records itself.
+;;  * @param {form} form - The emission.
+;;  * @param {list} node - The call or capture IR node.
+;;  * @param {list|boolean} result - The call's result, or #f for a capture,
+;;  *   which suspends unconditionally.
+;;  * @returns {list} The statement.
+;;  */
+(define (suspension form node result)
+  (let ((point (assq node (unit-resume-points (form-unit form)))))
+    (if point
+        (list 'suspend result (cadr point) (cddr point))
+        ;; No resumable form to suspend into. Refusing is the point: carrying on
+        ;; with the sentinel as the call's value would assemble an answer from a
+        ;; continuation with a hole in it.
+        (list 'text (if result
+                        (string-append "if (" (expr->string result)
+                                       " === " (runtime form '$UNWIND) ") R.captureWithoutResume();")
+                        "R.captureWithoutResume();")))))
+
+;; ---------------------------------------------------------------------------
+;; Statements
+;; ---------------------------------------------------------------------------
+
+;; /**
+;;  * Emits an IR node as a statement, its code placed at its span
+;;  * (`with-node-placed`). A node in tail position ends the procedure;
+;;  * anything else contributes its effects and its value is discarded.
+;;  * @param {form} form - The emission.
+;;  * @param {list} node - An IR node.
+;;  * @returns {unspecified}
+;;  */
+(define (emit-statement! form node)
+  (with-node-placed form node (lambda () (emit-statement-of! form node))))
+
+;; /**
+;;  * Emits an IR node as a statement (`emit-statement!`).
+;;  * @param {form} form - The emission.
+;;  * @param {list} node - An IR node.
+;;  * @returns {unspecified}
+;;  */
+(define (emit-statement-of! form node)
+  (if (not (node-tail? node))
+      (emit! form (list 'eval (emit-value! form node)))
+      (case (car node)
+        ((if) (if (twin? form) (emit-twin-tail-if! form node) (emit-tail-if! form node)))
+        ((seq)
+         (if (null? (cadr node))
+             (emit! form (list 'return (js "undefined")))
+             (for-each (lambda (expr) (emit-statement! form expr)) (cadr node))))
+        ((let)
+         (if (double-let? form node)
+             (begin (declare! form (js-local form (cadr node)))
+                    (with-double form (cadr node) (caddr node)
+                      (lambda () (with-scope-of form node (lambda () (emit-statement! form (cadddr node)))))))
+             (let ((init (emit-value! form (caddr node))))
+               (emit! form (bind-local form (cadr node) init))
+               (with-scope-of form node (lambda () (emit-statement! form (cadddr node)))))))
+        ((letrec)
+         (if (letrec-inline? node)
+             (emit-inline-loop! form node)
+             (with-scope-of form node
+               (lambda ()
+                 (emit-letrec-bindings! form node)
+                 (emit-statement! form (cadddr node))))))
+        ((call) (with-call-span form node (lambda () (emit-tail-call! form node))))
+        (else (emit! form (list 'return (emit-value! form node)))))))
+
+;; /**
+;;  * Whether an IR node is in tail position. Every node records it, in the
+;;  * field after its own.
+;;  * @param {list} node - An IR node.
+;;  * @returns {boolean}
+;;  */
+(define (node-tail? node)
+  (case (car node)
+    ((const local global capture) (caddr node))
+    ((call) (cadddr node))
+    ((set) (car (cddddr node)))
+    ((define) (cadddr node))
+    ((if) (car (cddddr node)))
+    ((seq) (caddr node))
+    ((lambda) (cadr (cddddr node)))
+    ((let letrec) (car (cddddr node)))
+    (else #f)))
+
+(define (letrec-inline? node) (eq? (list-ref node 6) #t))
+
+;; /**
+;;  * A tail `if` in the fast form: a JavaScript `if` whose branches each end
+;;  * the procedure.
+;;  * @param {form} form - The emission.
+;;  * @param {list} node - An `if` IR node.
+;;  * @returns {unspecified}
+;;  */
+(define (emit-tail-if! form node)
+  (let* ((test (emit-value! form (cadr node)))
+         (then (collect-statements form (lambda () (emit-statement! form (caddr node)))))
+         (other (collect-statements form (lambda () (emit-statement! form (cadddr node))))))
+    (emit! form (list 'if test then other))))
+
+;; /**
+;;  * Emits a call in tail position.
+;;  *
+;;  * An inlined primitive needs no trampoline: it cannot tail-call, so its
+;;  * value is this procedure's value, returned directly. A call the lowering
+;;  * found to be to the loop it is in reassigns that loop's parameters and
+;;  * jumps back to its head; a call to this procedure's own global does so only
+;;  * while the global still names this procedure. Anything else is a `tail`
+;;  * statement (see `emit-transfer!`).
+;;  *
+;;  * @param {form} form - The emission.
+;;  * @param {list} node - A `call` IR node in tail position.
+;;  * @returns {unspecified}
+;;  */
+(define (emit-tail-call! form node)
+  (let ((inlined (emit-inline! form node)))
+    (if inlined
+        (emit! form (list 'return inlined))
+        (let* ((kind (call-loop node))
+               (target (loop-target form node))
+               (operands (if (and kind (pair? (form-doubles form)))
+                             (cons (emit-value! form (cadr node))
+                                   (map (lambda (arg param)
+                                          (if (memq param (form-doubles form))
+                                              (emit-double form arg)
+                                              (emit-value! form arg)))
+                                        (caddr node) (loop-params target)))
+                             (emit-operands! form (cons (cadr node) (caddr node)))))
+               (fn (car operands))
+               (args (cdr operands)))
+          (cond
+            ((and kind (loop-fixed-arity? target) (= (length args) (length (loop-params target))))
+             (let ((jump (loop-back! form args target)))
+               (if (loop-procedure? target) (set-form-loops! form #t))
+               (if (eq? kind 'local)
+                   (for-each (lambda (st) (emit! form st)) jump)
+                   (begin
+                     (emit! form (list 'guarded (js fn " === " (procedure-value-name form)) jump))
+                     (emit-transfer! form fn args)))))
+            (else (emit-transfer! form fn args)))))))
+
+;; /**
+;;  * Emits a tail call to a callee that is not known to be this procedure.
+;;  *
+;;  * A compiled procedure or a primitive is called directly -- a compiled
+;;  * procedure through its raw entry, which faces Scheme where the procedure
+;;  * itself faces JavaScript, so the call costs a property load more than when
+;;  * the two were one -- as long as this
+;;  * procedure leaves room on the stack (see `depth-entry`); the callee then
+;;  * takes its frame from that room, since this frame stays on the stack
+;;  * beneath it. With no room, and for any other callee, the call is returned
+;;  * as a `TailCall`, so whoever is trampolining -- compiled or interpreted --
+;;  * continues it and a chain of tail calls runs in bounded space. An
+;;  * interpreted closure is among the others because it is entered through the
+;;  * interpreter, which a trampoline reaches as cheaply, and a continuation
+;;  * because calling one directly throws to get where it is going: `fibc` ran
+;;  * 2.6 times slower when its tail calls to continuations were made directly.
+;;  *
+;;  * The room is tested before the callee, so a call with none costs one
+;;  * comparison rather than a property load on whatever the callee is: tested
+;;  * the other way round, `earley`, which recurses deeply, ran slower than it
+;;  * did before any call was made directly.
+;;  *
+;;  * Only the fast form tries the direct call; the resumable form, which runs
+;;  * only when a continuation is resumed, always takes the fallback. The
+;;  * fallback is a runtime helper, `tailCall`, rather than the `TailCall`
+;;  * written out. Both keep down what every tail call site adds: the direct call
+;;  * in both forms, with the fallback written out and the check a non-procedure
+;;  * needs, made the generated code 9% larger. See `tailCall` for the check.
+;;  *
+;;  * A capture beneath a direct tail call needs nothing from this frame: its
+;;  * continuation is the callee's, so the unwind sentinel is returned as the
+;;  * callee's value, and the frame is correctly absent from what is recorded.
+;;  *
+;;  * @param {form} form - The emission.
+;;  * @param {list} fn - The callee expression.
+;;  * @param {list} args - The argument expressions.
+;;  * @returns {unspecified}
+;;  */
+(define (emit-transfer! form fn args)
+  (if (and (not (twin? form)) (not (form-depth form))) (set-form-depth! form 'tail))
+  (let ((callee (temp! form))
+        (entry (temp! form)))
+    (emit! form (list 'assign (js callee) fn))
+    (emit! form (list 'tail (js callee) args (js entry)))))
+
+;; /**
+;;  * The identifier of this procedure's fast form, which is its raw entry.
+;;  * @param {form} form - The emission.
+;;  * @returns {string} The identifier.
+;;  */
+(define (procedure-name form)
+  (let* ((name (form-name form)) (n (string-length name)))
+    (if (and (twin? form) (> n 2) (string=? (substring name (- n 2) n) "$r"))
+        (substring name 0 (- n 2))
+        name)))
+
+;; /**
+;;  * The identifier of the procedure itself, which faces JavaScript and has the
+;;  * fast form as its raw entry (`markProcedure` in `src/compiler/runtime.js`):
+;;  * what a global self-call is compared against, since it is what the global
+;;  * holds, and what a move of frames to the heap records to call again, since
+;;  * it is what the interpreter knows to be compiled.
+;;  * @param {form} form - The emission.
+;;  * @returns {string} The identifier.
+;;  */
+(define (procedure-value-name form)
+  (string-append (procedure-name form) "$js"))
+
+;; ---------------------------------------------------------------------------
+;; Loops
+;; ---------------------------------------------------------------------------
+;;
+;; A loop target is what a looping tail call jumps to: this procedure itself,
+;; or a loop emitted inline inside it, which has the name the loop is bound
+;; to. Reassigning parameters in place is sound because every nested procedure
+;; receives its free variables by value or by box, so a closure made in one
+;; iteration keeps that iteration's bindings. The record's type is named
+;; apart from `loop-target`, the procedure that finds one, since R7RS binds a
+;; record type's name and a body may define a name only once.
+
+
+;; /**
+;;  * The loop a looping call made here jumps to: the inline loop it calls by
+;;  * name, innermost first, or else this procedure. The lowering tags a call as
+;;  * looping from inside the lambda it loops to, or from inside a loop placed
+;;  * inline in it, any number deep (`settle-enclosing-jumps!` in ir.scm); an
+;;  * inline loop's body is its lambda's body, and a call to this procedure, by
+;;  * its local name or its global, names no inline loop.
+;;  * @param {form} form - The emission.
+;;  * @param {list} node - The `call` IR node.
+;;  * @returns {loop-target} The target.
+;;  */
+(define (loop-target form node)
+  (or (and (eq? (call-loop node) 'local)
+           (let ((name (cadr (cadr node))))
+             (find (lambda (target) (eq? (loop-name target) name)) (form-loop-targets form))))
+      (let ((ir (form-ir form)))
+        (make-loop-target
+          #f
+          (lambda-params ir)
+          (not (lambda-rest ir))
+          #t
+          ;; The fast form boxes its parameters at the top of its loop, as on
+          ;; entry. The twin receives them from a frame already boxed and never
+          ;; boxes on entry, so it gives a boxed parameter a fresh box here --
+          ;; either way each iteration has its own, as a fresh call would.
+          (lambda (param value)
+            (list 'assign (js (js-local form param))
+                  (if (and (twin? form) (boxed-local? form param)) (js "[" value "]") value)))
+          (if (twin? form) (list 'goto 0) (list 'text "continue $loop;"))))))
+
+;; /**
+;;  * The statements that make a tail call a jump: new values into the
+;;  * parameters, then the jump. Every argument is evaluated before any
+;;  * parameter is assigned, since an argument may read a parameter an earlier
+;;  * assignment would clobber -- a loop that swaps two arguments is the plain
+;;  * case. A value no assignment can disturb is used as it is, and a parameter
+;;  * passed back unchanged is not assigned at all.
+;;  * @param {form} form - The emission.
+;;  * @param {list} args - The argument expressions.
+;;  * @param {loop-target} target - The loop.
+;;  * @returns {list} The statements, in order.
+;;  */
+(define (loop-back! form args target)
+  (let walk ((args args) (params (loop-params target)) (copies '()) (assigns '()))
+    (if (null? args)
+        (append (reverse copies) (reverse assigns) (list (loop-jump target)))
+        (let ((value (car args)) (param (car params)))
+          (cond ((and (equal? value (js (js-local form param))) (not (boxed-local? form param)))
+                 (walk (cdr args) (cdr params) copies assigns))
+                ((settled? value)
+                 (walk (cdr args) (cdr params) copies
+                       (cons ((loop-assign target) param value) assigns)))
+                (else
+                 (let ((t (temp! form)))
+                   (walk (cdr args) (cdr params)
+                         (cons (list 'assign (js t) value) copies)
+                         (cons ((loop-assign target) param (js t)) assigns)))))))))
+
+;; /**
+;;  * A call's loop tag: 'local or 'global when it is a tail call to the loop it
+;;  * is in, else #f. The calls lowering synthesizes carry no tag at all.
+;;  * @param {list} node - A `call` IR node.
+;;  * @returns {symbol|boolean} The tag.
+;;  */
+(define (call-loop node)
+  (let ((rest (cddddr node)))
+    (and (pair? rest) (car rest))))
+
+;; /**
+;;  * A call's source span: that of the application it was lowered from, or #f.
+;;  * The calls lowering synthesizes carry none.
+;;  * @param {list} node - A `call` IR node.
+;;  * @returns {object|boolean} The span.
+;;  */
+(define (call-span node)
+  (let ((rest (cddddr node)))
+    (and (pair? rest) (pair? (cdr rest)) (cadr rest))))
+
+;; /**
+;;  * Emits a `letrec` loop inside this procedure rather than as a procedure of
+;;  * its own. The lowering marks a group so when its one lambda is only ever
+;;  * running as a loop entered from here (`inline-loop?` in `ir.scm`), so its
+;;  * parameters become this procedure's locals, entering is their first
+;;  * assignment, and its looping calls jump back to its head. Nothing is
+;;  * allocated to enter it -- for `assq`, whose loop usually runs twice,
+;;  * entering was nearly the whole cost. The head does what a fresh call would:
+;;  * boxes boxed parameters and makes the boxes for internal definitions.
+;;  * @param {form} form - The emission.
+;;  * @param {list} node - A `letrec` IR node marked inline.
+;;  * @returns {unspecified}
+;;  */
+(define (emit-inline-loop! form node)
+  (let* ((lam (car (caddr node)))
+         (name (car (cadr node)))
+         (params (lambda-params lam))
+         (entries (caddr (cadddr node)))
+         (entry (emit-operands! form entries)))
+    (for-each (lambda (param value)
+                (declare! form (js-local form param))
+                (emit! form (list 'assign (js (js-local form param)) value)))
+              params entry)
+    ;; The loop, from its head, is in the scope of its procedure.
+    (with-scope-of form lam
+      (lambda ()
+        (if (and (not (twin? form)) (null? (form-doubles form)) (pure-loop-body? form (lambda-body lam) name)
+                 (any inexact-constant? (cons (lambda-body lam) entries)))
+            (let ((doubles (double-loop-variables form params entries (lambda-body lam)))
+                  (before (form-counter form)))
+              (if (pair? doubles) (emit-double-loop! form name params doubles (lambda-body lam)))
+              ;; Only the fast form runs a loop on raw doubles, which saves
+              ;; no frame, nor does what follows it, a loop being placed
+              ;; inline only in tail position, its body calling nothing.
+              (set-form-unshared! form (+ (form-unshared form) (- (form-counter form) before)))))
+        (let ((target (enter-inline-loop! form name params)))
+          (for-each (lambda (param)
+                      (if (boxed-local? form param)
+                          (emit! form (list 'assign (js (js-local form param)) (js "[" (js-local form param) "]")))))
+                    params)
+          (emit-define-boxes! form (lambda-body lam))
+          (set-form-loop-targets! form (cons target (form-loop-targets form)))
+          (emit-statement! form (lambda-body lam))
+          (set-form-loop-targets! form (cdr (form-loop-targets form)))
+          ;; The fast form's loop is a labelled `for`, closed here; every path
+          ;; through its body has returned or jumped back by then. The twin's
+          ;; head is a block, and its blocks already end in jumps.
+          (if (not (twin? form)) (emit! form (list 'text "}"))))))))
+
+;; /**
+;;  * Opens an inline loop and returns its target. In the fast form it is a
+;;  * labelled `for`; in the twin its head is a block of its own, since block
+;;  * zero is the procedure's entry, which a loop inside it must not re-run.
+;;  * @param {form} form - The emission.
+;;  * @param {list} params - The loop's parameters.
+;;  * @returns {loop-target} The target.
+;;  */
+(define (enter-inline-loop! form name params)
+  (let ((plain (lambda (param value) (list 'assign (js (js-local form param)) value))))
+    (if (twin? form)
+        (let ((head (new-block! form)))
+          (emit! form (list 'goto head))
+          (switch-to! form head)
+          (make-loop-target name params #t #f plain (list 'goto head)))
+        (let ((label (begin (set-form-labels! form (+ (form-labels form) 1))
+                            (string-append "$loop" (number->string (form-labels form))))))
+          (emit! form (list 'text (string-append label ": for (;;) {")))
+          (make-loop-target name params #t #f plain (list 'text (string-append "continue " label ";")))))))
+
+;; ---------------------------------------------------------------------------
+;; Loops on raw doubles
+;; ---------------------------------------------------------------------------
+;;
+;; An inexact real whose value is an integer is boxed
+;; (src/core/interpreter/number_representation.js), so a loop whose variables
+;; are inexact reals -- summing doubles, iterating a fractal -- allocates a box
+;; whenever one lands on an integer, and V8, finding a variable sometimes a
+;; double and sometimes a box, stops keeping its doubles in registers: a loop
+;; over integral doubles ran ten times slower boxed than raw. So the fast form
+;; runs such a loop on raw doubles first: those of its variables that provably
+;; stay inexact, and the `let`s in its body that hold such values, are held
+;; unboxed, and a value is boxed only where it leaves the loop. Only a loop
+;; whose body calls nothing but inlined primitives and itself, and makes no
+;; procedure, is run so: it has no point where a continuation could be
+;; captured, which would save the raw doubles into a frame as though they were
+;; Scheme values, and nothing outside it can see them. It is entered when its
+;; variables arrive inexact and the operators it uses are still the
+;; primitives; were one rebound while it runs, it boxes its variables and goes
+;; on as the ordinary loop, which follows it.
+
+;; /**
+;;  * The operators a raw double takes, by the Scheme name, and their
+;;  * JavaScript operators: arithmetic, then comparisons.
+;;  */
+(define double-operators
+  '((+ . "+") (- . "-") (* . "*") (< . "<") (> . ">") (<= . "<=") (>= . ">=") (= . "===")))
+
+;; /**
+;;  * Whether an operator is arithmetic a raw double takes, with an inexact
+;;  * result.
+;;  * @param {symbol} name - The Scheme name.
+;;  * @returns {boolean}
+;;  */
+(define (double-arithmetic? name)
+  (and (memq name '(+ - *)) #t))
+
+;; /**
+;;  * The JavaScript operator of one of `double-operators`.
+;;  * @param {symbol} name - The Scheme name.
+;;  * @returns {string}
+;;  */
+(define (operator-text name)
+  (cdr (assq name double-operators)))
+
+;; /**
+;;  * The primitive a call applies, by its name, where the call is inlined: to a
+;;  * global whose binding is guarded, with an expansion for these operands; or
+;;  * #f.
+;;  * @param {form} form - The emission.
+;;  * @param {list} node - A `call` IR node.
+;;  * @returns {symbol|boolean}
+;;  */
+(define (inlined-operator form node)
+  (let ((fn (cadr node))
+        (u (form-unit form)))
+    (and (eq? (car fn) 'global)
+         (memq (cadr fn) (unit-guarded u))
+         (let ((name (global-written-name (unit-library-globals u) (cadr fn))))
+           (and (inline-expansion name (caddr node)) name)))))
+
+;; /**
+;;  * Whether a node is an inexact real held as a raw double where `doubles`
+;;  * are held so: an inexact constant; such a local; or `+`, `-` or `*` of two
+;;  * operands, one such a node and the other one too or an exact integer
+;;  * constant, which R7RS makes an inexact result.
+;;  * @param {form} form - The emission.
+;;  * @param {list} node - An IR node.
+;;  * @param {list} doubles - The locals held as raw doubles.
+;;  * @returns {boolean}
+;;  */
+(define (double-node? form node doubles)
+  (case (car node)
+    ((const) (let ((v (cadr node))) (and (real? v) (inexact? v))))
+    ((local) (and (memq (cadr node) doubles) #t))
+    ((call)
+     (let ((op (and (not (call-loop node)) (inlined-operator form node)))
+           (args (caddr node)))
+       (and op (double-arithmetic? op) (= (length args) 2)
+            (or (and (double-node? form (car args) doubles) (real-operand? form (cadr args) doubles))
+                (and (real-operand? form (car args) doubles) (double-node? form (cadr args) doubles))))))
+    (else #f)))
+
+;; /**
+;;  * Whether a node can be an operand of arithmetic on raw doubles: one
+;;  * `double-node?` accepts, or an exact integer constant, which R7RS converts
+;;  * to inexact there.
+;;  * @param {form} form - The emission.
+;;  * @param {list} node - An IR node.
+;;  * @param {list} doubles - The locals held as raw doubles.
+;;  * @returns {boolean}
+;;  */
+(define (real-operand? form node doubles)
+  (or (double-node? form node doubles)
+      (and (eq? (car node) 'const) (exact-integer? (cadr node)))))
+
+;; /**
+;;  * The JavaScript expression of a node's raw double, for a node
+;;  * `real-operand?` accepts. Nothing in it has an effect, so it needs no
+;;  * temporaries.
+;;  * @param {form} form - The emission.
+;;  * @param {list} node - An IR node.
+;;  * @returns {list} The expression.
+;;  */
+(define (emit-double form node)
+  (case (car node)
+    ((const) (js "(" (js-number (inexact (cadr node))) ")"))
+    ((local) (js (js-local form (cadr node))))
+    (else
+     (let ((args (caddr node)))
+       (js "(" (emit-double form (car args)) " " (operator-text (inlined-operator form node)) " "
+           (emit-double form (cadr args)) ")")))))
+
+;; /**
+;;  * Whether a `let` holds a raw double: inside a loop on raw doubles, where
+;;  * its initializer is one.
+;;  * @param {form} form - The emission.
+;;  * @param {list} node - A `let` IR node.
+;;  * @returns {boolean}
+;;  */
+(define (double-let? form node)
+  (and (pair? (form-doubles form))
+       (double-node? form (caddr node) (form-doubles form))))
+
+;; /**
+;;  * Binds a `let`'s local to its initializer's raw double, and emits what is
+;;  * in its scope with the local held raw.
+;;  * @param {form} form - The emission.
+;;  * @param {symbol} name - The local.
+;;  * @param {list} init - The initializer's IR node.
+;;  * @param {procedure} thunk - Emits the scope, and returns what it returns.
+;;  * @returns {*} What `thunk` returns.
+;;  */
+(define (with-double form name init thunk)
+  (emit! form (list 'assign (js (js-local form name)) (emit-double form init)))
+  (let ((outer (form-doubles form)))
+    (set-form-doubles! form (cons name outer))
+    (let ((result (thunk)))
+      (set-form-doubles! form outer)
+      result)))
+
+;; /**
+;;  * Inside a loop on raw doubles, a call the raw doubles serve: arithmetic of
+;;  * them, its raw result boxed for the value wanted; or a comparison of them,
+;;  * made on the raw doubles; else #f, for the ordinary expansion.
+;;  * @param {form} form - The emission.
+;;  * @param {list} node - A `call` IR node.
+;;  * @returns {list|boolean} The expression, or #f.
+;;  */
+(define (emit-double-inline form node)
+  (let ((doubles (form-doubles form))
+        (args (caddr node)))
+    (cond ((double-node? form node doubles)
+           (js "R.inexactReal(" (emit-double form node) ")"))
+          ((let ((op (and (not (call-loop node)) (inlined-operator form node))))
+             (and op (assq op double-operators) (not (double-arithmetic? op)) (= (length args) 2)
+                  (real-operand? form (car args) doubles) (real-operand? form (cadr args) doubles)
+                  (or (double-node? form (car args) doubles) (double-node? form (cadr args) doubles))
+                  op))
+           => (lambda (op)
+                (js "(" (emit-double form (car args)) " " (operator-text op) " "
+                    (emit-double form (cadr args)) ")")))
+          (else #f))))
+
+;; /**
+;;  * Whether an IR node holds an inexact constant: a loop that does is one
+;;  * whose variables may be doubles. Any other -- counting over integers, say,
+;;  * whose variables could be inexact only if they arrived so -- is not run on
+;;  * raw doubles at all, rather than carry a second copy whose test fails.
+;;  * @param {list} node - An IR node.
+;;  * @returns {boolean}
+;;  */
+(define (inexact-constant? node)
+  (case (car node)
+    ((const) (let ((v (cadr node))) (and (real? v) (inexact? v))))
+    ((if) (any inexact-constant? (list (cadr node) (caddr node) (cadddr node))))
+    ((seq) (any inexact-constant? (cadr node)))
+    ((let) (or (inexact-constant? (caddr node)) (inexact-constant? (cadddr node))))
+    ((call) (any inexact-constant? (caddr node)))
+    (else #f)))
+
+;; /**
+;;  * Whether a loop's body calls nothing but inlined primitives and the loop
+;;  * itself, and makes no procedure: one that can run on raw doubles.
+;;  * @param {form} form - The emission.
+;;  * @param {list} node - An IR node of the body.
+;;  * @param {symbol} name - The loop's name.
+;;  * @returns {boolean}
+;;  */
+(define (pure-loop-body? form node name)
+  (define (pure? n) (pure-loop-body? form n name))
+  (case (car node)
+    ((const local global) #t)
+    ((if) (every pure? (list (cadr node) (caddr node) (cadddr node))))
+    ((seq) (every pure? (cadr node)))
+    ((let) (and (pure? (caddr node)) (pure? (cadddr node))))
+    ;; A looping call is its own iteration only if it calls this loop, not one
+    ;; around it.
+    ((call) (and (every pure? (caddr node))
+                 (if (call-loop node)
+                     (and (eq? (call-loop node) 'local) (eq? (cadr (cadr node)) name))
+                     (and (inlined-operator form node) #t))))
+    (else #f)))
+
+;; /**
+;;  * The locals a loop on raw doubles holds raw: the loop's variables that
+;;  * provably stay inexact -- each arrives as an inexact constant or as a value
+;;  * tested when the loop is entered, and each looping call passes it a raw
+;;  * double where the locals under consideration are raw -- and those locals
+;;  * bound outside the loop, tested on entry too, that some of the loop's
+;;  * variables need raw to be held raw themselves. None, unless some loop
+;;  * variable is held raw.
+;;  * @param {form} form - The emission.
+;;  * @param {list} params - The loop's variables.
+;;  * @param {list} entries - The IR nodes of their first values.
+;;  * @param {list} body - The loop's body.
+;;  * @returns {list} The locals.
+;;  */
+(define (double-loop-variables form params entries body)
+  (let* ((outer (filter (lambda (name) (not (boxed-local? form name)))
+                        (operand-locals form body params)))
+         (raw (double-fixed-point form params body
+                                  (append (filter-map (lambda (param entry)
+                                                        (and (or (not (eq? (car entry) 'const))
+                                                                 (let ((v (cadr entry)))
+                                                                   (and (real? v) (inexact? v))))
+                                                             param))
+                                                      params entries)
+                                          outer)))
+         (raw-params (lambda (locals) (filter (lambda (param) (memq param locals)) params))))
+    (if (null? (raw-params raw))
+        '()
+        ;; An outer local the loop's variables do not need raw would only be
+        ;; tested, and fail the test when it is exact: an exact bound the
+        ;; loop counts to, say.
+        (fold (lambda (local kept)
+                (if (memq local kept)
+                    (let ((without (double-fixed-point form params body (delete local kept))))
+                      (if (equal? (raw-params without) (raw-params kept)) without kept))
+                    kept))
+              raw outer))))
+
+;; /**
+;;  * The greatest fixed point of the locals a loop holds raw, from the
+;;  * candidates down: those the loop's variables no looping call passes a raw
+;;  * double are dropped until none is.
+;;  * @param {form} form - The emission.
+;;  * @param {list} params - The loop's variables.
+;;  * @param {list} body - The loop's body.
+;;  * @param {list} candidates - The locals taken to be raw at first.
+;;  * @returns {list} Those that are.
+;;  */
+(define (double-fixed-point form params body candidates)
+  (let ((failing (loop-back-failures form params candidates body)))
+    (if (null? failing)
+        candidates
+        (double-fixed-point form params body
+                            (filter (lambda (name) (not (memq name failing))) candidates)))))
+
+;; /**
+;;  * The locals bound outside a loop that its body passes to arithmetic or a
+;;  * comparison: the outer locals a loop on raw doubles could hold raw.
+;;  * @param {form} form - The emission.
+;;  * @param {list} node - An IR node of the body.
+;;  * @param {list} bound - The locals bound in the loop where it is.
+;;  * @returns {list} The locals, each once.
+;;  */
+(define (operand-locals form node bound)
+  (delete-duplicates
+    (let walk ((node node) (bound bound))
+      (case (car node)
+        ((if) (append-map (lambda (n) (walk n bound)) (list (cadr node) (caddr node) (cadddr node))))
+        ((seq) (append-map (lambda (n) (walk n bound)) (cadr node)))
+        ((let) (append (walk (caddr node) bound) (walk (cadddr node) (cons (cadr node) bound))))
+        ((call)
+         (let* ((args (caddr node))
+                (op (and (not (call-loop node)) (inlined-operator form node))))
+           (append (if (and op (assq op double-operators))
+                       (filter-map (lambda (arg)
+                                     (and (eq? (car arg) 'local) (not (memq (cadr arg) bound)) (cadr arg)))
+                                   args)
+                       '())
+                   (append-map (lambda (n) (walk n bound)) args))))
+        (else '())))))
+
+;; /**
+;;  * The variables of `candidates` some looping call in a body does not pass a
+;;  * raw double, where the candidates, and the `let`s holding raw doubles, are
+;;  * raw; all of the loop's variables for a looping call of another arity.
+;;  * @param {form} form - The emission.
+;;  * @param {list} params - The loop's variables.
+;;  * @param {list} candidates - Those taken to be raw.
+;;  * @param {list} node - An IR node of the body.
+;;  * @returns {list} The variables, perhaps repeated.
+;;  */
+(define (loop-back-failures form params candidates node)
+  (let walk ((node node) (doubles candidates))
+    (case (car node)
+      ((if) (append-map (lambda (n) (walk n doubles)) (list (cadr node) (caddr node) (cadddr node))))
+      ((seq) (append-map (lambda (n) (walk n doubles)) (cadr node)))
+      ((let) (append (walk (caddr node) doubles)
+                     (walk (cadddr node) (if (double-node? form (caddr node) doubles)
+                                             (cons (cadr node) doubles)
+                                             doubles))))
+      ((call)
+       (let ((args (caddr node)))
+         (append (append-map (lambda (n) (walk n doubles)) args)
+                 (cond ((not (call-loop node)) '())
+                       ((not (= (length args) (length params))) params)
+                       (else (filter-map (lambda (param arg)
+                                           (and (memq param candidates)
+                                                (not (double-node? form arg doubles))
+                                                param))
+                                         params args))))))
+      (else '()))))
+
+;; /**
+;;  * The indices of the globals a loop's body applies as operators of raw
+;;  * doubles, whose bindings the loop on raw doubles needs intact.
+;;  * @param {form} form - The emission.
+;;  * @param {list} node - An IR node of the body.
+;;  * @returns {list} The indices, perhaps repeated.
+;;  */
+(define (operator-indices form node)
+  (case (car node)
+    ((if) (append-map (lambda (n) (operator-indices form n)) (list (cadr node) (caddr node) (cadddr node))))
+    ((seq) (append-map (lambda (n) (operator-indices form n)) (cadr node)))
+    ((let) (append (operator-indices form (caddr node)) (operator-indices form (cadddr node))))
+    ((call)
+     (append (append-map (lambda (n) (operator-indices form n)) (caddr node))
+             (let ((op (and (not (call-loop node)) (inlined-operator form node))))
+               (if (and op (assq op double-operators))
+                   (list (global-index (form-unit form) (cadr (cadr node))))
+                   '()))))
+    (else '())))
+
+;; /**
+;;  * Emits a loop on raw doubles before the ordinary one: entered when the
+;;  * loop's variables in `doubles` arrive inexact and the operators it uses
+;;  * are intact, its variables unboxed; it returns from the procedure as the
+;;  * loop would, and at the head of each iteration, were an operator rebound,
+;;  * leaves, boxes its variables and goes on in the ordinary loop.
+;;  *
+;;  * Nothing in the loop boxes a value or calls anything: a way out of it
+;;  * breaks out, and what it returns is made after the loop
+;;  * (`deferred-exits`), as the boxing for the ordinary loop is; and the test
+;;  * that an operator is intact is JavaScript's rather than a Scheme value's.
+;;  * Either, in a branch of the loop, kept V8 from holding the variables raw
+;;  * -- once the boxing had been inlined, as it is in a program that has made
+;;  * boxes before -- and made `sumfp` in benchmarks/r7rs/src seven times
+;;  * slower.
+;;  * @param {form} form - The emission.
+;;  * @param {symbol} name - The loop's name, which its looping calls call.
+;;  * @param {list} params - The loop's variables.
+;;  * @param {list} doubles - Those held as raw doubles.
+;;  * @param {list} body - The loop's body.
+;;  * @returns {unspecified}
+;;  */
+(define (emit-double-loop! form name params doubles body)
+  (let* ((intact (map (lambda (index) (js "W" index ".intact"))
+                      (delete-duplicates (operator-indices form body))))
+         (inexact-test (lambda (param)
+                         (let ((v (js-local form param)))
+                           (js "((typeof " v " === 'number' && !Number.isInteger(" v ")) || " v
+                               " instanceof R.Flonum)"))))
+         (number (begin (set-form-labels! form (+ (form-labels form) 1))
+                        (number->string (form-labels form))))
+         (label (string-append "$doubles" number))
+         (rebound (string-append "$rebound" number))
+         (body-statements
+          (collect-statements form
+            (lambda ()
+              (set-form-doubles! form doubles)
+              (set-form-loop-targets!
+                form
+                (cons (make-loop-target name params #t #f
+                                        (lambda (param value) (list 'assign (js (js-local form param)) value))
+                                        (list 'text (string-append "continue " label ";")))
+                      (form-loop-targets form)))
+              (emit-statement! form body)
+              (set-form-loop-targets! form (cdr (form-loop-targets form)))
+              (set-form-doubles! form '()))))
+         (note (and (> (return-count body-statements) 1) (symbol->string (temp! form)))))
+    (let-values (((loop-statements returns) (deferred-exits body-statements label note)))
+      (let ((statements
+             (append
+              (map (lambda (param)
+                     (let ((v (js-local form param)))
+                       (list 'assign (js v) (js "typeof " v " === 'number' ? " v " : " v ".value"))))
+                   doubles)
+              (if (pair? intact) (list (list 'text (string-append rebound ": {"))) '())
+              (list (list 'text (string-append label ": for (;;) {")))
+              (if (pair? intact)
+                  (list (list 'guarded (js "!(" (all-of intact) ")")
+                              (list (list 'text (string-append "break " rebound ";")))))
+                  '())
+              loop-statements
+              (list (list 'text "}"))
+              (exit-statements note returns)
+              ;; Reached only by the break out of the block: every way out of
+              ;; the loop returns, and every other path through it goes round
+              ;; again.
+              (if (pair? intact)
+                  (cons (list 'text "}")
+                        (map (lambda (param)
+                               (list 'assign (js (js-local form param)) (js "R.inexactReal(" (js-local form param) ")")))
+                             doubles))
+                  '()))))
+        (emit! form (list 'if (all-of (append (map inexact-test doubles) intact)) statements '()))))))
+
+;; /**
+;;  * How many `return` statements there are among statements, in their
+;;  * branches too.
+;;  * @param {list} statements - The statements.
+;;  * @returns {integer}
+;;  */
+(define (return-count statements)
+  (fold (lambda (st n)
+          (+ n (case (car st)
+                 ((return) 1)
+                 ((if) (+ (return-count (caddr st)) (return-count (cadddr st))))
+                 ((guarded) (return-count (caddr st)))
+                 (else 0))))
+        0
+        statements))
+
+;; /**
+;;  * A loop's statements with each `return` among them replaced by a break out
+;;  * of the loop, which first notes which way out it is, in `note`, if there
+;;  * is more than one; and the returns, in the order the notes number them,
+;;  * for `exit-statements` to make after the loop. What a return reads -- the
+;;  * loop's variables and temporaries -- holds the same after the break.
+;;  * @param {list} statements - The loop's statements.
+;;  * @param {string} label - The loop's label.
+;;  * @param {string|boolean} note - The variable that notes the way out, or
+;;  *   #f if there is only one.
+;;  * @returns {list} Two values: the statements, and the returns.
+;;  */
+(define (deferred-exits statements label note)
+  (let-values (((statements found) (deferred-exits-in statements label note '())))
+    (values statements (reverse found))))
+
+;; /**
+;;  * `deferred-exits` from the returns found so far, which come back in
+;;  * reverse, the latest first.
+;;  * @param {list} statements - The statements.
+;;  * @param {string} label - The loop's label.
+;;  * @param {string|boolean} note - The variable that notes the way out.
+;;  * @param {list} found - The returns found so far, the latest first.
+;;  * @returns {list} Two values: the statements, and the returns found.
+;;  */
+(define (deferred-exits-in statements label note found)
+  (let walk ((sts statements) (out '()) (found found))
+    (if (null? sts)
+        (values (reverse out) found)
+        (let ((st (car sts)))
+          (case (car st)
+            ((return)
+             (walk (cdr sts)
+                   (cons (list 'text (string-append
+                                      (if note (string-append note " = " (number->string (length found)) "; ") "")
+                                      "break " label ";"))
+                         out)
+                   (cons st found)))
+            ((if)
+             (let*-values (((then-statements found) (deferred-exits-in (caddr st) label note found))
+                           ((else-statements found) (deferred-exits-in (cadddr st) label note found)))
+               (walk (cdr sts)
+                     (cons (with-span-of st (cons* 'if (cadr st) then-statements else-statements (cddddr st)))
+                           out)
+                     found)))
+            ((guarded)
+             (let-values (((inner found) (deferred-exits-in (caddr st) label note found)))
+               (walk (cdr sts)
+                     (cons (with-span-of st (cons* 'guarded (cadr st) inner (cdddr st))) out)
+                     found)))
+            (else (walk (cdr sts) (cons st out) found)))))))
+
+;; /**
+;;  * The returns a loop's ways out make after it, each but the last on the
+;;  * note of which way out was taken.
+;;  * @param {string|boolean} note - The variable that holds the note, or #f
+;;  *   if there is only one way out.
+;;  * @param {list} returns - The returns, in the order the notes number them.
+;;  * @returns {list} The statements.
+;;  */
+(define (exit-statements note returns)
+  (let loop ((k 0) (returns returns))
+    (cond ((null? returns) '())
+          ((null? (cdr returns)) returns)
+          (else (cons (list 'guarded (js note " === " (number->string k)) (list (car returns)))
+                      (loop (+ k 1) (cdr returns)))))))
+
+;; /**
+;;  * A statement made from another, given the other's span and scope.
+;;  * @param {list} old - The statement it is made from.
+;;  * @param {list} new - The statement.
+;;  * @returns {list} `new`.
+;;  */
+(define (with-span-of old new)
+  (let ((span (statement-span old))
+        (scope (statement-scope old)))
+    (if span (weak-table-set! statement-spans new span) #f)
+    (if scope (weak-table-set! statement-scopes new scope) #f)
+    new))
+
+;; ---------------------------------------------------------------------------
+;; The twin's blocks
+;; ---------------------------------------------------------------------------
+
+;; /**
+;;  * Allocates a block of the twin, returning its number, which is its `$pc`.
+;;  * @param {form} form - The emission.
+;;  * @returns {integer} The block number.
+;;  */
+(define (new-block! form)
+  (let ((n (form-block-count form)))
+    (set-form-block-count! form (+ n 1))
+    n))
+
+;; /**
+;;  * Finishes the current block and directs further statements into another.
+;;  * A block is never returned to once left, so finishing it is final.
+;;  * @param {form} form - The emission.
+;;  * @param {integer} n - The block to continue in.
+;;  * @returns {unspecified}
+;;  */
+(define (switch-to! form n)
+  (set-form-blocks! form (cons (cons (form-current form) (reverse (form-out form)))
+                               (form-blocks form)))
+  (set-form-current! form n)
+  (set-form-out! form '()))
+
+;; /**
+;;  * Records a suspension point and the block it resumes at, where the fast
+;;  * form of this procedure will find it.
+;;  * @param {form} form - The emission.
+;;  * @param {list} node - The call or capture IR node.
+;;  * @param {integer} block - The resume block.
+;;  * @returns {unspecified}
+;;  */
+(define (note-resume-site! form node block)
+  (set-form-sites! form (cons (cons node block) (form-sites form))))
+
+;; /**
+;;  * Ends a call in the twin: if the callee reported a capture, spill and
+;;  * return; otherwise pass the value to the block after the call, which is
+;;  * also where a resumed frame receives it.
+;;  * @param {form} form - The emission.
+;;  * @param {list} node - The call IR node.
+;;  * @param {symbol} result - The temporary holding the call's value.
+;;  * @returns {unspecified}
+;;  */
+(define (resume-after! form node result)
+  (let ((resume (new-block! form)))
+    (note-resume-site! form node resume)
+    (emit! form (list 'spill (js result) resume))
+    (emit! form (list 'assign (js "$r") (js result)))
+    (emit! form (list 'goto resume))
+    (switch-to! form resume)
+    (emit! form (list 'assign (js result) (js "$r")))))
+
+;; /**
+;;  * A tail `if` in the twin: a branch to one block per arm.
+;;  * @param {form} form - The emission.
+;;  * @param {list} node - An `if` IR node.
+;;  * @returns {unspecified}
+;;  */
+(define (emit-twin-tail-if! form node)
+  (let* ((test (emit-value! form (cadr node)))
+         (then (new-block! form))
+         (other (new-block! form)))
+    (emit! form (list 'branch test then other))
+    (switch-to! form then)
+    (emit-statement! form (caddr node))
+    (switch-to! form other)
+    (emit-statement! form (cadddr node))))
+
+;; /**
+;;  * An `if` whose value is wanted, in the twin: each arm assigns a temporary
+;;  * and jumps to a join block. The assignment is emitted after the arm's
+;;  * value, into whatever block is current then -- a call in the arm resumes in
+;;  * a block of its own, and the value is only available there.
+;;  * @param {form} form - The emission.
+;;  * @param {list} node - An `if` IR node.
+;;  * @returns {list} The expression holding its value.
+;;  */
+(define (emit-twin-value-if! form node)
+  (let* ((test (emit-value! form (cadr node)))
+         (result (temp! form))
+         (then (new-block! form))
+         (other (new-block! form))
+         (join (new-block! form))
+         (arm (lambda (block branch)
+                (switch-to! form block)
+                (let ((value (emit-value! form branch)))
+                  (emit! form (list 'assign (js result) value))
+                  (emit! form (list 'goto join))))))
+    (emit! form (list 'branch test then other))
+    (arm then (caddr node))
+    (arm other (cadddr node))
+    (switch-to! form join)
+    (js result)))
+
+;; ---------------------------------------------------------------------------
+;; Whole procedures
+;; ---------------------------------------------------------------------------
+
+;; /**
+;;  * The line that begins a procedure's fast form by testing how many
+;;  * arguments it was called with, and reports a wrong count as the
+;;  * interpreter reports one for a closure (`R.wrongArity`). Every call from
+;;  * Scheme arrives here, from compiled code directly and from the
+;;  * interpreter through the raw entry; a call from JavaScript arrives fitted
+;;  * to the parameters (`createCompiledProcedure` in
+;;  * `src/core/interpreter/values.js`). A procedure taking any number of
+;;  * arguments has no test.
+;;  *
+;;  * @param {list} ir - The lambda IR node.
+;;  * @returns {list} Lines of JavaScript: one, or none.
+;;  */
+(define (arity-guard ir)
+  (let ((required (length (lambda-params ir)))
+        (rest (lambda-rest ir)))
+    (if (and rest (= required 0))
+        '()
+        (list (string-append "if (arguments.length " (if rest "< " "!== ") (number->string required)
+                             ") R.wrongArity(" (js-string (or (lambda-name ir) "anonymous")) ", "
+                             (number->string required) ", " (if rest "true" "false")
+                             ", arguments.length);")))))
+
+;; /**
+;;  * Binds a function to a JavaScript name, made under the Scheme name it is
+;;  * to show.
+;;  *
+;;  * A JavaScript engine names a stack frame, in a trace or a profile, by its
+;;  * function's `name`, which for a function made as a property's value is the
+;;  * property's key. So a function made under the Scheme procedure's name shows
+;;  * as that procedure, where a declaration would show as its JavaScript name,
+;;  * `$proc`, the same for every procedure. Setting `name` after the fact would
+;;  * show the same, but reconfigures the function's own property, which leaves
+;;  * every property of it slow to read -- and compiled code reads a callee's
+;;  * properties on every call.
+;;  *
+;;  * From its head's `function`, it is a range of the procedure's scope, a
+;;  * frame, if the unit has scopes: DevTools names a frame by the scope at its
+;;  * function's start, and in a factory the declaration is a statement of the
+;;  * factory's, which a pause there is in.
+;;  *
+;;  * @param {form} form - The emission it is made from.
+;;  * @param {string} binding - The JavaScript name it is bound to.
+;;  * @param {string} key - The name it shows as, as a JavaScript string
+;;  *   literal (`js-string`), made once for both of a procedure's forms.
+;;  * @param {string} header - The function's head, `function (...)`.
+;;  * @param {list} body - Its body's items.
+;;  * @returns {list} The items of a `const` declaration.
+;;  */
+(define (named-function form binding key header body)
+  (let ((declaration (string-append "const " binding " = { " key ": ")))
+    (in-procedure-scope form (string-length declaration)
+      (list (string-append declaration header " {")
+            (vector "  " (with-entry-placed body))
+            (string-append "} }[" key "];")))))
+
+;; /**
+;;  * The items of a procedure's function as a range of its scope, a frame,
+;;  * if the unit has scopes.
+;;  * @param {form} form - The emission.
+;;  * @param {integer} column - Where in the first line the function begins.
+;;  * @param {list} items - The items.
+;;  * @returns {list}
+;;  */
+(define (in-procedure-scope form column items)
+  (let ((scope (scope-of-node (unit-source-scopes (form-unit form)) (form-ir form))))
+    (if scope
+        (list (make-ranged-items (list scope) #t (local-binder (form-unit form) (form-ir form)) column items))
+        items)))
+
+;; /**
+;;  * The items of a procedure's factory as a range of each scope the
+;;  * procedure is in, but the file's, if the unit has scopes: its own
+;;  * functions are inside, and what reads a variable of those scopes there
+;;  * is the factory's parameter, if the procedure captured it.
+;;  * @param {unit} u - The unit.
+;;  * @param {list} lam - The procedure's lambda IR node.
+;;  * @param {list} items - The items.
+;;  * @returns {list}
+;;  */
+(define (in-enclosing-scopes u lam items)
+  (let* ((scope (scope-of-node (unit-source-scopes u) lam))
+         (enclosing (if scope (enclosing-scopes scope) '())))
+    (if (pair? enclosing)
+        (list (make-ranged-items enclosing #f (local-binder u lam) 0 items))
+        items)))
+
+;; /**
+;;  * The JavaScript that reads a Scheme local in a procedure's function and
+;;  * its factory: its name there, a boxed one through its box; or #f, where
+;;  * the function neither binds nor captures it.
+;;  * @param {unit} u - The unit.
+;;  * @param {list} lam - The procedure's lambda IR node.
+;;  * @returns {procedure} From a renamed local to the JavaScript, or #f.
+;;  */
+(define (local-binder u lam)
+  (let ((names (function-names u lam))
+        (plan (unit-plan u)))
+    (lambda (local)
+      (let ((name (weak-table-ref (local-names-by-local names) local)))
+        (and name (if (boxed? plan local) (string-append name "[0]") name))))))
+
+;; /**
+;;  * A function's body, with the lines before its first placed line -- its
+;;  * entry: the declarations, the checks of its arguments and the stack, the
+;;  * resumable form's restoring of its frame, a loop's head -- placed where
+;;  * that line is. A debugger then stops at a procedure's entry showing its
+;;  * first expression, and steps over the two as one, where the entry would
+;;  * otherwise be shown as the compiled code, which no Scheme line maps to.
+;;  * @param {list} items - The body's items.
+;;  * @returns {list} Them, the entry placed.
+;;  */
+(define (with-entry-placed items)
+  (let ((first (first-span items)))
+    (if first (car (place-until-span items first)) items)))
+
+;; /**
+;;  * The span of the first placed line among items, in order, or #f.
+;;  * @param {list} items - Items.
+;;  * @returns {object|boolean}
+;;  */
+(define (first-span items)
+  (any (lambda (item)
+         (cond ((pair? item) (cdr item))
+               ((string? item) #f)
+               (else (first-span (group-items item)))))
+       items))
+
+;; /**
+;;  * Items with every line before the first placed one placed at a span.
+;;  * @param {list} items - Items.
+;;  * @param {object} span - The span.
+;;  * @returns {pair} (items . reached?), whether the first placed line was
+;;  *   among them, after which nothing more is placed.
+;;  */
+(define (place-until-span items span)
+  (if (null? items)
+      (cons '() #f)
+      (let ((item (car items)))
+        (cond ((pair? item) (cons items #t))
+              ((string? item)
+               (let ((rest (place-until-span (cdr items) span)))
+                 (cons (cons (cons item span) (car rest)) (cdr rest))))
+              (else
+               (let ((inner (place-until-span (group-items item) span)))
+                 (if (cdr inner)
+                     (cons (cons (group-with-items item (car inner)) (cdr items)) #t)
+                     (let ((rest (place-until-span (cdr items) span)))
+                       (cons (cons (group-with-items item (car inner)) (car rest)) (cdr rest))))))))))
+
+;; /**
+;;  * The items of a group of them: an indented group, a scoped or a ranged.
+;;  * @param {vector|scoped-items|ranged-items} item - The group.
+;;  * @returns {list}
+;;  */
+(define (group-items item)
+  (cond ((vector? item) (vector-ref item 1))
+        ((scoped-items? item) (scoped-items-items item))
+        (else (ranged-items-items item))))
+
+;; /**
+;;  * A group like another, of other items.
+;;  * @param {vector|scoped-items|ranged-items} item - The group.
+;;  * @param {list} items - The items.
+;;  * @returns {vector|scoped-items|ranged-items}
+;;  */
+(define (group-with-items item items)
+  (cond ((vector? item) (vector (vector-ref item 0) items))
+        ((scoped-items? item) (make-scoped-items (scoped-items-scope item) items))
+        (else (make-ranged-items (ranged-items-scopes item) (ranged-items-frame? item)
+                                 (ranged-items-binder item) (ranged-items-column item) items))))
+
+;; /**
+;;  * The fast form of a procedure, as a JavaScript function bound to a name.
+;;  *
+;;  * A boxed parameter arrives as a plain value and is boxed on entry, so the
+;;  * body, its closures and any frame it spills all reach one binding. A
+;;  * rest parameter arrives as JavaScript arguments and is made a Scheme list.
+;;  * A procedure with a tail call to itself runs its body in a loop that takes
+;;  * in everything a fresh call would redo; only the declarations stay outside.
+;;  *
+;;  * @param {string} name - The JavaScript name it is bound to.
+;;  * @param {string} shown - The name it shows as, as a JavaScript string
+;;  *   literal (`named-function`).
+;;  * @param {list} ir - The lambda IR node.
+;;  * @param {unit} u - The unit.
+;;  * @param {string} path - Its position in the tree of procedures.
+;;  * @returns {list} Its items.
+;;  */
+(define (fast-form name shown ir u path)
+  (let ((form (new-form name ir u 'fast path)))
+    (emit-define-boxes! form (lambda-body ir))
+    (emit-statement! form (lambda-body ir))
+    (check-temporaries! form)
+    (let* ((rest (lambda-rest ir))
+           (params (map (lambda (p) (js-name form p)) (lambda-params ir)))
+           (signature (string-join (append params
+                                           (if rest (list (string-append "..." (js-name form rest) "$raw")) '()))
+                                   ", "))
+           (prologue
+             (append
+               (cond ((not rest) '())
+                     ;; Made a list where it is first used as one.
+                     ((form-lazy-rest form) (list (string-append "let " (js-name form rest) ";")))
+                     (else
+                      (let ((list-expr (string-append "R.listFrom(" (js-name form rest) "$raw)")))
+                        (list (string-append "let " (js-name form rest) " = "
+                                             (if (boxed-local? form rest)
+                                                 (string-append "[" list-expr "]")
+                                                 list-expr)
+                                             ";")))))
+               (map (lambda (p) (string-append (js-name form p) " = [" (js-name form p) "];"))
+                    (filter (lambda (p) (boxed-local? form p)) (lambda-params ir)))))
+           (declared (reverse (form-declared form)))
+           (declaration (if (null? declared)
+                            '()
+                            (list (string-append "let " (string-join (map symbol->string declared) ", ") ";"))))
+           (body (append-map (lambda (st) (statement-lines form st)) (reverse (form-out form))))
+           (arguments (append params (if rest (list (string-append "..." (js-name form rest) "$raw")) '())))
+           (entry (append (if (and (unit-ways-back? u) (not (string=? path "")))
+                              (way-back form ir name arguments)
+                              '())
+                          (arity-guard ir)
+                          (depth-entry form arguments)))
+           (items (if (form-loops form)
+                      (append declaration entry
+                              (list "$loop: for (;;) {" (vector "  " (append prologue body)) "}"))
+                      (append declaration entry prologue body))))
+      (named-function form name shown (string-append "function (" signature ")") items))))
+
+;; /**
+;;  * How many temporaries and nested procedures the resumable form of each
+;;  * procedure numbered, by its lambda IR node, for the fast form, generated
+;;  * after it, to check its own against (`check-temporaries!`).
+;;  */
+(define temporaries-taken (make-weak-table))
+
+;; /**
+;;  * Raises if the fast form of a procedure numbered as many temporaries as
+;;  * the resumable form did not, but those it took for a loop on raw doubles,
+;;  * which the resumable form does not have (`form-unshared`). The two must give the same value the same
+;;  * name, since a frame the fast form saves the resumable form restores by
+;;  * name, so they take the same temporaries in the same order -- and a
+;;  * difference, which would resume a frame with a value in the wrong place,
+;;  * is a fault of the compiler's, which declines the procedure (`unless-
+;;  * failing` in driver.scm) and which the test suites report.
+;;  * @param {form} form - The fast form's emission, done.
+;;  * @returns {unspecified}
+;;  */
+(define (check-temporaries! form)
+  (let ((taken (weak-table-ref temporaries-taken (form-ir form)))
+        (shared (- (form-counter form) (form-unshared form))))
+    (if (and taken (not (= taken shared)))
+        (error (string-append "emit: the two forms of " (form-name form) " numbered "
+                              (number->string taken) " and " (number->string shared)
+                              " temporaries")))))
+
+;; ---------------------------------------------------------------------------
+;; A way back to the interpreter
+;; ---------------------------------------------------------------------------
+;;
+;; The REPL's debugger pauses only in interpreted code, and runs a procedure
+;; the tier compiled as the closure it was compiled over while it needs to
+;; (`interpret-compiled-over!` in library_system.scm). A procedure compiled
+;; code makes has no closure behind it. While the tier compiles for DevTools,
+;; which compiles a page's top-level forms and definitions' values whole, each
+;; such procedure is given a way back: its fast form first asks whether the
+;; debugger runs it interpreted (`$dbg`, the interpreter's), and if so makes,
+;; once, the closure of the lambda it came from, over what it captured, and
+;; runs the call as that (`wayBack` and `closureOver` in
+;; src/compiler/runtime.js). A variable it captured is passed by value, or,
+;; assigned, by the box the compiled code holds it in, which the closure's
+;; frame reads and writes, so the two share it. Nothing of this is generated
+;; but while the tier compiles for DevTools.
+
+;; /**
+;;  * The line that begins a procedure compiled code makes, with a way back to
+;;  * an interpreted closure; none if the lambda it came from is not known, or
+;;  * a local it reads is not to hand, when it stays compiled.
+;;  * @param {form} form - The procedure's fast form's emission.
+;;  * @param {list} lam - Its lambda IR node.
+;;  * @param {string} proc - The name its fast form is bound to.
+;;  * @param {list} arguments - Its arguments, as JavaScript text.
+;;  * @returns {list} Lines of JavaScript.
+;;  */
+(define (way-back form lam proc arguments)
+  (let ((core (lambda-core lam))
+        (frame (way-back-frame form lam)))
+    (if (not core)
+        '()
+        (let ((dbg (runtime form '$dbg)))
+          (list (string-append
+                  "if (" dbg ".which !== false) { const $c = R.wayBack(" proc "$js, " dbg
+                  ", () => R.closureOver(E, " (constant (form-unit form) core) ", [" frame "])); "
+                  "if ($c !== null) return " (runtime form '$tailCall) "($c, [" (string-join arguments ", ")
+                  "]); }"))))))
+
+;; /**
+;;  * What the frame of a procedure's interpreted closure binds, as the
+;;  * elements of a JavaScript array, three to a variable: its name, its value,
+;;  * and whether the value is the variable's box. A variable it captured is
+;;  * its factory's parameter; the name a `letrec` gave it, the procedure
+;;  * itself; and a local bound to a constant, which the code reads as the
+;;  * constant but the lambda by its name, the constant.
+;;  * @param {form} form - The procedure's fast form's emission.
+;;  * @param {list} lam - Its lambda IR node.
+;;  * @returns {string}
+;;  */
+(define (way-back-frame form lam)
+  (let* ((plan (plan-of form))
+         (u (form-unit form))
+         (entry (lambda (name value box?)
+                  (string-append (js-string (symbol->string name)) ", " value ", " (if box? "true" "false"))))
+         (captured (map (lambda (v) (entry v (js-name form v) (boxed? plan v))) (plan-free-of plan lam)))
+         (own (map (lambda (v) (entry v (js-name form v) #f)) (plan-self-of plan lam)))
+         (constants (map (lambda (c) (entry (constant-origin c) (constant u (cadr c)) #f))
+                         (constants-read-within lam))))
+    (string-join (append captured own constants) ", ")))
+
+;; /**
+;;  * The constants a lambda's code has for locals bound outside it, once each.
+;;  * @param {list} lam - A lambda IR node.
+;;  * @returns {list} `const` IR nodes.
+;;  */
+(define (constants-read-within lam)
+  (let ((bound (append-map names-bound-by (ir-find binding-node? lam))))
+    (let keep ((consts (ir-find (lambda (n) (and (eq? (car n) 'const) (constant-origin n))) lam))
+               (seen '()))
+      (cond ((null? consts) '())
+            ((or (memq (constant-origin (car consts)) seen) (memq (constant-origin (car consts)) bound))
+             (keep (cdr consts) seen))
+            (else (cons (car consts) (keep (cdr consts) (cons (constant-origin (car consts)) seen))))))))
+
+;; /**
+;;  * Whether an IR node binds names.
+;;  * @param {list} node - An IR node.
+;;  * @returns {boolean}
+;;  */
+(define (binding-node? node) (and (memq (car node) '(lambda let letrec define)) #t))
+
+;; /**
+;;  * The names an IR node binds.
+;;  * @param {list} node - A `lambda`, `let`, `letrec` or `define` node.
+;;  * @returns {list}
+;;  */
+(define (names-bound-by node)
+  (case (car node)
+    ((lambda) (parameters-in-order node))
+    ((let define) (list (cadr node)))
+    ((letrec) (cadr node))
+    (else '())))
+
+;; /**
+;;  * The resumable form of a procedure, as a JavaScript function bound to a
+;;  * name.
+;;  *
+;;  * It takes no argument list: everything, a rest parameter included, arrives
+;;  * in the frame `$f`. Generating it records, in the unit, where each call site
+;;  * resumes and which locals a frame suspended there must save -- those live
+;;  * at the resume block, and no others -- and the fast form reads both.
+;;  * Restoring names every local; one that was not saved comes back undefined,
+;;  * which is safe because it is dead there.
+;;  *
+;;  * @param {string} name - The JavaScript name it is bound to.
+;;  * @param {string} shown - The name it shows as, as a JavaScript string
+;;  *   literal (`named-function`): the procedure's, as the fast form's, since
+;;  *   a frame resumed is the same procedure's frame.
+;;  * @param {list} ir - The lambda IR node.
+;;  * @param {unit} u - The unit.
+;;  * @param {string} path - Its position in the tree of procedures.
+;;  * @returns {list} Its items.
+;;  */
+(define (twin-form name shown ir u path)
+  (let ((form (new-form name ir u 'twin path)))
+    ;; In block zero, so a fresh entry makes the boxes and a resume, which
+    ;; always enters later, takes them from the frame.
+    (emit-define-boxes! form (lambda-body ir))
+    (emit-statement! form (lambda-body ir))
+    (weak-table-set! temporaries-taken ir (form-counter form))
+    (switch-to! form -1)
+    (let* ((blocks (map cdr (sort-blocks (filter (lambda (b) (>= (car b) 0)) (form-blocks form)))))
+           (rest (lambda-rest ir))
+           (slots (delete-duplicates (append (reverse (form-declared form))
+                                             (map (lambda (p) (js-local form p)) (lambda-params ir))
+                                             (if rest (list (js-local form rest)) '()))
+                                     eq?))
+           (live (live-in blocks))
+           (sites (reverse (form-sites form))))
+      (set-form-frames! form
+        (map (lambda (site)
+               (cons (cdr site) (live-among live (cdr site) slots)))
+             sites))
+      ;; The fast form spills into the frame this one restores, so each of its
+      ;; suspension points saves exactly what this one expects there.
+      (for-each (lambda (site)
+                  (set-unit-resume-points! u
+                    (cons (cons (car site) (cons (cdr site) (form-frame form (cdr site))))
+                          (unit-resume-points u))))
+                sites)
+      (let ((names (string-join (map symbol->string (append slots '($r))) ", "))
+            (cases (let number ((blocks blocks) (i 0))
+                     (if (null? blocks)
+                         '()
+                         (cons (string-append "    case " (number->string i) ":")
+                               (cons (vector "      " (append-map (lambda (st) (statement-lines form st))
+                                                                  (car blocks)))
+                                     (number (cdr blocks) (+ i 1))))))))
+        (named-function form name shown "function ($pc, $f)"
+          (append (list (string-append "let " names ";")
+                        (string-append "({ " names " } = $f);"))
+                  (depth-entry form '())
+                  (list "for (;;) switch ($pc) {")
+                  cases
+                  (list (string-append "    default: throw new Error('" name ": bad resume point ' + $pc);")
+                        "}")))))))
+
+;; /**
+;;  * The locals a frame suspended at a resume block saves.
+;;  * @param {form} form - A twin emission, after liveness.
+;;  * @param {integer} block - The resume block.
+;;  * @returns {list} The locals, in declaration order.
+;;  */
+(define (form-frame form block)
+  (cond ((assv block (form-frames form)) => cdr) (else '())))
+
+;; /**
+;;  * Blocks sorted by number.
+;;  * @param {list} blocks - (number . statements) pairs.
+;;  * @returns {list} The same pairs, in order.
+;;  */
+(define (sort-blocks blocks)
+  (let ((table (make-vector (length blocks) #f)))
+    (for-each (lambda (b) (vector-set! table (car b) b)) blocks)
+    (vector->list table)))
+
+;; ---------------------------------------------------------------------------
+;; Nested procedures and the unit
+;; ---------------------------------------------------------------------------
+
+;; /**
+;;  * The factory for a nested procedure, emitting it the first time it is asked
+;;  * for. Both forms of a parent ask for the same node and get the same one.
+;;  * Recorded before emitting, so anything reached while emitting it finds the
+;;  * name instead of starting again.
+;;  * @param {unit} u - The unit.
+;;  * @param {string} proc - The nested procedure's name.
+;;  * @param {string} path - Its position in the tree of procedures.
+;;  * @param {list} lam - Its lambda IR node.
+;;  * @returns {string} The factory's name.
+;;  */
+(define (factory-for! u proc path lam)
+  (or (cond ((assq lam (unit-emitted u)) => cdr) (else #f))
+      (let ((factory (string-append "$mk" proc)))
+        (set-unit-emitted! u (cons (cons lam factory) (unit-emitted u)))
+        (let ((items (render-factory u factory proc path lam)))
+          (set-unit-factories! u (cons items (unit-factories u))))
+        factory)))
+
+;; /**
+;;  * A nested procedure as a factory over its free variables. Both forms go
+;;  * inside, and what the factory returns is the procedure made over the fast
+;;  * form, which faces JavaScript with the fast form as its raw entry
+;;  * (`markProcedure` in `src/compiler/runtime.js`). A `letrec`
+;;  * name the procedure refers to only itself by is declared here and assigned
+;;  * before returning, so the recursive call resolves lexically -- a named
+;;  * `let` is this shape, and usually a hot loop.
+;;  * @param {unit} u - The unit.
+;;  * @param {string} factory - The factory's name.
+;;  * @param {string} proc - The procedure's name.
+;;  * @param {string} path - Its position in the tree of procedures.
+;;  * @param {list} lam - Its lambda IR node.
+;;  * @returns {list} Its items.
+;;  */
+(define (render-factory u factory proc path lam)
+  (let* ((plan (unit-plan u))
+         (names (function-names u lam))
+         (params (map (lambda (v) (local-name names v)) (plan-free-of plan lam)))
+         (own (map (lambda (v) (local-name names v)) (plan-self-of plan lam)))
+         ;; A procedure made by a named `let` or an internal definition shows
+         ;; as its name; any other, as `anonymous`, as the expander names it.
+         (shown (js-string (or (lambda-name lam) "anonymous")))
+         (twin (twin-form (string-append proc "$r") shown lam u path))
+         (fast (fast-form proc shown lam u path))
+         (value (string-append proc "$js"))
+         (items (append
+                  (if (null? own) '() (list (string-append "let " (string-join own ", ") ";")))
+                  (list (vector "" fast)
+                        (string-append "const " value " = R.markProcedure(" proc ", "
+                                       (js-string (or (lambda-name lam) "anonymous")) ", E"
+                                       (if (lambda-rest lam) ", true" "") ");")
+                        (vector "" twin)
+                        (string-append value ".$resume = " proc "$r;"))
+                  (map (lambda (self) (string-append self " = " value ";")) own)
+                  (list (string-append "return " value ";")))))
+    (cons (string-append "function " factory "(" (string-join params ", ") ") {")
+          (in-enclosing-scopes u lam (list (vector "  " items) "}")))))
+
+;; /**
+;;  * The runtime values call sites and inline expansions use, each with the
+;;  * local generated code names it by.
+;;  *
+;;  * Read from `R` once per procedure rather than at every call site: loading a
+;;  * property of the runtime module on every call was worth up to 1.08x on
+;;  * call-heavy code.
+;;  */
+(define runtime-constants
+  '(($TailCall . "R.TailCall") ($step . "R.step")
+    ($UNWIND . "R.UNWIND") ($RAW . "R.SCHEME_RAW_CALL")
+    ($vectorRef . "R.vectorRef") ($vectorSet . "R.vectorSet")
+    ($add . "R.add") ($sub . "R.sub") ($mul . "R.mul")
+    ($lt . "R.lt") ($gt . "R.gt") ($le . "R.le") ($ge . "R.ge") ($numEq . "R.numEq")
+    ($stack . "R.stack") ($flush . "R.flush") ($tailCall . "R.tailCall") ($PRIM . "R.SCHEME_PRIMITIVE")
+    ($notProc . "R.notAProcedure") ($foreign . "R.callForeign")
+    ($dbg . "R.debuggingCell(E)")
+    ($READS . "R.RECORD_READS") ($WRITES . "R.RECORD_WRITES") ($TESTS . "R.RECORD_TESTS")
+    ($MAKES . "R.RECORD_MAKES") ($RTYPE . "R.RECORD_TYPE")))
+
+;; /**
+;;  * The declaration of the runtime values a unit's code uses, in the order
+;;  * `runtime-constants` lists them.
+;;  *
+;;  * The emitter notes each one as it writes it (`runtime`), rather than
+;;  * searching the finished code for them: the code of a large procedure runs
+;;  * to hundreds of kilobytes, and reading it back a character at a time was
+;;  * about a quarter of what compiling cost the canonical `scheme` program
+;;  * under the tier.
+;;  *
+;;  * @param {list} used - The local names of the runtime values used, as
+;;  *   symbols.
+;;  * @returns {string} A `const` declaration, or "" if it uses none.
+;;  */
+(define (runtime-prelude used)
+  (let ((declared (filter (lambda (c) (memq (car c) used)) runtime-constants)))
+    (if (null? declared)
+        ""
+        (string-append "const "
+                       (string-join (map (lambda (c) (string-append (symbol->string (car c)) " = " (cdr c)))
+                                         declared)
+                                    ", ")
+                       ";"))))
+
+;; /**
+;;  * Generates the JavaScript for one lowered top-level procedure.
+;;  *
+;;  * The result is the body of a function taking the runtime `R`, the
+;;  * environment `E` globals resolve in, and the constant pool `K`, and
+;;  * returning the procedure. Each global is read through a cell, which its
+;;  * resolver `G` finds on the first read, so a forward reference compiles and
+;;  * a later redefinition or assignment is seen. A global with an inline
+;;  * expansion also gets its primitive's cell and the primitive, for the
+;;  * expansion's guard.
+;;  *
+;;  * @param {list} ir - The procedure's lambda IR node.
+;;  * @param {list} globals - The globals it references, as symbols.
+;;  * @param {list} library-globals - (key name . env) for each that is a
+;;  *   library's own binding, read from the library's environment.
+;;  * @param {string} name - Its display name.
+;;  * @param {list} guarded - The globals with an expansion that are bound to
+;;  *   their primitive here, which the caller finds out from the environment.
+;;  * @param {boolean} [ways-back?] - Whether each procedure its code makes can
+;;  *   be made an interpreted closure again (`way-back`); not, by default.
+;;  * @param {boolean} [scopes?] - Whether its source map is to have the scopes
+;;  *   of its Scheme (scopes.scm); not, by default.
+;;  * @param {list} [records] - The globals that hold a record's constructor,
+;;  *   predicate, accessor or modifier where it will run, as (global kind .
+;;  *   what) (`record-globals` in driver.scm); none, by default.
+;;  * @returns {list} (source constants spans scopes): the source, its
+;;  *   constants, the span of each of its lines, or #f, which its source map
+;;  *   is written from, and the scopes it gives, or #f (`unit-scopes`).
+;;  */
+(define (generate-unit ir globals library-globals name guarded . options)
+  (let* ((ways-back? (and (pair? options) (car options)))
+         (scopes? (and (pair? options) (pair? (cdr options)) (cadr options)))
+         (records (if (and (pair? options) (pair? (cdr options)) (pair? (cddr options))) (caddr options) '()))
+         (u (make-unit (plan-lifting ir) globals library-globals (global-indices globals) guarded
+                       '() '() '() '() '() (make-weak-table) ways-back?
+                       (and scopes? (original-scopes ir globals library-globals))
+                       records))
+         ;; The twin first: generating it decides where each call site resumes
+         ;; and what a frame saves there, which the fast form needs in order to
+         ;; suspend itself.
+         (key (js-string name))
+         (twin (twin-form "$proc$r" key ir u ""))
+         (fast (fast-form "$proc" key ir u ""))
+         (accessors
+           (append-map
+             (lambda (g)
+               (let* ((i (global-index u g))
+                      (library (assq g library-globals))
+                      (literal (js-string (symbol->string (if library (cadr library) g))))
+                      (holder (if library (constant u (cddr library)) "E")))
+                 (cons (string-append "let C" i " = R.UNRESOLVED; const G" i
+                                      " = () => (C" i " = R.globalCell(" holder ", " literal ")).v;")
+                       (if (memq g guarded)
+                           (list (string-append "const W" i " = R.primitiveCell(" literal "), P" i
+                                                " = W" i ".primitive;"))
+                           '()))))
+             globals))
+         (prelude (runtime-prelude (unit-runtime u)))
+         (rendered
+           ((if (unit-source-scopes u) render-items-with-ranges render-items)
+             (in-file-scope u
+               (append (if (string=? prelude "") '() (list prelude))
+                       accessors
+                       (map (lambda (factory) (vector "" factory)) (reverse (unit-factories u)))
+                       (list (vector "" fast)
+                             (vector "" twin)
+                             (string-append "const $proc$js = R.markProcedure($proc, " key ", E"
+                                            (if (lambda-rest ir) ", true" "") ");")
+                             "$proc$js.$resume = $proc$r;"
+                             "return $proc$js;")))))
+         (scopes (unit-source-scopes u)))
+    (list (car rendered) (reverse (unit-constants u)) (cadr rendered)
+          (and scopes
+               (make-unit-scopes (original-scopes-file scopes) (original-scopes-root scopes) (caddr rendered))))))
+
+;; /**
+;;  * The items of a unit as a range of the file's scope, if it has scopes,
+;;  * each global it reads read through its cell.
+;;  * @param {unit} u - The unit.
+;;  * @param {list} items - The items.
+;;  * @returns {list}
+;;  */
+(define (in-file-scope u items)
+  (let ((scopes (unit-source-scopes u)))
+    (if scopes
+        (list (make-ranged-items (list (original-scopes-root scopes)) #f (lambda (g) (global-read u g)) 0 items))
+        items)))
+
+;;; ==========================================================================
+;;; From the rest of the compiler: src/compiler/driver.scm and sourcemap.scm
+;;; ==========================================================================
+
+;; /**
+;;  * The forms directly inside a form: its subexpressions, never a quoted
+;;  * literal's contents.
+;;  * @param {list} form - An analyzed form.
+;;  * @returns {list}
+;;  */
+(define (subforms form)
+  (case (ast-tag form)
+    ((if) (list (ast-1 form) (ast-2 form) (ast-3 form)))
+    ((seq) (ast-1 form))
+    ((lambda) (list (ast-4 form)))
+    ((let) (list (ast-2 form) (ast-3 form)))
+    ((letrec) (cons (ast-3 form) (ast-2 form)))
+    ((set define) (list (ast-2 form)))
+    ((app) (cons (ast-1 form) (ast-2 form)))
+    (else '())))
+
+;; /**
+;;  * The file a span is from, or #f: the reader records `<unknown>` for
+;;  * source it was given no file for.
+;;  * @param {object} span - A source span.
+;;  * @returns {string|boolean}
+;;  */
+(define (span-file span)
+  (let ((file (js-ref span "filename")))
+    (and (string? file) (not (string=? file "<unknown>")) file)))
+;;; ==========================================================================
+;;; The benchmark (benchmarks/r7rs/sjscompiler/driver.scm)
+;;; ==========================================================================
+
+;; /**
+;;  * Starts afresh the tables the compiler keeps for the whole run, which in
+;;  * Scheme-JS lose a lambda's entries once it is compiled (host.scm).
+;;  */
+(define (start-tables!)
+  (set! node-spans (make-weak-table))
+  (set! lambda-cores (make-weak-table))
+  (set! constant-origins (make-weak-table))
+  (set! statement-spans (make-weak-table))
+  (set! statement-scopes (make-weak-table))
+  (set! temporaries-taken (make-weak-table)))
+
+;; The globals with an inline expansion (inline.scm), as the compiler's driver
+;; finds them once (`expandable-globals` in src/compiler/driver.scm).
+(define expandable (inline-expansion-names))
+
+;; /**
+;;  * The JavaScript the compiler generates for one lambda of the corpus, as its
+;;  * driver generates a top-level procedure's (`emit-lowered` in
+;;  * src/compiler/driver.scm): lowered, then generated with every global that
+;;  * has an inline expansion taken to be bound to its primitive, as in a
+;;  * program that redefines none.
+;;  * @param {list} entry - (name lambda): the procedure's name, and its lambda
+;;  *   as the expander's core form.
+;;  * @returns {string} The JavaScript, or why the lowering refused the lambda.
+;;  */
+(define (compile-entry entry)
+  (start-tables!)
+  (let ((lowered (lower-lambda (cadr entry))))
+    (if (lowering-failure? lowered)
+        (lowering-failure-reason lowered)
+        (let ((globals (lowered-globals lowered)))
+          (car (generate-unit (lowered-ir lowered) globals (lowered-library-globals lowered) (car entry)
+                              (filter (lambda (g) (memq g expandable)) globals)))))))
+
+;; /**
+;;  * The JavaScript for every lambda of the corpus, in its order.
+;;  * @param {list} corpus - Its entries, as `compile-entry` takes them.
+;;  * @returns {list} Strings.
+;;  */
+(define (compile-corpus corpus)
+  (let loop ((corpus corpus) (out '()))
+    (if (null? corpus)
+        (reverse out)
+        (loop (cdr corpus) (cons (compile-entry (car corpus)) out)))))
+
+;; /**
+;;  * What the compiler generated, in three numbers: how many lambdas, how many
+;;  * characters of JavaScript, and a hash of them. Both read the characters as
+;;  * R7RS leaves them alike in every Scheme: in lower case, without digits, and
+;;  * in any order.
+;;  *
+;;  * - R7RS leaves the order in which a call's arguments are evaluated to the
+;;  *   implementation, and the compiler numbers its temporaries and constants
+;;  *   as it makes them, some inside arguments. A Scheme that evaluates right
+;;  *   to left -- Chibi does -- generates the same code with them numbered
+;;  *   otherwise, and its declarations, which list them by number, in another
+;;  *   order. So the digits are left out, and the hash adds a value for each
+;;  *   character, whatever its place.
+;;  * - R7RS leaves the case of the digits `number->string` writes in base 16 to
+;;  *   the implementation, and the compiler writes some in the names it makes
+;;  *   of identifiers JavaScript does not allow.
+;;  *
+;;  * Any other difference -- a character more or less, or another in its place
+;;  * -- changes the count or the hash.
+;;  * @param {list} sources - The JavaScript, a string for each lambda.
+;;  * @returns {list} (lambdas characters hash)
+;;  */
+(define (digest sources)
+  (let loop ((sources sources) (lambdas 0) (characters 0) (hash 0))
+    (if (null? sources)
+        (list lambdas characters hash)
+        (let ((s (car sources)))
+          (let scan ((i 0) (characters characters) (hash hash))
+            (cond ((= i (string-length s))
+                   (loop (cdr sources) (+ lambdas 1) characters hash))
+                  ((char-numeric? (string-ref s i))
+                   (scan (+ i 1) characters hash))
+                  (else
+                   (let ((code (char->integer (char-downcase (string-ref s i)))))
+                     (scan (+ i 1) (+ characters 1) (modulo (+ hash (* code code code)) 1000003))))))))))
+
+;; /**
+;;  * Reads the count, the file of the corpus and its digest, reads the corpus,
+;;  * and compiles it count times, timed as the suite times every program.
+;;  * Reading the corpus is not timed: the work is the compiler's.
+;;  */
+(define (run-benchmark)
+  (let* ((count (read))
+         (input (read))
+         (output (read))
+         (s2 (number->string count))
+         (name "sjscompiler")
+         (corpus (call-with-input-file input read)))
+    (run-r7rs-benchmark
+     (string-append name ":" s2)
+     count
+     (lambda () (compile-corpus (hide count corpus)))
+     (lambda (result) (equal? (digest result) output)))))

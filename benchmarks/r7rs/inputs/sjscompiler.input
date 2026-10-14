@@ -1,0 +1,7 @@
+;;; sjscompiler: the count, the file of the corpus, and what compiling it gives --
+;;; how many lambdas, how many characters of JavaScript but digits, and a hash of
+;;; them (`digest` in benchmarks/r7rs/sjscompiler/driver.scm), as Scheme-JS's own
+;;; compiler gives them. Made by benchmarks/r7rs/sjscompiler/make.scm.
+1
+"inputs/sjscompiler.data"
+(62 348437 154340)

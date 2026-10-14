@@ -59,6 +59,12 @@
  *    it from standard input as the protocol does (`assembleEmbedded`).
  *  - Plain JavaScript, for the few programs where that means something
  *    (`r7rs/plain_js_kernels.js`).
+ *
+ * Each column names its `scheme`, whose glue a program that needs what
+ * R7RS-small lacks takes (`programGlue` in `r7rs_protocol.js`): `scheme-js`
+ * for ours, `main` for `main`'s interpreter, and the Scheme's family for the
+ * rest -- every Gambit column shares `gambit` but `gambit-c`, whose
+ * executables cannot load Gambit's libraries.
  */
 
 import { execFileSync, spawnSync } from 'child_process';
@@ -246,7 +252,7 @@ function runWorker(worker, request, budget) {
  */
 function workerColumn(name, label, mode) {
   return {
-    name, label, ours: true, clock: () => 1000,
+    name, label, scheme: 'scheme-js', ours: true, clock: () => 1000,
     available: () => true,
     prepare: () => ({}),
     run: (state, bench, count, ctx) => runWorker(WORKER, { name: bench.name, params: bench.params, count, mode }, ctx.budget)
@@ -256,9 +262,10 @@ function workerColumn(name, label, mode) {
 /**
  * A column of another Scheme's that writes the program as upstream assembles
  * it and runs it with its input on standard input.
- * @param {Object} spec - `name`, `label`, `command` (on `PATH`), `wrapper`
- *   (`assembleUpstream`'s: upstream's prelude and postlude, or a prelude of
- *   ours), `extension`, and `run(file, ctx)` giving the
+ * @param {Object} spec - `name`, `label`, `scheme` (whose glue a program
+ *   that needs some takes, `assembleUpstream`'s), `command` (on `PATH`),
+ *   `wrapper` (`assembleUpstream`'s: upstream's prelude and postlude, or a
+ *   prelude of ours), `extension`, and `run(file, ctx)` giving the
  *   command and arguments, with optional `env` and `build(file, ctx)`, which
  *   builds the program and gives what `run` takes in place of the file.
  * @returns {Object} The column.
@@ -266,7 +273,7 @@ function workerColumn(name, label, mode) {
 function upstreamColumn(spec) {
   const write = (dir, bench, suiteDir) => {
     const file = path.join(dir, `${spec.name}-${bench.name}${spec.extension}`);
-    fs.writeFileSync(file, assembleUpstream(bench.name, spec.wrapper, suiteDir));
+    fs.writeFileSync(file, assembleUpstream(bench.name, spec.wrapper, suiteDir, spec.scheme));
     return file;
   };
   const prepare = (bench, ctx, suiteDir = R7RS_DIR) => {
@@ -294,7 +301,7 @@ function upstreamColumn(spec) {
     });
   };
   return {
-    name: spec.name, label: spec.label, ours: false, resolution: spec.resolution,
+    name: spec.name, label: spec.label, scheme: spec.scheme, ours: false, resolution: spec.resolution,
     available: (ctx) => (onPath(spec.command) ? (spec.usable ? spec.usable(ctx) : true) : `${spec.command} not on PATH`),
     prepare: (bench, ctx) => prepare(bench, ctx),
     run,
@@ -315,19 +322,20 @@ function upstreamColumn(spec) {
 /**
  * A column of a Scheme written in JavaScript, given its input as data after a
  * prelude of this project's.
- * @param {Object} spec - `name`, `label`, `prelude` (a file in
- *   `r7rs/preludes/`), and `script(ctx)`, the script Node runs, or null.
+ * @param {Object} spec - `name`, `label`, `scheme` (whose glue a program
+ *   that needs some takes), `prelude` (a file in `r7rs/preludes/`), and
+ *   `script(ctx)`, the script Node runs, or null.
  * @returns {Object} The column.
  */
 function embeddedColumn(spec) {
   const prelude = () => fs.readFileSync(path.join(R7RS_DIR, 'preludes', spec.prelude), 'utf8');
   return {
-    name: spec.name, label: spec.label, ours: false,
+    name: spec.name, label: spec.label, scheme: spec.scheme, ours: false,
     available: (ctx) => (spec.script(ctx) ? true : spec.missing),
     prepare: () => ({}),
     run: (state, bench, count, ctx) => {
       const file = path.join(ctx.dir, `${spec.name}-${bench.name}.scm`);
-      fs.writeFileSync(file, assembleEmbedded(bench.name, bench.params, count, prelude()));
+      fs.writeFileSync(file, assembleEmbedded(bench.name, bench.params, count, prelude(), R7RS_DIR, spec.scheme));
       return runCommand(process.execPath, [spec.script(ctx), file], { budget: ctx.budget, cwd: workingDirectory(bench.name) });
     },
     clock: (ctx) => {
@@ -380,7 +388,7 @@ export function gscEnvironment(ctx) {
  */
 export const COLUMNS = [
   {
-    name: 'sjs-main', label: "scheme-js, main's interpreter", ours: true, clock: () => 1000,
+    name: 'sjs-main', label: "scheme-js, main's interpreter", scheme: 'main', ours: true, clock: () => 1000,
     available: (ctx) => (ctx.mainSrc ? true : 'no copy of main'),
     prepare: () => ({}),
     run: (state, bench, count, ctx) => runWorker(MAIN_WORKER,
@@ -392,7 +400,7 @@ export const COLUMNS = [
   workerColumn('sjs-tier', 'scheme-js, compiler tier', 'tier'),
   workerColumn('sjs-upfront', 'scheme-js, compiled before the clock', 'upfront'),
   {
-    name: 'sjs-ahead', label: 'scheme-js, compiled ahead of time', ours: true, clock: () => 1000,
+    name: 'sjs-ahead', label: 'scheme-js, compiled ahead of time', scheme: 'scheme-js', ours: true, clock: () => 1000,
     available: () => true,
     prepare: (bench, ctx) => {
       const program = path.join(ctx.dir, `ahead-${bench.name}.scm`);
@@ -411,12 +419,12 @@ export const COLUMNS = [
       { budget: ctx.budget, env: { ...process.env, R7RS_COUNT: String(count) }, cwd: workingDirectory(bench.name) })
   },
   upstreamColumn({
-    name: 'gambit-gsi', label: 'Gambit, interpreter (gsi)', command: 'gsi', extension: '.scm',
+    name: 'gambit-gsi', scheme: 'gambit', label: 'Gambit, interpreter (gsi)', command: 'gsi', extension: '.scm',
     wrapper: { prelude: 'GambitC-prelude.scm' },
     run: (file) => ['gsi', [file]]
   }),
   upstreamColumn({
-    name: 'gambit-js', label: 'Gambit, compiled to JavaScript', command: 'gsc', extension: '.scm',
+    name: 'gambit-js', scheme: 'gambit', label: 'Gambit, compiled to JavaScript', command: 'gsc', extension: '.scm',
     wrapper: { prelude: 'GambitC-prelude.scm' },
     build: (file) => {
       const out = file.replace(/\.scm$/, '.js');
@@ -426,7 +434,7 @@ export const COLUMNS = [
     run: (target) => [process.execPath, [target]]
   }),
   upstreamColumn({
-    name: 'gambit-c', label: 'Gambit, compiled to C', command: 'gsc', extension: '.scm',
+    name: 'gambit-c', scheme: 'gambit-c', label: 'Gambit, compiled to C', command: 'gsc', extension: '.scm',
     wrapper: { prelude: 'GambitC-prelude.scm' },
     usable: (ctx) => {
       const env = gscEnvironment(ctx);
@@ -447,7 +455,7 @@ export const COLUMNS = [
   ...[['racket', 'Racket CS, machine code', {}],
     ['racket-jit', 'Racket CS, JIT mode', { PLT_CS_JIT: '1' }],
     ['racket-interp', 'Racket CS, interpreter mode', { PLT_CS_INTERP: '1' }]].map(([name, label, vars]) => upstreamColumn({
-    name, label, command: 'racket', extension: '.rkt',
+    name, scheme: 'racket', label, command: 'racket', extension: '.rkt',
     wrapper: { prelude: 'Racket-prelude.scm' },
     env: () => cleanEnvironment(vars),
     // Compiled in the process from source, so the mode applies to the
@@ -460,24 +468,24 @@ export const COLUMNS = [
     }
   })),
   upstreamColumn({
-    name: 'chez', label: 'Chez Scheme, compiled', command: 'chez', extension: '.scm',
+    name: 'chez', scheme: 'chez', label: 'Chez Scheme, compiled', command: 'chez', extension: '.scm',
     wrapper: { prelude: 'Petite-Chez-prelude.scm', postlude: 'Petite-Chez-postlude.scm', stripImports: true },
     run: (file) => ['chez', ['--optimize-level', '2', '--program', file]],
     resolution: PETITE_RESOLUTION
   }),
   upstreamColumn({
-    name: 'petite', label: 'Petite Chez Scheme, interpreter', command: 'petite', extension: '.scm',
+    name: 'petite', scheme: 'chez', label: 'Petite Chez Scheme, interpreter', command: 'petite', extension: '.scm',
     wrapper: { prelude: 'Petite-Chez-prelude.scm', postlude: 'Petite-Chez-postlude.scm', stripImports: true },
     run: (file) => ['petite', ['--program', file]],
     resolution: PETITE_RESOLUTION
   }),
   upstreamColumn({
-    name: 'chibi', label: 'Chibi Scheme, interpreter', command: 'chibi-scheme', extension: '.scm',
+    name: 'chibi', scheme: 'chibi', label: 'Chibi Scheme, interpreter', command: 'chibi-scheme', extension: '.scm',
     wrapper: { prelude: 'Chibi-prelude.scm', postlude: 'Chibi-postlude.scm' },
     run: (file) => ['chibi-scheme', ['-m', 'scheme.load', '-e', `(load "${file}")`]]
   }),
   upstreamColumn({
-    name: 'guile', label: 'Guile, compiled (-O3)', command: 'guild', extension: '.scm',
+    name: 'guile', scheme: 'guile', label: 'Guile, compiled (-O3)', command: 'guild', extension: '.scm',
     wrapper: { prelude: 'Guile-prelude.scm' },
     env: () => ({ ...process.env, GC_INITIAL_HEAP_SIZE: '100000000', GUILE_AUTO_COMPILE: '0' }),
     build: (file) => {
@@ -488,23 +496,23 @@ export const COLUMNS = [
     run: (target) => ['guile', ['--no-auto-compile', '-c', `(load-compiled "${target}")`]]
   }),
   upstreamColumn({
-    name: 'guile-interp', label: 'Guile, interpreter', command: 'guile', extension: '.scm',
+    name: 'guile-interp', scheme: 'guile', label: 'Guile, interpreter', command: 'guile', extension: '.scm',
     wrapper: { prelude: 'Guile-prelude.scm' },
     env: () => ({ ...process.env, GC_INITIAL_HEAP_SIZE: '100000000', GUILE_AUTO_COMPILE: '0' }),
     run: (file) => ['guile', ['--no-auto-compile', file]]
   }),
   upstreamColumn({
-    name: 'kawa', label: 'Kawa, compiled to JVM bytecode', command: 'kawa', extension: '.scm',
+    name: 'kawa', scheme: 'kawa', label: 'Kawa, compiled to JVM bytecode', command: 'kawa', extension: '.scm',
     wrapper: { ownPrelude: 'Kawa-prelude.scm' },
     run: (file) => ['kawa', ['--full-tailcalls', file]]
   }),
   embeddedColumn({
-    name: 'biwascheme', label: 'BiwaScheme, interpreter (JavaScript)', prelude: 'BiwaScheme-prelude.scm',
+    name: 'biwascheme', scheme: 'biwascheme', label: 'BiwaScheme, interpreter (JavaScript)', prelude: 'BiwaScheme-prelude.scm',
     script: (ctx) => ctx.biwas ?? (ctx.biwas = realPathOf('biwas')),
     missing: 'biwas not on PATH'
   }),
   embeddedColumn({
-    name: 'lips', label: 'LIPS, interpreter (JavaScript)', prelude: 'LIPS-prelude.scm',
+    name: 'lips', scheme: 'lips', label: 'LIPS, interpreter (JavaScript)', prelude: 'LIPS-prelude.scm',
     script: (ctx) => ctx.lips,
     missing: 'no LIPS: give --lips PATH-TO-lips.js, or R7RS_LIPS'
   }),

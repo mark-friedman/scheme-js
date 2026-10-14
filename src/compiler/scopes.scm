@@ -76,12 +76,14 @@
 (define (original-scope-stack-frame? s) (string=? (original-scope-kind s) "function"))
 
 ;; /**
-;;  * The scopes of the Scheme a unit is compiled from.
+;;  * The scopes of the Scheme a unit is compiled from. The type is named
+;;  * apart from `original-scopes`, the procedure that makes them, since R7RS
+;;  * binds a record type's name and a body may define a name only once.
 ;;  * @property {string|boolean} file - The file they are of, or #f.
 ;;  * @property {original-scope} root - The file's scope.
 ;;  * @property {weak-table} table - Each IR node that makes a scope, by node.
 ;;  */
-(define-record-type original-scopes
+(define-record-type <original-scopes>
   (make-original-scopes file root table)
   original-scopes?
   (file original-scopes-file)

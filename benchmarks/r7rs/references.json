@@ -1,0 +1,14 @@
+{
+  "read": "2026-10-14",
+  "note": "Other people's code a program of the suite needs, fetched by fetch_references.js into downloads/, which git ignores, rather than kept here. A glue file names the lines it takes from these (`;;@reference`), and the harness copies them in as it assembles the program.",
+  "sources": [
+    {
+      "name": "srfi-151",
+      "url": "https://github.com/scheme-requests-for-implementation/srfi-151",
+      "commit": "6eb63d8d9da64c5bade24eaa2f91a2c0da2f5dc6",
+      "license": "MIT",
+      "files": ["srfi-151/bitwise-core.scm", "srfi-151/bitwise-33.scm"],
+      "note": "SRFI 151's reference implementation, by John Cowan after Olin Shivers and Aubrey Jaffer. sjscompiler takes its bitwise operations from here for the Schemes that have none of their own, since Scheme-JS's are JavaScript primitives: bitwise-core.scm is the portable core, in exact-integer arithmetic."
+    }
+  ]
+}

@@ -2142,9 +2142,11 @@
 ;; or a loop emitted inline inside it, which has the name the loop is bound
 ;; to. Reassigning parameters in place is sound because every nested procedure
 ;; receives its free variables by value or by box, so a closure made in one
-;; iteration keeps that iteration's bindings.
+;; iteration keeps that iteration's bindings. The record's type is named
+;; apart from `loop-target`, the procedure that finds one, since R7RS binds a
+;; record type's name and a body may define a name only once.
 
-(define-record-type loop-target
+(define-record-type <loop-target>
   (make-loop-target name params fixed-arity procedure assign jump)
   loop-target?
   (name loop-name)

@@ -11,11 +11,12 @@
  */
 
 import fs from 'fs';
+import os from 'os';
 import path from 'path';
 
 import {
-  R7RS_DIR, assembleAhead, assembleEmbedded, assembleUpstream, buildInput, calibrate, importsOf, withoutImports,
-  workingDirectory
+  R7RS_DIR, assembleAhead, assembleEmbedded, assembleParts, assembleUpstream, buildInput, calibrate, importsOf,
+  programGlue, withGlue, withoutImports, workingDirectory
 } from '../../benchmarks/lib/r7rs_protocol.js';
 import { assert } from '../harness/helpers.js';
 
@@ -86,6 +87,82 @@ export function runR7rsProtocolTests(logger) {
     assert(logger, 'a prelude of ours, from preludes/, takes the place of upstream\'s', kawa.startsWith(own), true);
     assert(logger, 'the rest as upstream assembles it, imports kept',
       kawa.includes('(import (scheme base) (scheme read)') && kawa.trimEnd().endsWith('(run-benchmark)'), true);
+  }
+
+  // === Glue: what a program needs that R7RS-small lacks ===
+
+  {
+    // A suite of one program, with glue for two Schemes, one copying from a
+    // fetched reference.
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'r7rs-glue-'));
+    try {
+      const write = (file, text) => {
+        fs.mkdirSync(path.dirname(path.join(dir, file)), { recursive: true });
+        fs.writeFileSync(path.join(dir, file), text);
+      };
+      write('src/p.scm', ';; p\n(import (scheme base)\n        (scheme write))\n(define (run-benchmark) (display 1))\n');
+      write('src/common.scm', ';; common\n');
+      write('src/common-postlude.scm', ';; common postlude\n');
+      write('src/X-prelude.scm', ';; the column\'s prelude\n');
+      write('glue/p/a.scm', '(import (srfi 1))\n');
+      write('glue/p/b.scm', '(define here 1)\n;;@reference ref lib/r.scm 1-1 3-4\n');
+      write('glue/p/b-prelude.scm', ';; the program\'s prelude for b\n');
+      write('downloads/ref/lib/r.scm', ';; notice\n(define skipped 0)\n(define (f x)\n  x)\n');
+
+      assert(logger, 'a Scheme with no glue for the program gets none', programGlue('p', 'c', dir), '');
+      assert(logger, 'nor does an assembly for no Scheme', programGlue('p', null, dir), '');
+      assert(logger, 'glue that names lines of a reference has them copied in, and nothing else of it',
+        programGlue('p', 'b', dir), '(define here 1)\n;; From ref, lib/r.scm:\n;; notice\n(define (f x)\n  x)\n');
+      fs.rmSync(path.join(dir, 'downloads'), { recursive: true });
+      let missing = null;
+      try { programGlue('p', 'b', dir); } catch (e) { missing = e.message; }
+      assert(logger, 'and a reference not fetched says how to fetch it',
+        /fetch_references\.js/.test(missing ?? ''), true);
+
+      assert(logger, 'glue goes after the import declaration, where R7RS allows another',
+        withGlue('(import (scheme base))\n(define x 1)\n', '(import (srfi 1))'),
+        '(import (scheme base))\n(import (srfi 1))\n(define x 1)\n');
+      assert(logger, 'or first, in a program given without its imports',
+        withGlue('(define x 1)\n', '(define y 2)'), '(define y 2)\n(define x 1)\n');
+
+      const upstream = assembleUpstream('p', { prelude: 'X-prelude.scm' }, dir, 'a');
+      assert(logger, 'as upstream assembles it, the glue follows the program\'s import declaration',
+        upstream.indexOf('(import (srfi 1))') > upstream.indexOf('(scheme write))'), true);
+      assert(logger, 'before its definitions',
+        upstream.indexOf('(import (srfi 1))') < upstream.indexOf('(define (run-benchmark)'), true);
+      write('downloads/ref/lib/r.scm', ';; notice\n(define skipped 0)\n(define (f x)\n  x)\n');
+      const own = assembleUpstream('p', { prelude: 'X-prelude.scm', stripImports: true }, dir, 'b');
+      assert(logger, 'a prelude of the program\'s own for a Scheme replaces the column\'s',
+        own.startsWith(';; the program\'s prelude for b') && !own.includes('the column\'s prelude'), true);
+      assert(logger, 'and with the imports removed, the glue is where they were',
+        own.indexOf('(define here 1)') < own.indexOf('(define (run-benchmark)') && !own.includes('(import'), true);
+      const { prelude, body } = assembleParts('p', '', 1, 'scheme-js-4', dir, 'a');
+      assert(logger, 'run by our interpreter, the glue ends the prelude, before the program, which counts it imported',
+        prelude.trimEnd().endsWith('(import (srfi 1))') && !body.includes('(srfi 1)'), true);
+      const ahead = assembleAhead('p', '', 1, 'scheme-js-4-ahead', dir, { scheme: 'a' });
+      assert(logger, 'built ahead of time, it follows the import declaration',
+        ahead.indexOf('(import (srfi 1))') > ahead.indexOf('(scheme write))')
+          && ahead.indexOf('(import (srfi 1))') < ahead.indexOf('%bench-input'), true);
+      const embedded = assembleEmbedded('p', '', 1, ';; the embedded prelude', dir, 'a');
+      assert(logger, 'given its input as data, it follows the column\'s prelude',
+        embedded.startsWith(';; the embedded prelude\n(import (srfi 1))'), true);
+      assert(logger, 'and a program with no glue is assembled as before',
+        assembleUpstream('p', { prelude: 'X-prelude.scm' }, dir, 'c').includes('(srfi 1)'), false);
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  }
+
+  {
+    const chez = assembleUpstream('sjscompiler',
+      { prelude: 'Petite-Chez-prelude.scm', postlude: 'Petite-Chez-postlude.scm', stripImports: true },
+      R7RS_DIR, 'chez');
+    assert(logger, 'sjscompiler under Chez has the prelude of its own, with R7RS records',
+      chez.startsWith(';;; chez-prelude.scm'), true);
+    assert(logger, 'and its glue',
+      chez.includes(';;; chez.scm -- what sjscompiler.scm needs'), true);
+    assert(logger, 'and every other column Scheme-JS\'s glue',
+      assembleParts('sjscompiler', null, 1, 'scheme-js-4').prelude.includes('(only (srfi 151)'), true);
   }
 
   // === Where a program runs ===

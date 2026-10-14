@@ -34,3 +34,5 @@ benchmarks/r7rs/outputs/*
 
 # Other people's Scheme, downloaded by benchmarks/corpus/fetch.js from manifest.json
 benchmarks/corpus/downloads/
+# Reference implementations the suite's glue copies from, fetched by benchmarks/r7rs/fetch_references.js
+benchmarks/r7rs/downloads/

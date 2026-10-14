@@ -172,9 +172,18 @@ compile the page's own code as it runs (`src/compiler/tier.scm`, attached by `sr
 │       ├── UPSTREAM_COMMIT         # Pinned ecraven/r7rs-benchmarks revision
 │       ├── manifest.js             # Workload class, sizes, status per program
 │       ├── src/*.scm               # 52 programs, verbatim, plus common.scm and upstream's preludes and
-│       │                           #   postludes for Gambit, Racket, Petite Chez, Chibi and Guile
+│       │                           #   postludes for Gambit, Racket, Petite Chez, Chibi and Guile; and
+│       │                           #   sjscompiler.scm, ours, made by sjscompiler/make.scm
 │       ├── preludes/               # Preludes of ours, for the Schemes without one of upstream's here: BiwaScheme, LIPS, Kawa
-│       └── inputs/*                # Canonical inputs and data files, verbatim
+│       ├── sjscompiler/            # This implementation's compiler as a program of the suite
+│       │   ├── make.scm            # Makes it from src/compiler/, its corpus and expected answer, and each Scheme's glue
+│       │   ├── host.scm            # Stand-ins for what the compiler takes from the JavaScript host: weak tables, properties
+│       │   └── driver.scm          # The benchmark around the compiler: compile the corpus, check what it generated
+│       ├── glue/<program>/         # What a program needs that R7RS-small lacks, for each Scheme, inserted after its
+│       │                           #   imports; and a Scheme's own prelude for it, where the column's cannot take it
+│       ├── references.json         # Other people's code the glue copies from, pinned: SRFI 151's reference implementation
+│       ├── fetch_references.js     # Fetches it into downloads/, which git ignores
+│       └── inputs/*                # Canonical inputs and data files, verbatim; and sjscompiler's corpus
 ├── experiments/                    # Throwaway prototypes, not production code
 │   └── stage2a/                    # Calling-convention bake-off (see compiler_design.md)
 │       ├── frontend.js             # Shared front end: Scheme subset -> normalized tree
@@ -511,7 +520,8 @@ compile the page's own code as it runs (`src/compiler/tier.scm`, attached by `sr
 │       ├── repl_debug_commands_tests.js # The REPLs' debug commands
 │       ├── repl_parens_tests.js    # The browser REPL colouring and indenting by delimiter parentheses
 │       ├── r7rs_compare_tests.js   # The benchmark harness's arithmetic
-│       ├── r7rs_protocol_tests.js  # Assembling the canonical suite's runs for each Scheme (Node only)
+│       ├── r7rs_protocol_tests.js  # Assembling the canonical suite's runs for each Scheme, glue included (Node only)
+│       ├── sjscompiler_tests.js    # The suite's program made of the compiler is current, with glue for every column (Node only)
 │       └── page_libraries_tests.js # Loading libraries as a page does: restored, stale, not shipped
 │
 ├── docs/

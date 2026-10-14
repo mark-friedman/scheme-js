@@ -202,6 +202,15 @@ export const R7RS_BENCHMARKS = [
       + 'calls -- with strings under 4%. Blocked on string-set! until strings became mutable'
   },
   {
+    name: 'sjscompiler', workload: 'list', status: 'ok', params: null,
+    note: 'this implementation\'s own compiler, compiling to JavaScript the procedures of its '
+      + 'lowering pass: made from src/compiler/ by benchmarks/r7rs/sjscompiler/make.scm, with '
+      + 'what R7RS-small lacks given by each Scheme\'s glue (glue/sjscompiler/); reads '
+      + 'inputs/sjscompiler.data. Mostly pairs and symbols, and strings for the JavaScript. Its '
+      + 'expected result is this implementation\'s compiler\'s, since the program is that compiler; '
+      + 'Gambit, Racket, Chez, Chibi, Guile and Kawa give the same'
+  },
+  {
     name: 'triangl', workload: 'list', status: 'slow', params: null,
     note: 'the parameters are board positions, not a size; ~18 s per iteration here'
   },
