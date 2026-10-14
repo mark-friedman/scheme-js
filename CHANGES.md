@@ -15800,3 +15800,6 @@ program it was measured on. The page says what `sjscompiler` is, where it ran. T
 the page as it now is, with the Kawa column's name and the caveats that follow the data, and new
 data files; three of the four it replaced were removed from it, and removing the old `times.csv`
 was refused by this session's permissions.
+
+The old `times.csv` was removed from the dashboard afterwards, on a second try: it keeps only the
+four data files the page reads.
