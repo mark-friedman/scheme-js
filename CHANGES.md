@@ -15667,3 +15667,15 @@ from the environment, where a program runs, and calibration from a hint.
 columns compared.
 
 No JavaScript under `src/`.
+
+# The stocktake as a page of charts (2026-10-14)
+
+The comparison's results as one page that opens in any browser, `benchmarks/results/stock-2026-10-12.html`:
+the stocktake dashboard's charts -- where each Scheme stands by class, how far Scheme-JS has come from
+`main`, where the tier lags compiling up front, every program shaded against ours built ahead of time,
+and what ran -- over the cells of `stock-2026-10-12.jsonl`, embedded, with d3 from cdnjs. It runs the
+dashboard's page on a small stand-in for the dashboard's `dash` interface, light and dark.
+
+Building the dashboard showed that a blank CSV cell reaches its page as null, not as empty text, which a
+calculation reading every blank as 0 turned into a log scale of NaN: the stand-in gives blanks as null,
+as the dashboard does.
