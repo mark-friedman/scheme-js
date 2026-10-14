@@ -60,6 +60,13 @@ const COLUMN_META = [
   ['plain-js', 'Plain JavaScript', 'other', 'compiled', 'V8']
 ];
 
+/**
+ * The suite's programs that are this project's rather than upstream's: `sjscompiler`, the compiler
+ * itself (`benchmarks/r7rs/sjscompiler/make.scm`).
+ * @type {string[]}
+ */
+const OUR_PROGRAMS = ['sjscompiler'];
+
 const records = fs.readFileSync(recordsFile, 'utf8').split('\n').filter((l) => l.trim()).map((l) => JSON.parse(l));
 const sessions = records.filter((r) => r.type === 'session');
 const cells = new Map();
@@ -159,11 +166,15 @@ const conditions = [
 ].filter(Boolean).join('; ');
 const mains = [...new Set(sessions.map((s) => s.mainCommit).filter(Boolean))].map((c) => c.slice(0, 7));
 const profile = last.profile ?? 'full';
+const upstream = programs.filter((p) => !OUR_PROGRAMS.includes(p)).length;
+const withOurs = programs.some((p) => OUR_PROGRAMS.includes(p));
+const suite = upstream === 0 ? "Scheme-JS's compiler, sjscompiler, alone"
+  : `ecraven/r7rs-benchmarks, ${upstream} programs${withOurs ? ", and Scheme-JS's compiler as one more" : ''}`;
 const setup = [
   { key: 'measured', value: days.length <= 1 ? (days[0] ?? '') : `${days[0]} to ${days[days.length - 1]}` },
   { key: 'machine', value: machine },
   { key: 'host', value: `Node ${last.versions?.node ?? process.version}` },
-  { key: 'suite', value: `ecraven/r7rs-benchmarks, ${programs.length} programs (${profile} profile), the manifest's sizes` },
+  { key: 'suite', value: `${suite} (${profile} profile), the manifest's sizes` },
   { key: 'runs', value: String(records.filter((r) => r.type === 'run').length) },
   { key: 'method', value: `Each cell is the median of up to five runs, each calibrated to take about ${runLength}, the columns taking turns` },
   { key: 'conditions', value: conditions },

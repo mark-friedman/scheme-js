@@ -15726,3 +15726,65 @@ mislead the next stocktake.
 - **The skill** no longer runs `npm run prebuild` unasked, since it rewrites committed files: the
   harness already refuses stale tables. It says how to describe the machine for records from
   before memory and system were recorded, and how a column names a prelude of ours.
+
+# The compiler as a program of the canonical suite (2026-10-14)
+
+The compiler is Scheme and a large real program, so every Scheme the stocktake compares can run
+it: `sjscompiler`, the 52nd program of the suite, is the compiler compiling to JavaScript the 62
+procedures of its own lowering pass. Set side by side, the Schemes say how much of what compiling
+costs here is the compiler and how much is the Scheme running it.
+
+**How it is made.** `benchmarks/r7rs/sjscompiler/make.scm`, in Scheme, makes it from
+`src/compiler/` (`npm run build:sjscompiler`): the six files of passes that turn a lambda into
+JavaScript, as they are but for their record types, gathered first because Guile's SRFI 9 makes a
+record's procedures macros that code above the definition cannot use; two definitions the passes
+borrow from `driver.scm` and `sourcemap.scm`; stand-ins for what they take from the JavaScript
+host (`host.scm`: weak tables as association lists, and properties, of which there are none); and
+the benchmark (`driver.scm`). It writes the corpus as the expander gives it, the answer Scheme-JS's
+own compiler gives for it, and each Scheme's glue. It finds what to take by expanding each form
+and reading off the globals the expander leaves unrenamed, and refuses a program that defines a
+name twice or refers to one neither R7RS-small nor an SRFI gives. `--check` makes everything in
+memory and fails on a stale file, which `tests/unit/sjscompiler_tests.js` runs; the correctness
+tests run the program in both tiers.
+
+**Glue.** The compiler calls 26 procedures of SRFIs 1, 151 and 152. Asked of each Scheme in turn,
+each gives them from its own SRFI libraries where those work, with an adapter where only a name or
+an argument's place differs; else from Scheme-JS's, which are portable Scheme; else from SRFI 151's
+reference implementation, for LIPS and `main`, since Scheme-JS's bitwise operations are JavaScript
+primitives. The reference is other people's code and is not kept: `benchmarks/r7rs/references.json`
+pins it, `fetch_references.js` fetches it into an ignored `downloads/`, and a glue file names the
+lines it copies, its copyright notice among them. The harness inserts a Scheme's glue after the
+program's import declaration -- for our worker's modes, at the end of the prelude, so that what it
+imports counts as imported -- and each column names its Scheme (`programGlue`, `withGlue`,
+`programPrelude` in `r7rs_protocol.js`). Chez gets a prelude of the program's own: upstream's
+accepts no record field without a modifier, its `exact-integer?` asks `exact?` of anything, and a
+top-level program cannot define the `remove` R6RS imports.
+
+What asking found. Racket's SRFI 1 takes Racket's immutable pairs, and its R7RS's are mutable;
+Chibi's SRFI 130 `string-every` answers `#f` whenever it is given a start; Kawa's
+`string-contains-right` reads past the start of a string shorter than what it looks for; and a
+program Gambit compiles to C, as the harness builds it, stops before it starts if it imports
+Gambit's SRFI 1, with status 70 and its message on a console the harness has none of. Each of those
+took Scheme-JS's procedure instead, and `make.scm` says so. Trying a static link of Gambit's SRFI 1
+wrote two compiled files into Homebrew's Gambit library, which were removed at once.
+
+**What it showed of the compiler.** Two of its record types had the names of procedures, which R7RS
+forbids -- a body defines a name once -- and Scheme-JS took as the second definition replacing the
+first; they are `<original-scopes>` and `<loop-target>` now, with nothing the compiler generates
+changed. And its output depends on the order a call's arguments are evaluated in, which R7RS leaves
+open: Chibi, going right to left, generates the same code with its temporaries numbered otherwise.
+So the program's check (`digest`) reads the JavaScript without digits, in lower case, in any order --
+case because the compiler writes base 16 in names, whose digits' case R7RS also leaves open, and
+Chez writes upper case.
+
+**Measured** under every column of the stocktake (`benchmarks/results/sjscompiler-2026-10-14.*`,
+98 runs, load 1.2 to 2.2), in ms an iteration: Chez 13.2, Racket 18.7, its JIT mode 24.4, Guile
+27.8, Gambit's C 28.9, Petite Chez 54.0; ours compiled up front 65.2, built ahead of time 73.3, the
+tier 81.4, the program interpreted 2,304, nothing compiled 4,562; Gambit's interpreter 144, Guile's
+150, Racket's 341, Gambit's JavaScript 9,089, Kawa 12,410, Chibi 12,450. `main`'s interpreter fails
+on record field names its records write into JavaScript as they are, BiwaScheme on R7RS's
+`define-record-type`, LIPS on a field named `self`. Compiled, our compiler runs its own work 2.3 to
+4.9 times slower than the native compilers do; `docs/r7rs_benchmark_results.md` has the rest.
+
+JavaScript under `src/`: none. The two record renames are Scheme; the harness and its tests are
+`benchmarks/` and `tests/`.

@@ -21,6 +21,84 @@ target workload into every future decision — which is exactly how the eight mi
 
 ---
 
+## The compiler as a program, 2026-10-14
+
+This implementation's compiler, which is Scheme, run as a program by every column of the
+stocktake: `sjscompiler`, made from `src/compiler/` by `benchmarks/r7rs/sjscompiler/make.scm`,
+compiling to JavaScript the 62 procedures of its own lowering pass, 348,437 characters of
+JavaScript an iteration (digits aside). Every Scheme runs the same compiler on the same input, so
+side by side they say how much of what compiling costs here is the compiler and how much is the
+Scheme running it. One program, of the `list` class: the comparison it makes is of Schemes on
+this workload, and blends nothing. How it is made, and what each Scheme was given for the SRFI
+procedures it calls, is in [benchmarks/r7rs/README.md](../benchmarks/r7rs/README.md) ("This
+implementation's compiler, as a program").
+
+`compare_r7rs.js --columns stock --profile full --only sjscompiler`, each cell the median of five
+runs of about a second (three for the two slowest), on the 2026-10-12 machine at load 1.2 to 2.2,
+commit `9266bb4`. Every run is in
+[benchmarks/results/sjscompiler-2026-10-14.jsonl](../benchmarks/results/sjscompiler-2026-10-14.jsonl)
+(98 runs) and the report in
+[benchmarks/results/sjscompiler-2026-10-14.md](../benchmarks/results/sjscompiler-2026-10-14.md);
+every cell's runs agree within 9%.
+
+| column | ms per iteration | ours compiled up front over it |
+|---|---:|---:|
+| Chez Scheme, compiled | 13.2 | 4.94 |
+| Racket CS, machine code | 18.7 | 3.49 |
+| Racket CS, JIT mode | 24.4 | 2.67 |
+| Guile, compiled (-O3) | 27.8 | 2.35 |
+| Gambit, compiled to C | 28.9 | 2.26 |
+| Petite Chez, interpreter | 54.0 | 1.21 |
+| **Scheme-JS, compiled up front** | **65.2** | 1 |
+| **Scheme-JS, built ahead of time** | **73.3** | 0.89 |
+| **Scheme-JS, compiler tier** | **81.4** | 0.80 |
+| Gambit, interpreter (gsi) | 144 | 0.45 |
+| Guile, interpreter | 150 | 0.43 |
+| Racket CS, interpreter mode | 341 | 0.19 |
+| **Scheme-JS, program interpreted** | **2,304** | 0.028 |
+| **Scheme-JS, nothing compiled** | **4,562** | 0.014 |
+| Gambit, compiled to JavaScript | 9,089 | 0.0072 |
+| Kawa, compiled to JVM bytecode | 12,410 | 0.0053 |
+| Chibi, interpreter | 12,450 | 0.0052 |
+
+What it showed:
+
+- **Compiled, Scheme-JS runs its own compiler 2.3 to 4.9 times slower than the native
+  compilers** -- Chez 4.9, Racket 3.5, Guile and Gambit's C 2.3 -- on the same code, the same
+  association lists and the same algorithms. That is the room there is in our generated code and
+  runtime for the compiler's own work, as the native Schemes bound it; the rest of what compiling
+  costs is the compiler's.
+- **Compiling is worth 35 times** on the compiler itself (2,304 ms interpreted to 65), and
+  with the program interpreted, the system it runs on being compiled is worth 2 (4,562 to
+  2,304).
+- **The tier is 1.25 times compiling up front here**, and built ahead of time 1.12: not one of
+  the four programs task 112 is about, which lag by 3 to 7.5. The tier's runs, at eight iterations
+  each, spent about 730 ms compiling the program.
+- **Petite Chez, an interpreter, is within 1.21 of ours compiled**, and Gambit's interpreter is
+  slower than ours compiled by only 2.2.
+- **Kawa runs it at Chibi's speed**, 12.4 s, 940 times Chez; Gambit's JavaScript takes 9.1 s,
+  139 times ours on the same Node.
+
+Coverage: the three that cannot run it fail on records, each in its own way. `main`'s interpreter
+writes a record's field names into a JavaScript class as they are, which `calls-unknown?` breaks;
+BiwaScheme's `define-record-type` refuses R7RS's form; LIPS's reads a field named `self` as a
+property. Gambit built it to C in 49 s, Guile compiled it in 7 s, and `node repl.js --build` built
+it in 17 s.
+
+Caveats:
+
+- **Each Scheme got the SRFI procedures the compiler calls as it has them**: its own SRFI 1, 151
+  and 152, or SRFI 13, 60 or 130's, where those work; else Scheme-JS's portable code. Racket's
+  SRFI 1 takes immutable pairs and its R7RS's are mutable, so Racket ran ours; Chez has no SRFIs
+  and ran ours, but its own bitwise operations; Gambit compiled to C could not load Gambit's
+  libraries and ran Gambit's built-ins and ours. The README lists each.
+- **The weak tables the compiler keeps are association lists here**, in every Scheme ours
+  included, where Scheme-JS's compiler keeps JavaScript `WeakMap`s: R7RS has no table keyed by
+  identity. The tables a lambda's compiling makes are small.
+- **The program's check ignores digits, case and order** in what was generated, which R7RS leaves
+  to the implementation: Chibi evaluates arguments right to left and so numbers the compiler's
+  temporaries otherwise. A wrong character anywhere still fails it.
+
 ## Taking stock, 2026-10-12
 
 Every configuration of this implementation a user can run, `main`'s interpreter from before the

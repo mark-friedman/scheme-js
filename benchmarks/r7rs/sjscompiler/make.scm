@@ -8,9 +8,10 @@
 ;;
 ;;   - `benchmarks/r7rs/src/sjscompiler.scm`: the passes that turn a lambda
 ;;     into JavaScript -- lowering, lifting, inline expansion, liveness,
-;;     scopes and code generation, each file as it is -- after stand-ins for
-;;     what they take from the JavaScript host (`host.scm`), and before the
-;;     benchmark around them (`driver.scm`).
+;;     scopes and code generation, each file as it is but for its record
+;;     types, gathered first (`record-forms`) -- after stand-ins for what they
+;;     take from the JavaScript host (`host.scm`), and before the benchmark
+;;     around them (`driver.scm`).
 ;;   - `benchmarks/r7rs/inputs/sjscompiler.data`: its corpus, the procedures of
 ;;     the lowering pass itself as the expander gives them, and
 ;;     `inputs/sjscompiler.input`, with what compiling them must give, which

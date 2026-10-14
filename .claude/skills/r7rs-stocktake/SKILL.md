@@ -1,6 +1,6 @@
 ---
 name: r7rs-stocktake
-description: Re-run scheme-js-4's benchmark stocktake -- the canonical R7RS suite (51 programs) under every Scheme-JS configuration (main's interpreter, nothing compiled, interpreted, the compiler tier, compiled up front, built ahead of time) and every other Scheme installed (Gambit, Racket CS's three modes, Chez and Petite, Chibi, Guile, Kawa, BiwaScheme, LIPS, plain JavaScript) -- and produce its records, report, standalone chart page, results-document section, CHANGES entry and, if wanted, the dashboard. Use it whenever the user wants new or refreshed cross-implementation benchmark numbers, to "take stock" again, to compare Scheme-JS with Gambit or Racket after compiler work, to regenerate or update the benchmark charts, page or dashboard, or to add a Scheme, a configuration or a program to that comparison -- even when they don't say "stocktake".
+description: Re-run scheme-js-4's benchmark stocktake -- the canonical R7RS suite (51 programs, and Scheme-JS's own compiler as a 52nd, `sjscompiler`) under every Scheme-JS configuration (main's interpreter, nothing compiled, interpreted, the compiler tier, compiled up front, built ahead of time) and every other Scheme installed (Gambit, Racket CS's three modes, Chez and Petite, Chibi, Guile, Kawa, BiwaScheme, LIPS, plain JavaScript) -- and produce its records, report, standalone chart page, results-document section, CHANGES entry and, if wanted, the dashboard. Use it whenever the user wants new or refreshed cross-implementation benchmark numbers, to "take stock" again, to compare Scheme-JS with Gambit or Racket after compiler work, to regenerate or update the benchmark charts, page or dashboard, or to add a Scheme, a configuration or a program to that comparison -- even when they don't say "stocktake".
 ---
 
 # The R7RS stocktake
@@ -30,14 +30,20 @@ beside each other and the reader sees what changed.
    than measure a configuration no user runs, so a run that starts is timing current tables. If it
    refuses, `npm run prebuild` regenerates them. That rewrites committed files, so in a checkout
    other work shares, tell the user before running it, and commit what it changes (step 2).
-2. **Commit first.** Each session record names `git rev-parse HEAD`, so commit any change to the
+2. **`sjscompiler` current.** One program of the suite is the compiler itself, made from
+   `src/compiler/` (`benchmarks/r7rs/README.md`, "This implementation's compiler, as a
+   program"). After any change to the compiler, `npm run build:sjscompiler`, or every Scheme
+   runs the old compiler and Scheme-JS's answer differs from the one it checks against.
+   `node benchmarks/r7rs/fetch_references.js` first, once: LIPS's and `main`'s glue for it
+   copy SRFI 151's reference implementation, which is fetched, not kept.
+3. **Commit first.** Each session record names `git rev-parse HEAD`, so commit any change to the
    harness or the compiler before the run, or the records will name the wrong code.
-3. **What is installed.** `node benchmarks/compare_r7rs.js --columns stock --probe --lips PATH`
+4. **What is installed.** `node benchmarks/compare_r7rs.js --columns stock --probe --lips PATH`
    lists each column as available, with its clock, or why not. `references/installing.md` says how
    each one was installed and what each needs. Installing anything is a download: name the
    package, its source and its size, and wait for the user's yes for each. LIPS lives outside the
    project, so its path changes from session to session.
-4. **The machine.** Five hours or so, during which anything else CPU-heavy on the machine skews
+5. **The machine.** Five hours or so, during which anything else CPU-heavy on the machine skews
    the figures. Tell the user how long, and ask them to leave the machine as quiet as they can.
    Don't run tests, builds or other benchmarks yourself meanwhile.
 
@@ -143,6 +149,14 @@ steps, and what the first one taught.
   - add it to `sxShort` in `assets/page.html`;
   - add it to the README's list in `benchmarks/r7rs/README.md`.
 - **A new program:** an entry in `benchmarks/r7rs/manifest.js`. A program that writes many files
-  sets `writesFiles`.
+  sets `writesFiles`. One that needs what R7RS-small lacks has glue for each Scheme,
+  `benchmarks/r7rs/glue/<program>/<scheme>.scm`, inserted after its import declaration, the
+  column naming its Scheme (`scheme`); `sjscompiler`'s are made by its `make.scm`, which
+  says where each procedure comes from: the Scheme's own SRFI libraries, else Scheme-JS's
+  portable ones, else a reference implementation.
+- **A new Scheme**, for `sjscompiler`: an entry in `schemes` in
+  `benchmarks/r7rs/sjscompiler/make.scm`, saying what it has built in and what its glue
+  imports, then `npm run build:sjscompiler`; `tests/unit/sjscompiler_tests.js` fails for a
+  column with no glue.
 - **Tests:** a change to the harness keeps `tests/unit/r7rs_protocol_tests.js` and
   `r7rs_compare_tests.js` passing, with the full Node and browser suites as for any change.
