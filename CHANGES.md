@@ -15679,3 +15679,50 @@ dashboard's page on a small stand-in for the dashboard's `dash` interface, light
 Building the dashboard showed that a blank CSV cell reaches its page as null, not as empty text, which a
 calculation reading every blank as 0 turned into a log scale of NaN: the stand-in gives blanks as null,
 as the dashboard does.
+
+# Kawa joins the stocktake's columns (2026-10-14)
+
+Kawa 3.1.1, already installed with Homebrew, is a column of the canonical suite's comparison, `kawa`, in
+the `stock` set and the group compiling as the program runs: it compiles a program to JVM bytecode as it
+loads it, and the JVM compiles hot code. It is given the program as upstream's runner gives one, imports
+kept and input on standard input, after a prelude of ours, `benchmarks/r7rs/preludes/Kawa-prelude.scm`,
+which only names it: upstream's wrapper for Kawa, if it has one, is not among the files vendored from
+the pinned commit, and fetching it would be a download. `assembleUpstream` takes such a prelude as
+`ownPrelude`, and the clock probe's copy of the suite links `preludes/` for it.
+
+It runs with `--full-tailcalls`. By default Kawa makes only a procedure's calls to itself into jumps:
+run once each, `cpstak` overflowed the Java stack and `ray` answered wrongly. With the flag, 48 of the
+51 programs answer correctly; `conform` and `parsing` are compiled to bytecode the JVM rejects
+(`VerifyError`, in either mode) and `compiler` stops on a `ClassCastException`. `fib` through the
+harness, twice: 2.48 and 2.49 ms an iteration, each the median of five samples within 4%, on a machine
+at load 2.8 and 4.5, so not stocktake figures. A session records the JVM Kawa ran on beside its
+version, since its launcher chooses it. The skill's chart page and dataset export know the column, and
+its references say how Kawa was installed and what it needs.
+
+# The stocktake skill, after its first trials (2026-10-14)
+
+Three trials of the `r7rs-stocktake` skill -- the chart page rebuilt from the 2026-10-12 records, a
+dry run of three programs, and the Kawa column above -- each passed, and showed what in it would
+mislead the next stocktake.
+
+- **The chart page said things only the first run found.** Its caveats said other applications ran
+  throughout and the programs measured through load spikes were measured again, and its tier card
+  that the gap held at ten times the iterations. These are gone or come from the records: the
+  export's new `conditions` line gives the median and ninetieth-percentile load the runs finished
+  under, and how many programs were measured again; its method line gives the sessions' calibration
+  target rather than "about a second". A run in which the tier lags on no program says so, in the
+  takeaway and the card, where the page would have said "0 programs" over an empty table.
+- **Rounding.** The export rounds a time that is exactly halfway to the even digit, as Python's
+  formatting does, where JavaScript's `toPrecision` rounds it up: the datasets are the same
+  whichever made them.
+- **The page check** runs Chrome's headless shell, with a time limit on every step. In a sandboxed
+  session full headless Chrome hung taking a screenshot that the shell took in under four seconds.
+- **The records.** A session now records LIPS's release, from its `--version` report, and the
+  checksum of Racket's `r7rs` package, which has no version number. The report's setup line gives
+  the memory and the operating system the session recorded. The load warning's threshold defaults to
+  half the cores, rather than 1.5: the first stocktake's ten-core machine idled at 1.5 to 3.5, so
+  1.5 warned before nearly every program. One program runs at a time, so until half the cores are
+  busy it has a core to itself.
+- **The skill** no longer runs `npm run prebuild` unasked, since it rewrites committed files: the
+  harness already refuses stale tables. It says how to describe the machine for records from
+  before memory and system were recorded, and how a column names a prelude of ours.

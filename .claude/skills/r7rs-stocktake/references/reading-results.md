@@ -36,7 +36,8 @@ EOF
 ```
 
 What counts as quiet depends on the machine: the first stocktake's 10-core M1 Pro idled at 1.5 to
-3.5. A program whose runs rose well above that is measured again, in a quiet stretch:
+3.5. The comparison warns before a program when the load is above `--max-load`, by default half
+the cores. A program whose runs rose well above the quiet level is measured again, in a quiet stretch:
 
 ```
 caffeinate -i node benchmarks/compare_r7rs.js --columns stock --profile full --only a,b,c \

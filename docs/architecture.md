@@ -121,7 +121,7 @@ compile the page's own code as it runs (`src/compiler/tier.scm`, attached by `sr
 │   ├── run_ahead_startup.js        # Small programs as one file against today: size, and start-up under Node and on a page
 │   ├── run_bundle.js               # Canonical suite through the page's entry, source modules against dist/scheme.js, in Node and Chrome
 │   ├── compare_r7rs.js             # Canonical suite across columns: our configurations, main's interpreter, and Gambit, Racket,
-│   │                               #   Chez, Petite, Chibi, Guile, BiwaScheme, LIPS, plain JS; every run recorded as JSON lines
+│   │                               #   Chez, Petite, Chibi, Guile, Kawa, BiwaScheme, LIPS, plain JS; every run recorded as JSON lines
 │   ├── results/                    # Comparisons kept: every run's record (.jsonl), the report (.md) and a page of charts (.html), by date
 │   ├── decline_reasons.js          # Why the tier declines procedures: this repository's Scheme, or --corpus
 │   ├── run_escapes.js              # The capture policy on escapes: interpreted, default, captures compiled
@@ -173,7 +173,7 @@ compile the page's own code as it runs (`src/compiler/tier.scm`, attached by `sr
 │       ├── manifest.js             # Workload class, sizes, status per program
 │       ├── src/*.scm               # 52 programs, verbatim, plus common.scm and upstream's preludes and
 │       │                           #   postludes for Gambit, Racket, Petite Chez, Chibi and Guile
-│       ├── preludes/               # Preludes of ours, for the Schemes upstream does not run: BiwaScheme, LIPS
+│       ├── preludes/               # Preludes of ours, for the Schemes without one of upstream's here: BiwaScheme, LIPS, Kawa
 │       └── inputs/*                # Canonical inputs and data files, verbatim
 ├── experiments/                    # Throwaway prototypes, not production code
 │   └── stage2a/                    # Calling-convention bake-off (see compiler_design.md)

@@ -28,10 +28,11 @@
  * Each configuration or implementation is a column, described in
  * `lib/r7rs_columns.js`: ours, from `main`'s interpreter to a program compiled
  * ahead of time, and the others -- Gambit, Racket in its three modes, Chez,
- * Petite Chez, Chibi, Guile, BiwaScheme, LIPS and plain JavaScript. `--columns`
- * chooses them: `default`, the two of ours this script has always measured
- * beside Gambit, Racket and plain JavaScript; `stock`, every configuration of
- * ours a user can run beside every other Scheme; `all`; or names.
+ * Petite Chez, Chibi, Guile, Kawa, BiwaScheme, LIPS and plain JavaScript.
+ * `--columns` chooses them: `default`, the two of ours this script has always
+ * measured beside Gambit, Racket and plain JavaScript; `stock`, every
+ * configuration of ours a user can run beside every other Scheme; `all`; or
+ * names.
  *
  * ## Measurement
  *
@@ -76,7 +77,9 @@
  * `--tiers` narrows ours to the interpreter (`sjs-libsrc`) or the compiled tier
  * (`sjs-upfront`), and `--ours` takes their figures from a saved `run_r7rs.js`
  * run instead of measuring them. `--lips` names LIPS's `bin/lips.js`, or the
- * environment variable `R7RS_LIPS` does.
+ * environment variable `R7RS_LIPS` does. `--max-load N` is the one-minute
+ * load average above which a program's figures are flagged as possibly slow
+ * before it is measured; by default, half the cores.
  */
 
 import { execFileSync, spawnSync } from 'child_process';
@@ -109,7 +112,9 @@ const OUT = valueOf('--out', null);
 const RESUME = args.includes('--resume');
 const REPORT_ONLY = valueOf('--report-only', null);
 const MARKDOWN = valueOf('--markdown', null);
-const MAX_LOAD = parseFloat(valueOf('--max-load', '1.5'));
+// One program runs at a time, on one core: until about half the cores are
+// busy, it has a core to itself, and its compiler and collector threads more.
+const MAX_LOAD = parseFloat(valueOf('--max-load', String(os.cpus().length / 2)));
 const PROBE = args.includes('--probe');
 const TIERS = valueOf('--tiers', null);
 const AGAIN = args.includes('--again');
@@ -123,7 +128,7 @@ const COLUMN_SETS = {
   default: ['sjs-libsrc', 'sjs-upfront', 'gambit-gsi', 'racket', 'gambit-js', 'gambit-c', 'plain-js'],
   stock: ['sjs-main', 'sjs-pure', 'sjs-interp', 'sjs-tier', 'sjs-upfront', 'sjs-ahead',
     'gambit-gsi', 'gambit-js', 'gambit-c', 'racket', 'racket-jit', 'racket-interp', 'chez', 'petite',
-    'chibi', 'guile', 'guile-interp', 'biwascheme', 'lips', 'plain-js'],
+    'chibi', 'guile', 'guile-interp', 'kawa', 'biwascheme', 'lips', 'plain-js'],
   all: COLUMNS.map((c) => c.name)
 };
 
@@ -195,18 +200,28 @@ function calibrationOrder(columns) {
  * @returns {Object<string, string>}
  */
 function versions() {
-  const ask = (command, commandArgs) => {
+  const ask = (command, commandArgs, pick = (lines) => lines[0]) => {
     const ran = spawnSync(command, commandArgs, { encoding: 'utf8', timeout: 30000 });
-    return `${ran.stdout ?? ''}${ran.stderr ?? ''}`.trim().split('\n')[0] ?? '';
+    return pick(`${ran.stdout ?? ''}${ran.stderr ?? ''}`.trim().split('\n')) ?? '';
   };
+  const { lips, biwas } = ctxTemplate();
   return {
     node: process.version,
     gambit: ask('gsi', ['-v']),
     racket: ask('racket', ['--version']),
+    // Racket's R7RS is a package of its own, which names no version: its checksum identifies it.
+    racketR7rs: ask('raco', ['pkg', 'show', '--full-checksum', 'r7rs'],
+      (lines) => lines.find((l) => /^\s*r7rs\s/.test(l))?.trim().replace(/\s+/g, ' ')),
     chez: ask('chez', ['--version']),
     chibi: ask('chibi-scheme', ['-V']),
     guile: ask('guile', ['--version']),
-    biwascheme: ask(process.execPath, [ctxTemplate().biwas ?? '', '--version'])
+    kawa: ask('kawa', ['--version']),
+    // Kawa's speed is the JVM's as much as its own, and its launcher chooses the JVM.
+    kawaJvm: ask('kawa', ['-e', '(display (string-append "Java " (java.lang.System:getProperty "java.version") ", "'
+      + ' (java.lang.System:getProperty "java.vm.name")))']),
+    biwascheme: ask(process.execPath, [biwas ?? '', '--version']),
+    // LIPS reports itself as a list of features, its release one line of it.
+    lips: lips ? ask(process.execPath, [lips, '--version'], (lines) => lines.find((l) => l.startsWith('(release'))) : ''
   };
 }
 
@@ -433,7 +448,9 @@ function report(records) {
 
   lines.push('## Setup', '');
   for (const s of sessions) {
-    lines.push(`- ${s.started}: ${s.machine}, ${s.cores} cores, load ${s.load.map((l) => l.toFixed(2)).join(' ')}; `
+    const memory = s.memoryGB ? `, ${s.memoryGB} GB` : '';
+    const system = s.system ? `, ${s.system}` : '';
+    lines.push(`- ${s.started}: ${s.machine}, ${s.cores} cores${memory}${system}, load ${s.load.map((l) => l.toFixed(2)).join(' ')}; `
       + `profile ${s.profile}, target ${s.target} s, budget ${s.budget} s; commit ${s.commit}`
       + (s.mainCommit ? `, main ${s.mainCommit}` : '') + (s.gscShim ? `; gcc shim ${s.gscShim}` : ''));
   }

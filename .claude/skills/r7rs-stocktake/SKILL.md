@@ -1,6 +1,6 @@
 ---
 name: r7rs-stocktake
-description: Re-run scheme-js-4's benchmark stocktake -- the canonical R7RS suite (51 programs) under every Scheme-JS configuration (main's interpreter, nothing compiled, interpreted, the compiler tier, compiled up front, built ahead of time) and every other Scheme installed (Gambit, Racket CS's three modes, Chez and Petite, Chibi, Guile, BiwaScheme, LIPS, plain JavaScript) -- and produce its records, report, standalone chart page, results-document section, CHANGES entry and, if wanted, the dashboard. Use it whenever the user wants new or refreshed cross-implementation benchmark numbers, to "take stock" again, to compare Scheme-JS with Gambit or Racket after compiler work, to regenerate or update the benchmark charts, page or dashboard, or to add a Scheme, a configuration or a program to that comparison -- even when they don't say "stocktake".
+description: Re-run scheme-js-4's benchmark stocktake -- the canonical R7RS suite (51 programs) under every Scheme-JS configuration (main's interpreter, nothing compiled, interpreted, the compiler tier, compiled up front, built ahead of time) and every other Scheme installed (Gambit, Racket CS's three modes, Chez and Petite, Chibi, Guile, Kawa, BiwaScheme, LIPS, plain JavaScript) -- and produce its records, report, standalone chart page, results-document section, CHANGES entry and, if wanted, the dashboard. Use it whenever the user wants new or refreshed cross-implementation benchmark numbers, to "take stock" again, to compare Scheme-JS with Gambit or Racket after compiler work, to regenerate or update the benchmark charts, page or dashboard, or to add a Scheme, a configuration or a program to that comparison -- even when they don't say "stocktake".
 ---
 
 # The R7RS stocktake
@@ -26,8 +26,10 @@ beside each other and the reader sees what changed.
 
 ## Before running
 
-1. **Tables current.** `npm run prebuild`. The harness refuses to time a library whose prebuilt
-   table is stale, rather than measure a configuration no user runs.
+1. **Tables current.** The harness refuses to time a library whose prebuilt table is stale, rather
+   than measure a configuration no user runs, so a run that starts is timing current tables. If it
+   refuses, `npm run prebuild` regenerates them. That rewrites committed files, so in a checkout
+   other work shares, tell the user before running it, and commit what it changes (step 2).
 2. **Commit first.** Each session record names `git rev-parse HEAD`, so commit any change to the
    harness or the compiler before the run, or the records will name the wrong code.
 3. **What is installed.** `node benchmarks/compare_r7rs.js --columns stock --probe --lips PATH`
@@ -88,7 +90,9 @@ node .claude/skills/r7rs-stocktake/scripts/check_page.mjs benchmarks/results/sto
 ```
 
 The export writes the four data files the charts read: `times.csv`, `outcomes.csv`, `columns.csv`
-and `setup.json`. The build embeds them in the page. The check loads the page in headless Chrome,
+and `setup.json`. The machine's description comes from the session records. Records from before
+2026-10-14 name only the processor and its cores, so for those, describe it in full with
+`--machine`; for the 2026-10-12 records, `--machine "Apple M1 Pro, 10 cores, 16 GB, macOS"`. The build embeds them in the page. The check loads the page in headless Chrome,
 fails on any console error or an empty chart, and saves light and dark screenshots. Look at the
 screenshots: a check that passes says the charts drew, not that they read well.
 
@@ -130,8 +134,10 @@ steps, and what the first one taught.
 ## Changing the comparison
 
 - **A new Scheme or configuration:** a column in `benchmarks/lib/r7rs_columns.js`, with its group
-  in `GROUPS`. Its upstream prelude goes vendored in `benchmarks/r7rs/src/`; a prelude of ours, for
-  a Scheme upstream does not run, goes in `benchmarks/r7rs/preludes/`. Then:
+  in `GROUPS`. Its upstream prelude goes vendored in `benchmarks/r7rs/src/`. A prelude of ours, for
+  a Scheme without one of upstream's here, goes in `benchmarks/r7rs/preludes/`. A column given its
+  input as data names it as `prelude`, as BiwaScheme's and LIPS's do. One otherwise run as
+  upstream assembles a program names it as `wrapper: { ownPrelude }`, as Kawa's does. Then:
   - add it to the `stock` set in `compare_r7rs.js`;
   - add it to `COLUMN_META` in `scripts/export_datasets.mjs`;
   - add it to `sxShort` in `assets/page.html`;

@@ -341,17 +341,23 @@ export function assembleEmbedded(name, params, count, prelude, dir = R7RS_DIR) {
  * prelude, the program, `common.scm`, its postlude if it has one, and the
  * shared postlude. Its input is given on standard input.
  * @param {string} name - Program name.
- * @param {{prelude: (string|null), postlude: (string|null), stripImports: (boolean|undefined)}} wrapper -
+ * @param {{prelude: (string|null|undefined), ownPrelude: (string|undefined), postlude: (string|null|undefined),
+ *   stripImports: (boolean|undefined)}} wrapper -
  *   The implementation's prelude and postlude files under the suite's `src/`,
- *   and whether its programs are given without their `(import ...)`, as
- *   upstream's runner gives them to the Schemes that do not take R7RS libraries.
+ *   or, for a Scheme whose upstream prelude is not vendored, a prelude of this
+ *   project's under the suite's `preludes/`; and whether its programs are
+ *   given without their `(import ...)`, as upstream's runner gives them to the
+ *   Schemes that do not take R7RS libraries.
  * @param {string} [dir] - Suite directory.
  * @returns {string} Complete Scheme source.
  */
 export function assembleUpstream(name, wrapper, dir = R7RS_DIR) {
   const source = programSource(name, dir);
+  const prelude = wrapper.prelude ? suiteFile(wrapper.prelude, dir)
+    : wrapper.ownPrelude ? fs.readFileSync(path.join(dir, 'preludes', wrapper.ownPrelude), 'utf8')
+      : '';
   return [
-    wrapper.prelude ? suiteFile(wrapper.prelude, dir) : '',
+    prelude,
     wrapper.stripImports ? withoutImports(source) : source,
     suiteFile('common.scm', dir),
     wrapper.postlude ? suiteFile(wrapper.postlude, dir) : '',

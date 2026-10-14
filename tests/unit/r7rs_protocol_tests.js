@@ -81,6 +81,11 @@ export function runR7rsProtocolTests(logger) {
       { prelude: 'Petite-Chez-prelude.scm', postlude: 'Petite-Chez-postlude.scm', stripImports: true });
     assert(logger, 'or removed, for a Scheme upstream gives them without',
       petite.includes('(import (scheme base)'), false);
+    const kawa = assembleUpstream('fib', { ownPrelude: 'Kawa-prelude.scm' });
+    const own = fs.readFileSync(path.join(R7RS_DIR, 'preludes', 'Kawa-prelude.scm'), 'utf8');
+    assert(logger, 'a prelude of ours, from preludes/, takes the place of upstream\'s', kawa.startsWith(own), true);
+    assert(logger, 'the rest as upstream assembles it, imports kept',
+      kawa.includes('(import (scheme base) (scheme read)') && kawa.trimEnd().endsWith('(run-benchmark)'), true);
   }
 
   // === Where a program runs ===

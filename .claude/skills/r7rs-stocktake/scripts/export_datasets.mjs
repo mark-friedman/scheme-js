@@ -54,6 +54,7 @@ const COLUMN_META = [
   ['chibi', 'Chibi: interpreter', 'other', 'interpreter', 'native'],
   ['guile', 'Guile: compiled (-O3)', 'other', 'adaptive', 'native'],
   ['guile-interp', 'Guile: interpreter', 'other', 'interpreter', 'native'],
+  ['kawa', 'Kawa: compiled to JVM bytecode', 'other', 'adaptive', 'JVM'],
   ['biwascheme', 'BiwaScheme: interpreter', 'other', 'interpreter', 'V8'],
   ['lips', 'LIPS: interpreter', 'other', 'interpreter', 'V8'],
   ['plain-js', 'Plain JavaScript', 'other', 'compiled', 'V8']
@@ -82,8 +83,17 @@ const field = (v) => {
   return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 };
 const csv = (rows) => rows.map((r) => r.map(field).join(',')).join('\n') + '\n';
-/** Milliseconds to four significant figures, as text without trailing zeros. */
-const ms = (seconds) => String(Number((seconds * 1000).toPrecision(4)));
+/**
+ * Milliseconds to four significant figures, as text without trailing zeros. A value exactly halfway
+ * goes to the even digit, as Python's formatting rounds it, where `toPrecision` would round it up:
+ * the datasets come out the same whichever made them.
+ */
+const ms = (seconds) => {
+  const x = seconds * 1000;
+  const digits = x.toPrecision(100).replace(/e.*$/, '').replace(/\D/g, '').replace(/^0+/, '');
+  const tie = /^\d{4}50*$/.test(digits) && Number(digits[3]) % 2 === 0 && !/e/.test(x.toPrecision(5));
+  return String(Number(tie ? x.toPrecision(5).slice(0, -1) : x.toPrecision(4)));
+};
 /** A reason with local paths reduced to file names, and BiwaScheme's call stacks dropped. */
 const clean = (reason) => (reason ?? '')
   .replace(/(?:\/[^\s"']+)+\/([^/\s"']+)/g, '$1')
@@ -128,6 +138,25 @@ const machine = flag('--machine')
   ?? [last.machine, last.cores && `${last.cores} cores`, last.memoryGB && `${last.memoryGB} GB`, last.system]
     .filter(Boolean).join(', ');
 const commits = [...new Set(sessions.map((s) => s.commit).filter(Boolean))];
+const targets = [...new Set(sessions.map((s) => s.target).filter((t) => t > 0))].sort((a, b) => a - b);
+const runLength = targets.length === 0 ? 'a second'
+  : targets.length === 1 ? (targets[0] === 1 ? 'a second' : `${targets[0]} s`)
+    : `${targets[0]} to ${targets[targets.length - 1]} s`;
+// The load each run finished under, and the programs some cell of which was measured more than once.
+const loads = records.filter((r) => r.type === 'run' && typeof r.load === 'number').map((r) => r.load)
+  .sort((a, b) => a - b);
+const quantile = (q) => loads[Math.floor(q * (loads.length - 1))].toFixed(1);
+const cellCount = new Map();
+for (const r of records) {
+  if (r.type === 'cell') cellCount.set(`${r.program}/${r.column}`, (cellCount.get(`${r.program}/${r.column}`) ?? 0) + 1);
+}
+const again = new Set([...cellCount].filter(([, n]) => n > 1).map(([key]) => key.split('/')[0]));
+const conditions = [
+  loads.length ? `One machine, at a one-minute load average of ${quantile(0.5)} as the median run finished, `
+    + `${quantile(0.9)} or less for nine runs in ten` : 'One machine',
+  again.size ? `${again.size} program${again.size === 1 ? ' was' : 's were'} measured again, `
+    + 'the later cells replacing the earlier' : ''
+].filter(Boolean).join('; ');
 const mains = [...new Set(sessions.map((s) => s.mainCommit).filter(Boolean))].map((c) => c.slice(0, 7));
 const profile = last.profile ?? 'full';
 const setup = [
@@ -136,7 +165,8 @@ const setup = [
   { key: 'host', value: `Node ${last.versions?.node ?? process.version}` },
   { key: 'suite', value: `ecraven/r7rs-benchmarks, ${programs.length} programs (${profile} profile), the manifest's sizes` },
   { key: 'runs', value: String(records.filter((r) => r.type === 'run').length) },
-  { key: 'method', value: 'Each cell is the median of up to five runs of about a second, the columns taking turns' },
+  { key: 'method', value: `Each cell is the median of up to five runs, each calibrated to take about ${runLength}, the columns taking turns` },
+  { key: 'conditions', value: conditions },
   { key: 'commits', value: `scheme-js ${commits.join(', ')}${mains.length ? `; main ${mains.join(', ')}` : ''}` }
 ];
 

@@ -37,6 +37,7 @@
   .sx-small th, .sx-small td { text-align: right; padding: 4px 6px; border-bottom: 1px solid var(--color-border-line); }
   .sx-small th:first-child, .sx-small td:first-child, .sx-small th:nth-child(2), .sx-small td:nth-child(2) { text-align: left; }
   .sx-small th { font-weight: var(--cds-font-weight-medium); }
+  .sx-small td.sx-empty { text-align: left; color: var(--color-fg-muted); }
   .sx-list { margin: 0; padding-left: 1.1rem; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); line-height: 1.5; display: flex; flex-direction: column; gap: 2px; max-width: 80ch; }
   [data-dash-source-state=empty] { color: transparent; }
   [data-dash-source-state=refreshing] { opacity: .5; transition: opacity var(--cds-dur-slow); }
@@ -51,9 +52,10 @@
       <b data-source="headline" data-field="mainToAheadMax" data-row="0">—</b>× faster than <code>main</code>'s
       interpreter, class by class, and is faster than Gambit compiled to JavaScript in
       <b data-source="headline" data-field="beatsGambitJs" data-row="0">—</b> of
-      <b data-source="headline" data-field="classes" data-row="0">—</b> workload classes. The compiler tier, what
-      a program gets by default, still takes at least half as long again as compiling everything up front on
-      <b data-source="headline" data-field="tierLagging" data-row="0">—</b> programs.
+      <b data-source="headline" data-field="classes" data-row="0">—</b> workload classes.
+      <span id="takeaway-tier">The compiler tier, what a program gets by default, still takes at least half as
+      long again as compiling everything up front on
+      <b data-source="headline" data-field="tierLagging" data-row="0">—</b> <span id="takeaway-tier-noun">programs</span>.</span>
     </p>
     <ul class="sx-setup">
       <li><span data-source="setup" data-field="value" data-where="key=measured">—</span></li>
@@ -81,7 +83,7 @@
 
     <section class="sx-card" id="tier-gap">
       <h2>Where the tier lags compiling up front</h2>
-      <p class="sx-note">The programs on which the compiler tier, as <code>node repl.js</code> runs a program, takes at least half as long again per iteration as with every definition compiled before the clock starts. On the rest the two are level. The gap holds at ten times the iterations, so it is not warm-up.</p>
+      <p class="sx-note">The programs on which the compiler tier, as <code>node repl.js</code> runs a program, takes at least half as long again per iteration as with every definition compiled before the clock starts.</p>
       <table class="sx-small" data-source="tier_gap" data-row-key="program">
         <thead><tr>
           <th data-field="program">Program</th><th data-field="class">Class</th>
@@ -120,10 +122,10 @@
       <h2>How it was measured</h2>
       <p class="sx-note"><span data-source="setup" data-field="value" data-where="key=method">—</span>. Each column was calibrated to its own repetition count and timed inside the program with R7RS <code>current-jiffy</code>, as the suite's authors time every Scheme.</p>
       <ul class="sx-list">
-        <li>One machine, in use: other applications ran throughout, and the programs measured through load spikes were measured again.</li>
+        <li><span data-source="setup" data-field="value" data-where="key=conditions">—</span>.</li>
         <li>Every Scheme ran the same programs at the same sizes, the suite manifest's, smaller than upstream's for some programs.</li>
-        <li>The compiler tier's times include its compiling, spread over runs of about a second.</li>
-        <li>Chez and Petite Chez ran on upstream's Petite Chez wrapper, since Chez has no R7RS libraries; BiwaScheme and LIPS on preludes written for this comparison, their input given as data.</li>
+        <li>The compiler tier's times include its compiling, spread over each run's iterations.</li>
+        <li>Chez and Petite Chez ran on upstream's Petite Chez wrapper, since Chez has no R7RS libraries; BiwaScheme and LIPS on preludes written for this comparison, their input given as data; Kawa on one that only names it, with <code>--full-tailcalls</code> for R7RS's proper tail calls.</li>
         <li>Gambit, Racket, Chibi and Guile ran with upstream's own preludes and commands.</li>
         <li>Every run, the calibrating ones too, is kept in the repository under <code>benchmarks/results/</code>, with the commits <span data-source="setup" data-field="value" data-where="key=commits">—</span>.</li>
       </ul>
@@ -212,7 +214,7 @@
       const ahead = progression.filter((r) => r.column === 'sjs-ahead').map((r) => r.speedup);
       const gambit = standing.filter((r) => r.column === 'gambit-js');
       return [{
-        mainToAheadMin: Math.min(...ahead), mainToAheadMax: Math.max(...ahead),
+        mainToAheadMin: ahead.length ? Math.min(...ahead) : null, mainToAheadMax: ahead.length ? Math.max(...ahead) : null,
         beatsGambitJs: gambit.filter((r) => r.ratio > 1).length, classes: gambit.length,
         tierLagging: tier_gap.length
       }];
@@ -227,7 +229,8 @@
     'sjs-main': 'main', 'sjs-pure': 'pure', 'sjs-interp': 'interp', 'sjs-tier': 'tier', 'sjs-upfront': 'up front',
     'sjs-ahead': 'ahead', 'gambit-gsi': 'gsi', 'gambit-js': 'Gambit JS', 'gambit-c': 'Gambit C', 'racket': 'Racket',
     'racket-jit': 'Racket JIT', 'racket-interp': 'Racket int.', 'chez': 'Chez', 'petite': 'Petite', 'chibi': 'Chibi',
-    'guile': 'Guile', 'guile-interp': 'Guile int.', 'biwascheme': 'BiwaScheme', 'lips': 'LIPS', 'plain-js': 'plain JS'
+    'guile': 'Guile', 'guile-interp': 'Guile int.', 'kawa': 'Kawa', 'biwascheme': 'BiwaScheme', 'lips': 'LIPS',
+    'plain-js': 'plain JS'
   };
   window.sxTip = (tip, box, event, html) => {
     tip.replaceChildren(...html);
@@ -257,6 +260,15 @@
       const v = row ? row[el.dataset.field] : null;
       el.textContent = v === null || v === undefined ? '—'
         : el.dataset.field.startsWith('mainTo') ? sxFormat(v) : String(v);
+    }
+    // The tier's sentence says what this run found, the case of none included.
+    const lagging = row ? row.tierLagging : null;
+    const tier = document.getElementById('takeaway-tier');
+    if (lagging === 0) {
+      tier.textContent = 'The compiler tier, what a program gets by default, is within half as long again as '
+        + 'compiling everything up front on every program both ran.';
+    } else {
+      document.getElementById('takeaway-tier-noun').textContent = lagging === 1 ? 'program' : 'programs';
     }
     const s = dash.data('setup');
     for (const el of document.querySelectorAll('[data-source="setup"]')) {
@@ -489,6 +501,14 @@
     const body = document.getElementById('tier-gap-body');
     body.replaceChildren();
     if (g.status !== 'ok') return;
+    if (g.data.length === 0) {
+      const td = document.createElement('td');
+      td.colSpan = 5;
+      td.className = 'sx-empty';
+      td.textContent = 'None: on every program both ran, the tier is within half as long again.';
+      body.appendChild(document.createElement('tr')).appendChild(td);
+      return;
+    }
     for (const r of g.data) {
       const tr = document.createElement('tr');
       for (const v of [r.program, r.class, d3.format('.4~r')(r.tier), d3.format('.4~r')(r.upfront), `${d3.format('.2f')(r.ratio)}×`]) {

@@ -39,6 +39,15 @@
  *  - Guile, compiled with `guild compile -O3` and the result loaded, as upstream
  *    compiles it, and `guile-interp`, Guile's evaluator on the source, never
  *    compiled.
+ *  - Kawa, which compiles the program to JVM bytecode as it loads it and leaves
+ *    the rest to the JVM's JIT. Its upstream prelude is not vendored, so it
+ *    gets one of this project's (`r7rs/preludes/`), which only names it; the
+ *    program keeps its imports and reads its input from standard input, as
+ *    upstream gives it. It runs with `--full-tailcalls`, R7RS's proper tail
+ *    calls: by default Kawa turns only a procedure's calls to itself into
+ *    jumps, and any other call in tail position grows the Java stack, so that
+ *    `cpstak`, whose continuations call each other, ends in a
+ *    `StackOverflowError`, and `ray` gives a wrong answer.
  *  - Gambit compiled to C needs the C compiler Gambit was configured with,
  *    which Homebrew names by version (`gcc-13`): when that one is not installed,
  *    a link under its name to the newest `gcc-NN` there is, on the `PATH` of
@@ -248,7 +257,8 @@ function workerColumn(name, label, mode) {
  * A column of another Scheme's that writes the program as upstream assembles
  * it and runs it with its input on standard input.
  * @param {Object} spec - `name`, `label`, `command` (on `PATH`), `wrapper`
- *   (`assembleUpstream`'s), `extension`, and `run(file, ctx)` giving the
+ *   (`assembleUpstream`'s: upstream's prelude and postlude, or a prelude of
+ *   ours), `extension`, and `run(file, ctx)` giving the
  *   command and arguments, with optional `env` and `build(file, ctx)`, which
  *   builds the program and gives what `run` takes in place of the file.
  * @returns {Object} The column.
@@ -483,6 +493,11 @@ export const COLUMNS = [
     env: () => ({ ...process.env, GC_INITIAL_HEAP_SIZE: '100000000', GUILE_AUTO_COMPILE: '0' }),
     run: (file) => ['guile', ['--no-auto-compile', file]]
   }),
+  upstreamColumn({
+    name: 'kawa', label: 'Kawa, compiled to JVM bytecode', command: 'kawa', extension: '.scm',
+    wrapper: { ownPrelude: 'Kawa-prelude.scm' },
+    run: (file) => ['kawa', ['--full-tailcalls', file]]
+  }),
   embeddedColumn({
     name: 'biwascheme', label: 'BiwaScheme, interpreter (JavaScript)', prelude: 'BiwaScheme-prelude.scm',
     script: (ctx) => ctx.biwas ?? (ctx.biwas = realPathOf('biwas')),
@@ -507,7 +522,7 @@ export const COLUMNS = [
 /**
  * Makes a copy of the suite's `src/` in which the program `clock-probe` reports
  * its implementation's clock, for asking each column's clock the way it runs a
- * program.
+ * program, with the suite's `preludes/` beside it.
  * @param {string} dir - Where to make it.
  * @returns {string} The copy's root, a suite directory.
  */
@@ -518,6 +533,8 @@ export function makeProbeSuite(dir) {
     const link = path.join(root, 'src', file);
     if (!fs.existsSync(link)) fs.symlinkSync(path.join(R7RS_DIR, 'src', file), link);
   }
+  const preludes = path.join(root, 'preludes');
+  if (!fs.existsSync(preludes)) fs.symlinkSync(path.join(R7RS_DIR, 'preludes'), preludes);
   fs.writeFileSync(path.join(root, 'src', 'clock-probe.scm'), CLOCK_PROGRAM);
   return root;
 }
@@ -537,8 +554,8 @@ export const GROUPS = [
   {
     title: 'Compiling as the program runs',
     ours: ['sjs-tier'],
-    theirs: ['racket-jit', 'guile'],
-    about: "Racket's JIT mode compiles each function when it is first called; Guile runs code compiled to bytecode and compiles hot code to machine code"
+    theirs: ['racket-jit', 'guile', 'kawa'],
+    about: "Racket's JIT mode compiles each function when it is first called; Guile runs code compiled to bytecode and compiles hot code to machine code; Kawa compiles the program to JVM bytecode as it loads it, and the JVM compiles hot code to machine code"
   },
   {
     title: 'Compiled, on V8',

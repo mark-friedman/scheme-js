@@ -143,6 +143,7 @@ or another Scheme (`../lib/r7rs_columns.js`), chosen with `--columns`:
   - Chez Scheme compiled and Petite Chez interpreting;
   - Chibi;
   - Guile compiled with `-O3` and interpreting;
+  - Kawa, which compiles to JVM bytecode;
   - BiwaScheme and LIPS, Schemes written in JavaScript;
   - plain JavaScript;
 - `all`, or names separated by commas.
@@ -168,6 +169,14 @@ preludes and postludes, vendored in `src/`, and upstream's commands, but for the
   program — so each is given its input as data, as a program built ahead of time is.
 - **Guile** is compiled with upstream's `guild compile -O3`, to a file of its own, which is
   loaded; `guile-interp` runs the source with Guile's own compiling turned off.
+- **Kawa** gets a prelude of ours, in `preludes/`, which only names it: upstream's wrapper for
+  Kawa, if it has one, is not among the files vendored here. Otherwise it is given the program
+  as upstream gives it, imports kept and input on standard input, and runs it with
+  `kawa --full-tailcalls`, R7RS's proper tail calls. Without that, Kawa makes only a procedure's
+  calls to itself into jumps: `cpstak` runs out of Java stack and `ray` gives a wrong answer.
+  With it, Kawa 3.1.1 fails three programs of its own accord: `conform` and `parsing` are
+  compiled to bytecode the JVM rejects, in either mode, and `compiler` stops on a
+  `ClassCastException` that the default mode does not raise.
 - **Racket** compiles each program when it loads it, in each mode, where upstream runs
   `raco make` first: the time inside the program is the same, and the mode then applies to
   the program.
@@ -187,6 +196,8 @@ the program printed its result with, and what failed — and a `cell` record of 
 samples and median. `--resume` measures only the cells the file lacks, and with `--again`
 measures the programs `--only` names again, their new cells replacing the old;
 `--report-only FILE` reports from it; `--markdown FILE` writes the report as Markdown.
+Before each program it warns when the one-minute load average is above `--max-load`, by
+default half the cores: one program runs at a time, and until then it has a core to itself.
 
 ```
 node benchmarks/compare_r7rs.js --columns stock --profile full --out results.jsonl --markdown results.md
