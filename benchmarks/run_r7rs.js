@@ -113,7 +113,8 @@ function runIsolated(bench, count, useCompiler) {
  *   resolution: Object}} Per-iteration seconds and supporting detail.
  */
 function measure(bench, useCompiler) {
-  const c = calibrate((count) => runIsolated(bench, count, useCompiler), TARGET);
+  // A program that ignores its count is run at one, the count it does.
+  const c = calibrate((count) => runIsolated(bench, count, useCompiler), TARGET, null, bench.ignoresCount ? 0 : 4);
   const last = c.result;
   if (c.seconds === null) {
     return {

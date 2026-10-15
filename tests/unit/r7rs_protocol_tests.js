@@ -18,6 +18,7 @@ import {
   R7RS_DIR, assembleAhead, assembleEmbedded, assembleParts, assembleUpstream, buildInput, calibrate, importsOf,
   programGlue, withGlue, withoutImports, workingDirectory
 } from '../../benchmarks/lib/r7rs_protocol.js';
+import { R7RS_BENCHMARKS } from '../../benchmarks/r7rs/manifest.js';
 import { assert } from '../harness/helpers.js';
 
 /**
@@ -186,5 +187,18 @@ export function runR7rsProtocolTests(logger) {
     assert(logger, 'calibration starts at the count it is given', counts[0], 40);
     assert(logger, 'and goes on from there to one long enough', result.count, 100);
     assert(logger, 'reporting the time per iteration', Math.abs(result.seconds - 0.01) < 1e-12, true);
+  }
+
+  // === A program that ignores its count ===
+
+  {
+    // `equal` takes 0.45 s whatever count it is given; scaling the count
+    // would divide that by a count it never repeated.
+    const counts = [];
+    const result = calibrate((count) => { counts.push(count); return { seconds: 0.45 }; }, 1.0, null, 0, 1);
+    assert(logger, 'with no rounds, calibration runs once, at one', counts, [1]);
+    assert(logger, 'and the run is the time', result.seconds, 0.45);
+    const equal = R7RS_BENCHMARKS.find((b) => b.name === 'equal');
+    assert(logger, 'equal is marked as ignoring its count', equal.ignoresCount, true);
   }
 }

@@ -15929,3 +15929,43 @@ R156, and an annotation in `docs/r7rs_benchmark_results.md`).
 Tests: `tests/core/scheme/list_walk_tests.scm`, either side of the 32nd pair -- early hits in lists
 with improper tails and cycles, misses, each comparison made once, improper and circular lists of
 every procedure as errors, `list-set!`. Nothing under `src/` is JavaScript.
+
+# Task 117: `equal?` on large and deep structure (2026-10-15)
+
+The plan listed `equal` as `equal?` on circular structure, 10-12 s an iteration against Chez's 15 ms.
+Neither was so.
+
+**What the benchmark measures.** Its circular case is commented out upstream; it compares large and
+deep structures, shared and not. And it does its work once a run whatever the count: it passes
+`run-r7rs-benchmark` a count of 1 of its own, and the harness's count replaces its first input, which
+only the circular case read. Calibration raised each fast Scheme's count and divided the run by it --
+Chez's runs took 0.45 s at counts 1 to 20 alike -- so Chez's "15 ms" is a run of 0.43 s, Gambit's C's
+"0.85 ms" one of 0.24 s (finding R157). `benchmarks/r7rs/manifest.js` marks the program
+`ignoresCount`, and `compare_r7rs.js` and `run_r7rs.js` run such a program at a count of one, tested in
+`tests/unit/r7rs_protocol_tests.js`.
+
+**What changed in `equal?`.** Past its first budget of 1,000 pairs and vectors it had compared the rest
+as graphs alone, each pair through the union-find's hash table, and called itself for each car, so a
+structure 5,000 deep through its cars outgrew compiled code's stack room and moved its frames to the
+heap on every comparison. It now does what Adams and Dybvig's algorithm does, stretches compared as
+trees interleaved with stretches compared as graphs, the classes a union-find forest of records with
+path compression and union by size; and it walks pairs in a loop with the cdrs still to compare
+pending on a list, so no depth through cars takes stack, only vectors nested in vectors. The paper's
+stretches are 40 as graphs and 80 as trees; here a step as graphs, through a JavaScript `Map`, costs
+four or five as trees, and 400 as trees made the 5,000-deep comparison 1.8 times as fast as 80.
+
+**What it measured.** The program's five parts built ahead of time, before and after (ms): a shared
+graph 200 to 137, an unshared tree 294 to 65, vectors 26 to 29, shared trees in a long list 1,421 to
+833, the car chain 8,276 to 867; Chez 432 in all. A run of `equal`: built ahead of time 10.4 s to 1.91,
+compiled up front 12.1 to 2.74, the tier 12.4 to 2.78, the program interpreted 12.4 to 3.12 -- 4.4 times
+Chez's run, from 24, and faster than Racket's 1.6 s. Comparing as trees went from 44-50 ns a pair to
+13-23. In `docs/r7rs_benchmark_results.md`, *`equal`, 2026-10-15*, with the earlier claims annotated.
+
+Tests: `tests/core/scheme/equal_large_tests.scm`, everything past the first budget -- an unshared
+tree, a graph of 30! leaves, shared against unshared with the same unfolding, chains 5,000 and 50,000
+deep, cycles beginning past the budget and of 3,000 elements, a vector holding itself in a long list,
+each with a difference to find as well. Node: 9,791 passed, the functional suite crashing in the
+DevTools module ("did not become ready") at a load average of 14; that module alone passed 83 of 83 and
+the modules after it 102 of 102 (the same flake crashed task 127's run, whose suites were otherwise
+9,804 passed and, in the browser, 9,508). Browser 9,508 passed, 0 failed. Nothing under `src/` is
+JavaScript.

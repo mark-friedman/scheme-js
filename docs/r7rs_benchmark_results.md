@@ -21,6 +21,40 @@ target workload into every future decision — which is exactly how the eight mi
 
 ---
 
+## `equal`, 2026-10-15
+
+`equal?` past its first budget of 1,000 pairs and vectors had compared the rest as graphs alone,
+every pair through a hash table, and called itself for each car, so a structure 5,000 deep through
+its cars outgrew compiled code's stack room on every comparison. It now interleaves stretches as
+trees and as graphs, as Adams and Dybvig's algorithm does, and keeps the cdrs still to compare on a
+list, so that no depth takes stack (`src/core/scheme/equality.scm`).
+
+The program's five parts, each repeated as the program repeats it, built ahead of time, and the same
+in Chez Scheme, compiled as a top-level program (ms):
+
+| part | before | after | Chez |
+|---|---:|---:|---:|
+| 1, a graph of 100! leaves as a tree, 100 times | 200 | 137 | 30 |
+| 2, a tree of 13,700 pairs, nothing shared, 8 times | 294 | 65 | 21 |
+| 3, vectors of 1,000, 1,000 times | 26 | 29 | 4 |
+| 4, 2,000 of one shared tree against 2,000 of another, 2,000 times | 1,421 | 833 | 169 |
+| 5, 5,000 deep through cars, 5,000 times | 8,276 | 867 | 208 |
+| all | 10,217 | 1,931 | 432 |
+
+A run of `equal` under `compare_r7rs.js` (five each): built ahead of time 10.4 s to 1.91, compiled up
+front 12.1 to 2.74, the tier 12.4 to 2.78, the program interpreted 12.4 to 3.12.
+
+**The stocktake's figures for `equal` were divided by counts it never ran.** The program passes
+`run-r7rs-benchmark` a count of 1 of its own and does its work once a run; the harness's count
+replaces its first input, which only its circular case read, and that case is commented out
+upstream. Calibration found every native Scheme's run too short and raised the count -- Chez's runs
+took 0.45 s at counts 1, 2, 4, 9 and 20 alike -- and the time a run took was divided by it: Chez's
+"15 ms" is 0.43 s at a count of 28, Gambit's C's "0.85 ms" 0.24 s at 276, Gambit's interpreter's
+0.28 s at 318, Petite Chez's 0.44 s at 24. Ours and Racket's ran at a count of one and are right.
+The manifest now marks `equal` as ignoring its count, and the harness runs it at one. So, a run
+against a run: built ahead of time, ours is now 4.4 times Chez's, 8 times Gambit's C, and faster than
+Racket's 1.6 s. The program compares no circular structure at all.
+
 ## Where `sjscompiler`'s time goes, 2026-10-15
 
 `sjscompiler` built ahead of time and compiled up front, each run alone at the same counts, commit
@@ -307,6 +341,10 @@ place; level with them, or ahead, on bignums, which are V8's own `BigInt`.
   warm-up -- at ten times the count `scheme` still takes 1.16 ms an iteration under the tier against
   0.16 -- nor procedures left interpreted by name: the tier compiles all 94 of `scheme`'s. Recorded
   in `docs/compiler_plan.md`.
+> **2026-10-15:** not circular structure -- the program's circular case is commented out upstream --
+> and the natives' figures here are a run divided by a count the program ignores: Chez's run takes
+> 0.43 s, Gambit's C's 0.24. Ours is now 1.9 s built ahead of time (*`equal`, 2026-10-15*, above).
+
 - **`equal?` on circular structure** takes 10 to 12 s an iteration of `equal` in every configuration
   of ours that finishes it, where Gambit takes 0.88 ms, Chez 15 ms and Racket 1.6 s; Chibi takes
   25 s, and Guile does not finish.

@@ -56,6 +56,11 @@
  * @property {boolean} [inMeans] - False for a program that runs but measures
  *   nothing worth averaging, which a comparison reports and leaves out of its
  *   means.
+ * @property {boolean} [ignoresCount] - True for a program that does its work
+ *   once whatever the repetition count, which it passes nowhere: `equal`, whose
+ *   first input is the size of its circular case, commented out upstream. It is
+ *   run at a count of one, so that its time is not divided by a count it never
+ *   repeated.
  * @property {boolean} [writesFiles] - True for a program that writes many
  *   files where it runs, which then runs in a directory of its own
  *   (`workingDirectory` in `benchmarks/lib/r7rs_protocol.js`).
@@ -216,10 +221,10 @@ export const R7RS_BENCHMARKS = [
   },
 
   {
-    name: 'equal', workload: 'list', status: 'slow', params: null,
-    note: 'runs since equal? terminates on circular structure (R7RS 6.1), the program\'s '
-      + '"worst case for R5RS equal?"; but an iteration takes ~444 s interpreted and ~12 s '
-      + 'compiled, where Gambit takes 0.08 s'
+    name: 'equal', workload: 'list', status: 'slow', params: null, ignoresCount: true,
+    note: 'large and deep structures, shared and not; its circular case is commented out '
+      + 'upstream, and the count, which only that case read, repeats nothing; ~1.9 s a run '
+      + 'built ahead of time'
   },
 
   // --- Vectors and bytevectors ---------------------------------------------

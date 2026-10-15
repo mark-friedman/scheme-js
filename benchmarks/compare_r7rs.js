@@ -312,7 +312,10 @@ function measureProgram(bench, columns, ctx, done, write) {
     const hint = HINTS[column.name];
     const source = hint && cells.get(hint[0]);
     const start = source && source.count > 0 && source.samples.length > 0 ? Math.floor(source.count * hint[1]) : 1;
-    const c = calibrate((count) => runOnce(cell, count, 'calibrate'), TARGET, null, 4, start);
+    // A program that ignores its count is run at one, the count it does.
+    const c = bench.ignoresCount
+      ? calibrate((count) => runOnce(cell, count, 'calibrate'), TARGET, null, 0, 1)
+      : calibrate((count) => runOnce(cell, count, 'calibrate'), TARGET, null, 4, start);
     cell.count = c.count;
     cell.incorrect = Boolean(c.result.incorrect);
     cell.error = c.unmeasurable ? 'below clock resolution' : (c.result.error ?? null);

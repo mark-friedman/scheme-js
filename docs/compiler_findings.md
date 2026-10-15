@@ -4085,3 +4085,20 @@ list of twenty, each step's `car`, `eq?` and `cdr` with its guard, and the time 
 *Consequence:* the searches check as they go all the same, which an early hit in a long list repays
 (20 ns against 1,620 at the third of 1,000 elements), but what is left of `assq` is the primitive
 guards' (R153).
+
+**R157. The `equal` benchmark compares no circular structure, and its native figures were a run
+divided by a count it ignores.**
+
+Believed since the stocktake of 2026-10-12, and written in `compiler_plan.md` and
+`r7rs_benchmark_results.md`: that `equal` measured `equal?` on circular structure, and that Chez took
+15 ms an iteration of it and Gambit 0.85 ms, where we took 10-12 s, 700 to 12,000 times as long. Its
+circular case is commented out upstream. The program does its work once a run whatever the count: it
+passes `run-r7rs-benchmark` a count of 1 of its own, and the count the harness supplies replaces its
+first input, which only the circular case read. Calibration raised each fast Scheme's count until the
+run looked long enough -- Chez's run took 0.45 s at counts 1, 2, 4, 9 and 20 alike -- and divided the
+run by it: Chez's run is 0.43 s, Gambit's C's 0.24 s, where ours was 10.4 s built ahead of time, 24 and
+43 times as long. The `list` class's means against the natives counted the wrong figures.
+
+*Consequence:* the manifest marks `equal` as ignoring its count, and the harness runs it at one.
+`equal?` was still 24 times Chez, and now interleaves comparing as trees and as graphs and walks
+pairs without calling itself: 1.9 s a run, 4.4 times Chez's.
