@@ -185,6 +185,7 @@ export const schemeTestFiles = [
     'tests/core/scheme/control_tests.scm',
     'tests/core/scheme/exception_tests.scm',
     'tests/core/scheme/error_tests.scm',
+    'tests/core/scheme/list_walk_tests.scm',
     'tests/core/scheme/repl_tests.scm',
     'tests/core/scheme/parameter_tests.scm',
     'tests/core/scheme/hygiene_tests.scm',

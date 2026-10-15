@@ -67,6 +67,11 @@ at 11, and its 1.12x the other way was that. Against Chez's 13.2, an iteration p
 key at the front of a table walks all of it. V8 inlines that walk into `assq`, whose self time it
 is.
 
+> **Later the same day (task 127):** not most of it. With no `list?` at all in `assq`, `memq` and
+> `reverse`, `sjscompiler` was 4-5% faster, and with the searches checking as they go, level:
+> `list?`'s walk is a primitive's, about 1.2 ns an element, and `assq`'s time is its own search, about
+> 6 ns an element, each step's `car`, `eq?` and `cdr` guarded.
+
 **Up front, the same libraries are slower.** The window of the up-front run, 5.35 s against 4.79,
 holds 2.61 s in the prebuilt tables' library code against 1.95 s in the same procedures built ahead
 of time -- `assq` 866 ms against 630, `reverse` 240 against 178, `map-in-order` 162 against 106 --

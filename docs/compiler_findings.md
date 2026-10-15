@@ -4071,3 +4071,17 @@ compiler at 4.9 times Chez's time compiled up front, where an iteration past the
 *Consequence:* where a program's first iteration costs several of the rest, as a large program's does
 on V8, two columns are compared at the same count or by the cost of an iteration past the first, not
 by each one's time a second's run.
+
+**R156. `assq`'s time in `sjscompiler` was not its `list?` walk.**
+
+Believed in the profile of `sjscompiler` (task 116): that most of the 13% of the compiler's time
+`assq` took was the `list?` it called before searching, which walks the whole list and which V8
+inlines into it, so that searching as the list was checked would take most of it back. With `list?`
+gone from `assq`, `memq` and `reverse` altogether, unsoundly, the compiler ran 4-5% faster at most;
+with the searches checking the list as they go, level within 2%. `list?`'s walk is a primitive's
+JavaScript loop, about 1.2 ns an element; `assq`'s own search, compiled, about 6 ns an element on a
+list of twenty, each step's `car`, `eq?` and `cdr` with its guard, and the time is that.
+
+*Consequence:* the searches check as they go all the same, which an early hit in a long list repays
+(20 ns against 1,620 at the third of 1,000 elements), but what is left of `assq` is the primitive
+guards' (R153).

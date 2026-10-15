@@ -269,6 +269,77 @@
           (loop 0)))))
 
 ;; =============================================================================
+;; Walking a list R7RS requires to be a list
+;; =============================================================================
+;;
+;; A search given a list checks the list as it walks it, not by walking all of
+;; it first with `list?`: one that finds its element near the front of a long
+;; list stops there. (`length` and `reverse`, which walk all of a list
+;; anyway, check it first with `list?`, a primitive's walk being the quicker.) A tail that is neither a pair nor
+;; the empty list is an error where it is reached. A circular list would keep a
+;; search that never finds its element walking for ever, so once a walk has
+;; passed a list's first 32 pairs, the rest of the list is checked at once with
+;; `list?` and then walked unchecked: `list?`'s walk is a primitive's, quicker
+;; than compiled Scheme looking for a cycle a pair at a time, and most searches
+;; end before it. What is wrong with a list past the element a search finds
+;; goes unreported, as in Chez Scheme: R7RS calls such a list an error, and
+;; does not require it found.
+
+;; /**
+;;  * Raises the error a procedure gives for an argument that should have been a
+;;  * list.
+;;  * @param {string} who - The procedure.
+;;  * @param {*} obj - The argument.
+;;  */
+(define (not-a-list who obj)
+  (error (string-append who ": expected list") obj))
+
+;; /**
+;;  * Raises the error a procedure gives for an element of an association list
+;;  * that is not a pair.
+;;  * @param {string} who - The procedure.
+;;  * @param {*} entry - The element.
+;;  */
+(define (not-an-entry who entry)
+  (error (string-append who ": expected pair in alist") entry))
+
+;; /**
+;;  * An association list's element, which has to be a pair:
+;;  * `(alist-entry who entry)`. A macro, so that the test is made in the
+;;  * search's own loop: called as a procedure for every element, it took twice
+;;  * the time of the rest of `assq`'s search.
+;;  */
+(define-syntax alist-entry
+  (syntax-rules ()
+    ((_ who entry)
+     (let ((e entry))
+       (if (pair? e) e (not-an-entry who e))))))
+
+;; /**
+;;  * Searches a list, checking it as it goes:
+;;  * `(search-list who lst (pair) found? result)` binds `pair` to each pair
+;;  * of `lst` in turn, and is `result` for the first at which `found?` is
+;;  * true, or #f if there is none. `found?` is evaluated once for each pair
+;;  * reached. `who` names the procedure in an error.
+;;  */
+(define-syntax search-list
+  (syntax-rules ()
+    ((_ who lst (pair) found? result)
+     (let ((whole lst))
+       (let probe ((pair whole) (left 32))
+         (cond ((pair? pair)
+                (cond (found? result)
+                      ((> left 0) (probe (cdr pair) (- left 1)))
+                      ((list? pair)
+                       (let walk ((pair (cdr pair)))
+                         (cond ((null? pair) #f)
+                               (found? result)
+                               (else (walk (cdr pair))))))
+                      (else (not-a-list who whole))))
+               ((null? pair) #f)
+               (else (not-a-list who whole))))))))
+
+;; =============================================================================
 ;; Membership Procedures
 ;; =============================================================================
 
@@ -281,15 +352,7 @@
 ;;  * @return {list|boolean} Sublist or #f.
 ;;  */
 (define (memq obj lst)
-  (if (not (list? lst))
-      (error "memq: expected list" lst))
-  (letrec ((loop (lambda (l)
-                   (if (null? l)
-                       #f
-                       (if (eq? obj (car l))
-                           l
-                           (loop (cdr l)))))))
-    (loop lst)))
+  (search-list "memq" lst (l) (eq? obj (car l)) l))
 
 ;; /**
 ;;  * Return the sublist of list whose car is eqv? to obj.
@@ -300,15 +363,7 @@
 ;;  * @return {list|boolean} Sublist or #f.
 ;;  */
 (define (memv obj lst)
-  (if (not (list? lst))
-      (error "memv: expected list" lst))
-  (letrec ((loop (lambda (l)
-                   (if (null? l)
-                       #f
-                       (if (eqv? obj (car l))
-                           l
-                           (loop (cdr l)))))))
-    (loop lst)))
+  (search-list "memv" lst (l) (eqv? obj (car l)) l))
 
 ;; /**
 ;;  * Return the sublist of list whose car is equal? to obj.
@@ -321,16 +376,8 @@
 ;;  * @return {list|boolean} Sublist or #f.
 ;;  */
 (define (member obj lst . compare)
-  (if (not (list? lst))
-      (error "member: expected list" lst))
-  (let ((cmp (if (null? compare) equal? (car compare))))
-    (letrec ((loop (lambda (l)
-                     (if (null? l)
-                         #f
-                         (if (cmp obj (car l))
-                             l
-                             (loop (cdr l)))))))
-      (loop lst))))
+  (let ((same? (if (null? compare) equal? (car compare))))
+    (search-list "member" lst (l) (same? obj (car l)) l)))
 
 ;; =============================================================================
 ;; Association List Procedures
@@ -345,18 +392,7 @@
 ;;  * @return {pair|boolean} Association pair or #f.
 ;;  */
 (define (assq obj alist)
-  (if (not (list? alist))
-      (error "assq: expected list" alist))
-  (letrec ((loop (lambda (l)
-                   (if (null? l)
-                       #f
-                       (let ((pair (car l)))
-                         (if (not (pair? pair))
-                             (error "assq: expected pair in alist" pair))
-                         (if (eq? obj (car pair))
-                             pair
-                             (loop (cdr l))))))))
-    (loop alist)))
+  (search-list "assq" alist (l) (eq? obj (car (alist-entry "assq" (car l)))) (car l)))
 
 ;; /**
 ;;  * Return the first element of alist whose car is eqv? to obj.
@@ -367,18 +403,7 @@
 ;;  * @return {pair|boolean} Association pair or #f.
 ;;  */
 (define (assv obj alist)
-  (if (not (list? alist))
-      (error "assv: expected list" alist))
-  (letrec ((loop (lambda (l)
-                   (if (null? l)
-                       #f
-                       (let ((pair (car l)))
-                         (if (not (pair? pair))
-                             (error "assv: expected pair in alist" pair))
-                         (if (eqv? obj (car pair))
-                             pair
-                             (loop (cdr l))))))))
-    (loop alist)))
+  (search-list "assv" alist (l) (eqv? obj (car (alist-entry "assv" (car l)))) (car l)))
 
 ;; /**
 ;;  * Return the first element of alist whose car is equal? to obj.
@@ -390,19 +415,8 @@
 ;;  * @return {pair|boolean} Association pair or #f.
 ;;  */
 (define (assoc obj alist . compare)
-  (if (not (list? alist))
-      (error "assoc: expected list" alist))
-  (let ((cmp (if (null? compare) equal? (car compare))))
-    (letrec ((loop (lambda (l)
-                     (if (null? l)
-                         #f
-                         (let ((pair (car l)))
-                           (if (not (pair? pair))
-                               (error "assoc: expected pair in alist" pair))
-                           (if (cmp obj (car pair))
-                               pair
-                               (loop (cdr l))))))))
-      (loop alist))))
+  (let ((same? (if (null? compare) equal? (car compare))))
+    (search-list "assoc" alist (l) (same? obj (car (alist-entry "assoc" (car l)))) (car l))))
 
 ;; =============================================================================
 ;; List Accessors and Utilities
@@ -415,13 +429,14 @@
 ;;  * @returns {integer} Length of the list.
 ;;  */
 (define (length lst)
+  ;; A length walks all of the list, so `list?`, the primitive's quicker walk,
+  ;; checks it first, and the count needs no checks of its own.
   (if (not (list? lst))
-      (error "length: expected list" lst))
-  (letrec ((loop (lambda (l count)
-                   (if (null? l)
-                       count
-                       (loop (cdr l) (+ count 1))))))
-    (loop lst 0)))
+      (not-a-list "length" lst))
+  (let count ((l lst) (n 0))
+    (if (null? l)
+        n
+        (count (cdr l) (+ n 1)))))
 
 ;; /**
 ;;  * Returns the kth element of a list (0-indexed).
@@ -472,13 +487,13 @@
 ;;  * @returns {list} Reversed list.
 ;;  */
 (define (reverse lst)
+  ;; Checked first, as `length` is: it walks all of the list.
   (if (not (list? lst))
-      (error "reverse: expected list" lst))
-  (letrec ((loop (lambda (l result)
-                   (if (null? l)
-                       result
-                       (loop (cdr l) (cons (car l) result))))))
-    (loop lst '())))
+      (not-a-list "reverse" lst))
+  (let loop ((l lst) (result '()))
+    (if (null? l)
+        result
+        (loop (cdr l) (cons (car l) result)))))
 
 ;; /**
 ;;  * Creates a shallow copy of a list.
@@ -520,13 +535,17 @@
 ;;  * @returns {unspecified}
 ;;  */
 (define (list-set! lst k obj)
-  (if (not (list? lst))
-      (error "list-set!: expected list" lst))
   (if (not (integer? k))
       (error "list-set!: expected integer index" k))
-  (if (or (< k 0) (>= k (length lst)))
+  (if (< k 0)
       (error "list-set!: index out of range" k))
-  (if (= k 0)
-      (set-car! lst obj)
-      (list-set! (cdr lst) (- k 1) obj)))
+  ;; Walking k pairs ends however the list does, so it needs only each pair
+  ;; checked as it is reached.
+  (let walk ((l lst) (i k))
+    (cond ((not (pair? l))
+           (if (null? l)
+               (error "list-set!: index out of range" k)
+               (not-a-list "list-set!" lst)))
+          ((= i 0) (set-car! l obj))
+          (else (walk (cdr l) (- i 1))))))
 

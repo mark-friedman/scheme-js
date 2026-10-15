@@ -15901,3 +15901,31 @@ their own data. Recorded in the plan, not yet a task.
 timed run, by function and by origin -- the collector, each runtime file, and each unit of a program
 built ahead of time. The figures are in `docs/r7rs_benchmark_results.md`, *Where `sjscompiler`'s time
 goes*. Nothing under `src/` changed.
+
+# Task 127: searches that stop where they find their element (2026-10-15)
+
+Found profiling `sjscompiler` (116): `memq`, `memv`, `member`, `assq`, `assv` and `assoc` each walked
+their whole list with `list?` before searching it, so a search for an element near the front of a long
+list walked all of it; `length` and `reverse` walked it twice and `list-set!` three times.
+
+**What changed.** The six searches are one macro, `search-list` in `src/core/scheme/list.scm`, which
+checks the list as it walks it: each of its first 32 pairs as it is reached, then the rest once with
+`list?`, so that a circular list still ends in an error rather than a search for ever, and then the
+rest unchecked. A tail that is not a list is an error where it is reached, and what is wrong with a
+list past the element found goes unreported, as in Chez Scheme. An association list's element is
+checked by a macro too, `alist-entry`: as a procedure called for each element it doubled `assq`'s
+time. `list-set!` walks the k pairs it needs, once.
+
+**What it measured.** Built ahead of time, `memq` at the third of 1,000 elements went from 1,620 ns
+to 20, a miss in 1,000 from 3,750 to 3,650, `assq`'s miss in 20 from 126 to 110, and its hit at the
+third from 59 to 25. The compiler as a program was level within 2%, and 19 canonical programs that
+search lists, built ahead of time with each version at one count, within ±5%: their searches are short
+or miss. `length` and `reverse` checked as they walked made `destruc` and `paraffins` 4% slower, so they
+keep `list?` first, a primitive's walk, about 1.2 ns an element, which beats a check in compiled
+Scheme when the whole list is walked anyway. The 13% of the compiler's time in `assq` is its search,
+about 6 ns an element with each step's primitives guarded, not the `list?` walk 116 blamed (finding
+R156, and an annotation in `docs/r7rs_benchmark_results.md`).
+
+Tests: `tests/core/scheme/list_walk_tests.scm`, either side of the 32nd pair -- early hits in lists
+with improper tails and cycles, misses, each comparison made once, improper and circular lists of
+every procedure as errors, `list-set!`. Nothing under `src/` is JavaScript.
