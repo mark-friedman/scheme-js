@@ -164,7 +164,7 @@ const GROUPS = [
   },
   {
     name: 'records',
-    about: 'a record\'s constructor, accessor, modifier and predicate, beside a pair\'s (tasks 54 and 109), and fields read after calls (111)',
+    about: 'a record\'s constructor, accessor, modifier and predicate, beside a pair\'s (tasks 54 and 109), fields read after calls (111), and the procedures passed as values, which compiled code calls rather than doing what they do (118)',
     definitions: `
       (define-record-type point (make-point x y) point? (x point-x set-point-x!) (y point-y set-point-y!))
       (define-record-type quad (make-quad a b c d) quad? (a quad-a) (b quad-b) (c quad-c) (d quad-d))
@@ -182,6 +182,11 @@ const GROUPS = [
       (define (make-four a) (set! made (make-quad a a a a)) 1)
       (define (make-one-of-two a) (set! made (make-partial a)) 1)
       (define (make-pair a) (set! made (cons a a)) 1)
+      ;; A record's procedures passed as values, as a record type made inside a
+      ;; procedure has them: compiled code calls them, each the record type's own.
+      (define (make-via make a) (set! made (make a a)) 1)
+      (define (read-via read p) (if (eq? (read p) 'a) 0 1))
+      (define (write-via write p) (write p 2) 1)
       ;; A loop of several arms, each calling and then reading fields, as an
       ;; interpreter's dispatch loop does: what a frame saved at each call is
       ;; what liveness finds live there, read on the fast path only if the
@@ -209,6 +214,9 @@ const GROUPS = [
       ['a predicate, of what is not its record', '(of-type a-pair)'],
       ['four predicates in a cond, the last true', '(dispatch a-label)'],
       ['car, a field read inline, for comparison', '(pair-field a-pair)'],
+      ['a constructor passed as a value: two fields', '(make-via make-point key-a)'],
+      ['an accessor passed as a value', '(read-via point-x a-point)'],
+      ['a modifier passed as a value', '(write-via set-point-y! a-point)'],
       ['fields read after calls, in a loop of three arms, eight times round', '(arms a-label 8)']
     ]
   },

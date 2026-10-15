@@ -21,7 +21,27 @@ target workload into every future decision — which is exactly how the eight mi
 
 ---
 
-## `equal`, 2026-10-15
+## `gcbench`, 2026-10-15
+
+Profiled built ahead of time at one iteration (`benchmarks/summarize_profile.js`), `gcbench` spent 3%
+of its 6.5 s in the garbage collector and 60% in the runtime's record procedures: the class every
+record type's records are made by, 38% alone, setting each field by a name held in a variable, and the
+constructor, accessor and modifier, one function each for every record type
+(`src/core/primitives/record.js`). Its record type is defined inside the procedure `gcbench`, so the
+record procedures are local, and compiled code calls them rather than making and reading the records
+itself, which it does for a global holding one when the code is compiled (task 109); an ahead build,
+compiling the program before running it, never sees one either. Moved to the top level, the record
+type ran no faster built ahead of time.
+
+Each record type's class and procedures are now made from text for it, its fields named in its code,
+where the host allows `new Function`, and the generic ones remain where a strict
+Content-Security-Policy forbids it. A run built ahead of time, three each: 6.48, 6.49, 6.38 s before;
+1.32, 1.34, 1.34 after -- against Racket's 1.0, Chez's 0.46 and Gambit's C 5.4. The class must be
+declared under its name: named by a computed key, or renamed, V8 did not inline its constructor, and the
+run took 1.9 s. `sjscompiler` built ahead of time ran 2.5% faster, and in `run_codegen.js`'s `records`
+group, a constructor passed as a value went from 64 ns a call to 27 compiled, an accessor from 9.6 to
+5.5, and making a record interpreted from 410 ns to 359; what compiled code does itself was level.
+
 
 `equal?` past its first budget of 1,000 pairs and vectors had compared the rest as graphs alone,
 every pair through a hash table, and called itself for each car, so a structure 5,000 deep through
@@ -350,6 +370,10 @@ place; level with them, or ahead, on bignums, which are V8's own `BigInt`.
   25 s, and Guile does not finish.
 - **`gcbench`**, allocation and collection: 5.8 s an iteration against Gambit's C 5.4 s, Racket's
   1.0 s, Chez's 0.46 s.
+
+  > **2026-10-15:** not allocation and collection, which took 3% of it: its record type is made inside
+  > a procedure, and the runtime's record procedures for every type were 60%. With each record type's
+  > own, 1.33 s built ahead of time (*`gcbench`, 2026-10-15*, above).
 - **Strings** are a class we lead in: `string` 1.45 ms against Chez's 8.3 and Gambit's 4.7 compiled,
   since its operations are JavaScript's on whole strings.
 

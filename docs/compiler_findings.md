@@ -4102,3 +4102,19 @@ run by it: Chez's run is 0.43 s, Gambit's C's 0.24 s, where ours was 10.4 s buil
 *Consequence:* the manifest marks `equal` as ignoring its count, and the harness runs it at one.
 `equal?` was still 24 times Chez, and now interleaves comparing as trees and as graphs and walks
 pairs without calling itself: 1.9 s a run, 4.4 times Chez's.
+
+**R158. `gcbench`'s time was not allocation and collection.**
+
+Believed since the stocktake of 2026-10-12, and written in the plan's task for it: that `gcbench`, 5.8
+s an iteration compiled against Chez's 0.46, was slow at allocating and collecting, and might be V8's
+collector, which nothing here could change. Profiled built ahead of time, the collector took 3% of
+the run; the runtime's record procedures took 60%, the class that made every record type's records
+38% alone. Its record type is made inside a procedure, so its procedures are local values, and
+compiled code made and read its records only for a global it saw holding a record procedure when it
+compiled -- which an ahead build, compiling before the program runs, never sees, so the record type
+moved to the top level ran no faster. The generic procedures set and read a field by a name held in a
+variable, one site for every record type, which V8 does not specialise.
+
+*Consequence:* each record type's class and procedures are made from text for it where `new Function`
+is allowed: 6.5 s to 1.33. What compiled code does itself for records stays, for the call it saves;
+an ahead build still does not know the program's own record types.

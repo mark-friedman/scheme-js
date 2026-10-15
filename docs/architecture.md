@@ -526,6 +526,8 @@ compile the page's own code as it runs (`src/compiler/tier.scm`, attached by `sr
 │       ├── r7rs_compare_tests.js   # The benchmark harness's arithmetic
 │       ├── r7rs_protocol_tests.js  # Assembling the canonical suite's runs for each Scheme, glue included (Node only)
 │       ├── sjscompiler_tests.js    # The suite's program made of the compiler is current, with glue for every column (Node only)
+│       ├── summarize_profile_tests.js # The profile summary's window and an ahead build's units (Node only)
+│       ├── record_code_tests.js    # Each record type's procedures made from text, and the same without code generation
 │       └── page_libraries_tests.js # Loading libraries as a page does: restored, stale, not shipped
 │
 ├── docs/

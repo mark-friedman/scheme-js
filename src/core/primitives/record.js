@@ -87,6 +87,83 @@ function constructorFieldNames(rtd, fieldNames, tags) {
 }
 
 // ============================================================================
+// Each record type's own code
+// ============================================================================
+//
+// A record type's class, constructors, accessors and modifiers are made from
+// text for that record type where the host allows it, each reading and writing
+// its fields by names written into its code. The generic ones, below, are one
+// function for every record type, which reads and writes a field by a name it
+// holds in a variable, a property access V8 cannot specialise once it has seen
+// more than a few record types: `gcbench` in the canonical suite, whose record
+// type is made inside a procedure, where compiled code cannot make and read its
+// records itself, spent 60% of its time in them, 6.4 s a run against 1.3 with
+// code of its own for its type. The generic ones remain for a host that forbids
+// `new Function`, as a strict Content-Security-Policy does.
+
+/**
+ * A function made from text, or null where the host forbids code generation.
+ * A syntax error is a mistake in the text, and is thrown.
+ * @param {string[]} params - The names the text is given values under.
+ * @param {string} body - The text: a function body returning what is made.
+ * @param {Array} values - The values.
+ * @returns {Function|null}
+ */
+function madeFromText(params, body, values) {
+    let maker;
+    try {
+        maker = new Function(...params, body);
+    } catch (e) {
+        if (e instanceof SyntaxError) throw e;
+        return null;
+    }
+    return maker(...values);
+}
+
+/** Words a class may not be named, in the strict code a class is. */
+const RESERVED_WORDS = new Set([
+    'arguments', 'await', 'break', 'case', 'catch', 'class', 'const', 'continue', 'debugger',
+    'default', 'delete', 'do', 'else', 'enum', 'eval', 'export', 'extends', 'false', 'finally',
+    'for', 'function', 'if', 'implements', 'import', 'in', 'instanceof', 'interface', 'let', 'new',
+    'null', 'package', 'private', 'protected', 'public', 'return', 'static', 'super', 'switch',
+    'this', 'throw', 'true', 'try', 'typeof', 'var', 'void', 'while', 'with', 'yield'
+]);
+
+/**
+ * The name a record type's class is declared under: the record type's, each
+ * character JavaScript does not allow in a name made `_`, and `_` before
+ * one that would still begin with a digit or be a reserved word. A class
+ * declared under its name, not named afterwards: V8 would not inline the
+ * constructor of a class named by a computed key, or renamed, and `gcbench`
+ * took 1.9 s a run so against 1.3.
+ * @param {string} typeName - The record type's name.
+ * @returns {string}
+ */
+function classIdentifier(typeName) {
+    const name = typeName.replace(/[^a-zA-Z0-9_$]/g, '_');
+    return /^[0-9]/.test(name) || RESERVED_WORDS.has(name) || name === '' ? `_${name}` : name;
+}
+
+/**
+ * Parameter names for the arguments of a record procedure made from text.
+ * @param {number} n - How many.
+ * @returns {string[]}
+ */
+function argumentNames(n) {
+    return Array.from({ length: n }, (_, i) => `a${i}`);
+}
+
+/**
+ * The text of the notes a constructor made from text leaves for its inexact
+ * arguments, as `noteConstructorStores` leaves them.
+ * @param {string[]} args - The arguments' names.
+ * @returns {string}
+ */
+function constructorNotesText(args) {
+    return args.map((a, i) => `if (${a} instanceof Flonum) noteSchemeStore(record, tagNames[${i}], ${a});`).join(' ');
+}
+
+// ============================================================================
 // Record primitives
 // ============================================================================
 
@@ -105,32 +182,34 @@ export const recordPrimitives = {
         const typeName = isString(name) ? stringValue(name) : name.name;
         const fieldNames = toArray(fields).map(s => s.name);
 
-        // Sanitize name for use as JS class name (replace <> and other invalid chars)
-        const jsClassName = typeName.replace(/[^a-zA-Z0-9_$]/g, '_');
+        const jsClassName = classIdentifier(typeName);
 
-        // Fields are set by name rather than written into generated source:
-        // Scheme field names such as `type-test` or `ordered?` are not
-        // JavaScript identifiers. A computed key names the class, so it shows
-        // up under the record type's name in a debugger, without `new
-        // Function` -- which a strict Content-Security-Policy forbids.
+        // The class is named for the record type, so it shows up under that
+        // name in a debugger and in an error's message; a field's name is a
+        // string literal, since Scheme field names such as `type-test` or
+        // `ordered?` are not JavaScript identifiers.
         //
         // It sets as many fields as it is given arguments, in field order,
         // and with none sets none: compiled code makes a record so and sets
         // every field itself, by name, a site of its own (`record-make`
-        // in emit.scm), where this loop, one site for every record type, cost
-        // a record of four fields 37 ns more. Every constructor sets every
-        // field, in field order, so that all records of a type share one
-        // shape.
-        const ClassConstructor = {
-            [jsClassName]: class {
-                constructor(...args) {
-                    const count = Math.min(args.length, fieldNames.length);
-                    for (let i = 0; i < count; i++) {
-                        this[fieldNames[i]] = args[i];
+        // in emit.scm). Every constructor sets every field, in field order,
+        // so that all records of a type share one shape.
+        const args = argumentNames(fieldNames.length);
+        const ClassConstructor = madeFromText([],
+            `return class ${jsClassName} { constructor(${args.join(', ')}) { ${
+                fieldNames.map((f, i) => `if (arguments.length > ${i}) this[${JSON.stringify(f)}] = ${args[i]};`).join(' ')
+            } } };`,
+            [])
+            ?? {
+                [jsClassName]: class {
+                    constructor(...args) {
+                        const count = Math.min(args.length, fieldNames.length);
+                        for (let i = 0; i < count; i++) {
+                            this[fieldNames[i]] = args[i];
+                        }
                     }
                 }
-            }
-        }[jsClassName];
+            }[jsClassName];
         Object.defineProperty(ClassConstructor, 'schemeName', { get: () => typeName });
         ClassConstructor[RECORD_FIELDS] = fieldNames;
         return ClassConstructor;
@@ -172,32 +251,45 @@ export const recordPrimitives = {
             const procName = name ? name.name : `${rtd.schemeName} constructor`;
             const inFieldOrder = arity === fieldNames.length &&
                 tagNames.every((tag, i) => tag === fieldNames[i]);
+            const args = argumentNames(arity);
+            const shared = ['rtd', 'arity', 'procName', 'SchemeArityError', 'Flonum', 'noteSchemeStore', 'tagNames'];
+            const values = [rtd, arity, procName, SchemeArityError, Flonum, noteSchemeStore, tagNames];
+            const arityCheck = 'if (arguments.length !== arity) throw new SchemeArityError(procName, arity, arity, arguments.length);';
             if (inFieldOrder) {
-                ctor = function (...args) {
-                    if (args.length !== arity) {
-                        throw new SchemeArityError(procName, arity, arity, args.length);
-                    }
-                    const record = new rtd(...args);
-                    noteConstructorStores(record, tagNames, args);
-                    return record;
-                };
+                ctor = madeFromText(shared,
+                    `const ctor = function (${args.join(', ')}) { ${arityCheck} `
+                    + `const record = new rtd(${args.join(', ')}); ${constructorNotesText(args)} return record; }; return ctor;`,
+                    values)
+                    ?? function (...args) {
+                        if (args.length !== arity) {
+                            throw new SchemeArityError(procName, arity, arity, args.length);
+                        }
+                        const record = new rtd(...args);
+                        noteConstructorStores(record, tagNames, args);
+                        return record;
+                    };
             } else {
                 // Each field's argument, in field order, or -1 for a field
                 // the constructor leaves out, which is set undefined: every
                 // field set, in field order, so all records of the type share
                 // one shape.
                 const argumentOf = fieldNames.map(field => tagNames.indexOf(field));
-                ctor = function (...args) {
-                    if (args.length !== arity) {
-                        throw new SchemeArityError(procName, arity, arity, args.length);
-                    }
-                    const record = new rtd();
-                    for (let i = 0; i < fieldNames.length; i++) {
-                        record[fieldNames[i]] = argumentOf[i] < 0 ? undefined : args[argumentOf[i]];
-                    }
-                    noteConstructorStores(record, tagNames, args);
-                    return record;
-                };
+                ctor = madeFromText(shared,
+                    `const ctor = function (${args.join(', ')}) { ${arityCheck} const record = new rtd(); `
+                    + fieldNames.map((f, i) => `record[${JSON.stringify(f)}] = ${argumentOf[i] < 0 ? 'undefined' : args[argumentOf[i]]};`).join(' ')
+                    + ` ${constructorNotesText(args)} return record; }; return ctor;`,
+                    values)
+                    ?? function (...args) {
+                        if (args.length !== arity) {
+                            throw new SchemeArityError(procName, arity, arity, args.length);
+                        }
+                        const record = new rtd();
+                        for (let i = 0; i < fieldNames.length; i++) {
+                            record[fieldNames[i]] = argumentOf[i] < 0 ? undefined : args[argumentOf[i]];
+                        }
+                        noteConstructorStores(record, tagNames, args);
+                        return record;
+                    };
             }
             ctor[RECORD_MAKES] = constructorKey(fieldNames, tagNames);
             ctor[RECORD_TYPE] = rtd;
@@ -231,15 +323,20 @@ export const recordPrimitives = {
      */
     'record-accessor': (rtd, field) => {
         const fieldName = field.name;
-        const acc = (obj) => {
-            if (!(obj instanceof rtd)) {
-                throw new SchemeTypeError(`${fieldName} accessor`, 1, rtd.name, obj);
-            }
-            // An integer JavaScript wrote reads as exact; a flonum Scheme
-            // stored reads as itself. Anything but a number reads as it is.
-            const value = obj[fieldName];
-            return typeof value === 'number' ? storedToScheme(obj, fieldName, value) : value;
-        };
+        // An integer JavaScript wrote reads as exact; a flonum Scheme stored
+        // reads as itself. Anything but a number reads as it is.
+        const acc = madeFromText(['rtd', 'SchemeTypeError', 'storedToScheme', 'fieldName'],
+            `const acc = (obj) => { if (!(obj instanceof rtd)) throw new SchemeTypeError(fieldName + ' accessor', 1, rtd.name, obj); `
+            + `const value = obj[${JSON.stringify(fieldName)}]; `
+            + `return typeof value === 'number' ? storedToScheme(obj, fieldName, value) : value; }; return acc;`,
+            [rtd, SchemeTypeError, storedToScheme, fieldName])
+            ?? ((obj) => {
+                if (!(obj instanceof rtd)) {
+                    throw new SchemeTypeError(`${fieldName} accessor`, 1, rtd.name, obj);
+                }
+                const value = obj[fieldName];
+                return typeof value === 'number' ? storedToScheme(obj, fieldName, value) : value;
+            });
         acc[SCHEME_PRIMITIVE] = true;
         acc[RECORD_READS] = fieldName;
         acc[RECORD_TYPE] = rtd;
@@ -254,13 +351,17 @@ export const recordPrimitives = {
      */
     'record-modifier': (rtd, field) => {
         const fieldName = field.name;
-        const mod = (obj, val) => {
-            if (!(obj instanceof rtd)) {
-                throw new SchemeTypeError(`${fieldName} modifier`, 1, rtd.name, obj);
-            }
-            obj[fieldName] = val;
-            noteSchemeStore(obj, fieldName, val);
-        };
+        const mod = madeFromText(['rtd', 'SchemeTypeError', 'noteSchemeStore', 'fieldName'],
+            `const mod = (obj, val) => { if (!(obj instanceof rtd)) throw new SchemeTypeError(fieldName + ' modifier', 1, rtd.name, obj); `
+            + `obj[${JSON.stringify(fieldName)}] = val; noteSchemeStore(obj, fieldName, val); }; return mod;`,
+            [rtd, SchemeTypeError, noteSchemeStore, fieldName])
+            ?? ((obj, val) => {
+                if (!(obj instanceof rtd)) {
+                    throw new SchemeTypeError(`${fieldName} modifier`, 1, rtd.name, obj);
+                }
+                obj[fieldName] = val;
+                noteSchemeStore(obj, fieldName, val);
+            });
         mod[SCHEME_PRIMITIVE] = true;
         mod[RECORD_WRITES] = fieldName;
         mod[RECORD_TYPE] = rtd;

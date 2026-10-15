@@ -15969,3 +15969,39 @@ DevTools module ("did not become ready") at a load average of 14; that module al
 the modules after it 102 of 102 (the same flake crashed task 127's run, whose suites were otherwise
 9,804 passed and, in the browser, 9,508). Browser 9,508 passed, 0 failed. Nothing under `src/` is
 JavaScript.
+
+# Task 118: `gcbench` was records, not allocation (2026-10-15)
+
+`gcbench` took 5.8 s an iteration compiled against Chez's 0.46, and the plan took it for allocation and
+collection, perhaps V8's collector. Profiled built ahead of time (`benchmarks/summarize_profile.js`),
+the collector took 3% of the run and the runtime's record procedures 60%: the class every record type's
+records were made by, 38% alone, setting each field by a name it held in a variable, and the generic
+constructor, accessor and modifier, one function each for every record type (finding R158). `gcbench`
+defines its record type inside a procedure, so its procedures are local values that compiled code calls,
+where for a global it has seen holding one it makes and reads the records itself (task 109); an ahead
+build compiles the program before it runs, so it never sees one, and the record type moved to the top
+level ran no faster.
+
+**What changed.** `src/core/primitives/record.js` makes each record type's class, constructors,
+accessors and modifiers from text for that type, its fields named in its code, where the host allows
+`new Function`; the generic ones stay for a strict Content-Security-Policy, which forbids it. A syntax
+error in the text is thrown rather than taken for a forbidding host. The class is declared under its
+name -- the record type's, characters JavaScript does not allow made `_`, and `_` before one that
+would begin with a digit or be a reserved word -- since V8 did not inline the constructor of a class
+named by a computed key, or renamed, and `gcbench` then took 1.9 s.
+
+**What it measured.** `gcbench` built ahead of time 6.48, 6.49 and 6.38 s a run before, 1.32, 1.34 and
+1.34 after, against Racket's 1.0 and Chez's 0.46. `sjscompiler` built ahead of time 2.5% faster. In
+`run_codegen.js`'s `records` group, whose new workloads pass a record's procedures as values, a
+constructor so called went from 64 ns to 27 compiled and an accessor from 9.6 to 5.5; making a record
+interpreted from 410 ns to 359; what compiled code does itself for a record, level.
+
+Tests: `tests/unit/record_code_tests.js` makes a record type with names that are not JavaScript's and
+uses its procedures with code generation allowed and forbidden, the two alike, and checks that the
+procedures made from text are the type's own; `tests/core/scheme/record_tests.scm` gains such names
+and a record type made inside a procedure. Node 9,930 passed, 0 failed; browser 9,528 passed, 0 failed.
+
+JavaScript under `src/`: in `record.js`, `madeFromText`, `argumentNames`, `constructorNotesText`,
+`classIdentifier` and the per-type text of the four record primitives -- the value representation and
+the primitives that operate on it, and code generation with `new Function`, both of which the project's
+rules keep in JavaScript.

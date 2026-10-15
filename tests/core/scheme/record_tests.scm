@@ -122,3 +122,53 @@
               (let ()
                 (define-record-type Twice (make-twice x x) twice? (x twice-x))
                 make-twice)))
+
+;; /**
+;;  * A record type whose name and field names are not JavaScript identifiers,
+;;  * and one of whose field names is a JavaScript word: each record type's
+;;  * class and procedures are made for it, and must take any Scheme names.
+;;  * @field type-test
+;;  * @field ordered?
+;;  * @field class
+;;  */
+(define-record-type 2d-thing
+  (make-2d-thing type-test ordered? class)
+  2d-thing?
+  (type-test thing-type-test)
+  (ordered? thing-ordered? set-thing-ordered?!)
+  (class thing-class))
+
+(test-group "Record names that are not JavaScript's"
+  (define t (make-2d-thing 'a #t 'c))
+  (test "a field named with a hyphen" 'a (thing-type-test t))
+  (test "a field named with a question mark" #t (thing-ordered? t))
+  (test "a field named as a JavaScript word" 'c (thing-class t))
+  (set-thing-ordered?! t #f)
+  (test "set by its modifier" #f (thing-ordered? t))
+  (test "the predicate" #t (2d-thing? t)))
+
+(test-group "A record type made inside a procedure"
+  ;; As `gcbench` makes its nodes: a new record type each call, its procedures
+  ;; local to the call.
+  (define (tree-sum depth)
+    (define-record-type node
+      (make-node left right)
+      node?
+      (left node-left set-node-left!)
+      (right node-right))
+    (define (build d) (if (= d 0) 1 (make-node (build (- d 1)) (build (- d 1)))))
+    (define (sum t) (if (node? t) (+ (sum (node-left t)) (sum (node-right t))) t))
+    (let ((t (build depth)))
+      (set-node-left! t 5)
+      (sum t)))
+  (test "built, changed and summed" 9 (tree-sum 3))
+  (test "again, a record type of its own" 13 (tree-sum 4))
+  (test-error "an accessor given another record type's record" "accessor"
+              (let ()
+                (define-record-type a (make-a x) a? (x a-x))
+                (define-record-type b (make-b x) b? (x b-x))
+                (a-x (make-b 1))))
+  (test-error "a modifier given something not a record" "modifier"
+              (let ()
+                (define-record-type a (make-a x) a? (x a-x set-a-x!))
+                (set-a-x! 5 1))))
