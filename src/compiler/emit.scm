@@ -327,13 +327,17 @@
 
 ;; /**
 ;;  * A string as a JavaScript string literal, escaped as `JSON.stringify` does.
+;;  * Its characters are taken as `string->list` gives them: a string's
+;;  * positions count UTF-16 code units, so walking them would meet a character
+;;  * beyond the basic plane twice, the second time as half of it. Half of a
+;;  * surrogate pair alone, which text cannot hold, is written as its escape.
 ;;  * @param {string} s - The string.
 ;;  * @returns {string} The literal.
 ;;  */
 (define (js-string s)
   (let ((out (open-output-string)))
     (write-char #\" out)
-    (string-for-each
+    (for-each
       (lambda (c)
         (let ((code (char->integer c)))
           (cond ((char=? c #\") (write-string "\\\"" out))
@@ -347,8 +351,11 @@
                  (write-string "\\u00" out)
                  (if (< code 16) (write-char #\0 out))
                  (write-string (number->string code 16) out))
+                ((<= #xD800 code #xDFFF)
+                 (write-string "\\u" out)
+                 (write-string (number->string code 16) out))
                 (else (write-char c out)))))
-      s)
+      (string->list s))
     (write-char #\" out)
     (get-output-string out)))
 

@@ -4118,3 +4118,30 @@ variable, one site for every record type, which V8 does not specialise.
 *Consequence:* each record type's class and procedures are made from text for it where `new Function`
 is allowed: 6.5 s to 1.33. What compiled code does itself for records stays, for the call it saves;
 an ahead build still does not know the program's own record types.
+
+**R159. A string literal in compiled code did not keep a character beyond the basic plane.**
+
+Believed of the emitter's `js-string`, by its comment: that it wrote a string as a JavaScript literal,
+escaped as `JSON.stringify` escapes one. It walked the string's positions with `string-for-each`, and a
+string's positions count UTF-16 code units, so a character beyond the basic plane was met twice, the
+second time as half of a surrogate pair, which `write-char` wrote as U+FFFD: `"😀b"` compiled read
+as `"😀�b"`, four positions where three, in the tier and built ahead of time alike, and right
+interpreted. Found when compiling top-level forms (task 112) put the literals of two test files in
+compiled code; their tests, at top level, had never been compiled.
+
+*Consequence:* `js-string` takes the characters `string->list` gives, and writes half of a surrogate
+pair alone, which text cannot hold, as its escape.
+
+**R160. The definitions a body's macro makes were not the body's to every pass.**
+
+Believed of the lowering and of lifting: that a body's internal definitions are those among its
+expressions. A macro used in a body that expands to definitions leaves them in a `begin` of their own,
+nested in the body's sequence. The emitter declared them, finding definitions at any depth; but
+lifting took them as free in the rest of the body, so a procedure made inside another was made by a
+factory asked for them from a parent that had no such variables -- `ReferenceError: a is not defined`
+-- and the lowering did not declare them before the body ran, so a procedure referring to one before
+its definition read it as a global. Found running the test files under DevTools' tier, which compiles
+their top-level forms, while measuring task 112; any compiled procedure of the shape had it.
+
+*Consequence:* lifting and the lowering both take a nested sequence's definitions as the body's
+(`sequence-definitions` in `lift.scm`, `predeclare-definitions!` in `ir.scm`).

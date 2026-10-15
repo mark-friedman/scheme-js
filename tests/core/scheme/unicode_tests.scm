@@ -49,3 +49,17 @@
   (test "upcase" "STRASSE" (string-upcase "Straße"))
   (test "the -ci comparisons compare strings folded" '(#t #t #f)
         (list (string-ci=? "Straße" "STRASSE") (string-ci=? "ΜΈΛΟΣ" "μέλοσ") (string-ci<? "Straße" "STRASSE"))))
+
+;; /**
+;;  * A string beyond the basic plane, from a procedure the tier compiles as
+;;  * soon as it is bound, since it loops: its literal is compiled code's.
+;;  * @param {integer} n - How many times round first.
+;;  * @returns {string}
+;;  */
+(define (smile-after n)
+  (let loop ((i 0))
+    (if (< i n) (loop (+ i 1)) "\x1F600;b")))
+
+(test-group "a literal beyond the basic plane, compiled"
+  (test "is the literal" #t (equal? (smile-after 3) "\x1F600;b"))
+  (test "its characters" '(#\x1F600 #\b) (string->list (smile-after 3))))

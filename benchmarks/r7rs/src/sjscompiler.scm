@@ -1782,20 +1782,20 @@
     (lower-node node scope tail st)))
 
 ;; /**
-;;  * Declares the internal definitions among a body's expressions.
+;;  * Declares the internal definitions among a body's expressions, those of a
+;;  * `begin` among them included: a macro used in a body that expands to
+;;  * definitions leaves them in a `begin` of their own, and they are the
+;;  * body's, in scope before they are reached as any other is.
 ;;  * @param {list} exprs - The body's expressions.
 ;;  * @param {list} scope - The procedure's scope.
 ;;  * @returns {unspecified}
 ;;  */
 (define (predeclare-definitions! exprs scope)
-  (if (null? exprs)
-      #f
-      (begin
-        (if (eq? (ast-tag (car exprs)) 'define)
-            (scope-declare! scope (ast-1 (car exprs))
-                            (eq? (car (ast-2 (car exprs))) 'lambda))
-            #f)
-        (predeclare-definitions! (cdr exprs) scope))))
+  (for-each (lambda (expr)
+              (case (ast-tag expr)
+                ((define) (scope-declare! scope (ast-1 expr) (eq? (car (ast-2 expr)) 'lambda)))
+                ((seq) (predeclare-definitions! (ast-1 expr) scope))))
+            exprs))
 
 
 ;; /**
@@ -2069,9 +2069,26 @@
                     (free-in (caddr node) bound found)))
     ((letrec) (let ((inner (append (cadr node) bound)))
                 (scan-all (ir-children node) inner found)))
-    ((seq) (let ((inner (append (map cadr (filter (tagged? 'define) (cadr node))) bound)))
+    ((seq) (let ((inner (append (sequence-definitions (cadr node)) bound)))
              (scan-all (cadr node) inner found)))
     (else (scan-all (ir-children node) bound found))))
+
+;; /**
+;;  * The names a sequence's definitions bind: its own, and those of a sequence
+;;  * nested in it. A macro used in a body that expands to definitions leaves
+;;  * them in a `begin` of their own, a sequence inside the body's, and they
+;;  * are the body's; taken as free in it, a procedure made inside another was
+;;  * passed them from a parent that had no such variables.
+;;  * @param {list} nodes - The sequence's IR nodes.
+;;  * @returns {list} The names.
+;;  */
+(define (sequence-definitions nodes)
+  (append-map (lambda (node)
+                (case (car node)
+                  ((define) (list (cadr node)))
+                  ((seq) (sequence-definitions (cadr node)))
+                  (else '())))
+              nodes))
 
 ;; ---------------------------------------------------------------------------
 ;; The plan
@@ -3462,13 +3479,17 @@
 
 ;; /**
 ;;  * A string as a JavaScript string literal, escaped as `JSON.stringify` does.
+;;  * Its characters are taken as `string->list` gives them: a string's
+;;  * positions count UTF-16 code units, so walking them would meet a character
+;;  * beyond the basic plane twice, the second time as half of it. Half of a
+;;  * surrogate pair alone, which text cannot hold, is written as its escape.
 ;;  * @param {string} s - The string.
 ;;  * @returns {string} The literal.
 ;;  */
 (define (js-string s)
   (let ((out (open-output-string)))
     (write-char #\" out)
-    (string-for-each
+    (for-each
       (lambda (c)
         (let ((code (char->integer c)))
           (cond ((char=? c #\") (write-string "\\\"" out))
@@ -3482,8 +3503,11 @@
                  (write-string "\\u00" out)
                  (if (< code 16) (write-char #\0 out))
                  (write-string (number->string code 16) out))
+                ((<= #xD800 code #xDFFF)
+                 (write-string "\\u" out)
+                 (write-string (number->string code 16) out))
                 (else (write-char c out)))))
-      s)
+      (string->list s))
     (write-char #\" out)
     (get-output-string out)))
 

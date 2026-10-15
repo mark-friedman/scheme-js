@@ -98,6 +98,12 @@
   (test "a quote and a backslash are escaped" "\"a\\\"b\\\\c\"" (js-string "a\"b\\c"))
   (test "a newline and a tab are escaped" "\"a\\nb\\tc\"" (js-string "a\nb\tc"))
   (test "another control character is escaped by code" "\"\\u0001\"" (js-string (string (integer->char 1))))
+  ;; A string's positions count UTF-16 code units, so walking them would
+  ;; meet a character beyond the basic plane twice, the second time as half
+  ;; of it.
+  (test "a character beyond the basic plane is written whole" "\"\x1F600;b\"" (js-string "\x1F600;b"))
+  (test "half of a surrogate pair, alone, is escaped by code" "\"a\\ud800\""
+        (js-string (string #\a (integer->char #xD800))))
   (test "an integral flonum is written as JavaScript writes it" "1" (js-number 1.))
   (test "a fraction is written in full" "0.5" (js-number .5))
   (test "negative zero keeps its sign" "-0" (js-number -0.))
@@ -184,6 +190,16 @@
          (inner (car (outermost-lambdas (lambda-body ir)))))
     (test "a nested lambda is passed its free variables" '(a) (plan-free-of plan inner))
     (test "nothing is boxed without an assignment" '() (plan-boxed plan)))
+  ;; (lambda () (lambda (k) (begin (define a 1) (define b 2)) (+ a b))), the
+  ;; `begin` a macro used in the body expanded to: its definitions are the
+  ;; body's, and not free in it.
+  (let* ((ir (lowered '(lambda () #f #f
+                         (lambda (k) #f #f
+                           (seq ((seq ((define a (lit 1)) (define b (lit 2))))
+                                 (app (var f) ((var a) (var b)))))))))
+         (plan (plan-lifting ir))
+         (inner (car (outermost-lambdas (lambda-body ir)))))
+    (test "definitions a nested sequence makes are the body's own, not passed in" '() (plan-free-of plan inner)))
   ;; (lambda (a) (set! a 1) (lambda () a))
   (let ((plan (plan-lifting
                 (lowered '(lambda (a) #f #f

@@ -212,9 +212,26 @@
                     (free-in (caddr node) bound found)))
     ((letrec) (let ((inner (append (cadr node) bound)))
                 (scan-all (ir-children node) inner found)))
-    ((seq) (let ((inner (append (map cadr (filter (tagged? 'define) (cadr node))) bound)))
+    ((seq) (let ((inner (append (sequence-definitions (cadr node)) bound)))
              (scan-all (cadr node) inner found)))
     (else (scan-all (ir-children node) bound found))))
+
+;; /**
+;;  * The names a sequence's definitions bind: its own, and those of a sequence
+;;  * nested in it. A macro used in a body that expands to definitions leaves
+;;  * them in a `begin` of their own, a sequence inside the body's, and they
+;;  * are the body's; taken as free in it, a procedure made inside another was
+;;  * passed them from a parent that had no such variables.
+;;  * @param {list} nodes - The sequence's IR nodes.
+;;  * @returns {list} The names.
+;;  */
+(define (sequence-definitions nodes)
+  (append-map (lambda (node)
+                (case (car node)
+                  ((define) (list (cadr node)))
+                  ((seq) (sequence-definitions (cadr node)))
+                  (else '())))
+              nodes))
 
 ;; ---------------------------------------------------------------------------
 ;; The plan

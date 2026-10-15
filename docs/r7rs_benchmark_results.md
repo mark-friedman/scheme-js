@@ -361,6 +361,11 @@ place; level with them, or ahead, on bignums, which are V8's own `BigInt`.
   warm-up -- at ten times the count `scheme` still takes 1.16 ms an iteration under the tier against
   0.16 -- nor procedures left interpreted by name: the tier compiles all 94 of `scheme`'s. Recorded
   in `docs/compiler_plan.md`.
+
+  > **2026-10-15 (task 112):** procedures left interpreted without a name: those the programs make in
+  > top-level forms and keep in data, which the tier interprets -- `scheme`'s `car`, `cdr` and `cons`
+  > for the program it interprets. Under the tier as DevTools has it, which compiles every form,
+  > `scheme` takes 0.057 s for 200 iterations against 0.29, up front 0.052.
 > **2026-10-15:** not circular structure -- the program's circular case is commented out upstream --
 > and the natives' figures here are a run divided by a count the program ignores: Chez's run takes
 > 0.43 s, Gambit's C's 0.24. Ours is now 1.9 s built ahead of time (*`equal`, 2026-10-15*, above).

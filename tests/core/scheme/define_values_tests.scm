@@ -125,3 +125,32 @@
   )
 
 ) ;; end test-group
+
+;; A macro used in a body that expands to definitions leaves them in a
+;; `begin` of their own, nested in the body; they are still the body's, in a
+;; procedure made inside another as in one at the top level.
+(define-syntax define-two
+  (syntax-rules ()
+    ((_ v1 v2 x1 x2) (begin (define v1 x1) (define v2 x2)))))
+
+(define (made-inside)
+  (let ((add (lambda (k)
+               (define-two a b 1 2)
+               (+ a b k))))
+    (add 3)))
+
+(define (called-back)
+  (call/cc (lambda (k)
+             (define-two a b 4 5)
+             (+ a b))))
+
+(define (forward-reference)
+  ((lambda ()
+     (define (use) (twice 2))
+     (define-two twice unused (lambda (x) (* 2 x)) #f)
+     (use))))
+
+(test-group "definitions a body's macro makes, in a procedure inside another"
+  (test "a procedure made inside another" 6 (made-inside))
+  (test "a procedure passed to call/cc" 9 (called-back))
+  (test "a definition referred to before it" 4 (forward-reference)))

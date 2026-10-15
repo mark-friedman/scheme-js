@@ -1355,20 +1355,20 @@
     (lower-node node scope tail st)))
 
 ;; /**
-;;  * Declares the internal definitions among a body's expressions.
+;;  * Declares the internal definitions among a body's expressions, those of a
+;;  * `begin` among them included: a macro used in a body that expands to
+;;  * definitions leaves them in a `begin` of their own, and they are the
+;;  * body's, in scope before they are reached as any other is.
 ;;  * @param {list} exprs - The body's expressions.
 ;;  * @param {list} scope - The procedure's scope.
 ;;  * @returns {unspecified}
 ;;  */
 (define (predeclare-definitions! exprs scope)
-  (if (null? exprs)
-      #f
-      (begin
-        (if (eq? (ast-tag (car exprs)) 'define)
-            (scope-declare! scope (ast-1 (car exprs))
-                            (eq? (car (ast-2 (car exprs))) 'lambda))
-            #f)
-        (predeclare-definitions! (cdr exprs) scope))))
+  (for-each (lambda (expr)
+              (case (ast-tag expr)
+                ((define) (scope-declare! scope (ast-1 expr) (eq? (car (ast-2 expr)) 'lambda)))
+                ((seq) (predeclare-definitions! (ast-1 expr) scope))))
+            exprs))
 
 ;; /**
 ;;  * A lambda lowered: its IR, and what it references.

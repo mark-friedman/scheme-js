@@ -16005,3 +16005,45 @@ JavaScript under `src/`: in `record.js`, `madeFromText`, `argumentNames`, `const
 `classIdentifier` and the per-type text of the four record primitives -- the value representation and
 the primitives that operate on it, and code generation with `new Function`, both of which the project's
 rules keep in JavaScript.
+
+# Task 112, and the two wrong answers it found (tasks 128 and 129) (2026-10-15)
+
+**Why four programs lag under the tier.** `scheme`, `lattice`, `matrix` and `compiler` ran 1.2 to 5.3
+times as long under the tier as compiled up front, at equal counts. Not their named procedures, all
+compiled, but procedures they make in top-level forms and keep in data, or in a top-level `letrec`:
+`scheme` reaches `car`, `cdr`, `cons` and `pair?` for the program it interprets through lambdas made by
+`def-proc` forms; `lattice`'s `xreverse!` calls a `rotate` made in its `letrec`. The tier interprets a
+top-level form that only makes procedures, so these stay interpreted closures however hot; the
+harness's up-front mode compiles every such form. Under the tier as DevTools has it, which compiles
+every top-level form: `scheme` 0.29 s to 0.057 for 200 iterations (up front 0.052), `matrix` 0.62 to 0.18
+for 40, `lattice` 4.5 to 2.35 for one (2.36), `compiler` 0.74 to 0.56 for 40.
+
+Compiling, in the ordinary tier, every top-level form that makes procedures -- with a way back to an
+interpreted closure for each procedure it makes, for the REPL's debugger -- was measured on
+`benchmarks/run_tier.js --set all`, interleaved with today's rule: the canonical set 4,450 to 4,656 ms,
+the repository's test files 1,678 to 2,671 (they are full of top-level forms that make a procedure and
+run once), the corpus and the page sets level. Not done: the experiment's code was set aside, and task
+130 is to compile hot closures the tier has no name for instead. `run_tier.js` keeps an `eager` policy,
+the tier as DevTools has it, for measuring that mode.
+
+**Task 128: a string literal beyond the basic plane.** The same measurement gave three test files wrong
+answers, under DevTools' tier too. Two were string literals: the emitter wrote a literal by walking its
+positions, which count UTF-16 code units, so a character beyond the basic plane came out followed by
+U+FFFD -- `"😀b"` compiled read `"😀�b"` -- in the tier and built ahead of time alike, and right
+interpreted (finding R159). `js-string` in `src/compiler/emit.scm` takes the characters `string->list`
+gives, and writes half of a surrogate pair alone as its escape. Tests in
+`tests/compiler/emit_tests.scm` and `tests/core/scheme/unicode_tests.scm`, the latter run in both tiers.
+
+**Task 129: the definitions a body's macro makes.** The third: a macro used in a body that expands to
+definitions leaves them in a nested `begin`. Lifting took them as free in the rest of the body, so a
+procedure made inside another was made by a factory asking its parent for variables it had not --
+`ReferenceError: a is not defined` -- and the lowering did not declare them before the body ran, so one
+referred to before its definition read as a global (finding R160). Both now take a nested sequence's
+definitions as the body's: `sequence-definitions` in `src/compiler/lift.scm`,
+`predeclare-definitions!` in `src/compiler/ir.scm`. Tests in `tests/compiler/emit_tests.scm` (the
+lifting plan) and `tests/core/scheme/define_values_tests.scm` (a procedure made inside another, one
+passed to `call/cc`, a forward reference), run in both tiers.
+
+Suites for tasks 112, 128 and 129: Node 9,937 passed and 1 failed -- `sjscompiler`, made from the
+compiler's sources, stale until remade (`make.scm`; now 61 lambdas, the lowering pass's having
+changed), then current; browser 9,536 passed, 0 failed. Nothing under `src/` is JavaScript.
