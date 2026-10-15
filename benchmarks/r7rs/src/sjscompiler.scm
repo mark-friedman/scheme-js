@@ -341,7 +341,7 @@
 ;;  * into exactly the frame the twin restores.
 ;;  */
 (define-record-type unit
-  (make-unit plan globals library-globals global-indices guarded constants factories emitted resume-points
+  (make-unit plan globals library-globals global-indices guarded fixed constants factories emitted resume-points
              runtime names ways-back? source-scopes records)
   unit?
   (plan unit-plan)
@@ -349,6 +349,7 @@
   (library-globals unit-library-globals)
   (global-indices unit-global-indices)
   (guarded unit-guarded)
+  (fixed unit-fixed)
   (constants unit-constants set-unit-constants!)
   (factories unit-factories set-unit-factories!)
   (emitted unit-emitted set-unit-emitted!)
@@ -4561,13 +4562,32 @@
                               ((pair? value)
                                ((cdr value) operands (runtime form (car value)) (caddr node)))
                               (else (value operands)))))
-                (binding (js "(W" index ".intact || " read " === P" index ")"))
+                (binding (primitive-guard u (cadr fn)))
+                (test (cond ((and binding shape) (js binding " && (" shape ")"))
+                            (binding binding)
+                            (shape shape)
+                            (else #f)))
                 (result (temp! form)))
            (emit! form (list 'assign (js result)
-                             (js (if shape (js binding " && (" shape ")") binding)
-                                 " ? (" fast ") : R.callBinding(" read ", ["
-                                 (join-exprs operands ", ") "])")))
+                             (if test
+                                 (js test " ? (" fast ") : R.callBinding(" read ", ["
+                                     (join-exprs operands ", ") "])")
+                                 (js "(" fast ")"))))
            (js result)))))
+
+;; /**
+;;  * The test that a guarded global still holds its primitive, as JavaScript:
+;;  * its cell's note that nothing anywhere has bound the name to anything
+;;  * else, or else its value compared with the primitive; or #f for a global
+;;  * whose binding nothing can change where the code will run (`unit-fixed`).
+;;  * @param {unit} u - The unit.
+;;  * @param {symbol} g - The global.
+;;  * @returns {string|boolean}
+;;  */
+(define (primitive-guard u g)
+  (and (not (memq g (unit-fixed u)))
+       (let ((i (global-index u g)))
+         (js "(W" i ".intact || " (global-read u g) " === P" i ")"))))
 
 ;; /**
 ;;  * Emits an operand an inline expansion reads, as an expression it may read
@@ -4870,10 +4890,8 @@
          (name (js-local form (form-lazy-rest form)))
          (raw (string-append (symbol->string name) "$raw"))
          (k (number->string (length cdrs)))
-         (guards (map (lambda (g)
-                        (let ((i (global-index u g)))
-                          (js "(W" i ".intact || " (global-read u g) " === P" i ")")))
-                      (delete-duplicates (cons op-global cdrs) eq?)))
+         (guards (filter-map (lambda (g) (primitive-guard u g))
+                             (delete-duplicates (cons op-global cdrs) eq?)))
          ;; Whether the tail exists -- the arguments themselves always do --
          ;; and what the operator gives of it.
          (exists (if (null? cdrs) '() (list (js raw ".length >= " k))))
@@ -5661,7 +5679,8 @@
 
 ;; /**
 ;;  * The indices of the globals a loop's body applies as operators of raw
-;;  * doubles, whose bindings the loop on raw doubles needs intact.
+;;  * doubles, whose bindings the loop on raw doubles needs intact: all but
+;;  * those nothing can change (`unit-fixed`), which have no cell to test.
 ;;  * @param {form} form - The emission.
 ;;  * @param {list} node - An IR node of the body.
 ;;  * @returns {list} The indices, perhaps repeated.
@@ -5674,7 +5693,8 @@
     ((call)
      (append (append-map (lambda (n) (operator-indices form n)) (caddr node))
              (let ((op (and (not (call-loop node)) (inlined-operator form node))))
-               (if (and op (assq op double-operators))
+               (if (and op (assq op double-operators)
+                        (not (memq (cadr (cadr node)) (unit-fixed (form-unit form)))))
                    (list (global-index (form-unit form) (cadr (cadr node))))
                    '()))))
     (else '())))
@@ -6517,6 +6537,9 @@
 ;;  * @param {list} [records] - The globals that hold a record's constructor,
 ;;  *   predicate, accessor or modifier where it will run, as (global kind .
 ;;  *   what) (`record-globals` in driver.scm); none, by default.
+;;  * @param {list} [fixed] - Those of `guarded` whose binding nothing can
+;;  *   change where it will run, so that their expansions test nothing of it
+;;  *   (`fixed-primitives` in driver.scm); none, by default.
 ;;  * @returns {list} (source constants spans scopes): the source, its
 ;;  *   constants, the span of each of its lines, or #f, which its source map
 ;;  *   is written from, and the scopes it gives, or #f (`unit-scopes`).
@@ -6525,7 +6548,10 @@
   (let* ((ways-back? (and (pair? options) (car options)))
          (scopes? (and (pair? options) (pair? (cdr options)) (cadr options)))
          (records (if (and (pair? options) (pair? (cdr options)) (pair? (cddr options))) (caddr options) '()))
-         (u (make-unit (plan-lifting ir) globals library-globals (global-indices globals) guarded
+         (fixed (if (and (pair? options) (pair? (cdr options)) (pair? (cddr options)) (pair? (cdddr options)))
+                    (cadddr options)
+                    '()))
+         (u (make-unit (plan-lifting ir) globals library-globals (global-indices globals) guarded fixed
                        '() '() '() '() '() (make-weak-table) ways-back?
                        (and scopes? (original-scopes ir globals library-globals))
                        records))
@@ -6544,7 +6570,7 @@
                       (holder (if library (constant u (cddr library)) "E")))
                  (cons (string-append "let C" i " = R.UNRESOLVED; const G" i
                                       " = () => (C" i " = R.globalCell(" holder ", " literal ")).v;")
-                       (if (memq g guarded)
+                       (if (and (memq g guarded) (not (memq g fixed)))
                            (list (string-append "const W" i " = R.primitiveCell(" literal "), P" i
                                                 " = W" i ".primitive;"))
                            '()))))

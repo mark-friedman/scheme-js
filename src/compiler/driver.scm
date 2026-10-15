@@ -285,6 +285,45 @@
           globals))
 
 ;; /**
+;;  * Whether the code being generated is for a library's prebuilt table or a
+;;  * program built ahead of time: run by no REPL, paused in by no debugger,
+;;  * and generated once its unit has loaded whole. There, what a closed unit
+;;  * imports and does not define itself is assigned by nothing -- R7RS calls
+;;  * assigning it an error, which the expander refuses (`expand-set`), and
+;;  * only the REPL's debugger may -- so a primitive it imports is the
+;;  * primitive for good. The build scripts set it.
+;;  * @type {parameter}
+;;  */
+(define generating-ahead? (make-parameter #f))
+
+;; /**
+;;  * The guarded globals among a procedure's whose binding nothing can change
+;;  * where it will run, generating ahead: those its environment -- a
+;;  * library's, for a library's binding -- is closed and imports, so that
+;;  * their expansions test nothing of them. Dropping that test was worth 1.16x
+;;  * over fifteen canonical programs built ahead of time, 1.78x on `array1`
+;;  * (`benchmarks/results/ceiling-2026-10-15/`). None in the tier, where the
+;;  * REPL's debugger may assign an import and a closed program may yet define
+;;  * the name itself.
+;;  * @param {list} guarded - The globals to expand (`guarded-globals`).
+;;  * @param {list} library-globals - (key name . env) for each that is a
+;;  *   library's binding.
+;;  * @param {object} env - The environment it will run in.
+;;  * @returns {list} The globals.
+;;  */
+(define (fixed-primitives guarded library-globals env)
+  (if (generating-ahead?)
+      (filter (lambda (g)
+                (let* ((library (assq g library-globals))
+                       (holder (if library (cddr library) env))
+                       (name (if library (cadr library) g)))
+                  (and holder
+                       (%environment-strict? holder)
+                       (%environment-imported? holder name))))
+              guarded)
+      '()))
+
+;; /**
 ;;  * What a global of a procedure holds where it will run -- for a library's
 ;;  * binding, in the library's environment -- or #f if nothing there binds
 ;;  * it, or there is no environment to look in.
@@ -378,9 +417,11 @@
       (weak-table-set! node-spans (lowered-ir lowered) span))
   (let* ((globals (lowered-globals lowered))
          (library-globals (lowered-library-globals lowered))
-         (unit (generate-unit (lowered-ir lowered) globals library-globals name
-                              (guarded-globals globals library-globals env) for-devtools? for-devtools?
-                              (record-globals globals library-globals env)))
+         (guarded (guarded-globals globals library-globals env))
+         (unit (generate-unit (lowered-ir lowered) globals library-globals name guarded
+                              for-devtools? for-devtools?
+                              (record-globals globals library-globals env)
+                              (fixed-primitives guarded library-globals env)))
          (source (car unit)))
     (cond ((source-too-large source) => (lambda (reason) (make-declined name reason #f)))
           (else (make-generated name closure env span source (cadr unit) globals (caddr unit)

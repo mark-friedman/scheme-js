@@ -779,8 +779,15 @@ miss it, as Guile's declarative modules and Gambit's `block` declaration do, fai
 Treating a page's scripts as one program does not fit how a page loads: its scripts arrive one at a
 time, and the console can add to the shared environment at any moment.
 
-The rule itself compiles nothing differently. It is what lets the compiler, from here, compile a
-closed unit knowing which of its globals cannot change.
+**What is compiled for it.** Generating a library's prebuilt table or a program built ahead of
+time (`generating-ahead?` in `driver.scm`, which the build scripts set), the compiler leaves out the
+test that an inlined primitive's global still holds the primitive where the global is an import of a
+closed unit (`fixed-primitives`): nothing there runs a REPL or pauses in a debugger, and the unit
+has loaded whole before it is compiled, so no later definition of its own can take the name. Built
+ahead of time, the canonical programs ran 1.21x as fast (`benchmarks/results/guards-2026-10-15/`),
+and every program gains in its libraries' code. Not yet in the tier, for a closed program or a
+library it compiles: the REPL's debugger may assign an import there, and a closed program may define
+the name itself after a procedure using it was compiled.
 
 ## The IR, and lowering
 

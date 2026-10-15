@@ -16047,3 +16047,33 @@ passed to `call/cc`, a forward reference), run in both tiers.
 Suites for tasks 112, 128 and 129: Node 9,937 passed and 1 failed -- `sjscompiler`, made from the
 compiler's sources, stale until remade (`make.scm`; now 61 lambdas, the lowering pass's having
 changed), then current; browser 9,536 passed, 0 failed. Nothing under `src/` is JavaScript.
+
+# Task 126: the primitive guards left out of closed units, ahead of time (2026-10-15)
+
+The closed world's ceiling (task 115) found one gain in it: the test an inlined primitive makes that its
+global still holds the primitive, `W.intact || G() === P`, 1.16x left out over fifteen programs built
+ahead of time, and task 114's rule makes leaving it out sound where a closed unit imports the primitive.
+
+**What changed.** Generating a library's prebuilt table or a program built ahead of time --
+`generating-ahead?`, a parameter of the compiler's that `scripts/generate_compiled_libraries.scm`,
+`scripts/generate_compiled_compiler.scm` and `scripts/lib/ahead.scm` set -- a guarded global whose
+environment, the library's for a library's binding, is closed and imports it is expanded with no
+test (`fixed-primitives` in `src/compiler/driver.scm`, `primitive-guard` in `src/compiler/emit.scm`).
+Nothing there runs a REPL or pauses in the debugger, and the unit has loaded whole first, so no later
+definition of its own can take the name; a name a program defines itself is bound to a placeholder by
+the build and never guarded at all. The loop on raw doubles skips such an operator in the test it makes
+at its head, which the first version missed and `sumfp` built ahead of time caught ("W0 is not
+defined"). The libraries' tables went from 5,417 guards to none: a library's import was always a copy
+of its own, so each guard had always been true. The tier's own code keeps its guards, for task 123.
+
+**What it measured.** The ceiling's fifteen programs in a copy at `7d4cac2` and in the working tree, two
+runs each in turn (`benchmarks/results/guards-2026-10-15/`): built ahead of time 1.21x, `array1` 1.96x,
+`nqueens` 1.63x, `sjscompiler` 1.54x, `puzzle` 1.27x; compiled up front, where only the libraries'
+code changes, 1.02x, `sjscompiler` 1.16x.
+
+Tests: `tests/compiler/driver_tests.scm` (which globals are fixed, generating ahead and not; a name the
+environment defines; an open environment; a library's binding), and `tests/functional/ahead_program_tests.js`
+(a program built ahead of time expanding imported primitives in ordinary code, a loop on raw doubles
+and a rest list, and defining `cadr` itself). Node 9,816 passed and 2 failed: `sjscompiler` stale until
+remade, and the DevTools module's "did not become ready" at a load of 4, which alone passed 83 of 83,
+the modules after it 102 of 102. Browser 9,541 passed, 0 failed. Nothing under `src/` is JavaScript.

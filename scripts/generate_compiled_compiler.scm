@@ -97,7 +97,7 @@
        (register-compiler-host!)
        (let* ((exports (load-library '(scheme-js compiler) note!))
               (env (car loaded))
-              (outcome (generate-environment env #t #f #f))
+              (outcome (parameterize ((generating-ahead? #t)) (generate-environment env #t #f #f)))
               (reached (reachable-from (car outcome) exports)))
          (list (library-table-for read-source compiler-name env (cdr loaded) reached '())
                (car outcome) reached (cdr outcome)))))))

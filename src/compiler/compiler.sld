@@ -25,7 +25,8 @@
 
 (define-library (scheme-js compiler)
   (import (scheme base)
-          (only (scheme primitives) emergency-exit eval exit %record-procedure-kind)
+          (only (scheme primitives) emergency-exit eval exit %record-procedure-kind
+                %environment-strict? %environment-imported?)
           (scheme char)
           (scheme cxr)
           (srfi 1)
@@ -41,7 +42,7 @@
     ;; What to compile
     compile-definition compile-expression compile-closure
     generate-environment compile-environment compile-program
-    generate-lambda expression-thunk
+    generate-lambda expression-thunk generating-ahead?
     program-unsafe-definitions
     ;; What they answer with
     generated? generated-name generated-closure generated-source generated-constants generated-globals

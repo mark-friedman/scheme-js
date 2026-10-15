@@ -54,6 +54,17 @@ function run(file, input = '') {
   return [ran.stdout.replace(/\n$/, ''), ran.stderr, ran.status];
 }
 
+// The imported primitives a closed program's code expands inline: `+` and
+// `/` in ordinary code, `+` and `<` in a loop on raw doubles (`sumfp`'s
+// shape), `null?` and `car` of a rest list, and `cadr`, which the program
+// defines itself.
+const PRIMITIVES = `(import (scheme base) (scheme write))
+(define (sum-to n) (let loop ((i 0.) (acc 0.)) (if (< i n) (loop (+ i 1.) (+ acc i)) acc)))
+(define (firsts . xs) (if (null? xs) '() (list (car xs) (car (cdr xs)))))
+(define (cadr x) 'own)
+(write (list (+ 7 8) (/ 1 2) (sum-to 10001.) (firsts 'a 'b) (length '(1 2 3)) (cadr '(1 2))))
+(newline)`;
+
 // It reads `map` as it imported it, before defining its own, as the
 // interpreter lets a program do.
 const DATA = `(import (scheme base) (scheme write) (prefix (scheme cxr) c:)
@@ -247,6 +258,15 @@ export async function runAheadProgramTests(logger) {
       assert(logger, 'and none of its own it does not: a procedure naming dynamic-wind, never called, is left out',
         text.includes('procedure: "never-called"'), false);
     }
+
+    // Built ahead of time, a closed program's imported primitives are taken
+    // for the primitives, their guards left out: in an ordinary expansion,
+    // a loop on raw doubles, and the test of a rest list; and a name the
+    // program defines over an import is its own.
+    const primitives = build(dir, 'primitives', PRIMITIVES);
+    assert(logger, 'the primitives a program imports are compiled as the primitives, a loop on raw doubles included',
+      primitives.file === null ? primitives.refusals : run(primitives.file),
+      ['(15 1/2 50005000.0 (a b) 3 own)', '', 0]);
 
     const continuations = build(dir, 'continuations', CONTINUATIONS);
     assert(logger, 'escapes, re-entries, and recursions deep enough that the driver moves frames to the heap',

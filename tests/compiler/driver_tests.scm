@@ -258,3 +258,23 @@
   (test "and others do not" '(#f #f)
         (list (string=? (key-of make-spot) (key-of make-turned)) (string=? (key-of make-spot) (key-of make-partial))))
   (test "none: another procedure, no procedure" '(#f #f) (map %record-procedure-kind (list car 'x))))
+
+(test-group "driver - primitives nothing can change, generating ahead"
+  ;; These tests run in the compiler's library environment, which is closed
+  ;; and imports `car`: the outermost environment of a procedure defined here.
+  (define (probe) #f)
+  (define here
+    (let up ((env (closure-environment probe)))
+      (let ((parent (environment-parent env)))
+        (if parent (up parent) env))))
+  (test "a closed environment's imported primitive is fixed, generating ahead" '(car)
+        (parameterize ((generating-ahead? #t)) (fixed-primitives '(car) '() here)))
+  (test "but not in the tier, where the REPL's debugger may assign it" '()
+        (fixed-primitives '(car) '() here))
+  (test "nor a name the environment defined itself" '()
+        (parameterize ((generating-ahead? #t)) (fixed-primitives '(generate-unit) '() here)))
+  (test "nor in an environment that is not closed" '()
+        (parameterize ((generating-ahead? #t)) (fixed-primitives '(car) '() (js-obj))))
+  (test "a library's binding is looked up in the library's environment" '(car)
+        (parameterize ((generating-ahead? #t))
+          (fixed-primitives '(car) (list (cons 'car (cons 'car here))) (js-obj)))))

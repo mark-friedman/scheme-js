@@ -80,9 +80,10 @@
         (name (cadr spec))
         (form (caddr spec)))
     (make-item kind name
-               (generate-lambda (if (eq? kind 'procedure) form (expression-thunk form))
-                                (if name (symbol->string name) "top-level")
-                                #f env #f #f (map car library-primitives)))))
+               (parameterize ((generating-ahead? #t))
+                 (generate-lambda (if (eq? kind 'procedure) form (expression-thunk form))
+                                  (if name (symbol->string name) "top-level")
+                                  #f env #f #f (map car library-primitives))))))
 
 ;; ---------------------------------------------------------------------------
 ;; Units

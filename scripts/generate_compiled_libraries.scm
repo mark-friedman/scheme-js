@@ -91,7 +91,7 @@
 ;;  * @returns {library-table}
 ;;  */
 (define (compile-library name env)
-  (let* ((outcome (generate-environment env #t #f #f))
+  (let* ((outcome (parameterize ((generating-ahead? #t)) (generate-environment env #t #f #f)))
          (table (library-table-for read-source name env (take-noted!) (car outcome) (cdr outcome))))
     (install-table-code! env table)
     table))
