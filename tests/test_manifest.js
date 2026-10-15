@@ -38,6 +38,7 @@ export const unitTests = [
     { path: 'unit/r7rs_compare_tests.js', fn: 'runR7rsCompareTests', needsInterpreter: false },
     { path: 'unit/r7rs_protocol_tests.js', fn: 'runR7rsProtocolTests', needsInterpreter: false, nodeOnly: true },
     { path: 'unit/sjscompiler_tests.js', fn: 'runSjscompilerTests', needsInterpreter: false, nodeOnly: true },
+    { path: 'unit/summarize_profile_tests.js', fn: 'runSummarizeProfileTests', needsInterpreter: false, nodeOnly: true },
     { path: 'unit/page_libraries_tests.js', fn: 'runPageLibrariesTests', needsInterpreter: false },
 ];
 
