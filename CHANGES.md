@@ -15874,3 +15874,30 @@ and ranges, with its ceiling now measured; 119-122 demoted below 41, worth their
 The records, the switches as a patch, the script that ran them and the table are kept in
 `benchmarks/results/ceiling-2026-10-15/`; the patch is an experiment, never applied to the branch.
 Nothing under `src/` changed.
+
+# Task 116: where `sjscompiler`'s time goes (2026-10-15)
+
+The compiler as a program, profiled built ahead of time and compiled up front, to say what its
+2.3-4.9x behind the native compilers is spent on and why the build looked 1.12x slower.
+
+**What it found.** Timed alone at equal counts, the build is faster at every count, and an iteration
+past the first costs 35.7 ms built ahead of time against 40.9 up front. The first iteration costs 217
+ms in both: about 45 ms of it the program's check of its answer, once a run inside the clock, and the
+rest V8 running code it has not optimized yet. The stocktake's run of about a second calibrated the
+build at 7 iterations and up front at 11, which put different shares of that first iteration in each
+figure; that was the 1.12x (finding R155). Past the first iteration the compiler takes 2.7 times
+Chez's time built ahead of time and 3.1 up front, where the stocktake's table gave 4.9.
+
+Built ahead of time, an iteration's time is the compiler's own code 33%, `(scheme core)` 27%, the
+runtime 13%, the collector 11%, SRFI 1 11%. `assq` alone is 13%: it stands in for the compiler's weak
+tables in every Scheme, but most of its time here is a `list?` it calls before searching, which walks
+the whole list -- as do `memq`, `memv`, `member`, `assv` and `assoc`, while `length`, `reverse` and
+`list-set!` walk their list twice or more. That is task 127, next. Up front, the same library
+procedures take 2.61 s of a 120-iteration run against 1.95 built ahead of time, and V8 deoptimizes 292
+times against 49: up front they are the procedures the system's expander and compiler ran first, on
+their own data. Recorded in the plan, not yet a task.
+
+`benchmarks/summarize_profile.js` summarizes a profile `node --cpu-prof` writes over the window of a
+timed run, by function and by origin -- the collector, each runtime file, and each unit of a program
+built ahead of time. The figures are in `docs/r7rs_benchmark_results.md`, *Where `sjscompiler`'s time
+goes*. Nothing under `src/` changed.

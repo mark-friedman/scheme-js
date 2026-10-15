@@ -21,6 +21,60 @@ target workload into every future decision — which is exactly how the eight mi
 
 ---
 
+## Where `sjscompiler`'s time goes, 2026-10-15
+
+`sjscompiler` built ahead of time and compiled up front, each run alone at the same counts, commit
+`2a9aa56`, load about 1.5, then profiled with `node --cpu-prof` at 120 iterations and summarized over
+the timed run by `benchmarks/summarize_profile.js`.
+
+**Built ahead of time is faster than compiling up front, at every count.** Seconds a run, and ms an
+iteration:
+
+| iterations | ahead | | up front | |
+|---:|---:|---:|---:|---:|
+| 1 | 0.219 | 219 | 0.217 | 217 |
+| 3 | 0.333 | 111 | 0.341 | 114 |
+| 7 | 0.510 | 72.8 | 0.533 | 76.1 |
+| 11 | 0.685 | 62.2 | 0.715 | 65.0 |
+| 20 | 1.016 | 50.8 | 1.120 | 56.0 |
+| 40 | 1.724 | 43.1 | 1.937 | 48.4 |
+| 80 | 3.150 | 39.3 | 3.573 | 44.6 |
+
+An iteration past the first costs 35.7 ms ahead of time and 40.9 up front (40 to 80), 1.15x. The
+first costs 217: about 45 ms of it is the program's check of its answer, which upstream's harness
+makes once a run inside the clock, and most of the rest V8 running the build's 7.6 MB before it has
+optimized what it runs -- 420 functions optimized in a run of one iteration. A second's run
+therefore holds a different share of that first iteration in each column, by the count its
+calibration chose: the 2026-10-14 table below compared ahead of time at 7 iterations with up front
+at 11, and its 1.12x the other way was that. Against Chez's 13.2, an iteration past the first is
+2.7 times as long built ahead of time, and 3.1 up front, where the table gives 4.9.
+
+**Where an iteration goes**, built ahead of time, over the timed run of 120 (4.79 s):
+
+| origin | share |
+|---|---:|
+| the program's own code, the compiler | 33.3% |
+| `(scheme core)`: `assq` 13.1%, `reverse` 3.7%, `map` 2.9%, `memq` 1.3% | 26.6% |
+| the runtime: exact integers, `string-append`, `append`, multiple values | 13.1% |
+| the garbage collector | 11.4% |
+| `(srfi 1)`: `fold` 2.9%, `map-in-order` 2.2%, `append-map` 1.7% | 11.1% |
+| `(srfi 151)` and `(srfi 152)` | 3.0% |
+
+`assq` is the stand-in for the compiler's weak tables, association lists in every Scheme
+(`benchmarks/r7rs/sjscompiler/host.scm`), but most of its time is ours: `assq`, like `memq`,
+`memv`, `member`, `assv`, `assoc`, `length`, `reverse` and `list-set!` in
+`src/core/scheme/list.scm`, first walks the whole list with `list?` to check it, so a search for a
+key at the front of a table walks all of it. V8 inlines that walk into `assq`, whose self time it
+is.
+
+**Up front, the same libraries are slower.** The window of the up-front run, 5.35 s against 4.79,
+holds 2.61 s in the prebuilt tables' library code against 1.95 s in the same procedures built ahead
+of time -- `assq` 866 ms against 630, `reverse` 240 against 178, `map-in-order` 162 against 106 --
+and V8 deoptimized 292 times in the run against 49. Up front, the libraries' procedures are the ones
+the system's expander and compiler have already run before the clock, on their own data; `assq`,
+`reverse`, `fold` and `map-in-order` were optimized three or four times each, deoptimized for
+`wrong map` and `wrong call target`, where built ahead of time each was optimized once.
+
 ## The compiler as a program, 2026-10-14
 
 This implementation's compiler, which is Scheme, run as a program by every column of the
@@ -74,6 +128,12 @@ What it showed:
 - **Compiling is worth 35 times** on the compiler itself (2,304 ms interpreted to 65), and
   with the program interpreted, the system it runs on being compiled is worth 2 (4,562 to
   2,304).
+
+> **2026-10-15:** built ahead of time is not slower: at equal counts it is 1.15x faster, and its 1.12x
+> here compared 7 iterations with 11, a first iteration of 217 ms weighing differently in each; and
+> an iteration past the first, compiled up front, is 3.1 times Chez's, not 4.9, and built ahead of
+> time 2.7 (*Where `sjscompiler`'s time goes*, above).
+
 - **The tier is 1.25 times compiling up front here**, and built ahead of time 1.12: not one of
   the four programs task 112 is about, which lag by 3 to 7.5. The tier's runs, at eight iterations
   each, spent about 730 ms compiling the program.

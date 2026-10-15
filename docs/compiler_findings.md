@@ -4056,3 +4056,18 @@ ran 1.5% faster, `deriv` 3% and `earley` 12% slower.
 *Consequence:* an inliner of ours could add to V8's only what V8 cannot prove, and the stack room and
 capture checks that leaves are worth 2% each (R153). Inlining waits for a program whose procedures,
 inlined, would let the compiler remove something more.
+
+**R155. Built ahead of time was not slower than compiling up front on the compiler.**
+
+Believed from the comparison of the compiler as a program (2026-10-14): that `sjscompiler` built ahead
+of time took 1.12 times as long an iteration as compiled up front, 73.3 ms against 65.2, where the
+stocktake had found the build up to 1.25 times faster by class. At equal counts it is faster at every
+count, by 1.15x past the first iteration (35.7 ms against 40.9). The first iteration takes 217 ms in
+both, about 45 of it the program's check of its answer, made once a run inside the clock, and the rest
+V8 running code it has not yet optimized; each column's run of about a second held a different share
+of it, the build's calibrated at 7 iterations and up front at 11. The same first iteration put the
+compiler at 4.9 times Chez's time compiled up front, where an iteration past the first is 3.1.
+
+*Consequence:* where a program's first iteration costs several of the rest, as a large program's does
+on V8, two columns are compared at the same count or by the cost of an iteration past the first, not
+by each one's time a second's run.

@@ -114,6 +114,8 @@ compile the page's own code as it runs (`src/compiler/tier.scm`, attached by `sr
 │   ├── baseline_standard.json      # Stage 0 baseline for the compiler effort
 │   ├── run_compiled.js             # Compiler tier vs interpreter, standard suite
 │   ├── profile_compiled.js         # CPU profiler for the compiler tier
+│   ├── summarize_profile.js        # Self time in a node --cpu-prof profile over a timed run, by function and by origin:
+│   │                               #   the collector, runtime files, and an ahead build's units
 │   ├── run_macro.js                # Transfer test: the project's own .scm test files
 │   ├── compare_macro.js            # That workload under Gambit and Racket
 │   ├── run_r7rs.js                 # Canonical suite, both tiers, by workload class
