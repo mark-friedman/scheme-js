@@ -2,12 +2,16 @@
  * @fileoverview Unit tests for ReplDebugCommands.
  */
 
-import { createTestLogger, assert } from '../harness/helpers.js';
+import { createTestLogger, assert, loadSpecialForms } from '../harness/helpers.js';
 import { createInterpreter } from '../../src/core/interpreter/index.js';
 import { SchemeDebugRuntime } from '../../src/debug/scheme_debug_runtime.js';
 import { ReplDebugBackend } from '../../src/debug/repl_debug_backend.js';
 import { ReplDebugCommands } from '../../src/debug/repl_debug_commands.js';
 import { Symbol } from '../../src/core/interpreter/symbol.js';
+import { analyze } from '../../src/core/interpreter/expand.js';
+import { parse } from '../../src/core/interpreter/reader.js';
+import { programEnvironment } from '../../src/core/interpreter/library_loader.js';
+import { globalContext } from '../../src/core/interpreter/context.js';
 
 export async function runReplDebugCommandsTests(interpreter, logger) {
     logger.title('ReplDebugCommands Tests');
@@ -108,6 +112,41 @@ export async function runReplDebugCommandsTests(interpreter, logger) {
 
         assert(logger, 'a line that is not a command, while running, is not evaluated',
             await commands.execute('debug-var'), ';; Not paused');
+    }
+
+    // Test: a closed program is open while it is debugged. A program that
+    // begins with import declarations may not assign what it imports -- the
+    // expander refuses it -- but an expression typed in one of its paused
+    // frames may.
+    {
+        // Imported from libraries that need no resolver: the special forms,
+        // from the bundle, and the built-in primitives.
+        loadSpecialForms(interpreter, interpreter.globalEnv);
+        const { env: programEnv } = programEnvironment(
+            parse('(import (scheme-js special-forms) (only (scheme primitives) car cdr list)) 0'),
+            analyze, interpreter, interpreter.globalEnv);
+        globalContext.pushDefiningScope(programEnv.libraryScope);
+        try {
+            let refused = null;
+            try {
+                analyze(parse('(set! car cdr)')[0], programEnv);
+            } catch (e) {
+                refused = e.message;
+            }
+            assert(logger, 'the program itself may not assign an import',
+                /cannot assign car: it is imported/.test(refused ?? ''), true);
+
+            runtime.enterFrame({ name: 'closed-proc', source: { filename: 'closed.scm', line: 2 },
+                env: programEnv.extend('local-var', 1) });
+            runtime.pause(null, null, 'test');
+            assert(logger, 'but an expression typed in its paused frame may',
+                await commands.execute(':eval (begin (set! car cdr) (car (list 1 2)))'), ';; result: (2)');
+            runtime.exitFrame();
+            runtime.resume();
+            commands.resetSelection();
+        } finally {
+            globalContext.popDefiningScope();
+        }
     }
 
     // Test: Stack Navigation

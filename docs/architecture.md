@@ -452,6 +452,7 @@ compile the page's own code as it runs (`src/compiler/tier.scm`, attached by `sr
 │   │       ├── hygiene_tests.scm    # Basic hygiene
 │   │       ├── macro_hygiene_tests.scm # Advanced hygiene suite
 │   │       ├── library_macro_tests.scm # A library's macros reach its own bindings; libraries' macros of one name kept apart
+│   │       ├── closed_world_tests.scm # A library, or a program with imports, may not assign what it imports
 │   │       ├── keyword_rename_tests.scm # Syntactic keywords renamed and prefixed on import and export
 │   │       ├── syntax_rules_vector_tests.scm # Vector patterns and templates
 │   │       ├── datum_label_literal_tests.scm # Shared and circular literals through macros; equal? on cycles

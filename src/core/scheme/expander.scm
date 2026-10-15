@@ -365,12 +365,15 @@
 ;;  * Notes a top-level definition where it is made, in the library being
 ;;  * expanded or at a program's top level: a name bound to a macro there, or
 ;;  * naming one for the process, now names the variable, as a local
-;;  * definition's does.
+;;  * definition's does; and a name imported there is its own now, which it
+;;  * may assign.
 ;;  * @param {symbol} name - The name defined.
 ;;  */
 (define (bind-defined-variable! name)
   (let* ((scope (or (current-scope) 0))
-         (entry (%keyword-entry scope name)))
+         (entry (%keyword-entry scope name))
+         (env (%library-environment scope)))
+    (if env (%environment-forget-import! env name))
     (if (if entry (cdr entry) (%process-macro name))
         (%bind-keyword! scope name #f #f))))
 
@@ -459,16 +462,18 @@
 ;; /**
 ;;  * A form, expanded inside an environment the evaluator made: an
 ;;  * expression typed in a paused frame, which sees the frame's locals by
-;;  * the names they were written with.
+;;  * the names they were written with, and may assign what the unit being
+;;  * debugged imported (`assignments-checked?`).
 ;;  * @param {*} form - The form.
 ;;  * @param {object} runtime-env - The environment.
 ;;  * @returns {list} Its core form.
 ;;  */
 (define (expand-in-environment form runtime-env)
-  (let build ((frames (%environment-renamings runtime-env)) (env #f))
-    (if (null? frames)
-        (expand-form form env)
-        (build (cdr frames) (make-syntactic-env env (car frames) #f #f (and (not env) runtime-env))))))
+  (parameterize ((assignments-checked? #f))
+    (let build ((frames (%environment-renamings runtime-env)) (env #f))
+      (if (null? frames)
+          (expand-form form env)
+          (build (cdr frames) (make-syntactic-env env (car frames) #f #f (and (not env) runtime-env)))))))
 
 ;; /**
 ;;  * A form's core form, where `env` is.
@@ -1004,9 +1009,43 @@
               (let* ((name (identifier-name target))
                      (library-scope (library-scope-of target))
                      (library-env (and library-scope (library-binding-env target library-scope))))
-                (if library-env
-                    (list 'library-set name library-env value)
-                    (list 'set name value))))))))
+                (cond (library-env (list 'library-set name library-env value))
+                      ((assigns-an-import? name)
+                       (raise-syntax-error
+                        (string-append "cannot assign " (symbol->string name)
+                                       ": it is imported, and a library, or a program that begins with"
+                                       " import declarations, may not assign what it imports")
+                        form 'set!))
+                      (else (list 'set name value)))))))))
+
+;; /**
+;;  * Whether assigning a global would assign an imported binding of a closed
+;;  * library or program: a library's, one that begins with import
+;;  * declarations, or one `environment` made. What a closed unit imports is
+;;  * the binding of the library it came from, which the compiler may take
+;;  * for a constant, and R7RS calls assigning it an error (5.6.1); a
+;;  * definition of the unit's own of the name makes the name its own. A
+;;  * program that begins with no import declarations shares its environment,
+;;  * as at the REPL, and may assign anything it sees. Nor is an expression
+;;  * typed in a paused frame checked: what is being debugged is open
+;;  * (`assignments-checked?`).
+;;  * @param {symbol} name - The global.
+;;  * @returns {boolean}
+;;  */
+(define (assigns-an-import? name)
+  (let ((scope (current-scope)))
+    (and (assignments-checked?)
+         scope
+         (strict-scope? scope)
+         (%environment-imported? (%library-environment scope) name))))
+
+;; /**
+;;  * Whether assigning an import of a closed unit is refused where forms are
+;;  * expanded now: everywhere but an expression typed in a paused frame
+;;  * (`expand-in-environment`), since a unit being debugged is open.
+;;  * @type {parameter}
+;;  */
+(define assignments-checked? (make-parameter #t))
 
 ;; /**
 ;;  * `(define variable value)`, and `(define (variable . formals) body ...)`,

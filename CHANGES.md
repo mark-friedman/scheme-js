@@ -15803,3 +15803,43 @@ was refused by this session's permissions.
 
 The old `times.csv` was removed from the dashboard afterwards, on a second try: it keeps only the
 four data files the page reads.
+
+# Task 114: a closed program may not assign what it imports (2026-10-15)
+
+The rule decided with the user, and the first step toward compiling a closed unit knowing which of
+its globals cannot change. A library's body, a program that begins with import declarations -- a
+file the CLI runs or a page's script -- an environment `environment` made, and a program built ahead
+of time are closed; a program with no import declarations shares its environment and stays open, as
+at the REPL. Assigning what a closed unit imported is now an error when the assignment is expanded,
+as Racket and Chez make it and R7RS calls it (5.6.1): `(set! car cdr)` in a program with imports is
+refused before the form holding it runs, a procedure that would assign one where it is defined, and
+such a program is not built ahead of time. A name the unit defines over its import is its own to
+assign, and an expression typed in a paused frame may assign anything, since what is debugged is
+open.
+
+**How.** The library system binds each import through `%environment-import!`, which notes the name
+in a table weakly keyed by environment -- a field on `Environment` would ride on every call frame --
+and the expander forgets it when the unit defines the name at its top level
+(`bind-defined-variable!`). `expand-set` refuses a global that, in a closed scope
+(`strict-scope?`), is still noted as imported (`assigns-an-import?`), except while
+`assignments-checked?` is off, which `expand-in-environment`, the REPL debugger's way in, sets.
+
+**What it found.** With the check made a report rather than an error, the Node suite, the canonical
+programs in both tiers, and the corpus's test programs and libraries assigned an import once:
+`macro_hygiene_tests.scm` assigned `eqv?` in an environment `environment` made, to show that a
+library's macro keeps the library's binding. That case moved to an open program, with a library of
+its own; in a closed environment the assignment is now an error, which the test checks.
+`eval` through `(interaction-environment)` and `load` already could not reach a closed program's
+definitions, and a page's scripts already divided the same way, so neither changed.
+
+Tests: `tests/core/scheme/closed_world_tests.scm` (libraries, `environment`, an open program),
+`tests/functional/cli_program_tests.js` (programs, and a refused build), and
+`tests/unit/repl_debug_commands_tests.js` (the same assignment refused in a closed program and
+accepted typed in its paused frame). Node 9,807 passed; browser 9,415. The rule is written up in
+`docs/compiler_design.md`, *What a unit may assume*, and the README says what a program with import
+declarations may not do.
+
+JavaScript under `src/`: `%environment-import!`, `%environment-imported?` and
+`%environment-forget-import!` in `src/core/primitives/library.js`, primitives on the evaluator's
+environments, which need a table weakly keyed by identity that R7RS has not; when to refuse is the
+expander's Scheme.

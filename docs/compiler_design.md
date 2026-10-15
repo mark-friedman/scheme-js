@@ -731,6 +731,51 @@ an interpreted closure, measured as nothing, and is left alone. Reading the runt
 call site uses -- `TailCall`, `step`, `UNWIND`, `SCHEME_RAW_CALL` -- once per procedure rather than
 from `R` at every site was worth a few percent more.
 
+## What a unit may assume: closed and open
+
+A compiler that knows a global keeps its value can call it directly, inline it and drop the checks
+around it, and every native compiler in the comparisons is told as much: upstream's Gambit prelude
+declares `block` and `standard-bindings`, Racket runs each program as a module whose definitions are
+constants unless assigned in it, Chez as a top-level program, and R7RS calls assigning an imported
+binding an error (5.6.1). Here, until the rule below, any global might change at any call, and
+compiled code was generated for that.
+
+**The rule.** A unit is **closed** if it is a library's body, a program that begins with import
+declarations -- a file the CLI runs, or a page's script -- an environment `environment` made, or a
+program built ahead of time. A program with no import declarations shares its environment, as at the
+REPL, and is **open**: a file program, a page's script, the REPL itself. In a closed unit:
+
+- What it imports is the binding of the library it came from, and **assigning it is an error, when
+  the assignment is expanded** (`assigns-an-import?` in `expander.scm`), before the code could run, so
+  a procedure that would assign one is refused where it is defined, not where it is called. Racket and
+  Chez refuse it the same way ("cannot mutate module-required identifier", "attempt to assign
+  immutable variable").
+- A definition of its own of a name it imported makes the name its own, to assign as it likes.
+- A name it does not define stays dynamic, since it may be a JavaScript global.
+
+An import is noted as the library system binds it (`%environment-import!`, kept in a table weakly
+keyed by environment, since a field on `Environment` would ride on every call frame), and a
+top-level definition of the name in the unit forgets it (`bind-defined-variable!`).
+
+**Debugging is open.** An expression typed in a paused frame (`expand-in-environment`) may assign
+what the unit imported; what the debugger runs is compiled as nothing would be in a closed unit.
+
+`eval` and `load` already cannot reach a closed program's definitions: `(interaction-environment)`
+is an environment of its own beside the program's, as R7RS allows, and `load` uses it. A program
+with no import declarations shares the interaction environment, and `eval` there redefines its
+procedures, which is why it is open.
+
+Not chosen, and why. Recompiling what assumed a binding when it changes, as V8 does for
+JavaScript's globals, keeps everything working but needs every binding to keep the code that relied
+on it, and a frame already running would keep the old assumption, with no on-stack replacement to
+move it; it waits for a need to patch running programs. Letting the change happen and compiled code
+miss it, as Guile's declarative modules and Gambit's `block` declaration do, fails silently.
+Treating a page's scripts as one program does not fit how a page loads: its scripts arrive one at a
+time, and the console can add to the shared environment at any moment.
+
+The rule itself compiles nothing differently. It is what lets the compiler, from here, compile a
+closed unit knowing which of its globals cannot change.
+
 ## The IR, and lowering
 
 Lowering consumes the **analyzed** AST, not source — so macro expansion, hygiene, alpha-renaming and

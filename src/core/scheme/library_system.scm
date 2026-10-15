@@ -873,8 +873,10 @@
 
 ;; /**
 ;;  * Binds a library's exports in an environment, under the names an import
-;;  * set's filters give them. A variable is defined in the environment, where
-;;  * it then names the variable though a macro of its name was bound there; a
+;;  * set's filters give them. A variable is defined in the environment, noted
+;;  * as imported, which a closed library or program may not assign
+;;  * (`expand-set` in expander.scm), and there it then names the variable
+;;  * though a macro of its name was bound there; a
 ;;  * syntactic keyword is bound in the expander's tables, in the library whose
 ;;  * environment it is, or else at a program's top level.
 ;;  * @param {object} env - The environment.
@@ -891,7 +893,7 @@
                          (%define-keyword! scope name (syntactic-keyword-name value)
                                            (syntactic-keyword-transformer value)))
                         (else
-                         (%environment-define! env name value)
+                         (%environment-import! env name value)
                          (shadow-macro! scope name)))))
               exports)))
 

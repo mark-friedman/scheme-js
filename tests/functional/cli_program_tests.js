@@ -1,8 +1,8 @@
 /**
  * A program the CLI runs that begins with `import` declarations sees what
- * they import and nothing else (R7RS 5.1, 5.6.1); one with none sees
- * everything, as before. Each test runs `repl.js` in a child process, so these
- * are Node-only.
+ * they import and nothing else (R7RS 5.1, 5.6.1), and may not assign it; one
+ * with none sees everything, as before, and may assign anything. Each test
+ * runs `repl.js` in a child process, so these are Node-only.
  */
 
 import fs from 'fs';
@@ -44,6 +44,30 @@ export async function runCliProgramTests(logger) {
     assert(logger, 'a program with no import declarations sees everything', [none.status, none.stdout], [0, '(2)']);
     assert(logger, 'code given with -e that begins with import declarations sees nothing else either',
       [expression.status, /unbound variable: cdr/.test(expression.stderr)], [1, true]);
+
+    // A program that begins with import declarations is closed: what it
+    // imports is the library's binding, which it may not assign, and the
+    // assignment is refused as it is expanded, before it could run; what it
+    // defines itself it may assign. One with no import declarations is open.
+    logger.title('CLI - a program with imports may not assign what it imports');
+    const assigns = program('assigns.scm',
+      '(import (scheme base) (scheme write)) (display "before") (define (f) (set! car cdr)) (display "after")');
+    const built = path.join(dir, 'assigns.mjs');
+    const [closed, own, open, build] = await Promise.all([
+      runCli([assigns]),
+      runCli([program('own.scm', '(import (scheme base) (scheme write)) (define car 0) (set! car 5) (display car)')]),
+      runCli([program('open.scm', "(set! car cdr) (display (car '(1 2)))")]),
+      runCli(['--build', assigns, '-o', built])
+    ]);
+    assert(logger, 'assigning an imported procedure is refused, where the procedure assigning it is defined',
+      [closed.status, closed.stdout, /cannot assign car: it is imported/.test(closed.stderr)], [1, 'before', true]);
+    assert(logger, 'a name the program defined over its import is its own to assign',
+      [own.status, own.stdout], [0, '5']);
+    assert(logger, 'a program with no import declarations is open, and assigns what it sees',
+      [open.status, open.stdout], [0, '(2)']);
+    assert(logger, 'and a program that assigns an import is not built ahead of time',
+      [build.status !== 0, /cannot assign car: it is imported/.test(`${build.stdout}${build.stderr}`),
+        fs.existsSync(built)], [true, true, false]);
 
     // The CLI looks for libraries in the directory it runs in first; a file
     // there named like one a library of the system's includes is not

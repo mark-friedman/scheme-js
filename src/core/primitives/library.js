@@ -26,6 +26,14 @@ import { stringValue } from './string_class.js';
 import { runCompiled, runInterpreted, shareInterpreter } from '../interpreter/values.js';
 
 /**
+ * The names each environment imported and has not defined itself since, by
+ * environment. Kept apart from `Environment`, whose every call frame would
+ * otherwise carry the field; weak, so an environment's record goes with it.
+ * @type {WeakMap<Environment, Set<string>>}
+ */
+const importedNames = new WeakMap();
+
+/**
  * Calls a file resolver for a file it can return now.
  *
  * A resolver may answer with a promise, when it has to fetch the file; a
@@ -171,9 +179,34 @@ export const libraryPrimitives = {
     /** The value of a name in an environment. */
     '%environment-ref': (env, name) => env.lookup(name.name),
 
-    /** Defines a name in an environment: an import, as a rule. */
+    /** Defines a name in an environment. */
     '%environment-define!': (env, name, value) => {
         env.define(name.name, value);
+        return undefined;
+    },
+
+    /**
+     * Binds a name in an environment by an import: defines it, and notes it
+     * imported, so that the expander refuses to assign it where the
+     * environment is closed (`expand-set` in src/core/scheme/expander.scm).
+     */
+    '%environment-import!': (env, name, value) => {
+        env.define(name.name, value);
+        let names = importedNames.get(env);
+        if (names === undefined) importedNames.set(env, names = new Set());
+        names.add(name.name);
+        return undefined;
+    },
+
+    /**
+     * Whether an environment binds a name by an import that no definition of
+     * its own has replaced since.
+     */
+    '%environment-imported?': (env, name) => importedNames.get(env)?.has(name.name) === true,
+
+    /** Notes that an environment's binding of a name is its own definition now. */
+    '%environment-forget-import!': (env, name) => {
+        importedNames.get(env)?.delete(name.name);
         return undefined;
     },
 

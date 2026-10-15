@@ -67,6 +67,12 @@ node repl.js -e "(+ 1 2 3)"
 node repl.js myprogram.scm
 ```
 
+A program that begins with `import` declarations sees what they import and nothing else, and may not
+assign what it imports, as R7RS has it: `(set! car cdr)` there is an error, refused before the form
+that holds it runs, though a name the program defines itself it may assign. Imports that cannot
+change are what let the compiler take them for constants. A program with no `import` declarations
+sees every standard library, shares the REPL's environment, and may assign anything it sees.
+
 The program's own procedures are compiled to JavaScript as it runs -- a procedure that loops when
 it is defined, any other on its second call -- and still stop at breakpoints. To run it entirely
 interpreted:
@@ -124,9 +130,10 @@ See `web/gh-pages.html` for a more complete working example.
 Run Scheme code inline in HTML and interact with the DOM:
 
 Each script is a program. One that begins with `import` declarations, as this one does, sees what
-they import and nothing else, as R7RS has it, and what it defines is its own; dot notation needs
-`(scheme-js interop)` imported. A script with no imports sees every standard library and shares the
-page's environment with the others like it.
+they import and nothing else, as R7RS has it, may not assign what it imports, and what it defines is
+its own; dot notation needs `(scheme-js interop)` imported. A script with no imports sees every
+standard library, shares the page's environment with the others like it, and may assign anything it
+sees.
 
 ```html
 <!-- Import Scheme implementation and HTML adapter -->

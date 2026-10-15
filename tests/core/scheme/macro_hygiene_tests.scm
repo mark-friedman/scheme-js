@@ -176,16 +176,15 @@
             (use-helper 5))))
 
   ;; A library's macro means the library's bindings, though the program it is
-  ;; used in, after expanding the use, assigns or redefines a variable of the
-  ;; same name: `case` from (scheme control) compares with control's `eqv?`
-  ;; and `memv` whatever the program does with its own (R7RS 4.3).
+  ;; used in, after expanding the use, redefines a variable of the same name:
+  ;; `case` from (scheme control) compares with control's `eqv?` and `memv`
+  ;; whatever the program does with its own (R7RS 4.3). An environment
+  ;; `environment` made is closed, and may not assign what it imported; an open
+  ;; program that assigns one is below, after this group.
   (test-group "Referential Transparency of a Library's Macro"
     (define (fresh) (environment '(scheme base)))
-    (test "a library's macro, the program assigning its procedure's name after the use" 'a
-          (let ((env (fresh)))
-            (eval '(define (classify x) (case x ((a) 'a) (else 'other))) env)
-            (eval '(set! eqv? (lambda (x y) #f)) env)
-            (eval '(classify 'a) env)))
+    (test-error "a closed environment may not assign the name it imported" "it is imported"
+                (eval '(set! eqv? (lambda (x y) #f)) (fresh)))
     (test "and redefining it" 'one
           (let ((env (fresh)))
             (eval '(define (classify x) (case x ((1) 'one) (else 'other))) env)
@@ -198,4 +197,20 @@
             (eval '(case 'a ((a) 'a) (else 'other)) env))))
 )
 
+;; A library's macro means the library's binding though an open program it is
+;; used in assigns the name it imported: the program assigns its own copy of
+;; the binding, and the macro still calls the library's (R7RS 4.3).
+(define-library (hygiene classifier)
+  (import (scheme base))
+  (export classify-with-same same?)
+  (begin
+    (define (same? a b) (eqv? a b))
+    (define-syntax classify-with-same
+      (syntax-rules () ((_ x) (if (same? x 'a) 'a 'other))))))
 
+(import (hygiene classifier))
+(set! same? (lambda (a b) #f))
+
+(test-group "Referential Transparency of a Library's Macro, the name assigned"
+  (test "the open program's assignment is its own" #f (same? 'a 'a))
+  (test "the library's macro calls the library's procedure" 'a (classify-with-same 'a)))
