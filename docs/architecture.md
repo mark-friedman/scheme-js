@@ -123,6 +123,7 @@ compile the page's own code as it runs (`src/compiler/tier.scm`, attached by `sr
 │   ├── compare_r7rs.js             # Canonical suite across columns: our configurations, main's interpreter, and Gambit, Racket,
 │   │                               #   Chez, Petite, Chibi, Guile, Kawa, BiwaScheme, LIPS, plain JS; every run recorded as JSON lines
 │   ├── results/                    # Comparisons kept: every run's record (.jsonl), the report (.md) and a page of charts (.html), by date
+│   │                               #   An experiment's records in a directory of its own, with its patch and scripts (ceiling-2026-10-15/)
 │   ├── decline_reasons.js          # Why the tier declines procedures: this repository's Scheme, or --corpus
 │   ├── run_escapes.js              # The capture policy on escapes: interpreted, default, captures compiled
 │   ├── corpus/                     # Real R7RS code, for decline_reasons.js --corpus and run_tier.js --set corpus

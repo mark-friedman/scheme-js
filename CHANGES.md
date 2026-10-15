@@ -15843,3 +15843,34 @@ JavaScript under `src/`: `%environment-import!`, `%environment-imported?` and
 `%environment-forget-import!` in `src/core/primitives/library.js`, primitives on the evaluator's
 environments, which need a table weakly keyed by identity that R7RS has not; when to refuse is the
 expander's Scheme.
+
+# Task 115: the closed world's ceiling (2026-10-15)
+
+Measured before building anything for the closed world: what compiled code could gain at most by
+leaving out what a global that cannot change makes unnecessary. A copy of `ad4c8bf` was given
+switches, read from `SJS_CEILING` when the compiler loads, each removing one thing from the emitted
+code unsoundly -- a known callee called directly past its cell, its procedure test and its raw-entry
+test (`known`); the argument-count test (`noarity`); the test that an inlined primitive's global still
+holds the primitive (`noguard`); the stack room (`noroom`); the check after a call for a suspension
+(`nocapture`); the type and range tests of inlined arithmetic (`unchecked`). Fifteen canonical
+programs, at least one of each class, `sjscompiler` among them, were built ahead of time with each
+set, interleaved with four baselines from the same copy, which agreed within about 3%.
+
+**What it found.** Over the programs each ran correctly: `known` 1.00x, with `noarity` 1.03x;
+`noroom` 1.02x; `nocapture` 1.02x; `noguard` 1.16x, `array1` 1.78x, `nqueens` 1.60x; all five 1.31x;
+`unchecked` 1.10x alone, 3.18x on `sum`, and 1.45x with the rest, bringing `sum`, `nqueens`, `fib` and
+`tak` to 0.84-1.1x plain JavaScript's time. After every switch Chez is still 2x faster on `fib`, 3.3x on
+`earley`, 4.2x on `nboyer` and 9x on `deriv`. In place of inlining by hand, V8 was allowed to inline
+the procedures it refuses as over its bytecode limit, nearly all a program spends its time in, and
+gained `nboyer` 1.5% and lost `deriv` 3% and `earley` 12%. Findings R153 and R154: the call path is not
+where a closed world pays on V8; the primitive guards are, and task 114's rule makes leaving them out
+sound for what a closed unit imports.
+
+**What changed.** The plan: 126, the primitive guards left out where a closed unit imports the
+primitive, first of the closed world, then 123 to take it to programs the tier runs, and 124, types
+and ranges, with its ceiling now measured; 119-122 demoted below 41, worth their smaller code only.
+`docs/compiler_design.md` says which drops are worth making on V8.
+
+The records, the switches as a patch, the script that ran them and the table are kept in
+`benchmarks/results/ceiling-2026-10-15/`; the patch is an experiment, never applied to the branch.
+Nothing under `src/` changed.

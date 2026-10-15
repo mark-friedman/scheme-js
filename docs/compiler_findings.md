@@ -4019,3 +4019,40 @@ guessed the loop's back edge, or a temporary's scope taken as the whole procedur
 
 *Consequence:* such a temporary is text in the expression rather than a local (`scratch!` in
 `src/compiler/emit.scm`), which liveness does not follow, and no frame saves it.
+
+**R153. A closed world gains little on the call path; its gain is the primitive guards.**
+
+Believed when the closed world was planned (2026-10-14): that a call of a procedure known in a closed
+world would gain by leaving out what a global callee needs in an open one -- the read of its cell, the
+test that it is a procedure, the test for its raw entry and the test of its argument count -- and a
+procedure that can reach no capture by leaving out its stack room and the check after each call for a
+suspension. R66 had found the call path no target in an open world, where 54(d)'s direct entry had to
+be reached through a wrapper; a closed world could give the callee an unchecked entry instead, and the
+plan put known calls first. Measured by emitting each unsoundly, one switch at a time, in fifteen
+canonical programs built ahead of time (`benchmarks/results/ceiling-2026-10-15/`): a known callee called
+directly 1.00x, with its argument count untested too 1.03x (`fib` and `tak`, nothing but calls, 1.11x
+and 1.09x); no stack room 1.02x; no check for a suspension 1.02x. What gained was the test that an
+inlined primitive's global is still the primitive, `W.intact || G() === P` since R61: 1.16x alone,
+1.78x on `array1` and 1.60x on `nqueens`. All five together gained 1.31x; with the type and range tests
+of inlined arithmetic gone as well, 1.10x alone and 3.18x on `sum`, 1.45x, which brings the small-integer
+kernels to 0.84-1.1x plain JavaScript's time. After every switch Chez is still 2x faster on `fib`,
+3.3x on `earley`, 4.2x on `nboyer` and 9x on `deriv`.
+
+*Consequence:* the closed world's first use is to drop the primitive guards, which task 114's rule makes
+sound for what a closed unit imports, and its second is types and ranges. Known calls and procedures
+without the protocol of capture are worth their smaller code, not speed. Nothing a closed world removes
+reaches the `list` class's distance from the native compilers.
+
+**R154. V8 refusing to inline our procedures is not what makes our calls slow.**
+
+Believed when inlining was planned (2026-10-14), as what native compilers owe much of their lead on
+calls to: that small procedures inlined would recover much of it. TurboFan refuses to inline nearly
+every procedure a compiled program spends its time in, as over its 460-byte bytecode limit
+(`--trace-turbo-inlining`; in `nboyer`, `rewrite`, `rewrite-args`, `one-way-unify1`, `apply-subst`),
+which looked like the cause. With the limit raised to 4,000 bytes it inlines them, `rewrite` into
+`rewrite-args` and `apply-subst` into `apply-subst-lst` among them, and built ahead of time `nboyer`
+ran 1.5% faster, `deriv` 3% and `earley` 12% slower.
+
+*Consequence:* an inliner of ours could add to V8's only what V8 cannot prove, and the stack room and
+capture checks that leaves are worth 2% each (R153). Inlining waits for a program whose procedures,
+inlined, would let the compiler remove something more.

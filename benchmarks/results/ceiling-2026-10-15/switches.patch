@@ -1,0 +1,144 @@
+--- a/src/compiler/emit.scm	2026-10-15 11:36:56
++++ b/src/compiler/emit.scm	2026-10-15 11:17:20
+@@ -504,11 +504,21 @@
+          ;; the generated code.
+          (if (twin? form)
+              fallback
+-             (string-append "if ($d > 0 && (" entry " = " callee "?.[" (runtime form '$RAW) "] ?? " callee
+-                            ")?.[" (runtime form '$PRIM) "] === true) { "
+-                            (runtime form '$stack) ".room = $d; return " entry "(" arglist "); } "
+-                            fallback))))
++             (if (ceiling? "noroom")
++                 (string-append "if ((" entry " = " callee "?.[" (runtime form '$RAW) "] ?? " callee
++                                ")?.[" (runtime form '$PRIM) "] === true) { return " entry "(" arglist "); } "
++                                fallback)
++                 (string-append "if ($d > 0 && (" entry " = " callee "?.[" (runtime form '$RAW) "] ?? " callee
++                                ")?.[" (runtime form '$PRIM) "] === true) { "
++                                (runtime form '$stack) ".room = $d; return " entry "(" arglist "); } "
++                                fallback)))))
+       (else (error "emit: unknown statement" st)))))
++
++;; CEILING EXPERIMENT (task 115), unsound: switches from SJS_CEILING, read when the compiler loads.
++(define ceiling-flags
++  (let ((v (js-eval "(typeof process !== 'undefined' && process.env.SJS_CEILING) || ''")))
++    (if (string? v) v "")))
++(define (ceiling? flag) (and (string-contains ceiling-flags flag) #t))
+ 
+ ;; /**
+ ;;  * An estimate of the stack a procedure's frame takes, in slots: one for each
+@@ -570,6 +580,7 @@
+                   (string-append "const $d = " (runtime form '$stack) ".room - "
+                                  (number->string (frame-size form)) spread ";"))))
+     (cond ((not (form-depth form)) '())
++          ((and (ceiling? "noroom") (not (twin? form))) '())
+           ((and (eq? (form-depth form) 'call) (not (twin? form)))
+            (list (depth)
+                  (string-append "if ($d < 0 && " (runtime form '$stack) ".flushable) return "
+@@ -1512,7 +1523,7 @@
+                               ((pair? value)
+                                ((cdr value) operands (runtime form (car value)) (caddr node)))
+                               (else (value operands)))))
+-                (binding (js "(W" index ".intact || " read " === P" index ")"))
++                (binding (if (ceiling? "noguard") (js "true") (js "(W" index ".intact || " read " === P" index ")")))
+                 (result (temp! form)))
+            (emit! form (list 'assign (js result)
+                              (js (if shape (js binding " && (" shape ")") binding)
+@@ -1823,7 +1834,7 @@
+          (k (number->string (length cdrs)))
+          (guards (map (lambda (g)
+                         (let ((i (global-index u g)))
+-                          (js "(W" i ".intact || " (global-read u g) " === P" i ")")))
++                          (if (ceiling? "noguard") (js "true") (js "(W" i ".intact || " (global-read u g) " === P" i ")"))))
+                       (delete-duplicates (cons op-global cdrs) eq?)))
+          ;; Whether the tail exists -- the arguments themselves always do --
+          ;; and what the operator gives of it.
+@@ -1880,24 +1891,32 @@
+          (raw (temp! form))
+          (result (temp! form))
+          (arglist (join-exprs args ", ")))
++    (define fast? (not (twin? form)))
++    (define known (and fast? (ceiling? "known") (eq? (car (cadr node)) 'global)
++                       (weak-table-ref (unit-global-indices (form-unit form)) (cadr (cadr node)))))
++    (define room? (not (and fast? (ceiling? "noroom"))))
+     (emit! form (list 'assign (js callee) fn))
+-    (emit! form (list 'raw (js "if (typeof " callee " !== 'function') " (runtime form '$notProc) "(" callee ");")))
+-    (emit! form (list 'assign (js raw) (js callee "[" (runtime form '$RAW) "]")))
++    (if (not known)
++        (begin
++          (emit! form (list 'raw (js "if (typeof " callee " !== 'function') " (runtime form '$notProc) "(" callee ");")))
++          (emit! form (list 'assign (js raw) (js callee "[" (runtime form '$RAW) "]")))))
+     (set-form-depth! form 'call)
+-    (emit! form (list 'text (string-append (runtime form '$stack) ".room = $d;")))
++    (if room? (emit! form (list 'text (string-append (runtime form '$stack) ".room = $d;"))))
+     ;; No raw entry: a primitive, called directly, or anything else -- a
+     ;; JavaScript function -- through `$foreign`, which converts its arguments
+     ;; as the interpreter does.
+     (emit! form (list 'assign (js result)
+-                      (js raw " === undefined ? (" callee "[" (runtime form '$PRIM) "] === true ? "
+-                          callee "(" arglist ") : " (runtime form '$foreign) "(" callee ", [" arglist "])) : "
+-                          raw "(" arglist ")")))
++                      (if known
++                          (js "(D" known " ??= (" callee "[" (runtime form '$RAW) "] ?? " callee "))(" arglist ")")
++                          (js raw " === undefined ? (" callee "[" (runtime form '$PRIM) "] === true ? "
++                              callee "(" arglist ") : " (runtime form '$foreign) "(" callee ", [" arglist "])) : "
++                              raw "(" arglist ")"))))
+     (emit! form (list 'raw (js "while (" result " instanceof " (runtime form '$TailCall) ") { "
+-                               (runtime form '$stack) ".room = $d; "
++                               (if room? (string-append (runtime form '$stack) ".room = $d; ") "")
+                                result " = " (runtime form '$step) "(" result "); }")))
+-    (if (twin? form)
+-        (resume-after! form node result)
+-        (emit! form (suspension form node (js result))))
++    (cond ((twin? form) (resume-after! form node result))
++          ((ceiling? "nocapture"))
++          (else (emit! form (suspension form node (js result)))))
+     (js result)))
+ 
+ ;; /**
+@@ -2927,7 +2946,7 @@
+ (define (arity-guard ir)
+   (let ((required (length (lambda-params ir)))
+         (rest (lambda-rest ir)))
+-    (if (and rest (= required 0))
++    (if (or (and rest (= required 0)) (ceiling? "noarity"))
+         '()
+         (list (string-append "if (arguments.length " (if rest "< " "!== ") (number->string required)
+                              ") R.wrongArity(" (js-string (or (lambda-name ir) "anonymous")) ", "
+@@ -3503,7 +3522,8 @@
+                       (literal (js-string (symbol->string (if library (cadr library) g))))
+                       (holder (if library (constant u (cddr library)) "E")))
+                  (cons (string-append "let C" i " = R.UNRESOLVED; const G" i
+-                                      " = () => (C" i " = R.globalCell(" holder ", " literal ")).v;")
++                                      " = () => (C" i " = R.globalCell(" holder ", " literal ")).v;"
++                                      (if (ceiling? "known") (string-append " let D" i ";") ""))
+                        (if (memq g guarded)
+                            (list (string-append "const W" i " = R.primitiveCell(" literal "), P" i
+                                                 " = W" i ".primitive;"))
+--- a/src/compiler/inline.scm	2026-10-15 11:36:56
++++ b/src/compiler/inline.scm	2026-10-15 11:28:40
+@@ -117,12 +117,13 @@
+                                               (lambda (e) (js "R.inexactReal(" e ")")))
+                     (let* ((a (car ops)) (b (cadr ops))
+                            (r (js "(" a " " op " " b ")")))
++                      (if (ceiling? "unchecked") r
+                       (js "(typeof " a " === 'number' && typeof " b " === 'number'"
+                           " && (!Number.isInteger(" r ")"
+                           " || (Number.isSafeInteger(" r ")"
+                           (if (string=? op "*") (js " && " r " !== 0") (js ""))
+                           " && Number.isInteger(" a ") && Number.isInteger(" b "))"
+-                          ")) ? " r " : " helper "(" a ", " b ")")))))))
++                          ")) ? " r " : " helper "(" a ", " b ")"))))))))
+ 
+ ;; /**
+ ;;  * A numeric comparison: inline, the JavaScript operator on two numbers,
+@@ -142,8 +143,9 @@
+                 (if (inexact-constant-operand? nodes)
+                     (against-inexact-constant ops nodes op helper (lambda (e) e))
+                     (let ((a (car ops)) (b (cadr ops)))
++                      (if (ceiling? "unchecked") (js "(" a " " op " " b ")")
+                       (js "(typeof " a " === 'number' && typeof " b " === 'number') ? "
+-                          a " " op " " b " : " helper "(" a ", " b ")")))))))
++                          a " " op " " b " : " helper "(" a ", " b ")"))))))))
+ 
+ ;; /**
+ ;;  * An expansion whose fast path is exactly what the primitive computes for

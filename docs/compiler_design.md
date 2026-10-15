@@ -740,6 +740,12 @@ constants unless assigned in it, Chez as a top-level program, and R7RS calls ass
 binding an error (5.6.1). Here, until the rule below, any global might change at any call, and
 compiled code was generated for that.
 
+On V8 only the checks are worth dropping. Measured as a ceiling, with code emitted unsoundly a switch at a
+time in programs built ahead of time (`benchmarks/results/ceiling-2026-10-15/`): leaving out the test that
+an inlined primitive's global still holds the primitive gained 1.16x, and the type tests of inlined
+arithmetic most of the rest; calling a known procedure directly, past its cell and its tests, gained
+nothing, nor did V8 inlining the procedures it otherwise refuses as too large (R153, R154).
+
 **The rule.** A unit is **closed** if it is a library's body, a program that begins with import
 declarations -- a file the CLI runs, or a page's script -- an environment `environment` made, or a
 program built ahead of time. A program with no import declarations shares its environment, as at the
