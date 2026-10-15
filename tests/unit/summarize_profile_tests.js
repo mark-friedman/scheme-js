@@ -80,7 +80,7 @@ export function runSummarizeProfileTests(logger) {
   assert(logger, 'the whole profile', all, 1250);
   assert(logger, 'the window runs from the first sample under the run to the last', counted, 150);
   assert(logger, 'self time by origin',
-    Object.fromEntries(byOrigin), { 'the program': 60, '(scheme core)': 20, '(garbage collector)': 30, 'the runtime': 40 });
+    [...byOrigin].sort(), [['(garbage collector)', 30], ['(scheme core)', 20], ['the program', 60], ['the runtime', 40]]);
   assert(logger, 'a sample in the window but outside the run counts', byFunction.get(`runtimeHelper  ${path.basename(dir)}/p.mjs:20`), 40);
   assert(logger, 'a sample before the window does not', [...byFunction.keys()].some((k) => k.startsWith('startup')), false);
 
