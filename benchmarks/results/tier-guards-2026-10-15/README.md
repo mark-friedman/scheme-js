@@ -6,7 +6,7 @@ interpreted closure should one of those imports change (`fixed-primitives` in
 `src/compiler/driver.scm`). Measured in a copy at `2866269` and in the working tree.
 
 **The fifteen programs of the closed world's ceiling, run as the CLI runs a program** (`cli.sh`,
-`cli.log`): closed, their imports first and the harness's definitions inside them, as for an ahead
+`cli.txt`): closed, their imports first and the harness's definitions inside them, as for an ahead
 build, by `node repl.js` with the tier on, three runs each at the tier's calibrated counts, the two
 copies alternating. Seconds a run, medians:
 
@@ -33,7 +33,7 @@ The harness's own tier and up-front modes (`compare_r7rs.js`) measured no change
 strip a program's import declarations and give the bindings in a prelude, so every program runs open,
 which keeps its tests.
 
-**`run_tier.js`'s other sets** (`sets.sh`, `sets.log`), where most of what runs is short and every
+**`run_tier.js`'s other sets** (`sets.sh`, `sets.txt`), where most of what runs is short and every
 procedure's way back is paid for, each copy in turn, two rounds: level. The second round, ms: the
 repository's test files 1,566 before and 1,553 after, the corpus 2,163 and 2,222, the page programs 179
 and 180. In the first, the copy before ran its test files under load, its time without the tier twice

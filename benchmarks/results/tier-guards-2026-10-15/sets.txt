@@ -1,0 +1,13 @@
+base tests 1: total                        3375.2   1575.4    47%      624   6329.2; 80 of 86 faster without the tier
+base corpus 1: total                        2418.0    941.5    39%      514   2159.2; 20 of 23 faster without the tier
+base page 1: total                         196.7     74.5    38%       51   2266.3; 0 of 3 faster without the tier
+new tests 1: total                        1658.0    773.2    47%      624   3014.9; 81 of 86 faster without the tier
+new corpus 1: total                        2296.1    878.9    38%      514   2033.3; 21 of 23 faster without the tier
+new page 1: total                         185.7     74.9    40%       51   2219.9; 0 of 3 faster without the tier
+base tests 2: total                        1565.6    719.0    46%      624   2926.6; 81 of 86 faster without the tier
+base corpus 2: total                        2163.0    807.8    37%      514   2002.3; 22 of 23 faster without the tier
+base page 2: total                         179.0     70.2    39%       51   2154.6; 0 of 3 faster without the tier
+new tests 2: total                        1552.5    719.7    46%      624   2918.3; 81 of 86 faster without the tier
+new corpus 2: total                        2222.2    843.1    38%      514   1983.8; 21 of 23 faster without the tier
+new page 2: total                         179.7     75.7    42%       51   2169.1; 0 of 3 faster without the tier
+

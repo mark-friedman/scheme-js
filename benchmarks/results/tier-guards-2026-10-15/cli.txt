@@ -1,0 +1,15 @@
+nqueens count 401 before 0.961 0.956 0.959 after 0.649 0.633 0.628
+maze count 1495 before 0.739 0.736 0.744 after 0.686 0.697 0.711
+ray count 4 before 0.888 0.866 0.885 after 0.866 0.942 0.854
+fibfp count 361 before 0.991 0.99 0.979 after 0.948 0.922 0.921
+ack count 589 before 0.984 0.97 1.004 after 0.877 0.858 0.863
+sum count 35918 before 0.95 0.95 0.949 after 0.495 0.494 0.494
+sjscompiler count 8 before 0.593 0.611 0.634 after 0.593 0.622 0.579
+deriv count 1050510 before 1.051 1.043 1.005 after 1.027 1.015 1.002
+tak count 2233 before 0.979 0.982 0.99 after 0.837 0.84 0.848
+nboyer count 5 before 0.999 0.986 1.005 after 0.841 0.856 0.824
+earley count 102 before 0.919 0.929 0.945 after 0.871 0.882 0.88
+fib count 579 before 0.985 0.979 1.009 after 0.808 0.799 0.791
+array1 count 586 before 0.902 0.912 0.918 after 0.623 0.63 0.644
+puzzle count 105 before 1.022 1.015 1.017 after 0.799 0.78 0.785
+sumfp count 1030 before 1.0 0.983 0.991 after 0.998 0.991 1.025
