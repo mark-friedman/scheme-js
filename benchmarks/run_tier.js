@@ -63,7 +63,10 @@
  * compiled before it first runs. `eager` is the tier as DevTools has it
  * (`setEagerCompiling`): every procedure compiled as it is bound, and every
  * top-level form but a definition of one, with ways back for the REPL's
- * debugger and the scopes DevTools reads. The policies are
+ * debugger and the scopes DevTools reads. Any of them followed by `@U`
+ * makes a closure the tier has no name for wait U calls before it is compiled
+ * (`unnamed-calls-before-compiling`), none if U is 0, where it waits as many
+ * as the compiler says. The policies are
  * interleaved, each program run under every one in turn, round after round,
  * each round starting at the next, so that whatever else the machine is doing
  * falls on them alike; naming one twice measures how far apart two runs of
@@ -71,7 +74,7 @@
  *
  * Usage:
  *   node benchmarks/run_tier.js [--set canonical,tests,corpus,page | all]
- *     [--only name,name] [--runs N] [--policies 2,10,loops:2,bound,eager] [--json]
+ *     [--only name,name] [--runs N] [--policies 2,10,loops:2,bound,eager,2@0] [--json]
  */
 
 import fs from 'fs';
@@ -116,15 +119,28 @@ const JSON_OUT = args.includes('--json');
  */
 const LIBRARY_WAIT = Number(compilerEnvironment().env.lookup('library-calls-before-compiling'));
 
-const POLICIES = valueOf('--policies', '2').split(',').map((spec) => {
-  if (spec === 'bound') return { label: spec, wait: 2, loopsOnly: false, always: true, libraryWait: LIBRARY_WAIT };
-  if (spec === 'eager') return { label: spec, wait: 2, loopsOnly: false, always: false, libraryWait: LIBRARY_WAIT, eager: true };
-  const match = /^(loops:)?([0-9]+)(?:\/([0-9]+))?$/.exec(spec);
-  if (match === null) throw new Error(`a policy is N, loops:N, bound or eager, then /M if it says, not ${spec}`);
-  return {
-    label: spec, wait: Number(match[2]), loopsOnly: match[1] !== undefined, always: false,
-    libraryWait: Number(match[3] ?? LIBRARY_WAIT)
-  };
+/**
+ * How many calls a closure the tier has no name for waits, as the compiler has
+ * it now.
+ * @type {number}
+ */
+const UNNAMED_WAIT = Number(compilerEnvironment().env.lookup('unnamed-calls-before-compiling'));
+
+const POLICIES = valueOf('--policies', '2').split(',').map((label) => {
+  const unnamedMatch = /@([0-9]+)$/.exec(label);
+  const unnamedWait = unnamedMatch === null ? UNNAMED_WAIT : Number(unnamedMatch[1]);
+  const spec = unnamedMatch === null ? label : label.slice(0, unnamedMatch.index);
+  const policy = (() => {
+    if (spec === 'bound') return { wait: 2, loopsOnly: false, always: true, libraryWait: LIBRARY_WAIT };
+    if (spec === 'eager') return { wait: 2, loopsOnly: false, always: false, libraryWait: LIBRARY_WAIT, eager: true };
+    const match = /^(loops:)?([0-9]+)(?:\/([0-9]+))?$/.exec(spec);
+    if (match === null) throw new Error(`a policy is N, loops:N, bound or eager, then /M and @U if it says, not ${label}`);
+    return {
+      wait: Number(match[2]), loopsOnly: match[1] !== undefined, always: false,
+      libraryWait: Number(match[3] ?? LIBRARY_WAIT)
+    };
+  })();
+  return { label, ...policy, unnamedWait };
 });
 
 for (const set of SETS) {
@@ -151,13 +167,14 @@ everyProcedure[SCHEME_PRIMITIVE] = true;
  * Sets the tier's policy: both parts are globals of the compiler's library,
  * which its compiled code reads through their cells, so a change applies from
  * the next decision on.
- * @param {{wait: number, loopsOnly: boolean, always: boolean, libraryWait: number, eager: boolean}} policy -
- *   The policy.
+ * @param {{wait: number, loopsOnly: boolean, always: boolean, libraryWait: number, eager: boolean,
+ *   unnamedWait: number}} policy - The policy.
  */
 function usePolicy(policy) {
   eagerTier = policy.eager === true;
   const { env } = compilerEnvironment();
   env.set('calls-before-compiling', BigInt(policy.wait));
+  env.set('unnamed-calls-before-compiling', policy.unnamedWait);
   env.set('library-calls-before-compiling', BigInt(policy.libraryWait));
   env.set('compiled-when-bound?',
     policy.always ? everyProcedure : policy.loopsOnly ? env.lookup('contains-loop?') : loopsOrProcedures);

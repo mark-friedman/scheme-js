@@ -77,6 +77,35 @@
 (define (compiled-when-bound? body) (makes-procedures-or-loops? body))
 
 ;; /**
+;;  * How many calls a closure the tier has no name for waits before it is
+;;  * compiled: one a top-level form made and keeps in data, or one an
+;;  * interpreted procedure made before it was itself compiled -- the
+;;  * procedures `scheme` in the canonical suite reaches `car` and `cons` by,
+;;  * which stayed interpreted however hot (task 112). Every closure made while
+;;  * the tier is attached waits so; a top-level procedure's count is set again
+;;  * when it is bound.
+;;  *
+;;  * Two hundred, so that only a closure plainly hot is compiled: at ten, the
+;;  * corpus's test programs (`benchmarks/run_tier.js --set corpus`), whose
+;;  * interpreted code makes closures it calls a dozen times or so, ran 12%
+;;  * slower, compiling 360 ms more; at 200 they ran level with none compiled,
+;;  * and `scheme` ran 200 iterations in 0.064 s against 0.283 with none,
+;;  * `matrix` 40 in 0.169 against 0.584 -- at 1,000, 0.072 and 0.173. A
+;;  * variable, so that `benchmarks/run_tier.js` can measure another count.
+;;  * @type {integer}
+;;  */
+(define unnamed-calls-before-compiling 200)
+
+;; /**
+;;  * How many closures of one lambda with no name of the tier's it compiles.
+;;  * Each is compiled over itself, in the environment it was made in; a
+;;  * lambda an interpreted loop makes a closure of each time round would
+;;  * otherwise be compiled each time.
+;;  * @type {integer}
+;;  */
+(define unnamed-compiles-per-lambda 3)
+
+;; /**
 ;;  * How many calls a procedure a library defines waits, once the library has
 ;;  * loaded, before it is compiled, however it loops: compiling waits while a
 ;;  * library loads (see the notes at the head of this file).
@@ -116,10 +145,16 @@
 ;;  *   have run out: `tier-due!` on this tier.
 ;;  * @property {procedure} form - What it asks for each top-level form, and its
 ;;  *   environment: `tier-top-level-procedure` on this tier.
+;;  * @property {integer} closure-calls - How many calls a closure made while
+;;  *   the tier is attached waits before it is due, which the interpreter
+;;  *   reads as it makes one (`createClosure` in values.js):
+;;  *   `unnamed-calls-before-compiling` as the tier was made.
+;;  * @property {object} unnamed-compiles - How many closures of each lambda
+;;  *   with no name of the tier's it has compiled, by the lambda's body.
 ;;  */
 (define-record-type tier
   (make-tier-record interpreter env prebuilt? decline-captures? waiting outcomes expressions
-                    eager bound due form)
+                    eager bound due form closure-calls unnamed-compiles)
   tier?
   (interpreter tier-interpreter)
   (env tier-env)
@@ -131,7 +166,9 @@
   (eager tier-eager? set-tier-eager!)
   (bound tier-bound-hook)
   (due tier-due-hook)
-  (form tier-form-hook))
+  (form tier-form-hook)
+  (closure-calls tier-closure-calls)
+  (unnamed-compiles tier-unnamed-compiles))
 
 ;; /**
 ;;  * Makes a program's tier, and takes on the procedures the program has
@@ -152,7 +189,8 @@
                        interpreter env prebuilt? decline-captures? (make-weak-table) outcomes 0 eager?
                        (lambda (name closure env) (tier-bound! tier name closure env))
                        (lambda (closure) (tier-due! tier closure))
-                       (lambda (node env) (tier-top-level-procedure tier node env)))))
+                       (lambda (node env) (tier-top-level-procedure tier node env))
+                       unnamed-calls-before-compiling (make-weak-table))))
          (for-each (lambda (binding)
                      (let ((value (cdr binding)))
                        (if (and (interpreted-closure? value) (programs-own? value env))
@@ -263,7 +301,8 @@
 ;; /**
 ;;  * Compiles a waiting closure and binds the compiled procedure in its place,
 ;;  * if its name still holds it and the compiler accepts it, recording the
-;;  * outcome under the name.
+;;  * outcome under the name; or, for a closure the tier has no name for,
+;;  * compiles it over itself (`compile-unnamed!`).
 ;;  * @param {tier} tier - The tier.
 ;;  * @param {procedure} closure - The closure.
 ;;  */
@@ -271,14 +310,44 @@
   (let ((entry (weak-table-ref (tier-waiting tier) closure)))
     (weak-table-delete! (tier-waiting tier) closure)
     (wait-calls! closure 0)
-    ;; A name rebound since belongs to another closure, with its own count.
-    (when (and entry (eq? (environment-value (cdr entry) (car entry)) closure))
-      (let* ((name (car entry))
-             (env (cdr entry))
-             (outcome (compile-waiting tier closure name env)))
-        (when (compiled? outcome) (install-compiled! tier closure (compiled-procedure outcome) name env))
-        (js-invoke (tier-outcomes tier) "set" name
-                   (if (compiled? outcome) "compiled" (declined-reason outcome)))))))
+    (cond (entry
+           ;; A name rebound since belongs to another closure, with its own count.
+           (when (eq? (environment-value (cdr entry) (car entry)) closure)
+             (let* ((name (car entry))
+                    (env (cdr entry))
+                    (outcome (compile-waiting tier closure name env)))
+               (when (compiled? outcome) (install-compiled! tier closure (compiled-procedure outcome) name env))
+               (js-invoke (tier-outcomes tier) "set" name
+                          (if (compiled? outcome) "compiled" (declined-reason outcome))))))
+          ((tier-manages? tier (outermost-environment (closure-environment closure)))
+           (compile-unnamed! tier closure)))))
+
+;; /**
+;;  * The environment an environment is inside, and that one inside, as far
+;;  * as they go: a program's global environment, or a library's.
+;;  * @param {object} env - The environment.
+;;  * @returns {object}
+;;  */
+(define (outermost-environment env)
+  (let ((parent (environment-parent env)))
+    (if parent (outermost-environment parent) env)))
+
+;; /**
+;;  * Compiles a closure the tier has no name for over itself, in the
+;;  * environment it was made in, as a named one is compiled: the closure is
+;;  * the object every holder of it has, and runs compiled from its next call.
+;;  * No more than `unnamed-compiles-per-lambda` closures of one lambda.
+;;  * @param {tier} tier - The tier.
+;;  * @param {procedure} closure - The closure.
+;;  */
+(define (compile-unnamed! tier closure)
+  (let* ((lambda-body (closure-body closure))
+         (compiled (or (weak-table-ref (tier-unnamed-compiles tier) lambda-body) 0)))
+    (when (< compiled unnamed-compiles-per-lambda)
+      (weak-table-set! (tier-unnamed-compiles tier) lambda-body (+ compiled 1))
+      (let ((outcome (compile-closure closure "anonymous" (tier-declines-captures? tier) (tier-eager? tier))))
+        (when (compiled? outcome)
+          (install-compiled! tier closure (compiled-procedure outcome) "anonymous" (closure-environment closure)))))))
 
 ;; /**
 ;;  * Compiles a closure the tier was waiting on: over the closure, and captures

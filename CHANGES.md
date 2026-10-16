@@ -16169,3 +16169,36 @@ never read. Such a primitive is now imported into the unit's environment (`impor
 Test: `tests/functional/ahead_program_tests.js`, the program above, through a procedure of its own and one
 its code made, before and after the definition. Node 9,950 passed, 0 failed; browser 9,545 passed, 0
 failed.
+
+# Task 130: closures the tier has no name for, compiled once hot (2026-10-15)
+
+Chosen with the user before task 124. Task 112 found four canonical programs slower under the tier than
+compiled up front because procedures they make in top-level forms and keep in data -- `scheme`'s `car`,
+`cdr` and `cons` for the program it interprets -- stay interpreted however hot: the tier counts calls only
+of the top-level procedures it binds.
+
+**What changed.**
+- Every closure made while a tier is attached now counts its calls, as a top-level procedure's do
+  (`createClosure` in `src/core/interpreter/values.js` reads the tier record's `closure-calls`).
+- When one the tier has no name for falls due, the tier compiles it over itself, in the environment it
+  was made in, if that environment is the tier's to manage (`compile-unnamed!` in `src/compiler/tier.scm`),
+  and records it for the debugger as it does a named one.
+- At most three closures of one lambda are compiled, since a procedure the compiler declines makes a
+  fresh closure each call.
+- The count is `unnamed-calls-before-compiling`, 200, and `benchmarks/run_tier.js` takes `@U` to measure
+  another.
+
+**What it measured.**
+- On `run_tier.js`'s sets, a count of ten made the corpus's test programs 12% slower, compiling 360 ms
+  more: their interpreted code makes closures it calls a dozen times or so. At 200 every set ran level
+  with the rule off: canonical 4,226 and 4,234 ms, the test files 1,475 and 1,459, the corpus 2,699 and
+  2,694, the page programs 155 and 155.
+- Through the CLI, as a user runs them: `scheme` 200 iterations in 0.064 s against 0.283, `matrix` 40 in
+  0.169 against 0.584, `compiler` level.
+
+Tests: `tests/functional/tiering_tests.js`, a procedure kept in a vector compiled over itself once called
+often, still the object the vector holds, and one called seldom not; of eight closures of one lambda made
+by a declined procedure, three compiled. Node 9,958 passed, 0 failed; browser 9,553 passed, 0 failed.
+
+JavaScript under `src/`: `createClosure`'s count read from the tier, in place of the 0 it set -- the
+evaluator.

@@ -224,10 +224,12 @@ export function createClosure(params, body, env, restParam, interpreter, name = 
     closure.originalParams = originalParams || params;
     closure.originalRestParam = originalRestParam || restParam;
     // Calls left before the compiler tier compiles this closure, counted down
-    // as it is applied; 0 when it is not waiting to be compiled, which is
-    // every closure but a program's top-level procedures (`src/compiler/tiering.js`).
-    // Set here, so that every closure has the same shape.
-    closure.tierCountdown = 0;
+    // as it is applied; 0 when it is not waiting to be compiled. A closure
+    // made while a tier is attached waits as many as the tier says
+    // (`closure-calls` in src/compiler/tier.scm); a top-level procedure's
+    // count is the tier's to set again when it is bound. Set here, so that
+    // every closure has the same shape.
+    closure.tierCountdown = interpreter?.tier?.['closure-calls'] ?? 0;
 
     // Custom toString for pretty-printing
     closure.toString = closureText;

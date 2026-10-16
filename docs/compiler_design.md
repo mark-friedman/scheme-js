@@ -1139,7 +1139,12 @@ inside a procedure called once is where time goes and no call count would ever s
 compiled on its second call, which itself runs compiled, the interpreter applying the procedure as
 compiled once the tier has compiled it. A `let` counts as making a procedure, its expansion applying
 a `lambda`, though the lowering compiles it as a binding (R145). A top-level expression is compiled,
-as a thunk called once, only if it loops.
+as a thunk called once, only if it loops. A closure the tier has no name for -- one a top-level form made and keeps in
+data, or one an interpreted procedure made -- is compiled over itself once it has been called 200
+times (`unnamed-calls-before-compiling`), every closure made while the tier is attached counting its
+calls as a top-level procedure's do, and no more than three closures of one lambda: compiling such
+forms whole when they ran cost the repository's test files 59% (task 112), and a count of ten cost the
+corpus's test programs 12%, where 200 kept them level.
 
 **Compiling everything, for DevTools.** DevTools steps only into compiled code: the interpreter is
 the system's own, which it skips, so a procedure's first call would be passed over and a breakpoint

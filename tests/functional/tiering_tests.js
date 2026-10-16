@@ -184,6 +184,45 @@ export async function runTieringTests(logger) {
     assert(logger, 'and keeps its state', t.run('(keep)'), '3');
   }
 
+  logger.title('Tiering - Closures the Tier Has No Name For');
+  {
+    // A procedure a top-level form makes and keeps in data, as `scheme` in
+    // the canonical suite keeps the procedures its interpreter calls for `car`
+    // and `cons`: interpreted at first, compiled over itself once its calls
+    // reach the tier's count, and still the object the data holds.
+    const t = tiered();
+    t.run('(define ops (vector (lambda (x) (* x 2)) (lambda (x) (+ x 1))))');
+    const doubling = () => t.env.lookup('ops')[0];
+    const first = doubling();
+    assert(logger, 'a procedure kept in data starts interpreted', first.$compiled === true, false);
+    t.run('(let loop ((i 0)) (if (< i 250) (begin ((vector-ref ops 0) i) (loop (+ i 1)))))');
+    assert(logger, 'and is compiled once it is called often', doubling().$compiled === true, true);
+    assert(logger, 'over itself, the object the data holds', doubling() === first, true);
+    assert(logger, 'and answers as before', t.run('((vector-ref ops 0) 21)'), '42');
+    assert(logger, 'one called seldom stays interpreted', t.env.lookup('ops')[1].$compiled === true, false);
+  }
+  {
+    // A lambda an interpreted procedure makes a closure of at each call -- one
+    // the compiler declines, as it does one naming `eval` -- is compiled for
+    // its first few closures only.
+    const t = tiered();
+    t.run(`(define made '())
+            (define (make-one i)
+              (if (eq? i 'never) (eval i (interaction-environment)))
+              (set! made (cons (lambda (x) (+ x i)) made)))`);
+    t.run('(for-each make-one (list 0 1 2 3 4 5 6 7))');
+    assert(logger, 'setup: the procedure making them is declined, and runs interpreted',
+      t.compiled('make-one'), false);
+    t.run(`(for-each (lambda (f) (let loop ((k 0)) (if (< k 250) (begin (f k) (loop (+ k 1))))))
+                     made)`);
+    const closures = [];
+    for (let c = t.env.lookup('made'); c !== null; c = c.cdr) closures.push(c.car);
+    assert(logger, 'of eight closures of one lambda, each called often, three are compiled',
+      closures.filter((f) => f.$compiled === true).length, 3);
+    assert(logger, 'and every one answers as before',
+      t.run('(map (lambda (f) (f 100)) made)'), '(107 106 105 104 103 102 101 100)');
+  }
+
   logger.title('Tiering - Libraries');
   {
     // The program's libraries import the shipped ones, read from the bundled
