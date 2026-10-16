@@ -831,7 +831,7 @@
 ;;  */
 (define-record-type unit
   (make-unit plan globals library-globals global-indices guarded fixed constants factories emitted resume-points
-             runtime names ways-back? source-scopes records)
+             runtime names ways-back? source-scopes records unbacked?)
   unit?
   (plan unit-plan)
   (globals unit-globals)
@@ -847,7 +847,10 @@
   (names unit-names)
   (ways-back? unit-ways-back?)
   (source-scopes unit-source-scopes)
-  (records unit-records))
+  (records unit-records)
+  ;; Whether a procedure of code generated with ways back to fall back by
+  ;; was left without one, having no lambda to make a closure of.
+  (unbacked? unit-unbacked? set-unit-unbacked!))
 
 ;; /**
 ;;  * The local name generated code knows a runtime value by, noted as one its
@@ -3157,7 +3160,8 @@
                             (list (string-append "let " (string-join (map symbol->string declared) ", ") ";"))))
            (body (append-map (lambda (st) (statement-lines form st)) (reverse (form-out form))))
            (arguments (append params (if rest (list (string-append "..." (js-name form rest) "$raw")) '())))
-           (entry (append (if (and (unit-ways-back? u) (not (string=? path "")))
+           (entry (append (if (and (unit-ways-back? u)
+                                   (or (not (string=? path "")) (eq? (unit-ways-back? u) 'fallback)))
                               (way-back form ir name arguments)
                               '())
                           (arity-guard ir)
@@ -3210,8 +3214,14 @@
 ;; runs the call as that (`wayBack` and `closureOver` in
 ;; src/compiler/runtime.js). A variable it captured is passed by value, or,
 ;; assigned, by the box the compiled code holds it in, which the closure's
-;; frame reads and writes, so the two share it. Nothing of this is generated
-;; but while the tier compiles for DevTools.
+;; frame reads and writes, so the two share it.
+;;
+;; Generated so while the tier compiles for DevTools, and, asking another cell,
+;; for code the tier compiles with an imported primitive taken for the
+;; primitive (`fixed-primitives` in driver.scm): should the import change, the
+;; debugger assigning it or the unit defining the name, every procedure of
+;; such code, the one compiled over a closure too, runs as an interpreted
+;; closure from then on (`Interpreter.fallbackCell`).
 
 ;; /**
 ;;  * The line that begins a procedure compiled code makes, with a way back to
@@ -3227,8 +3237,10 @@
   (let ((core (lambda-core lam))
         (frame (way-back-frame form lam)))
     (if (not core)
-        '()
-        (let ((dbg (runtime form '$dbg)))
+        (begin
+          (if (eq? (unit-ways-back? (form-unit form)) 'fallback) (set-unit-unbacked! (form-unit form) #t))
+          '())
+        (let ((dbg (runtime form (if (eq? (unit-ways-back? (form-unit form)) 'fallback) '$fb '$dbg))))
           (list (string-append
                   "if (" dbg ".which !== false) { const $c = R.wayBack(" proc "$js, " dbg
                   ", () => R.closureOver(E, " (constant (form-unit form) core) ", [" frame "])); "
@@ -3451,7 +3463,7 @@
     ($lt . "R.lt") ($gt . "R.gt") ($le . "R.le") ($ge . "R.ge") ($numEq . "R.numEq")
     ($stack . "R.stack") ($flush . "R.flush") ($tailCall . "R.tailCall") ($PRIM . "R.SCHEME_PRIMITIVE")
     ($notProc . "R.notAProcedure") ($foreign . "R.callForeign")
-    ($dbg . "R.debuggingCell(E)")
+    ($dbg . "R.debuggingCell(E)") ($fb . "R.fallbackCell(E)")
     ($READS . "R.RECORD_READS") ($WRITES . "R.RECORD_WRITES") ($TESTS . "R.RECORD_TESTS")
     ($MAKES . "R.RECORD_MAKES") ($RTYPE . "R.RECORD_TYPE")))
 
@@ -3497,8 +3509,10 @@
 ;;  * @param {string} name - Its display name.
 ;;  * @param {list} guarded - The globals with an expansion that are bound to
 ;;  *   their primitive here, which the caller finds out from the environment.
-;;  * @param {boolean} [ways-back?] - Whether each procedure its code makes can
-;;  *   be made an interpreted closure again (`way-back`); not, by default.
+;;  * @param {boolean|symbol} [ways-back?] - Whether each procedure its code
+;;  *   makes can be made an interpreted closure again (`way-back`), when the
+;;  *   debugger says (#t), or, `fallback`, each procedure of it when an import
+;;  *   taken for its primitive changes; not, by default.
 ;;  * @param {boolean} [scopes?] - Whether its source map is to have the scopes
 ;;  *   of its Scheme (scopes.scm); not, by default.
 ;;  * @param {list} [records] - The globals that hold a record's constructor,
@@ -3507,9 +3521,11 @@
 ;;  * @param {list} [fixed] - Those of `guarded` whose binding nothing can
 ;;  *   change where it will run, so that their expansions test nothing of it
 ;;  *   (`fixed-primitives` in driver.scm); none, by default.
-;;  * @returns {list} (source constants spans scopes): the source, its
-;;  *   constants, the span of each of its lines, or #f, which its source map
-;;  *   is written from, and the scopes it gives, or #f (`unit-scopes`).
+;;  * @returns {list} (source constants spans scopes unbacked?): the source,
+;;  *   its constants, the span of each of its lines, or #f, which its source
+;;  *   map is written from, the scopes it gives, or #f (`unit-scopes`), and
+;;  *   whether, generated with ways back to fall back by, a procedure was left
+;;  *   without one (`unit-unbacked?`).
 ;;  */
 (define (generate-unit ir globals library-globals name guarded . options)
   (let* ((ways-back? (and (pair? options) (car options)))
@@ -3521,7 +3537,7 @@
          (u (make-unit (plan-lifting ir) globals library-globals (global-indices globals) guarded fixed
                        '() '() '() '() '() (make-weak-table) ways-back?
                        (and scopes? (original-scopes ir globals library-globals))
-                       records))
+                       records #f))
          ;; The twin first: generating it decides where each call site resumes
          ;; and what a frame saves there, which the fast form needs in order to
          ;; suspend itself.
@@ -3558,7 +3574,8 @@
          (scopes (unit-source-scopes u)))
     (list (car rendered) (reverse (unit-constants u)) (cadr rendered)
           (and scopes
-               (make-unit-scopes (original-scopes-file scopes) (original-scopes-root scopes) (caddr rendered))))))
+               (make-unit-scopes (original-scopes-file scopes) (original-scopes-root scopes) (caddr rendered)))
+          (unit-unbacked? u))))
 
 ;; /**
 ;;  * The items of a unit as a range of the file's scope, if it has scopes,

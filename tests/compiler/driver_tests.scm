@@ -259,7 +259,7 @@
         (list (string=? (key-of make-spot) (key-of make-turned)) (string=? (key-of make-spot) (key-of make-partial))))
   (test "none: another procedure, no procedure" '(#f #f) (map %record-procedure-kind (list car 'x))))
 
-(test-group "driver - primitives nothing can change, generating ahead"
+(test-group "driver - imported primitives taken for the primitives"
   ;; These tests run in the compiler's library environment, which is closed
   ;; and imports `car`: the outermost environment of a procedure defined here.
   (define (probe) #f)
@@ -268,13 +268,15 @@
       (let ((parent (environment-parent env)))
         (if parent (up parent) env))))
   (test "a closed environment's imported primitive is fixed, generating ahead" '(car)
-        (parameterize ((generating-ahead? #t)) (fixed-primitives '(car) '() here)))
-  (test "but not in the tier, where the REPL's debugger may assign it" '()
-        (fixed-primitives '(car) '() here))
+        (parameterize ((generating-ahead? #t)) (fixed-primitives '(car) '() here #f)))
+  (test "and in the tier, whose code falls back should the import change" '(car)
+        (fixed-primitives '(car) '() here #f))
+  (test "but not while the tier compiles for DevTools, whose ways back are the debugger's" '()
+        (fixed-primitives '(car) '() here #t))
   (test "nor a name the environment defined itself" '()
-        (parameterize ((generating-ahead? #t)) (fixed-primitives '(generate-unit) '() here)))
+        (parameterize ((generating-ahead? #t)) (fixed-primitives '(generate-unit) '() here #f)))
   (test "nor in an environment that is not closed" '()
-        (parameterize ((generating-ahead? #t)) (fixed-primitives '(car) '() (js-obj))))
+        (parameterize ((generating-ahead? #t)) (fixed-primitives '(car) '() (js-obj) #f)))
   (test "a library's binding is looked up in the library's environment" '(car)
         (parameterize ((generating-ahead? #t))
-          (fixed-primitives '(car) (list (cons 'car (cons 'car here))) (js-obj)))))
+          (fixed-primitives '(car) (list (cons 'car (cons 'car here))) (js-obj) #f))))

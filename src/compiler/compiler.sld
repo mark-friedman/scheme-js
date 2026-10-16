@@ -26,7 +26,7 @@
 (define-library (scheme-js compiler)
   (import (scheme base)
           (only (scheme primitives) emergency-exit eval exit %record-procedure-kind
-                %environment-strict? %environment-imported?)
+                %environment-strict? %environment-imported? %environment-assume-fixed! %fallen-back?)
           (scheme char)
           (scheme cxr)
           (srfi 1)

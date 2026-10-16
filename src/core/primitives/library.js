@@ -23,7 +23,7 @@ import { cons, list, toArray } from '../interpreter/cons.js';
 import { intern } from '../interpreter/symbol.js';
 import { SYNTAX_KEYWORDS, getFileResolver } from '../interpreter/library_registry.js';
 import { stringValue } from './string_class.js';
-import { runCompiled, runInterpreted, shareInterpreter } from '../interpreter/values.js';
+import { runCompiled, runInterpreted, shareInterpreter, interpreterOf } from '../interpreter/values.js';
 
 /**
  * The names each environment imported and has not defined itself since, by
@@ -32,6 +32,31 @@ import { runCompiled, runInterpreted, shareInterpreter } from '../interpreter/va
  * @type {WeakMap<Environment, Set<string>>}
  */
 const importedNames = new WeakMap();
+
+/**
+ * The imports of each environment that the tier compiled code taking for the
+ * primitives they hold, with no test that they still do (`fixed-primitives`
+ * in src/compiler/driver.scm). Should one change -- the debugger assign it, or
+ * the unit define the name itself -- that code runs as interpreted closures
+ * from then on (`fallBack`).
+ * @type {WeakMap<Environment, Set<string>>}
+ */
+const assumedFixed = new WeakMap();
+
+/**
+ * Makes the code the tier compiled in an environment's interpreter with an
+ * imported primitive taken for the primitive run as interpreted closures, if
+ * it took this name of this environment so: each such procedure asks on entry
+ * (`Interpreter.fallbackCell`).
+ * @param {Environment} env - The environment.
+ * @param {string} name - The name whose binding changes.
+ */
+function fallBackIfAssumed(env, name) {
+    if (assumedFixed.get(env)?.has(name) !== true) return;
+    const cell = interpreterOf(env).fallbackCell;
+    cell.which = true;
+    cell.generation++;
+}
 
 /**
  * Calls a file resolver for a file it can return now.
@@ -204,11 +229,42 @@ export const libraryPrimitives = {
      */
     '%environment-imported?': (env, name) => importedNames.get(env)?.has(name.name) === true,
 
-    /** Notes that an environment's binding of a name is its own definition now. */
+    /**
+     * Notes that an environment's binding of a name is its own definition
+     * now; code that took the import for the primitive falls back
+     * (`fallBackIfAssumed`).
+     */
     '%environment-forget-import!': (env, name) => {
         importedNames.get(env)?.delete(name.name);
+        fallBackIfAssumed(env, name.name);
         return undefined;
     },
+
+    /**
+     * Notes that the debugger is to assign an environment's import; code that
+     * took it for the primitive falls back (`fallBackIfAssumed`).
+     */
+    '%environment-import-assigned!': (env, name) => {
+        fallBackIfAssumed(env, name.name);
+        return undefined;
+    },
+
+    /**
+     * Notes the imports of an environment the tier compiles code taking for
+     * the primitives they hold.
+     */
+    '%environment-assume-fixed!': (env, names) => {
+        let assumed = assumedFixed.get(env);
+        if (assumed === undefined) assumedFixed.set(env, assumed = new Set());
+        for (const name of toArray(names)) assumed.add(name.name);
+        return undefined;
+    },
+
+    /**
+     * Whether the code the tier compiled in an environment's interpreter with
+     * imports taken for their primitives has fallen back, so that no more is.
+     */
+    '%fallen-back?': (env) => interpreterOf(env).fallbackCell.which === true,
 
     /**
      * The syntactic keyword a name is bound to under a scope, as

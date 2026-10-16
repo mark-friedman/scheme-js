@@ -1010,34 +1010,41 @@
                      (library-scope (library-scope-of target))
                      (library-env (and library-scope (library-binding-env target library-scope))))
                 (cond (library-env (list 'library-set name library-env value))
-                      ((assigns-an-import? name)
-                       (raise-syntax-error
-                        (string-append "cannot assign " (symbol->string name)
-                                       ": it is imported, and a library, or a program that begins with"
-                                       " import declarations, may not assign what it imports")
-                        form 'set!))
+                      ((closed-unit-importing name)
+                       => (lambda (unit-env)
+                            (if (assignments-checked?)
+                                (raise-syntax-error
+                                 (string-append "cannot assign " (symbol->string name)
+                                                ": it is imported, and a library, or a program that begins with"
+                                                " import declarations, may not assign what it imports")
+                                 form 'set!)
+                                ;; Typed in a paused frame: compiled code that took
+                                ;; the import for its primitive falls back.
+                                (begin
+                                  (%environment-import-assigned! unit-env name)
+                                  (list 'set name value)))))
                       (else (list 'set name value)))))))))
 
 ;; /**
-;;  * Whether assigning a global would assign an imported binding of a closed
-;;  * library or program: a library's, one that begins with import
-;;  * declarations, or one `environment` made. What a closed unit imports is
+;;  * The environment of the closed unit whose imported binding assigning a
+;;  * global would assign, or #f: a library's, a program's that begins with
+;;  * import declarations, or one `environment` made. What a closed unit imports is
 ;;  * the binding of the library it came from, which the compiler may take
 ;;  * for a constant, and R7RS calls assigning it an error (5.6.1); a
 ;;  * definition of the unit's own of the name makes the name its own. A
 ;;  * program that begins with no import declarations shares its environment,
-;;  * as at the REPL, and may assign anything it sees. Nor is an expression
-;;  * typed in a paused frame checked: what is being debugged is open
+;;  * as at the REPL, and may assign anything it sees. An expression typed in
+;;  * a paused frame may assign one too: what is being debugged is open
 ;;  * (`assignments-checked?`).
 ;;  * @param {symbol} name - The global.
-;;  * @returns {boolean}
+;;  * @returns {object|boolean} The closed unit's environment, or #f.
 ;;  */
-(define (assigns-an-import? name)
+(define (closed-unit-importing name)
   (let ((scope (current-scope)))
-    (and (assignments-checked?)
-         scope
+    (and scope
          (strict-scope? scope)
-         (%environment-imported? (%library-environment scope) name))))
+         (let ((env (%library-environment scope)))
+           (and (%environment-imported? env name) env)))))
 
 ;; /**
 ;;  * Whether assigning an import of a closed unit is refused where forms are

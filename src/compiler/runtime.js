@@ -76,6 +76,18 @@ export function debuggingCell(env) {
 }
 
 /**
+ * Whether the code the tier compiled in an environment's interpreter with an
+ * imported primitive taken for the primitive runs as interpreted closures
+ * (`Interpreter.fallbackCell`), which each such procedure asks on entry, as
+ * `way-back` in src/compiler/emit.scm writes it.
+ * @param {Object} env - The environment a unit's code runs in.
+ * @returns {{which: boolean, generation: number}}
+ */
+export function fallbackCell(env) {
+  return interpreterOf(env).fallbackCell;
+}
+
+/**
  * The interpreted closure a compiled procedure is to run as, while the
  * debugger runs it so, or null. The closure is made the first time it is
  * asked for, and whether the debugger chooses it asked again only when what

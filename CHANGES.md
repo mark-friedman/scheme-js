@@ -16077,3 +16077,55 @@ environment defines; an open environment; a library's binding), and `tests/funct
 and a rest list, and defining `cadr` itself). Node 9,816 passed and 2 failed: `sjscompiler` stale until
 remade, and the DevTools module's "did not become ready" at a load of 4, which alone passed 83 of 83,
 the modules after it 102 of 102. Browser 9,541 passed, 0 failed. Nothing under `src/` is JavaScript.
+
+# Task 123: the tier's code for closed units takes its imports for the primitives (2026-10-15)
+
+What 126 did ahead of time, now in the tier: a closed program's code, and a library's the tier compiles
+from source, is compiled taking what the unit imports for its primitives, with no test that they still
+are. In the tier two things can change such an import, so it is not taken for good. The REPL's debugger
+may assign it in a paused frame (114's exemption), and the unit may define the name itself after code
+using it was compiled. The user decided that such code falls back to interpreted closures when an import
+it took so changes (recorded under *Decided* in the plan).
+
+**How.**
+- Code compiled so gives every procedure in it, the one compiled over a closure too, a way back to an
+  interpreted closure of the lambda it came from (`way-back` in `src/compiler/emit.scm`), as DevTools'
+  tier does for the debugger. It asks on entry of a cell the interpreter keeps, `Interpreter.fallbackCell`,
+  read as `R.fallbackCell(E)`.
+- The environment notes the names such code took (`%environment-assume-fixed!`, called by the driver's
+  `assume-fixed!`).
+- Should one change -- the expander expanding the debugger's assignment (`%environment-import-assigned!`,
+  from `expand-set`, whose `closed-unit-importing` now answers the unit's environment), or a definition
+  of the name (`%environment-forget-import!`) -- the cell turns. Every such procedure in that interpreter
+  then runs as its closure, and no more code is compiled so.
+- A procedure with no lambda to make a closure of would keep taking the import, so a unit with one is
+  generated again keeping its tests (`unit-unbacked?`), and DevTools' tier, whose ways back are the
+  debugger's, keeps them too.
+
+**What it measured** (`benchmarks/results/tier-guards-2026-10-15/`). The fifteen programs of the
+ceiling, run as the CLI runs a program -- closed, `node repl.js`, the tier on -- in a copy at `2866269`
+and the working tree alternately, three runs each: 1.20x, `sum` 1.92x, `nqueens` 1.52x, `array1` 1.45x,
+`puzzle` 1.30x, `fib` 1.23x, `sumfp` level. `run_tier.js`'s test, corpus and page sets, where most of what
+runs is short and every way back is paid for: level. The harness's own tier and up-front modes measured
+1.00x: they strip a program's import declarations, so every program runs open (task 132).
+
+**Found:** task 131, a program built ahead of time that defines a name it imported after code using it
+answers with the import, where the interpreter and the tier answer with its definition -- so before 126.
+Task 132, the harness running every canonical program open.
+
+Tests:
+- `tests/functional/cli_program_tests.js`: a closed program defining `car` after compiled code took the
+  imported one, through a procedure compiled over a closure and one compiled code made, before and after.
+- `tests/unit/repl_debug_commands_tests.js`: an expression typed in a paused frame assigning `car`, which
+  a compiled procedure took for the primitive, and the procedure seeing it then and after.
+- `tests/compiler/driver_tests.scm`: which imports are taken so, in the tier and not for DevTools.
+- Both new behaviour tests fail with the fallback disabled.
+
+Node 9,948 passed, `sjscompiler` stale until remade; browser 9,545 passed, 0 failed.
+
+JavaScript under `src/`:
+- the interpreter's `fallbackCell` -- the evaluator;
+- `fallbackCell` in `src/compiler/runtime.js` -- the runtime;
+- in `src/core/primitives/library.js`, the table of names taken so and the four primitives that note
+  them, report a change and say whether code has fallen back -- the environments, the evaluator's
+  representation, beside the table of imports 114 put there.

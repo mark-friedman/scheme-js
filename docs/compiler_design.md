@@ -785,9 +785,20 @@ test that an inlined primitive's global still holds the primitive where the glob
 closed unit (`fixed-primitives`): nothing there runs a REPL or pauses in a debugger, and the unit
 has loaded whole before it is compiled, so no later definition of its own can take the name. Built
 ahead of time, the canonical programs ran 1.21x as fast (`benchmarks/results/guards-2026-10-15/`),
-and every program gains in its libraries' code. Not yet in the tier, for a closed program or a
-library it compiles: the REPL's debugger may assign an import there, and a closed program may define
-the name itself after a procedure using it was compiled.
+and every program gains in its libraries' code.
+
+In the tier, for a closed program or a library it compiles, the same, but two things can change such
+an import there: the REPL's debugger may assign it in a paused frame, and the unit may define the name
+itself after code using it was compiled. So code compiled taking an import for its primitive gives
+every procedure in it, the one compiled over a closure too, a way back to an interpreted closure
+(`way-back` in `emit.scm`), asked on entry of the interpreter's fallback cell
+(`Interpreter.fallbackCell`), as the debugger's ways back ask its own; the environment notes the
+names such code took (`%environment-assume-fixed!`). Should one of them change -- the expander
+expanding the debugger's assignment (`%environment-import-assigned!`), or a definition of the name
+(`%environment-forget-import!`) -- the cell turns, every such procedure in that interpreter runs as
+its closure from then on, and nothing more is compiled so. A procedure left with no way back -- one
+not made from a lambda of the program -- would keep taking the import, so a unit with one keeps its
+tests. While the tier compiles for DevTools, whose ways back are the debugger's, it keeps them too.
 
 ## The IR, and lowering
 

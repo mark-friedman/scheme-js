@@ -297,31 +297,54 @@
 (define generating-ahead? (make-parameter #f))
 
 ;; /**
-;;  * The guarded globals among a procedure's whose binding nothing can change
-;;  * where it will run, generating ahead: those its environment -- a
-;;  * library's, for a library's binding -- is closed and imports, so that
-;;  * their expansions test nothing of them. Dropping that test was worth 1.16x
-;;  * over fifteen canonical programs built ahead of time, 1.78x on `array1`
-;;  * (`benchmarks/results/ceiling-2026-10-15/`). None in the tier, where the
-;;  * REPL's debugger may assign an import and a closed program may yet define
-;;  * the name itself.
+;;  * The guarded globals among a procedure's that its code takes for their
+;;  * primitives, with no test that they still are: those its environment -- a
+;;  * library's, for a library's binding -- is closed and imports, which R7RS
+;;  * calls assigning an error, so that only the REPL's debugger may, or the
+;;  * unit define the name itself after the code was compiled. Dropping the
+;;  * test was worth 1.16x over fifteen canonical programs built ahead of time,
+;;  * 1.78x on `array1` (`benchmarks/results/ceiling-2026-10-15/`).
+;;  *
+;;  * Generating ahead, neither can happen. In the tier either may, so code
+;;  * compiled so has every procedure ask, on entry, whether it is to run as an
+;;  * interpreted closure (`way-back` in emit.scm), which it is once an import
+;;  * it took so has changed (`%environment-forget-import!` and
+;;  * `%environment-import-assigned!`); then no more is compiled so. Not while
+;;  * the tier compiles for DevTools, whose ways back are the debugger's.
 ;;  * @param {list} guarded - The globals to expand (`guarded-globals`).
 ;;  * @param {list} library-globals - (key name . env) for each that is a
 ;;  *   library's binding.
 ;;  * @param {object} env - The environment it will run in.
+;;  * @param {boolean|symbol} for-devtools? - As for `emit-lowered`.
 ;;  * @returns {list} The globals.
 ;;  */
-(define (fixed-primitives guarded library-globals env)
-  (if (generating-ahead?)
+(define (fixed-primitives guarded library-globals env for-devtools?)
+  (if (or (generating-ahead?) (not for-devtools?))
       (filter (lambda (g)
                 (let* ((library (assq g library-globals))
                        (holder (if library (cddr library) env))
                        (name (if library (cadr library) g)))
                   (and holder
                        (%environment-strict? holder)
-                       (%environment-imported? holder name))))
+                       (%environment-imported? holder name)
+                       (or (generating-ahead?) (not (%fallen-back? holder))))))
               guarded)
       '()))
+
+;; /**
+;;  * Notes the imports a procedure's code was compiled taking for their
+;;  * primitives, so that should one change, the code falls back.
+;;  * @param {list} fixed - The globals (`fixed-primitives`).
+;;  * @param {list} library-globals - (key name . env) for each that is a
+;;  *   library's binding.
+;;  * @param {object} env - The environment it will run in.
+;;  */
+(define (assume-fixed! fixed library-globals env)
+  (for-each (lambda (g)
+              (let ((library (assq g library-globals)))
+                (%environment-assume-fixed! (if library (cddr library) env)
+                                            (list (if library (cadr library) g)))))
+            fixed))
 
 ;; /**
 ;;  * What a global of a procedure holds where it will run -- for a library's
@@ -418,10 +441,20 @@
   (let* ((globals (lowered-globals lowered))
          (library-globals (lowered-library-globals lowered))
          (guarded (guarded-globals globals library-globals env))
-         (unit (generate-unit (lowered-ir lowered) globals library-globals name guarded
-                              for-devtools? for-devtools?
-                              (record-globals globals library-globals env)
-                              (fixed-primitives guarded library-globals env)))
+         (fixed (fixed-primitives guarded library-globals env for-devtools?))
+         (falls-back? (and (pair? fixed) (not (generating-ahead?))))
+         (generate (lambda (fixed ways-back)
+                     (generate-unit (lowered-ir lowered) globals library-globals name guarded
+                                    ways-back (eq? for-devtools? #t)
+                                    (record-globals globals library-globals env) fixed)))
+         ;; A procedure left with no way back to fall back by could not stop
+         ;; taking an import for its primitive: the unit keeps its tests.
+         (unit (let ((first (generate fixed (if falls-back? 'fallback for-devtools?))))
+                 (if (and falls-back? (list-ref first 4))
+                     (generate '() for-devtools?)
+                     (begin
+                       (if falls-back? (assume-fixed! fixed library-globals env))
+                       first))))
          (source (car unit)))
     (cond ((source-too-large source) => (lambda (reason) (make-declined name reason #f)))
           (else (make-generated name closure env span source (cadr unit) globals (caddr unit)

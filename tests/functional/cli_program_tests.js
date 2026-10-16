@@ -69,6 +69,23 @@ export async function runCliProgramTests(logger) {
       [build.status !== 0, /cannot assign car: it is imported/.test(`${build.stdout}${build.stderr}`),
         fs.existsSync(built)], [true, true, false]);
 
+    // The tier compiles a closed program's code taking what it imports for
+    // the primitives. Should the program define one of the names itself
+    // after that code was compiled, the code falls back to interpreted
+    // closures: a procedure compiled over its closure, and one that compiled
+    // code made, before and after.
+    logger.title('CLI - code that took an import for its primitive, after the program defines the name');
+    const redefines = await runCli([program('redefines.scm', `(import (scheme base) (scheme write))
+(define (first l) (car l))
+(define (make) (lambda (l) (car l)))
+(define g (make))
+(define (use f) (let loop ((i 0) (acc '())) (if (< i 3) (loop (+ i 1) (cons (f '(1 2)) acc)) acc)))
+(write (list (use first) (use g)))
+(define (car x) 'mine)
+(write (list (first '(1 2)) (g '(1 2)) (use first) (use g) ((make) '(1 2))))`)]);
+    assert(logger, 'every procedure, compiled before or after, sees the program\'s own definition',
+      [redefines.status, redefines.stdout], [0, '((1 1 1) (1 1 1))(mine mine (mine mine mine) (mine mine mine) mine)']);
+
     // The CLI looks for libraries in the directory it runs in first; a file
     // there named like one a library of the system's includes is not
     // included in its place: what a library includes is found beside it.

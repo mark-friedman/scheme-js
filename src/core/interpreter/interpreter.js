@@ -276,6 +276,17 @@ export class Interpreter {
      * @type {{which: (boolean|Function), generation: number}}
      */
     this.debugCell = { which: false, generation: 0 };
+
+    /**
+     * Whether the code the tier compiled with an imported primitive taken for
+     * the primitive runs as interpreted closures, as `debugCell` says it of
+     * the debugger's: true once an import some of it took so has changed --
+     * the debugger assigned it, or the program defined the name itself
+     * (`%environment-forget-import!` in src/core/primitives/library.js) --
+     * after which no code here takes one so.
+     * @type {{which: boolean, generation: number}}
+     */
+    this.fallbackCell = { which: false, generation: 0 };
   }
 
 

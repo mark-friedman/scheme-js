@@ -12,6 +12,9 @@ import { analyze } from '../../src/core/interpreter/expand.js';
 import { parse } from '../../src/core/interpreter/reader.js';
 import { programEnvironment } from '../../src/core/interpreter/library_loader.js';
 import { globalContext } from '../../src/core/interpreter/context.js';
+import { tryCompileClosure } from '../../src/compiler/index.js';
+import { runCompiled } from '../../src/core/interpreter/values.js';
+import { writeString } from '../../src/core/primitives/io/printer.js';
 
 export async function runReplDebugCommandsTests(interpreter, logger) {
     logger.title('ReplDebugCommands Tests');
@@ -144,6 +147,37 @@ export async function runReplDebugCommandsTests(interpreter, logger) {
             runtime.exitFrame();
             runtime.resume();
             commands.resetSelection();
+        } finally {
+            globalContext.popDefiningScope();
+        }
+    }
+
+    // Test: code compiled taking a closed program's import for its primitive
+    // falls back to interpreted closures when an expression typed in a paused
+    // frame assigns the import, and sees the assignment.
+    {
+        const { env: programEnv } = programEnvironment(
+            parse('(import (scheme-js special-forms) (only (scheme primitives) car cdr list)) 0'),
+            analyze, interpreter, interpreter.globalEnv);
+        globalContext.pushDefiningScope(programEnv.libraryScope);
+        try {
+            interpreter.run(analyze(parse('(define (first l) (car l))')[0], programEnv), programEnv);
+            const closure = programEnv.lookup('first');
+            const outcome = tryCompileClosure(closure, 'first');
+            runCompiled(closure, outcome.procedure);
+            const call = () => writeString(interpreter.run(analyze(parse('(first (list 1 2))')[0], programEnv),
+                programEnv, [], undefined, { jsAutoConvert: 'raw' }));
+            assert(logger, 'setup: the procedure is compiled, and answers', [outcome.compiled, call()], [true, '1']);
+
+            runtime.enterFrame({ name: 'closed-proc', source: { filename: 'closed.scm', line: 2 },
+                env: programEnv.extend('local-var', 1) });
+            runtime.pause(null, null, 'test');
+            assert(logger, 'an import the compiled code took for its primitive, assigned in a paused frame',
+                await commands.execute(':eval (begin (set! car cdr) (first (list 1 2)))'), ';; result: (2)');
+            runtime.exitFrame();
+            runtime.resume();
+            commands.resetSelection();
+            assert(logger, 'and the compiled code goes on seeing it', call(), '(2)');
         } finally {
             globalContext.popDefiningScope();
         }
