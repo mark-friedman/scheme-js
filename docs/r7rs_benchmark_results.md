@@ -21,6 +21,17 @@ target workload into every future decision — which is exactly how the eight mi
 
 ---
 
+## Our programs, run closed from 2026-10-15
+
+Until now every configuration of ours but the ahead-of-time build ran a canonical program with its
+import form removed and the harness's input and `read` given in a prelude, so that every program ran
+open. Since task 114 a program with an import form is closed, and since task 123 the tier compiles it
+taking what it imports for the primitives; a user's program run by the CLI is closed. So the harness now
+gives each program closed, as the build does (`benchmarks/r7rs/README.md`), and **every figure of ours
+before 2026-10-15 in this document is of open programs**. The fifteen programs of the closed world's
+ceiling, at `165959c` and one run, against two runs open at the same commit: under the tier 1.22x --
+`sum` 1.95x, `array1` 1.67x, `nqueens` 1.54x -- and compiled up front 1.24x.
+
 ## `gcbench`, 2026-10-15
 
 Profiled built ahead of time at one iteration (`benchmarks/summarize_profile.js`), `gcbench` spent 3%

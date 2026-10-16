@@ -38,25 +38,28 @@ count, its own parameters and the expected result, and hands them to
 prints the elapsed time measured with R7RS `current-jiffy`.
 
 The other Schemes are run that way, with their own vendored preludes, but where
-*The comparison's columns*, below, says otherwise. This implementation differs in two
-respects, both in `benchmarks/lib/r7rs_harness.js`:
+*The comparison's columns*, below, says otherwise. This implementation is given each program
+as one closed program, as a user runs one, in every configuration of ours but `main`'s
+interpreter (`benchmarks/lib/r7rs_harness.js`, `assembleAhead` in
+`benchmarks/lib/r7rs_protocol.js`):
 
-- The `(import ...)` form is removed, and the standard libraries are imported at the top
-  level instead, as the REPL imports them (`withBenchmarkInterpreter` in
-  `benchmarks/lib/harness.js`), each run in a library registry of its own: read from their
-  source and interpreted for the interpreter tier, restored from the tables the bundle ships
-  for the compiled tier. A macro of theirs then means what it means in a user's program;
-  until 2026-10-07 their files were read straight into the program's environment, where a
-  program could take over the names a macro's expansion uses (R136).
-- `read` called with no argument draws from the input text through a string port rather
-  than from standard input, which has no meaning in a browser. A call *with* a port still
-  reads from that port — `dynamic`, `read0`, `read1` and `sum1` open their own data
-  files, and an earlier shim that ignored the argument made all four return wrong answers
-  rather than fail.
-
-The harness prelude is evaluated but never handed to the compiler tier. It is scaffolding
-this project wrote; compiling it would mean reporting a measurement of the test rig as if
-it were the workload.
+- Its own `(import ...)` form first, so that it is closed: since 2026-10-15 the compiler takes
+  what a closed program imports for the primitives it holds, which it cannot in an open one
+  (`docs/compiler_design.md`, *What a unit may assume*). Until then the import form was
+  removed and the standard libraries imported at the top level instead, so that every program
+  ran open, and every figure before 2026-10-15 is of open programs. The libraries are in a
+  library registry of each run's own (`withBenchmarkInterpreter` in `benchmarks/lib/harness.js`):
+  read from their source and interpreted where nothing is to be compiled, restored from the
+  tables the bundle ships otherwise.
+- Then its input, as a quoted list, and a `read` that, called with no argument, takes the
+  next datum of it rather than reading standard input, which has no meaning in a browser. A
+  call *with* a port still reads from that port — `dynamic`, `read0`, `read1` and `sum1`
+  open their own data files, and an earlier shim that ignored the argument made all four
+  return wrong answers rather than fail. These are defined inside the program, after its
+  imports, the `read` over the one it imported, so that the program sees them. The tier may
+  compile them with the program; they run a few times a run, before its clock starts.
+- `main`'s interpreter, which has no closed programs, is still given the program with its
+  import form removed and the harness's definitions in a prelude.
 
 ## Sizes
 

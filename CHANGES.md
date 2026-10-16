@@ -16129,3 +16129,24 @@ JavaScript under `src/`:
 - in `src/core/primitives/library.js`, the table of names taken so and the four primitives that note
   them, report a change and say whether code has fallen back -- the environments, the evaluator's
   representation, beside the table of imports 114 put there.
+
+# Task 132: the harness runs our programs closed (2026-10-15)
+
+`compare_r7rs.js` and `run_r7rs.js`, through the harness's interpreted, tier and up-front modes, and
+`run_tier.js`'s canonical set ran each canonical program with its import form removed and the harness's
+input and `read` given in a prelude, so every program ran open. Since task 114 a program with an import
+form is closed, and since 123 the tier compiles it taking its imports for their primitives, so the
+harness measured none of 123's gain (1.00x), where a user's program run by the CLI, which is closed,
+gained 1.20x.
+
+Each program is now run as one closed program, as `assembleAhead` assembles it for a build: its import
+form first, then its input as a quoted list and a `read` taking from it, defined after the imports
+(`runAsProgram` and `runAsDefinitions` in `benchmarks/lib/r7rs_harness.js`, `canonicalPrograms` in
+`benchmarks/run_tier.js`). The program's definitions are counted in its own environment, and what it
+imported is taken as its imports are bound, since it defines `read` over the one it imported. `main`'s
+interpreter, which has no closed programs, is given the program open as before. The fifteen programs of
+the closed world's ceiling at `165959c`, closed against open: under the tier 1.22x, compiled up front
+1.24x.
+
+Every figure of ours in `docs/r7rs_benchmark_results.md` before 2026-10-15 is of open programs; the
+document says so, and `benchmarks/r7rs/README.md` describes the assembly. Nothing under `src/`.

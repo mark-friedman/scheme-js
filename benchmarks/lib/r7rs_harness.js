@@ -69,7 +69,7 @@
 
 import { isPrebuilt, withBenchmarkInterpreter } from './harness.js';
 import {
-  R7RS_DIR, assembleParts, parseCsvLine
+  R7RS_DIR, assembleAhead, parseCsvLine
 } from './r7rs_protocol.js';
 import { parse } from '../../src/core/interpreter/reader.js';
 import { analyze } from '../../src/core/interpreter/expand.js';
@@ -80,6 +80,7 @@ import { programEnvironment, runProgramForm } from '../../src/core/interpreter/l
 import { seedLibrarySystem, systemLibrary } from '../../src/core/interpreter/library_seed.js';
 import { callSchemeProcedure, runCompiled, SCHEME_PRIMITIVE } from '../../src/core/interpreter/values.js';
 import { attachTier } from '../../src/compiler/tiering.js';
+import { globalContext } from '../../src/core/interpreter/context.js';
 import { unsafeDefinitions } from '../../src/compiler/index.js';
 import prebuiltLibraries from '../../src/packaging/compiled_libraries.js';
 import { describeCompilerFailures, takeCompilerFailures } from '../../tests/harness/compiler_failures.js';
@@ -174,11 +175,14 @@ const compiledAmong = (values) => [...values].filter((v) => v?.$compiled === tru
  * Runs one benchmark as a user's program is run -- `interp-pure`, `interp` or
  * `tier` -- and checks that what ran compiled is what the mode says.
  *
- * The harness's prelude runs first, interpreted, and the program after it,
- * form by form through `runProgramForm`, as the CLI runs a program, so that
- * the tier, when it is attached, sees each form. The tier adopts the
- * prelude's procedures as it adopts anything already bound, as it would a
- * user's.
+ * The program is run as a user's is, closed: its import declarations first,
+ * and what the harness gives it -- its input, the `read` that takes from it --
+ * defined inside it, after them, as for a build ahead of time
+ * (`assembleAhead`). Since task 114 a program with import declarations
+ * compiles differently from one without (`fixed-primitives` in
+ * src/compiler/driver.scm), and it is these a user runs. It is run form by
+ * form through `runProgramForm`, as the CLI runs a program, so that the
+ * tier, when it is attached, sees each form.
  *
  * @param {string} name - Program name.
  * @param {string|null} params - Replacement parameters, or null for canonical.
@@ -189,7 +193,7 @@ const compiledAmong = (values) => [...values].filter((v) => v?.$compiled === tru
  */
 function runAsProgram(name, params, count, mode, dir) {
   if (mode === 'interp-pure') withoutPrebuiltTables();
-  const { prelude, body } = assembleParts(name, params, count, 'scheme-js-4', dir);
+  const body = assembleAhead(name, params, count, 'scheme-js-4', dir);
   const chunks = [];
   const realLog = console.log;
   console.log = (...args) => chunks.push(args.join(' '));
@@ -200,25 +204,27 @@ function runAsProgram(name, params, count, mode, dir) {
   let error = null;
   try {
     withBenchmarkInterpreter({ compileStdlib: mode !== 'interp-pure' }, ({ interpreter, env }) => {
-      for (const form of parse(prelude)) interpreter.run(analyze(form, env), env, [], undefined, RAW);
       let tier = null;
       if (mode === 'tier') {
         tier = attachTier(interpreter, env, { isPrebuilt });
         for (const hook of ['bound', 'due', 'form']) tier[hook] = timed(tier[hook], spent);
       }
-      const earlier = new Set(env.bindings.keys());
       const run = programEnvironment(parse(body), analyze, interpreter, env);
+      // What the program's environment holds before its forms run: what it
+      // imported, taken now, since the program may define a name it imported
+      // -- the harness's `read` -- and keep the import under another.
+      const earlier = new Set(run.env.bindings.keys());
+      const imported = new Set(run.env.bindings.values());
       for (const form of run.forms) runProgramForm(form, analyze, interpreter, run.env, RAW);
-      const own = [...env.bindings.keys()].filter((key) => !earlier.has(key));
+      const own = [...run.env.bindings.keys()].filter((key) => !earlier.has(key));
       definitions = own.length;
       // A name the program binds to a library's procedure -- `slatex` has
       // `(define slatex.member-string member)` -- holds the library's
       // procedure, compiled as the library is, not code of the program's.
-      const imported = new Set([...earlier].map((key) => env.bindings.get(key)));
-      const ownValues = own.map((key) => env.bindings.get(key)).filter((value) => !imported.has(value));
+      const ownValues = own.map((key) => run.env.bindings.get(key)).filter((value) => !imported.has(value));
       compiled = tier === null ? compiledAmong(ownValues)
         : [...tier.outcomes].filter(([key, outcome]) => outcome === 'compiled' && !earlier.has(key)).length;
-      checks = configurationChecks(mode, env, earlier, compiled);
+      checks = configurationChecks(mode, run.env, earlier, compiled);
     });
   } catch (e) {
     error = e.message;
@@ -294,7 +300,8 @@ function configurationChecks(mode, env, earlier, compiled) {
  * @returns {Object} As `runR7rsBenchmark` returns.
  */
 function runAsDefinitions(name, params, count, useCompiler, declineCaptures, dir) {
-  const { prelude, body } = assembleParts(name, params, count, 'scheme-js-4', dir);
+  // Closed, as `runAsProgram` runs it.
+  const body = assembleAhead(name, params, count, 'scheme-js-4', dir);
 
   const chunks = [];
   const realLog = console.log;
@@ -307,12 +314,21 @@ function runAsDefinitions(name, params, count, useCompiler, declineCaptures, dir
     // interpreted baseline stays the interpreter throughout and the ratio
     // reports what the whole tier is worth -- generated code and a compiled
     // library together, since that is how it is shipped.
-    withBenchmarkInterpreter({ compileStdlib: useCompiler }, ({ interpreter, env }) => {
-      for (const form of parse(prelude)) {
-        interpreter.run(analyze(form, env), env, [], undefined, { jsAutoConvert: 'raw' });
-      }
-
-      const asts = parse(body).map((form) => analyze(form, env));
+    withBenchmarkInterpreter({ compileStdlib: useCompiler }, ({ interpreter, env: global }) => {
+      // The program's environment, its imports bound; each form analyzed and
+      // run under its scope, as `runProgramForm` runs one.
+      const run = programEnvironment(parse(body), analyze, interpreter, global);
+      const env = run.env;
+      const inScope = (thunk) => {
+        if (env.libraryScope === undefined) return thunk();
+        globalContext.pushDefiningScope(env.libraryScope);
+        try {
+          return thunk();
+        } finally {
+          globalContext.popDefiningScope();
+        }
+      };
+      const asts = inScope(() => run.forms.map((form) => analyze(form, env)));
 
       // Only for `declineCaptures`, the old rule: which definitions a
       // continuation could be captured inside, computed over the whole program
@@ -328,7 +344,7 @@ function runAsDefinitions(name, params, count, useCompiler, declineCaptures, dir
           // Defined as the interpreter defines it, then compiled from the
           // closure that made, as the tier compiles a program's procedures: so
           // one whose continuations are re-entered can be switched back to it.
-          interpreter.run(ast, env, [], undefined, { jsAutoConvert: 'raw' });
+          inScope(() => interpreter.run(ast, env, [], undefined, { jsAutoConvert: 'raw' }));
           if (unsafe.has(ast.name)) continue;
           const closure = env.lookup(ast.name);
           const result = tryCompileClosure(closure, ast.name, { declineCaptures });
@@ -344,12 +360,12 @@ function runAsDefinitions(name, params, count, useCompiler, declineCaptures, dir
           // inside one top-level `let`.
           const result = tryCompileExpression(ast instanceof DefineNode ? ast.valueExpr : ast, env, { declineCaptures });
           if (result.compiled) {
-            const value = runCompiledThunk(interpreter, env, result.procedure);
+            const value = inScope(() => runCompiledThunk(interpreter, env, result.procedure));
             if (ast instanceof DefineNode) env.define(ast.name, value);
             continue;
           }
         }
-        interpreter.run(ast, env, [], undefined, { jsAutoConvert: 'raw' });
+        inScope(() => interpreter.run(ast, env, [], undefined, { jsAutoConvert: 'raw' }));
       }
     });
   } catch (e) {

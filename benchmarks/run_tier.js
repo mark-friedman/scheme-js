@@ -85,8 +85,8 @@ import { programEnvironment, runProgramForm } from '../src/core/interpreter/libr
 import { callSchemeProcedure, SCHEME_PRIMITIVE } from '../src/core/interpreter/values.js';
 import { attachTier } from '../src/compiler/tiering.js';
 import { compilerEnvironment } from '../src/compiler/lowering.js';
-import { assembleParts, R7RS_DIR, workingDirectory } from './lib/r7rs_harness.js';
-import { asOwnPage, shippedLibraries, STANDARD_IMPORTS } from './lib/harness.js';
+import { assembleAhead, R7RS_DIR, workingDirectory } from './lib/r7rs_harness.js';
+import { asOwnPage, shippedLibraries } from './lib/harness.js';
 import { corpusIndex, corpusResolver, isBundled } from './lib/corpus_libraries.js';
 import { pageLibraries } from '../tests/harness/page_libraries.js';
 import { describeCompilerFailures, takeCompilerFailures } from '../tests/harness/compiler_failures.js';
@@ -172,9 +172,10 @@ function usePolicy(policy) {
 // =============================================================================
 
 /**
- * The canonical suite's programs, each assembled as `run_r7rs.js` assembles
- * it. Its prelude -- the suite's input and timing procedures -- runs before
- * the tier is attached, as the suite's own harness rather than the program.
+ * The canonical suite's programs, each run as a user's is, closed: its import
+ * declarations first and the suite's input and `read` defined inside it, as
+ * for a build ahead of time (`assembleAhead`), since a program with import
+ * declarations compiles differently from one without (task 123).
  * @returns {Array<Object>} The programs.
  */
 function canonicalPrograms() {
@@ -183,11 +184,8 @@ function canonicalPrograms() {
     kind: bench.workload,
     cwd: workingDirectory(bench.name),
     libraries: shippedLibraries,
-    setup(interpreter, env, evaluate) {
-      const { prelude, body } = assembleParts(bench.name, bench.params, 1, 'scheme-js-4', R7RS_DIR);
-      evaluate(STANDARD_IMPORTS);
-      for (const form of parse(prelude)) interpreter.run(analyze(form), env, [], undefined, { jsAutoConvert: 'raw' });
-      return body;
+    setup() {
+      return assembleAhead(bench.name, bench.params, 1, 'scheme-js-4', R7RS_DIR);
     },
     // The result line holds the run's time, so the output is not compared.
     comparesOutput: false,
