@@ -16150,3 +16150,22 @@ the closed world's ceiling at `165959c`, closed against open: under the tier 1.2
 
 Every figure of ours in `docs/r7rs_benchmark_results.md` before 2026-10-15 is of open programs; the
 document says so, and `benchmarks/r7rs/README.md` describes the assembly. Nothing under `src/`.
+
+# Task 131: a program built ahead of time that defines a name it imported (2026-10-15)
+
+Found in task 123: a program that reads an imported primitive and then defines the name itself -- `(define
+(first l) (car l))`, later `(define (car x) 'mine)` -- answered with the import after the definition when
+built ahead of time, where the interpreter and the tier answer with the definition, by task 114's rule that
+a unit's definition of a name it imported makes the name its own. So at `7d4cac2`, before task 126; R7RS
+calls redefining an import an error, so what was at stake was the configurations agreeing.
+
+The build imports into a unit's environment what the unit's code reads, except a primitive under its own
+name, which the runtime's environment of primitives beneath every unit binds. A unit that also defined
+the name got no binding of its own until the definition ran: code that read the name first took the
+primitives' cell, and the definition then made a new binding in the unit's environment, which that code
+never read. Such a primitive is now imported into the unit's environment (`imports-text` in
+`scripts/lib/ahead.scm`), whose binding the definition changes.
+
+Test: `tests/functional/ahead_program_tests.js`, the program above, through a procedure of its own and one
+its code made, before and after the definition. Node 9,950 passed, 0 failed; browser 9,545 passed, 0
+failed.

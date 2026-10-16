@@ -611,10 +611,14 @@
 ;; /**
 ;;  * The bindings a unit imports that its reached code reads, as the text of
 ;;  * an array of `[local, from, name]`: from the unit whose item defined it, or,
-;;  * from `null`, a primitive under another name. A primitive under its own
-;;  * name is not imported: the runtime's environment of primitives, which every
-;;  * unit's is inside, binds it. One the unit also defines is imported where
-;;  * something reads it before the definition runs (`bindings-at`).
+;;  * from `null`, a primitive. A primitive under its own name is not imported:
+;;  * the runtime's environment of primitives, which every unit's is inside,
+;;  * binds it -- unless the unit defines the name itself. A binding the unit
+;;  * also defines is imported where something reads it before the definition
+;;  * runs (`bindings-at`), so that the unit's environment binds the name from
+;;  * the start and the definition changes that binding, which code that read
+;;  * the name holds the cell of; found in the primitives' environment instead,
+;;  * it was a binding the definition did not change.
 ;;  * @param {world} world - The build's units.
 ;;  * @param {reach} reach - What the program reaches.
 ;;  * @param {unit} unit - The unit.
@@ -633,7 +637,7 @@
                                                      (json-string (cadr binding)) ", "
                                                      (json-string (symbol->string (caddr binding))) "]")))
                                 ((primitive)
-                                 (and (not (eq? (cadr binding) name))
+                                 (and (or (not (eq? (cadr binding) name)) (unit-defines? unit name))
                                       (string-append "[" (json-string (symbol->string name)) ", null, "
                                                      (json-string (symbol->string (cadr binding))) "]")))
                                 (else #f)))))

@@ -54,6 +54,19 @@ function run(file, input = '') {
   return [ran.stdout.replace(/\n$/, ''), ran.stderr, ran.status];
 }
 
+// A program that reads an imported primitive, through a procedure of its own
+// and one its code made, and then defines the name itself.
+const REDEFINES = `(import (scheme base) (scheme write))
+(define (first l) (car l))
+(define (make) (lambda (l) (car l)))
+(define g (make))
+(define (use f) (let loop ((i 0) (acc '())) (if (< i 3) (loop (+ i 1) (cons (f '(1 2)) acc)) acc)))
+(write (list (use first) (use g)))
+(newline)
+(define (car x) 'mine)
+(write (list (first '(1 2)) (g '(1 2)) (use first) (use g) ((make) '(1 2))))
+(newline)`;
+
 // The imported primitives a closed program's code expands inline: `+` and
 // `/` in ordinary code, `+` and `<` in a loop on raw doubles (`sumfp`'s
 // shape), `null?` and `car` of a rest list, and `cadr`, which the program
@@ -267,6 +280,14 @@ export async function runAheadProgramTests(logger) {
     assert(logger, 'the primitives a program imports are compiled as the primitives, a loop on raw doubles included',
       primitives.file === null ? primitives.refusals : run(primitives.file),
       ['(15 1/2 50005000.0 (a b) 3 own)', '', 0]);
+
+    // A program that defines a name it imported, after code reading it ran:
+    // the code reads the import until the definition runs, and the program's
+    // own definition after, as the interpreter has it.
+    const redefines = build(dir, 'redefines', REDEFINES);
+    assert(logger, 'a primitive the program defines itself, after code using the import ran',
+      redefines.file === null ? redefines.refusals : run(redefines.file),
+      ['((1 1 1) (1 1 1))\n(mine mine (mine mine mine) (mine mine mine) mine)', '', 0]);
 
     const continuations = build(dir, 'continuations', CONTINUATIONS);
     assert(logger, 'escapes, re-entries, and recursions deep enough that the driver moves frames to the heap',
