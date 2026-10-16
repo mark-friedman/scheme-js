@@ -16202,3 +16202,42 @@ by a declined procedure, three compiled. Node 9,958 passed, 0 failed; browser 9,
 
 JavaScript under `src/`: `createClosure`'s count read from the tier, in place of the 0 it set -- the
 evaluator.
+
+# Taking stock again (2026-10-16)
+
+Asked for by the user: the stocktake of 2026-10-12 run again, four days and tasks 112-132 later, with
+the `r7rs-stocktake` skill -- every configuration of ours, `main`'s interpreter and every Scheme
+installed here, on the canonical suite's 51 programs and `sjscompiler`, 21 columns, at commit `a942421`.
+Every run is in `benchmarks/results/stock-2026-10-16.jsonl` (6,622), with the report and the page of
+charts beside it; the tables are the new first section of `docs/r7rs_benchmark_results.md`.
+
+**How it ran.** Five hours, at a one-minute load average of 2.6 for the median run. The eight programs
+whose runs saw more were measured again into the same file at a median of 1.6 to 2.3, within 8% of the
+first time, most within 3%. No regression and no cell with both a time and an error. Two things are
+measured differently from the first stocktake: our programs run closed, as a user's are (132), and
+`equal` at a count of one (117).
+
+**What it found.**
+- **It reproduces**: every other Scheme's figures are the first stocktake's to 5% by class, but for
+  `equal`, measured differently, and Racket's interpreter on bignums (10%).
+- **Compiled code is 1.05 to 2.4 times faster by class** since 2026-10-12, bignums level. Built ahead of
+  time, closed in both, small integers 1.32x and vectors 1.78x; under the tier lists 1.60x and vectors
+  2.39x, with `equal` (117), `gcbench` (118), `scheme`, `matrix` and `lattice` (112, 130) fixed one at a
+  time. Against the native compilers, over the programs both stocktakes timed, `equal` left out, built
+  ahead of time went from 1.5-7.4 times their time by class to 1.3-6.5, bignums and continuations aside;
+  the tier went from 1.5-9.5 times Racket's JIT mode's to 1.4-8.9, bignums aside.
+- **The tier lags compiling up front on two programs, from four**: `compiler` 2.64x and `lattice`
+  1.69x, the latter bimodal. Task 134.
+- **Compiled in-process, call-heavy programs take up to twice the build's time** -- `takl` 1.98x,
+  `fibc` 1.58x, `ctak` 1.53x -- as they did on 2026-10-12, before the closed world. Task 133.
+- **`read`**, which is library code, is now 1.16 times `main`'s JavaScript reader's time as shipped,
+  from 1.7.
+
+**The page's rounding.** The export (`.claude/skills/r7rs-stocktake/scripts/export_datasets.mjs`) rounds
+a time exactly halfway between two four-figure values to the even one. It did so by dropping the last
+character of a five-figure text, which for a time of five integer digits dropped a digit of magnitude
+instead: `array1` under `main`, 37,025 ms, went into the page as 3,702, and its vector line as 945
+times where the report has 2,988. It now subtracts half a unit of the fourth figure. The first
+stocktake's data come out the same.
+
+JavaScript under `src/`: none.

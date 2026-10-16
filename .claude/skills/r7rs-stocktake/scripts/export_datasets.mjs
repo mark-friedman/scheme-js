@@ -100,13 +100,16 @@ const csv = (rows) => rows.map((r) => r.map(field).join(',')).join('\n') + '\n';
 /**
  * Milliseconds to four significant figures, as text without trailing zeros. A value exactly halfway
  * goes to the even digit, as Python's formatting rounds it, where `toPrecision` would round it up:
- * the datasets come out the same whichever made them.
+ * the datasets come out the same whichever made them. A tie keeps its four digits by taking off the
+ * half unit of the fourth, not by cutting the fifth digit's character, which for 37025 would leave
+ * 3702.
  */
 const ms = (seconds) => {
   const x = seconds * 1000;
   const digits = x.toPrecision(100).replace(/e.*$/, '').replace(/\D/g, '').replace(/^0+/, '');
-  const tie = /^\d{4}50*$/.test(digits) && Number(digits[3]) % 2 === 0 && !/e/.test(x.toPrecision(5));
-  return String(Number(tie ? x.toPrecision(5).slice(0, -1) : x.toPrecision(4)));
+  const tie = /^\d{4}50*$/.test(digits) && Number(digits[3]) % 2 === 0;
+  const halfUnit = 5 * 10 ** (Math.floor(Math.log10(Math.abs(x))) - 4);
+  return String(Number(tie ? (x - halfUnit).toPrecision(4) : x.toPrecision(4)));
 };
 /** A reason with local paths reduced to file names, and BiwaScheme's call stacks dropped. */
 const clean = (reason) => (reason ?? '')
