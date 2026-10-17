@@ -1,0 +1,72 @@
+nqueens base 0.995
+nqueens v1 0.863
+nqueens v3 0.862
+Error executing /private/tmp/claude-501/-Users-mark-code-scheme-js-4/b7ef4476-c006-43e7-9b29-19b5d6c73867/scratchpad/t124/v3test/ray.scm: open-output-file: cannot open file outputs/ray.output: ENOENT: no such file or directory, open 'outputs/ray.output'
+ray base 
+Error executing /private/tmp/claude-501/-Users-mark-code-scheme-js-4/b7ef4476-c006-43e7-9b29-19b5d6c73867/scratchpad/t124/v3test/ray.scm: open-output-file: cannot open file outputs/ray.output: ENOENT: no such file or directory, open 'outputs/ray.output'
+ray v1 
+Error executing /private/tmp/claude-501/-Users-mark-code-scheme-js-4/b7ef4476-c006-43e7-9b29-19b5d6c73867/scratchpad/t124/v3test/ray.scm: open-output-file: cannot open file outputs/ray.output: ENOENT: no such file or directory, open 'outputs/ray.output'
+ray v3 
+sum base 1.094
+sum v1 0.848
+sum v3 0.846
+triangl base 0.945
+triangl v1 0.986
+triangl v3 1.0
+fib base 0.972
+fib v1 0.883
+fib v3 0.876
+array1 base 0.912
+array1 v1 0.837
+array1 v3 0.746
+fft base 0.92
+fft v1 0.933
+fft v3 0.927
+nqueens base 1.005
+nqueens v1 0.864
+nqueens v3 0.866
+Error executing /private/tmp/claude-501/-Users-mark-code-scheme-js-4/b7ef4476-c006-43e7-9b29-19b5d6c73867/scratchpad/t124/v3test/ray.scm: open-output-file: cannot open file outputs/ray.output: ENOENT: no such file or directory, open 'outputs/ray.output'
+ray base 
+Error executing /private/tmp/claude-501/-Users-mark-code-scheme-js-4/b7ef4476-c006-43e7-9b29-19b5d6c73867/scratchpad/t124/v3test/ray.scm: open-output-file: cannot open file outputs/ray.output: ENOENT: no such file or directory, open 'outputs/ray.output'
+ray v1 
+Error executing /private/tmp/claude-501/-Users-mark-code-scheme-js-4/b7ef4476-c006-43e7-9b29-19b5d6c73867/scratchpad/t124/v3test/ray.scm: open-output-file: cannot open file outputs/ray.output: ENOENT: no such file or directory, open 'outputs/ray.output'
+ray v3 
+sum base 1.093
+sum v1 0.85
+sum v3 0.845
+triangl base 0.992
+triangl v1 0.91
+triangl v3 0.955
+fib base 0.971
+fib v1 0.887
+fib v3 0.905
+array1 base 0.92
+array1 v1 0.745
+array1 v3 0.751
+fft base 0.923
+fft v1 0.923
+fft v3 0.926
+nqueens base 0.997
+nqueens v1 0.865
+nqueens v3 0.862
+Error executing /private/tmp/claude-501/-Users-mark-code-scheme-js-4/b7ef4476-c006-43e7-9b29-19b5d6c73867/scratchpad/t124/v3test/ray.scm: open-output-file: cannot open file outputs/ray.output: ENOENT: no such file or directory, open 'outputs/ray.output'
+ray base 
+Error executing /private/tmp/claude-501/-Users-mark-code-scheme-js-4/b7ef4476-c006-43e7-9b29-19b5d6c73867/scratchpad/t124/v3test/ray.scm: open-output-file: cannot open file outputs/ray.output: ENOENT: no such file or directory, open 'outputs/ray.output'
+ray v1 
+Error executing /private/tmp/claude-501/-Users-mark-code-scheme-js-4/b7ef4476-c006-43e7-9b29-19b5d6c73867/scratchpad/t124/v3test/ray.scm: open-output-file: cannot open file outputs/ray.output: ENOENT: no such file or directory, open 'outputs/ray.output'
+ray v3 
+sum base 1.094
+sum v1 0.848
+sum v3 0.849
+triangl base 0.959
+triangl v1 0.985
+triangl v3 0.956
+fib base 0.97
+fib v1 0.885
+fib v3 0.876
+array1 base 0.915
+array1 v1 0.838
+array1 v3 0.758
+fft base 0.969
+fft v1 0.917
+fft v3 0.925

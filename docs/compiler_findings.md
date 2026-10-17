@@ -4165,3 +4165,22 @@ in `emit.scm`), and asks what the entry asks of a way back to the interpreter, s
 pass through it. Under the tier the call class is 1.15x faster, `takl` 1.70x; a build level
 (`benchmarks/results/self-loops-2026-10-17/`). `run_codegen.js` binds procedures both ways in its
 `self-loops` group, and the loop tests test a closure run compiled.
+
+**R162. Small integers did not need types and ranges inferred to skip their tests; they needed a
+cheaper test.**
+
+Believed when task 124 was planned, and by R153's ceiling: that small-integer arithmetic stayed about
+three times plain JavaScript's time because compiled code tested every sum for its operands' types and
+its result's range, and that only types and ranges inferred over the closed world could leave the
+tests out -- with every test gone, `sum` had run 3.18 times faster. Since the primitive guards went
+(126, 123), leaving every test out of `sum` gains 1.09x, and testing first, within the same condition,
+that both operands are integers of 32 bits, `(x | 0) === x`, gains 1.28x: what cost was the general
+test's form, whose calls on the result kept V8 holding the values as doubles, where the 32-bit test
+lets it hold them as 32-bit integers and check only for overflow, as it does plain JavaScript's. The
+loop of `sum` alone ran at plain JavaScript's speed so, with no inference.
+
+*Consequence:* a sum or difference has the 32-bit test as an alternative to the general one
+(`numeric-arithmetic` in `inline.scm`): the fixnum class 1.10x under the tier and 1.11x built ahead of
+time, vectors 1.05x and 1.06x, floats level (`benchmarks/results/small-integers-2026-10-17/`). Ranges
+are still what a sum beyond 32 bits would want, and `sum` in the suite is still 1.9 times plain
+JavaScript's time, for a reason not yet known.

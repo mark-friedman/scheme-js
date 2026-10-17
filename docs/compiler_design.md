@@ -677,6 +677,18 @@ there. Taking a box inline in every generic operation was tried, for `fft`, whos
 (R121). Before 43 the two fast paths were two `bigint`s and two `number`s, and adding the second
 had made the flonum class 7.5x faster compiled.
 
+A sum or difference is first taken for two integers of 32 bits, `typeof x === 'number' && (x | 0)
+=== x`, as an alternative within the same condition, since their sum or difference is a safe integer
+(`small-integers-test` in `inline.scm`). It is the test V8 types best: once it holds, V8 keeps the
+operands and the result as 32-bit integers and checks only for overflow, as it does plain
+JavaScript's, where the general test's calls on the result kept them doubles -- the fixnum class
+1.10x faster, and `sum`'s loop, taken alone, at plain JavaScript's speed (R162). Written as a
+conditional of its own before the general one, the operation twice over, it was as fast but
+lengthened procedures past what V8 would inline (`triangl` 3-5% slower); with the general test's
+work given to the runtime instead, floats outside the loops on raw doubles were slower. A product of
+two such integers may be past the safe range, so it has the general test alone, and the general test
+asks nothing of an operand that is a safe exact integer constant.
+
 The primitives keep the tower's own representation, `BigInt` exact and number inexact: `math.js`
 wraps each to convert its arguments in and its result out, and gives the commonest a direct path on
 numbers, boxes and `BigInt`s, each in a function of its own, since the wrapper, shared by every

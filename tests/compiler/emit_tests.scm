@@ -313,11 +313,22 @@
         '((#f $add) (#f $sub) (#f $mul) (#f $lt) (#f $numEq))
         (map (lambda (name) (list (car (expansion name locals)) (cadr (expansion name locals))))
              '(+ - * < =)))
-  (test "a sum is inline for two numbers whose sum needs no deciding, the runtime's otherwise"
-        (string-append "(typeof s_a === 'number' && typeof s_b === 'number' && (!Number.isInteger((s_a + s_b))"
-                       " || (Number.isSafeInteger((s_a + s_b)) && Number.isInteger(s_a) && Number.isInteger(s_b))))"
+  (test "a sum is the operator for two integers of 32 bits, or for two numbers whose sum needs no deciding, else the runtime's"
+        (string-append "((typeof s_a === 'number' && (s_a | 0) === s_a && typeof s_b === 'number' && (s_b | 0) === s_b)"
+                       " || (typeof s_a === 'number' && typeof s_b === 'number' && (!Number.isInteger((s_a + s_b))"
+                       " || (Number.isSafeInteger((s_a + s_b)) && Number.isInteger(s_a) && Number.isInteger(s_b)))))"
                        " ? (s_a + s_b) : $h(s_a, s_b)")
         (caddr (expansion '+ locals)))
+  (test "against a constant of 32 bits, only the other operand is tested" #t
+        (let ((text (caddr (expansion '- '((local a #f #f) (const 1))))))
+          (and (string-prefix? "((typeof s_a === 'number' && (s_a | 0) === s_a) || (typeof s_a" text) #t)))
+  (test "the general test asks nothing of a safe exact integer constant" '(#f #f)
+        (let ((text (caddr (expansion '- '((local a #f #f) (const 1))))))
+          (list (and (string-contains text "typeof s_b") #t) (and (string-contains text "Number.isInteger(s_b)") #t))))
+  (test "a constant beyond 32 bits is not taken for one" #f
+        (and (string-contains (caddr (expansion '+ '((local a #f #f) (const 4294967296)))) "| 0") #t))
+  (test "nor is a product, which of two integers of 32 bits may be beyond the safe range" #f
+        (and (string-contains (caddr (expansion '* locals)) "| 0") #t))
   (test "a product of zero is the runtime's, which makes it exact zero" #t
         (and (string-contains (caddr (expansion '* locals)) "(s_a * s_b) !== 0") #t))
   (test "a comparison is the operator on two numbers"

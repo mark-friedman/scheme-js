@@ -16286,3 +16286,46 @@ the loop's test asks what the entry asks. Node 9,963 passed, 0 failed; browser 9
 
 JavaScript under `src/`: none. The prebuilt tables are regenerated, and `sjscompiler`, the compiler as
 a program, rebuilt.
+
+# Task 124: small integers tested as 32-bit integers first (2026-10-17)
+
+Task 124 was planned as types and ranges inferred over the closed world, so that small-integer loops
+could skip the tests compiled code makes around every sum: small integers ran at about three times
+plain JavaScript's time, and with every test left out `sum` had run 3.18 times faster (R153).
+
+**What was measured first.** Since the primitive guards went (126, 123), leaving every test out of
+`sum` gains only 1.09x. A test first that both operands are integers of 32 bits, `(x | 0) === x`,
+gains 1.28x, more than no test: the general test -- `typeof` of each operand, then `Number.isInteger`
+and `Number.isSafeInteger` of the result and the operands -- kept V8 holding the values as doubles,
+where the 32-bit test lets it hold them as 32-bit integers and check only for overflow. `sum`'s loop,
+taken out of the runtime and run alone, ran at plain JavaScript's speed so, with no inference (R162).
+
+**The change** (`src/compiler/inline.scm`). A sum or difference has the 32-bit test as an alternative
+within its condition, `typeof` first since `|` refuses a BigInt (`small-integers-test`); a product,
+which of two such integers may pass the safe range, keeps the general test alone; and the general
+test asks nothing of an operand that is a safe exact integer constant (`general-arithmetic-test`).
+Two other forms were measured and not taken: the 32-bit test as a conditional of its own before the
+general one, as fast but lengthening procedures past V8's inlining (`triangl` 3-5% slower); and the
+runtime's operation in place of the general test, which slowed floats outside the loops on raw
+doubles.
+
+**What it measured** (`benchmarks/results/small-integers-2026-10-17/`, a copy at the commit before and
+the working tree in turn):
+- Under the tier the fixnum class 1.10x, vectors 1.05x, the rest 1.00-1.02x: `sum` 1.28x, `array1`
+  1.17x, `nqueens` 1.16x, `fib` 1.10x. Built ahead of time fixnum 1.11x, vectors 1.06x, `array1` 1.28x.
+  Floats level; interpreted, 0.98-1.04x.
+- `run_tier.js`'s corpus and page sets level; its canonical and test-file sets 1-5% longer, in the
+  tier's hooks, which cover more than compiling and which a CPU profile does not place: the compiler's
+  own code 1.5% slower.
+
+**What is left.** `sum` in the suite is still 1.9 times plain JavaScript's time: in the runtime its loop
+takes about 1.1 ns a step against 0.6 alone, task 136. A sum past 32 bits takes the general test, as
+`sum` at a hundred thousand steps does, 1.9 ns a step. The order of the next tasks, decided with the
+user: 116's libraries slower in-process (137), then 135, then 134.
+
+Tests: `tests/tiers/small_integer_arithmetic_tests.scm`, in both tiers, `+` and `-` on each side of 32
+bits and of the safe range, with BigInts, inexact integers, non-integral inexacts, rationals and a
+wrong type; `tests/compiler/emit_tests.scm`, the expansions' text. Node 10,003 passed, 0 failed;
+browser 9,598 passed, 0 failed.
+
+JavaScript under `src/`: none. The prebuilt tables are regenerated, and `sjscompiler` rebuilt.

@@ -103,6 +103,20 @@
 ;;  * which gives exact zero rather than JavaScript's -0. Against an inexact
 ;;  * constant the result is inexact, and is boxed where it is an integer
 ;;  * (`against-inexact-constant`).
+;;  *
+;;  * A sum or difference is tested first for two integers of 32 bits
+;;  * (`small-integers-test`), whose sum or difference is a safe integer and so
+;;  * an exact one. The test is the cheapest V8 knows, and once it holds V8
+;;  * keeps the operands and the result as 32-bit integers, checking only for
+;;  * overflow, where the general test's calls on the result kept them doubles:
+;;  * `sum`, a loop adding small integers, then ran its loop at plain
+;;  * JavaScript's speed, from 1.8 times its time. The test is an alternative
+;;  * within the one condition rather than a conditional of its own before the
+;;  * general one: as fast, and with the operation written once, `triangl`,
+;;  * whose procedure grew past what V8 would inline the other way, ran level
+;;  * rather than 3% slower, and `array1` 1.22x rather than 1.09x. A product of
+;;  * two such integers may be beyond the safe range, so it has the general test
+;;  * alone.
 ;;  * @param {string} name - The Scheme name.
 ;;  * @param {string} op - The JavaScript operator.
 ;;  * @param {symbol} local - The runtime operation's local name.
@@ -116,13 +130,66 @@
                     (against-inexact-constant ops nodes op helper
                                               (lambda (e) (js "R.inexactReal(" e ")")))
                     (let* ((a (car ops)) (b (cadr ops))
-                           (r (js "(" a " " op " " b ")")))
-                      (js "(typeof " a " === 'number' && typeof " b " === 'number'"
-                          " && (!Number.isInteger(" r ")"
-                          " || (Number.isSafeInteger(" r ")"
-                          (if (string=? op "*") (js " && " r " !== 0") (js ""))
-                          " && Number.isInteger(" a ") && Number.isInteger(" b "))"
-                          ")) ? " r " : " helper "(" a ", " b ")")))))))
+                           (r (js "(" a " " op " " b ")"))
+                           (general (general-arithmetic-test op ops nodes r))
+                           (small (and (member op '("+" "-")) (small-integers-test ops nodes)))
+                           (otherwise (js " ? " r " : " helper "(" a ", " b ")")))
+                      (cond ((eq? small 'always) r)
+                            (small (js "((" small ") || (" general "))" otherwise))
+                            (else (js "(" general ")" otherwise)))))))))
+
+;; /**
+;;  * The general test that two operands' sum, difference or product is the
+;;  * JavaScript operator's: two numbers, and a result that is not an integer,
+;;  * or is a safe one of two integers -- and not zero, for a product. What an
+;;  * operand that is a safe exact integer constant makes true is left out,
+;;  * that the generated code, which the tier compiles and V8 parses, holds no
+;;  * more than it must: `(- n 1)` asks nothing of the 1.
+;;  * @param {string} op - The JavaScript operator.
+;;  * @param {list} ops - The operand expressions.
+;;  * @param {list} nodes - Their IR nodes.
+;;  * @param {list} r - The operator's expression.
+;;  * @returns {list} An expression.
+;;  */
+(define (general-arithmetic-test op ops nodes r)
+  (let* ((variable (filter-map (lambda (op node) (and (not (safe-integer-constant? node)) op)) ops nodes))
+         (numbers (map (lambda (x) (js "typeof " x " === 'number'")) variable))
+         (integers (map (lambda (x) (js "Number.isInteger(" x ")")) variable))
+         (exact (all-of (append (list (js "Number.isSafeInteger(" r ")"))
+                                (if (string=? op "*") (list (js r " !== 0")) '())
+                                integers))))
+    (all-of (append numbers (list (js "(!Number.isInteger(" r ") || (" exact "))"))))))
+
+;; /**
+;;  * Whether an operand is a constant exact integer in the safe range, which
+;;  * is a JavaScript number.
+;;  * @param {list} node - The operand's IR node.
+;;  * @returns {boolean}
+;;  */
+(define (safe-integer-constant? node)
+  (and (eq? (car node) 'const)
+       (exact-integer? (cadr node))
+       (<= -9007199254740991 (cadr node) 9007199254740991)))
+
+;; /**
+;;  * The test that two operands are integers of 32 bits held as numbers:
+;;  * `always` where both are constants that are, #f where either is a constant
+;;  * that is not, and otherwise a test of those that are not constants.
+;;  * `typeof` comes before `|`, which refuses a BigInt.
+;;  * @param {list} ops - The operand expressions.
+;;  * @param {list} nodes - Their IR nodes.
+;;  * @returns {list|symbol|boolean} An expression, `always` or #f.
+;;  */
+(define (small-integers-test ops nodes)
+  (let ((tests (map (lambda (op node)
+                      (if (eq? (car node) 'const)
+                          (let ((v (cadr node)))
+                            (and (exact-integer? v) (<= -2147483648 v 2147483647) 'always))
+                          (js "typeof " op " === 'number' && (" op " | 0) === " op)))
+                    ops nodes)))
+    (cond ((memq #f tests) #f)
+          ((every (lambda (t) (eq? t 'always)) tests) 'always)
+          (else (all-of (remove (lambda (t) (eq? t 'always)) tests))))))
 
 ;; /**
 ;;  * A numeric comparison: inline, the JavaScript operator on two numbers,
