@@ -4145,3 +4145,23 @@ their top-level forms, while measuring task 112; any compiled procedure of the s
 
 *Consequence:* lifting and the lowering both take a nested sequence's definitions as the body's
 (`sequence-definitions` in `lift.scm`, `predeclare-definitions!` in `ir.scm`).
+
+**R161. A tail call through a procedure's own global looped only in a build ahead of time.**
+
+Believed of the emitter, by its comment, that the procedure is "what a global self-call is compared
+against, since it is what the global holds", and so believed by `compiler_design.md`, the loop tests
+and `run_codegen.js`, each of which bound the global to the compiled procedure. A build does bind it
+so; the tier and the libraries' prebuilt tables bind the closure, run compiled (`runCompiled`), whose
+raw entry is the code. The test of identity never held for them, and every tail call to the
+procedure's own global was a call -- direct while the stack had room, trampolined after -- in every
+configuration but a build: `takl` under the tier took twice its time built ahead of time, `ack` 1.43
+times, `tak` 1.24, `mazefun` 1.48, and 56 of the libraries' procedures were affected. Found when the
+second stocktake listed the call-heavy programs on which compiling in-process trailed the build by as
+much (task 133). Not task 116's libraries running 1.3 times slower in-process: `sjscompiler`, whose
+profile found that, is unmoved.
+
+*Consequence:* the test takes the procedure, then a callee whose raw entry is its code (`self-loop-test`
+in `emit.scm`), and asks what the entry asks of a way back to the interpreter, since a loop does not
+pass through it. Under the tier the call class is 1.15x faster, `takl` 1.70x; a build level
+(`benchmarks/results/self-loops-2026-10-17/`). `run_codegen.js` binds procedures both ways in its
+`self-loops` group, and the loop tests test a closure run compiled.

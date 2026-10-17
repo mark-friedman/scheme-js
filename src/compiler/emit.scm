@@ -2060,7 +2060,8 @@
 ;;  * value is this procedure's value, returned directly. A call the lowering
 ;;  * found to be to the loop it is in reassigns that loop's parameters and
 ;;  * jumps back to its head; a call to this procedure's own global does so only
-;;  * while the global still names this procedure. Anything else is a `tail`
+;;  * while the global still holds this procedure, or a closure running it
+;;  * (`self-loop-test`). Anything else is a `tail`
 ;;  * statement (see `emit-transfer!`).
 ;;  *
 ;;  * @param {form} form - The emission.
@@ -2090,7 +2091,7 @@
                (if (eq? kind 'local)
                    (for-each (lambda (st) (emit! form st)) jump)
                    (begin
-                     (emit! form (list 'guarded (js fn " === " (procedure-value-name form)) jump))
+                     (emit! form (list 'guarded (self-loop-test form fn) jump))
                      (emit-transfer! form fn args)))))
             (else (emit-transfer! form fn args)))))))
 
@@ -2153,14 +2154,60 @@
 ;; /**
 ;;  * The identifier of the procedure itself, which faces JavaScript and has the
 ;;  * fast form as its raw entry (`markProcedure` in `src/compiler/runtime.js`):
-;;  * what a global self-call is compared against, since it is what the global
-;;  * holds, and what a move of frames to the heap records to call again, since
-;;  * it is what the interpreter knows to be compiled.
+;;  * what a global built ahead of time holds, so the first thing a global
+;;  * self-call is compared against (`self-loop-test`), and what a move of frames
+;;  * to the heap records to call again, since it is what the interpreter knows
+;;  * to be compiled.
 ;;  * @param {form} form - The emission.
 ;;  * @returns {string} The identifier.
 ;;  */
 (define (procedure-value-name form)
   (string-append (procedure-name form) "$js"))
+
+;; /**
+;;  * The test that a tail call through a global is to this procedure, and may
+;;  * loop back to its head: that the callee is the procedure itself, or has
+;;  * this procedure's fast form as its raw entry. The global holds the
+;;  * procedure itself only in a build ahead of time; the tier's procedures and
+;;  * the libraries' from their prebuilt tables are closures run compiled
+;;  * (`runCompiled` in src/core/interpreter/values.js), which the global holds
+;;  * and whose raw entry is the fast form, so a test of the procedure's
+;;  * identity alone never held for them, and every such tail call was a call
+;;  * -- `takl` took twice its time built ahead of time. The identity is tested
+;;  * first, so a build's loop pays nothing for the raw entry's load: tested
+;;  * alone, the load made a ten-step loop 10% slower built ahead of time
+;;  * (`run_codegen.js`'s `self-loops`). A closure run interpreted again has its
+;;  * own entry back, and the test fails, as it does for a global redefined.
+;;  *
+;;  * A loop does not pass through the procedure's entry, so where the entry
+;;  * asks whether calls must go to an interpreted closure (`way-back`), the
+;;  * test asks it too.
+;;  * @param {form} form - The emission.
+;;  * @param {string} fn - The callee's JavaScript.
+;;  * @returns {list} The test, as JavaScript.
+;;  */
+(define (self-loop-test form fn)
+  (let ((cell (entry-way-back-cell form))
+        (same (js "(" fn " === " (procedure-value-name form) " || "
+                  fn "?.[" (runtime form '$RAW) "] === " (procedure-name form) ")")))
+    (if cell
+        (js same " && " (runtime form cell) ".which === false")
+        same)))
+
+;; /**
+;;  * The cell a procedure's fast form asks on entry whether to run as an
+;;  * interpreted closure instead (`way-back`), or #f where it asks none: in a
+;;  * unit compiled for DevTools, a procedure compiled code makes asks the
+;;  * debugger's; in one taking imports for their primitives, every procedure
+;;  * asks the fallback's.
+;;  * @param {form} form - The emission.
+;;  * @returns {symbol|boolean} `$dbg`, `$fb` or #f.
+;;  */
+(define (entry-way-back-cell form)
+  (let ((ways-back (unit-ways-back? (form-unit form))))
+    (cond ((eq? ways-back 'fallback) '$fb)
+          ((and ways-back (not (string=? (form-path form) ""))) '$dbg)
+          (else #f))))
 
 ;; ---------------------------------------------------------------------------
 ;; Loops
@@ -3160,10 +3207,7 @@
                             (list (string-append "let " (string-join (map symbol->string declared) ", ") ";"))))
            (body (append-map (lambda (st) (statement-lines form st)) (reverse (form-out form))))
            (arguments (append params (if rest (list (string-append "..." (js-name form rest) "$raw")) '())))
-           (entry (append (if (and (unit-ways-back? u)
-                                   (or (not (string=? path "")) (eq? (unit-ways-back? u) 'fallback)))
-                              (way-back form ir name arguments)
-                              '())
+           (entry (append (if (entry-way-back-cell form) (way-back form ir name arguments) '())
                           (arity-guard ir)
                           (depth-entry form arguments)))
            (items (if (form-loops form)
@@ -3240,7 +3284,7 @@
         (begin
           (if (eq? (unit-ways-back? (form-unit form)) 'fallback) (set-unit-unbacked! (form-unit form) #t))
           '())
-        (let ((dbg (runtime form (if (eq? (unit-ways-back? (form-unit form)) 'fallback) '$fb '$dbg))))
+        (let ((dbg (runtime form (entry-way-back-cell form))))
           (list (string-append
                   "if (" dbg ".which !== false) { const $c = R.wayBack(" proc "$js, " dbg
                   ", () => R.closureOver(E, " (constant (form-unit form) core) ", [" frame "])); "

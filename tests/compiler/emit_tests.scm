@@ -91,7 +91,21 @@
         1 (let ((text (unit-text #t making)))
             (let loop ((from 0) (n 0))
               (let ((at (string-contains text "$dbg.which" from)))
-                (if at (loop (+ at 1) (+ n 1)) n))))))
+                (if at (loop (+ at 1) (+ n 1)) n)))))
+  ;; Compiled with an imported primitive taken for the primitive, the
+  ;; procedure itself asks on entry whether it must run as its closure; a tail
+  ;; call to itself that loops back to its head asks it too, so a loop never
+  ;; goes on past a change that sends calls back to the closure.
+  (define looping '(define (f n) (if (= n 0) 0 (f (- n 1)))))
+  (test "a loop to the procedure itself through its global asks what its entry asks"
+        '(#f #t)
+        (map (lambda (ways-back?)
+               (has? (unit-text ways-back? looping) "=== $proc) && $fb.which === false)"))
+             '(#f fallback)))
+  (test "and asks nothing more where its entry asks nothing"
+        '(#t #t)
+        (map (lambda (ways-back?) (has? (unit-text ways-back? looping) "?.[$RAW] === $proc)"))
+             '(#f #t))))
 
 (test-group "emit - JavaScript text"
   (test "a string is quoted" "\"abc\"" (js-string "abc"))

@@ -16241,3 +16241,48 @@ times where the report has 2,988. It now subtracts half a unit of the fourth fig
 stocktake's data come out the same.
 
 JavaScript under `src/`: none.
+
+# Task 133: a tail call through a procedure's own global loops in-process too (2026-10-17)
+
+Chosen with the user before 124, from the second stocktake: compiled up front or by the tier,
+call-heavy programs took up to twice their time built ahead of time -- `takl` 1.98x, `ack` 1.43x --
+as they had in the first, before the closed world.
+
+**The cause.** A tail call from a top-level procedure to its own global loops back to the procedure's
+head while the global still holds the procedure, and the test compared the global's value with the
+compiled procedure. A build binds the global to it. The tier binds the closure it compiled, which then
+runs as its compiled procedure (`runCompiled`), and the libraries restored from their prebuilt tables
+are bound the same way; so the test never held in-process, and each such call was a call, direct while
+the stack had room and trampolined after. Through the CLI, `takl` 300 iterations took 1.15 s under the
+tier and 0.54 built. The loop tests and `run_codegen.js` bound the global as a build does, so neither
+saw it (R161).
+
+**The change.** The test takes the procedure itself, then a callee whose raw entry is the procedure's
+code (`self-loop-test` in `src/compiler/emit.scm`), which a closure run compiled has and one run
+interpreted again does not. Where the procedure's entry asks whether calls must go to an interpreted
+closure instead -- the debugger's, or the fallback of code that took its imports for their primitives
+(123) -- the test asks it too, since a loop does not pass through the entry; the entry and the test
+share the rule (`entry-way-back-cell`). The identity is tested first: the raw entry's load alone made
+a ten-step loop built ahead of time 10% slower.
+
+**What it measured** (`benchmarks/results/self-loops-2026-10-17/`, a copy at the commit before and the
+working tree in turn):
+- Under the tier the call class 1.15x faster, the others level: `takl` 1.70x, `ack` 1.36x, `mazefun`
+  1.29x, `compiler` 1.26x, `tak` 1.22x. Against the build, `takl` 2.00 to 1.20, `ack` 1.43 to 1.09,
+  `tak` 1.24 to 1.03.
+- Built ahead of time and interpreted, every class level; `run_tier.js`'s four sets level.
+- `run_codegen.js`, a new `self-loops` group binding a procedure both ways: ten steps bound as the tier
+  binds them 71 ns to 35, as a build binds them 31.5 to 31.4.
+- Not the libraries' 1.3x of task 116: `sjscompiler` under the tier is unmoved. And not `fibc`, `ctak`
+  or `puzzle`, still 1.35-1.46 times their built time under the tier, compiled up front as far behind:
+  task 135.
+
+The first run's last rounds ran while the machine slept with its lid closed, in the minute-long wakes
+macOS makes; they were measured again, kept awake on mains power.
+
+Tests: `tests/functional/loop_compilation_tests.js`, a closure run compiled loops to itself through its
+global, taking no room on the stack, where it had taken a frame's each call; `tests/compiler/emit_tests.scm`,
+the loop's test asks what the entry asks. Node 9,963 passed, 0 failed; browser 9,558 passed, 0 failed.
+
+JavaScript under `src/`: none. The prebuilt tables are regenerated, and `sjscompiler`, the compiler as
+a program, rebuilt.

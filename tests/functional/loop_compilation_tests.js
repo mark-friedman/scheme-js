@@ -20,8 +20,10 @@ import { assert } from '../harness/helpers.js';
 import { parse } from '../../src/core/interpreter/reader.js';
 import { analyze } from '../../src/core/interpreter/expand.js';
 import { createInterpreter } from '../../src/core/interpreter/index.js';
-import { tryCompileDefinition } from '../../src/compiler/index.js';
+import { tryCompileClosure, tryCompileDefinition } from '../../src/compiler/index.js';
+import * as R from '../../src/compiler/runtime.js';
 import { settle } from '../../src/compiler/runtime.js';
+import { runCompiled, SCHEME_PRIMITIVE } from '../../src/core/interpreter/values.js';
 
 /**
  * Compiles one definition into a fresh environment.
@@ -120,7 +122,7 @@ export async function runLoopCompilationTests(logger) {
     assert(logger, 'the innermost of three loops jumps to the middle one\'s head',
       /\$loop3: for \(;;\) \{[^]*continue \$loop2;/.test(fast), true);
     assert(logger, 'and the middle one to the outer one\'s', /\$loop2: for \(;;\) \{[^]*continue \$loop1;/.test(fast), true);
-    assert(logger, 'and the outer one to the procedure\'s, guarded on its global', /=== \$proc\$js\)/.test(fast), true);
+    assert(logger, 'and the outer one to the procedure\'s, guarded on its global', /\?\.\[\$RAW\] === \$proc\)/.test(fast), true);
     assert(logger, 'and give the interpreter\'s answer', run(interpreter, env, '(triples 12)'), 220);
     assert(logger, 'looping to the procedure too', run(interpreter, env, '(triples 30)'), 969);
   }
@@ -131,7 +133,7 @@ export async function runLoopCompilationTests(logger) {
   {
     const { interpreter, env } = createInterpreter();
     const { source } = compile("(define (count-down n) (if (= n 0) 'done (count-down (- n 1))))", env);
-    assert(logger, 'a global self-loop is guarded on the binding', /=== \$proc\$js\)/.test(source), true);
+    assert(logger, 'a global self-loop is guarded on the binding', /\?\.\[\$RAW\] === \$proc\)/.test(source), true);
     assert(logger, 'it loops while the binding is unchanged',
       run(interpreter, env, '(count-down 100000)').name, 'done');
 
@@ -140,5 +142,26 @@ export async function runLoopCompilationTests(logger) {
       run(interpreter, env, '(old 5)').name, 'redefined');
     assert(logger, 'and a call that ends before recursing is unaffected',
       run(interpreter, env, '(old 0)').name, 'done');
+  }
+
+  // The tier's procedures, and the libraries' from their prebuilt tables, are
+  // closures run compiled (`runCompiled`): the global holds the closure, not
+  // the compiled procedure, and the closure's raw entry is the compiled one.
+  // A tail call through the global to itself loops all the same, which the
+  // stack's room shows: a loop takes none of it, where a call takes its frame.
+  {
+    const { interpreter, env } = createInterpreter();
+    const room = () => R.stack.room;
+    room[SCHEME_PRIMITIVE] = true;
+    env.define('room', room);
+    run(interpreter, env, '(define (descend n) (if (= n 0) (room) (descend (- n 1))))');
+    const closure = env.lookup('descend');
+    const outcome = tryCompileClosure(closure, 'descend');
+    assert(logger, 'setup: a closure compiles', outcome.compiled, true);
+    runCompiled(closure, outcome.procedure);
+    assert(logger, 'setup: its global holds the closure, run compiled',
+      [env.lookup('descend') === closure, closure.$compiled === true], [true, true]);
+    assert(logger, 'run compiled, a closure loops to itself through its global, taking no room',
+      run(interpreter, env, '(descend 50)'), run(interpreter, env, '(descend 0)'));
   }
 }

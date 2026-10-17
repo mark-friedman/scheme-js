@@ -200,9 +200,12 @@ compiled procedures, so a compiled procedure is two functions:
   `(callee?.[$RAW] ?? callee)`, a primitive being its own. So does the interpreter, which holds Scheme
   values, and `callSchemeProcedure`, the public call that converts nothing.
 
-The procedure is what `eq?` sees, what a global holds, what a self-call through the global is
-compared with, what a move of frames records to call again, and what carries `$compiled`, `$resume`
-and `source`; the code is never a Scheme value. A primitive is a single function, which converts
+The procedure is what `eq?` sees, what a global holds in a build ahead of time, what a move of
+frames records to call again, and what carries `$compiled`, `$resume` and `source`; the code is never
+a Scheme value. The tier's procedures and the libraries', restored from their prebuilt tables, are
+closures run compiled instead (`runCompiled`): the global holds the closure, whose raw entry is the
+code, so a self-call through the global is compared with the procedure and then with the raw entry
+(*Loops*, below). A primitive is a single function, which converts
 nothing.
 
 What it cost, compiled, measured in `run_codegen.js` (best of five, alternated with the commit before): a direct tail call 1.0 to 2.4 ns, ten mutually recursive ones 56 to 77 ns, a tail call to a primitive 5.8 to 7.1 ns, from the second property load; making a closure 13.5 to 14.5-14.9 ns, from the second function, once every compiled procedure shared one `toString` rather than each being given its own, which had made it 17.5; calls whose value is wanted unchanged, since they always read the raw entry; recursion deep enough to move frames 5-7% slower; JavaScript calling a compiled procedure about 600 ns, as it costs an interpreted closure, where calling the code itself was 30 ns and wrong; the generated code 1.1% larger, 1.3-1.8% gzipped. On the canonical suite, compiled, best of two passes alternated with the commit before, every workload class within 1-2% (0.99-1.02), and `earley`, which makes many tail calls, 7-8% slower, measured alone three times.
@@ -432,7 +435,13 @@ Scheme, and handed to the emitter as flags on the IR:
 - **A tail call to the procedure itself** reassigns the parameters and jumps back to the top:
   `continue` in the fast form, `$pc = 0` in the twin. For a procedure bound by `letrec` or an internal
   definition this needs the name never to be assigned. For a top-level procedure calling its own
-  global, the jump is guarded on the binding, since the global can be redefined after compilation.
+  global, the jump is guarded on the binding, since the global can be redefined after compilation:
+  on the global holding the procedure, as a build binds it, or a closure whose raw entry is its code,
+  as the tier and the libraries' tables bind it (`self-loop-test` in `emit.scm`). Guarded on the
+  procedure alone, the jump was never taken but in a build, and `takl` under the tier took twice its
+  time built ahead of time. Where the procedure's entry asks whether calls must go to an interpreted
+  closure instead (*A way back to the interpreter*, in `emit.scm`), the guard asks it too, since a
+  loop does not pass through the entry.
 - **A `letrec` loop entered once, in tail position** — a named `let`, a `do`, the loop inside `assq`
   — is emitted inside the procedure that enters it, when its name is only ever called by that entry
   and by its own looping calls. Its parameters become the enclosing procedure's locals and entering it

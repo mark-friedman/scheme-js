@@ -206,6 +206,12 @@ ahead, on bignums. Over the programs both stocktakes timed, from 1.5-7.4 to 1.3-
   was 1.99 in the first stocktake, before any of the closed world. `takl` calls none of the libraries'
   procedures, so this is not the libraries' code running slower in-process (116). Recorded in
   `docs/compiler_plan.md`.
+
+  > **2026-10-17 (task 133):** a tail call through a procedure's own global looped only in a build:
+  > in-process the global holds the closure the code runs for, and the test of identity failed. Under
+  > the tier `takl` is 1.20 times its built time, `ack` 1.09, `tak` 1.03, `mazefun` 1.17, and the call
+  > class 1.15x faster; `fibc`, `ctak` and `puzzle` keep their gap, for another reason
+  > (`benchmarks/results/self-loops-2026-10-17/`).
 - **`equal`, measured as a run**: built ahead of time 1.60 s, under the tier 2.22, against Gambit's C
   0.25 s, its interpreter 0.28, Chez 0.43, Petite Chez 0.46, Racket 1.58 and Kawa 2.37; Chibi 25.6 s,
   and Guile, compiled or interpreting, over the budget.

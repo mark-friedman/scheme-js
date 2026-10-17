@@ -33,11 +33,12 @@
  */
 
 import { withBenchmarkInterpreter } from './lib/harness.js';
-import { tryCompileDefinition } from '../src/compiler/index.js';
+import { tryCompileClosure, tryCompileDefinition } from '../src/compiler/index.js';
 import { parse } from '../src/core/interpreter/reader.js';
 import { analyze } from '../src/core/interpreter/expand.js';
 import { settle } from '../src/compiler/runtime.js';
 import { LambdaNode } from '../src/core/interpreter/ast_nodes.js';
+import { runCompiled } from '../src/core/interpreter/values.js';
 
 const args = process.argv.slice(2);
 const valueOf = (flag, fallback) => {
@@ -392,6 +393,29 @@ const GROUPS = [
     ]
   },
   {
+    // A tail call to the procedure's own global loops back to its head while
+    // the global holds the procedure. A build binds the global to the compiled
+    // procedure; the tier, and the libraries' prebuilt tables, to the closure,
+    // run compiled (`runCompiled`), whose raw entry is the compiled code. Both
+    // are timed: a test of the procedure's identity held only for the first,
+    // so that under the tier every such call was a call.
+    name: 'self-loops',
+    about: 'a tail call through a procedure\'s own global, bound to the compiled procedure and to a closure run compiled',
+    overClosures: ['count-down-over'],
+    definitions: `
+      (define (one x) 1)
+      (define (count-down n) (if (= n 0) 1 (count-down (- n 1))))
+      (define (count-down-over n) (if (= n 0) 1 (count-down-over (- n 1))))
+      (define key-a 'a)
+      (define ten 10)
+      (define hundred 100)`,
+    workloads: [
+      ['10 iterations, bound as a build binds it', '(count-down ten)'],
+      ['10 iterations, bound as the tier binds it', '(count-down-over ten)'],
+      ['100 iterations, bound as the tier binds it', '(count-down-over hundred)']
+    ]
+  },
+  {
     // Deeper than the JavaScript stack holds compiled frames, so the frames
     // move to the heap on the way down; the interpreter keeps them there
     // anyway. Far fewer calls per timing, each being tens of thousands.
@@ -424,7 +448,10 @@ function loopDefinition(name, call) {
 }
 
 /**
- * Defines a group in an environment, compiled or interpreted.
+ * Defines a group in an environment, compiled or interpreted. Compiled, a
+ * procedure is bound as a build binds it, to the compiled procedure, but one
+ * the group names in `overClosures`, which is bound as the tier binds it: the
+ * closure, defined interpreted, then run compiled.
  * @param {Object} group - The group.
  * @param {boolean} compiled - Whether to compile its procedures.
  * @param {Object} interpreter - The interpreter.
@@ -435,16 +462,23 @@ function build(group, compiled, interpreter, env) {
     .map(([, call], i) => loopDefinition(`workload-${i}`, call));
   for (const form of parse(group.definitions + loops.join('\n'))) {
     const ast = analyze(form, env);
-    const result = compiled ? tryCompileDefinition(ast, env) : { compiled: false };
+    const overClosure = compiled && (group.overClosures ?? []).includes(ast.name);
+    const result = compiled && !overClosure ? tryCompileDefinition(ast, env) : { compiled: false };
     if (result.compiled) {
       env.define(result.name, result.procedure);
     } else {
       // A procedure the tier declined would measure the interpreter under
       // the compiled tier's name.
-      if (compiled && (ast.valueExpr ?? ast.value) instanceof LambdaNode) {
+      if (compiled && !overClosure && (ast.valueExpr ?? ast.value) instanceof LambdaNode) {
         throw new Error(`the tier declined ${ast.name}: ${result.reason}`);
       }
       interpreter.run(ast, env, [], undefined, { jsAutoConvert: 'raw' });
+      if (overClosure) {
+        const closure = env.lookup(ast.name);
+        const outcome = tryCompileClosure(closure, ast.name);
+        if (!outcome.compiled) throw new Error(`the tier declined ${ast.name}: ${outcome.reason}`);
+        runCompiled(closure, outcome.procedure);
+      }
     }
   }
 }
