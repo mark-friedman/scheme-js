@@ -1,0 +1,27 @@
+== ahead: 51 bailouts in the run
+   1 memq: not a JavaScript object
+   1 map-in-order: Insufficient type feedback for generic named access
+   1 map-in-order: (unknown
+   1 filter: Insufficient type feedback for call
+   1 assq: Insufficient type feedback for generic named access
+   1 any: wrong map
+   1 any: Insufficient type feedback for generic named access
+== upfront: 289 bailouts in the run
+   3 any: wrong map
+   2 fold: wrong map
+   1 reverse: wrong map
+   1 reverse: wrong call target
+   1 reduce-right: wrong map
+   1 memq: wrong call target
+   1 memq: Insufficient type feedback for generic named access
+   1 map: wrong call target
+   1 map-in-order: wrong map
+   1 map-in-order: wrong call target
+   1 map-in-order: Insufficient type feedback for generic named access
+   1 map-in-order: (unknown
+   1 filter: wrong map
+   1 filter: Insufficient type feedback for call
+   1 assq: wrong call target
+   1 assq: Insufficient type feedback for generic named access
+   1 append-map: wrong map
+   1 any: Insufficient type feedback for generic named access

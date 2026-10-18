@@ -1,0 +1,26 @@
+diff --git a/repl.js b/repl.js
+index e494c50..0eef5dc 100644
+--- a/repl.js
++++ b/repl.js
+@@ -15,7 +15,7 @@ import { setFileResolver, setLibraryLoadHook, setLibraryRestorer, programEnviron
+ import { libraryNameToKey } from './src/core/interpreter/library_registry.js';
+ import { installLibraryTable, libraryRestorer } from './src/compiler/prebuilt.js';
+ import { attachTier } from './src/compiler/tiering.js';
+-import prebuiltLibraries from './src/packaging/compiled_libraries.js';
++import prebuiltLibraries from './src/packaging/compiled_libraries.js?program';
+ import prebuiltCompiler from './src/packaging/compiled_compiler.js';
+ import { registerCompilerHost } from './src/compiler/host.js';
+ import { registerBuildHost } from './src/compiler/build_host.js';
+diff --git a/tests/harness/page_libraries.js b/tests/harness/page_libraries.js
+index 8945ce8..435e5a7 100644
+--- a/tests/harness/page_libraries.js
++++ b/tests/harness/page_libraries.js
+@@ -17,7 +17,7 @@
+ 
+ import { installLibraryTable, libraryRestorer } from '../../src/compiler/prebuilt.js';
+ import { libraryNameToKey } from '../../src/core/interpreter/library_registry.js';
+-import prebuiltLibraries from '../../src/packaging/compiled_libraries.js';
++import prebuiltLibraries from '../../src/packaging/compiled_libraries.js?program';
+ import { BUNDLED_SOURCES } from '../../src/packaging/bundled_libraries.js';
+ 
+ /**

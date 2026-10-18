@@ -4184,3 +4184,24 @@ loop of `sum` alone ran at plain JavaScript's speed so, with no inference.
 time, vectors 1.05x and 1.06x, floats level (`benchmarks/results/small-integers-2026-10-17/`). Ranges
 are still what a sum beyond 32 bits would want, and `sum` in the suite is still 1.9 times plain
 JavaScript's time, for a reason not yet known.
+
+**R163. The libraries were not slower in-process for what the system's own Scheme taught V8 about
+them.**
+
+Believed from task 116's profile: that compiled up front a program's calls into the libraries ran
+slower than built ahead of time -- `sjscompiler`'s 2.6 s against 1.95 -- because the system's expander
+and compiler had run the same procedures first, on their own data, and left V8's feedback for them
+polymorphic. With that feedback deoptimized and cleared for the 111 procedures the program imported,
+just before the timed run, an iteration past the 40th took 32.9 ms against 33.2, built ahead of time
+27.9; the procedures' code is the same in the prebuilt table and the build, their inline caches
+monomorphic in both, and each hot one deoptimized one to three times. What differs: in-process each
+library procedure is made three times from the one table -- in the seed's registry, in the compiler's
+private one and in the program's -- and V8 specializes optimized code to a function's closure context
+only when the function has one closure. A build given two unused closures more of each procedure took
+32.6 ms an iteration rather than 28.7; the program given an instance of the table's module of its own,
+30.2 up front and 30.3 under the tier.
+
+*Consequence:* the cost is the closures' count, not their history: a procedure the program calls
+should be a function no other registry's procedure shares. A program's own copy of the libraries'
+code gained the corpus's programs 20% and the test files 12%, and costs a parse of the table module, 65
+ms of a CLI program's start-up (`benchmarks/results/library-closures-2026-10-17/`).

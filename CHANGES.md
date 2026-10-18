@@ -16329,3 +16329,33 @@ wrong type; `tests/compiler/emit_tests.scm`, the expansions' text. Node 10,003 p
 browser 9,598 passed, 0 failed.
 
 JavaScript under `src/`: none. The prebuilt tables are regenerated, and `sjscompiler` rebuilt.
+
+# Task 137: why the libraries run slower in-process (2026-10-17)
+
+Ordered by the user after 124: task 116 had found `sjscompiler`'s calls into the libraries slower
+compiled up front than built ahead of time, and put it down to the system's own Scheme running the
+shared procedures first and leaving V8's feedback for them polymorphic, untested.
+
+**At equal counts**, an iteration past the 40th: 27.9 ms built, 33.2 up front, 34.2 under the tier. The
+libraries' procedures are most of the difference -- `assq` 280 ms against 161 over a run of 80.
+
+**Not the feedback.** The procedures' code is the same in the prebuilt table and the build; their inline
+caches are monomorphic in both; each hot one deoptimized one to three times; and with their feedback
+deoptimized and cleared for all 111 procedures the program imported, just before the timed run, an
+iteration took 32.9 ms (R163).
+
+**Three closures.** In-process each library procedure is made three times from the one table: in the
+seed's registry, the system's own; in the compiler's private registry; and in the program's. V8
+specializes a function's optimized code to its closure context only when it has one closure. The build
+given two unused closures more of each procedure took 32.6 ms an iteration, the whole gap; the program
+given an instance of the table's module of its own, 30.2.
+
+**What a copy of its own would be worth**, measured with the harness importing the table module a
+second time: under the tier the list class 1.05x -- `equal` 1.28x, `peval` 1.11x, `sjscompiler` 1.08x --
+`run_tier.js`'s corpus 20% faster and its test files 12%; the compiler given its own as well, the
+canonical set 2% more. Each copy costs a second parse of the 6.5 MB table module, 65 ms of a one-line
+program's start-up through the CLI (0.35 s to 0.415), and 7 MB; and a page's bundle holds the tables
+once. How, or whether, to give the program its own copy is left to the user.
+
+The measurements, with the scripts that made them, are in
+`benchmarks/results/library-closures-2026-10-17/`. Nothing under `src/` changed.

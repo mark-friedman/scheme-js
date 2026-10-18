@@ -1,0 +1,77 @@
+profile 2882.2 ms, the window 2692.9 ms
+--- by origin
+    991.0 ms  36.8%  the program
+    479.9 ms  17.8%  (scheme core)
+    404.3 ms  15.0%  the runtime
+    357.5 ms  13.3%  (garbage collector)
+    334.9 ms  12.4%  (srfi 1)
+     33.1 ms   1.2%  (srfi 152)
+     31.0 ms   1.2%  (anonymous)
+     24.8 ms   0.9%  (generated)
+     22.7 ms   0.8%  (srfi 151)
+     13.7 ms   0.5%  (program)
+--- by function
+    357.5 ms  13.3%  (garbage collector)  :0
+    160.9 ms   6.0%  assq  t116/sjscompiler.mjs:4450
+     89.6 ms   3.3%  fold  t116/sjscompiler.mjs:13510
+     82.3 ms   3.1%  anonymous  t116/sjscompiler.mjs:2309
+     71.4 ms   2.7%  reverse  t116/sjscompiler.mjs:5531
+     67.5 ms   2.5%  append-map  t116/sjscompiler.mjs:13816
+     61.0 ms   2.3%  map-in-order  t116/sjscompiler.mjs:13980
+     49.0 ms   1.8%  render-statement  t116/sjscompiler.mjs:64949
+     45.1 ms   1.7%  list?  t116/sjscompiler.mjs:119559
+     43.3 ms   1.6%  exactInteger  t116/sjscompiler.mjs:122477
+     42.3 ms   1.6%  isString  t116/sjscompiler.mjs:114124
+     33.0 ms   1.2%  add  t116/sjscompiler.mjs:67743
+     31.9 ms   1.2%  equal-compare-shallow  t116/sjscompiler.mjs:204
+     31.5 ms   1.2%  string-append  t116/sjscompiler.mjs:121089
+     30.1 ms   1.1%  any  t116/sjscompiler.mjs:14528
+
+profile 4319.1 ms, the window 3076.5 ms
+--- by origin
+   1187.7 ms  38.6%  packaging/compiled_libraries.js
+    359.3 ms  11.7%  (garbage collector)
+     78.2 ms   2.5%  primitives/string.js
+     70.4 ms   2.3%  program/js
+     69.1 ms   2.2%  primitives/list.js
+     65.7 ms   2.1%  primitives/bitwise.js
+     58.9 ms   1.9%  program/render-items
+     57.3 ms   1.9%  program/render-statement
+     51.2 ms   1.7%  interpreter/type_check.js
+     47.5 ms   1.5%  interpreter/values.js
+     45.8 ms   1.5%  program/expr->string
+     44.9 ms   1.5%  (anonymous)
+     39.0 ms   1.3%  interpreter/number_representation.js
+     33.5 ms   1.1%  program/emit-guarded-inline!
+     30.4 ms   1.0%  (generated)
+     28.4 ms   0.9%  program/digest
+     25.6 ms   0.8%  program/block-entry
+     23.6 ms   0.8%  program/statement-lines
+     22.7 ms   0.7%  program/weak-table-ref
+     22.2 ms   0.7%  program/live-in
+     22.0 ms   0.7%  program/ir-find
+     21.1 ms   0.7%  interpreter/symbol.js
+     21.0 ms   0.7%  program/emit-call!
+     20.7 ms   0.7%  program/generate-unit
+     18.5 ms   0.6%  program/emit-value-of!
+     16.6 ms   0.5%  program/js-string
+     16.6 ms   0.5%  program/live-among
+     15.6 ms   0.5%  program/statement-transfer
+     14.8 ms   0.5%  program/ir-children
+     14.7 ms   0.5%  program/literal-text%3F
+--- by function
+    359.3 ms  11.7%  (garbage collector)  :0
+    279.5 ms   9.1%  assq  packaging/compiled_libraries.js:64084
+    102.7 ms   3.3%  map-in-order  packaging/compiled_libraries.js:81704
+    100.4 ms   3.3%  reverse  packaging/compiled_libraries.js:65402
+     75.0 ms   2.4%  append-map  packaging/compiled_libraries.js:81361
+     74.9 ms   2.4%  anonymous  packaging/compiled_libraries.js:60317
+     74.0 ms   2.4%  fold  packaging/compiled_libraries.js:80134
+     56.7 ms   1.8%  exactInteger  primitives/bitwise.js:29
+     52.7 ms   1.7%  reduce-right  packaging/compiled_libraries.js:80995
+     44.8 ms   1.5%  anonymous  program/js:12
+     43.0 ms   1.4%  callWithSchemeValues  interpreter/values.js:667
+     40.8 ms   1.3%  list?  primitives/list.js:79
+     40.6 ms   1.3%  render-statement  program/render-statement:92
+     38.9 ms   1.3%  string-append  primitives/string.js:336
+     37.8 ms   1.2%  equal-compare-shallow  packaging/compiled_libraries.js:55552

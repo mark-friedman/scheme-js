@@ -382,6 +382,12 @@ the system's expander and compiler have already run before the clock, on their o
 `reverse`, `fold` and `map-in-order` were optimized three or four times each, deoptimized for
 `wrong map` and `wrong call target`, where built ahead of time each was optimized once.
 
+> **2026-10-17 (task 137):** not what the system taught V8 about them: with their feedback cleared before
+> the timed run, 1% back. In-process each library procedure is made three times from the one table --
+> in the system's, the compiler's and the program's registries -- and V8 does not specialize the
+> optimized code of a function with more than one closure; a build given two unused closures more of
+> each procedure was as slow as up front (`benchmarks/results/library-closures-2026-10-17/`).
+
 ## The compiler as a program, 2026-10-14
 
 This implementation's compiler, which is Scheme, run as a program by every column of the

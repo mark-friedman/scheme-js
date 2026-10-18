@@ -1,0 +1,12 @@
+1 1 ahead 0.2 upfront 0.199 tier 0.245
+1 2 ahead 0.233 upfront 0.201 tier 0.246
+1 3 ahead 0.205 upfront 0.201 tier 0.254
+20 1 ahead 0.866 upfront 0.954 tier 1.008
+20 2 ahead 0.872 upfront 0.964 tier 1.011
+20 3 ahead 0.874 upfront 0.949 tier 1.011
+40 1 ahead 1.458 upfront 1.647 tier 1.702
+40 2 ahead 1.467 upfront 1.661 tier 1.713
+40 3 ahead 1.452 upfront 1.668 tier 1.728
+80 1 ahead 2.722 upfront 2.989 tier 3.043
+80 2 ahead 2.575 upfront 2.993 tier 3.082
+80 3 ahead 2.572 upfront 2.983 tier 3.083

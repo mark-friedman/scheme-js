@@ -1,0 +1,43 @@
+== built ahead of time, assq
+KeyedLoadIC 4492:32 symbol("scheme.rawCall" hash 289112e0) maps 1  0->1
+LoadIC 4452:29 length                  maps 1  0->1
+LoadIC 4453:33 room                    maps 1  0->1
+LoadIC 4459:37 Cons                    maps 1  0->1
+LoadIC 4461:48 car                     maps 1  0->1
+LoadIC 4476:52 car                     maps 1  0->1
+LoadIC 4484:53 cdr                     maps 1  0->1
+LoadIC 4490:32 v                       maps 2  0->1 1->P
+LoadIC 4505:61 car                     maps 1  0->1
+LoadIC 4520:63 car                     maps 1  0->1
+LoadIC 4526:63 cdr                     maps 1  0->1
+StoreIC 4450:37 assq                   maps 1  X->X
+StoreIC 4493:33 room                   maps 1  0->1
+== up front, assq
+KeyedLoadIC 64089:24 symbol("scheme.rawCall" hash 1873057b) maps 1  0->1
+KeyedLoadIC 64096:24 symbol("scheme.rawCall" hash 1873057b) maps 1  0->1
+KeyedLoadIC 64106:26 symbol("scheme.rawCall" hash 1873057b) maps 1  0->1
+KeyedLoadIC 64113:26 symbol("scheme.rawCall" hash 1873057b) maps 1  0->1
+KeyedLoadIC 64125:24 symbol("scheme.rawCall" hash 1873057b) maps 1  0->1
+KeyedLoadIC 64126:28 symbol("scheme.rawCall" hash 1873057b) maps 1  0->1
+KeyedLoadIC 64132:24 symbol("scheme.rawCall" hash 1873057b) maps 1  0->1
+KeyedLoadIC 64140:26 symbol("scheme.rawCall" hash 1873057b) maps 1  0->1
+LoadIC 64086:25 length                 maps 1  0->1
+LoadIC 64087:29 room                   maps 1  0->1
+LoadIC 64093:33 Cons                   maps 1  0->1
+LoadIC 64095:44 car                    maps 1  0->1
+LoadIC 64103:27 v                      maps 2  0->1 1->P
+LoadIC 64104:26 v                      maps 1  0->1
+LoadIC 64110:48 car                    maps 1  0->1
+LoadIC 64118:49 cdr                    maps 1  0->1
+LoadIC 64123:25 v                      maps 1  0->1
+LoadIC 64124:28 v                      maps 2  0->1 1->P
+LoadIC 64130:25 v                      maps 1  0->1
+LoadIC 64139:57 car                    maps 1  0->1
+LoadIC 64154:59 car                    maps 1  0->1
+LoadIC 64160:59 cdr                    maps 1  0->1
+LoadIC 64170:27 Cons                   maps 1  0->1
+LoadIC 64172:14 anonymous              maps 1  0->1
+LoadIC 64173:30 markProcedure          maps 1  0->1
+StoreIC 64084:33 assq                  maps 1  X->X X->X X->X
+StoreIC 64127:29 room                  maps 1  0->1
+StoreIC 64174:42 anonymous             maps 2  X->X X->X X->X 0->1
