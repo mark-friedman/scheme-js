@@ -24,7 +24,9 @@ Things that took finding out the first time:
 - **LIPS is installed with `npm install --ignore-scripts lips@beta`** in an empty scratch
   directory, which the user chose over the deprecated `@jcubic/lips` 0.20, whose own command-line
   tool is broken. A session's scratch directory goes, so expect to install it again (asking first)
-  and pass its new path.
+  and pass its new path. Even within a session it can go: macOS's periodic clean-up of `/private/tmp`
+  emptied `lips/bin` a few days after the install (2026-10-17), so probe before a run. Pin the version
+  measured before (`lips@1.0.0-beta.23.1`), so a stocktake compares like with like.
 - **Gambit compiled to C** needs the C compiler Gambit was configured with, which Homebrew names by
   version (`gcc-13`). When that one is gone, the harness puts a link under its name to the newest
   `gcc-NN` on the `PATH` of `gsc` only, and gives `gsc` the Command Line Tools as its developer

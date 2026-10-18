@@ -16423,3 +16423,15 @@ basic block versioning, continuations by generators and start-up snapshots were 
 recommended now.
 
 Nothing under `src/` changed.
+
+# The third stocktake published, and LIPS measured (2026-10-18)
+
+At the user's asking: the stocktake of 2026-10-17 published as a new dashboard, apart from the earlier
+ones; LIPS installed again, at the version measured before (1.0.0-beta.23.1), and its column measured into
+the same records, so the stocktake has every column: 28 programs ran as before, `lattice` now within the
+budget, and `deriv`, `primes` and `simplex` 1.4 to 6 times slower than on the old installation, the rest
+within 7%. The report and the page are rewritten from the records with it. The skill's notes on
+installing say that `/private/tmp`'s periodic clean-up can empty the installation, and to pin the
+version.
+
+The user chose to leave 137's remedy for now; next by the assessment's order, 135.

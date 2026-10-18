@@ -32,8 +32,10 @@ and awake throughout, the one-minute load 1.7 at the median run's end. Every run
 995 cells), the report beside it as [stock-2026-10-17.md](../benchmarks/results/stock-2026-10-17.md),
 and the charts as [stock-2026-10-17.html](../benchmarks/results/stock-2026-10-17.html).
 
-The columns are 2026-10-16's but LIPS, whose installation outside the repository had lost its files;
-LIPS has not changed, and its figures of 2026-10-16 stand. Each figure is ours over theirs, a geometric
+The columns are 2026-10-16's. LIPS, whose installation outside the repository had lost its files, was
+installed again at the same version and measured the next day into the same records: 28 programs as
+before, `lattice` now within the budget, most within 7% of 2026-10-16 but `deriv`, `primes` and
+`simplex`, 1.4 to 6 times slower on the new installation. Each figure is ours over theirs, a geometric
 mean over the class's programs both ran: above 1, ours is slower.
 
 ### What moved since 2026-10-16
