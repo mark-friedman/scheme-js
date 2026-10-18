@@ -16395,3 +16395,31 @@ Tests: `tests/functional/cli_program_tests.js`, a run writes the cache (`runCli`
 environment). Node 10,004 passed, 0 failed; browser 9,598 passed, 0 failed.
 
 JavaScript under `src/`: none. `repl.js` and `cli.js` are the CLI, outside `src/`.
+
+# The third stocktake, and where the compiler stands (2026-10-18)
+
+Asked for by the user after 137's audit: a new stocktake, and whether the compiler, the evaluator and the
+interpreter are at or near a local maximum, with approaches not yet considered.
+
+**The stocktake** (`benchmarks/results/stock-2026-10-17.jsonl`, the report and the page beside it; the
+tables first in `docs/r7rs_benchmark_results.md`): 52 programs, the same 20 columns as 2026-10-16 but LIPS,
+whose installation outside the repository had lost its files, at commit `829dad6`, on mains power and
+awake throughout, load 1.7 at the median run. `ctak` and `compiler`, whose first runs saw load above 4,
+measured again; `compiler`'s first pass had run beside Gambit's build of it to C, every column 7-45%
+slower, so the earlier stocktakes' `compiler` figures are suspect. Since 2026-10-16, with the other
+Schemes 1-3% faster on a quieter machine: calls in-process 1.16x under the tier and 1.21x up front (133),
+small integers 1.14-1.15x in every compiled configuration and vectors 1.07-1.14x (124). Built ahead of
+time is now within 1.09x of up front on calls, from 1.29x; `sum` takes 0.94 times Chez's time.
+
+**Where it stands** (`docs/compiler_assessment_2026-10-18.md`). Within its design the code generator is
+near a local maximum: of the closed world's ceiling (R153) what is left on its programs is 1.1-1.4x, part
+of it unsound; every other lever measured is small -- a pair of two fields rather than three, tried today,
+1-3% on `nboyer` and level elsewhere; and Chez is 3-11 times faster where the ceiling is spent, the
+distance spread over every call's protocol and allocation. Proposed, in order: the distance between the
+code we generate and what users get (137's remedy, 135, 136, 134); unsound ceilings for calls to known
+local procedures (138) and a closure as one function (139); the share of time spent interpreted (140)
+before a faster evaluator (125); a WebAssembly backend only once stack switching ships unflagged. Lazy
+basic block versioning, continuations by generators and start-up snapshots were researched and are not
+recommended now.
+
+Nothing under `src/` changed.

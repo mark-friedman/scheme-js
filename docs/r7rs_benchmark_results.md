@@ -21,6 +21,110 @@ target workload into every future decision — which is exactly how the eight mi
 
 ---
 
+## Taking stock, 2026-10-17
+
+The third stocktake, a day after the second and after tasks 133 (a tail call through a procedure's own
+global loops in-process too) and 124 (sums of small integers tested as 32-bit integers first), with the
+CLI's compile cache on, which no column's timing includes. The same programs, sizes and method as
+2026-10-16 (below), on the same machine, at commit `829dad6`, the night of 2026-10-17, on mains power
+and awake throughout, the one-minute load 1.7 at the median run's end. Every run is in
+[benchmarks/results/stock-2026-10-17.jsonl](../benchmarks/results/stock-2026-10-17.jsonl) (5,801 runs,
+995 cells), the report beside it as [stock-2026-10-17.md](../benchmarks/results/stock-2026-10-17.md),
+and the charts as [stock-2026-10-17.html](../benchmarks/results/stock-2026-10-17.html).
+
+The columns are 2026-10-16's but LIPS, whose installation outside the repository had lost its files;
+LIPS has not changed, and its figures of 2026-10-16 stand. Each figure is ours over theirs, a geometric
+mean over the class's programs both ran: above 1, ours is slower.
+
+### What moved since 2026-10-16
+
+How many times faster each configuration of ours is than in the second stocktake, over the programs both
+timed. Every other Scheme's figures are 1-3% faster too, on a quieter machine (load 1.7 against 2.6),
+so about 2% of each figure below is the machine.
+
+| ours | call | fixnum | bignum | flonum | list | vector | string | continuation |
+|---|---|---|---|---|---|---|---|---|
+| `sjs-tier` | 1.16x (8) | 1.15x (4) | 1.02x (2) | 1.02x (9) | 1.05x (18) | 1.07x (4) | 1.03x (4) | 1.02x (3) |
+| `sjs-upfront` | 1.21x (8) | 1.14x (4) | 1.02x (2) | 1.02x (9) | 1.06x (18) | 1.06x (4) | 1.05x (4) | 1.03x (3) |
+| `sjs-ahead` | 1.02x (8) | 1.15x (4) | 1.01x (2) | 1.02x (9) | 1.05x (18) | 1.14x (4) | 0.99x (4) | 1.00x (3) |
+| `sjs-interp` | 1.01x (8) | 1.03x (4) | 1.02x (2) | 1.02x (9) | 1.02x (18) | 1.02x (4) | 1.01x (4) | 1.02x (3) |
+
+- **Calls in-process**, 1.16x under the tier and 1.21x up front, built ahead of time level: 133's loops,
+  which a build had always had. `takl` under the tier takes 1.19 times its built time, from 2.0.
+- **Small integers**, 1.14-1.15x in every compiled configuration, and vectors 1.07-1.14x: 124's test.
+  `sum` takes 0.94 times Chez's time and `nqueens` 1.64 times plain JavaScript's, from 1.97.
+
+### Our progression
+
+| class | main -> pure | pure -> interp | interp -> tier | tier -> upfront | upfront -> ahead | main -> ahead |
+|---|---|---|---|---|---|---|
+| call | 2.33x (8) | 1.14x (8) | 109x (8) | 0.98x (8) | 1.09x (8) | 309x (8) |
+| fixnum | 2.43x (4) | 0.97x (4) | 268x (4) | 1.00x (4) | 1.08x (4) | 685x (4) |
+| bignum | 23.7x (2) | 1.03x (2) | 5.98x (2) | 1.01x (2) | 1.00x (2) | 147x (2) |
+| flonum | 2.48x (9) | 1.00x (9) | 130x (9) | 1.01x (9) | 1.05x (9) | 344x (9) |
+| list | 2.00x (15) | 1.37x (17) | 64.0x (18) | 1.11x (18) | 1.06x (18) | 294x (15) |
+| vector | 19.9x (2) | 1.03x (4) | 114x (4) | 1.01x (4) | 1.09x (4) | 3500x (2) |
+| string | 0.13x (2) | 3.73x (4) | 4.00x (4) | 1.02x (4) | 1.01x (4) | 1.64x (2) |
+| continuation | 2.12x (3) | 1.96x (3) | 6.03x (3) | 1.08x (3) | 1.25x (3) | 33.9x (3) |
+
+Built ahead of time is now within 1.09x of up front on calls, from 1.29x; the tier is level with up
+front but on lists (1.11x, `compiler` and `lattice`) and continuations.
+
+### The groups
+
+`sjs-interp`, the program interpreted, is where it was: 0.41-0.70 times BiwaScheme's time, 2.3-11.8 times
+Gambit's interpreter's, 4.5-60 times Petite Chez's.
+
+`sjs-tier` against the Schemes that compile as the program runs:
+
+| class | racket-jit | guile | kawa |
+|---|---|---|---|
+| call | 4.03x (8) | 1.81x (8) | 0.63x (8) |
+| fixnum | 2.33x (4) | 1.26x (4) | 0.36x (4) |
+| bignum | 0.75x (2) | 3.01x (2) | 0.0014x (2) |
+| flonum | 1.66x (9) | 0.70x (9) | 0.26x (9) |
+| list | 2.95x (18) | 2.75x (17) | 0.44x (16) |
+| vector | 1.90x (4) | 1.65x (4) | 0.25x (4) |
+| string | 1.32x (4) | 1.96x (4) | 0.59x (3) |
+| continuation | 8.84x (3) | 1.06x (3) | 0.61x (3) |
+
+`sjs-ahead` on V8: faster than Gambit's JavaScript in every class (0.16-0.88 its time), and 1.15 times
+plain JavaScript's time on calls, 1.77 on small integers, 1.62 on floats.
+
+`sjs-ahead` against the native compilers:
+
+| class | racket | chez | gambit-c |
+|---|---|---|---|
+| call | 4.20x (8) | 5.26x (8) | 4.39x (8) |
+| fixnum | 2.25x (4) | 2.54x (4) | 2.02x (4) |
+| bignum | 0.76x (2) | 0.90x (2) | 0.56x (2) |
+| flonum | 1.72x (9) | 2.05x (9) | 2.18x (9) |
+| list | 3.71x (18) | 6.07x (18) | 4.05x (17) |
+| vector | 2.08x (4) | 3.45x (4) | 1.42x (4) |
+| string | 1.37x (4) | 3.48x (4) | 3.51x (4) |
+| continuation | 7.93x (3) | 33.8x (3) | 9.62x (3) |
+
+### What else it showed
+
+- **The tier against compiling up front**: `compiler` 2.55 times (19.8 ms an iteration against 7.8) and
+  `lattice` 1.71, as before, and `sjscompiler` 1.36, whose time an iteration falls with the count each column calibrates (R155); `dynamic` 1.14, `nucleic` 1.12, and every other program within 1.1. The first pass of `compiler` ran while
+  Gambit's build of it to C kept GCC busy, and every column's figure for it was 7-45% slower than
+  measured again at load 2.0: the stocktakes before measured it under the same build, and their
+  `compiler` figures are suspect.
+- **In-process against the build**, after 133: `fibc` 1.48 times built ahead of time under the tier,
+  `ctak` 1.50, `puzzle` 1.27; `takl` 1.19, `ack` 1.05.
+- **Within reach of the native compilers on some programs**: `sum` 0.94 times Chez's time, `sumfp` 0.21,
+  `array1` 1.54; and 10.7 times on `deriv`, 4.9 on `nboyer`, 4.6 on `earley`.
+
+### Coverage and caveats
+
+Coverage is 2026-10-16's: every configuration of ours ran every program but `main`'s six failures and
+`equal` over the budget for `main`'s and `sjs-pure`; Gambit's C could not build `compiler`; the other
+Schemes as before. The caveats are 2026-10-16's: one machine, our sizes not upstream's, the tier's
+compiling in its figures, preludes for the Schemes that need them. `ctak` and `compiler`, whose first
+runs saw load above 4, were measured again at 1.7 and 2.0; `ctak`'s figures agreed to 5%.
+
+
 ## Taking stock, 2026-10-16
 
 The second stocktake, four days and tasks 112-132 after the first (*Taking stock, 2026-10-12*,
