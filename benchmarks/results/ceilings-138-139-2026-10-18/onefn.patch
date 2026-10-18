@@ -1,0 +1,38 @@
+diff --git a/src/compiler/emit.scm b/src/compiler/emit.scm
+index 69ae362..8ba4d26 100644
+--- a/src/compiler/emit.scm
++++ b/src/compiler/emit.scm
+@@ -591,6 +591,12 @@
+ 
+ (define (goto-text n) (string-append "$pc = " (number->string n) "; continue;"))
+ 
++;; CEILING EXPERIMENT (task 139), unsound: switches from SJS_CEILING, read when the compiler loads.
++(define ceiling-flags
++  (let ((v (js-eval "(typeof process !== 'undefined' && process.env.SJS_CEILING) || ''")))
++    (if (string? v) v "")))
++(define (ceiling? flag) (and (string-contains ceiling-flags flag) #t))
++
+ ;; /**
+ ;;  * The frame a suspended procedure saves, as a JavaScript expression: an
+ ;;  * object made by the unit's constructor for the locals it saves
+@@ -3544,11 +3550,15 @@
+          (items (append
+                   (if (null? own) '() (list (string-append "let " (string-join own ", ") ";")))
+                   (list (vector "" fast)
+-                        (string-append "const " value " = R.markProcedure(" proc ", "
+-                                       (js-string (or (lambda-name lam) "anonymous")) ", E"
+-                                       (if (lambda-rest lam) ", true" "") ");")
+-                        (vector "" twin)
+-                        (string-append value ".$resume = " proc "$r;"))
++                        (if (ceiling? "onefn")
++                            (begin
++                              (if (not (memq '$PRIM (unit-runtime u))) (set-unit-runtime! u (cons '$PRIM (unit-runtime u))))
++                              (string-append proc "[$PRIM] = true; const " value " = " proc ";"))
++                            (string-append "const " value " = R.markProcedure(" proc ", "
++                                           (js-string (or (lambda-name lam) "anonymous")) ", E"
++                                           (if (lambda-rest lam) ", true" "") ");"))
++                        (if (ceiling? "notwin") "" (vector "" twin))
++                        (if (ceiling? "notwin") "" (string-append value ".$resume = " proc "$r;")))
+                   (map (lambda (self) (string-append self " = " value ";")) own)
+                   (list (string-append "return " value ";")))))
+     (cons (string-append "function " factory "(" (string-join params ", ") ") {")

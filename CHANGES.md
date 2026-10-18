@@ -16540,3 +16540,28 @@ results now say to compare such programs at equal counts, by the slope between t
 configuration slower. `lattice`, the other program 134 named, is level in today's runs.
 
 Nothing under `src/` changed.
+
+# The ceilings of 138 and 139 (2026-10-18)
+
+The assessment proposed two next hills, each to be measured first as an unsound prototype. Each was
+measured in a copy of `f019dd8` with a switch, built ahead of time, three baselines interleaved with two
+runs with the switch (`benchmarks/results/ceilings-138-139-2026-10-18/`, its patches and scripts).
+
+**138, calls to known local procedures.** A call to a local bound to a `lambda` and never assigned was
+made to the callee's raw entry, with no test that it is a procedure and no branch for one without a raw
+entry. It gained 1.01-1.06x on seven programs, 1.03x their geometric mean. `earley`, whose time is in
+exactly such calls, gained 1.04x. That is the size of R153's direct calls to globals: not worth building
+for speed.
+
+**139, a closure as one function.** A nested procedure was made as its fast form alone, marked callable
+directly, with no function facing JavaScript made over it. The list class gained 1.08x over sixteen
+programs: `graphs` 1.37x, `lattice` 1.31x, `deriv` 1.19x and `peval` 1.13x, with `nboyer`, `earley` and
+`primes` level. Not making each closure's resumable form either gained 3-7% more on the four tried, so
+`graphs` 1.45x and `deriv` 1.23x together.
+
+The sound version is task 142, ranked after 140. The function facing JavaScript would be made when a
+procedure first crosses into JavaScript and kept on it; the resumable form would be made when a frame is
+first saved. It changes the value representation and every place a procedure crosses into JavaScript,
+so its design goes to the user first.
+
+Nothing under `src/` changed.
