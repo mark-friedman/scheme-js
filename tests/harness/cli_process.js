@@ -31,6 +31,8 @@ const TIMEOUT_MS = 30000;
  *   root by default.
  * @param {Array<string>} [options.nodeOptions] - Options to Node itself,
  *   given before `repl.js`: `--inspect`, say.
+ * @param {Object} [options.env] - Variables to set in its environment, on top
+ *   of this process's.
  * @param {function(Object, string): void} [options.onOutput] - Called with the
  *   child and everything it has written to standard output so far, once when
  *   it starts and again each time it writes; when given, `input` is not
@@ -39,10 +41,11 @@ const TIMEOUT_MS = 30000;
  * @returns {Promise<{status: number|null, stdout: string, stderr: string}>}
  *   How it exited and what it wrote.
  */
-export function runCli(args, { input = '', stdin, output, cwd = ROOT, onOutput, nodeOptions = [] } = {}) {
+export function runCli(args, { input = '', stdin, output, cwd = ROOT, onOutput, nodeOptions = [], env } = {}) {
   return new Promise((resolve) => {
     const child = spawn(process.execPath, [...nodeOptions, REPL, ...args], {
       cwd,
+      env: env === undefined ? process.env : { ...process.env, ...env },
       stdio: [stdin ?? 'pipe', output ?? 'pipe', output ?? 'pipe']
     });
     let stdout = '';

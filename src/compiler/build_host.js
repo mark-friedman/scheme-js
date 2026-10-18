@@ -26,7 +26,7 @@
  * parameters, the span of source a datum came from -- it reads through
  * `(scheme-js interop)`.
  *
- * Registered by the CLI only (`repl.js`): no page builds anything.
+ * Registered by the CLI only (`cli.js`): no page builds anything.
  */
 
 import { Cons, list, toArray } from '../core/interpreter/cons.js';

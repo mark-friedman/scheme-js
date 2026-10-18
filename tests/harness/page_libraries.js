@@ -4,7 +4,7 @@
  * tests (`tests/run_tiered_scheme_tests_lib.js`), and the conformance suites
  * with the standard library compiled (`compliance/compliance_suite.js`).
  *
- * A page (`src/packaging/scheme_entry.js`), the CLI (`repl.js`) and the
+ * A page (`src/packaging/scheme_entry.js`), the CLI (`cli.js`) and the
  * development page (`web/main.js`) give the library system two things: a
  * restorer, which binds a shipped library's procedures from its prebuilt
  * table -- the library's files fetched, to be fingerprinted, but never read --

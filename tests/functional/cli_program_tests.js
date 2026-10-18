@@ -126,6 +126,19 @@ export async function runCliProgramTests(logger) {
       runCli(['--devtools', formatters]), runCli([formatters])]);
     assert(logger, "a custom formatter for DevTools is registered then, and only then",
       [withFormatters.stdout, withoutFormatters.stdout], ['#t', '#f']);
+
+    // The CLI turns on Node's compile cache before it loads the system, so a
+    // run after the first compiles the prebuilt tables from V8's cache rather
+    // than parsing them again. Unless told otherwise, Node keeps the cache in
+    // the temporary directory, which TMPDIR names.
+    logger.title('CLI - the compile cache');
+    const tmp = path.join(dir, 'tmp');
+    fs.mkdirSync(tmp);
+    const hello = program('hello.scm', '(import (scheme base) (scheme write)) (write (quote hello))');
+    const cached = await runCli([hello], { env: { TMPDIR: tmp } });
+    const cache = path.join(tmp, 'node-compile-cache');
+    assert(logger, "a run writes Node's compile cache",
+      [cached.status, cached.stdout, fs.existsSync(cache) && fs.readdirSync(cache).length > 0], [0, 'hello', true]);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }

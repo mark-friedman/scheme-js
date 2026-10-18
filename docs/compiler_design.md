@@ -1181,7 +1181,7 @@ it and runs that call compiled. A page turns it on with `scheme-devtools` in its
 `schemeJS.devtools()` in the console, which the tab remembers through reloads until
 `schemeJS.devtools(false)`, and then has its scripts wait for the compiler, about 90 ms
 (`scheme_entry.js`, `html_adapter.js`); the CLI turns it on when Node's inspector is on, as
-`--inspect` turns it on, or with `--devtools`, and `--no-devtools` keeps it off (`repl.js`). Not
+`--inspect` turns it on, or with `--devtools`, and `--no-devtools` keeps it off (`cli.js`). Not
 reached: a procedure compiled code assigns to a top-level name, which the tier is not told of. A
 program built ahead of time needs none of it: every procedure in it is compiled from its first call.
 

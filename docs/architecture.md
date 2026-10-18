@@ -92,7 +92,8 @@ compile the page's own code as it runs (`src/compiler/tier.scm`, attached by `sr
 
 ```text
 /
-├── repl.js                         # Node.js REPL entry point; a program it runs has the process's standard ports, imports the compiler as any library, and -I names library directories
+├── repl.js                         # Node.js entry point: turns on Node's compile cache, then imports cli.js, so the CLI's modules compile from V8's cache after the first run
+├── cli.js                          # The CLI: the REPL, running a program and --build; a program it runs has the process's standard ports, imports the compiler as any library, and -I names library directories
 ├── rollup.config.js                # Rollup bundling configuration
 ├── .agent/rules/rules.md           # The project's rules; AGENTS.md and CLAUDE.md link here
 ├── .claude/                        # Claude Code project settings

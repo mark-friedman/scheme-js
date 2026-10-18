@@ -16359,3 +16359,39 @@ once. How, or whether, to give the program its own copy is left to the user.
 
 The measurements, with the scripts that made them, are in
 `benchmarks/results/library-closures-2026-10-17/`. Nothing under `src/` changed.
+
+# Task 137: sharing the libraries audited; the CLI's compile cache (2026-10-17)
+
+The user chose to look for a cheaper remedy than a copy of the libraries' code for each program, then
+asked for an audit of the cheapest, one instance of each library shared by every registry, a test run of
+it, and Node's compile cache turned on in the CLI.
+
+**Which libraries.** In a run of a program under the tier, `(scheme core)` is restored three times -- by
+the seed, the compiler's private registry and the program's -- and SRFI 1, 151 and 152 twice, by the
+compiler and the program; the system's own libraries once.
+
+**Sharing, procedure by procedure, is wrong.** A library's table restores most of its procedures, but each
+registry evaluates some of its forms itself: in `(scheme core)` the parameters' box and
+`param-dynamic-bind`, the current ports' cells, the printer's and `equal?`'s tables; record types, where a
+library defines one. With only the restored procedures shared, made once and reused, `parameterize` in a
+program pushed onto the program's box while `current-output-port` and the parameters' lookup read the
+seed's, and a record type made in one registry was not the one another's accessors expected: 78 tests
+failed.
+
+**Sharing, library by library, is a redesign.** The seed's own `(scheme core)` is the process's, but SRFI
+1, 151 and 152 load first inside the compiler's private registry, whose scope entries are removed when it
+is left; and the compiler, private so that it shares nothing with the program it compiles, would share
+the program's record types, parameters and current ports. Not done; the choice between it and the
+program's own copy of what it imports is left to the user.
+
+**The compile cache.** `repl.js` is now a short entry that turns on Node's compile cache
+(`module.enableCompileCache`) and then imports the CLI, `cli.js`, which it was: the cache has to be on
+before the CLI's modules load, and an ES module's imports load before its code runs. A run after the
+first compiles the prebuilt tables from V8's cache: a one-line program started in 0.255 s, from 0.35.
+Node keeps the cache where `NODE_COMPILE_CACHE` says or in the temporary directory, keyed by each file's
+text, so a regenerated table is compiled afresh once.
+
+Tests: `tests/functional/cli_program_tests.js`, a run writes the cache (`runCli` takes the child's
+environment). Node 10,004 passed, 0 failed; browser 9,598 passed, 0 failed.
+
+JavaScript under `src/`: none. `repl.js` and `cli.js` are the CLI, outside `src/`.
