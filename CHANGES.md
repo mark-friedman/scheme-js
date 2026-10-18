@@ -16519,3 +16519,24 @@ The same work explained 135's `sum` at 0.89x. The thunk the benchmark times,
 and saving its frame with a constructor made it 461. V8 then compiled it alone and inlined `run` into
 it, where the loop runs slower than as its own function. With V8's limit raised, the build after task
 135 is as fast as the one before.
+
+# Task 134: `compiler` under the tier, at equal counts (2026-10-18)
+
+The stocktakes had `compiler` take 2.55-2.64 times as long an iteration under the tier as compiled up
+front. At equal counts, built ahead of time, up front and under the tier, three runs each, taking turns
+(`benchmarks/results/compiler-counts-2026-10-18/`):
+
+| | ms an iteration once warm | fixed part of a run |
+|---|---|---|
+| tier | 4.96 | 0.41 s |
+| up front | 4.95 | 0.22 s |
+| built ahead of time | 4.60 | 0.25 s |
+
+The tier leaves nothing slow behind. What it costs is its compiling, 0.19 s a run, which up front does
+before the clock. The stocktake calibrates each column's count, 28 iterations under the tier and 94 up
+front, so it divided that fixed part by different counts (R166, as R155 found of `sjscompiler`). At 28
+iterations each the tier takes 1.52 times as long, at 200 1.16. The stocktake's notes on reading
+results now say to compare such programs at equal counts, by the slope between two, before calling a
+configuration slower. `lattice`, the other program 134 named, is level in today's runs.
+
+Nothing under `src/` changed.

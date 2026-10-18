@@ -69,6 +69,13 @@ From the records, the latest `cell` per program and column:
 
 ## What to compare
 
+Each column calibrates its own count, and a figure is a run's time divided by it. For most programs
+that is the time an iteration; for one whose run has a large part that is not per iteration --
+`compiler` and `sjscompiler`, whose first iterations warm thousands of procedures, and under the tier
+compile them -- it is not, and two columns that chose different counts cannot be compared by it. Before
+calling one of ours slower than another on such a program, time both at the same two counts and compare
+the slopes (`benchmarks/results/compiler-counts-2026-10-18/counts.sh`; R155, R166).
+
 Set the new report beside the last one's tables in `docs/r7rs_benchmark_results.md`:
 
 - the progression;

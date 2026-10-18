@@ -108,6 +108,9 @@ plain JavaScript's time on calls, 1.77 on small integers, 1.62 on floats.
 
 ### What else it showed
 
+- *(2026-10-18: at equal counts `compiler` takes the same time an iteration under the tier and up front
+  once warm, 4.96 and 4.95 ms; the 2.55 divides a fixed 0.19 s of the tier's compiling by 28 iterations
+  against up front's 94 (R166).)*
 - **The tier against compiling up front**: `compiler` 2.55 times (19.8 ms an iteration against 7.8) and
   `lattice` 1.71, as before, and `sjscompiler` 1.36, whose time an iteration falls with the count each column calibrates (R155); `dynamic` 1.14, `nucleic` 1.12, and every other program within 1.1. The first pass of `compiler` ran while
   Gambit's build of it to C kept GCC busy, and every column's figure for it was 7-45% slower than
@@ -301,6 +304,8 @@ ahead, on bignums. Over the programs both stocktakes timed, from 1.5-7.4 to 1.3-
 
 ### What else it showed
 
+- *(2026-10-18: `compiler`'s 2.64 compared different counts; at equal counts the tier is as fast an
+  iteration as up front once warm (R166).)*
 - **The tier is slower than compiling up front on two programs, from four**: `compiler` 2.64 times
   (26.9 ms an iteration against 10.2), and `lattice` 1.69 times, whose five runs under the tier were
   0.096 to 0.101 ms an iteration but one at 0.060, up front's speed (0.057). `scheme` is level, from

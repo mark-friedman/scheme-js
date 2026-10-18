@@ -4253,3 +4253,21 @@ nothing, the same tests cost nothing: 0.51 ns a step.
 *Consequence:* for a loop to be compiled as plain JavaScript's is, its slow paths have to leave it, which
 task 141 proposes. And a loop timed alone has to be kept from being inlined with constants, or the time
 is V8's range inference (`benchmarks/results/sum-loop-2026-10-18/`).
+
+**R166. The tier was not two to two and a half times slower than compiling up front on `compiler`; the
+stocktakes compared different counts.**
+
+Believed from the stocktakes of 2026-10-16 and 2026-10-17, and the premise of task 134: that under the
+tier the `compiler` program ran 2.55-2.64 times as long an iteration as compiled up front, whether from
+code the tier left interpreted or from compiling. At equal counts the two take the same time an
+iteration once warm, 4.96 and 4.95 ms; what differs is a fixed part of each run, 0.41 s under the tier
+and 0.22 up front -- the tier's compiling, which up front does before the clock, and V8's warming of the
+code either way. The stocktake calibrates each column's count, 28 iterations under the tier and 94 up
+front, and so divided that fixed part by different counts. At 28 iterations each the tier takes 1.52
+times as long, at 200 1.16. R155 found the same of `sjscompiler`.
+
+*Consequence:* for a program whose timed run has a large part that is not per iteration -- `compiler`,
+`sjscompiler` -- the stocktake's ratios are not per-iteration costs, and such a program is compared at
+equal counts before a configuration is called slower; the stocktake's notes on reading results say so.
+What is left on `compiler` is the tier's compiling, 1.5 s over the process, which is the compiler's own
+speed (`benchmarks/results/compiler-counts-2026-10-18/`).
