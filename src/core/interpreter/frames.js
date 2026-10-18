@@ -945,11 +945,6 @@ export class CompiledFrame extends Executable {
      * @returns {boolean} Whether to continue the trampoline.
      */
     step(registers, interpreter) {
-        // Copied, never shared. A continuation may be invoked more than once,
-        // and the second invocation must not see what the first assigned. This
-        // is what makes a continuation multi-shot rather than one-shot.
-        const frame = { ...this.slots, $r: registers[ANS] };
-
         // The procedure resumes directly above the interpreter's frames, so
         // what it calls may move its frames to the heap stack as well. Given
         // back as for a call the interpreter makes; see `continueApplication`.
@@ -963,7 +958,11 @@ export class CompiledFrame extends Executable {
         let result;
         try {
             noteResume(this.twin, callSchemeProcedure);
-            result = this.twin(this.pc, frame);
+            // The saved locals are shared, never copied: the resumable form
+            // reads them into locals of its own and never assigns the frame,
+            // so a continuation invoked more than once -- what makes it
+            // multi-shot -- finds the frame as it was saved each time.
+            result = this.twin(this.pc, this.slots, registers[ANS]);
             while (result instanceof TailCall) {
                 result = callWithSchemeValues(result.func, result.args);
             }

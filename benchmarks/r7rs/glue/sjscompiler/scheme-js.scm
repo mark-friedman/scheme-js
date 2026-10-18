@@ -7,4 +7,4 @@
 
 (import (only (srfi 1) cons* iota drop drop-right last fold append-map filter-map map-in-order filter remove find any every take-while delete delete-duplicates)
         (only (srfi 151) bitwise-not bitwise-and bitwise-ior arithmetic-shift bit-set?)
-        (only (srfi 152) string-every string-contains-right string-concatenate-reverse string-join))
+        (only (srfi 152) string-every string-contains-right string-concatenate string-concatenate-reverse string-join))

@@ -4205,3 +4205,32 @@ only when the function has one closure. A build given two unused closures more o
 should be a function no other registry's procedure shares. A program's own copy of the libraries'
 code gained the corpus's programs 20% and the test files 12%, and costs a parse of the table module, 65
 ms of a CLI program's start-up (`benchmarks/results/library-closures-2026-10-17/`).
+
+**R164. Compiled code in-process was not behind the build for how its captures were finished: V8 was
+allocating its saved frames in the old generation.**
+
+Believed when task 135 was opened, from 133: that `ctak` and `fibc`, which capture continuations, took
+1.4-1.5 times their built time in-process because there the interpreter beneath compiled code finishes
+moving their frames, where a build has a driver of its own (`runAhead` in `unwind.js`), and that
+`puzzle`, which captures nothing, was another matter. Both drivers are the same code, and the built
+`ctak` itself, run in a process that had loaded the system first, took 1.38 s against 0.98 alone. V8
+keeps statistics by the place each object literal is made, its allocation site, and allocates in the old
+generation everything made where nearly everything made has survived a scavenge. With the system
+loaded, scavenges came while more saved frames were still held, and V8 decided so for the places that
+save frames -- the runtime's record of each, the list a driver keeps of them, the locals each compiled
+frame saves -- so every capture's frames went where only a full collection frees them. `puzzle` saves
+frames too, each time its recursion runs out of room on the JavaScript stack. With that pretenuring
+switched off (`--no-allocation-site-pretenuring`), `ctak` compiled up front took 0.705 s against 1.0.
+
+Believed too, and written beside the code: that each resume had to copy the frame it resumed, so that a
+continuation invoked a second time would not see what the first invocation assigned. The resumable form
+reads its frame into locals of its own and never assigns it; the copy was there only to add the value
+the call returned.
+
+*Consequence:* no frame the save-and-resume protocol makes is an object literal. The runtime's records
+are classes (`SavedFrame`, `FrameLink`), each compiled unit declares a constructor for each set of
+locals its frames save (`frame-object` in `emit.scm`), and the resumable form is given the value
+returned as an argument of its own, so a resume copies nothing. Under the tier `ctak` 1.63x, `fibc`
+1.29x, `puzzle` 1.17x, the continuation class 1.28x; up front 1.25x; built ahead of time `ctak` 1.14x.
+In-process, the three now take 1.05-1.13 times their built time, from 1.26-1.49
+(`benchmarks/results/frame-constructors-2026-10-18/`).

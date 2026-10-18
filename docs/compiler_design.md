@@ -217,7 +217,8 @@ procedure is emitted as:
 
 - **the fast form** — ordinary JavaScript, what actually runs;
 - **the resumable twin** — a state machine over that procedure's own call sites, entered as
-  `($pc, $f)`.
+  `($pc, $f, $r)`: the block to resume at, the frame saved, and the value the call it was
+  suspended at returned.
 
 The twin runs *only* during continuation reinstatement, so it is allowed to be slow. The cost is
 code size at compile time rather than speed at run time: measured at 2.21x, against 4.09x predicted.
@@ -306,6 +307,25 @@ what the statement reads for the same reason.
 
 The restore side is unchanged and names every local. One that was not saved destructures to
 `undefined`, which is safe precisely because it is dead there.
+
+**A frame is made by a constructor, never as an object literal, and resumed as it was saved.** Each
+unit declares a constructor for each set of locals its frames save --
+`function $S0(a, b) { this.a = a; this.b = b; }` -- and a spill makes its frame with it
+(`frame-object` in `emit.scm`); the runtime's records of a saved frame and of the frames a driver
+keeps are classes (`SavedFrame` and `FrameLink` in `unwind.js`). V8 keeps statistics by the place each
+literal is made, its allocation site, and once nearly everything a site made has survived a scavenge,
+allocates what is made there in the old generation, which only a full collection frees. With the
+system loaded the heap is larger and a scavenge comes while more frames are held, so V8 tenured the
+sites that save frames: the same build of `ctak` took 1.38 s run in a process that had loaded the
+system first, 0.98 alone, and in-process `ctak`, `fibc` and `puzzle` took 1.3-1.5 times their built
+time. An object a constructor makes has no allocation site. The constructors are functions rather than
+classes because a unit declares them every time it runs, and V8 makes a function's prototype only when
+it is first asked for: as classes, the libraries' two thousand added 7 ms to the CLI's start, as
+functions 2. The twin is given the value the call returned as an argument of its own, so a resume hands
+it the saved frame itself: the twin reads the frame into locals and never assigns it, so a continuation
+invoked again finds it as it was saved, where each resume once copied it to add the value. It costs
+compiling: the generated code is 3.6% larger, and the tier took 2.9% longer compiling the canonical
+programs (`benchmarks/results/frame-constructors-2026-10-18/`).
 
 **Compiled and interpreted code may alternate any number of times beneath a capture.** An
 interpreted procedure that compiled code calls runs in a nested run of the interpreter on the

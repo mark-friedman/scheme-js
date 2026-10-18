@@ -9,7 +9,7 @@
              ((srfi srfi-13) #:select (string-concatenate-reverse string-every string-join))
              ((srfi srfi-60) #:select (bitwise-and bitwise-ior bitwise-not bit-set?)))
 
-;; string-contains-right:
+;; string-contains-right string-concatenate:
 ;; Scheme-JS's, from src/extras/scheme/.
 
 ;; /**
@@ -72,3 +72,14 @@
       (cond ((< i start1) #f)
             ((occurs-at? s1 i s2 start2 end2) i)
             (else (loop (- i 1)))))))
+
+;; /**
+;;  * The strings in a list, appended. Built one at a time: that is linear, not
+;;  * quadratic, because a JavaScript engine joins strings as a rope and
+;;  * flattens it once, when it is read.
+;;  * @param {list} strings - The strings.
+;;  * @returns {string} The result.
+;;  */
+(define (string-concatenate strings)
+  (let loop ((strings strings) (acc ""))
+    (if (null? strings) acc (loop (cdr strings) (string-append acc (car strings))))))

@@ -5,7 +5,7 @@
 ;;; procedure comes from and why. The harness inserts it after the program's
 ;;; import declaration.
 
-;; cons* iota drop drop-right last fold append-map filter-map map-in-order filter remove find any every take-while delete delete-duplicates bitwise-not string-every string-contains-right string-concatenate-reverse string-join:
+;; cons* iota drop drop-right last fold append-map filter-map map-in-order filter remove find any every take-while delete delete-duplicates bitwise-not string-every string-contains-right string-concatenate string-concatenate-reverse string-join:
 ;; Scheme-JS's, from src/extras/scheme/.
 
 ;; /**

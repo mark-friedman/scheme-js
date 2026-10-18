@@ -26,6 +26,8 @@
   (test "a name JavaScript reserves takes a trailing underscore"
         '("new_" "if_" "arguments_" "undefined_" "eval_" "let_" "await_")
         (named '(new_$1 if_$2 arguments_$3 undefined_$4 eval_$5 let_$6 await_$7)))
+  (test "and so does __proto__, which a frame's constructor could not store as it stores other names"
+        '("__proto___") (named '(__proto___$1)))
   (test "and so does a name the emitter's code uses"
         '("R_" "E_" "K_" "C0_" "G12_" "P3_" "W4_" "Array_" "Error_" "Number_")
         (named '(R_$1 E_$2 K_$3 C0_$4 G12_$5 P3_$6 W4_$7 Array_$8 Error_$9 Number_$10)))
@@ -66,6 +68,42 @@
           (and (string-contains text "$mk$fn0(x)")
                (string-contains text "x_2 = ")
                #t))))
+
+;; The frame a suspended procedure saves is made by a constructor of its
+;; unit's, one for each set of locals its frames save, never as an object
+;; literal: V8
+;; keeps statistics by the place each literal is made, and, once the system
+;; had loaded, took the places that save frames for places that make
+;; long-lived objects. The resumable form is given the value the call
+;; returned as an argument of its own, so that resuming copies nothing.
+(test-group "emit - the frames a suspended procedure saves"
+  (define (unit-text definition)
+    (let ((lowered (lower-lambda (analyze-lambda definition))))
+      (car (generate-unit (lowered-ir lowered) (lowered-globals lowered)
+                          (lowered-library-globals lowered) "f" '()))))
+  (define (has? text part) (and (string-contains text part) #t))
+  (define (count-in text part)
+    (let loop ((from 0) (n 0))
+      (let ((at (string-contains text part from)))
+        (if at (loop (+ at 1) (+ n 1)) n))))
+  (define two-sets (unit-text '(define (f a b) (g a) (g b) a)))
+  (test "a constructor for each set of locals a frame saves, and no more" '(#t #t #f)
+        (list (has? two-sets "function $S0(a, b) { this.a = a; this.b = b; }")
+              (has? two-sets "function $S1(a) { this.a = a; }")
+              (has? two-sets "function $S2")))
+  (test "every frame made by its constructor, in both forms" '(2 2)
+        (list (count-in two-sets "new $S0(a, b)") (count-in two-sets "new $S1(a)")))
+  (test "and none as an object literal" (count-in two-sets "R.reify(") (count-in two-sets ", new $S"))
+  (let ((one-set (unit-text '(define (f a) (g a) (g a) a))))
+    (test "places that save the same locals share a constructor" '(#t #f)
+          (list (has? one-set "function $S0") (has? one-set "function $S1"))))
+  (test "a frame that saves nothing has a constructor too" '(#t #t)
+        (let ((text (unit-text '(define (f) (g) (g) 1))))
+          (list (has? text "function $S0() { }") (has? text "new $S0()"))))
+  (test "the resumable form is given the value the call returned" #t
+        (has? two-sets "function ($pc, $f, $r)"))
+  (test "and, with no locals, reads nothing from its frame" #f
+        (has? (unit-text '(define (f) 1)) "= $f")))
 
 (test-group "emit - a way back to the interpreter, while compiling for DevTools"
   ;; A procedure compiled code makes has no interpreted closure behind it; while
@@ -775,16 +813,17 @@
     (let ((lowered (lower-lambda (analyze-lambda definition))))
       (car (generate-unit (lowered-ir lowered) (lowered-globals lowered) (lowered-library-globals lowered)
                           "f" '() #f #f records))))
-  ;; What the frame the twin saves at its first resume point holds.
+  ;; What the frame the twin saves at its first resume point holds: what its
+  ;; class's constructor is given.
   (define (first-frame text)
     (let* ((at (string-contains text "R.reify($proc$r, "))
-           (open (string-contains text "{" at)))
-      (substring text open (+ (string-contains text "}" open) 1))))
-  (test "a call before a field is read" "{ p }"
+           (open (string-contains text "(" (string-contains text "new $S" at))))
+      (substring text (+ open 1) (string-contains text ")" open))))
+  (test "a call before a field is read" "p"
         (first-frame (unit-with '((point-x accessor . x)) '(define (f p) (g) (point-x p)))))
-  (test "a call before a record is made" "{ a, b }"
+  (test "a call before a record is made" "a, b"
         (first-frame (unit-with '((make-point constructor "K" (x y) (x y))) '(define (f a b) (g) (make-point a b)))))
-  (test "a call in a loop that reads fields" "{ p_2 }"
+  (test "a call in a loop that reads fields" "p_2"
         (first-frame (unit-with '((point-x accessor . x) (point-next accessor . next))
                                 '(define (f p) (let loop ((p p)) (g) (if (point-x p) (loop (point-next p)) p)))))))
 
@@ -812,7 +851,7 @@
   (test "used as a list, it is made" #t
         (has? (fast-text '(define (f . b) (length b))) "(b ??= R.listFrom(b$raw))"))
   (test "saved in a frame, it is made" #t
-        (has? (fast-text '(define (f . b) (g) (car b))) "b: (b ??= R.listFrom(b$raw))"))
+        (has? (fast-text '(define (f . b) (g) (car b))) "new $S0((b ??= R.listFrom(b$raw)))"))
   (test "but assigned, it is a list from the start, in a box as any variable assigned is" #t
         (has? (fast-text '(define (f . b) (set! b (cdr b)) (car b))) "let b = [R.listFrom(b$raw)]"))
   (test "and so it is if a nested procedure captures it" #t

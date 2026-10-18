@@ -14,7 +14,7 @@
   (let ((cursor (srfi-130-string-contains-right s1 s2)))
     (and cursor (string-cursor->index s1 cursor))))
 
-;; string-every:
+;; string-every string-concatenate:
 ;; Scheme-JS's, from src/extras/scheme/.
 
 ;; /**
@@ -61,3 +61,14 @@
           last
           (let ((v (pred (string-ref s i))))
             (and v (loop (+ i 1) v)))))))
+
+;; /**
+;;  * The strings in a list, appended. Built one at a time: that is linear, not
+;;  * quadratic, because a JavaScript engine joins strings as a rope and
+;;  * flattens it once, when it is read.
+;;  * @param {list} strings - The strings.
+;;  * @returns {string} The result.
+;;  */
+(define (string-concatenate strings)
+  (let loop ((strings strings) (acc ""))
+    (if (null? strings) acc (loop (cdr strings) (string-append acc (car strings))))))

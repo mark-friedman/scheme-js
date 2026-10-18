@@ -16,7 +16,7 @@
 ;;;
 ;;;     function $mk$fn0(a, b) {
 ;;;       function $fn0(x) { ... uses a, b, and $fn0 for recursion ... }
-;;;       function $fn0$r($pc, $f) { ... }
+;;;       function $fn0$r($pc, $f, $r) { ... }
 ;;;       $fn0.$resume = $fn0$r;
 ;;;       return $fn0;
 ;;;     }

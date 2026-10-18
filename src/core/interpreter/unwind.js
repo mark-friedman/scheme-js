@@ -93,6 +93,49 @@ export class CaptureUnwind {
 export const unwinding = { frames: [], pending: null };
 
 /**
+ * A suspended compiled frame: its procedure's resumable form, the block to
+ * continue at, and its spilled locals.
+ *
+ * This and `FrameLink` are classes, not object literals, because V8 keeps
+ * statistics by the place a literal is made and may decide to allocate
+ * everything made there in the old generation, which only a full collection
+ * frees. Once the system had loaded, it took these -- made at every capture,
+ * and living only until their frame resumes -- for long-lived: `ctak`, which
+ * captures at every call, took 1.4 times as long in-process as built ahead of
+ * time, its heap filling with them between full collections. Made by a
+ * constructor, they are allocated young. The locals a frame saves are made
+ * by a constructor too, one the compiled code declares (`frame-object` in
+ * src/compiler/emit.scm).
+ */
+class SavedFrame {
+  /**
+   * @param {Function} twin - The procedure's resumable form.
+   * @param {number} pc - The block to continue at.
+   * @param {Object} slots - Spilled local variables.
+   */
+  constructor(twin, pc, slots) {
+    this.twin = twin;
+    this.pc = pc;
+    this.slots = slots;
+  }
+}
+
+/**
+ * A node of the list of frames a driver keeps, innermost first: a frame and
+ * those beneath it (see `SavedFrame` for why it is a class).
+ */
+class FrameLink {
+  /**
+   * @param {SavedFrame} frame - The frame.
+   * @param {FrameLink|null} next - The frames beneath it.
+   */
+  constructor(frame, next) {
+    this.frame = frame;
+    this.next = next;
+  }
+}
+
+/**
  * Records a suspended compiled frame. Called by generated code.
  *
  * @param {Function} twin - The procedure's resumable form.
@@ -101,7 +144,7 @@ export const unwinding = { frames: [], pending: null };
  * @returns {void}
  */
 export function reify(twin, pc, slots) {
-  unwinding.frames.push({ twin, pc, slots });
+  unwinding.frames.push(new SavedFrame(twin, pc, slots));
   const counts = frameCounts.get(twin);
   if (counts === undefined) frameCounts.set(twin, { saved: 1, resumed: 0, ask: undefined });
   else counts.saved++;
@@ -634,7 +677,7 @@ function drive(registers, interpreter, hooks) {
   // frame stack beneath it -- read until its first capture copies it -- and
   // the hooks. Nothing more, since a program may keep its continuations.
   const driver = { live: true, base: null, beneath: registers[FSTACK], hooks };
-  // The frames the driver holds, innermost first, as `{frame, next}`.
+  // The frames the driver holds, innermost first, as `FrameLink`s.
   let stack = null;
   // What to do next: resume `frame` with `value`, or call `callee` -- a
   // capture's receiver -- with `args`, so that a step allocates nothing but
@@ -662,8 +705,10 @@ function drive(registers, interpreter, hooks) {
             const { twin, pc, slots } = frame;
             frame = null;
             noteResume(twin, hooks.callScheme);
-            // Copied, never shared, so the continuation stays multi-shot.
-            result = twin(pc, { ...slots, $r: value });
+            // Shared, never copied: the resumable form reads the frame
+            // into locals of its own and never assigns it, so a
+            // continuation invoked again finds it as it was saved.
+            result = twin(pc, slots, value);
           } else {
             const f = callee;
             const a = args;
@@ -692,7 +737,7 @@ function drive(registers, interpreter, hooks) {
           break;
         }
         // Saved innermost first, as the unwind travelled outward.
-        for (let i = unwinding.frames.length - 1; i >= 0; i--) stack = { frame: unwinding.frames[i], next: stack };
+        for (let i = unwinding.frames.length - 1; i >= 0; i--) stack = new FrameLink(unwinding.frames[i], stack);
         callee = unwinding.pending.lambdaExpr;
         unwinding.frames = [];
         unwinding.pending = null;
@@ -793,7 +838,7 @@ function ahead(hooks, frames, value, first, firstArgs) {
             const { twin, pc, slots } = frame;
             frame = null;
             noteResume(twin, hooks.callScheme);
-            result = twin(pc, { ...slots, $r: value });
+            result = twin(pc, slots, value);
           } else {
             const f = callee;
             const a = args;
@@ -834,7 +879,7 @@ function ahead(hooks, frames, value, first, firstArgs) {
             || (pending.call === undefined && (pending.env !== null || pending.segment.length !== 0))) {
           throw new Error('an unwind reached compiled code running with no interpreter, which only an interpreter could finish');
         }
-        for (let i = unwinding.frames.length - 1; i >= 0; i--) stack = { frame: unwinding.frames[i], next: stack };
+        for (let i = unwinding.frames.length - 1; i >= 0; i--) stack = new FrameLink(unwinding.frames[i], stack);
         unwinding.frames = [];
         unwinding.pending = null;
         nativeUnwinds.finished++;

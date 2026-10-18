@@ -214,6 +214,33 @@
       (if (< runs 3) (deep-k runs) (list r runs)))))
 
 ;; ---------------------------------------------------------------------------
+;; A local JavaScript gives a meaning of its own
+;; ---------------------------------------------------------------------------
+
+(define proto-k #f)
+
+;; /**
+;;  * x, by way of a continuation saved for re-entry, held in a local named
+;;  * `__proto__`: a saved frame holds each local by its name, and JavaScript
+;;  * takes that one, assigned, for an object's prototype.
+;;  * @param {number} __proto__ - The number.
+;;  * @returns {number}
+;;  */
+(define (proto-capture __proto__)
+  (+ __proto__ (call/cc (lambda (k) (set! proto-k k) 0))))
+
+;; /**
+;;  * Re-enters `proto-capture`'s continuation, after it returned, twice more.
+;;  * @returns {list} What it returned each time.
+;;  */
+(define (proto-reenter)
+  (let ((count 0) (results '()))
+    (let ((r (proto-capture 10)))
+      (set! results (cons r results))
+      (set! count (+ count 1))
+      (if (< count 3) (proto-k count) (reverse results)))))
+
+;; ---------------------------------------------------------------------------
 ;; Several values
 ;; ---------------------------------------------------------------------------
 
@@ -230,11 +257,12 @@
 (warm (lambda () (ctak 3 2 1)))
 (warm (lambda () (ctak-aux (lambda (x) x) 1 2 3)))
 (warm (lambda () (two-values)))
+(warm (lambda () (proto-capture 1)))
 
 (test-group "Continuations taken in compiled code"
   (test "the procedures that capture are compiled under the tier"
-        (list *tier-attached* *tier-attached* *tier-attached* *tier-attached*)
-        (map compiled? (list find-first ctak-aux capture-and-return deep-save)))
+        (list *tier-attached* *tier-attached* *tier-attached* *tier-attached* *tier-attached*)
+        (map compiled? (list find-first ctak-aux capture-and-return deep-save proto-capture)))
   (test "an escape from for-each" 4 (find-first even? '(1 3 4 5)))
   (test "and none" #f (find-first even? '(1 3 5)))
   (test "a thousand escapes, each from a loop" 249500 (escapes 1000))
@@ -252,4 +280,6 @@
   (test "an escape at the bottom of a recursion 50,000 deep" 50000 (deep-capture 50000))
   (test "a continuation taken 20,000 deep, re-entered twice" '(20002 3) (deep-reenter))
   (test "a continuation given two values"
-        '(1 2) (call-with-values two-values list)))
+        '(1 2) (call-with-values two-values list))
+  (test "re-entered, a frame holding a local named __proto__"
+        '(10 11 12) (proto-reenter)))

@@ -342,7 +342,7 @@
 ;;  */
 (define-record-type unit
   (make-unit plan globals library-globals global-indices guarded fixed constants factories emitted resume-points
-             runtime names ways-back? source-scopes records unbacked?)
+             runtime names ways-back? source-scopes records unbacked? frame-shapes)
   unit?
   (plan unit-plan)
   (globals unit-globals)
@@ -361,7 +361,10 @@
   (records unit-records)
   ;; Whether a procedure of code generated with ways back to fall back by
   ;; was left without one, having no lambda to make a closure of.
-  (unbacked? unit-unbacked? set-unit-unbacked!))
+  (unbacked? unit-unbacked? set-unit-unbacked!)
+  ;; Each set of locals a frame of the unit saves, the latest first, which
+  ;; numbers its constructor (see `frame-constructor`).
+  (frame-shapes unit-frame-shapes set-unit-frame-shapes!))
 
 ;; /**
 ;;  * The state of one emission -- one form of one procedure.
@@ -1892,7 +1895,7 @@
 ;;;
 ;;;     function $mk$fn0(a, b) {
 ;;;       function $fn0(x) { ... uses a, b, and $fn0 for recursion ... }
-;;;       function $fn0$r($pc, $f) { ... }
+;;;       function $fn0$r($pc, $f, $r) { ... }
 ;;;       $fn0.$resume = $fn0$r;
 ;;;       return $fn0;
 ;;;     }
@@ -3247,9 +3250,9 @@
 ;;; invoked. So each procedure is also emitted as its *resumable form*, the
 ;;; twin: the same body as a state machine,
 ;;;
-;;;     function name$r($pc, $f) {
-;;;       let a, $t1, ..., $r;
-;;;       ({ a, $t1, ..., $r } = $f);
+;;;     function name$r($pc, $f, $r) {
+;;;       let a, $t1, ...;
+;;;       ({ a, $t1, ... } = $f);
 ;;;       for (;;) switch ($pc) {
 ;;;         case 0: ...            // ordinary entry
 ;;;         case 1: $t3 = $r; ...  // resumed just after call site 1
@@ -3259,7 +3262,8 @@
 ;;; in which every branch and every call ends a block, so every point the
 ;;; procedure can be suspended at begins one. When a callee reports a capture,
 ;;; the fast form saves its live locals and the block to resume at, and
-;;; returns; the twin later restores them and carries on. The arrangement is
+;;; returns; the twin later restores them, with the value the call returned
+;;; as `$r`, and carries on. The arrangement is
 ;;; Marshall's, after Pettyjohn et al.: a capture is signalled by *returning* a
 ;;; distinguished value rather than throwing, which costs orders of magnitude
 ;;; less on a JavaScript engine.
@@ -3447,7 +3451,11 @@
     "private" "protected" "public" "return" "static" "super" "switch" "this" "throw"
     "true" "try" "typeof" "var" "void" "while" "with" "yield"
     "arguments" "eval"
-    "undefined" "Array" "Error" "Number"))
+    "undefined" "Array" "Error" "Number"
+    ;; A frame's constructor stores each local it saves as
+    ;; `this.name = name` (`frame-constructors`), which, for this name,
+    ;; would set the frame's prototype instead.
+    "__proto__"))
 
 ;; /**
 ;;  * Whether a name has the shape of the emitter's own short names: a capital
@@ -3711,7 +3719,7 @@
       ((spill)
        (let ((reify (string-append "R.reify(" (form-name form) ", "
                                    (number->string (caddr st)) ", "
-                                   (frame-literal form (form-frame form (caddr st))) ");")))
+                                   (frame-object form (form-frame form (caddr st))) ");")))
          (if (cadr st)
              (string-append "if (" (expr (cadr st)) " === " (unwind) ") { " reify " return " (unwind) "; }")
              reify)))
@@ -3720,7 +3728,7 @@
                                 " }"))
       ((suspend)
        (let ((spill (string-append "R.reify(" (form-name form) "$r, " (number->string (caddr st))
-                                   ", " (frame-literal form (cadddr st)) "); return " (unwind) ";")))
+                                   ", " (frame-object form (cadddr st)) "); return " (unwind) ";")))
          (if (cadr st)
              (string-append "if (" (expr (cadr st)) " === " (unwind) ") { " spill " }")
              spill)))
@@ -3809,19 +3817,72 @@
 
 (define (goto-text n) (string-append "$pc = " (number->string n) "; continue;"))
 
-(define (frame-literal form slots)
+;; /**
+;;  * The frame a suspended procedure saves, as a JavaScript expression: an
+;;  * object made by the unit's constructor for the locals it saves
+;;  * (`frame-constructor`).
+;;  *
+;;  * Not an object literal. V8 keeps statistics by the place each literal is
+;;  * made, and allocates in the old generation what is made where most objects
+;;  * have lived through a collection. Once the system has loaded, a frame saved
+;;  * at a capture often has -- a collection comes while a continuation is
+;;  * kept -- so V8 took the places saving frames for long-lived and allocated
+;;  * every frame made there where only a full collection frees it: `ctak`,
+;;  * `fibc` and `puzzle` ran 1.3-1.5 times as long as they do with no system
+;;  * beneath. An object a constructor makes carries no such statistics.
+;;  * @param {form} form - The emission.
+;;  * @param {list} slots - The locals it saves, as JavaScript names.
+;;  * @returns {string} The expression.
+;;  */
+(define (frame-object form slots)
   (let ((lazy (and (form-lazy-rest form) (js-local form (form-lazy-rest form)))))
-    (string-append "{ "
+    (string-append "new " (frame-constructor (form-unit form) slots) "("
                    (string-join (map (lambda (slot)
                                        ;; The frame holds the rest parameter as the list
                                        ;; the resumable form reads.
                                        (if (eq? slot lazy)
-                                           (string-append (symbol->string slot) ": "
-                                                          (expr->string (rest-list form)))
+                                           (expr->string (rest-list form))
                                            (symbol->string slot)))
                                      slots)
                                 ", ")
-                   " }")))
+                   ")")))
+
+;; /**
+;;  * The name of a unit's constructor for frames that save some locals,
+;;  * declared once for each set of locals a frame of the unit saves
+;;  * (`frame-constructors`).
+;;  * @param {unit} u - The unit.
+;;  * @param {list} slots - The locals, as JavaScript names, in order.
+;;  * @returns {string} The constructor's name, `$S` and its number.
+;;  */
+(define (frame-constructor u slots)
+  (let ((shapes (unit-frame-shapes u)))
+    (string-append "$S" (number->string
+                          (cond ((member slots shapes) => (lambda (tail) (- (length tail) 1)))
+                                (else (set-unit-frame-shapes! u (cons slots shapes))
+                                      (length shapes)))))))
+
+;; /**
+;;  * The declarations of a unit's frame constructors, one for each set of
+;;  * locals a frame of the unit saves, each storing what it is given.
+;;  *
+;;  * Functions, not classes: the unit's code declares them every time it
+;;  * runs, and V8 makes a function's prototype only when it is first asked
+;;  * for, where a class's is made with it. Declared as classes, the libraries'
+;;  * two thousand added 7 ms to the command line's start; as functions, 2.
+;;  * @param {unit} u - The unit, after its code has been generated.
+;;  * @returns {list} Lines of JavaScript.
+;;  */
+(define (frame-constructors u)
+  (let ((shapes (reverse (unit-frame-shapes u))))
+    (map (lambda (slots i)
+           (let ((names (map symbol->string slots)))
+             (string-append "function $S" (number->string i) "("
+                            (string-join names ", ") ") {"
+                            (string-concatenate
+                              (map (lambda (n) (string-append " this." n " = " n ";")) names))
+                            " }")))
+         shapes (iota (length shapes)))))
 
 ;; ---------------------------------------------------------------------------
 ;; Lines
@@ -6493,7 +6554,7 @@
                     (cons (cons (car site) (cons (cdr site) (form-frame form (cdr site))))
                           (unit-resume-points u))))
                 sites)
-      (let ((names (string-join (map symbol->string (append slots '($r))) ", "))
+      (let ((names (string-join (map symbol->string slots) ", "))
             (cases (let number ((blocks blocks) (i 0))
                      (if (null? blocks)
                          '()
@@ -6501,9 +6562,11 @@
                                (cons (vector "      " (append-map (lambda (st) (statement-lines form st))
                                                                   (car blocks)))
                                      (number (cdr blocks) (+ i 1))))))))
-        (named-function form name shown "function ($pc, $f)"
-          (append (list (string-append "let " names ";")
-                        (string-append "({ " names " } = $f);"))
+        (named-function form name shown "function ($pc, $f, $r)"
+          (append (if (null? slots)
+                      '()
+                      (list (string-append "let " names ";")
+                            (string-append "({ " names " } = $f);")))
                   (depth-entry form '())
                   (list "for (;;) switch ($pc) {")
                   cases
@@ -6681,7 +6744,7 @@
          (u (make-unit (plan-lifting ir) globals library-globals (global-indices globals) guarded fixed
                        '() '() '() '() '() (make-weak-table) ways-back?
                        (and scopes? (original-scopes ir globals library-globals))
-                       records #f))
+                       records #f '()))
          ;; The twin first: generating it decides where each call site resumes
          ;; and what a frame saves there, which the fast form needs in order to
          ;; suspend itself.
@@ -6708,6 +6771,7 @@
              (in-file-scope u
                (append (if (string=? prelude "") '() (list prelude))
                        accessors
+                       (frame-constructors u)
                        (map (lambda (factory) (vector "" factory)) (reverse (unit-factories u)))
                        (list (vector "" fast)
                              (vector "" twin)

@@ -432,6 +432,31 @@ const GROUPS = [
       ['20,000 levels deep', '(count twenty-thousand)'],
       ['100,000 levels deep', '(count hundred-thousand)']
     ]
+  },
+  {
+    // A capture saves each compiled frame beneath it, each frame's locals in
+    // an object its unit's constructor makes, and a resumed frame reads them
+    // back, copying nothing. Made as object literals, V8 came to allocate
+    // them where only a full collection frees them, once the system had
+    // loaded, as it has here.
+    name: 'captures',
+    about: 'continuations: an escape from ten calls deep, and one continuation re-entered twice',
+    definitions: `
+      (define (one x) 1)
+      (define (dive k n) (if (= n 0) (k 1) (+ 0 (dive k (- n 1)))))
+      (define (escape-from n) (call/cc (lambda (k) (dive k n))))
+      (define (reenter n)
+        (let ((count 0) (again #f))
+          (let ((v (call/cc (lambda (k) (set! again k) 0))))
+            (set! count (+ count 1))
+            (if (< count n) (again v) 1))))
+      (define key-a 'a)
+      (define three 3)
+      (define ten 10)`,
+    workloads: [
+      ['an escape from 10 calls deep', '(escape-from ten)'],
+      ['a continuation re-entered twice', '(reenter three)']
+    ]
   }
 ];
 

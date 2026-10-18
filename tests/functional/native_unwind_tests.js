@@ -143,5 +143,28 @@ export async function runNativeUnwindTests(logger) {
   const values = program(`(define (two) (call/cc (lambda (k) (k 1 2))))
                           (define (sum-two) (call-with-values two +))`);
   assert(logger, 'a continuation given two values', values.ahead('sum-two', []).value, '3');
+
+  // A frame a capture saves, the locals it saves, and the list the driver
+  // keeps of them, are made by constructors, not as object literals: V8 keeps
+  // statistics by the place a literal is made, and once the system had
+  // loaded it took these, made at every capture, for long-lived, and
+  // allocated them where only a full collection frees them.
+  const kept = program(`(define saved #f)
+                        (define (keep) (call/cc (lambda (k) (set! saved k) 1)))
+                        (define (outer) (+ 1 (keep)))`);
+  const plain = (object) => Object.getPrototypeOf(object) === Object.prototype;
+  const nodes = () => {
+    const listed = [];
+    for (let node = kept.env.lookup('saved').frames; node !== null; node = node.next) listed.push(node);
+    return listed;
+  };
+  kept.run('(outer)');
+  const inProcess = nodes();
+  kept.ahead('outer', []);
+  const built = nodes();
+  const literal = (n) => plain(n) || plain(n.frame) || plain(n.frame.slots);
+  assert(logger, 'the frames a continuation keeps, their locals, and the list of them, are not object literals',
+    [inProcess.length > 0, inProcess.some(literal), built.length > 0, built.some(literal)],
+    [true, false, true, false]);
 }
 

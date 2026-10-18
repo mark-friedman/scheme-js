@@ -16435,3 +16435,60 @@ installing say that `/private/tmp`'s periodic clean-up can empty the installatio
 version.
 
 The user chose to leave 137's remedy for now; next by the assessment's order, 135.
+
+# Task 135: saved frames made by constructors (2026-10-18)
+
+Compiled in-process, `ctak`, `fibc` and `puzzle` took 1.26-1.49 times their built time, and compiling
+up front was as far behind, so it was not the tier's timing. The task's lead was that in-process the
+interpreter finishes their captures where a build has a driver of its own; but both drivers are the same
+code, and the built `ctak`, run in a process that had first loaded the system, took 1.38 s against 0.98
+alone. The cause was V8's allocation-site pretenuring (R164). V8 keeps statistics by the place each
+object literal is made, and allocates in the old generation everything made where nearly everything has
+survived a scavenge. With the system loaded it decided so for the places that save frames -- the
+runtime's record of each saved frame, the list a driver keeps of them, the locals each compiled frame
+saves -- and every capture's frames went where only a full collection frees them. `puzzle` saves frames
+each time its recursion runs out of room on the JavaScript stack. With pretenuring switched off, `ctak`
+up front took 0.705 s against 1.0.
+
+**The change.**
+- The runtime's records of a saved frame and of the frames a driver keeps are classes (`SavedFrame`,
+  `FrameLink` in `src/core/interpreter/unwind.js`).
+- Each compiled unit declares a constructor for each set of locals its frames save,
+  `function $S0(a, b) { this.a = a; this.b = b; }`, and a spill makes its frame with it (`frame-object`
+  in `src/compiler/emit.scm`). They are functions rather than classes, because a unit declares them
+  each time it runs and V8 makes a function's prototype only when asked for one: as classes, the
+  libraries' two thousand added 7 ms to the CLI's start; as functions, 2.
+- The resumable form is entered as `($pc, $f, $r)`, given the value returned as an argument of its
+  own, so a resume hands it the saved frame itself. The copy each resume made, which a comment said
+  kept continuations multi-shot, was there only to add that value; the resumable form never assigns
+  its frame.
+- `__proto__` is a name a local cannot have, since a constructor stores each local as
+  `this.name = name`.
+
+With these, V8 makes at most one pretenuring decision on these programs, and switching pretenuring off
+gains nothing; the CLI sets no flag.
+
+**Measured** against `f52e80f`, each a copy of its own, taking turns
+(`benchmarks/results/frame-constructors-2026-10-18/`):
+- The suite under the tier: `ctak` 1.63x, `fibc` 1.29x, `puzzle` 1.17x, the continuation class 1.28x.
+  Up front, 1.25x. Built ahead of time, `ctak` 1.14x, `puzzle` 1.03x.
+- In-process, the three now take 1.05-1.13 times their built time.
+- Every other class is level, but `sum`, 0.89x in every compiled configuration. Its loop saves no
+  frame and its code is the same text before and after, so this goes to 136.
+- `run_codegen.js` has a new group, `captures`: a continuation re-entered twice went from 1,006 ns to
+  826, and an escape from 1,090 to 1,040. `deep-recursion`, frames moved to the heap, is 1.06x.
+- `run_tier.js`'s sets: compiling the canonical set took 2.9% longer, since the generated code is 3.6%
+  larger. Running is level, and the test files, the corpus and the pages are level.
+
+Tests:
+- `tests/compiler/emit_tests.scm`: a constructor for each set of locals, shared, and never an object
+  literal; the resumable form's third argument; `__proto__` renamed.
+- `tests/tiers/continuation_tests.scm`: a frame holding a local named `__proto__`, re-entered, in both
+  tiers.
+- `tests/functional/native_unwind_tests.js`: a continuation's frames, their locals and the list of
+  them, both in-process and built, are not object literals.
+
+`sjscompiler` rebuilt, its glue now with `string-concatenate`.
+
+JavaScript under `src/`: `unwind.js` +52, `frames.js` +5, both the save-and-resume protocol: the two
+classes, and the resume handing over the frame and the value.
