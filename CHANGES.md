@@ -16492,3 +16492,30 @@ Tests:
 
 JavaScript under `src/`: `unwind.js` +52, `frames.js` +5, both the save-and-resume protocol: the two
 classes, and the resume handing over the frame and the value.
+
+# Task 136: why `sum`'s loop is slower in the runtime (2026-10-18)
+
+A diagnosis; nothing under `src/` changed (`benchmarks/results/sum-loop-2026-10-18/`, R165).
+
+`sum`'s loop runs the same machine code in the runtime and out of it. Out of it, as task 124 timed it,
+it ran inlined into the caller that timed it. That caller passed the constant 10,000, from which V8
+inferred the range of `i` and dropped the tests and their slow paths. Compiled alone with its argument
+unknown, as the runtime calls it, the loop takes 1.05 ns a step against plain JavaScript's 0.57. The
+cause is the slow paths: each inline arithmetic expansion's is a call, never made. TurboFan keeps a loop
+with a call in it as it is, its variables tagged and rechecked at each step and the loop not unrolled.
+With a failed test leaving the loop by a return that calls nothing, the same tests cost nothing, 0.51
+ns a step. No way of reaching a slow path through a value let V8 drop the branch:
+- a constant;
+- a property;
+- a `let`;
+- an array element;
+- a dictionary's entry.
+
+So the remedy is structural, a second form of such a loop with its slow paths outside it. It is
+proposed as task 141, whose first step is to find what it is worth beyond `sum`.
+
+The same work explained 135's `sum` at 0.89x. The thunk the benchmark times,
+`(lambda () (run (hide count input1)))`, had 459 bytes of bytecode, one under V8's limit for inlining,
+and saving its frame with a constructor made it 461. V8 then compiled it alone and inlined `run` into
+it, where the loop runs slower than as its own function. With V8's limit raised, the build after task
+135 is as fast as the one before.

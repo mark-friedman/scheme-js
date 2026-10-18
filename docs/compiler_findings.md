@@ -4234,3 +4234,22 @@ returned as an argument of its own, so a resume copies nothing. Under the tier `
 1.29x, `puzzle` 1.17x, the continuation class 1.28x; up front 1.25x; built ahead of time `ctak` 1.14x.
 In-process, the three now take 1.05-1.13 times their built time, from 1.26-1.49
 (`benchmarks/results/frame-constructors-2026-10-18/`).
+
+**R165. `sum`'s generated loop did not run at plain JavaScript's speed alone; it ran inlined, given a
+constant.**
+
+Believed from task 124, and the premise of task 136: that the loop of `sum`, taken out of the runtime
+and run alone, was within 5% of plain JavaScript's time, so that what slowed it in the runtime was
+around it -- the values it was given, the code that called it. The machine code V8 makes for the loop is
+the same in both. Taken out, it ran inlined into the caller that timed it, which passed it the constant
+10,000, and from that V8 inferred the range of `i` and dropped the tests and the slow paths they guard.
+Compiled alone with its argument unknown, as the runtime calls it, it takes 1.05 ns a step against plain
+JavaScript's 0.57, and so does every form of it with a call in the loop: TurboFan keeps such a loop's
+variables tagged, rechecking them at each step, and does not unroll it. Every inline arithmetic
+expansion's slow path is a call, never made, and no way of reaching it -- through a constant, a property,
+a variable, an array -- let V8 drop the branch. With a failed test leaving the loop by a return that calls
+nothing, the same tests cost nothing: 0.51 ns a step.
+
+*Consequence:* for a loop to be compiled as plain JavaScript's is, its slow paths have to leave it, which
+task 141 proposes. And a loop timed alone has to be kept from being inlined with constants, or the time
+is V8's range inference (`benchmarks/results/sum-loop-2026-10-18/`).
