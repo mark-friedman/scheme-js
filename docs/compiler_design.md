@@ -221,7 +221,9 @@ procedure is emitted as:
   suspended at returned.
 
 The twin runs *only* during continuation reinstatement, so it is allowed to be slow. The cost is
-code size at compile time rather than speed at run time: measured at 2.21x, against 4.09x predicted.
+code size at compile time rather than speed at run time: measured at 2.21x, against 4.09x predicted. Where the
+tier compiles, though, compile time is run time: generating the twins is half of what the tier spends
+compiling, and compiling is 41-64% of a short program's first run (R167, task 143).
 
 One emitter produces both, in `src/compiler/emit.scm`, with a mode. Only control flow — `if`,
 calls, captures, loop heads — depends on the mode; all expression emission — inlining, global

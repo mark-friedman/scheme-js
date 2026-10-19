@@ -16565,3 +16565,34 @@ first saved. It changes the value representation and every place a procedure cro
 so its design goes to the user first.
 
 Nothing under `src/` changed.
+
+# Task 140: where a program's first run goes (2026-10-18)
+
+Each program of `run_tier.js`'s four sets was run once, as a page runs it, under the tier and
+`node --cpu-prof`. The samples taken while the program ran were sorted by where they fell
+(`benchmarks/results/interpreted-share-2026-10-18/`, `classify.mjs` and `phases.mjs`).
+`run_tier.js` gained `--no-plain`, which leaves out its runs without the tier, so that a profile holds
+only runs with it.
+
+**The evaluator** is 2-16% of a first run: 2% on the canonical programs, 3% on the pages, 7% on the
+test files and 16% on the corpus. With the interpreter's other modules it is 4-21%. Even taking no time
+at all, it would make an ordinary run a fifth faster at most. Its case is the REPL's debugger, which
+interprets everything, and where interpreted code runs at 64-268 times the tier's time on
+computation. Task 125 stays where it is, with that noted.
+
+**The tier's compiling** is 41-64% of a first run, and half of it is generating resumable forms
+(R167). Those run only when a frame is saved, and their cost was believed to be only code size. A
+ceiling in which the tier generates none compiled 1.6-2.0 times faster, and made the sets' programs
+that neither capture nor recurse past the stack faster in all:
+
+| set | in all |
+|---|---|
+| canonical | 1.44x |
+| test files | 1.26x |
+| corpus | 1.11x |
+| pages | 1.14x |
+
+Making them only when first needed is now task 143, ranked first of the open tasks, ahead of 142. Both
+need design decisions, which go to the user.
+
+JavaScript under `src/`: none. `benchmarks/run_tier.js` is a benchmark.

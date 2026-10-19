@@ -4271,3 +4271,18 @@ times as long, at 200 1.16. R155 found the same of `sjscompiler`.
 equal counts before a configuration is called slower; the stocktake's notes on reading results say so.
 What is left on `compiler` is the tier's compiling, 1.5 s over the process, which is the compiler's own
 speed (`benchmarks/results/compiler-counts-2026-10-18/`).
+
+**R167. The resumable forms did not cost only code size; under the tier they are half of the
+compiling, and compiling is most of a short program's first run.**
+
+Believed since the resumable forms were introduced, and written in `docs/compiler_design.md`: the twin
+runs only when a continuation is reinstated, so it may be slow, and what it costs is code size at
+compile time rather than speed at run time. Under the tier, compile time is run time. Run once, as a
+page runs it, a program of `run_tier.js`'s sets spends 41-64% of its time in the tier's hooks, and
+generating the resumable forms is 49-57% of that (`twin-form`), against 16-23% for the code that runs
+(`fast-form`). With none generated (unsound), the sets' programs that neither capture nor recurse past
+the stack compile 1.6-2.0 times faster and run 1.11-1.44 times faster in all.
+
+*Consequence:* the resumable form's cost is counted in run time wherever the tier compiles. Generating
+it only when a frame is first saved is task 143
+(`benchmarks/results/interpreted-share-2026-10-18/`).

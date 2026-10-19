@@ -1,0 +1,148 @@
+diff --git a/src/compiler/emit.scm b/src/compiler/emit.scm
+index 69ae362..f8d9c8f 100644
+--- a/src/compiler/emit.scm
++++ b/src/compiler/emit.scm
+@@ -514,12 +514,16 @@
+          ;; The resumable form runs only when a continuation is resumed, so it
+          ;; always takes the fallback, which halves what direct calls add to
+          ;; the generated code.
+-         (if (twin? form)
+-             fallback
++         (cond
++           ((twin? form) fallback)
++           ((and (pair? (cddddr st)) (car (cddddr st)))
++            (string-append "if ($d > 0) { " (runtime form '$stack) ".room = $d; return " callee "[" (runtime form '$RAW) "]("
++                           arglist "); } " fallback))
++           (else
+              (string-append "if ($d > 0 && (" entry " = " callee "?.[" (runtime form '$RAW) "] ?? " callee
+                             ")?.[" (runtime form '$PRIM) "] === true) { "
+                             (runtime form '$stack) ".room = $d; return " entry "(" arglist "); } "
+-                            fallback))))
++                            fallback)))))
+       (else (error "emit: unknown statement" st)))))
+ 
+ ;; /**
+@@ -591,6 +595,23 @@
+ 
+ (define (goto-text n) (string-append "$pc = " (number->string n) "; continue;"))
+ 
++;; CEILING EXPERIMENT (task 138), unsound: switches from SJS_CEILING, read when the compiler loads.
++(define ceiling-flags
++  (let ((v (js-eval "(typeof process !== 'undefined' && process.env.SJS_CEILING) || ''")))
++    (if (string? v) v "")))
++(define (ceiling? flag) (and (string-contains ceiling-flags flag) #t))
++;; The unit's locals bound to a lambda, by letrec or an internal definition, and never assigned.
++(define ceiling-known-locals '())
++(define (known-locals-of ir)
++  (let* ((assigned (assigned-locals ir))
++         (from-letrec (append-map (lambda (node)
++                                    (filter-map (lambda (name init) (and (eq? (car init) 'lambda) name))
++                                                (cadr node) (caddr node)))
++                                  (ir-find (tagged? 'letrec) ir)))
++         (from-define (filter-map (lambda (node) (and (eq? (car (caddr node)) 'lambda) (cadr node)))
++                                  (ir-find (tagged? 'define) ir))))
++    (filter (lambda (name) (not (memq name assigned))) (append from-letrec from-define))))
++
+ ;; /**
+ ;;  * The frame a suspended procedure saves, as a JavaScript expression: an
+ ;;  * object made by the unit's constructor for the locals it saves
+@@ -1969,18 +1990,24 @@
+          (raw (temp! form))
+          (result (temp! form))
+          (arglist (join-exprs args ", ")))
++    (define known (and (not (twin? form)) (ceiling? "localknown") (eq? (car (cadr node)) 'local)
++                       (memq (cadr (cadr node)) ceiling-known-locals) #t))
+     (emit! form (list 'assign (js callee) fn))
+-    (emit! form (list 'raw (js "if (typeof " callee " !== 'function') " (runtime form '$notProc) "(" callee ");")))
+-    (emit! form (list 'assign (js raw) (js callee "[" (runtime form '$RAW) "]")))
++    (if (not known)
++        (begin
++          (emit! form (list 'raw (js "if (typeof " callee " !== 'function') " (runtime form '$notProc) "(" callee ");")))
++          (emit! form (list 'assign (js raw) (js callee "[" (runtime form '$RAW) "]")))))
+     (set-form-depth! form 'call)
+     (emit! form (list 'text (string-append (runtime form '$stack) ".room = $d;")))
+     ;; No raw entry: a primitive, called directly, or anything else -- a
+     ;; JavaScript function -- through `$foreign`, which converts its arguments
+     ;; as the interpreter does.
+     (emit! form (list 'assign (js result)
+-                      (js raw " === undefined ? (" callee "[" (runtime form '$PRIM) "] === true ? "
+-                          callee "(" arglist ") : " (runtime form '$foreign) "(" callee ", [" arglist "])) : "
+-                          raw "(" arglist ")")))
++                      (if known
++                          (js callee "[" (runtime form '$RAW) "](" arglist ")")
++                          (js raw " === undefined ? (" callee "[" (runtime form '$PRIM) "] === true ? "
++                              callee "(" arglist ") : " (runtime form '$foreign) "(" callee ", [" arglist "])) : "
++                              raw "(" arglist ")"))))
+     (emit! form (list 'raw (js "while (" result " instanceof " (runtime form '$TailCall) ") { "
+                                (runtime form '$stack) ".room = $d; "
+                                result " = " (runtime form '$step) "(" result "); }")))
+@@ -2154,7 +2181,9 @@
+                    (begin
+                      (emit! form (list 'guarded (self-loop-test form fn) jump))
+                      (emit-transfer! form fn args)))))
+-            (else (emit-transfer! form fn args)))))))
++            (else (emit-transfer! form fn args
++                                  (and (not (twin? form)) (ceiling? "localknown") (eq? (car (cadr node)) 'local)
++                                       (memq (cadr (cadr node)) ceiling-known-locals) #t))))))))
+ 
+ ;; /**
+ ;;  * Emits a tail call to a callee that is not known to be this procedure.
+@@ -2194,12 +2223,12 @@
+ ;;  * @param {list} args - The argument expressions.
+ ;;  * @returns {unspecified}
+ ;;  */
+-(define (emit-transfer! form fn args)
++(define (emit-transfer! form fn args . known)
+   (if (and (not (twin? form)) (not (form-depth form))) (set-form-depth! form 'tail))
+   (let ((callee (temp! form))
+         (entry (temp! form)))
+     (emit! form (list 'assign (js callee) fn))
+-    (emit! form (list 'tail (js callee) args (js entry)))))
++    (emit! form (list 'tail (js callee) args (js entry) (and (pair? known) (car known))))))
+ 
+ ;; /**
+ ;;  * The identifier of this procedure's fast form, which is its raw entry.
+@@ -3538,7 +3567,7 @@
+          ;; A procedure made by a named `let` or an internal definition shows
+          ;; as its name; any other, as `anonymous`, as the expander names it.
+          (shown (js-string (or (lambda-name lam) "anonymous")))
+-         (twin (twin-form (string-append proc "$r") shown lam u path))
++         (twin (if (ceiling? "notwinform") '() (twin-form (string-append proc "$r") shown lam u path)))
+          (fast (fast-form proc shown lam u path))
+          (value (string-append proc "$js"))
+          (items (append
+@@ -3548,7 +3577,7 @@
+                                        (js-string (or (lambda-name lam) "anonymous")) ", E"
+                                        (if (lambda-rest lam) ", true" "") ");")
+                         (vector "" twin)
+-                        (string-append value ".$resume = " proc "$r;"))
++                        (if (ceiling? "notwinform") "" (string-append value ".$resume = " proc "$r;")))
+                   (map (lambda (self) (string-append self " = " value ";")) own)
+                   (list (string-append "return " value ";")))))
+     (cons (string-append "function " factory "(" (string-join params ", ") ") {")
+@@ -3641,6 +3670,7 @@
+          (fixed (if (and (pair? options) (pair? (cdr options)) (pair? (cddr options)) (pair? (cdddr options)))
+                     (cadddr options)
+                     '()))
++         (ceiling-set (set! ceiling-known-locals (if (ceiling? "localknown") (known-locals-of ir) '())))
+          (u (make-unit (plan-lifting ir) globals library-globals (global-indices globals) guarded fixed
+                        '() '() '() '() '() (make-weak-table) ways-back?
+                        (and scopes? (original-scopes ir globals library-globals))
+@@ -3649,7 +3679,7 @@
+          ;; and what a frame saves there, which the fast form needs in order to
+          ;; suspend itself.
+          (key (js-string name))
+-         (twin (twin-form "$proc$r" key ir u ""))
++         (twin (if (ceiling? "notwinform") '() (twin-form "$proc$r" key ir u "")))
+          (fast (fast-form "$proc" key ir u ""))
+          (accessors
+            (append-map
+@@ -3677,7 +3707,7 @@
+                              (vector "" twin)
+                              (string-append "const $proc$js = R.markProcedure($proc, " key ", E"
+                                             (if (lambda-rest ir) ", true" "") ");")
+-                             "$proc$js.$resume = $proc$r;"
++                             (if (ceiling? "notwinform") "" "$proc$js.$resume = $proc$r;")
+                              "return $proc$js;")))))
+          (scopes (unit-source-scopes u)))
+     (list (car rendered) (reverse (unit-constants u)) (cadr rendered)

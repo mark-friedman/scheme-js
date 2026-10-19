@@ -1,0 +1,41 @@
+[
+  {
+    "set": "page",
+    "name": "events",
+    "kind": "page",
+    "policy": "2",
+    "policyIndex": 0,
+    "ms": 199.77949999999993,
+    "compilingMs": 114.32649999999984,
+    "compiled": 13,
+    "noTierMs": null,
+    "wrong": false,
+    "broken": null
+  },
+  {
+    "set": "page",
+    "name": "messages",
+    "kind": "page",
+    "policy": "2",
+    "policyIndex": 0,
+    "ms": 91.0317080000001,
+    "compilingMs": 44.23545600000011,
+    "compiled": 19,
+    "noTierMs": null,
+    "wrong": false,
+    "broken": null
+  },
+  {
+    "set": "page",
+    "name": "render",
+    "kind": "page",
+    "policy": "2",
+    "policyIndex": 0,
+    "ms": 98.13549999999998,
+    "compilingMs": 51.18679199999997,
+    "compiled": 19,
+    "noTierMs": null,
+    "wrong": false,
+    "broken": null
+  }
+]

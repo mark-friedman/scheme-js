@@ -72,9 +72,13 @@
  * falls on them alike; naming one twice measures how far apart two runs of
  * the same policy come out.
  *
+ * `--no-plain` leaves out the runs without the tier, so that a profile of the
+ * process (`node --cpu-prof`) holds only runs with it; nothing is then
+ * compared with them, and `noTierMs` is null.
+ *
  * Usage:
  *   node benchmarks/run_tier.js [--set canonical,tests,corpus,page | all]
- *     [--only name,name] [--runs N] [--policies 2,10,loops:2,bound,eager,2@0] [--json]
+ *     [--only name,name] [--runs N] [--policies 2,10,loops:2,bound,eager,2@0] [--no-plain] [--json]
  */
 
 import fs from 'fs';
@@ -108,6 +112,7 @@ const SETS = valueOf('--set', 'canonical') === 'all' ? SET_NAMES : valueOf('--se
 const ONLY = valueOf('--only', null)?.split(',') ?? null;
 const RUNS = Number(valueOf('--runs', 3));
 const JSON_OUT = args.includes('--json');
+const PLAIN = !args.includes('--no-plain');
 
 /**
  * The policies to measure, as `--policies` names them.
@@ -418,10 +423,10 @@ function runOnce(program, withTier) {
 
 /**
  * Formats milliseconds.
- * @param {number} ms - Milliseconds.
+ * @param {number|null} ms - Milliseconds, or null where there are none.
  * @returns {string}
  */
-const fmt = (ms) => `${ms.toFixed(1)}`.padStart(8);
+const fmt = (ms) => (ms === null ? '-' : `${ms.toFixed(1)}`).padStart(8);
 
 const rows = [];
 if (!JSON_OUT) {
@@ -443,8 +448,10 @@ for (const set of SETS) {
     const best = POLICIES.map(() => null);
     let plain = null;
     for (let r = 0; r < RUNS; r++) {
-      const interpreted = runOnce(program, false);
-      if (plain === null || interpreted.ms < plain.ms) plain = interpreted;
+      if (PLAIN) {
+        const interpreted = runOnce(program, false);
+        if (plain === null || interpreted.ms < plain.ms) plain = interpreted;
+      }
       // Each round starts at the next policy, since the run after the
       // interpreted one comes out slower than the rest.
       for (let k = 0; k < POLICIES.length; k++) {
@@ -455,10 +462,12 @@ for (const set of SETS) {
       }
     }
     usePolicy(POLICIES[0]);
+    // Without the runs that leave the tier out, each run stands for itself.
+    if (!PLAIN) plain = { ms: null, output: null, right: true, error: null };
     const programRows = POLICIES.map((policy, i) => {
       // Wrong only where the tier changed something: a program whose tests
       // fail or that stops on an error without the tier is reported as such.
-      const differs = program.comparesOutput !== false && best[i].output !== plain.output;
+      const differs = PLAIN && program.comparesOutput !== false && best[i].output !== plain.output;
       const wrong = plain.right && plain.error === null
         ? !best[i].right || best[i].error !== null || differs
         : differs;
@@ -489,8 +498,8 @@ for (const set of SETS) {
       console.log(`${(single ? 'total' : `total, policy ${policy.label}`).padEnd(26)} ${fmt(sum('ms'))} `
         + `${fmt(sum('compilingMs'))}  `
         + `${`${Math.round(100 * sum('compilingMs') / Math.max(sum('ms'), 1e-9))}%`.padStart(5)} `
-        + `${String(sum('compiled')).padStart(8)} ${fmt(sum('noTierMs'))}; `
-        + `${inSet.filter((r) => r.ms > r.noTierMs).length} of ${inSet.length} faster without the tier`
+        + `${String(sum('compiled')).padStart(8)} ${fmt(PLAIN ? sum('noTierMs') : null)}`
+        + (PLAIN ? `; ${inSet.filter((r) => r.ms > r.noTierMs).length} of ${inSet.length} faster without the tier` : '')
         + `${inSet.some((r) => r.wrong) ? `; ${inSet.filter((r) => r.wrong).length} WRONG` : ''}`);
     });
   }
