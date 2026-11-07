@@ -325,19 +325,21 @@ async function steppingTests(logger, over, devTools, page, fixtures) {
   logger.title(`DevTools, over ${over} - from Scheme into JavaScript, and back`);
   {
     const { bound, at, locals, places } = await session(devTools, page, scm, 8,
-      "window.call('scheme-calls-js', 3)", ['stepInto', 'stepOut', 'stepOver']);
+      "window.call('scheme-calls-js', 3)", ['stepInto', 'stepOut', 'stepOver', 'stepOver']);
     assert(logger, 'a breakpoint at a Scheme call is bound', bound > 0, true);
     assert(logger, 'the program pauses at it', at, 'boundary.scm:8');
     // Beside them, the compiler's own: its temporaries and the like, all named
     // with a `$`, and JavaScript's `arguments`.
     assert(logger, "DevTools shows the procedure's locals by the names they were written with",
       locals?.filter((name) => !name.startsWith('$') && name !== 'arguments'), ['n', 'm', 'r']);
-    // A step out comes back after the call: DevTools stepped into it skipping
-    // what is mapped to the call's expression, and the engine skips the same
-    // on the way out, as it does for any code a source map places.
-    assert(logger, 'a step into goes to the JavaScript the Scheme calls; a step out comes back to the Scheme, '
-      + 'after the call; a step over goes out of it, to the JavaScript that called it',
-      places, ['boundary.js:13', 'boundary.scm:9', caller]);
+    // A step out comes back to the call's line, where its value is bound to
+    // `r`, as a step out of a JavaScript call comes back to the statement
+    // that made it; the DevTools of Chrome 146 went on past what is mapped to
+    // the call's expression, to the line after.
+    assert(logger, 'a step into goes to the JavaScript the Scheme calls; a step out comes back to the Scheme '
+      + "call, to bind its value; a step over goes to the procedure's last line, and the next out of it, to the "
+      + 'JavaScript that called it',
+      places, ['boundary.js:13', 'boundary.scm:8', 'boundary.scm:9', caller]);
   }
 
   logger.title(`DevTools, over ${over} - from JavaScript into Scheme, and back`);
@@ -478,17 +480,13 @@ async function steppingTests(logger, over, devTools, page, fixtures) {
 
 /**
  * The tests of the scopes the source maps of compiled code give, which
- * DevTools reads with its `use-source-map-scopes` experiment on: a paused
- * frame named as its procedure, and the scopes DevTools resolves for it --
- * its variables as Scheme names them in the scopes the source nests them in,
- * a variable compiled code keeps in a box by its value, one the code there
- * cannot reach unavailable, none of the compiler's temporaries. The DevTools
- * of Chrome 146 names frames by them, but its Scope pane does not yet ask for
- * them, and shows the JavaScript's scopes; what it would show is what its
- * own resolver, `SourceMapScopesInfo`, makes of them. The compiler makes them
- * only while it compiles for DevTools. The experiment is a setting every
- * DevTools window of the browser shares, so it is turned off after; and
- * DevTools reads a map's scopes only with it on as the map is read.
+ * DevTools' Scope pane shows when the browser runs with the feature that
+ * lets it (`DevToolsSourceMapScopesInSourcesPanel`, which the tests' browser
+ * is launched with): a paused frame named as its procedure, its variables as
+ * Scheme names them in the scopes the source nests them in, a variable
+ * compiled code keeps in a box by its value, one the code there cannot reach
+ * unavailable, none of the compiler's temporaries. The compiler makes them
+ * only while it compiles for DevTools.
  * @param {Object} logger - Test logger.
  * @param {Object} browser - Puppeteer's browser, launched with `devtools`.
  * @param {string} fixtures - The fixtures' URL.
@@ -498,16 +496,11 @@ async function scopesTests(logger, browser, fixtures) {
   const placing = `${fixtures}placing.scm`;
   const call = "window.call('scoping', true, window.schemeValue(\"'(a b c)\"))";
   logger.title('DevTools - Scheme names, from the scopes the source maps give');
-  // The experiment is a setting every DevTools window shares, read as one
-  // opens: turned on in one tab's window, it is on in the next tab's before
-  // that page's source maps are read, which they are as its code is made.
-  const settingsPage = await browser.newPage();
-  await settingsPage.goto(placing);
-  const settings = await DevTools.open(browser, settingsPage);
-  assert(logger, 'the experiment that reads them is on', await settings.experiment('use-source-map-scopes', true), true);
   // Scopes are made only while the tier compiles for DevTools, which the
   // page's URL turns on.
   const { page, devTools } = await open(browser, `${fixtures}boundary.html?scopes&scheme-devtools`);
+  assert(logger, "the feature that has DevTools' Scope pane read them is on",
+    await devTools.hostConfig('devToolsSourceMapScopesInSourcesPanel'), true);
   try {
     const scopesAt = async (text) => {
       await devTools.breakpoint(placing, lineOf('placing.scm', text));
@@ -523,9 +516,12 @@ async function scopesTests(logger, browser, fixtures) {
     const named = (frame, i) => frame?.scopes[i]?.variables.map(([name]) => name);
     const valued = (frame, i) => frame?.scopes[i]?.variables;
 
+    // After the scopes the map gives, the pane shows JavaScript's global
+    // object, as it does for any script, as a second scope of kind `global`.
     const body = await scopesAt('(list found? items');
     assert(logger, "paused in a procedure, its frame is named as the procedure, and its scopes are its let's "
-      + "block, its own and the file's", [body?.name, kinds(body)], ['scoping', ['block', 'local', 'global']]);
+      + "block, its own, the file's, and JavaScript's global object", [body?.name, kinds(body)],
+    ['scoping', ['block', 'local', 'global', 'global']]);
     assert(logger, "the let's variables by their Scheme names, one it binds again among them, and one kept in a "
       + 'box by its value', valued(body, 0), [['total', '6'], ['items', '3']]);
     assert(logger, "the procedure's by their Scheme names, a parameter JavaScript spells otherwise among them, and "
@@ -534,16 +530,14 @@ async function scopesTests(logger, browser, fixtures) {
       .every((name) => named(body, 2)?.includes(name)), true);
 
     const inside = await scopesAt('(set! total (+ total x))');
-    assert(logger, 'paused in a procedure the first makes, its scopes are its own, the block it is in, and the '
-      + "first's, a closure, and the file's", [inside?.name, kinds(inside), inside?.scopes[2]?.name],
-    ['', ['local', 'block', 'closure', 'global'], 'scoping']);
+    assert(logger, 'paused in a procedure the first makes, unnamed, its scopes are its own, the block it is in, '
+      + "the first's, a closure named for it, and the file's", [inside?.name, kinds(inside), inside?.scopes[2]?.name],
+    ['anonymous', ['local', 'block', 'closure', 'global', 'global'], 'scoping']);
     assert(logger, 'its own variable, the one it captured by its value, and those it did not capture unavailable',
       [valued(inside, 0), valued(inside, 1), valued(inside, 2)],
       [[['x', '1']], [['total', '0'], ['items', null]], [['found?', null], ['items', null]]]);
   } finally {
-    await settings.experiment('use-source-map-scopes', false);
     await page.close();
-    await settingsPage.close();
   }
 }
 
@@ -563,7 +557,11 @@ export async function runDevToolsSteppingTests(logger) {
   const bundle = await buildBundle();
   const built = buildProgram();
   const { server, port } = await serve(bundle, built);
-  const browser = await puppeteer.launch({ headless: true, devtools: true });
+  // DevTools' Scope pane shows the scopes a source map gives only with this
+  // feature of the browser's on (`scopesTests`).
+  const browser = await puppeteer.launch({
+    headless: true, devtools: true, args: ['--enable-features=DevToolsSourceMapScopesInSourcesPanel']
+  });
   try {
     const fixtures = `http://127.0.0.1:${port}/tests/devtools/fixtures/`;
     {

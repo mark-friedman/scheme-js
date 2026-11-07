@@ -33,6 +33,7 @@ async function frontEnd(op, args) {
   const ignoreList = Workspace.IgnoreListManager.IgnoreListManager.instance();
   const workspace = Workspace.Workspace.WorkspaceImpl.instance();
   const breakpoints = Breakpoints.BreakpointManager.BreakpointManager.instance();
+  const workspaceBinding = Bindings.DebuggerWorkspaceBinding.DebuggerWorkspaceBinding.instance();
   const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
   // A source by its URL, as a user opens it: a file a page fetched and that
   // source maps also name is listed twice, as fetched and as authored, and
@@ -149,30 +150,30 @@ async function frontEnd(op, args) {
       const SourceMapScopes = await import('./models/source_map_scopes/source_map_scopes.js');
       const frame = debuggerModel.debuggerPausedDetails()?.callFrames[0];
       if (!frame) return null;
-      const chain = await SourceMapScopes.NamesResolver.resolveScopeChain(frame);
+      const chain = await SourceMapScopes.NamesResolver.resolveScopeChain(frame, workspaceBinding);
       const local = chain.find((scope) => scope.type() === 'local');
       if (!local) return [];
       const { properties } = await local.object().getAllProperties(false, false);
       return (properties ?? []).map((property) => property.name);
     }
-    case 'experiment': {
-      // As its user turns one on or off in DevTools' settings, which every
-      // DevTools window of the browser shares.
+    case 'hostConfig': {
+      // A setting Chrome gives DevTools as it opens, from the browser's
+      // features (`--enable-features`), which no DevTools window can change.
       const Root = await import('./core/root/root.js');
-      Root.Runtime.experiments.setEnabled(args[0], args[1]);
-      return Root.Runtime.experiments.isEnabled(args[0]);
+      return Root.Runtime.hostConfig[args[0]]?.enabled ?? null;
     }
     case 'scopes': {
       // The top frame's name, as DevTools' call stack shows it, and its
-      // scopes, innermost first, as DevTools resolves them from its script's
-      // source map (`SourceMapScopesInfo`): each scope's kind, its name, and
-      // each of its variables with its value's description, or null for one
-      // unavailable. The Scope pane of the DevTools Chrome 146 carries does
-      // not ask for them yet, and shows the JavaScript's scopes.
+      // scopes, innermost first, as DevTools' Scope pane shows them: each
+      // scope's kind, its name, and each of its variables with its value's
+      // description, or null for one unavailable. The pane takes them from
+      // the script's source map where it gives scopes and the browser runs
+      // with DevTools' `DevToolsSourceMapScopesInSourcesPanel` feature, and
+      // otherwise shows the JavaScript's.
       const SourceMapScopes = await import('./models/source_map_scopes/source_map_scopes.js');
       const frame = debuggerModel.debuggerPausedDetails()?.callFrames[0];
       if (!frame) return null;
-      const chain = frame.script.sourceMap()?.resolveScopeChain(frame) ?? [];
+      const chain = await SourceMapScopes.NamesResolver.resolveScopeChain(frame, workspaceBinding);
       const scopes = [];
       for (const scope of chain) {
         const { properties } = await scope.object().getAllProperties(false, false);
@@ -182,7 +183,7 @@ async function frontEnd(op, args) {
           variables: (properties ?? []).map((property) => [property.name, property.value?.description ?? null])
         });
       }
-      return { name: await SourceMapScopes.NamesResolver.resolveDebuggerFrameFunctionName(frame), scopes };
+      return { name: frame.functionName, scopes };
     }
     case 'resume':
       for (const location of breakpoints.allBreakpointLocations()) await location.breakpoint.remove(false);
@@ -354,13 +355,13 @@ export class DevTools {
   }
 
   /**
-   * Turns one of DevTools' experiments on or off.
-   * @param {string} name - The experiment.
-   * @param {boolean} on - Whether to.
-   * @returns {Promise<boolean>} Whether it is on.
+   * Whether one of the settings Chrome gives DevTools from the browser's
+   * features is on.
+   * @param {string} name - The setting, as DevTools names it.
+   * @returns {Promise<boolean|null>} Null if this DevTools has no such setting.
    */
-  experiment(name, on) {
-    return this.call('experiment', name, on);
+  hostConfig(name) {
+    return this.call('hostConfig', name);
   }
 
   /**

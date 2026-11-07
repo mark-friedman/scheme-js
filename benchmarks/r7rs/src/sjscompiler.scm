@@ -2897,8 +2897,8 @@
 ;;; scopes.scm -- where each variable of the Scheme is in the generated code,
 ;;; for a debugger.
 ;;;
-;;; A source map's `scopes` (ECMA-426's scopes proposal, which sourcemap.scm
-;;; writes) give a debugger two trees. One is the scopes of the source: each
+;;; A source map's `scopes` and `ranges` (ECMA-426's scopes proposal, which
+;;; sourcemap.scm writes) give a debugger two trees. One is the scopes of the source: each
 ;;; procedure's, each `let`'s and `letrec`'s, and the file's, with the
 ;;; variables each binds by the names the source gives them. The other is the
 ;;; ranges of the generated code: for each stretch of it, the scope it is, and
@@ -2907,9 +2907,10 @@
 ;;; closure captures through its box, a global through its cell -- or nothing,
 ;;; where the code cannot reach it. A debugger paused in compiled code then
 ;;; shows the frame's variables as Scheme names them, each scope as the source
-;;; nests them, and none of the compiler's temporaries. DevTools does with its
-;;; `use-source-map-scopes` experiment on, and otherwise shows the generated
-;;; names, which `local-name` in emit.scm keeps readable.
+;;; nests them, and none of the compiler's temporaries. DevTools' Scope pane
+;;; does in a browser run with its `DevToolsSourceMapScopesInSourcesPanel`
+;;; feature on, and otherwise shows the generated names, which `local-name`
+;;; in emit.scm keeps readable.
 ;;;
 ;;; The source's scopes are made from a unit's IR before its code is
 ;;; generated (`original-scopes`), each node that binds a variable noted with

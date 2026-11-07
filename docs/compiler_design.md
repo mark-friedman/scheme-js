@@ -103,7 +103,13 @@ the generated names (`tests/devtools/`).
 
 While the tier compiles for DevTools (`tier-compile-eagerly!`), a unit's source map gives the scopes
 of its Scheme too, as ECMA-426's scopes proposal writes them (`scopes.scm` makes them,
-`sourcemap.scm` writes them). They are made from the unit's IR before its code is generated: a
+`sourcemap.scm` writes them): the draft on the specification's `proposal-scopes` branch, which the
+DevTools of Chrome 157 reads through its `source-map-scopes-codec`, with a `scopes` entry for each
+source, null for one without, and the generated ranges in a field of their own, `ranges`, each naming
+its scope by its source and its number among that source's scopes. The DevTools of Chrome 146 read an
+earlier draft, one `scopes` string, and drops a map that has the current one whole, its mappings
+too, so the tests run Chrome 157 (`.puppeteerrc.cjs`).
+They are made from the unit's IR before its code is generated: a
 function scope for each `lambda`, named for its definition or for the variable a `let` or `letrec`
 binds it to, a block for each `let` -- the nested IR `let`s of one `let` of several variables are one
 block -- and each `letrec` but a loop placed inline, and the file's, whose variables are the globals
@@ -117,10 +123,12 @@ in a procedure that captured it, a global through its cell -- or nothing where t
 reach it. A debugger reading them shows a frame's variables by their names in the scopes the source
 nests them in, the compiler's temporaries left out. They cost a unit about 30% more to generate and
 map, 0.37 ms over the self-host corpus, so only a debugger is given them; a unit without them is
-rendered as before, a record a line where it conses a pair having cost every unit 4%. The DevTools
-of Chrome 146 reads them only with its `use-source-map-scopes` experiment on, and then names a frame
-by the scope at its function's start, but its Scope pane does not yet ask for them (R146); the tests
-check what DevTools' own resolver makes of them, which is what the pane would show. A macro's
+rendered as before, a record a line where it conses a pair having cost every unit 4%. The Scope pane
+of Chrome 157's DevTools shows them, and names a frame by them, in a browser run with the feature
+`DevToolsSourceMapScopesInSourcesPanel` on (`--enable-features=`), which is off by default; without it
+the pane shows the generated names. Chrome 146's pane never asked for them (R146). The tests drive the
+pane's own resolver, `NamesResolver.resolveScopeChain`, with the feature on, and check that without it
+the names are the JavaScript's. A macro's
 expansion is no scope of its own: DevTools steps over source-mapped JavaScript by its mappings alone,
 so marking one as a procedure inlined at its use would not let a step over the use go past the
 template (R147).

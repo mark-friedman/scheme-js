@@ -184,10 +184,16 @@
                                   (string-append ",\"x_google_ignoreList\":["
                                                  (string-join (map number->string ignore-list) ",") "]")
                                   "")
-                              ",\"names\":[" (if field (json-list (cdr field)) "") "]"
+                              ",\"names\":[" (if field (json-list (caddr field)) "") "]"
                               ",\"mappings\":\"" mappings "\""
-                              ;; A scopes field is base-64 digits and commas.
-                              (if field (string-append ",\"scopes\":\"" (car field) "\"") "")
+                              ;; Scopes and ranges are base-64 digits and
+                              ;; commas, which need no escaping.
+                              (if field
+                                  (string-append ",\"scopes\":[" (json-list (car field)) "]"
+                                                 ",\"ranges\":["
+                                                 (if (string=? (cadr field) "") "" (js-string (cadr field)))
+                                                 "]")
+                                  "")
                               "}")))
         (let* ((span (car spans))
                (mappings (if first? mappings (string-append mappings ";"))))
@@ -234,39 +240,51 @@
 ;; Scopes
 ;; ---------------------------------------------------------------------------
 ;;
-;; A map's `scopes`, as ECMA-426's scopes proposal writes them: one string of
-;; items separated by commas, each a tag and its fields. First the source's
-;; scopes, a tree a source, in the order of `sources` -- `B` begins a scope,
-;; with its flags, position, name and kind; `D` lists its variables; `C` ends
-;; it -- or `A` for a source with none. Then the ranges of the generated code
-;; -- `E` begins one, with its flags, position and the scope it is, by its
-;; number among the scopes in the order written; `G` gives what reads each of
-;; the scope's variables there, a name's index plus one, or 0 for nothing;
+;; A map's `scopes` and `ranges`, as ECMA-426's scopes proposal writes them
+;; (the draft of its `proposal-scopes` branch, which DevTools reads through
+;; its `source-map-scopes-codec`). Each is strings of items separated by
+;; commas, each item a tag and its fields.
+;;
+;; `scopes` has a string for each of the map's `sources`, in order, or null
+;; for a source with none: its tree of scopes -- `B` begins a scope, with its
+;; flags, position, name and kind; `D` lists its variables; `C` ends it.
+;; `ranges` has one string, the ranges of the generated code: `E` begins one,
+;; with its flags, position and the scope it is, as the index of that scope's
+;; source and its number among the source's scopes; `G` gives what reads each
+;; of the scope's variables there, a name's index plus one, or 0 for nothing;
 ;; `F` ends it. A name, kind or variable is an index into the map's `names`.
+;;
 ;; Nearly every field is written as its difference from the same field of the
-;; items before (`scope-cursor`): a scope's position from the last position
-;; written in its source's tree, a range's from the last range's.
+;; items before it in the same string (`scope-cursor`), so each string starts
+;; from nothing: a scope's position from the last position written in its
+;; source, a range's from the last range's, and a range's scope number from
+;; the last range's if it is of the same source, and otherwise as it is.
 
 ;; /**
-;;  * A map's `scopes` field, and the names it uses.
+;;  * A map's `scopes` and `ranges` fields, and the names they use.
 ;;  * @param {list} roots - For each of the map's sources, in order, the file's
 ;;  *   scope, or #f.
 ;;  * @param {list} ranges - The outermost ranges.
 ;;  * @param {integer} offset - How many lines the script has before the
 ;;  *   generated code the ranges are of.
-;;  * @returns {pair} (field . names), the names in index order.
+;;  * @returns {list} (scopes ranges names): for each source its string, or
+;;  *   #f; the ranges' string; and the names in index order.
 ;;  */
 (define (scopes-field roots ranges offset)
-  (let* ((items (append (append-map (lambda (root) (if root (scope-items root #t) '((none)))) roots)
-                        (append-map range-items ranges)))
-         (names (indexed-names items))
-         (numbers (scope-numbers (append-map preorder (filter (lambda (root) root) roots))))
-         (texts (let write ((items items) (at initial-scope-cursor))
-                  (if (null? items)
-                      '()
-                      (let ((written (scope-item-text (car items) at (cdr names) numbers offset)))
-                        (cons (car written) (write (cdr items) (cdr written))))))))
-    (cons (string-join texts ",") (car names))))
+  (let* ((source-items (map (lambda (root) (and root (scope-items root #t))) roots))
+         (items-of-ranges (append-map range-items ranges))
+         (names (indexed-names (append (append-map (lambda (items) (or items '())) source-items)
+                                       items-of-ranges)))
+         (numbers (scope-numbers roots))
+         (text-of (lambda (items)
+                    (let write ((items items) (at initial-scope-cursor) (texts '()))
+                      (if (null? items)
+                          (string-join (reverse texts) ",")
+                          (let ((written (scope-item-text (car items) at (cdr names) numbers offset)))
+                            (write (cdr items) (cdr written) (cons (car written) texts))))))))
+    (list (map (lambda (items) (and items (text-of items))) source-items)
+          (text-of items-of-ranges)
+          (car names))))
 
 ;; /**
 ;;  * The names items use, in the order the map's `names` takes them, and each
@@ -286,14 +304,20 @@
                   (collect (cdr names) (cons (car names) kept) (+ count 1)))))))
 
 ;; /**
-;;  * Each scope's number, which a range names its scope by: its position
-;;  * among every scope, each before those inside it.
-;;  * @param {list} scopes - The scopes, in that order.
-;;  * @returns {weak-table} Each one's number, by scope.
+;;  * Each scope's definition, which a range names its scope by: the index of
+;;  * its source, and its position among that source's scopes, each before
+;;  * those inside it.
+;;  * @param {list} roots - For each source, in order, the file's scope, or #f.
+;;  * @returns {weak-table} Each one's (source . number), by scope.
 ;;  */
-(define (scope-numbers scopes)
+(define (scope-numbers roots)
   (let ((numbers (make-weak-table)))
-    (for-each (lambda (scope n) (weak-table-set! numbers scope n)) scopes (iota (length scopes)))
+    (for-each (lambda (root source)
+                (when root
+                  (let ((scopes (preorder root)))
+                    (for-each (lambda (scope n) (weak-table-set! numbers scope (cons source n)))
+                              scopes (iota (length scopes))))))
+              roots (iota (length roots)))
     numbers))
 
 ;; /**
@@ -350,8 +374,8 @@
 ;; /**
 ;;  * What the items before wrote, which each field is written as its
 ;;  * difference from: the last scope position, (line . column), the last
-;;  * name, kind and variable, the last range position, and the last scope
-;;  * number.
+;;  * name, kind and variable, the last range position, and the last range's
+;;  * scope, as (source . number).
 ;;  */
 (define-record-type scope-cursor
   (make-scope-cursor position name kind variable range-position definition)
@@ -363,7 +387,7 @@
   (range-position cursor-range-position)
   (definition cursor-definition))
 
-(define initial-scope-cursor (make-scope-cursor '(0 . 0) 0 0 0 '(0 . 0) 0))
+(define initial-scope-cursor (make-scope-cursor '(0 . 0) 0 0 0 '(0 . 0) '(0 . 0)))
 
 ;; /**
 ;;  * A cursor after a scope's start or end: at its position, and, at its
@@ -391,7 +415,7 @@
 ;;  * A cursor after a range's start or end.
 ;;  * @param {scope-cursor} at - The cursor before.
 ;;  * @param {pair} position - (line . column).
-;;  * @param {integer} definition - The last scope number.
+;;  * @param {pair} definition - The last range's scope, (source . number).
 ;;  * @returns {scope-cursor}
 ;;  */
 (define (cursor-at-range at position definition)
@@ -404,14 +428,13 @@
 ;;  * @param {list} at - The cursor before it.
 ;;  * @param {weak-table} indices - Each name's index in the map's names
 ;;  *   (`indexed-names`).
-;;  * @param {weak-table} numbers - Each scope's number (`scope-numbers`).
+;;  * @param {weak-table} numbers - Each scope's definition (`scope-numbers`).
 ;;  * @param {integer} offset - As for `scopes-field`.
 ;;  * @returns {pair} (text . cursor).
 ;;  */
 (define (scope-item-text item at indices numbers offset)
   (let ((index-of (lambda (name) (weak-table-ref indices (string->symbol name)))))
     (case (car item)
-      ((none) (cons "A" at))
       ((start)
        (scope-start-text (cadr item)
                          (if (caddr item) (cursor-at-scope at '(0 . 0) (cursor-name at) (cursor-kind at)) at)
@@ -430,13 +453,13 @@
       ((range-start)
        (let* ((range (cadr item))
               (start (generated-position (generated-range-start range) offset))
-              (number (weak-table-ref numbers (generated-range-scope range)))
+              (definition (weak-table-ref numbers (generated-range-scope range)))
               (flags (+ (if (> (car start) (car (cursor-range-position at))) 1 0)
                         2
                         (if (generated-range-stack-frame? range) 4 0))))
          (cons (string-append "E" (unsigned-vlq flags) (range-position-text start at)
-                              (vlq (- number (cursor-definition at))))
-               (cursor-at-range at start number))))
+                              (definition-text definition (cursor-definition at)))
+               (cursor-at-range at start definition))))
       ((bindings)
        (cons (string-concatenate
                (cons "G" (map (lambda (b) (if b (unsigned-vlq (+ (index-of b) 1)) "A")) (cadr item))))
@@ -445,6 +468,21 @@
        (let ((end (generated-position (generated-range-end (cadr item)) offset)))
          (cons (string-append "F" (range-position-text end at))
                (cursor-at-range at end (cursor-definition at))))))))
+
+;; /**
+;;  * A range's scope as written: its source's index as a difference from the
+;;  * last range's, then its number, as a difference from the last range's
+;;  * if the source is the same, and otherwise as it is.
+;;  * @param {pair} definition - The scope, (source . number).
+;;  * @param {pair} last - The last range's.
+;;  * @returns {string}
+;;  */
+(define (definition-text definition last)
+  (let ((sources (- (car definition) (car last))))
+    (string-append (vlq sources)
+                   (if (zero? sources)
+                       (vlq (- (cdr definition) (cdr last)))
+                       (unsigned-vlq (cdr definition))))))
 
 ;; /**
 ;;  * The text of a scope's start, and the cursor after it.

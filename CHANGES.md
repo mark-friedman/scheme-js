@@ -16596,3 +16596,62 @@ Making them only when first needed is now task 143, ranked first of the open tas
 need design decisions, which go to the user.
 
 JavaScript under `src/`: none. `benchmarks/run_tier.js` is a benchmark.
+
+# Task 144: source map scopes in the current draft of ECMA-426 (2026-11-07)
+
+Asked for 2026-11-07: bring the scopes our source maps give a debugger up to the current scopes
+proposal, and the tests with it.
+
+## What changed in the proposal
+
+The draft on the specification's `proposal-scopes` branch (tc39.es/ecma426/branch/proposal-scopes/,
+dated 2026-10-07), and the codec DevTools decodes it with (`source-map-scopes-codec` 1.0.0 of
+2026-09-28, 2.0.0 of 2026-10-13), differ from what the compiler wrote, which followed the proposal's
+README (`proposals/scopes.md`, unchanged since 2025-09):
+- `scopes` is a list, a string for each of `sources`, null for a source with none; the `A` item that
+  marked such a source is gone.
+- The generated ranges are a field of their own, `ranges`, a list of segments.
+- Each string's fields are relative only within it: a source's scope positions, names, kinds and
+  variables, and a segment's range positions, start from zero.
+- A range names its scope by two numbers: its source's index, relative to the last range's, and the
+  scope's number among that source's, relative if the source is the same and otherwise absolute.
+  The compiler numbered every scope of every source together.
+
+## What changed here
+
+- **`sourcemap.scm`:** `scopes-field` returns a string for each source, or #f, the ranges' string, and
+  the names; `scope-numbers` numbers each source's scopes by source; `definition-text` writes a
+  range's scope; `source-map` writes `"scopes":[...]` and `"ranges":[...]`, an empty list when there
+  are no ranges, as the codec does.
+- **`tests/compiler/sourcemap_tests.scm`:** the expected strings, worked out by hand from the draft,
+  were then checked against the codec Chrome 157's DevTools carries: each decodes in its strict mode
+  to the scopes and ranges the test builds, and encodes back to the same string. New tests: a source
+  with no scopes is null, a range naming a scope of the second source, an empty list of ranges.
+- **The DevTools tests.** Chrome 146, which Puppeteer 24.39 carries, read only the earlier draft,
+  and dropped a map in the current one whole, mappings included: 12 of the 83 DevTools tests failed,
+  breakpoints in compiled Scheme among them, where the old encoder passed all 83. With the user's
+  approval, Chrome for Testing 157.0.8103.38 was installed and pinned for every Puppeteer test
+  (`.puppeteerrc.cjs`). Its DevTools changed under the tests:
+  - The `use-source-map-scopes` experiment is gone. The Scope pane itself now resolves a frame's
+    scopes from its map, under a feature of the browser, `DevToolsSourceMapScopesInSourcesPanel`, off
+    by default, which the tests' browser is launched with. The driver asks DevTools' host config
+    whether it is on (`hostConfig`), and resolves scopes as the pane does
+    (`NamesResolver.resolveScopeChain`, given the `DebuggerWorkspaceBinding`).
+  - Chrome 146's pane never asked for the scopes (R146). Chrome 157's shows a frame's variables by
+    their Scheme names in Scheme's scopes, then JavaScript's global object as a second `global`
+    scope. An unnamed procedure's frame is `anonymous`.
+  - A step out of JavaScript into compiled Scheme stops on the Scheme call's line, where its value is
+    bound, not the line after; the test takes one more step to reach the JavaScript caller.
+  With the feature off, the scopes tests fail and the pane shows the generated names, so what they
+  check comes from the maps.
+- **Comments and documents:** `scopes.scm`'s header, `docs/compiler_design.md`, the plan (144).
+
+## Tests
+
+Node: 10,016 passed, 1 failed, 8 skipped; the failure was `sjscompiler` being stale after the
+compiler's comments changed, passing once `npm run build:sjscompiler` rebuilt it. Browser (headless
+Chrome 157 through Puppeteer): 9,615 passed, 0 failed, 38 skipped. DevTools: 83 of 83 on Chrome 157.
+
+JavaScript under `src/`: none (`npm run audit:languages -- 4f6d37d`, which also counts an earlier
+uncommitted comment in `macros.scm`: Scheme +87/-46, JavaScript 0/0). Outside `src/`: the DevTools
+driver and tests, and `.puppeteerrc.cjs`.
