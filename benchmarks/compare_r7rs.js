@@ -93,7 +93,7 @@ import { calibrate, checkResolution } from './lib/r7rs_protocol.js';
 import { COLUMNS, GROUPS, PROGRESSION, makeProbeSuite } from './lib/r7rs_columns.js';
 import { ensureSnapshot } from './lib/main_snapshot.js';
 import {
-  extractJsonResults, median, oursFromR7rsResults, rowsFromRecords, spread, summarizeColumns
+  extractJsonResults, intervalsByClass, median, oursFromR7rsResults, rowsFromRecords, spread, summarizeColumns
 } from './lib/r7rs_compare.js';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -428,8 +428,9 @@ function cellText(cell) {
  * @param {Object|undefined} s - A summary entry.
  * @returns {string}
  */
-const ratio = (s) => (s === undefined ? '' : `${s.geometricMean >= 10 ? s.geometricMean.toFixed(1)
-  : s.geometricMean >= 0.1 ? s.geometricMean.toFixed(2) : s.geometricMean.toPrecision(2)}x (${s.programs})`);
+const times = (x) => (x >= 10 ? x.toFixed(1) : x >= 0.1 ? x.toFixed(2) : x.toPrecision(2));
+const ratio = (s, interval) => (s === undefined ? '' : `${times(s.geometricMean)}x`
+  + (interval ? ` [${times(interval.low)}-${times(interval.high)}]` : '') + ` (${s.programs})`);
 
 /**
  * The report, as Markdown, from the records.
@@ -484,24 +485,29 @@ function report(records) {
     const theirs = group.theirs.filter((n) => columnNames.includes(n));
     if (ours.length === 0 || theirs.length === 0) continue;
     lines.push(`## ${group.title}`, '', `Ours over theirs, by class: above 1, ours is slower. ${group.about}. `
-      + 'Each figure is a geometric mean over the programs both columns ran, how many in parentheses.', '');
+      + 'Each figure is a geometric mean over the programs both columns ran, how many in parentheses, '
+      + 'and in brackets a 95% interval for it from each cell\'s own samples, resampled: the noise between '
+      + 'runs, not the choice of programs.', '');
     for (const one of ours) {
       const summary = summarizeColumns(rows, [one], theirs);
+      const intervals = intervalsByClass(rows, [one], theirs);
+      const pick = (list, workload, t) => list.find((s) => s.workload === workload && s.reference === t);
       lines.push(`**${one}** (${label(one)})`, '');
       table(['class', ...theirs], classes.map((workload) => [workload,
-        ...theirs.map((t) => ratio(summary.find((s) => s.workload === workload && s.reference === t)))]));
+        ...theirs.map((t) => ratio(pick(summary, workload, t), pick(intervals, workload, t)))]));
     }
   }
 
   const steps = PROGRESSION.filter((n) => columnNames.includes(n));
   if (steps.length > 1) {
     lines.push('## Our progression', '', 'How many times faster each configuration is than the one before it, '
-      + 'by class: the earlier time over the later.', '');
+      + 'by class: the earlier time over the later, with a 95% interval from the cells\' samples.', '');
     const pairs = steps.slice(1).map((later, i) => [steps[i], later]);
     table(['class', ...pairs.map(([a, b]) => `${a} -> ${b}`), `${steps[0]} -> ${steps[steps.length - 1]}`],
       classes.map((workload) => [workload,
         ...[...pairs, [steps[0], steps[steps.length - 1]]].map(([earlier, later]) =>
-          ratio(summarizeColumns(rows, [earlier], [later]).find((s) => s.workload === workload)))]));
+          ratio(summarizeColumns(rows, [earlier], [later]).find((s) => s.workload === workload),
+            intervalsByClass(rows, [earlier], [later]).find((s) => s.workload === workload)))]));
   }
 
   lines.push('## Every program', '', 'Milliseconds per iteration, the median of each cell\'s samples; '

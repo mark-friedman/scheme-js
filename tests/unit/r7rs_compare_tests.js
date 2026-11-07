@@ -18,7 +18,8 @@ import {
   median,
   spread,
   rowsFromRecords,
-  summarizeColumns
+  summarizeColumns,
+  intervalsByClass
 } from '../../benchmarks/lib/r7rs_compare.js';
 import { assert } from '../harness/helpers.js';
 
@@ -150,5 +151,31 @@ export function runR7rsCompareTests(logger) {
       Math.abs(pairs[0].geometricMean - 3) < 1e-12, true);
     assert(logger, 'and leaves a program out of the means when its row says to',
       pairs.length, 1);
+  }
+  {
+    // Two programs of one class, ours against theirs; the interval comes from
+    // each cell's own samples, resampled.
+    const cell = (program, column, samples) => ({
+      type: 'cell', program, workload: 'call', column, samples, seconds: median(samples)
+    });
+    const steady = rowsFromRecords([cell('fib', 'ours', [4, 4, 4]), cell('fib', 'theirs', [1, 1, 1]),
+      cell('tak', 'ours', [9, 9, 9]), cell('tak', 'theirs', [1, 1, 1])]);
+    const [fixed] = intervalsByClass(steady, ['ours'], ['theirs']);
+    assert(logger, 'intervalsByClass: samples that all agree give an interval of the one value (sqrt(4*9))',
+      [fixed.workload, fixed.low, fixed.high].map((x) => (typeof x === 'number' ? x.toFixed(6) : x)),
+      ['call', '6.000000', '6.000000']);
+    const noisy = rowsFromRecords([cell('fib', 'ours', [3, 4, 5]), cell('fib', 'theirs', [1, 1, 1]),
+      cell('tak', 'ours', [8, 9, 10]), cell('tak', 'theirs', [1, 1, 1])]);
+    const [spreadOut] = intervalsByClass(noisy, ['ours'], ['theirs']);
+    const point = summarizeColumns(noisy, ['ours'], ['theirs'])[0].geometricMean;
+    assert(logger, 'samples that disagree give an interval around the median, within the samples\' extremes',
+      spreadOut.low < point && point < spreadOut.high && spreadOut.low >= Math.sqrt(3 * 8) - 1e-9
+        && spreadOut.high <= Math.sqrt(5 * 10) + 1e-9, true);
+    assert(logger, 'and the same interval each time, its resampling seeded',
+      JSON.stringify(intervalsByClass(noisy, ['ours'], ['theirs'])), JSON.stringify([spreadOut]));
+    const single = rowsFromRecords([cell('fib', 'ours', [4]), cell('fib', 'theirs', [1])]);
+    assert(logger, 'a cell of one sample counts as its one value',
+      [intervalsByClass(single, ['ours'], ['theirs'])[0].low, intervalsByClass(single, ['ours'], ['theirs'])[0].high],
+      [4, 4]);
   }
 }

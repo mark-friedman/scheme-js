@@ -179,3 +179,46 @@ export function summarizeColumns(rows, ours, theirs) {
     .map((row) => ({ name: row.name, workload: row.workload, ours: seconds(row), refs: seconds(row) }));
   return summarizeByClass(kept, ours, theirs);
 }
+
+/**
+ * Per workload class, a 95% interval for each ratio `summarizeColumns` gives,
+ * from the cells' own samples: each replicate takes each cell's time as the
+ * median of its samples drawn again with replacement, and the interval is the
+ * middle 95% of the replicates' geometric means (a percentile bootstrap). It
+ * says how much of a ratio is the noise between one run of a program and the
+ * next, not how a ratio would change over other programs. A cell of one
+ * sample, as a run over a minute is, counts as its one time. The draws are
+ * seeded, so the same records give the same intervals.
+ * @param {Array<Object>} rows - As `rowsFromRecords` gives them.
+ * @param {string[]} ours - Columns whose times are the numerators.
+ * @param {string[]} theirs - Columns whose times are the denominators.
+ * @param {number} [replicates=1000] - How many times to draw.
+ * @returns {Array<{workload: string, tier: string, reference: string, low: number, high: number}>}
+ */
+export function intervalsByClass(rows, ours, theirs, replicates = 1000) {
+  let seed = 20261107;
+  const random = () => ((seed = (Math.imul(seed, 1103515245) + 12345) >>> 0) / 4294967296);
+  const draw = (cell) => {
+    const samples = cell.samples ?? [];
+    if (cell.seconds === null || cell.seconds === undefined || samples.length < 2) return cell;
+    return { ...cell, seconds: median(samples.map(() => samples[Math.floor(random() * samples.length)])) };
+  };
+  const estimates = new Map();
+  for (let i = 0; i < replicates; i++) {
+    const drawn = rows.map((row) => ({
+      ...row, cells: Object.fromEntries(Object.entries(row.cells).map(([k, cell]) => [k, draw(cell)]))
+    }));
+    for (const s of summarizeColumns(drawn, ours, theirs)) {
+      const key = `${s.workload}\u0000${s.tier}\u0000${s.reference}`;
+      if (!estimates.has(key)) estimates.set(key, { workload: s.workload, tier: s.tier, reference: s.reference, values: [] });
+      estimates.get(key).values.push(s.geometricMean);
+    }
+  }
+  return [...estimates.values()].map(({ workload, tier, reference, values }) => {
+    values.sort((a, b) => a - b);
+    return {
+      workload, tier, reference,
+      low: values[Math.floor(0.025 * (values.length - 1))], high: values[Math.ceil(0.975 * (values.length - 1))]
+    };
+  });
+}
