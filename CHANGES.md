@@ -16655,3 +16655,32 @@ Chrome 157 through Puppeteer): 9,615 passed, 0 failed, 38 skipped. DevTools: 83 
 JavaScript under `src/`: none (`npm run audit:languages -- 4f6d37d`, which also counts an earlier
 uncommitted comment in `macros.scm`: Scheme +87/-46, JavaScript 0/0). Outside `src/`: the DevTools
 driver and tests, and `.puppeteerrc.cjs`.
+
+# The fourth stocktake, with intervals, and the bake-off with its variance (2026-11-07)
+
+Asked for 2026-11-07, after task 144: the stocktake and the Stage 2a bake-off run again, each now
+reporting its variance.
+
+- **The intervals** (commit `3470f85`). `benchmarks/lib/r7rs_compare.js` gives each per-class ratio a
+  95% percentile-bootstrap interval, resampling each cell's own samples (1,000 replicates, seed
+  20261107), and the report prints it in brackets: `5.26x [5.25-5.28] (8)`. It is the noise between
+  runs, not the choice of programs. Four unit tests.
+- **The bake-off's variance.** `experiments/stage2a/variance.js` runs the bake-off in fresh processes
+  and reports, for each benchmark, the smallest, median and largest of the processes' medians, and a
+  bootstrap interval for the geometric mean. Twenty processes at `e62530a`, the bake-off's last
+  working commit (its manifest has since drifted from the benchmarks: `ctak`'s answer, `threads10`):
+  B 17.7x the interpreter, processes 17.3-18.0, interval of the median 17.6-17.7; A 13.0x; B over A
+  1.33-1.40 in every process. Records in `benchmarks/results/bakeoff-variance-2026-11-07.{md,json}`.
+- **The stocktake**, at `3470f85`, 52 programs under 21 columns, 5,974 runs, load 1.6 at the median
+  run. Against 2026-10-17, every other Scheme within 1%: continuations in-process 1.27-1.31x faster,
+  task 135's frames; the tier's `lattice` 1.73x faster and now level with up front; `sum` 0.87-0.90x
+  slower, 135's thunk past V8's inlining limit (136, remedy 141); `array1` built ahead of time 0.84x,
+  its 2026-10-17 median a fast mode its runs no longer reach. Built ahead of time takes 2.05-6.04 times
+  Chez's time outside bignums and continuations. `ctak`, which ran under `slatex`'s indexing load,
+  and `lattice`, for a tier cell's spread of 1.63, were measured again; Gambit's C now builds
+  `compiler`. Section *Taking stock, 2026-11-07* in `docs/r7rs_benchmark_results.md`; records, report
+  and charts in `benchmarks/results/stock-2026-11-07.{jsonl,md,html}`; a note in the plan.
+- **The page check** launched Chrome's headless shell, which the pin to Chrome 157 left uninstalled;
+  `check_page.mjs` now launches headless Chrome itself.
+
+JavaScript under `src/`: none.

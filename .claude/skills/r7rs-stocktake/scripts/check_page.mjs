@@ -27,7 +27,7 @@ const watchdog = setTimeout(() => {
   console.log(`no result within ${(3 * LIMIT_MS) / 1000} s: the page did not settle, or Chrome hung`);
   process.exit(1);
 }, 3 * LIMIT_MS);
-const browser = await puppeteer.launch({ headless: 'shell', protocolTimeout: LIMIT_MS });
+const browser = await puppeteer.launch({ headless: true, protocolTimeout: LIMIT_MS });
 const page = await browser.newPage();
 page.setDefaultTimeout(LIMIT_MS);
 let errors = 0;

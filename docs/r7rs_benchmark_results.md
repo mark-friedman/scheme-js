@@ -21,6 +21,134 @@ target workload into every future decision — which is exactly how the eight mi
 
 ---
 
+## Taking stock, 2026-11-07
+
+The fourth stocktake, three weeks after the third, after task 135 (saved frames made by constructors, so that V8 stops allocating them in the old
+generation), the one change since to what a program compiles to; 134, 136, 138-140 were measurements
+and diagnoses, and 144 changed the source maps. The same programs, sizes, columns and
+method as 2026-10-17 (below), on the same machine, at commit `3470f85`, the night of 2026-11-07, on mains
+power and awake throughout, the one-minute load 1.6 at the median run's end and 2.3 or less for nine
+runs in ten. Every run is in
+[benchmarks/results/stock-2026-11-07.jsonl](../benchmarks/results/stock-2026-11-07.jsonl) (5,974 runs,
+1,047 cells), the report beside it as [stock-2026-11-07.md](../benchmarks/results/stock-2026-11-07.md),
+and the charts as [stock-2026-11-07.html](../benchmarks/results/stock-2026-11-07.html). LIPS is
+1.0.0-beta.23.1, as before, installed again outside the repository.
+
+**New in this report: intervals.** Each ratio in the report now carries, in brackets, a 95% interval
+from a percentile bootstrap that resamples each cell's own samples (1,000 replicates, a fixed seed):
+`5.26x [5.25-5.28] (8)`. It measures the noise between runs on this machine, not the choice of
+programs or the process-to-process variance of V8's compiling, which no single process can show. Most
+intervals are within 1-2% of their figure; the widest of ours, against Gambit's JavaScript on bignums
+(0.015x [0.012-0.017]), comes from Gambit's unsteady runs, nine of its cells above a spread of 1.15.
+
+### What moved since 2026-10-17
+
+How many times faster each configuration of ours is than in the third stocktake, over the programs both
+timed. Every other Scheme's figures are within 1% of 2026-10-17 in every class (LIPS, a new
+installation again, aside), so the machine is the same and none of what follows is it.
+
+| ours | call | fixnum | bignum | flonum | list | vector | string | continuation |
+|---|---|---|---|---|---|---|---|---|
+| `sjs-tier` | 1.00x (8) | 1.01x (4) | 1.00x (2) | 1.00x (9) | 1.04x (18) | 1.00x (4) | 1.03x (4) | 1.31x (3) |
+| `sjs-upfront` | 1.01x (8) | 1.01x (4) | 1.00x (2) | 1.00x (9) | 1.01x (18) | 1.00x (4) | 1.02x (4) | 1.27x (3) |
+| `sjs-ahead` | 1.00x (8) | 0.97x (4) | 1.00x (2) | 1.00x (9) | 1.01x (18) | 0.96x (4) | 1.03x (4) | 1.07x (3) |
+| `sjs-interp` | 1.01x (8) | 1.01x (4) | 1.02x (2) | 1.01x (9) | 1.00x (18) | 1.00x (4) | 1.03x (4) | 1.00x (3) |
+
+- **Continuations in-process**, 1.31x under the tier and 1.27x up front: 135's frames. `ctak` 1.65x
+  under the tier and `fibc` 1.35x; in-process is now 1.07-1.13 times built ahead of time on both, from
+  1.48-1.50.
+- **The tier's `lattice`**, 1.73x faster, now level with up front (1.71 times it before), which 135's
+  commit did not report; up front and built ahead of time are within 1% of 2026-10-17 on it.
+- **Two programs built ahead of time slower.** `array1`, 0.84x: on 2026-10-17 its five runs split
+  between 0.63 and 0.74 ms, and the median fell on the fast mode; now all five are 0.75, the same as up
+  front. `sum`, 0.87x built ahead of time and 0.90x up front, steady at 12.4 and 11.9 µs in three fresh
+  runs against 10.8 and 10.75 on 2026-10-17 (13.9 and 14.1 on 2026-10-16): the 0.89x that 135's commit
+  reported, with its loop's code unchanged. Task 136 found why: the loop reached plain JavaScript's
+  speed only inlined into a caller that gave it a constant (R165), and 135 grew the thunk the benchmark
+  times from 459 bytes of bytecode to 461, past V8's limit for inlining, 460. Task 141 is the remedy.
+  `sum` is now 1.09 times Chez's time, from 0.94.
+
+### Our progression
+
+| class | main -> pure | pure -> interp | interp -> tier | tier -> upfront | upfront -> ahead | main -> ahead |
+|---|---|---|---|---|---|---|
+| call | 2.34x [2.29-2.36] (8) | 1.15x [1.14-1.18] (8) | 108x [107-109] (8) | 0.99x [0.97-1.00] (8) | 1.08x [1.07-1.11] (8) | 310x [308-312] (8) |
+| fixnum | 2.41x [2.39-2.43] (4) | 0.98x [0.98-0.99] (4) | 269x [266-271] (4) | 1.00x [0.99-1.02] (4) | 1.04x [1.02-1.04] (4) | 662x [658-667] (4) |
+| bignum | 23.7x [23.4-23.8] (2) | 1.05x [1.05-1.07] (2) | 5.85x [5.76-5.87] (2) | 1.01x [1.00-1.02] (2) | 1.00x [0.97-1.01] (2) | 147x [143-147] (2) |
+| flonum | 2.47x [2.44-2.48] (9) | 1.01x [1.00-1.02] (9) | 129x [128-130] (9) | 1.02x [1.01-1.02] (9) | 1.06x [1.05-1.06] (9) | 345x [343-346] (9) |
+| list | 1.99x [1.98-2.00] (15) | 1.37x [1.36-1.37] (17) | 66.5x [66.2-66.9] (18) | 1.08x [1.07-1.08] (18) | 1.06x [1.06-1.07] (18) | 294x [293-296] (15) |
+| vector | 18.9x [18.6-19.3] (2) | 1.03x [1.02-1.04] (4) | 114x [113-114] (4) | 1.02x [0.99-1.02] (4) | 1.05x [1.04-1.07] (4) | 3053x [3010-3095] (2) |
+| string | 0.13x [0.13-0.13] (2) | 3.76x [3.71-3.78] (4) | 4.01x [3.96-4.08] (4) | 1.02x [1.00-1.03] (4) | 1.02x [1.01-1.02] (4) | 1.70x [1.69-1.72] (2) |
+| continuation | 2.11x [2.09-2.13] (3) | 1.96x [1.95-1.98] (3) | 7.95x [7.80-8.02] (3) | 1.04x [1.03-1.06] (3) | 1.06x [1.04-1.07] (3) | 36.3x [35.7-36.7] (3) |
+
+The tier is within 1.08x of up front in every class; built ahead of time within 1.08x of up front in
+every class, continuations from 1.25x.
+
+### The groups
+
+`sjs-interp`, the program interpreted, is where it was: 0.41-0.74 times BiwaScheme's time, 2.3-11.8 times
+Gambit's interpreter's, 4.4-59.8 times Petite Chez's.
+
+`sjs-tier` against the Schemes that compile as the program runs:
+
+| class | racket-jit | guile | kawa |
+|---|---|---|---|
+| call | 4.05x [4.04-4.06] (8) | 1.80x [1.80-1.81] (8) | 0.63x [0.62-0.63] (8) |
+| fixnum | 2.31x [2.30-2.33] (4) | 1.24x [1.24-1.26] (4) | 0.36x [0.35-0.36] (4) |
+| bignum | 0.75x [0.73-0.77] (2) | 3.00x [2.99-3.04] (2) | 0.0013x [0.0013-0.0014] (2) |
+| flonum | 1.67x [1.66-1.68] (9) | 0.70x [0.65-0.70] (9) | 0.27x [0.27-0.27] (9) |
+| list | 2.82x [2.81-2.83] (18) | 2.65x [2.64-2.66] (17) | 0.42x [0.42-0.42] (16) |
+| vector | 1.90x [1.89-1.91] (4) | 1.65x [1.64-1.66] (4) | 0.25x [0.25-0.26] (4) |
+| string | 1.29x [1.26-1.30] (4) | 1.91x [1.87-1.93] (4) | 0.56x [0.56-0.57] (3) |
+| continuation | 6.72x [6.66-6.84] (3) | 0.81x [0.80-0.83] (3) | 0.47x [0.46-0.48] (3) |
+
+`sjs-ahead` on V8: faster than Gambit's JavaScript in every class (0.015-0.78 its time), and 1.15 times
+plain JavaScript's time on calls, 1.90 on small integers, 1.62 on floats.
+
+`sjs-ahead` against the native compilers:
+
+| class | racket | chez | gambit-c |
+|---|---|---|---|
+| call | 4.25x [4.09-4.27] (8) | 5.26x [5.25-5.28] (8) | 4.37x [4.35-4.39] (8) |
+| fixnum | 2.32x [2.29-2.33] (4) | 2.62x [2.60-2.63] (4) | 2.08x [2.07-2.09] (4) |
+| bignum | 0.76x [0.73-0.76] (2) | 0.90x [0.90-0.93] (2) | 0.56x [0.56-0.58] (2) |
+| flonum | 1.72x [1.71-1.72] (9) | 2.05x [2.04-2.05] (9) | 2.18x [2.17-2.18] (9) |
+| list | 3.69x [3.67-3.70] (18) | 6.04x [6.01-6.05] (18) | 4.30x [4.29-4.32] (18) |
+| vector | 2.18x [2.16-2.20] (4) | 3.61x [3.60-3.64] (4) | 1.48x [1.48-1.49] (4) |
+| string | 1.31x [1.30-1.33] (4) | 3.38x [3.22-3.41] (4) | 3.42x [3.40-3.47] (4) |
+| continuation | 7.40x [7.30-7.50] (3) | 31.7x [31.4-32.1] (3) | 8.98x [8.83-9.10] (3) |
+
+Against Chez, built ahead of time takes 2.05 to 6.04 times its time outside bignums and continuations,
+from 2.05 to 6.07; continuations 31.7, from 33.8. Gambit's C now builds `compiler`, so its list
+figure covers 18 programs, from 17.
+
+### What else it showed
+
+- **The tier against compiling up front**: `compiler` 2.49 times an iteration, which at equal counts is
+  the same time once warm (R166); `sjscompiler` 1.33, for the same reason; `nucleic` 1.17, `dynamic`
+  1.14; every other program within 1.08, `lattice` among them.
+- **In-process against the build**: `takl` 1.20 times built ahead of time, `fibc` 1.13, `puzzle` 1.11,
+  `ctak` 1.07, `ack` 1.05.
+- **Within reach of the native compilers on some programs**: `sumfp` 0.21 times Chez's time, `sum`
+  1.09, `array1` 1.84; and 10.7 times on `deriv`, 4.9 on `nboyer`, 4.6 on `earley`.
+- **The Stage 2a bake-off with its variance.** Run again in 20 fresh processes, each the median of
+  seven runs ([benchmarks/results/bakeoff-variance-2026-11-07.md](../benchmarks/results/bakeoff-variance-2026-11-07.md),
+  at the bake-off's last working commit, `e62530a`, since its manifest has drifted from the current
+  benchmarks): convention B 17.7 times the interpreter (processes 17.3-18.0, 95% interval of the median
+  17.6-17.7), A 13.0 (12.6-13.2), B over A 1.36 (1.33-1.40). The ranking the project's design rests on
+  holds in every process.
+
+### Coverage and caveats
+
+Every configuration of ours ran every program but `main`'s six failures and `equal` over the budget for
+`main`'s and `sjs-pure`, as before. Gambit's C built `compiler`, which it could not before. LIPS ran 28
+programs as before, `mbrot` now within the budget and `lattice` now over it. Every other Scheme as
+before. The caveats are 2026-10-16's: one machine, our sizes not upstream's, the tier's compiling in its
+figures, preludes for the Schemes that need them. `slatex` raised the load to 15 itself, as macOS
+indexed the files it writes; `ctak`, which ran next, saw load up to 13 and was measured again at 1.3-3.8,
+its figures agreeing to 2%. `lattice` was measured again too, for its tier cell's spread of 1.63; the
+cell came back at a spread of 1.05 and 1.35 times faster, and the other columns agreed to 1%.
+
 ## Taking stock, 2026-10-17
 
 The third stocktake, a day after the second and after tasks 133 (a tail call through a procedure's own
