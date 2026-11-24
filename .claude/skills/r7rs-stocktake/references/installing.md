@@ -46,3 +46,20 @@ Things that took finding out the first time:
 - **Upstream's preludes and postludes** are vendored from the pinned commit in
   `benchmarks/r7rs/UPSTREAM_COMMIT`, and fetching another one is a download too. Upstream's `bench`
   script is where its commands come from; read it rather than run it.
+- **SpiderMonkey and JavaScriptCore**, for `--columns engines`, are installed by jsvu from each
+  engine's own builds (`npx jsvu@3.0.6 --os=mac64arm --engines=spidermonkey,javascriptcore`, 189 MB
+  under `~/.jsvu`, which the user approved on 2026-11-23). The first install was SpiderMonkey
+  162.0b1, a beta, which is what jsvu takes, and JavaScriptCore at WebKit revision 327649. jsvu
+  takes the latest build each time it is run, so a later install measures a different engine:
+  compare against the versions in the session record. `benchmarks/r7rs/README.md`, "Other
+  JavaScript engines", says how they are run.
+- **Hoot**, for the `hoot` columns, is built from Spritely's release tarball, under
+  `~/.cache/guile-hoot/`, against the Guile already installed (3.0.11 builds it, though Hoot's
+  README asks for Guile from git): `curl -LO
+  https://files.spritely.institute/releases/guile-hoot/guile-hoot-0.10.0.tar.gz` (2.2 MB, SHA-256
+  `34aff22640b33f0a8af7a1d5fe89426ad212e0894ee794a84f8d3701af01a070`), unpacked there, then
+  `./configure && make` in its directory, half a minute. Nothing is installed: the harness runs
+  `pre-inst-env guild compile-wasm` from the tree, and takes the newest tree there, or the one
+  `R7RS_HOOT` names. Homebrew has it only through a third-party tap
+  (`aconchillo/guile/guile-hoot`), which Homebrew refuses until it is trusted, so the tarball
+  was used instead (2026-11-23).

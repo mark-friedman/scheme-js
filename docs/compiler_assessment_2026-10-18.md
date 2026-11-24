@@ -97,6 +97,15 @@ few kernels and a page's interop.
 continuations, 2007; Thivierge and Feeley, 2012): every procedure made resumable on every call, where
 ours pays only at a capture. Slower on the calls that matter; not an improvement.
 
+*Annotated 2026-11-06:* the description fits generators and CPS, which Stopify itself measured slower
+than its default, but not Stopify's default or Loitsch's.
+- Both capture lazily on the native stack, as convention B does, with restore code inside each
+  function's one body.
+- Loitsch proposed B's returned sentinel and its separate resumable form in 2007.
+- Thivierge and Feeley is convention A.
+
+The recommendation stands; the grouping does not (findings R168).
+
 **F. The evaluator compiled to closures, or self-specializing** (Feeley and Lapalme, *Using closures for
 code generation*, 1987; Würthinger et al.'s self-optimizing AST interpreters, 2012): the interpreter turned
 into JavaScript closures once, or its nodes rewriting themselves to the types they meet. This is task 125,
@@ -124,6 +133,8 @@ C, E and G are not recommended now.
 
 - Chevalier-Boisvert and Feeley, *Interprocedural Type Specialization of JavaScript Programs Without Type
   Analysis* (ECOOP 2016): https://arxiv.org/pdf/1511.02956
+  *Annotated 2026-11-06:* that link is a 10-page preprint submitted to CGO 2016. The ECOOP 2016 paper
+  is LIPIcs 56, 7:1-7:24, doi:10.4230/LIPIcs.ECOOP.2016.7. Both report 94.3%.
 - Saleil and Feeley, basic block versioning for Scheme (Scheme Workshop 2015):
   https://www.schemeworkshop.org/2015/sfpw4-2015-saleil-feeley.pdf
 - Melançon, Feeley and Serrano, *Static Basic Block Versioning* (ECOOP 2024):
@@ -134,8 +145,12 @@ C, E and G are not recommended now.
   https://www.schemeworkshop.org/2007/procPaper4.pdf
 - Thivierge and Feeley, on compiling tail calls and continuations to JavaScript (Scheme Workshop 2012):
   https://www.schemeworkshop.org/2012/papers/thivierge-feeley-paper-sfp12.pdf
+  *Annotated 2026-11-06:* the title is *Efficient Compilation of Tail Calls and Continuations to
+  JavaScript*, pp. 47-57, doi:10.1145/2661103.2661108.
 - Würthinger et al., *Self-optimizing AST interpreters* (SPLASH 2012), via the Truffle DSL paper:
   https://lafo.ssw.uni-linz.ac.at/pub/papers/2014_GPCE_TruffleDSL.pdf
+  *Annotated 2026-11-06:* published at DLS 2012 (the 8th Symposium on Dynamic Languages, co-located
+  with SPLASH), pp. 73-82, doi:10.1145/2384577.2384587.
 - Feeley and Lapalme, *Using closures for code generation* (Computer Languages 12(1), 1987):
   https://ftp.math.utah.edu/pub/tex/bib/idx/complngs/12/1/47_66.html
 - Guile Hoot's status, on continuations and stack switching:

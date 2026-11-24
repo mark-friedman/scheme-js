@@ -566,6 +566,17 @@
            "(define (bit-set? index n) (bitwise-bit-set? n index))")
      (supplies ,@srfi-1-needed bit-set?)
      (reference))
+    (hoot
+     ,(string-append "Hoot: its SRFI 13's string procedures and some of SRFI 60's bitwise operations. "
+                     "It has no SRFI 1, and its string-every is syntax, not a procedure, so those are "
+                     "Scheme-JS's. Its bit-set? answers the bit's value, 0, which is true, for a clear bit, "
+                     "and its bitwise-and of a bignum and a negative fixnum answers 0, so those two are "
+                     "the reference's")
+     (builtin)
+     (head ,(string-append "(import (only (srfi srfi-13) string-concatenate-reverse string-join)\n"
+                           "        (only (srfi srfi-60) bitwise-ior bitwise-not arithmetic-shift))"))
+     (supplies string-concatenate-reverse string-join bitwise-ior bitwise-not arithmetic-shift)
+     (reference bitwise-and bit-set?))
     (biwascheme
      "BiwaScheme: what it has built in, which includes no arithmetic-shift or bit-set?"
      (builtin cons* filter find iota remove bitwise-and bitwise-ior bitwise-not string-join)

@@ -156,7 +156,7 @@ field without a modifier.
 The reference implementation is other people's code and is not kept here:
 `references.json` pins it, `node benchmarks/r7rs/fetch_references.js` fetches it into
 `downloads/`, which git ignores, and a glue file names the lines it copies with
-`;;@reference`. LIPS's and `main`'s glue need it.
+`;;@reference`. LIPS's, `main`'s and Hoot's glue need it.
 
 What it found, 2026-10-14:
 
@@ -207,12 +207,102 @@ or another Scheme (`../lib/r7rs_columns.js`), chosen with `--columns`:
   - Chibi;
   - Guile compiled with `-O3` and interpreting;
   - Kawa, which compiles to JVM bytecode;
+  - Hoot, which compiles to WebAssembly, run on the same Node (below);
   - BiwaScheme and LIPS, Schemes written in JavaScript;
   - plain JavaScript;
+- `engines` — every Scheme on JavaScript on each of three engines (below);
 - `all`, or names separated by commas.
 
 A column whose Scheme is not installed is reported as not available, with the reason. LIPS
 is not looked for on `PATH`: `--lips` names its `bin/lips.js`, or `R7RS_LIPS` does.
+
+### Other JavaScript engines
+
+Every other figure here is V8's, and much of the compiler's work has followed what V8
+rewards. The `engines` columns (`../lib/r7rs_shell_columns.js`) run each Scheme on
+JavaScript on V8 under Node, on SpiderMonkey and on JavaScriptCore — the engines of Chrome,
+Firefox and Safari — to say which gains are V8's alone, and how this implementation stands
+among the other Schemes on JavaScript where V8's choices do not apply. A column is a Scheme
+and an engine, `<scheme>-<engine>`: `sjs-interp`, `sjs-tier` and `sjs-ahead` of ours,
+`gambit-js`, `hoot`, `biwascheme`, `lips` and `plain-js`, each on `node`, `sm` and `jsc`. The
+report has a group for each engine, ours beside the others on it. Each engine column runs the
+programs its stock column runs, the ones that open files included.
+
+The two shells are installed by [jsvu](https://github.com/GoogleChromeLabs/jsvu), from each
+engine's own builds, under `~/.jsvu`:
+
+```
+npx jsvu@3.0.6 --os=mac64arm --engines=spidermonkey,javascriptcore
+```
+
+or `R7RS_SPIDERMONKEY` and `R7RS_JSC` name other shells: macOS's own, Safari's engine, is
+`/System/Library/Frameworks/JavaScriptCore.framework/Versions/A/Helpers/jsc`. Each session
+record keeps the shells' versions and jsvu's record of what it installed.
+
+A shell has no Node — no `process`, no `fs`, no standard input as a stream — so a run is a
+list of scripts the shell runs in turn: `../lib/js_shell_host.js`, what a shell lacks of the
+host the programs expect, files after Node's `fs` among it; one the harness writes, giving
+the program its count, its input or its file as JavaScript globals, and the host the Scheme
+looks for; then the program. The `node` columns run the same scripts under Node, so that a
+Scheme's figures on the three engines come from one way of running it. They are not the
+stock columns' figures, and differ from them in these ways:
+
+- **Ours** run from the source tree. `sjs-interp` and `sjs-tier` go through
+  `../lib/r7rs_shell_driver.mjs` and `runProgramBody`, the code `sjs-interp` and `sjs-tier`
+  run under Node (`../lib/r7rs_program_run.js`). `sjs-ahead` is built once for the three
+  engines, its count read from the global `R7RS_COUNT` rather than the environment.
+- **Gambit's JavaScript runtime** knows only Node and the browser, so on every engine it is
+  run as a page: with a `window` whose address is the run's directory, the input given to
+  `prompt`, by which its console reads standard input in a browser, and an `fs` given as a
+  page's Gambit takes BrowserFS's. Its program is upstream's, unchanged, built once, with
+  the SRFIs it imports linked in: a page's Gambit cannot load a library from its
+  installation, as it does under Node. Linked so, Gambit 4.9.5's SRFI 13 `string-every`
+  fails, and with it `sjscompiler`. A page's Gambit shows an error only in the text it
+  gives `prompt` when the input runs out, which the run sends to stderr.
+- **Hoot** is built once for the three engines, as the stock column builds it, and run by
+  `../lib/r7rs_hoot_driver.mjs` through Hoot's runtime, which takes its Node path on every
+  engine: in a shell, the host file makes a `process` that names Node and gives its `fs`.
+- **BiwaScheme and LIPS** run from their ES module builds (`../lib/r7rs_shell_embedded.mjs`),
+  as their command-line programs run a file, each given the little of a browser it reads as it
+  loads. Under Node, LIPS takes its Node path whatever it is given; in a shell, its browser
+  path.
+- **Files.** The seven programs that open files (`read1`, `parsing`, `dynamic`, `ray`,
+  `slatex`, `sjscompiler`, `compiler`) open them through Node's `fs` under Node and, in a
+  shell, through the host file's, made of the shell's own whole-file reads and writes. Ours
+  and Hoot reach it by a `process` that names Node, which their runtimes check for; Gambit
+  and LIPS are handed it. A file is written whole when it is closed, and a deleted one only
+  marked gone, since neither shell can delete a file. BiwaScheme has no file ports anywhere.
+
+The run, which takes some hours, most of them LIPS's, as a stocktake's do:
+
+```
+caffeinate -i node benchmarks/compare_r7rs.js --columns engines --profile full \
+  --out benchmarks/results/engines-<date>.jsonl --markdown benchmarks/results/engines-<date>.md \
+  --lips <path to lips.js>
+```
+
+The standalone chart page and the dashboard are drawn for the stock columns, and show
+nothing of an engines run: its report is the markdown.
+
+### Hoot
+
+[Hoot](https://spritely.institute/hoot/), Spritely's compiler of Guile Scheme to
+WebAssembly, is the `hoot` column: the Scheme on WebAssembly beside the Schemes on
+JavaScript, on the same engines. It compiles a program with `guild compile-wasm`, at its
+default optimization, to a module run by its JavaScript runtime, `reflect.js` (here by
+`../lib/r7rs_hoot_driver.mjs`). Upstream's runner has no Hoot, so its prelude is ours,
+`preludes/Hoot-prelude.scm`, and goes after the program's import declaration: Hoot takes a
+program only if it begins with its one import declaration, which is also why
+`sjscompiler`'s glue for Hoot has its imports joined to the program's (`mergeGlueImports`
+in `../lib/r7rs_protocol.js`). Node 24 runs Hoot's code only with
+`--experimental-wasm-exnref`, for WebAssembly's exception references; SpiderMonkey and
+JavaScriptCore run it as they are.
+
+Hoot 0.10.0 gives a wrong answer for two of SRFI 60's procedures, which `sjscompiler`'s
+glue for it therefore takes from SRFI 151's reference implementation: its `bit-set?`
+answers the bit's value rather than a boolean, so 0, which is true, for a clear bit; and its
+`bitwise-and` of a bignum and a negative fixnum answers 0 (`(bitwise-and (expt 2 48) -1)`).
+`read0` fails Hoot's reader on some of its test strings and then runs past its budget.
 
 The other Schemes are given the programs as upstream's runner gives them, with upstream's
 preludes and postludes, vendored in `src/`, and upstream's commands, but for these:

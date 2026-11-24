@@ -67,7 +67,8 @@
  * `checkResolution` exists to say when it does not.
  */
 
-import { isPrebuilt, withBenchmarkInterpreter } from './harness.js';
+import { withBenchmarkInterpreter } from './harness.js';
+import { runProgramBody } from './r7rs_program_run.js';
 import {
   R7RS_DIR, assembleAhead, parseCsvLine
 } from './r7rs_protocol.js';
@@ -77,9 +78,7 @@ import { DefineNode, LambdaNode } from '../../src/core/interpreter/ast_nodes.js'
 import { tryCompileClosure, tryCompileExpression, runCompiledThunk } from '../../src/compiler/index.js';
 import { recordCompiledOver } from '../../src/core/interpreter/library_registry.js';
 import { programEnvironment, runProgramForm } from '../../src/core/interpreter/library_loader.js';
-import { seedLibrarySystem, systemLibrary } from '../../src/core/interpreter/library_seed.js';
-import { callSchemeProcedure, runCompiled, SCHEME_PRIMITIVE } from '../../src/core/interpreter/values.js';
-import { attachTier } from '../../src/compiler/tiering.js';
+import { runCompiled } from '../../src/core/interpreter/values.js';
 import { globalContext } from '../../src/core/interpreter/context.js';
 import { unsafeDefinitions } from '../../src/compiler/index.js';
 import prebuiltLibraries from '../../src/packaging/compiled_libraries.js';
@@ -93,9 +92,6 @@ export {
 
 /** The configurations `runR7rsBenchmark` runs a program in. @type {string[]} */
 export const MODES = ['interp-pure', 'interp', 'tier', 'upfront', 'interp-libsrc'];
-
-/** How every form is run: results stay Scheme values. */
-const RAW = { jsAutoConvert: 'raw' };
 
 /**
  * Runs one benchmark under this implementation.
@@ -144,34 +140,6 @@ function withoutPrebuiltTables() {
 }
 
 /**
- * Wraps one of the tier's procedures so that the time spent in it is counted,
- * as `benchmarks/run_tier.js` counts it. Marked as taking Scheme values, so
- * the evaluator's call converts nothing.
- * @param {Function} hook - The tier's procedure.
- * @param {{ms: number}} spent - Where the time is added.
- * @returns {Function} The wrapper.
- */
-function timed(hook, spent) {
-  const wrapper = (...hookArgs) => {
-    const start = performance.now();
-    try {
-      return callSchemeProcedure(hook, hookArgs);
-    } finally {
-      spent.ms += performance.now() - start;
-    }
-  };
-  wrapper[SCHEME_PRIMITIVE] = true;
-  return wrapper;
-}
-
-/**
- * How many of some values are compiled procedures.
- * @param {Iterable<*>} values - The values.
- * @returns {number}
- */
-const compiledAmong = (values) => [...values].filter((v) => v?.$compiled === true).length;
-
-/**
  * Runs one benchmark as a user's program is run -- `interp-pure`, `interp` or
  * `tier` -- and checks that what ran compiled is what the mode says.
  *
@@ -197,83 +165,14 @@ function runAsProgram(name, params, count, mode, dir) {
   const chunks = [];
   const realLog = console.log;
   console.log = (...args) => chunks.push(args.join(' '));
-  const spent = { ms: 0 };
-  let compiled = 0;
-  let definitions = 0;
-  let checks = {};
-  let error = null;
+  let run;
   try {
-    withBenchmarkInterpreter({ compileStdlib: mode !== 'interp-pure' }, ({ interpreter, env }) => {
-      let tier = null;
-      if (mode === 'tier') {
-        tier = attachTier(interpreter, env, { isPrebuilt });
-        for (const hook of ['bound', 'due', 'form']) tier[hook] = timed(tier[hook], spent);
-      }
-      const run = programEnvironment(parse(body), analyze, interpreter, env);
-      // What the program's environment holds before its forms run: what it
-      // imported, taken now, since the program may define a name it imported
-      // -- the harness's `read` -- and keep the import under another.
-      const earlier = new Set(run.env.bindings.keys());
-      const imported = new Set(run.env.bindings.values());
-      for (const form of run.forms) runProgramForm(form, analyze, interpreter, run.env, RAW);
-      const own = [...run.env.bindings.keys()].filter((key) => !earlier.has(key));
-      definitions = own.length;
-      // A name the program binds to a library's procedure -- `slatex` has
-      // `(define slatex.member-string member)` -- holds the library's
-      // procedure, compiled as the library is, not code of the program's.
-      const ownValues = own.map((key) => run.env.bindings.get(key)).filter((value) => !imported.has(value));
-      compiled = tier === null ? compiledAmong(ownValues)
-        : [...tier.outcomes].filter(([key, outcome]) => outcome === 'compiled' && !earlier.has(key)).length;
-      checks = configurationChecks(mode, run.env, earlier, compiled);
-    });
-  } catch (e) {
-    error = e.message;
+    run = runProgramBody(body, mode);
   } finally {
     console.log = realLog;
   }
-  if (error === null) {
-    const wrong = checks.wrong ?? null;
-    const failures = mode === 'tier' ? takeCompilerFailures() : [];
-    error = wrong ?? (failures.length > 0 ? `the compiler failed on ${describeCompilerFailures(failures)}` : null);
-  }
   const output = chunks.join('\n');
-  return {
-    ...parseCsvLine(output), error, compiled, definitions, output,
-    compilingMs: mode === 'tier' ? spent.ms : 0, checks
-  };
-}
-
-/**
- * Checks that a run was the configuration its mode names, by what it found
- * compiled: a run that is not is reported as an error rather than timed, since
- * its time would be put down to the wrong configuration -- a stale table, for
- * one, leaves its library interpreted where `interp` says compiled, and a module
- * that planted the seed before `interp-pure` emptied the tables would leave the
- * seed compiled.
- * @param {string} mode - The mode.
- * @param {Environment} env - The program's environment.
- * @param {Set<*>} earlier - The names bound before the program ran.
- * @param {number} compiled - How many of the procedures the program made ran
- *   compiled.
- * @returns {{wrong: (string|null), libraryCompiled: number, seedCompiled: (number|undefined)}}
- */
-function configurationChecks(mode, env, earlier, compiled) {
-  const libraryCompiled = compiledAmong([...earlier].map((key) => env.bindings.get(key)));
-  if (mode === 'interp-pure') {
-    const seed = [
-      seedLibrarySystem().get('load-library'),
-      systemLibrary(['scheme-js', 'reader']).get('read-source'),
-      systemLibrary(['scheme-js', 'expander']).get('expand')
-    ];
-    const seedCompiled = compiledAmong(seed);
-    const wrong = seedCompiled > 0 ? `${seedCompiled} of the seed's procedures ran compiled`
-      : libraryCompiled > 0 ? `${libraryCompiled} imported procedures ran compiled`
-        : compiled > 0 ? `${compiled} of the program's procedures ran compiled` : null;
-    return { wrong, libraryCompiled, seedCompiled };
-  }
-  const wrong = libraryCompiled === 0 ? 'no imported procedure ran compiled'
-    : mode === 'interp' && compiled > 0 ? `${compiled} of the program's procedures ran compiled` : null;
-  return { wrong, libraryCompiled };
+  return { ...parseCsvLine(output), ...run, output };
 }
 
 /**

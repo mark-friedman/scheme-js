@@ -59,7 +59,9 @@
 ;; `let` and `letrec` are CORE FORMS, expanded by the expander itself
 ;; (`src/core/scheme/expander.scm`), not macros.
 ;;
-;; They used to be defined here, `letrec` by Al Petrofsky's list-based method:
+;; They used to be defined here, `letrec` by a list-based method -- Oleg
+;; Kiselyov's `letrec^^`, posted in May 2001 in a comp.lang.scheme thread Al
+;; Petrofsky started, and long credited here to Petrofsky:
 ;;
 ;;   (let ((var 'undefined) ...)
 ;;     (let ((temp (list init ...)))

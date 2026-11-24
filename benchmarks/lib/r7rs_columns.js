@@ -69,6 +69,7 @@
 
 import { execFileSync, spawnSync } from 'child_process';
 import fs from 'fs';
+import os from 'os';
 import path from 'path';
 import { fileURLToPath } from 'url';
 
@@ -108,7 +109,7 @@ const GSC_C_OPTIONS = ['-cc-options', '-D___SUPPORT_MULTIPLE_C_COMPILERS'];
 const PETITE_RESOLUTION = 1e9;
 
 /** How long building one program may take, in milliseconds. */
-const BUILD_MS = 600000;
+export const BUILD_MS = 600000;
 
 /**
  * How long Gambit's build of one program to C may take, in milliseconds:
@@ -138,6 +139,65 @@ const CLOCK_PROGRAM = `(import (scheme base) (scheme write) (scheme time))
 (define (run-benchmark) (write (jiffies-per-second)) (newline))
 `;
 
+// === Hoot ===
+
+/** The driver that runs a program Hoot compiled. */
+export const HOOT_DRIVER = path.join(HERE, 'r7rs_hoot_driver.mjs');
+
+/**
+ * How Hoot's programs are assembled: upstream's runner has no Hoot, so the
+ * prelude is this project's, and goes after the program's import declaration,
+ * since Hoot takes a program only if it begins with one.
+ */
+export const HOOT_WRAPPER = { ownPrelude: 'Hoot-prelude.scm', preludeAfterImports: true };
+
+/**
+ * Node's flags for Hoot's code: Hoot emits WebAssembly's exception handling
+ * with exception references, which the V8 of Node 24 runs only when asked.
+ * SpiderMonkey and JavaScriptCore run it as they are.
+ * @type {string[]}
+ */
+export const HOOT_NODE_FLAGS = ['--experimental-wasm-exnref'];
+
+/**
+ * Where Hoot is: the built source tree `R7RS_HOOT` names, or else the newest
+ * under `~/.cache/guile-hoot/` (`references/installing.md` of the stocktake's
+ * skill says how it was built there). A built tree has `pre-inst-env`, which
+ * runs `guild compile-wasm` with the tree's modules, and the runtime the
+ * compiled programs need, `reflect-js/` and `reflect-wasm/`.
+ * @returns {{tree: string, version: string, reflectJs: string, reflectWasm: string}|null}
+ */
+export function hootInstall() {
+  const cache = path.join(os.homedir(), '.cache', 'guile-hoot');
+  const candidates = process.env.R7RS_HOOT ? [process.env.R7RS_HOOT]
+    : fs.existsSync(cache) ? fs.readdirSync(cache).filter((d) => d.startsWith('guile-hoot-'))
+      .sort((a, b) => a.localeCompare(b, undefined, { numeric: true })).reverse().map((d) => path.join(cache, d)) : [];
+  for (const tree of candidates) {
+    const reflectWasm = path.join(tree, 'reflect-wasm');
+    if (!fs.existsSync(path.join(tree, 'pre-inst-env')) || !fs.existsSync(path.join(reflectWasm, 'reflect.wasm'))) continue;
+    const config = path.join(tree, 'lib', 'hoot', 'config.scm');
+    const version = (fs.existsSync(config) && /%version "([^"]+)"/.exec(fs.readFileSync(config, 'utf8'))?.[1]) || 'unknown';
+    return { tree, version, reflectJs: path.join(tree, 'reflect-js'), reflectWasm };
+  }
+  return null;
+}
+
+/**
+ * Compiles an assembled program with Hoot, to a WebAssembly module beside it,
+ * at Hoot's default optimization, as `guild compile-wasm` gives it.
+ * @param {string} file - The program.
+ * @returns {string} The module.
+ * @throws {Error} If there is no Hoot, or the build fails.
+ */
+export function buildHoot(file) {
+  const hoot = hootInstall();
+  if (!hoot) throw new Error('no Hoot: build it under ~/.cache/guile-hoot/, or name its tree with R7RS_HOOT');
+  const out = file.replace(/\.scm$/, '.wasm');
+  execFileSync(path.join(hoot.tree, 'pre-inst-env'), ['guild', 'compile-wasm', '-o', out, file],
+    { stdio: 'pipe', timeout: BUILD_MS });
+  return out;
+}
+
 /**
  * Whether a command is on `PATH`.
  * @param {string} command - The command.
@@ -152,7 +212,7 @@ export function onPath(command) {
  * @param {string} command - The command.
  * @returns {string|null}
  */
-function realPathOf(command) {
+export function realPathOf(command) {
   try {
     return fs.realpathSync(execFileSync('which', [command], { encoding: 'utf8', stdio: 'pipe' }).trim());
   } catch {
@@ -183,7 +243,7 @@ function cleanEnvironment(extra = {}) {
  *   runs, the suite's directory unless given.
  * @returns {{seconds: (number|null), incorrect: boolean, error: (string|null)}}
  */
-function runCommand(command, commandArgs, options) {
+export function runCommand(command, commandArgs, options) {
   const start = performance.now();
   const ran = spawnSync(command, commandArgs, {
     cwd: options.cwd ?? R7RS_DIR, encoding: 'utf8', input: options.input ?? '', env: options.env ?? process.env,
@@ -506,6 +566,16 @@ export const COLUMNS = [
     wrapper: { ownPrelude: 'Kawa-prelude.scm' },
     run: (file) => ['kawa', ['--full-tailcalls', file]]
   }),
+  upstreamColumn({
+    name: 'hoot', scheme: 'hoot', label: 'Hoot, compiled to WebAssembly', command: 'guild', extension: '.scm',
+    wrapper: HOOT_WRAPPER,
+    usable: () => (hootInstall() ? true : 'no Hoot: build it under ~/.cache/guile-hoot/, or name its tree with R7RS_HOOT'),
+    build: (file) => buildHoot(file),
+    run: (target) => {
+      const hoot = hootInstall();
+      return [process.execPath, [...HOOT_NODE_FLAGS, HOOT_DRIVER, target, hoot.reflectJs, hoot.reflectWasm]];
+    }
+  }),
   embeddedColumn({
     name: 'biwascheme', scheme: 'biwascheme', label: 'BiwaScheme, interpreter (JavaScript)', prelude: 'BiwaScheme-prelude.scm',
     script: (ctx) => ctx.biwas ?? (ctx.biwas = realPathOf('biwas')),
@@ -568,8 +638,8 @@ export const GROUPS = [
   {
     title: 'Compiled, on V8',
     ours: ['sjs-ahead', 'sjs-upfront'],
-    theirs: ['gambit-js', 'plain-js'],
-    about: 'Gambit compiled to JavaScript runs on the same Node; plain JavaScript is what V8 does with hand-written code, for seven programs'
+    theirs: ['gambit-js', 'hoot', 'plain-js'],
+    about: 'Gambit compiled to JavaScript and Hoot compiled to WebAssembly run on the same Node; plain JavaScript is what V8 does with hand-written code, for seven programs'
   },
   {
     title: 'Compiled to machine code, for scale',

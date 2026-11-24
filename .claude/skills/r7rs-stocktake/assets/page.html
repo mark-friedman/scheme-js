@@ -230,9 +230,15 @@
     'sjs-main': 'main', 'sjs-pure': 'pure', 'sjs-interp': 'interp', 'sjs-tier': 'tier', 'sjs-upfront': 'up front',
     'sjs-ahead': 'ahead', 'gambit-gsi': 'gsi', 'gambit-js': 'Gambit JS', 'gambit-c': 'Gambit C', 'racket': 'Racket',
     'racket-jit': 'Racket JIT', 'racket-interp': 'Racket int.', 'chez': 'Chez', 'petite': 'Petite', 'chibi': 'Chibi',
-    'guile': 'Guile', 'guile-interp': 'Guile int.', 'kawa': 'Kawa', 'biwascheme': 'BiwaScheme', 'lips': 'LIPS',
+    'guile': 'Guile', 'guile-interp': 'Guile int.', 'kawa': 'Kawa', 'hoot': 'Hoot', 'biwascheme': 'BiwaScheme', 'lips': 'LIPS',
     'plain-js': 'plain JS'
   };
+  // Each Scheme on JavaScript on each engine: its short name and the engine's.
+  for (const [engine, host] of [['node', 'V8'], ['sm', 'SM'], ['jsc', 'JSC']]) {
+    for (const family of ['sjs-interp', 'sjs-tier', 'sjs-ahead', 'gambit-js', 'hoot', 'biwascheme', 'lips', 'plain-js']) {
+      window.sxShort[`${family}-${engine}`] = `${window.sxShort[family]} ${host}`;
+    }
+  }
   window.sxTip = (tip, box, event, html) => {
     tip.replaceChildren(...html);
     tip.hidden = false;

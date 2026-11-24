@@ -396,6 +396,10 @@ are invisible to the other. The `threads` benchmark returned 0 instead of 4000 u
 variables were boxed. Pettyjohn et al. list this as step 1 of their transformation and Marshall
 keeps it; it is a requirement of first-class continuations, not a property of either convention.
 
+*Annotated 2026-11-06:* the step is Marshall's, not Pettyjohn et al.'s. Their paper does not mention
+assignment conversion; it is the first of the six steps in Marshall's "An Unexceptional
+Implementation of First-Class Continuations" (R168).
+
 ### After Stage 2b increment 1 — the compiler tier
 
 **R15. Declining individual procedures that mention `call/cc` is unsound. The `btsearch`
@@ -1079,6 +1083,11 @@ pipeline is `expander → fully-expanded core language → compiler`, and the co
 syntax object. That document already describes "Resolution" as step 3 of *The Expansion Process*.
 Only the code disagreed.
 
+*Annotated 2026-11-06:* that reference list holds Clinger's "Hygienic Macros Through Explicit
+Renaming" (1991), not Clinger and Rees's "Macros That Work" (1991), and Dybvig, Hieb and Bruggeman's
+article is dated 1993, not 1992. Every one of the papers resolves during expansion, so the conclusion
+stands (R168).
+
 Measured before changing anything:
 
 | | |
@@ -1166,6 +1175,10 @@ continuation (1.06x), bignum (1.11x) and string (1.24x).
 → 662 ms, `earley` 2.10 → 1.59 s, `destruc` 521 → 432 ms. That is the removed cost of the old
 expansion — a `ScopedVariable` registry lookup per reference, plus allocating and walking a list to
 deliver each lambda.
+
+*Annotated 2026-11-06:* the list-based `letrec` is Oleg Kiselyov's `letrec^^`, posted in May 2001 in
+a comp.lang.scheme thread Al Petrofsky started, not Petrofsky's (R168). The same holds for the next
+paragraph.
 
 **Why this was a library/core boundary problem, not a language-choice problem.** `letrec` is a core
 form in every serious Scheme — Chez, Racket, Guile — and their expanders are written in Scheme.
@@ -4286,3 +4299,37 @@ the stack compile 1.6-2.0 times faster and run 1.11-1.44 times faster in all.
 *Consequence:* the resumable form's cost is counted in run time wherever the tier compiles. Generating
 it only when a frame is first saved is task 143
 (`benchmarks/results/interpreted-share-2026-10-18/`).
+
+**R168. Five attributions in this log and the project's documents were wrong.**
+
+Believed, and written here and in `docs/`, until each source was checked against its original on
+2026-11-06:
+
+- **Assignment conversion** was "step 1" of Pettyjohn et al.'s transformation (R14). Their ICFP 2005
+  paper never mentions it. The six steps beginning with assignment conversion are Marshall's, in "An
+  Unexceptional Implementation of First-Class Continuations". The technique itself is standard in
+  Scheme compilers since Orbit (Kranz et al., 1986), and Dybvig's 1987 thesis gives R14's own reason
+  for it.
+- **The list-based `letrec`** (R38-R39) was Al Petrofsky's. It is Oleg Kiselyov's `letrec^^`, posted
+  in May 2001 in the comp.lang.scheme thread Petrofsky started; his reply proposed a different
+  version. Pitfall 8.1 is Petrofsky's.
+- **The hygiene references.** R38 said `docs/hygiene.md`'s reference list held "Clinger and Rees
+  (1991)" and "Dybvig et al. (1992)". It holds Clinger alone, on explicit renaming, and Dybvig, Hieb
+  and Bruggeman's journal article is 1993; 1992 is the year of their Indiana technical report.
+- **The JVM/CLR document is a paper.** *A Method for Implementing First-Class Continuations on the JVM
+  and CLR (AI assisted)*, in `docs/`, was treated as a paper of Marshall's, between 2005 and 2009. It
+  is his blog post of 28 October 2025, written with an AI's help. The phrases quoted from it as his
+  ("Three Sacred Registers", "Law 3: The Hop") are from its AI-written half. His 2009 paper was
+  published as "An Unexceptional Implementation of *First-Class* Continuations", ILC 2009,
+  pp. 36-40; the PDF in `docs/` is its February preprint.
+- **Two systems' continuations.** The assessment of 2026-10-18 (§E) set aside Stopify and Loitsch's
+  exceptional continuations as "every procedure made resumable on every call". Both capture lazily on
+  the native stack, as convention B does, with restore code inside each function's one body.
+  - Loitsch proposed both B's returned sentinel (footnote 3) and its separate resumable form (§4.3),
+    two years before Marshall's paper.
+  - Thivierge and Feeley, grouped with them, is convention A.
+  - Generators and CPS, which do fit the description, Stopify measured slower than its own scheme.
+
+*Consequence:* nothing in the compiler changes; the decisions stand on their measurements, which were
+never these citations. What changes is what may be cited. Each passage above that rests on one of
+these is annotated, and the sources' verified details are in the project's research bibliography.

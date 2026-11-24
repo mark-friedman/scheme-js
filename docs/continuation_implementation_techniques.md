@@ -1,8 +1,8 @@
-# Continuation Implementation Techniques: A Summary of Three Papers
+# Continuation Implementation Techniques: Two Papers and a Blog Post
 
 ## Overview
 
-These three papers address a fundamental challenge: **how to implement first-class continuations on platforms that don't provide direct stack manipulation**. Each builds on the previous, forming a progression from theoretical foundations to practical, high-performance implementations.
+These three sources address a fundamental challenge: **how to implement first-class continuations on platforms that don't provide direct stack manipulation**. Two are papers, Pettyjohn et al. (2005) and Marshall (2009), the second building on the first. The third is a 2025 blog post by Marshall, written with an AI's help, that explains the interpreter mechanics behind his 2009 paper, including the rewind protocol the paper doesn't describe. The post is listed second below for its subject, but it came last.
 
 ---
 
@@ -27,10 +27,10 @@ These three papers address a fundamental challenge: **how to implement first-cla
 
 ---
 
-## Paper 2: "A Method for Implementing First-Class Continuations on the JVM and CLR"
-*Joe Marshall*
+## Blog post: "A Method for Implementing First-Class Continuations on the JVM and CLR (AI assisted)"
+*Joe Marshall, Abstract Heresies, 28 October 2025* — https://funcall.blogspot.com/2025/10/a-method-for-implementing-first-class.html
 
-**The Context**: This paper (discussed on lisp.org) describes the practical mechanics of implementing the Pettyjohn technique within an interpreter.
+**The Context**: A blog post, not a paper. Marshall says at its start that he explained the method to an AI and had it help write the post, and its second half is introduced as an AI-written summary. It describes the practical mechanics of implementing the Pettyjohn technique within an interpreter. The PDF in this directory is an export of the post.
 
 **The Technique: Master Loop with Unwind Events**
 
@@ -46,10 +46,10 @@ These three papers address a fundamental challenge: **how to implement first-cla
 
 ---
 
-## Paper 3: "An Unexceptional Implementation of Continuations"
-*Joe Marshall (2009)*
+## Paper 2: "An Unexceptional Implementation of First-Class Continuations"
+*Joe Marshall, International Lisp Conference (ILC 2009), pp. 36–40.* The PDF in this directory is a February 2009 preprint titled "An Unexceptional Implementation of Continuations".
 
-**The Problem**: The Pettyjohn technique works but uses exception throwing to unwind the stack. On the CLR, exception throwing is **~3,800× slower than a normal return**.
+**The Problem**: The Pettyjohn technique works but uses exception throwing to unwind the stack. On the CLR, exception throwing is **~3,800× slower than a normal return** (3,837×, in the preprint's Appendix B).
 
 **The Solution: Replace Exceptions with Sentinel Returns**
 
@@ -61,7 +61,7 @@ These three papers address a fundamental challenge: **how to implement first-cla
 
 4. **Parameter Repurposing**: Cleverly reuse the environment parameter to carry unwinding state, avoiding extra allocations.
 
-**Performance Results**: The modified C# interpreter matched or exceeded the C interpreter's performance, while heap-based continuation implementations were 3-4× slower.
+**Performance Results**: The C# interpreter matched or exceeded MIT Scheme's C interpreter (`nboyer` 3.928 s against 5.100; `earley` 0.414 s against 0.391). Common Larceny, which keeps continuations on the heap, was 4.7× and 5.7× slower than the C# interpreter on the same two programs. The often-quoted factor of three for heap against stack is Miller and Rozas's earlier measurement, which the paper quotes.
 
 **Key Insight**: The overhead of checking a flag after every return is negligible compared to exception handling overhead. Stack-based continuations dramatically outperform heap-based ones because modern CPUs have specialized hardware for stack operations.
 
@@ -69,13 +69,13 @@ These three papers address a fundamental challenge: **how to implement first-cla
 
 ## Comprehensive Comparison Table
 
-| Technique/Idea | Paper 1 (Pettyjohn) | Paper 2 (Marshall - JVM/CLR) | Paper 3 (Marshall - Unexceptional) | This Implementation |
+| Technique/Idea | Paper 1 (Pettyjohn 2005) | Blog post (Marshall 2025) | Paper 2 (Marshall 2009) | This Implementation |
 |---------------|---------------------|------------------------------|-----------------------------------|---------------------|
 | **Core Approach** | Program transformation + stack inspection | Interpreter with unwind signals | Stack-based + sentinel returns | Explicit frame stack with exception unwind |
 | **Stack Representation** | Implicit (host stack) until capture | Implicit until capture | Implicit (host stack) | **Explicit** `FSTACK` array always |
 | **Continuation Capture** | Throw exception, catch at each frame | Detect unwind event in loop | Check sentinel after each return | Copy `FSTACK` array |
 | **Unwind Mechanism** | Exception throwing | Unwind event propagation | Sentinel value return | `ContinuationUnwind` exception |
-| **Performance on Unwind** | Slow (~3800× slower than return) | Slow (same mechanism) | Fast (normal return path) | Medium (exceptions only when crossing JS boundary) |
+| **Performance on Unwind** | Exception per frame (the paper reports no measurements; Marshall later measured a throw at ~3,800× a return on the CLR) | Slow (same mechanism) | Fast (normal return path) | Medium (exceptions only when crossing JS boundary) |
 | **Normal Path Overhead** | Handler setup/teardown at calls | Minimal | Flag check after each return | None |
 | **Tail Call Support** | Via trampoline or transformation | Via trampoline | Via trampoline + boolean return | Via `step()` returning `true` |
 | **A-Normal Form** | Required for transformation | N/A (interpreter-based) | N/A (interpreter-based) | N/A (already using explicit AST nodes) |
@@ -96,20 +96,20 @@ This `scheme-js` implementation draws from all three papers but is tailored for 
 |--------------|---------------------|----------|
 | **Explicit continuation frames** (Paper 1's defunctionalized closures) | `AppFrame`, `IfFrame`, `BeginFrame`, etc. | `src/core/interpreter/frames.js` |
 | **Lazy heap allocation** (Paper 1's key insight) | Only copy `FSTACK` when `call/cc` invoked | `CallCCNode.step()` in `src/core/interpreter/ast_nodes.js` |
-| **Trampoline loop** (Papers 2 & 3) | `while (true) step()` | `src/core/interpreter/interpreter.js` |
-| **Boolean return protocol** (Paper 3) | `step()` returns `true`/`false` | All frame and node `step()` methods |
+| **Trampoline loop** (Marshall's paper and blog post) | `while (true) step()` | `src/core/interpreter/interpreter.js` |
+| **Boolean return protocol** (Marshall 2009) | `step()` returns `true`/`false` | All frame and node `step()` methods |
 | **Exception-based unwind** (Paper 1) | `ContinuationUnwind` exception | `src/core/interpreter/values.js` |
-| **Master loop catches unwind** (Paper 2) | `catch (e) { if ContinuationUnwind... }` | `src/core/interpreter/interpreter.js` |
-| **Sentinel for interop boundaries** (Paper 3 inspired) | `SentinelFrame` and `SentinelResult` | `src/core/interpreter/interpreter.js` |
+| **Master loop catches unwind** (the blog post) | `catch (e) { if ContinuationUnwind... }` | `src/core/interpreter/interpreter.js` |
+| **Sentinel for interop boundaries** (inspired by Marshall 2009) | `SentinelFrame` and `SentinelResult` | `src/core/interpreter/interpreter.js` |
 | **Common ancestor + unwind/rewind** (not in papers, but standard) | `invokeContinuation()` with `WindFrame` handling | `src/core/interpreter/frames.js` |
 
 ---
 
 ## Summary
 
-**Paper 1** provides the theoretical framework: you can implement continuations without host stack access by transforming programs and using stack inspection. **Paper 2** applies this to interpreters with a master loop. **Paper 3** optimizes by avoiding exceptions entirely.
+**Pettyjohn et al.** provide the theoretical framework: you can implement continuations without host stack access by transforming programs and using stack inspection. **Marshall's 2009 paper** applies it to an interpreter with per-call-site trampolines and avoids exceptions entirely. **His 2025 blog post** explains the same interpreter's master loop and its rewind protocol.
 
-This implementation is closest to **Paper 2's architecture** (interpreter with explicit loop and unwind handling) combined with **Paper 3's spirit** (avoid exceptions when possible, use them only when necessary). It improves on Paper 1 by never needing the ANF/fragmentation transformations — the explicit frame stack achieves the same goal more directly.
+This implementation is closest to **the blog post's architecture** (interpreter with explicit loop and unwind handling) combined with **the 2009 paper's spirit** (avoid exceptions when possible, use them only when necessary). It improves on Pettyjohn et al. by never needing the ANF/fragmentation transformations — the explicit frame stack achieves the same goal more directly.
 
 The key architectural decision in this implementation is maintaining an **explicit `FSTACK`** rather than relying on JavaScript's implicit call stack. This gives:
 
@@ -124,6 +124,6 @@ The key architectural decision in this implementation is maintaining an **explic
 
 1. Pettyjohn, G., Clements, J., Marshall, J., Krishnamurthi, S., and Felleisen, M. 2005. *Continuations from generalized stack inspection.* ICFP '05. ACM, New York, NY, 216-227.
 
-2. Marshall, J. *A Method for Implementing First-Class Continuations on the JVM and CLR.* (Available via lisp.org)
+2. Marshall, J. 2025. *A Method for Implementing First-Class Continuations on the JVM and CLR (AI assisted).* Blog post, *Abstract Heresies*, 28 October 2025. https://funcall.blogspot.com/2025/10/a-method-for-implementing-first-class.html
 
-3. Marshall, J. 2009. *An Unexceptional Implementation of Continuations.* (Presented at ILC 2009)
+3. Marshall, J. 2009. *An Unexceptional Implementation of First-Class Continuations.* Proceedings of the International Lisp Conference (ILC 2009), pp. 36–40. Association of Lisp Users.

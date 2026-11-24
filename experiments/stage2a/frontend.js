@@ -408,8 +408,10 @@ export function canCapture(node) {
  * so an assignment through one is invisible to the other. Boxing the variable
  * gives both a single shared cell.
  *
- * Pettyjohn et al. list this as the first step of their transformation, and
- * Marshall's variant keeps it. It is done here in the shared front end rather
+ * Marshall lists this as the first step of his variant of Pettyjohn et al.'s
+ * transformation ("An Unexceptional Implementation of First-Class
+ * Continuations", 2009); Pettyjohn et al.'s own paper does not mention it. It
+ * is standard in Scheme compilers since Orbit (Kranz et al., 1986). It is done here in the shared front end rather
  * than in a backend, because it is a requirement of supporting first-class
  * continuations at all and not a property of either convention.
  *

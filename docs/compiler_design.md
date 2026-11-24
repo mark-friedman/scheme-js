@@ -62,10 +62,13 @@ unwind** — Pettyjohn et al.'s generalized stack inspection, with Marshall's mo
 the thrown exception with a distinguished return value, which is what removes the technique's
 historical weakness.
 
-The alternative (A) kept every continuation frame in a JavaScript array under a trampoline. It is
-the faster-measured design in the published literature and it was rejected for a reason that is not
-about speed: **the JavaScript call stack would be one frame deep**, so DevTools could never show
-Scheme frames, and the browser would have no debugger for compiled code but a custom one. Under B, one live Scheme frame is
+The alternative (A) kept every continuation frame in a JavaScript array under a trampoline: the
+design of Gambit's JavaScript backend, which Thivierge and Feeley measured far faster than the
+exception-based native-stack compilers of the time. Measured against B, it lost on both counts that
+mattered. It was slower overall, 13.0x the interpreter against B's 17.5x, winning only the
+capture-heavy programs, by 1.2-1.5x (R10). And **the JavaScript call stack would be one frame deep**,
+so DevTools could never show Scheme frames, and the browser would have no debugger for compiled code
+but a custom one (R11). Under B, one live Scheme frame is
 one JavaScript frame, until the stack is deep enough that some move to the heap, and tail calls add
 none beyond the room below. The bake-off's probe measured that shape. Each frame shows as its Scheme
 procedure, and a source map puts it at its place in the Scheme source (*Compiled code in a stack

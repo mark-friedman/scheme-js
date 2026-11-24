@@ -14,9 +14,16 @@
  * standard input -- the repetition count, then the program's parameters and its
  * expected result, as `r7rs_harness.js` builds them -- and prints the same
  * result line the Scheme programs print.
+ *
+ * In the shell of another JavaScript engine, which has neither standard input
+ * as a stream nor `process`, it is run as a module after a script that names
+ * the program and gives its input as text (`r7rs_shell_columns.js`):
+ *
+ *     globalThis.R7RS_PLAIN_PROGRAM = 'fib';
+ *     globalThis.R7RS_INPUT = '1000\n30\n832040\n';
+ *
+ * So it imports nothing, and takes Node's `fs` only when Node runs it.
  */
-
-import fs from 'fs';
 
 /**
  * The kernels, by program name. Each takes the parameters that follow the
@@ -85,13 +92,15 @@ export const PLAIN_JS_PROGRAMS = Object.keys(KERNELS);
 /**
  * Runs one kernel as the Scheme program would be run: the count first, then
  * the parameters, then the expected result.
- * @returns {void}
+ * @param {string} name - The program.
+ * @param {string} input - Its input, as `buildInput` in `r7rs_protocol.js`
+ *   makes it.
+ * @returns {string} The result line.
  */
-function main() {
-  const name = process.argv[2];
+export function runKernel(name, input) {
   const kernel = KERNELS[name];
   if (!kernel) throw new Error(`no plain JavaScript version of ${name}`);
-  const fields = fs.readFileSync(0, 'utf8').split(/\s+/).filter(Boolean).map(Number);
+  const fields = input.split(/\s+/).filter(Boolean).map(Number);
   const [count, ...rest] = fields;
   const expected = rest[rest.length - 1];
   const params = rest.slice(0, rest.length - 1);
@@ -100,7 +109,12 @@ function main() {
   for (let i = 0; i < count; i++) result = kernel(...params);
   const seconds = (performance.now() - start) / 1000;
   const label = `${name}:${params.join(':')}:${count}`;
-  console.log(`+!CSVLINE!+plain-javascript,${label},${result === expected ? seconds : 'INCORRECT'}`);
+  return `+!CSVLINE!+plain-javascript,${label},${result === expected ? seconds : 'INCORRECT'}`;
 }
 
-if (process.argv[1] && process.argv[1].endsWith('plain_js_kernels.js')) main();
+// The globals first: under Node too, a script run before this module may give them.
+if (typeof globalThis.R7RS_PLAIN_PROGRAM === 'string') {
+  console.log(runKernel(globalThis.R7RS_PLAIN_PROGRAM, globalThis.R7RS_INPUT));
+} else if (typeof process !== 'undefined' && process.argv?.[1]?.endsWith('plain_js_kernels.js')) {
+  console.log(runKernel(process.argv[2], process.getBuiltinModule('fs').readFileSync(0, 'utf8')));
+}

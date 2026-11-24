@@ -153,12 +153,19 @@ compile the page's own code as it runs (`src/compiler/tier.scm`, attached by `sr
 │   ├── record_progress.js          # Regenerates docs/performance_progress.md
 │   ├── lib/
 │   │   ├── harness.js              # A run as the REPL runs a program, the standard libraries imported, each in a registry of its own; timing
+│   │   ├── benchmark_interpreter.js # The benchmark interpreter, built as a page builds one; no Node, so it runs in other engines' shells too
 │   │   ├── r7rs_protocol.js        # Canonical-suite protocol, apart from any interpreter: assembling, input, result line, calibration
 │   │   ├── r7rs_harness.js         # One program under this branch, in a mode: nothing compiled, interpreted, tier, up front
+│   │   ├── r7rs_program_run.js     # An assembled program run as a user's, interpreted or tiered, with its checks; no Node
 │   │   ├── r7rs_worker.js          # One measurement per child process, under a budget
 │   │   ├── r7rs_main_worker.js     # One measurement under main's interpreter, loaded from a copy of its tree
 │   │   ├── main_snapshot.js        # A branch's tree extracted once, by commit, for r7rs_main_worker.js
 │   │   ├── r7rs_columns.js         # compare_r7rs.js's columns: how each configuration or Scheme builds, runs, and tells its clock
+│   │   ├── r7rs_shell_columns.js   # The Schemes on JavaScript on V8, SpiderMonkey and JavaScriptCore: --columns engines
+│   │   ├── js_shell_host.js        # What an engine's shell lacks of the host the programs expect: console, UTF-8, files after Node's fs, a Node to look like
+│   │   ├── r7rs_shell_driver.mjs   # Runs one program interpreted or tiered in a shell, through r7rs_program_run.js
+│   │   ├── r7rs_shell_embedded.mjs # Runs one program under BiwaScheme or LIPS in a shell, from their ES module builds
+│   │   ├── r7rs_hoot_driver.mjs    # Runs one program Hoot compiled to WebAssembly, under Node or in a shell, through Hoot's runtime
 │   │   ├── bundle_worker.js        # One benchmark through the page's entry, source or bundled, in a process of its own
 │   │   ├── r7rs_compare.js         # Cross-implementation arithmetic: per-class ratios, medians, a saved run's records
 │   │   ├── corpus_libraries.js     # The corpus's libraries and test programs, and a resolver over them and the bundle
@@ -178,7 +185,7 @@ compile the page's own code as it runs (`src/compiler/tier.scm`, attached by `sr
 │       ├── src/*.scm               # 52 programs, verbatim, plus common.scm and upstream's preludes and
 │       │                           #   postludes for Gambit, Racket, Petite Chez, Chibi and Guile; and
 │       │                           #   sjscompiler.scm, ours, made by sjscompiler/make.scm
-│       ├── preludes/               # Preludes of ours, for the Schemes without one of upstream's here: BiwaScheme, LIPS, Kawa
+│       ├── preludes/               # Preludes of ours, for the Schemes without one of upstream's here: BiwaScheme, LIPS, Kawa, Hoot
 │       ├── sjscompiler/            # This implementation's compiler as a program of the suite
 │       │   ├── make.scm            # Makes it from src/compiler/, its corpus and expected answer, and each Scheme's glue
 │       │   ├── host.scm            # Stand-ins for what the compiler takes from the JavaScript host: weak tables, properties
@@ -538,7 +545,8 @@ compile the page's own code as it runs (`src/compiler/tier.scm`, attached by `sr
 │   ├── macro_debugging.md          # Macro troubleshooting guide
 │   ├── architecture.md             # High-level architecture
 │   ├── corpus_decline_results.md   # Why the compiler tier declines procedures in real R7RS code
-│   └── REFERENCES.md               # Academic references
+│   ├── REFERENCES.md               # Academic references
+│   └── research/                   # Material for articles and papers on the compiler: ideas, novelty, influences, related work, verified bibliography (references.bib), method, results; sources/ holds the evidence
 │
 └── web/
     ├── ui.html                     # Browser REPL + test runner

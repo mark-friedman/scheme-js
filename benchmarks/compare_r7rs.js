@@ -31,8 +31,9 @@
  * Petite Chez, Chibi, Guile, Kawa, BiwaScheme, LIPS and plain JavaScript.
  * `--columns` chooses them: `default`, the two of ours this script has always
  * measured beside Gambit, Racket and plain JavaScript; `stock`, every
- * configuration of ours a user can run beside every other Scheme; `all`; or
- * names.
+ * configuration of ours a user can run beside every other Scheme; `engines`,
+ * every Scheme on JavaScript on each of V8, SpiderMonkey and JavaScriptCore
+ * (`lib/r7rs_shell_columns.js`); `all`; or names.
  *
  * ## Measurement
  *
@@ -64,12 +65,12 @@
  * each finished cell, its samples and their median. `--resume` measures only
  * the cells the file lacks, so a run of hours survives being stopped, and with
  * `--again` measures the programs chosen again, whose new cells replace the old;
- * `--report-only FILE` reports from such a file, and `--markdown FILE` writes
+ * `--report-only FILE[,FILE...]` reports from such files, read as one, and `--markdown FILE` writes
  * the report as Markdown too.
  *
  * Usage: node benchmarks/compare_r7rs.js [--profile default|full] [--target SECONDS]
- *          [--only name,name] [--columns default|stock|all|name,name] [--budget SECONDS]
- *          [--out FILE.jsonl] [--resume [--again]] [--report-only FILE.jsonl] [--markdown FILE.md]
+ *          [--only name,name] [--columns default|stock|engines|all|name,name] [--budget SECONDS]
+ *          [--out FILE.jsonl] [--resume [--again]] [--report-only FILE.jsonl[,FILE.jsonl...]] [--markdown FILE.md]
  *          [--main-src DIR] [--lips PATH] [--max-load N] [--probe]
  *          [--tiers interpreter,compiled] [--ours RUN_R7RS_OUTPUT]
  *
@@ -90,7 +91,16 @@ import { fileURLToPath } from 'url';
 
 import { selectBenchmarks } from './r7rs/manifest.js';
 import { calibrate, checkResolution } from './lib/r7rs_protocol.js';
-import { COLUMNS, GROUPS, PROGRESSION, makeProbeSuite } from './lib/r7rs_columns.js';
+import {
+  COLUMNS as STOCK_COLUMNS, GROUPS as STOCK_GROUPS, PROGRESSION, hootInstall, makeProbeSuite
+} from './lib/r7rs_columns.js';
+import { ENGINE_GROUPS, ENGINE_HINTS, SHELL_COLUMNS, engineVersions } from './lib/r7rs_shell_columns.js';
+
+/** Every column: the stock ones, then each JavaScript-based Scheme on each engine. @type {Array<Object>} */
+const COLUMNS = [...STOCK_COLUMNS, ...SHELL_COLUMNS];
+
+/** Every group the report sets ours beside others in. @type {Array<Object>} */
+const GROUPS = [...STOCK_GROUPS, ...ENGINE_GROUPS];
 import { ensureSnapshot } from './lib/main_snapshot.js';
 import {
   extractJsonResults, intervalsByClass, median, oursFromR7rsResults, rowsFromRecords, spread, summarizeColumns
@@ -128,7 +138,8 @@ const COLUMN_SETS = {
   default: ['sjs-libsrc', 'sjs-upfront', 'gambit-gsi', 'racket', 'gambit-js', 'gambit-c', 'plain-js'],
   stock: ['sjs-main', 'sjs-pure', 'sjs-interp', 'sjs-tier', 'sjs-upfront', 'sjs-ahead',
     'gambit-gsi', 'gambit-js', 'gambit-c', 'racket', 'racket-jit', 'racket-interp', 'chez', 'petite',
-    'chibi', 'guile', 'guile-interp', 'kawa', 'biwascheme', 'lips', 'plain-js'],
+    'chibi', 'guile', 'guile-interp', 'kawa', 'hoot', 'biwascheme', 'lips', 'plain-js'],
+  engines: SHELL_COLUMNS.map((c) => c.name),
   all: COLUMNS.map((c) => c.name)
 };
 
@@ -156,7 +167,8 @@ const HINTS = {
   'guile-interp': ['guile', 0.02],
   'gambit-js': ['gambit-c', 0.05],
   'gambit-gsi': ['gambit-c', 0.01],
-  'lips': ['biwascheme', 0.2]
+  'lips': ['biwascheme', 0.2],
+  ...ENGINE_HINTS
 };
 
 /**
@@ -221,7 +233,10 @@ function versions() {
       + ' (java.lang.System:getProperty "java.vm.name")))']),
     biwascheme: ask(process.execPath, [biwas ?? '', '--version']),
     // LIPS reports itself as a list of features, its release one line of it.
-    lips: lips ? ask(process.execPath, [lips, '--version'], (lines) => lines.find((l) => l.startsWith('(release'))) : ''
+    lips: lips ? ask(process.execPath, [lips, '--version'], (lines) => lines.find((l) => l.startsWith('(release'))) : '',
+    // Hoot names its version in its tree; its runtime's speed is the engine's.
+    hoot: (() => { const hoot = hootInstall(); return hoot ? `${hoot.version} (${hoot.tree})` : ''; })(),
+    ...engineVersions()
   };
 }
 
@@ -534,7 +549,10 @@ function report(records) {
  */
 function main() {
   if (REPORT_ONLY) {
-    const text = report(readRecords(REPORT_ONLY));
+    // Several files, separated by commas, are read as one: a column measured
+    // afterwards joins a stocktake's report without its records being copied
+    // into the stocktake's file.
+    const text = report(REPORT_ONLY.split(',').flatMap((file) => readRecords(file)));
     console.log(text);
     if (MARKDOWN) fs.writeFileSync(MARKDOWN, text);
     return;

@@ -70,6 +70,7 @@ The system is to be as much Scheme as it can be, the interpreter as much as the 
   | `docs/compiler_plan_completed.md` | **append-only** | every completed compiler task, one line each |
   | `docs/compiler_findings.md` | **append-only** | only what we believed that turned out to be false |
   | `CHANGES.md` | **append-only** | what happened, increment by increment |
+  | `docs/research/` | rewritable | material for articles and papers about the compiler: ideas, influences, related work, a verified bibliography, results; a snapshot as of the commit its README names |
   | `docs/archive/` | frozen | finished work kept for the record, not maintained |
 
   An entry that records no falsification belongs in `CHANGES.md`, not the findings log. Never rewrite an append-only document; annotate the superseded passage instead.
@@ -78,4 +79,4 @@ The system is to be as much Scheme as it can be, the interpreter as much as the 
 ## Tools
 ### Scheme Conformance
 - **Execution Based Conformance**: You can use the website at https://try.scheme.org/ to execute any Scheme code on a standard implementation.  This is not a substitute for testing, but it can be helpful for debugging or if you're unsure about the behavior of a Scheme language feature.
-- **Standard Documentation Based Conformance**: The R7RS-small standard is available in `docs/r7rs-small.pdf`.  It is the primary reference for Scheme language features and behavior.
+- **Standard Documentation Based Conformance**: The R7RS-small standard is available in `docs/r7rs-small errata-corrected.pdf`.  It is the primary reference for Scheme language features and behavior.

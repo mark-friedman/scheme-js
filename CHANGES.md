@@ -3435,6 +3435,9 @@ Implemented Al Petrofsky's elegant list-based approach:
 
 Credit: [Al Petrofsky (comp.lang.scheme)](https://groups.google.com/g/comp.lang.scheme/c/FB1HgUx5d2s)
 
+*Annotated 2026-11-06:* this `letrec` is Oleg Kiselyov's `letrec^^`, posted in the thread linked above,
+which Al Petrofsky started; Petrofsky's own reply proposed a different version (R168).
+
 ## Changes
 
 ### [src/core/scheme/macros.scm](./src/core/scheme/macros.scm)
@@ -4367,6 +4370,8 @@ and it matters because code size matters for browser delivery.
   one, so assignments through one are invisible to the other. The `threads` benchmark silently
   returned 0 instead of 4000 until local mutable variables were boxed. Pettyjohn et al. list this as
   step 1 of their transformation.
+  *Annotated 2026-11-06:* the step is Marshall's (2009), not Pettyjohn et al.'s, whose paper does not
+  mention it (R168).
 - **Continuation cost was not the risk it was framed as.** Stage 0 had already shown our
   continuations were relatively healthy; the bake-off confirms the conventions differ by only
   1.2–1.5x there, against up to 3.3x on the normal path.
@@ -4995,6 +5000,9 @@ Every system in `docs/hygiene.md`'s own reference list — Kohlbecker et al. (19
 never sees a syntax object. That document already lists "Resolution" as step 3 of *The Expansion
 Process*; only the code disagreed.
 
+*Annotated 2026-11-06:* the list holds Clinger's paper on explicit renaming, not Clinger and Rees's,
+and Dybvig, Hieb and Bruggeman's article is 1993 (R168).
+
 Measured before changing anything: **3,966 `ScopedVariable` evaluations across the full test suite,
 and not one found a scoped binding.** The identifiers are `car`, `cdr`, `list` and `memv` — ordinary
 stdlib globals arriving from macro templates. The misses aren't luck: locals are alpha-renamed, so a
@@ -5022,6 +5030,9 @@ A named `let` expands to `((letrec ((tag (lambda ...))) tag) val ...)`, and `let
 Petrofsky's list-based method, binding the loop variable to `'undefined` and delivering its lambda
 through `(car temp)`. No local analysis can see that. `sum`, `nqueens` and `puzzle` still compile
 nothing.
+
+*Annotated 2026-11-06:* the list-based `letrec` here and below is Oleg Kiselyov's `letrec^^`, not
+Petrofsky's (R168).
 
 The macro's own comment says the list-based form is *"critical for correct call/cc behavior"* — it
 implements R7RS `letrec` (all inits before any assignment) rather than `letrec*`. So this is an
@@ -16597,6 +16608,95 @@ need design decisions, which go to the user.
 
 JavaScript under `src/`: none. `benchmarks/run_tier.js` is a benchmark.
 
+# A research dossier on the compiler (2026-11-06)
+
+`docs/research/` gathers, as material for articles and papers, what the compiler work did and why:
+
+- its main ideas, as the code implements them, with excerpts of generated JavaScript;
+- the interpreter it builds on;
+- what may be new and what is not;
+- every influence, tagged by how it was actually used;
+- about ninety ideas weighed and not used, with their reasons;
+- a comparison with the nearest prior systems;
+- a verified bibliography of 130 entries (`references.bib`);
+- how the work was planned and measured;
+- how it was built with Claude Code;
+- the results and a timeline.
+
+**Sources.**
+
+- **References** were recovered from the transcripts of every Claude Code session since 2026-09-18,
+  and from the repository's documents and code comments. The evidence, with the 36 web lookups made
+  during the work, is in `docs/research/sources/`.
+- **Each reference** was verified on the web for authors, title, venue, year and DOI.
+- **The prior systems nearest the design** were read for the comparison: Pettyjohn et al., Marshall,
+  Loitsch, Thivierge and Feeley, Stopify and Whalesong.
+
+**What verification found** (listed in `docs/research/bibliography.md` and `notes_for_writing.md`;
+nothing in the existing documents or code was changed):
+
+- **The "(AI assisted)" continuation PDF** in `docs/` is Joe Marshall's 2025 blog post, written with
+  an AI's help, not a paper.
+- **Assignment conversion** is the first of Marshall's steps, not Pettyjohn et al.'s (R14 says theirs).
+- **The list-based `letrec`** credited to Petrofsky is Oleg Kiselyov's.
+- **Loitsch 2007 and Stopify** capture lazily on the native stack, the same family as convention B,
+  not "every procedure made resumable on every call" as the second assessment has it. Loitsch
+  proposed both the returned sentinel and the resumable twin.
+- **The bake-off found convention B faster overall,** not only more debuggable (R10), though
+  `compiler_design.md` reads otherwise.
+- **The source-map scopes format** the compiler writes has since been revised.
+
+JavaScript under `src/`: none.
+
+# The citation errors the research dossier found, corrected (2026-11-06)
+
+With Mark's go-ahead, the errors found by verifying every reference for `docs/research/` were
+corrected. The findings log gained R168, which records them as beliefs that turned out false.
+
+**Rewritable documents, corrected in place:**
+
+- **`docs/continuation_implementation_techniques.md`.**
+  - The "(AI assisted)" JVM/CLR document is Joe Marshall's blog post of 28 October 2025, written with
+    an AI's help. It is no longer "Paper 2", no longer placed between 2005 and 2009, and no longer said
+    to be on lisp.org.
+  - Marshall's 2009 paper carries its published title, *An Unexceptional Implementation of
+    First-Class Continuations*, with ILC 2009 and its pages.
+  - The "3-4× slower" heap figure is replaced by what the paper reports.
+  - The "~3800×" figure is no longer credited to Pettyjohn et al., whose paper reports no measurements.
+- **`docs/core-interpreter-implementation-citations.md`.** "Three Sacred Registers", "beating heart"
+  and "Law 3: The Hop" are attributed to the post's AI-written summary, and the paper is named as the
+  source to cite.
+- **`docs/REFERENCES.md` and `docs/README.md`.** The three PDFs are described as what they are.
+- **`docs/compiler_design.md`.** Convention A lost the bake-off on speed (R10) as well as on
+  visibility (R11). The text had read as if it lost on visibility alone.
+- **`CLAUDE.md`.** It pointed at `docs/r7rs-small.pdf`, which does not exist.
+
+**Comments corrected:**
+
+- `src/core/scheme/macros.scm` credits the list-based `letrec` to Oleg Kiselyov (`letrec^^`, May
+  2001), not Al Petrofsky.
+- `experiments/stage2a/frontend.js` credits assignment conversion as a first step to Marshall, not
+  Pettyjohn et al.
+
+**Annotated, not rewritten:**
+
+- **`docs/compiler_findings.md`:** R14 (assignment conversion), R38 (the hygiene references: Clinger
+  alone, Dybvig, Hieb and Bruggeman 1993) and R38-R39 (the list-based `letrec`).
+- **`CHANGES.md`:** the four passages repeating those attributions.
+- **`docs/compiler_assessment_2026-10-18.md`.**
+  - §E grouped Stopify's and Loitsch's lazy native-stack schemes with "every procedure made resumable
+    on every call".
+  - Three source entries are annotated: the ECOOP 2016 preprint link, Thivierge and Feeley's title and
+    DOI, and Würthinger et al. at DLS 2012.
+
+`macros.scm`'s comment is part of its source fingerprint, so `npm test` rebuilt the prebuilt tables:
+`bundled_libraries.js`, and `compiled_libraries.js` with its map, whose fingerprint and generated
+parameter names changed. Node: 10,015 passed, 0 failed, 8 skipped. The browser suite was not run; the
+only source change is to comments.
+
+JavaScript under `src/`: none (`npm run audit:languages -- 4f6d37d`: Scheme +3/-1, JavaScript 0/0;
+generated files left out).
+
 # Task 144: source map scopes in the current draft of ECMA-426 (2026-11-07)
 
 Asked for 2026-11-07: bring the scopes our source maps give a debugger up to the current scopes
@@ -16682,5 +16782,105 @@ reporting its variance.
   and charts in `benchmarks/results/stock-2026-11-07.{jsonl,md,html}`; a note in the plan.
 - **The page check** launched Chrome's headless shell, which the pin to Chrome 157 left uninstalled;
   `check_page.mjs` now launches headless Chrome itself.
+
+JavaScript under `src/`: none.
+
+# The Schemes on JavaScript on SpiderMonkey and JavaScriptCore, made ready (2026-11-23)
+
+Every figure the comparison has made is V8's, and much of the compiler's work has followed what V8
+rewards. Task 145 runs every Scheme on JavaScript on Firefox's and Safari's engines as well, to say
+which gains are V8's alone and how this implementation stands among the others where V8's choices
+do not apply. Made ready here, not yet run: the run waits for a quiet machine.
+
+- **The shells**, SpiderMonkey 162.0b1 and JavaScriptCore at WebKit 327649, installed by jsvu under
+  `~/.jsvu`, 189 MB.
+- **`--columns engines`** (`benchmarks/lib/r7rs_shell_columns.js`): seven Schemes on three engines,
+  `<scheme>-<engine>`, the engines `node`, `sm` and `jsc`; ours interpreted, tiered and built ahead
+  of time, Gambit's JavaScript, BiwaScheme, LIPS and plain JavaScript. A group for each engine in
+  the report, each shell column calibrated from its Scheme on Node, and the shells' versions in the
+  session record.
+- **A shell has no Node**, so a run is scripts run in turn in one global: the harness's, giving the
+  program its count, input or file as globals; `js_shell_host.js`, giving `console` where missing,
+  UTF-8 `TextEncoder` and `TextDecoder`, `performance.timeOrigin` and reading a file; then the
+  program. Gambit's runtime knows Node and the browser only, so it runs as a page, its input given
+  to `prompt`; BiwaScheme and LIPS run from their ES module builds, each given the little of a
+  browser it reads as it loads (`r7rs_shell_embedded.mjs`). The `node` columns run the same scripts.
+- **Ours from the source tree:** the harness's interpreter setup moved out of `harness.js` to
+  `benchmark_interpreter.js`, and its run of a program as `interp` or `tier` out of
+  `r7rs_harness.js` to `r7rs_program_run.js`, neither importing anything of Node, so that
+  `r7rs_shell_driver.mjs` runs a program in a shell through the code that runs it under Node. A
+  build ahead of time reads its count from the global `R7RS_COUNT` (`countFromGlobal`), so one build
+  serves every engine and count; `plain_js_kernels.js` imports nothing and runs from globals too.
+- **Tried, not measured:** five small programs once on every column, and `nqueens` end to end
+  through the harness at a 0.05-second target. Every answer was right, but for `read1`, which opens a
+  file: no Scheme here can in a shell, and Gambit, as a page, cannot under Node either.
+- **Not drawn:** the chart page and the dashboard are made for the stock columns and show nothing of
+  an engines run; its report is the markdown.
+- **Tests:** `tests/unit/r7rs_shell_columns_tests.js`, 29: each engine's command line, the columns
+  and groups, the host file in a context with only what a shell has, Gambit's `prompt`, the count
+  read from a global, the plain kernels without Node, and the shells where installed.
+
+JavaScript under `src/`: none.
+
+# Hoot, files in the shells, and every program tried once on every engine (2026-11-24)
+
+Asked for 2026-11-23: Hoot added to the comparison and to the stocktake of 2026-11-07, and the
+engine columns checked on the stocktake's programs. No timing was run: that waits for a quiet
+machine.
+
+- **Hoot 0.10.0**, Spritely's compiler of Guile to WebAssembly, built from its release tarball
+  under `~/.cache/guile-hoot` with Guile 3.0.11 (Homebrew's tap for it was not trusted). A stock
+  column `hoot`, in *Compiled, on V8*, and engine columns `hoot-node`, `hoot-sm`, `hoot-jsc`.
+  `r7rs_hoot_driver.mjs` loads Hoot's `reflect.js` and runs the program's WebAssembly, under Node
+  with `--experimental-wasm-exnref`, in the shells as they are. Hoot takes exactly one import
+  form, first, so its prelude (`preludes/Hoot-prelude.scm`) goes after it
+  (`preludeAfterImports`) and the glue's imports join the program's (`mergeGlueImports`).
+- **Hoot's bugs, found by the suite:** SRFI 60's `bit-set?` gives an integer, 0 for a clear bit,
+  which Scheme reads as true; `bitwise-and` of a bignum and a negative fixnum is wrong (`(bitwise-and
+  (expt 2 48) -1)` is 0); SRFI 13's `string-every` is syntax, not a procedure. `sjscompiler`'s glue
+  for Hoot (`make.scm`'s `hoot` entry) takes the three from the reference and Scheme-JS.
+- **Files in the shells.** `js_shell_host.js` makes the part of Node's `fs` the Schemes use --
+  synchronous and callback forms, descriptors 0 to 2 as input and output -- from each shell's
+  reading and writing of a whole file, and `shellNodeSurface` gives a `process` naming Node with it,
+  through which ours and Hoot open files. Gambit, run as a page, is given it as a page's `fs`, with
+  the run's directory as its address; LIPS by `lips.set_fs`. BiwaScheme still has no file ports.
+- **Gambit's libraries, linked in.** Under Node, Gambit loads an imported SRFI from its
+  installation's `~~lib` at run time; as a page its `~~lib` is the page's directory, so
+  `sjscompiler` stopped at its import of SRFI 13. `buildGambit` now links each SRFI a program
+  imports, with those it needs, into the program (`gambitLibraries`). Compiled so, Gambit 4.9.5
+  gets SRFI 13's `string-every` wrong ("Operator is not a PROCEDURE"), where `gsi` runs it, so the
+  cell fails, on Gambit. And a page's Gambit reports an error only in what it asks `prompt` to
+  show, once the input is used up, which the surface now sends to stderr: the errors read as the
+  stocktake's, not `process exiting with code=0`.
+- **Found in passing:** the stocktake's `gambit-js` column, under Node, takes SRFI 1, 13 and 14 from
+  `/usr/local/Gambit`, a Gambit 4.9.4 installed in 2022, as source that the program's own
+  interpreter runs; only `sjscompiler` imports them, so its Gambit cell runs those procedures
+  interpreted.
+- **Every program once on every engine column** (one iteration, 60 s each), correct out of the 52
+  the stocktake runs (`read0` is blocked):
+
+  | Scheme | Node | SpiderMonkey | JavaScriptCore | not run, and why |
+  |---|---|---|---|---|
+  | ours, interpreted | 51 | 51 | 52 | `gcbench` over 60 s (104 s in the stocktake) |
+  | ours, the tier | 52 | 51 | 52 | `cpstak` on SpiderMonkey: too much recursion |
+  | ours, ahead of time | 52 | 51 | 52 | `maze` on SpiderMonkey: too much recursion |
+  | Hoot | 52 | 52 | 52 | |
+  | Gambit | 47 | 48 | 48 | `graphs`, `matrix`, `sjscompiler`: Gambit's errors; `equal` over budget; `quicksort` overflows V8's stack only |
+  | BiwaScheme | 30 | 29 | 30 | as in the stocktake; `browse` over 60 s on SpiderMonkey |
+  | LIPS | 22 | 22 | 23 | as in the stocktake, but at 60 s seven more over budget and `lattice` within it |
+
+  Plain JavaScript's kernels were not in this pass. SpiderMonkey's stack is the one new failure of
+  ours, and a finding for the compiler (the plan, task 145): compiled code uses up to 65,536 slots of
+  JavaScript stack before its frames move to the heap (`compiledStack` in
+  `src/core/interpreter/unwind.js`), a budget sized on V8, and a frame of our generated code costs
+  more on SpiderMonkey, though its shell recurses deeper than Node in a plain function (21,566 calls
+  against 9,542).
+- **The 2026-11-07 stocktake, with Hoot:** measured into a file of its own and read with the
+  stocktake's, as `sjscompiler` joined the first, now that `--report-only` and the page's export take
+  several files.
+- **Tests:** `tests/unit/r7rs_shell_columns_tests.js`, 60 (31 more: Hoot's columns and assembly, the
+  host's files on SpiderMonkey's and JavaScriptCore's reading, standard input and output, the
+  callback forms, Gambit's and Hoot's surfaces, Gambit's error on stderr, its libraries' order);
+  `r7rs_protocol_tests.js` 46, `r7rs_compare_tests.js` 30, `sjscompiler_tests.js` 4.
 
 JavaScript under `src/`: none.

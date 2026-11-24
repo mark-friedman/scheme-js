@@ -228,6 +228,29 @@ export function withGlue(source, glue) {
 }
 
 /**
+ * A program and its glue given one import declaration between them: the
+ * library specifications of the glue's `(import ...)`, if it has one, added to
+ * the program's, for a Scheme, Hoot, that takes a program only if it begins
+ * with its one import declaration.
+ * @param {string} source - The program.
+ * @param {string} glue - The glue, or "".
+ * @returns {{source: string, glue: string}} The program, its declaration
+ *   grown, and the glue without its own.
+ */
+export function mergeGlueImports(source, glue) {
+  const own = importExtent(source);
+  const theirs = importExtent(glue);
+  if (own === null || theirs === null) return { source, glue };
+  const declaration = glue.slice(theirs.start, theirs.end).trimEnd();
+  const specifications = declaration.slice('(import'.length, -1);
+  const close = source.slice(0, own.end).lastIndexOf(')');
+  return {
+    source: `${source.slice(0, close)}\n       ${specifications.trim()}${source.slice(close)}`,
+    glue: glue.slice(0, theirs.start) + glue.slice(theirs.end)
+  };
+}
+
+/**
  * Reads one of the suite's own files: `common.scm`, `common-postlude.scm`, or
  * an implementation's prelude or postlude.
  * @param {string} file - File name, under the suite's `src/`.
@@ -372,24 +395,30 @@ const EMBEDDED_READ = `(define %bench-read read)
  *
  * Built so, a program runs at one count. With `countFromEnvironment` the count
  * is instead read, as it starts, from the environment variable `R7RS_COUNT`,
- * so that one build serves every count calibration asks for.
+ * so that one build serves every count calibration asks for. With
+ * `countFromGlobal` it is read from the JavaScript global `R7RS_COUNT`, which
+ * a free name of a program's is looked up in: the shells of other JavaScript
+ * engines have no environment variables to read (`r7rs_shell_columns.js`).
  *
  * @param {string} name - Program name.
  * @param {string|null} params - Replacement parameters, or null for canonical.
  * @param {number} count - Repetitions, unless `countFromEnvironment`.
  * @param {string} implName - Implementation name for the CSV line.
  * @param {string} [dir] - Suite directory.
- * @param {{countFromEnvironment: (boolean|undefined), scheme: (string|null|undefined)}} [options] -
+ * @param {{countFromEnvironment: (boolean|undefined), countFromGlobal: (boolean|undefined),
+ *   scheme: (string|null|undefined)}} [options] -
  *   Options; `scheme` is whose glue to take, this implementation's unless
  *   told otherwise.
  * @returns {string} Complete Scheme source, a program with import declarations.
  */
 export function assembleAhead(name, params, count, implName, dir = R7RS_DIR, options = {}) {
   const imports = importsOf(programSource(name, dir));
-  const input = buildInput(name, params, options.countFromEnvironment ? 1 : count, dir);
+  const input = buildInput(name, params, options.countFromEnvironment || options.countFromGlobal ? 1 : count, dir);
   const data = options.countFromEnvironment
     ? `(define %bench-input (cons (string->number (%bench-getenv "R7RS_COUNT")) (cdr '(${input}\n))))`
-    : `(define %bench-input '(${input}\n))`;
+    : options.countFromGlobal
+      ? `(define %bench-input (cons R7RS_COUNT (cdr '(${input}\n))))`
+      : `(define %bench-input '(${input}\n))`;
   return [
     imports,
     ...(options.countFromEnvironment
@@ -433,12 +462,16 @@ export function assembleEmbedded(name, params, count, prelude, dir = R7RS_DIR, s
  * shared postlude. Its input is given on standard input.
  * @param {string} name - Program name.
  * @param {{prelude: (string|null|undefined), ownPrelude: (string|undefined), postlude: (string|null|undefined),
- *   stripImports: (boolean|undefined)}} wrapper -
+ *   stripImports: (boolean|undefined), preludeAfterImports: (boolean|undefined)}} wrapper -
  *   The implementation's prelude and postlude files under the suite's `src/`,
  *   or, for a Scheme whose upstream prelude is not vendored, a prelude of this
- *   project's under the suite's `preludes/`; and whether its programs are
+ *   project's under the suite's `preludes/`; whether its programs are
  *   given without their `(import ...)`, as upstream's runner gives them to the
- *   Schemes that do not take R7RS libraries.
+ *   Schemes that do not take R7RS libraries; and whether the prelude goes
+ *   after the program's import declaration rather than before it, for a
+ *   Scheme, Hoot, that takes a program only if it begins with its one import
+ *   declaration -- the glue's imports, then, joining the program's
+ *   (`mergeGlueImports`).
  * @param {string} [dir] - Suite directory.
  * @param {string|null} [scheme] - Whose glue to take, or none: the program's
  *   glue goes after its import declaration, or where it was, and the
@@ -452,9 +485,12 @@ export function assembleUpstream(name, wrapper, dir = R7RS_DIR, scheme = null) {
     ?? (wrapper.prelude ? suiteFile(wrapper.prelude, dir)
       : wrapper.ownPrelude ? fs.readFileSync(path.join(dir, 'preludes', wrapper.ownPrelude), 'utf8')
         : '');
+  let glue = programGlue(name, scheme, dir);
+  let program = wrapper.stripImports ? withoutImports(source) : source;
+  if (wrapper.preludeAfterImports) ({ source: program, glue } = mergeGlueImports(program, glue));
   return [
-    prelude,
-    withGlue(wrapper.stripImports ? withoutImports(source) : source, programGlue(name, scheme, dir)),
+    wrapper.preludeAfterImports ? '' : prelude,
+    withGlue(program, wrapper.preludeAfterImports ? [glue, prelude].filter(Boolean).join('\n') : glue),
     suiteFile('common.scm', dir),
     wrapper.postlude ? suiteFile(wrapper.postlude, dir) : '',
     suiteFile('common-postlude.scm', dir)

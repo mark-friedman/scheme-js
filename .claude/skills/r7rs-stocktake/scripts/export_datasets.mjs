@@ -61,9 +61,21 @@ const COLUMN_META = [
   ['guile', 'Guile: compiled (-O3)', 'other', 'adaptive', 'native'],
   ['guile-interp', 'Guile: interpreter', 'other', 'interpreter', 'native'],
   ['kawa', 'Kawa: compiled to JVM bytecode', 'other', 'adaptive', 'JVM'],
+  ['hoot', 'Hoot: compiled to WebAssembly', 'other', 'compiled', 'V8'],
   ['biwascheme', 'BiwaScheme: interpreter', 'other', 'interpreter', 'V8'],
   ['lips', 'LIPS: interpreter', 'other', 'interpreter', 'V8'],
-  ['plain-js', 'Plain JavaScript', 'other', 'compiled', 'V8']
+  ['plain-js', 'Plain JavaScript', 'other', 'compiled', 'V8'],
+  // Each Scheme on JavaScript on each engine (`benchmarks/lib/r7rs_shell_columns.js`).
+  ...[['node', 'V8'], ['sm', 'SpiderMonkey'], ['jsc', 'JavaScriptCore']].flatMap(([engine, host]) => [
+    ['sjs-interp', 'Scheme-JS: program interpreted', 'ours', 'interpreter'],
+    ['sjs-tier', 'Scheme-JS: compiler tier', 'ours', 'adaptive'],
+    ['sjs-ahead', 'Scheme-JS: built ahead of time', 'ours', 'compiled'],
+    ['gambit-js', 'Gambit: compiled to JavaScript', 'other', 'compiled'],
+    ['hoot', 'Hoot: compiled to WebAssembly', 'other', 'compiled'],
+    ['biwascheme', 'BiwaScheme: interpreter', 'other', 'interpreter'],
+    ['lips', 'LIPS: interpreter', 'other', 'interpreter'],
+    ['plain-js', 'Plain JavaScript', 'other', 'compiled']
+  ].map(([family, label, who, kind]) => [`${family}-${engine}`, `${label}, on ${host}`, who, kind, host]))
 ];
 
 /**
