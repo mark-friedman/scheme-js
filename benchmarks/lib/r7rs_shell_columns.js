@@ -28,9 +28,10 @@
  *  2. a script the harness writes for the run, which gives the program what
  *     it would otherwise read -- its count, its input, the file to run -- as
  *     JavaScript globals, and the host each Scheme looks for: for this
- *     implementation and Hoot, which check for Node and then ask it for `fs`,
- *     a `process` that answers (`NODE_SURFACE`); for the Schemes that know
- *     only Node and the browser, a little of a browser's surface
+ *     implementation, Hoot and Gambit, which check for Node and then ask it
+ *     for its modules, a `process` and a `require` that answer
+ *     (`NODE_SURFACE`); for BiwaScheme and LIPS, which take a `process` for
+ *     Node and look for more of it, a little of a browser's surface
  *     (`BROWSER_SURFACE`), with the files of the first;
  *  3. the program, or the module that runs it.
  *
@@ -38,8 +39,9 @@
  * `--import`, the first not at all, since Node has all of it -- so that each
  * Scheme's figures on the three engines come from one way of running it. They
  * are not the stock columns' figures: `sjs-ahead` reads its count from a
- * global, `gambit-js` runs as a page, not as Node, and `biwascheme` and
- * `lips` run their ES module builds, not their command-line programs.
+ * global, `gambit-js` links the SRFIs it imports rather than loading them as
+ * it runs, and `biwascheme` and `lips` run their ES module builds, not their
+ * command-line programs.
  *
  * ## The Schemes
  *
@@ -51,10 +53,11 @@
  *    `node repl.js --build`, once for all three engines, its count read from
  *    the global `R7RS_COUNT`.
  *  - `gambit-js`: Gambit's upstream program, compiled with
- *    `gsc -target js -exe`, once for all three. Gambit's JavaScript runtime
- *    knows two hosts, Node and the browser, so it is run as a page: with a
- *    `window`, and `prompt`, by which its console reads standard input in a
- *    browser, giving the program's input a line at a time.
+ *    `gsc -target js -exe`, once for all three, with the SRFIs it imports
+ *    linked in. Gambit's JavaScript runtime knows two hosts, Node and the
+ *    browser, and takes Node's path wherever there is no `window`: in a shell,
+ *    the `require` of `NODE_SURFACE`, its input `R7RS_INPUT` read as standard
+ *    input through `shellFs`.
  *  - `hoot`: Hoot's build of upstream's program to WebAssembly, once for all
  *    three, run by `r7rs_hoot_driver.mjs` through Hoot's runtime, its input
  *    on standard input: Node's, or in a shell `R7RS_INPUT` read as standard
@@ -83,9 +86,12 @@ import {
   R7RS_DIR, assembleAhead, assembleEmbedded, assembleUpstream, buildInput, workingDirectory
 } from './r7rs_protocol.js';
 import {
-  BUILD_MS, HOOT_DRIVER, HOOT_NODE_FLAGS, HOOT_WRAPPER, buildHoot, hootInstall, onPath, realPathOf, runCommand
+  BUILD_MS, HOOT_DRIVER, HOOT_NODE_FLAGS, HOOT_WRAPPER, buildHoot, gambitLibraries, hootInstall, onPath, realPathOf,
+  runCommand
 } from './r7rs_columns.js';
 import { PLAIN_JS_PROGRAMS } from '../r7rs/plain_js_kernels.js';
+
+export { gambitLibraries };
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.join(HERE, '..', '..');
@@ -170,8 +176,7 @@ export function engineVersions() {
  * more. BiwaScheme's module reads `window.jQuery`, looks in `document` for
  * scripts to run, and listens for the page to load; LIPS's looks for its own
  * script tag, and its standard library reads `location` for its current
- * directory; Gambit's runtime takes `window` for a browser, and its console
- * reads standard input with `prompt`.
+ * directory.
  * @type {Object<string, string>}
  */
 export const BROWSER_SURFACE = {
@@ -187,39 +192,15 @@ export const BROWSER_SURFACE = {
     "globalThis.document = { readyState: 'complete', documentElement: {}, addEventListener: () => {},",
     '  querySelector: () => null, querySelectorAll: () => [] };',
     'globalThis.addEventListener = () => {};'
-  ].join('\n'),
-  gambit: [
-    'globalThis.window = globalThis;',
-    // The page's address is the run's directory, as a path: Gambit resolves a
-    // file's name against it, and opens a path through its `fs`, where a URL
-    // it would ask the user, by `confirm`, to trust.
-    'globalThis.location = { href: `${globalThis.R7RS_CWD}/` };',
-    // Files: a page's Gambit uses an `fs` it finds already given, as it would
-    // BrowserFS's -- Node's, or in a shell the host file's -- with a `Buffer`
-    // whose `from` views the bytes it reads into.
-    'globalThis._os_fs = globalThis.shellFs ?? process.getBuiltinModule("fs");',
-    'globalThis._os_buffer = globalThis.shellFs',
-    '  ? { Buffer: { from: (bytes) => new Uint8Array(bytes) } } : process.getBuiltinModule("buffer");',
-    // Input: a line per `prompt`. A page's Gambit reports an error only in the
-    // text it asks `prompt` to show, its REPL's, once the input is used up and
-    // just before it exits; that text goes to stderr, or the error is lost.
-    '{',
-    '  const lines = globalThis.R7RS_INPUT.split("\\n");',
-    '  if (lines[lines.length - 1] === "") lines.pop();',
-    '  globalThis.prompt = (shown) => {',
-    '    if (lines.length > 0) return lines.shift();',
-    '    const said = String(shown ?? "").replace(/\\u258b\\s*$/, "").trim();',
-    '    if (said) console.error(said);',
-    '    return null;',
-    '  };',
-    '}'
   ].join('\n')
 };
 
 /**
- * The host this implementation and Hoot look for, in a shell: a `process`
- * that names Node and gives the host file's `fs` (`shellNodeSurface` in
- * `js_shell_host.js`). Under Node, which has its own, it does nothing.
+ * The host this implementation, Hoot and Gambit look for, in a shell: a
+ * `process` that names Node, and a `require` that gives the host file's `fs`
+ * and the little of Node's other modules Gambit's runtime asks for
+ * (`shellNodeSurface` in `js_shell_host.js`). Under Node, which has its own,
+ * it does nothing.
  * @type {string}
  */
 export const NODE_SURFACE = 'globalThis.shellNodeSurface?.();';
@@ -413,19 +394,14 @@ export const SHELL_COLUMNS = [
     name: 'gambit-js', label: 'Gambit, compiled to JavaScript', scheme: 'gambit', ours: false,
     available: () => (onPath('gsc') ? true : 'gsc not on PATH'),
     prepare: (bench, ctx) => sharedBuild(ctx, `gambit-js/${bench.name}`, () => buildGambit(bench.name, ctx.dir, R7RS_DIR)),
-    scripts: (state, bench, count, ctx, dir) => [
-      { file: HOST, module: false },
-      writePrefix(path.join(dir, 'prefix.js'),
-        { R7RS_INPUT: buildInput(bench.name, bench.params, count), R7RS_CWD: workingDirectory(bench.name) },
-        BROWSER_SURFACE.gambit),
-      { file: state.target, module: false }
-    ],
+    // Under Node, its input is Node's standard input; in a shell, `R7RS_INPUT`.
+    input: (bench, count) => buildInput(bench.name, bench.params, count),
+    scripts: (state, bench, count, ctx, dir) => gambitScripts(path.join(dir, 'prefix.js'), state.target,
+      buildInput(bench.name, bench.params, count), workingDirectory(bench.name)),
     clock: (ctx, engine) => {
       const state = sharedBuild(ctx, 'gambit-js/clock-probe', () => buildGambit('clock-probe', ctx.dir, ctx.probeSuite));
       if (state.refused) return null;
-      const prefix = writePrefix(path.join(ctx.dir, `gambit-clock-${engine.key}.js`), { R7RS_INPUT: '', R7RS_CWD: R7RS_DIR },
-        BROWSER_SURFACE.gambit);
-      return clockOf(engine, [{ file: HOST, module: false }, prefix, { file: state.target, module: false }]);
+      return clockOf(engine, gambitScripts(path.join(ctx.dir, `gambit-clock-${engine.key}.js`), state.target, '', R7RS_DIR));
     }
   }),
   ...onEveryEngine({
@@ -463,6 +439,26 @@ export const SHELL_COLUMNS = [
 ];
 
 /**
+ * What a Gambit run runs: the host file, its prefix, and the program. The
+ * prefix gives what Gambit's Node path reads of a CommonJS script's own,
+ * `__filename`, for `(executable-path)`, which a shell's script lacks; under
+ * Node the script's own hides it.
+ * @param {string} prefix - Where to write the run's prefix.
+ * @param {string} target - The program, built.
+ * @param {string} input - Its input, which a shell reads as standard input.
+ * @param {string} cwd - The directory it runs in, which a shell's
+ *   `process.cwd()` gives, Gambit's runtime joining a file's name to it.
+ * @returns {Array<Script>}
+ */
+export function gambitScripts(prefix, target, input, cwd) {
+  return [
+    { file: HOST, module: false },
+    writePrefix(prefix, { R7RS_INPUT: input, R7RS_CWD: cwd, __filename: target }, NODE_SURFACE),
+    { file: target, module: false }
+  ];
+}
+
+/**
  * Builds a Gambit program, assembled as upstream assembles it, to JavaScript.
  * @param {string} name - The program.
  * @param {string} dir - Where.
@@ -483,40 +479,6 @@ function buildGambit(name, dir, suiteDir) {
     const detail = `${e.stderr ?? ''}${e.stdout ?? ''}`.split('\n').map((l) => l.trim()).find(Boolean);
     return { refused: `the build failed: ${(detail ?? e.message ?? 'failed').slice(0, 200)}` };
   }
-}
-
-/**
- * The SRFI libraries of Gambit's that a program imports, with those they need,
- * each before the ones that need it, as `.sld` files to link into the program.
- * Under Node, Gambit loads a library when it is first imported, from its
- * installation's `~~lib`; as a page, which it is in a shell, `~~lib` is the
- * page's own directory, where there is none, and the program stops at the
- * import -- silently, since a page's Gambit reports an error by exiting. A
- * library linked in is never looked for. A library names those it needs by
- * an import in its `.sld`, or by `##demand-module` in its `.scm`.
- * @param {string} source - The program, as assembled.
- * @param {string} [lib] - Gambit's `~~lib`; asked of `gsc` if not given.
- * @returns {string[]} The `.sld` files, or none if the program imports no SRFI.
- */
-export function gambitLibraries(source, lib) {
-  const needed = (text) => [...text.matchAll(/\(srfi\s+(\d+)\)|##demand-module\s+srfi\/(\d+)/g)]
-    .map((m) => m[1] ?? m[2]);
-  const roots = needed(source);
-  if (roots.length === 0) return [];
-  const home = lib ?? execFileSync('gsc', ['-e', '(display (path-expand "~~lib"))'], { encoding: 'utf8' });
-  const ordered = [];
-  const seen = new Set();
-  const visit = (n) => {
-    const sld = path.join(home, 'srfi', n, `${n}.sld`);
-    if (seen.has(n) || !fs.existsSync(sld)) return;
-    seen.add(n);
-    const scm = path.join(home, 'srfi', n, `${n}.scm`);
-    const own = fs.readFileSync(sld, 'utf8') + (fs.existsSync(scm) ? fs.readFileSync(scm, 'utf8') : '');
-    needed(own).filter((m) => m !== n).forEach(visit);
-    ordered.push(sld);
-  };
-  roots.forEach(visit);
-  return ordered;
 }
 
 /**

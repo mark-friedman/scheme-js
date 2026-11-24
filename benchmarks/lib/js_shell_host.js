@@ -96,13 +96,17 @@
     };
   }
 
+  // SpiderMonkey's file functions, held now: Gambit's runtime, on its Node
+  // path, assigns the global `os` its `require('os')`, which hides the shell's.
+  const smFile = typeof g.os === 'object' && g.os.file ? g.os.file : null;
+
   /**
    * A file's text, by whichever function this shell has.
    * @param {string} file - Its path.
    * @returns {string}
    */
   g.shellReadFile = function (file) {
-    if (typeof g.os === 'object' && g.os.file && g.os.file.readFile) return g.os.file.readFile(file);
+    if (smFile && smFile.readFile) return smFile.readFile(file);
     if (typeof g.readFile === 'function') return g.readFile(file);
     return g.read(file);
   };
@@ -147,7 +151,7 @@
     return e;
   };
 
-  const isSpiderMonkey = typeof g.os === 'object' && g.os.file && typeof g.os.file.writeTypedArrayToFile === 'function';
+  const isSpiderMonkey = smFile !== null && typeof smFile.writeTypedArrayToFile === 'function';
   const encode = (text) => new g.TextEncoder().encode(String(text));
   const deleted = new Set();
 
@@ -155,7 +159,7 @@
   const readWhole = (file, syscall) => {
     if (deleted.has(file)) throw fsError('ENOENT', syscall, file);
     try {
-      return new ShellBuffer(isSpiderMonkey ? g.os.file.readFile(file, 'binary') : g.readFile(file, 'binary'));
+      return new ShellBuffer(isSpiderMonkey ? smFile.readFile(file, 'binary') : g.readFile(file, 'binary'));
     } catch (e) {
       throw fsError('ENOENT', syscall, file);
     }
@@ -164,7 +168,7 @@
   /** Writes a file whole by the shell. */
   const writeWhole = (file, bytes, syscall) => {
     try {
-      if (isSpiderMonkey) g.os.file.writeTypedArrayToFile(file, bytes);
+      if (isSpiderMonkey) smFile.writeTypedArrayToFile(file, bytes);
       else g.writeFile(file, bytes);
     } catch (e) {
       throw fsError('ENOENT', syscall, file);
@@ -239,8 +243,8 @@
    * for one. Gambit asks it of its current directory as it starts.
    */
   const isDirectory = (file) => {
-    if (isSpiderMonkey && typeof g.os.file.listDir === 'function') {
-      try { g.os.file.listDir(file); return true; } catch (e) { return false; }
+    if (isSpiderMonkey && typeof smFile.listDir === 'function') {
+      try { smFile.listDir(file); return true; } catch (e) { return false; }
     }
     return file.endsWith('/');
   };
@@ -377,9 +381,10 @@
 
   /**
    * Makes the shell look like Node to a program that checks for Node and then
-   * asks it for `fs`: this implementation's file ports, and Hoot's runtime.
-   * Only those runs call it, since the other Schemes would take a `process`
-   * for Node and look for the rest of it.
+   * asks it for what it needs: this implementation's file ports and Hoot's
+   * runtime, which ask for `fs`, and Gambit's runtime, which `require`s six of
+   * Node's modules as it starts. Only those runs call it, since BiwaScheme and
+   * LIPS would take a `process` for Node and look for the rest of it.
    */
   g.shellNodeSurface = function () {
     const process = {
@@ -387,7 +392,10 @@
       stdin: { fd: 0 },
       stdout: { fd: 1, write(text) { stdout.write(bytesOf(text)); return true; } },
       stderr: { fd: 2, write(text) { stderr.write(bytesOf(text)); return true; } },
-      cwd: () => '.',
+      // The run's directory, where a run names it: Gambit takes a directory
+      // that does not begin with `/` for a Windows one, and joins a backslash to it.
+      // A shell cannot ask for its own.
+      cwd: () => g.R7RS_CWD ?? '.',
       // Our standard output port asks to be told of the exit, to write what it
       // holds; a shell has no such event, and the drivers flush instead.
       on() { return process; },
@@ -401,6 +409,17 @@
         if (bare === 'process') return process;
         if (bare === 'buffer') return { Buffer: g.Buffer };
         if (bare === 'stream/web') return {};
+        // Gambit's runtime asks for these as it starts, on its Node path: the
+        // host's name and directories for `host-name` and the like, `vm`
+        // for nothing, and `child_process` only for `shell-command`, which
+        // fails, as Node's does for a command it cannot find.
+        if (bare === 'os') return { hostname: () => 'shell', tmpdir: () => '/tmp', homedir: () => '/' };
+        if (bare === 'vm') return {};
+        if (bare === 'child_process') {
+          return {
+            spawnSync: () => ({ status: null, stdout: '', stderr: '', error: fsError('ENOENT', 'spawnSync') })
+          };
+        }
         throw new Error(`a shell has no Node module ${name}`);
       }
     };

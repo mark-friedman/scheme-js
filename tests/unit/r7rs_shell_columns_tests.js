@@ -21,7 +21,7 @@ import { spawnSync } from 'child_process';
 import { fileURLToPath, pathToFileURL } from 'url';
 
 import {
-  BROWSER_SURFACE, ENGINES, ENGINE_GROUPS, ENGINE_HINTS, SHELL_COLUMNS, gambitLibraries
+  BROWSER_SURFACE, ENGINES, ENGINE_GROUPS, ENGINE_HINTS, SHELL_COLUMNS, gambitLibraries, gambitScripts
 } from '../../benchmarks/lib/r7rs_shell_columns.js';
 import { COLUMNS, GROUPS, HOOT_WRAPPER } from '../../benchmarks/lib/r7rs_columns.js';
 import { assembleAhead, assembleUpstream, mergeGlueImports } from '../../benchmarks/lib/r7rs_protocol.js';
@@ -116,6 +116,8 @@ export function runR7rsShellColumnsTests(logger) {
       vm.runInContext('new TextDecoder().decode(new Uint8Array([0x61, 0xe2, 0x82]))', shell), 'a��');
     assert(logger, 'shellReadFile reads by SpiderMonkey\'s os.file.readFile',
       vm.runInContext('shellReadFile("/x")', shell), 'text of /x');
+    assert(logger, 'SpiderMonkey\'s files are still read once Gambit\'s runtime takes the global os for Node\'s',
+      vm.runInContext('os = { hostname: () => "shell" }; shellReadFile("/y")', shell), 'text of /y');
     assert(logger, 'performance.timeOrigin is given, for LIPS', vm.runInContext('typeof performance.timeOrigin', shell), 'number');
   }
 
@@ -215,53 +217,61 @@ export function runR7rsShellColumnsTests(logger) {
     assert(logger, 'process.exit quits the shell with its status', quit, 4);
   }
 
-  // === Gambit's input, through prompt ===
+  // === Gambit, as Node ===
 
   {
-    const shellFs = { marker: 'the host file\'s fs' };
-    const page = vm.createContext({ R7RS_INPUT: '7\n18 12\n6\n', R7RS_CWD: '/suite', shellFs });
-    vm.runInContext(BROWSER_SURFACE.gambit, page);
-    assert(logger, 'prompt gives the input a line at a time, then null for the end',
-      vm.runInContext('[prompt(), prompt(), prompt(), prompt()]', page), ['7', '18 12', '6', null]);
-    assert(logger, 'Gambit\'s runtime sees a window', vm.runInContext('window === globalThis', page), true);
-    assert(logger, 'the page\'s address is the run\'s directory, as a path, so that its files are not URLs',
-      vm.runInContext('location.href', page), '/suite/');
-    assert(logger, 'Gambit is given the shell\'s fs, and a Buffer that views its bytes',
-      vm.runInContext('[_os_fs.marker, _os_buffer.Buffer.from(new ArrayBuffer(2)).length]', page),
-      ['the host file\'s fs', 2]);
-    const node = vm.createContext({ R7RS_INPUT: '', R7RS_CWD: '/suite', process: { getBuiltinModule: (name) => ({ name }) } });
-    vm.runInContext(BROWSER_SURFACE.gambit, node);
-    assert(logger, 'under Node, Gambit is given Node\'s fs and buffer',
-      vm.runInContext('[_os_fs.name, _os_buffer.name]', node), ['fs', 'buffer']);
-
-    const said = [];
-    const failing = vm.createContext({ R7RS_INPUT: '1\n', R7RS_CWD: '/suite', shellFs,
-      console: { error: (text) => said.push(text) } });
-    vm.runInContext(BROWSER_SURFACE.gambit, failing);
-    const asked = vm.runInContext(
-      '[prompt("\\u258b "), prompt("1\\n*** ERROR IN go -- (Argument 1, kons) PROCEDURE expected\\n\\u258b   ")]',
-      failing);
-    assert(logger, 'what Gambit\'s REPL shows once the input is used up, its error, goes to stderr',
-      [asked, said], [['1', null], ['1\n*** ERROR IN go -- (Argument 1, kons) PROCEDURE expected']]);
+    const shell = inShell({ readFile: () => { throw new Error('none'); }, quit: () => {} });
+    vm.runInContext('shellNodeSurface();', shell);
+    const run = (code) => vm.runInContext(code, shell);
+    assert(logger, 'Gambit\'s runtime sees no window, so takes its Node path',
+      run('(function () { return this === this.window; })()'), false);
+    assert(logger, 'require gives what Gambit\'s Node path asks for: os, vm, child_process',
+      run('[typeof require("os").hostname(), typeof require("os").tmpdir(), typeof require("os").homedir(),'
+        + ' typeof require("vm"), typeof require("child_process").spawnSync]'),
+      ['string', 'string', 'string', 'object', 'function']);
+    assert(logger, 'a shell runs no command: spawnSync fails as Node\'s does for a missing one',
+      run('const r = require("child_process").spawnSync("sh", ["-c", "true"]); [r.status, r.error.code]'),
+      [null, 'ENOENT']);
+    assert(logger, 'Gambit has no browser surface: it runs as Node on every engine', 'gambit' in BROWSER_SURFACE, false);
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'gambit-run-'));
+    const scripts = gambitScripts(path.join(dir, 'prefix.js'), '/built/fib.js', '20\n', '/suite');
+    const prefix = vm.createContext({ shellNodeSurface: () => {} });
+    vm.runInContext(fs.readFileSync(scripts[1].file, 'utf8'), prefix);
+    assert(logger, 'Gambit\'s run names its program in __filename, which a shell lacks and its Node path reads',
+      [scripts.map((s) => s.file).slice(-1)[0], vm.runInContext('__filename', prefix), vm.runInContext('typeof R7RS_INPUT', prefix)],
+      ['/built/fib.js', '/built/fib.js', 'string']);
+    const before = run('process.cwd()');
+    run(fs.readFileSync(scripts[1].file, 'utf8').replace('globalThis.shellNodeSurface?.();', ''));
+    assert(logger, 'a shell\'s working directory is the run\'s, where its prefix names it, else "."',
+      [before, run('process.cwd()')], ['.', '/suite']);
+    fs.rmSync(dir, { recursive: true });
   }
 
   // === Gambit's libraries, linked in ===
 
   {
     const lib = fs.mkdtempSync(path.join(os.tmpdir(), 'gambit-lib-'));
-    const library = (n, sld, scm) => {
+    const library = (n, sld, scm, built = ['409008']) => {
       fs.mkdirSync(path.join(lib, 'srfi', n), { recursive: true });
       fs.writeFileSync(path.join(lib, 'srfi', n, `${n}.sld`), sld);
       fs.writeFileSync(path.join(lib, 'srfi', n, `${n}.scm`), scm);
+      for (const version of built) {
+        fs.mkdirSync(path.join(lib, 'srfi', n, `${n}@gambit${version}@js`));
+        fs.writeFileSync(path.join(lib, 'srfi', n, `${n}@gambit${version}@js`, `${n}.js`), '');
+      }
     };
-    library('1', '(define-library (srfi 1) (include "1.scm"))', '(##supply-module srfi/1)');
+    const gambit = { lib, version: '409008' };
+    library('1', '(define-library (srfi 1) (include "1.scm"))', '(##supply-module srfi/1)', ['409005', '409008']);
     library('14', '(define-library (srfi 14) (import (srfi 1)) (include "14.scm"))', '');
     library('13', '(define-library (srfi 13) (include "13.scm"))',
       '(##supply-module srfi/13)\n(##demand-module srfi/14)');
-    const linked = gambitLibraries('(import (scheme base) (only (srfi 13) string-every) (srfi 1) (srfi 999))', lib)
+    library('2', '(define-library (srfi 2) (include "2.scm"))', '', ['409005']);
+    const linked = gambitLibraries('(import (scheme base) (only (srfi 13) string-every) (srfi 1) (srfi 999))', gambit)
       .map((file) => path.relative(lib, file));
-    assert(logger, 'a program\'s SRFIs are linked in with those they need, each before its users',
-      linked, ['srfi/1/1.sld', 'srfi/14/14.sld', 'srfi/13/13.sld']);
+    assert(logger, 'a program\'s SRFIs are linked in, as Gambit compiled them, with those they need, each before its users',
+      linked, ['srfi/1/1@gambit409008@js/1.js', 'srfi/14/14@gambit409008@js/14.js', 'srfi/13/13@gambit409008@js/13.js']);
+    assert(logger, 'a SRFI Gambit did not compile for this version is linked as its source',
+      gambitLibraries('(import (srfi 2))', gambit).map((file) => path.relative(lib, file)), ['srfi/2/2.sld']);
     assert(logger, 'a program that imports no SRFI links nothing, and does not ask gsc',
       gambitLibraries('(import (scheme base))'), []);
     fs.rmSync(lib, { recursive: true });

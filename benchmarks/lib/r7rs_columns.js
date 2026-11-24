@@ -53,6 +53,10 @@
  *    a link under its name to the newest `gcc-NN` there is, on the `PATH` of
  *    `gsc` only, with the Command Line Tools as the developer directory. Passing
  *    `gsc -cc` instead would drop every C flag Gambit was configured with.
+ *  - Gambit compiled to JavaScript links in each SRFI library a program imports,
+ *    as the installation built it (`gambitLibraries`), rather than load it when
+ *    the program runs from the `~~lib` compiled into Gambit's runtime, which is
+ *    `/usr/local/Gambit` and may hold another version of Gambit, or none.
  *  - BiwaScheme and LIPS, two Schemes written in JavaScript, which upstream does
  *    not run: each gets a prelude of this project's (`r7rs/preludes/`), the
  *    program without its imports, and its input as data, since neither can read
@@ -132,11 +136,13 @@ function stopWhatBuilds(file) {
 
 /**
  * A program that only reports its implementation's clock, in place of a
- * benchmark: `common-postlude.scm` calls `run-benchmark`.
+ * benchmark: `common-postlude.scm` calls `run-benchmark`. It flushes what it
+ * wrote, since Hoot does not flush the output port when a program ends, and
+ * its clock would be lost.
  * @type {string}
  */
 const CLOCK_PROGRAM = `(import (scheme base) (scheme write) (scheme time))
-(define (run-benchmark) (write (jiffies-per-second)) (newline))
+(define (run-benchmark) (write (jiffies-per-second)) (newline) (flush-output-port))
 `;
 
 // === Hoot ===
@@ -443,6 +449,56 @@ export function gscEnvironment(ctx) {
 }
 
 /**
+ * The SRFI libraries of Gambit's that a program imports, with those they need,
+ * each before the ones that need it, as files to link into the program.
+ * Gambit loads a library a program does not contain when it is first
+ * imported, from the `~~lib` compiled into its runtime: `/usr/local/Gambit`,
+ * which may be another Gambit or none, and in a shell only through a fake
+ * `statSync` and `readdirSync` on real paths. A library linked in is never
+ * looked for, and is the version of Gambit that compiled the program. A
+ * library names those it needs by an import in its `.sld`, or by
+ * `##demand-module` in its `.scm`.
+ *
+ * Each library is linked as Gambit's installation compiled it to JavaScript,
+ * `<n>@gambit<version>@js/<n>.js`, not compiled again from its `.sld`: SRFI
+ * 13 compiled from its `.sld` by `gsc` 4.9.5 and 4.9.8 takes the `receive`
+ * in its `let-string-start+end` for a call, so every procedure with optional
+ * start and end arguments fails ("Operator is not a PROCEDURE"), where the
+ * installation's own build of it is right. A library with no build for this
+ * version of Gambit is linked as its `.sld`.
+ * @param {string} source - The program, as assembled.
+ * @param {{lib: string, version: string}} [gambit] - Gambit's `~~lib` and its
+ *   version as its builds are named (`409008` for 4.9.8); asked of `gsc` if
+ *   not given.
+ * @returns {string[]} The files, or none if the program imports no SRFI.
+ */
+export function gambitLibraries(source, gambit) {
+  const needed = (text) => [...text.matchAll(/\(srfi\s+(\d+)\)|##demand-module\s+srfi\/(\d+)/g)]
+    .map((m) => m[1] ?? m[2]);
+  const roots = needed(source);
+  if (roots.length === 0) return [];
+  const { lib, version } = gambit ?? (() => {
+    const [home, v] = execFileSync('gsc', ['-e', '(display (path-expand "~~lib"))(display " ")(display (##system-version))'],
+      { encoding: 'utf8' }).trim().split(' ');
+    return { lib: home, version: v };
+  })();
+  const ordered = [];
+  const seen = new Set();
+  const visit = (n) => {
+    const sld = path.join(lib, 'srfi', n, `${n}.sld`);
+    if (seen.has(n) || !fs.existsSync(sld)) return;
+    seen.add(n);
+    const scm = path.join(lib, 'srfi', n, `${n}.scm`);
+    const own = fs.readFileSync(sld, 'utf8') + (fs.existsSync(scm) ? fs.readFileSync(scm, 'utf8') : '');
+    needed(own).filter((m) => m !== n).forEach(visit);
+    const built = path.join(lib, 'srfi', n, `${n}@gambit${version}@js`, `${n}.js`);
+    ordered.push(fs.existsSync(built) ? built : sld);
+  };
+  roots.forEach(visit);
+  return ordered;
+}
+
+/**
  * Every column, in the order the comparison lists them.
  * @type {Array<Object>}
  */
@@ -488,7 +544,8 @@ export const COLUMNS = [
     wrapper: { prelude: 'GambitC-prelude.scm' },
     build: (file) => {
       const out = file.replace(/\.scm$/, '.js');
-      execFileSync('gsc', ['-target', 'js', '-exe', '-o', out, file], { stdio: 'pipe', timeout: BUILD_MS });
+      const libraries = gambitLibraries(fs.readFileSync(file, 'utf8'));
+      execFileSync('gsc', ['-target', 'js', '-exe', '-o', out, ...libraries, file], { stdio: 'pipe', timeout: BUILD_MS });
       return out;
     },
     run: (target) => [process.execPath, [target]]

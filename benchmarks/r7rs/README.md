@@ -251,14 +251,16 @@ stock columns' figures, and differ from them in these ways:
   `../lib/r7rs_shell_driver.mjs` and `runProgramBody`, the code `sjs-interp` and `sjs-tier`
   run under Node (`../lib/r7rs_program_run.js`). `sjs-ahead` is built once for the three
   engines, its count read from the global `R7RS_COUNT` rather than the environment.
-- **Gambit's JavaScript runtime** knows only Node and the browser, so on every engine it is
-  run as a page: with a `window` whose address is the run's directory, the input given to
-  `prompt`, by which its console reads standard input in a browser, and an `fs` given as a
-  page's Gambit takes BrowserFS's. Its program is upstream's, unchanged, built once, with
-  the SRFIs it imports linked in: a page's Gambit cannot load a library from its
-  installation, as it does under Node. Linked so, Gambit 4.9.5's SRFI 13 `string-every`
-  fails, and with it `sjscompiler`. A page's Gambit shows an error only in the text it
-  gives `prompt` when the input runs out, which the run sends to stderr.
+- **Gambit's JavaScript runtime** knows only Node and the browser, and takes Node's path
+  wherever there is no `window`. On every engine it runs as Node: in a shell, the host file
+  gives it a `process` and a `require` with the little of Node's `fs`, `os`, `buffer`, `vm` and
+  `child_process` it asks for, and its standard input is the program's input. Its program is
+  upstream's, unchanged, built once, with the SRFIs it imports linked in, so that it never
+  looks for a library in `/usr/local/Gambit`, where its runtime would, nor in a shell's files.
+  Each is linked as the installation compiled it to JavaScript
+  (`lib/srfi/13/13@gambit409008@js/13.js`), not compiled again from its `.sld`: SRFI 13
+  compiled from its `.sld` by `gsc` 4.9.5 or 4.9.8 fails in every procedure that takes
+  optional start and end arguments, `string-every` among them.
 - **Hoot** is built once for the three engines, as the stock column builds it, and run by
   `../lib/r7rs_hoot_driver.mjs` through Hoot's runtime, which takes its Node path on every
   engine: in a shell, the host file makes a `process` that names Node and gives its `fs`.
@@ -368,8 +370,11 @@ the harness runs each build at every calibrated count:
 - **to C**, a native executable;
 - **to JavaScript** (`-target js`), one self-contained file run by the same Node as
   scheme-js-4. Same engine, same target language: the reference closest to our compiler.
-  It needs nothing beyond Gambit and Node. (Gambit 4.9.5 has no WebAssembly target —
-  `gsc -target wasm` reports the module unavailable.)
+  It needs nothing beyond Gambit and Node. Each SRFI the program imports is linked in as
+  Gambit's installation built it to JavaScript, as on the other engines (below), rather than
+  loaded as the program runs from `/usr/local/Gambit`, which may hold another version of
+  Gambit. (Gambit 4.9.5 has no WebAssembly target — `gsc -target wasm` reports the module
+  unavailable.)
 
 The C build needs the C compiler Gambit was configured with, and a Homebrew Gambit names a
 versioned GCC — `gsc -exe` fails with `gcc-13: command not found` once Homebrew's GCC has

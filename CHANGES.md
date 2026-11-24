@@ -16884,3 +16884,54 @@ machine.
   `r7rs_protocol_tests.js` 46, `r7rs_compare_tests.js` 30, `sjscompiler_tests.js` 4.
 
 JavaScript under `src/`: none.
+
+# Gambit 4.9.8, as Node on every engine, its SRFIs as Gambit built them (2026-11-24)
+
+Homebrew's Gambit went from 4.9.5 to 4.9.8. The engine columns
+(`benchmarks/lib/r7rs_shell_columns.js`) now run Gambit as the stocktake's `gambit-js` runs it, as
+Node, rather than as a page, and link its SRFIs as the installation compiled them:
+
+- **The SRFIs as Gambit built them.** The fault behind `sjscompiler`'s failure was not
+  `string-every` alone and not fixed by 4.9.8: SRFI 13 compiled again from its `.sld` by `gsc`
+  takes the `receive` in its `let-string-start+end` for a call -- the program refers to globals
+  `srfi/13#start` and `srfi/13#end`, and fails with `(#!void #!void)` -- so every procedure with
+  optional start and end arguments fails (`string-index`, `string-pad`, `string-contains`,
+  `string-trim`, `string-tokenize`, `string-any`, `string-every`; `string-join` does not). The
+  installation's own JavaScript build of it, `lib/srfi/13/13@gambit409008@js/13.js`, is right.
+  `gambitLibraries` now links each SRFI's build for the installed version, asking `gsc` for
+  `(##system-version)` with `~~lib`, and the `.sld` only for a SRFI with no such build. Linked,
+  a SRFI is never looked for in the `~~lib` compiled into Gambit's runtime, `/usr/local/Gambit`.
+- **Gambit as Node.** Its runtime takes Node's path wherever there is no `window`. In a shell,
+  `shellNodeSurface` (`js_shell_host.js`) now also gives what that path asks of `require` -- `os`,
+  `vm`, `child_process`, whose `spawnSync` fails as for a missing command -- and Gambit's run
+  (`gambitScripts`) gives `__filename`, which a CommonJS script has and a shell's does not, and
+  the run's directory as `R7RS_CWD`, which `process.cwd()` answers: Gambit takes a directory
+  not beginning with `/` for a Windows one, and opened `.\data.txt`. Gambit's page surface,
+  `prompt` and all, is gone, and so is the 4.9.8 page's wait for `DOMContentLoaded`.
+- **SpiderMonkey's files, held.** Gambit's runtime assigns the global `os` its `require('os')`,
+  which hid SpiderMonkey's `os.file`; the host file now holds `os.file` as it loads.
+- **Checked:** `fib`, `string`, `read1`, `parsing` and `sjscompiler` are correct on Gambit under
+  V8, SpiderMonkey and JavaScriptCore; ours interpreted and Hoot still read files on both shells
+  (short runs, not measurements). The stocktake's `gambit-js`, `gambit-c` and `gambit-gsi`
+  columns probe as available under 4.9.8.
+- **The stocktake's `gambit-js` links them too.** It built without linking, so under Node its
+  SRFIs were 4.9.4's source from `/usr/local/Gambit`, interpreted, a different library from the
+  engine columns'. `gambitLibraries` moved to `r7rs_columns.js`, and `gambit-js`'s build links
+  what it gives. Every program of the full profile was run once on `gambit-js` and the three
+  Gambit engine columns, short and under load, to check answers: right on 48 of 52 under V8 and
+  49 on SpiderMonkey and JavaScriptCore, each failure one `gambit-js` had on 2026-11-07, with
+  the same error -- `graphs` and `matrix` ("(Argument 1, kons) PROCEDURE expected") and `equal`
+  (over the 180 s budget) on every engine, `quicksort` out of V8's stack, right on SpiderMonkey
+  and JavaScriptCore.
+- **Hoot's clock.** The stocktake's probe of each Scheme's `jiffies-per-second` gave none for
+  Hoot: Hoot does not flush the output port when a program ends, and the probe's program wrote
+  its clock without a flush. It flushes now (`CLOCK_PROGRAM`), and Hoot's clock is 1,000,000.
+  Every other column probes as before; LIPS's earlier install is gone, and it is reinstalled
+  before a stocktake.
+- **Tests:** `tests/unit/r7rs_shell_columns_tests.js`, 62 (the SRFIs' builds preferred, a SRFI
+  without one linked as source, Gambit's Node path in a shell, `__filename` and the working
+  directory, SpiderMonkey's files after `os` is replaced); `r7rs_protocol_tests.js` 46,
+  `r7rs_compare_tests.js` 30, `sjscompiler_tests.js` 4; the Node suite, 10,077 passed, 9
+  skipped.
+
+JavaScript under `src/`: none.
