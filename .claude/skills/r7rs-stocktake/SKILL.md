@@ -38,11 +38,11 @@ beside each other and the reader sees what changed.
    copy SRFI 151's reference implementation, which is fetched, not kept.
 3. **Commit first.** Each session record names `git rev-parse HEAD`, so commit any change to the
    harness or the compiler before the run, or the records will name the wrong code.
-4. **What is installed.** `node benchmarks/compare_r7rs.js --columns stock --probe --lips PATH`
+4. **What is installed.** `node benchmarks/compare_r7rs.js --columns stock --probe`
    lists each column as available, with its clock, or why not. `references/installing.md` says how
    each one was installed and what each needs. Installing anything is a download: name the
-   package, its source and its size, and wait for the user's yes for each. LIPS lives outside the
-   project, so its path changes from session to session.
+   package, its source and its size, and wait for the user's yes for each. LIPS is the `lips` on
+   `PATH`, installed globally, unless `--lips` names another `bin/lips.js`.
 5. **The machine.** Five hours or so, during which anything else CPU-heavy on the machine skews
    the figures. Tell the user how long, and ask them to leave the machine as quiet as they can.
    Don't run tests, builds or other benchmarks yourself meanwhile.
@@ -55,7 +55,7 @@ in the scratchpad:
 ```
 caffeinate -i node benchmarks/compare_r7rs.js --columns stock --profile full \
   --out benchmarks/results/stock-<date>.jsonl --markdown benchmarks/results/stock-<date>.md \
-  --lips <path to lips.js> > <scratchpad>/stock.log 2>&1
+  > <scratchpad>/stock.log 2>&1
 ```
 
 Start a second background command that logs the load average, swap and largest process every 30

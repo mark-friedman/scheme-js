@@ -78,7 +78,7 @@
  * `--tiers` narrows ours to the interpreter (`sjs-libsrc`) or the compiled tier
  * (`sjs-upfront`), and `--ours` takes their figures from a saved `run_r7rs.js`
  * run instead of measuring them. `--lips` names LIPS's `bin/lips.js`, or the
- * environment variable `R7RS_LIPS` does. `--max-load N` is the one-minute
+ * environment variable `R7RS_LIPS` does, or else the `lips` on `PATH` is used. `--max-load N` is the one-minute
  * load average above which a program's figures are flagged as possibly slow
  * before it is measured; by default, half the cores.
  */
@@ -92,7 +92,7 @@ import { fileURLToPath } from 'url';
 import { selectBenchmarks } from './r7rs/manifest.js';
 import { calibrate, checkResolution } from './lib/r7rs_protocol.js';
 import {
-  COLUMNS as STOCK_COLUMNS, GROUPS as STOCK_GROUPS, PROGRESSION, hootInstall, makeProbeSuite
+  COLUMNS as STOCK_COLUMNS, GROUPS as STOCK_GROUPS, PROGRESSION, hootInstall, makeProbeSuite, realPathOf
 } from './lib/r7rs_columns.js';
 import { ENGINE_GROUPS, ENGINE_HINTS, SHELL_COLUMNS, engineVersions } from './lib/r7rs_shell_columns.js';
 
@@ -248,7 +248,7 @@ function versions() {
 function ctxTemplate() {
   return {
     budget: BUDGET,
-    lips: valueOf('--lips', process.env.R7RS_LIPS ?? null),
+    lips: valueOf('--lips', process.env.R7RS_LIPS ?? realPathOf('lips')),
     biwas: (() => {
       try {
         return fs.realpathSync(execFileSync('which', ['biwas'], { encoding: 'utf8', stdio: 'pipe' }).trim());

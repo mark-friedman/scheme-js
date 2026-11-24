@@ -12,7 +12,7 @@ What was installed for the 2026-10-12 stocktake, on macOS with Homebrew, and how
 | `guile`, `guile-interp` | Guile 3 (`guile`, `guild`) | `brew install guile` | `guild compile -O3` once, then `load-compiled`; and the source with compiling off |
 | `kawa` | Kawa 3.1 (`kawa`) and the Java it runs on | `brew install kawa`, which brings Homebrew's `openjdk` | our prelude in `benchmarks/r7rs/preludes/`, imports kept, input on standard input; `kawa --full-tailcalls` |
 | `biwascheme` | `biwas` on `PATH` | `npm install -g biwascheme` | our prelude in `benchmarks/r7rs/preludes/`, input as data |
-| `lips` | LIPS's `bin/lips.js`, given by `--lips` or `R7RS_LIPS` | `npm install lips@beta` in a scratch directory | our prelude, input as data |
+| `lips` | `lips` on `PATH`, or the `bin/lips.js` that `--lips` or `R7RS_LIPS` names | `npm install -g --ignore-scripts lips@1.0.0-beta.23.1` | our prelude, input as data |
 | `plain-js` | Node | -- | `benchmarks/r7rs/plain_js_kernels.js` |
 
 Things that took finding out the first time:
@@ -21,12 +21,13 @@ Things that took finding out the first time:
   and its size. A Homebrew install can also upgrade libraries other packages share: Guile's
   upgraded `readline` and `pkgconf`. Find that out with `brew outdated` first, and say so when
   asking. Set `HOMEBREW_NO_INSTALL_CLEANUP=1`, or Homebrew deletes old cached downloads unasked.
-- **LIPS is installed with `npm install --ignore-scripts lips@beta`** in an empty scratch
-  directory, which the user chose over the deprecated `@jcubic/lips` 0.20, whose own command-line
-  tool is broken. A session's scratch directory goes, so expect to install it again (asking first)
-  and pass its new path. Even within a session it can go: macOS's periodic clean-up of `/private/tmp`
-  emptied `lips/bin` a few days after the install (2026-10-17), so probe before a run. Pin the version
-  measured before (`lips@1.0.0-beta.23.1`), so a stocktake compares like with like.
+- **LIPS is installed globally, `npm install -g --ignore-scripts lips@1.0.0-beta.23.1`** (since
+  2026-11-24), which the user chose over the deprecated `@jcubic/lips` 0.20, whose own command-line
+  tool is broken. It was first installed in a session's scratch directory, which went with the
+  session, or sooner: macOS's periodic clean-up of `/private/tmp` emptied `lips/bin` a few days
+  after the install (2026-10-17). The global install is under nvm's current Node, so a different
+  Node from nvm has none. Pin the version measured before (`lips@1.0.0-beta.23.1`), so a stocktake
+  compares like with like: `lips@beta` moved on to `1.0.0-beta.24` by 2026-11-24.
 - **Gambit compiled to C** needs the C compiler Gambit was configured with, which Homebrew names by
   version (`gcc-13`). When that one is gone, the harness puts a link under its name to the newest
   `gcc-NN` on the `PATH` of `gsc` only, and gives `gsc` the Command Line Tools as its developer

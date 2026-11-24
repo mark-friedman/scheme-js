@@ -16926,8 +16926,11 @@ Node, rather than as a page, and link its SRFIs as the installation compiled the
 - **Hoot's clock.** The stocktake's probe of each Scheme's `jiffies-per-second` gave none for
   Hoot: Hoot does not flush the output port when a program ends, and the probe's program wrote
   its clock without a flush. It flushes now (`CLOCK_PROGRAM`), and Hoot's clock is 1,000,000.
-  Every other column probes as before; LIPS's earlier install is gone, and it is reinstalled
-  before a stocktake.
+  Every other column probes as before.
+- **LIPS, installed globally.** Its install in a scratch directory went with that session. It is
+  now `npm install -g --ignore-scripts lips@1.0.0-beta.23.1`, the version measured before
+  (`lips@beta` is `1.0.0-beta.24` now), and `compare_r7rs.js` takes the `lips` on `PATH` when
+  neither `--lips` nor `R7RS_LIPS` names one, so a stocktake's command no longer needs a path.
 - **Tests:** `tests/unit/r7rs_shell_columns_tests.js`, 62 (the SRFIs' builds preferred, a SRFI
   without one linked as source, Gambit's Node path in a shell, `__filename` and the working
   directory, SpiderMonkey's files after `os` is replaced); `r7rs_protocol_tests.js` 46,

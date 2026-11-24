@@ -423,7 +423,7 @@ export const SHELL_COLUMNS = [
     (ctx) => (biwaschemeModule(ctx) ? true : 'no BiwaScheme ES module beside the biwas on PATH'),
     (ctx) => ({ R7RS_SCHEME: 'biwascheme', R7RS_SCHEME_MODULE: biwaschemeModule(ctx) })),
   ...embeddedScheme('lips', 'LIPS, interpreter (JavaScript)', 'LIPS-prelude.scm',
-    (ctx) => (lipsFiles(ctx) ? true : 'no LIPS: give --lips PATH-TO-lips.js, or R7RS_LIPS'),
+    (ctx) => (lipsFiles(ctx) ? true : 'no LIPS: install it (npm install -g lips), or give --lips PATH-TO-lips.js, or R7RS_LIPS'),
     (ctx) => ({ R7RS_SCHEME: 'lips', R7RS_SCHEME_MODULE: lipsFiles(ctx).module, R7RS_LIPS_STD: lipsFiles(ctx).std })),
   ...onEveryEngine({
     name: 'plain-js', label: 'plain JavaScript', ours: false,

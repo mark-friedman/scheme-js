@@ -641,7 +641,7 @@ export const COLUMNS = [
   embeddedColumn({
     name: 'lips', scheme: 'lips', label: 'LIPS, interpreter (JavaScript)', prelude: 'LIPS-prelude.scm',
     script: (ctx) => ctx.lips,
-    missing: 'no LIPS: give --lips PATH-TO-lips.js, or R7RS_LIPS'
+    missing: 'no LIPS: install it (npm install -g lips), or give --lips PATH-TO-lips.js, or R7RS_LIPS'
   }),
   {
     name: 'plain-js', label: 'plain JavaScript', ours: false, clock: () => 1000,

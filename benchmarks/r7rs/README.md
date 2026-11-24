@@ -214,7 +214,7 @@ or another Scheme (`../lib/r7rs_columns.js`), chosen with `--columns`:
 - `all`, or names separated by commas.
 
 A column whose Scheme is not installed is reported as not available, with the reason. LIPS
-is not looked for on `PATH`: `--lips` names its `bin/lips.js`, or `R7RS_LIPS` does.
+is the `lips` on `PATH`, unless `--lips` or `R7RS_LIPS` names another `bin/lips.js`.
 
 ### Other JavaScript engines
 
