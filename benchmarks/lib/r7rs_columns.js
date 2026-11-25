@@ -274,18 +274,38 @@ export function runCommand(command, commandArgs, options) {
   if (grouped && ran.pid) {
     try { process.kill(-ran.pid, 'SIGKILL'); } catch { /* the group has already gone */ }
   }
-  const raw = { wallMs: performance.now() - start, lines: resultLines(ran.stdout ?? ''), status: ran.status };
-  const parsed = parseCsvLine(ran.stdout ?? '');
-  if (ran.error?.code === 'ETIMEDOUT' || ran.signal === 'SIGKILL') {
-    return { seconds: null, incorrect: false, error: `exceeded the ${options.budget}s budget`, ...raw };
+  return outputResult({
+    stdout: ran.stdout ?? '', stderr: ran.stderr ?? '', status: ran.status, wallMs: performance.now() - start,
+    overBudget: ran.error?.code === 'ETIMEDOUT' || ran.signal === 'SIGKILL', failure: ran.error?.message ?? null
+  }, options.budget);
+}
+
+/**
+ * A run's result from what it printed, however it was run: a command, or a
+ * page in a browser (`r7rs_browser_columns.js`).
+ * @param {{stdout: string, stderr: string, status: (number|null), wallMs: number, overBudget: boolean,
+ *   failure: (string|null)}} ran - What it printed, its exit status where it
+ *   has one, how long it took, whether it was stopped at its budget, and what
+ *   failed to run it, if anything.
+ * @param {number} budget - Its budget, in seconds.
+ * @returns {{seconds: (number|null), incorrect: boolean, error: (string|null)}}
+ */
+export function outputResult(ran, budget) {
+  const raw = { wallMs: ran.wallMs, lines: resultLines(ran.stdout), status: ran.status };
+  const parsed = parseCsvLine(ran.stdout);
+  if (ran.overBudget) {
+    return {
+      seconds: null, incorrect: false, error: `exceeded the ${budget}s budget`,
+      ...(ran.stderr ? { stderr: String(ran.stderr).slice(-2000) } : {}), ...raw
+    };
   }
   if (parsed.seconds !== null || parsed.incorrect) return { ...parsed, error: null, ...raw };
-  const reason = `${ran.stderr ?? ''}\n${ran.stdout ?? ''}`.split('\n').map((l) => l.trim()).filter(Boolean);
+  const reason = `${ran.stderr}\n${ran.stdout}`.split('\n').map((l) => l.trim()).filter(Boolean);
   return {
     seconds: null, incorrect: false,
     error: (reason.find((l) => /error|exception|unbound|not found|undefined|unknown|cannot|failed/i.test(l))
-      ?? reason[reason.length - 1] ?? ran.error?.message ?? `exited with status ${ran.status}`).slice(0, 300),
-    stderr: String(ran.stderr ?? '').slice(-2000),
+      ?? reason[reason.length - 1] ?? ran.failure ?? `exited with status ${ran.status}`).slice(0, 300),
+    stderr: String(ran.stderr).slice(-2000),
     ...raw
   };
 }

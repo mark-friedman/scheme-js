@@ -33,7 +33,11 @@
  * measured beside Gambit, Racket and plain JavaScript; `stock`, every
  * configuration of ours a user can run beside every other Scheme; `engines`,
  * every Scheme on JavaScript on each of V8, SpiderMonkey and JavaScriptCore
- * (`lib/r7rs_shell_columns.js`); `all`; or names.
+ * (`lib/r7rs_shell_columns.js`); `browsers`, the same Schemes but BiwaScheme
+ * and LIPS in Chrome, Firefox and Safari (`lib/r7rs_browser_columns.js`);
+ * `browser-calibration`, the browsers' columns and the same Schemes on the
+ * shells, to set each browser beside its engine's shell; `all`; or names.
+ * `--only browsers` names the programs the browsers run.
  *
  * ## Measurement
  *
@@ -69,7 +73,8 @@
  * the report as Markdown too.
  *
  * Usage: node benchmarks/compare_r7rs.js [--profile default|full] [--target SECONDS]
- *          [--only name,name] [--columns default|stock|engines|all|name,name] [--budget SECONDS]
+ *          [--only name,name|browsers] [--columns default|stock|engines|browsers|browser-calibration|all|name,name]
+ *          [--budget SECONDS]
  *          [--out FILE.jsonl] [--resume [--again]] [--report-only FILE.jsonl[,FILE.jsonl...]] [--markdown FILE.md]
  *          [--main-src DIR] [--lips PATH] [--max-load N] [--probe]
  *          [--tiers interpreter,compiled] [--ours RUN_R7RS_OUTPUT]
@@ -95,12 +100,20 @@ import {
   COLUMNS as STOCK_COLUMNS, GROUPS as STOCK_GROUPS, PROGRESSION, hootInstall, makeProbeSuite, realPathOf
 } from './lib/r7rs_columns.js';
 import { ENGINE_GROUPS, ENGINE_HINTS, SHELL_COLUMNS, engineVersions } from './lib/r7rs_shell_columns.js';
+import {
+  BROWSERS, BROWSER_COLUMNS, BROWSER_GROUPS, BROWSER_HINTS, BROWSER_PROGRAMS, HEADED_BROWSERS, HEADED_COLUMNS, HEADED_HINTS,
+  browserVersions, closeBrowsers
+} from './lib/r7rs_browser_columns.js';
 
-/** Every column: the stock ones, then each JavaScript-based Scheme on each engine. @type {Array<Object>} */
-const COLUMNS = [...STOCK_COLUMNS, ...SHELL_COLUMNS];
+/**
+ * Every column: the stock ones, then each JavaScript-based Scheme on each
+ * engine, then in each browser, then in Chrome and Firefox with their windows.
+ * @type {Array<Object>}
+ */
+const COLUMNS = [...STOCK_COLUMNS, ...SHELL_COLUMNS, ...BROWSER_COLUMNS, ...HEADED_COLUMNS];
 
 /** Every group the report sets ours beside others in. @type {Array<Object>} */
-const GROUPS = [...STOCK_GROUPS, ...ENGINE_GROUPS];
+const GROUPS = [...STOCK_GROUPS, ...ENGINE_GROUPS, ...BROWSER_GROUPS];
 import { ensureSnapshot } from './lib/main_snapshot.js';
 import {
   extractJsonResults, intervalsByClass, median, oursFromR7rsResults, rowsFromRecords, spread, summarizeColumns
@@ -140,6 +153,13 @@ const COLUMN_SETS = {
     'gambit-gsi', 'gambit-js', 'gambit-c', 'racket', 'racket-jit', 'racket-interp', 'chez', 'petite',
     'chibi', 'guile', 'guile-interp', 'kawa', 'hoot', 'biwascheme', 'lips', 'plain-js'],
   engines: SHELL_COLUMNS.map((c) => c.name),
+  browsers: [...BROWSER_COLUMNS, ...HEADED_COLUMNS].map((c) => c.name),
+  // Each browser's column beside its Scheme on the engine's shell, run
+  // together, program by program, so that each pair sees the same machine;
+  // and Chrome and Firefox with their windows beside them headless, on the
+  // programs the headed columns run.
+  'browser-calibration': [...SHELL_COLUMNS.filter((c) => BROWSER_COLUMNS.some((b) => b.family === c.family))
+    .map((c) => c.name), ...BROWSER_COLUMNS.map((c) => c.name), ...HEADED_COLUMNS.map((c) => c.name)],
   all: COLUMNS.map((c) => c.name)
 };
 
@@ -168,7 +188,9 @@ const HINTS = {
   'gambit-js': ['gambit-c', 0.05],
   'gambit-gsi': ['gambit-c', 0.01],
   'lips': ['biwascheme', 0.2],
-  ...ENGINE_HINTS
+  ...ENGINE_HINTS,
+  ...BROWSER_HINTS,
+  ...HEADED_HINTS
 };
 
 /**
@@ -236,7 +258,8 @@ function versions() {
     lips: lips ? ask(process.execPath, [lips, '--version'], (lines) => lines.find((l) => l.startsWith('(release'))) : '',
     // Hoot names its version in its tree; its runtime's speed is the engine's.
     hoot: (() => { const hoot = hootInstall(); return hoot ? `${hoot.version} (${hoot.tree})` : ''; })(),
-    ...engineVersions()
+    ...engineVersions(),
+    ...(selectedColumns().some((c) => [...BROWSERS, ...HEADED_BROWSERS].some((b) => b.key === c.engine)) ? browserVersions() : {})
   };
 }
 
@@ -513,6 +536,36 @@ function report(records) {
     }
   }
 
+  // Each Scheme in each browser against itself on the engine's shell, and in
+  // Chrome: whether the shells stand for the browsers, and how far Firefox and
+  // Safari are from the browser most users run.
+  const againstItself = (title, about, pairsOf, browsers = BROWSERS) => {
+    const sections = browsers.map((b) => [b, pairsOf(b).filter(([x, y]) => columnNames.includes(x) && columnNames.includes(y))])
+      .filter(([, pairs]) => pairs.length > 0);
+    if (sections.length === 0) return;
+    lines.push(`## ${title}`, '', `${about} Geometric means over the programs both ran, how many in parentheses, `
+      + 'with a 95% interval from the cells\' samples.', '');
+    for (const [b, pairs] of sections) {
+      lines.push(`**${b.label}**`, '');
+      table(['Scheme', ...classes], pairs.map(([x, y]) => [x.slice(0, -b.key.length - 1),
+        ...classes.map((workload) => ratio(summarizeColumns(rows, [x], [y]).find((s) => s.workload === workload),
+          intervalsByClass(rows, [x], [y]).find((s) => s.workload === workload)))]));
+    }
+  };
+  const familiesIn = (b) => [...BROWSER_COLUMNS, ...HEADED_COLUMNS].filter((c) => c.engine === b.key);
+  againstItself('Each browser against its engine\'s shell',
+    'Each Scheme\'s time in the browser over its time on the shell of the browser\'s engine -- Chrome over '
+    + 'V8 under Node, Firefox over SpiderMonkey\'s shell, Safari over JavaScriptCore\'s: above 1, slower in the '
+    + 'browser. Steady across classes, the shells stand for the browsers.',
+    (b) => familiesIn(b).map((c) => [c.name, `${c.family}-${b.shell}`]));
+  againstItself('Each browser against Chrome',
+    'Each Scheme\'s time in Firefox or Safari over its time in Chrome: above 1, slower than in Chrome.',
+    (b) => (b.key === 'chrome' ? [] : familiesIn(b).map((c) => [c.name, `${c.family}-chrome`])));
+  againstItself('Headed against headless',
+    'Each Scheme\'s time in Chrome or Firefox with its windows over its time in the same browser headless, on one '
+    + 'program of each class: above 1, slower headed. Near 1 everywhere, the headless figures stand for the browsers users see.',
+    (b) => familiesIn(b).map((c) => [c.name, `${c.family}-${b.headless}`]), HEADED_BROWSERS);
+
   const steps = PROGRESSION.filter((n) => columnNames.includes(n));
   if (steps.length > 1) {
     lines.push('## Our progression', '', 'How many times faster each configuration is than the one before it, '
@@ -559,7 +612,7 @@ function main() {
   }
   let benchmarks = selectBenchmarks(PROFILE);
   if (ONLY) {
-    const wanted = new Set(ONLY.split(','));
+    const wanted = new Set(ONLY === 'browsers' ? BROWSER_PROGRAMS : ONLY.split(','));
     benchmarks = benchmarks.filter((b) => wanted.has(b.name));
   }
   const columns = selectedColumns();
@@ -585,6 +638,7 @@ function main() {
   }
   if (ctx.gscShim) console.log(`  gsc builds with ${ctx.gscShim}`);
   if (PROBE) {
+    closeBrowsers();
     fs.rmSync(ctx.dir, { recursive: true, force: true });
     return;
   }
@@ -610,7 +664,9 @@ function main() {
   if (OURS_FROM) for (const key of oursFromFile(benchmarks, usable, write)) done.add(key);
 
   console.log('');
-  console.log(`  ${'program'.padEnd(12)} ${'class'.padEnd(13)}${usable.map((c) => c.name.padStart(14)).join('')}   (ms per iteration)`);
+  // Each column as wide as its name, and at least fourteen, with a space before it.
+  const width = (c) => Math.max(14, c.name.length + 1);
+  console.log(`  ${'program'.padEnd(12)} ${'class'.padEnd(13)}${usable.map((c) => c.name.padStart(width(c))).join('')}   (ms per iteration)`);
   try {
     for (const bench of benchmarks) {
       if (os.loadavg()[0] > MAX_LOAD) {
@@ -620,9 +676,10 @@ function main() {
       const cells = Object.fromEntries(records.filter((r) => r.type === 'cell' && r.program === bench.name)
         .map((r) => [r.column, r]));
       console.log(`  ${bench.name.padEnd(12)} ${bench.workload.padEnd(13)}`
-        + usable.map((c) => cellText(cells[c.name]).padStart(14)).join(''));
+        + usable.map((c) => cellText(cells[c.name]).padStart(width(c))).join(''));
     }
   } finally {
+    closeBrowsers();
     fs.rmSync(ctx.dir, { recursive: true, force: true });
   }
 

@@ -106,11 +106,22 @@ const KERNELS = path.join(R7RS_DIR, 'plain_js_kernels.js');
  */
 
 /**
- * The engines, each with the command that runs a list of scripts in turn in
- * one global, and where its command is. Node may be given flags of its own
- * for a Scheme -- Hoot's, for WebAssembly that V8 runs only when asked.
- * @type {Array<{key: string, label: string, command: function(): (string|null),
- *   args: function(Array<Script>, string[]=): string[]}>}
+ * An engine a column runs on: its key, which ends the column's name, and its
+ * label. A shell's engine has the command that runs a list of scripts in turn
+ * in one global, and where its command is; Node may be given flags of its own
+ * for a Scheme -- Hoot's, for WebAssembly that V8 runs only when asked. An
+ * engine that is not a command -- a browser (`r7rs_browser_columns.js`) --
+ * has instead `unavailable()`, why it cannot run now or null, and
+ * `run(scripts, options)`, which runs the scripts and returns what
+ * `outputResult` in `r7rs_columns.js` returns.
+ * @typedef {{key: string, label: string, command: (function(): (string|null)|undefined),
+ *   args: (function(Array<Script>, string[]=): string[]|undefined), unavailable: (function(): (string|null)|undefined),
+ *   run: (function(Array<Script>, {budget: number, cwd: string, input: (string|undefined)}): Object|undefined)}} Engine
+ */
+
+/**
+ * The engines of the shells, and Node's.
+ * @type {Array<Engine>}
  */
 export const ENGINES = [
   {
@@ -238,6 +249,7 @@ function writePrefix(file, globals, surface = '') {
  * @returns {Object} As `runCommand` returns.
  */
 function runOnEngine(engine, scripts, bench, budget, { input, nodeFlags } = {}) {
+  if (engine.run) return engine.run(scripts, { budget, cwd: workingDirectory(bench.name), input });
   const command = engine.command();
   if (!command) return { seconds: null, incorrect: false, error: `no ${engine.label} shell` };
   return runCommand(command, engine.args(scripts, nodeFlags), { budget, cwd: workingDirectory(bench.name), input });
@@ -251,10 +263,15 @@ function runOnEngine(engine, scripts, bench, budget, { input, nodeFlags } = {}) 
  * @returns {number|null}
  */
 function clockOf(engine, scripts, nodeFlags = []) {
-  const command = engine.command();
-  if (!command) return null;
-  const ran = spawnSync(command, engine.args(scripts, nodeFlags), { cwd: R7RS_DIR, encoding: 'utf8', input: '', timeout: 120000 });
-  const value = parseInt(String(ran.stdout ?? '').trim().split('\n').pop(), 10);
+  let stdout;
+  if (engine.run) {
+    stdout = engine.run(scripts, { budget: 120, cwd: R7RS_DIR, input: '' }).stdout;
+  } else {
+    const command = engine.command();
+    if (!command) return null;
+    stdout = spawnSync(command, engine.args(scripts, nodeFlags), { cwd: R7RS_DIR, encoding: 'utf8', input: '', timeout: 120000 }).stdout;
+  }
+  const value = parseInt(String(stdout ?? '').trim().split('\n').pop(), 10);
   return Number.isFinite(value) ? value : null;
 }
 
@@ -280,6 +297,7 @@ function sharedBuild(ctx, key, build) {
  * @returns {function(Object): (true|string)}
  */
 const availableOn = (engine, scheme = () => true) => (ctx) => {
+  if (engine.unavailable) return engine.unavailable() ?? scheme(ctx);
   if (!engine.command()) {
     return `no ${engine.label} shell: install it with npx jsvu, or name it with ${engine.key === 'sm' ? 'R7RS_SPIDERMONKEY' : 'R7RS_JSC'}`;
   }
@@ -318,10 +336,12 @@ function lipsFiles(ctx) {
  *   every engine), `scripts(state, bench, count, ctx, dir)` (the scripts of
  *   one run), `clock(ctx, engine)`, and optionally `supports(bench)`,
  *   `input(bench, count)` (standard input, for Node's runs) and `nodeFlags`.
+ * @param {Array<Engine>} [engines] - The engines: the shells' and Node's, or
+ *   the browsers'.
  * @returns {Array<Object>}
  */
-function onEveryEngine(spec) {
-  return ENGINES.map((engine) => ({
+export function onEveryEngine(spec, engines = ENGINES) {
+  return engines.map((engine) => ({
     name: `${spec.name}-${engine.key}`, label: `${spec.label}, on ${engine.label}`, scheme: spec.scheme,
     ours: spec.ours, engine: engine.key, family: spec.name,
     ...(spec.supports ? { supports: spec.supports } : {}),
@@ -338,13 +358,13 @@ function onEveryEngine(spec) {
 }
 
 /**
- * Our interpreter or tier on every engine.
+ * Our interpreter or tier, as a Scheme of `onEveryEngine`.
  * @param {string} mode - `interp` or `tier`.
  * @param {string} label - What it is.
- * @returns {Array<Object>}
+ * @returns {Object}
  */
 function ourMode(mode, label) {
-  return onEveryEngine({
+  return {
     name: `sjs-${mode}`, label, scheme: 'scheme-js', ours: true,
     scripts: (state, bench, count, ctx, dir) => {
       const program = path.join(dir, `${bench.name}.scm`);
@@ -356,17 +376,18 @@ function ourMode(mode, label) {
       ];
     },
     clock: () => 1000
-  });
+  };
 }
 
 /**
- * Every column of this module, in the order the comparison lists them.
+ * Every Scheme of this module, each as `onEveryEngine` takes it, in the order
+ * the comparison lists them.
  * @type {Array<Object>}
  */
-export const SHELL_COLUMNS = [
-  ...ourMode('interp', 'scheme-js, system compiled, program interpreted'),
-  ...ourMode('tier', 'scheme-js, compiler tier'),
-  ...onEveryEngine({
+export const SHELL_SPECS = [
+  ourMode('interp', 'scheme-js, system compiled, program interpreted'),
+  ourMode('tier', 'scheme-js, compiler tier'),
+  {
     name: 'sjs-ahead', label: 'scheme-js, compiled ahead of time', scheme: 'scheme-js', ours: true,
     prepare: (bench, ctx) => sharedBuild(ctx, `sjs-ahead/${bench.name}`, () => {
       const program = path.join(ctx.dir, `shell-ahead-${bench.name}.scm`);
@@ -389,8 +410,8 @@ export const SHELL_COLUMNS = [
       { file: state.target, module: false }
     ],
     clock: () => 1000
-  }),
-  ...onEveryEngine({
+  },
+  {
     name: 'gambit-js', label: 'Gambit, compiled to JavaScript', scheme: 'gambit', ours: false,
     available: () => (onPath('gsc') ? true : 'gsc not on PATH'),
     prepare: (bench, ctx) => sharedBuild(ctx, `gambit-js/${bench.name}`, () => buildGambit(bench.name, ctx.dir, R7RS_DIR)),
@@ -403,8 +424,8 @@ export const SHELL_COLUMNS = [
       if (state.refused) return null;
       return clockOf(engine, gambitScripts(path.join(ctx.dir, `gambit-clock-${engine.key}.js`), state.target, '', R7RS_DIR));
     }
-  }),
-  ...onEveryEngine({
+  },
+  {
     name: 'hoot', label: 'Hoot, compiled to WebAssembly', scheme: 'hoot', ours: false,
     available: () => (hootInstall() ? true : 'no Hoot: build it under ~/.cache/guile-hoot/, or name its tree with R7RS_HOOT'),
     prepare: (bench, ctx) => sharedBuild(ctx, `hoot/${bench.name}`, () => buildHootProgram(bench.name, ctx.dir, R7RS_DIR)),
@@ -418,14 +439,14 @@ export const SHELL_COLUMNS = [
       return clockOf(engine, hootScripts(path.join(ctx.dir, `hoot-clock-${engine.key}.js`), state.target, ''),
         HOOT_NODE_FLAGS);
     }
-  }),
-  ...embeddedScheme('biwascheme', 'BiwaScheme, interpreter (JavaScript)', 'BiwaScheme-prelude.scm',
+  },
+  embeddedScheme('biwascheme', 'BiwaScheme, interpreter (JavaScript)', 'BiwaScheme-prelude.scm',
     (ctx) => (biwaschemeModule(ctx) ? true : 'no BiwaScheme ES module beside the biwas on PATH'),
     (ctx) => ({ R7RS_SCHEME: 'biwascheme', R7RS_SCHEME_MODULE: biwaschemeModule(ctx) })),
-  ...embeddedScheme('lips', 'LIPS, interpreter (JavaScript)', 'LIPS-prelude.scm',
+  embeddedScheme('lips', 'LIPS, interpreter (JavaScript)', 'LIPS-prelude.scm',
     (ctx) => (lipsFiles(ctx) ? true : 'no LIPS: install it (npm install -g lips), or give --lips PATH-TO-lips.js, or R7RS_LIPS'),
     (ctx) => ({ R7RS_SCHEME: 'lips', R7RS_SCHEME_MODULE: lipsFiles(ctx).module, R7RS_LIPS_STD: lipsFiles(ctx).std })),
-  ...onEveryEngine({
+  {
     name: 'plain-js', label: 'plain JavaScript', ours: false,
     supports: (bench) => PLAIN_JS_PROGRAMS.includes(bench.name),
     scripts: (state, bench, count, ctx, dir) => [
@@ -435,8 +456,14 @@ export const SHELL_COLUMNS = [
       { file: KERNELS, module: true }
     ],
     clock: () => 1000
-  })
+  }
 ];
+
+/**
+ * Every column of this module: each Scheme on each engine.
+ * @type {Array<Object>}
+ */
+export const SHELL_COLUMNS = SHELL_SPECS.flatMap((spec) => onEveryEngine(spec));
 
 /**
  * What a Gambit run runs: the host file, its prefix, and the program. The
@@ -533,7 +560,7 @@ function hootScripts(prefix, target, input) {
  * @param {function(Object): (true|string)} available - Whether it is there.
  * @param {function(Object): Object<string, string>} globals - What the driver
  *   is told of it.
- * @returns {Array<Object>}
+ * @returns {Object} As `onEveryEngine` takes it.
  */
 function embeddedScheme(name, label, prelude, available, globals) {
   const preludeText = () => fs.readFileSync(path.join(R7RS_DIR, 'preludes', prelude), 'utf8');
@@ -542,7 +569,7 @@ function embeddedScheme(name, label, prelude, available, globals) {
     writePrefix(path.join(dir, 'prefix.js'), { ...globals(ctx), R7RS_PROGRAM_FILE: file }, BROWSER_SURFACE[name]),
     { file: EMBEDDED, module: true }
   ];
-  return onEveryEngine({
+  return {
     name, label, scheme: name, ours: false, available,
     scripts: (state, bench, count, ctx, dir) => {
       const file = path.join(dir, `${bench.name}.scm`);
@@ -556,7 +583,7 @@ function embeddedScheme(name, label, prelude, available, globals) {
       fs.writeFileSync(file, `${preludeText()}\n(write (jiffies-per-second))\n(newline)\n`);
       return clockOf(engine, scripts(dir, file, ctx));
     }
-  });
+  };
 }
 
 /**

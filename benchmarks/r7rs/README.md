@@ -285,6 +285,63 @@ caffeinate -i node benchmarks/compare_r7rs.js --columns engines --profile full \
 The standalone chart page and the dashboard are drawn for the stock columns, and show
 nothing of an engines run: its report is the markdown.
 
+### In the browsers
+
+Few users will run SpiderMonkey's or JavaScriptCore's shell; many will run Firefox and Safari.
+The `browsers` columns (`../lib/r7rs_browser_columns.js`) run the Schemes of the engines
+columns, but BiwaScheme and LIPS, in Chrome, Firefox and Safari: `sjs-interp`, `sjs-tier`,
+`sjs-ahead`, `gambit-js`, `hoot` and `plain-js`, each `-chrome`, `-firefox` and `-safari`. A
+browser is its engine and more — another build of it, a page's main-thread stack, heap
+limits of its own — so the first question is whether a browser follows its engine's shell:
+`--columns browser-calibration` runs each browser column beside the same Scheme on the
+shell of its engine (Chrome beside Node, Firefox beside SpiderMonkey's shell, Safari beside
+JavaScriptCore's), program by program, and the report sets each browser against its shell,
+and Firefox and Safari against Chrome, by class.
+
+A run in a browser is the run a shell is given, unchanged: the same list of scripts, run in
+turn in one global, in a page of its own. `../lib/r7rs_browser_page.js` gives the page what
+a shell has and the host file builds on — `print`, `readFile` (a synchronous request to the
+server, a relative name the run's directory's), `writeFile` (kept in the page), `quit` and
+`load` — and decides when the run has ended, which a shell's process says by exiting: at
+`quit`, when the host's output is flushed, or once the scripts have loaded, soon after the
+run prints its result line, an error, or anything at all. It then posts what the run printed.
+`../lib/r7rs_browser_server.js` serves it, on the loopback address only, each file at its own
+absolute path under the source tree, the system's temporary directory and Hoot's tree, every
+response cross-origin isolating the page — Firefox and Safari coarsen `performance.now()` to
+a millisecond otherwise — and caching nothing. A run is refused, its time not taken, if its
+page was not isolated, or was hidden at any moment of the run — a window in front of it, a
+locked screen — when a browser slows its timers and macOS may lower its priority
+(`pageVerdict`). Gambit's runtime and Hoot's take a page for a browser's program, which reads no
+input and writes to the console, and are told otherwise as they are served, at the one test
+each makes; a Hoot whose runtime no longer has that test is refused rather than served.
+`../lib/r7rs_browser_service.js` runs on a thread of its own: it opens each run in a fresh
+page — a browser context of its own in Chrome and Firefox, sharing nothing with the run
+before it, a window of its own in Safari — waits for its result, and closes it, starting the
+browser again if a page busy past its budget will not close. The comparison waits for it as
+for a shell's process.
+
+The browsers are the ones installed in `/Applications`, or `R7RS_CHROME` and
+`R7RS_FIREFOX` name others: what users run, at their own settings, not builds for testing.
+Chrome and Firefox are driven by Puppeteer, Firefox over WebDriver BiDi, and run headless,
+so that no page is ever hidden behind a window. That headless times as the windowed browsers
+users see is measured, not assumed: `chrome-headed` and `firefox-headed` run each Scheme with
+its windows on one program of each class (`HEADED_PROGRAMS`), and the report sets each beside
+the same browser headless. Their windows open and close as they run; leave them be. Safari has no headless mode; it is driven by `safaridriver`, which it
+ships, and its remote automation must be enabled once: in Safari's settings, Advanced,
+"Show features for web developers", then Developer, "Allow remote automation"; then
+`safaridriver --enable`, which asks for an administrator's password. Its automation window
+must stay in front for the whole run. The session record keeps each browser's version.
+
+The run: the programs of `BROWSER_PROGRAMS` (`--only browsers`), two or more of each class and
+the ones the engines run singled out; the report sets each browser against its engine's shell,
+Firefox and Safari against Chrome, and the headed browsers against headless. Quit your own Chrome, Firefox and Safari first, since
+the browsers are started apart from them and would share the machine with them:
+
+```
+caffeinate -dis node benchmarks/compare_r7rs.js --columns browser-calibration --only browsers \
+  --profile full --out benchmarks/results/browsers-<date>.jsonl --markdown benchmarks/results/browsers-<date>.md
+```
+
 ### Hoot
 
 [Hoot](https://spritely.institute/hoot/), Spritely's compiler of Guile Scheme to
