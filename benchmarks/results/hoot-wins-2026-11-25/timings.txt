@@ -1,0 +1,33 @@
+cpstak             2.45 ms/iter 7
+cpstak             2.47 ms/iter 7
+cpstak             2.44 ms/iter 7
+cpstak-nowrap      1.635 ms/iter 7
+cpstak-nowrap      1.705 ms/iter 7
+cpstak-nowrap      1.745 ms/iter 7
+cpstak-budget2000  1.405 ms/iter 7
+cpstak-budget2000  1.4 ms/iter 7
+cpstak-budget2000  1.41 ms/iter 7
+mbrotZ             20.88 ms/iter 5
+mbrotZ             20.82 ms/iter 5
+mbrotZ             20.96 ms/iter 5
+mbrotZ-complex     6.33 ms/iter 5
+mbrotZ-complex     6.37 ms/iter 5
+mbrotZ-complex     6.28 ms/iter 5
+fft                35.6 ms/iter
+fft                35.46 ms/iter
+fft                35.54 ms/iter
+simplex            0.008385 ms/iter (#(4 1 3 2) #(0 5 7 6))
+simplex            0.008408 ms/iter (#(4 1 3 2) #(0 5 7 6))
+simplex            0.008334 ms/iter (#(4 1 3 2) #(0 5 7 6))
+budget 10     JS closures      0.855 ms/iter 7
+budget 10     struct closures  0.783 ms/iter 7
+budget 100    JS closures      0.948 ms/iter 7
+budget 100    struct closures  0.837 ms/iter 7
+budget 1000   JS closures      0.969 ms/iter 7
+budget 1000   struct closures  0.829 ms/iter 7
+budget 3000   JS closures      1.064 ms/iter 7
+budget 3000   struct closures  0.974 ms/iter 7
+mbrotZ-hand        2.017 ms/iter 5
+mbrotZ-hand        2.025 ms/iter 5
+mbrotZ-hand        2.032 ms/iter 5
+builds: (a temporary directory)

@@ -102,9 +102,17 @@ interpreter's (from 2.3-11.8, Gambit's being faster), 4.4-59.7 times Petite Chez
 | continuation | 0.80x [0.78-0.81] (3) | 0.19x [0.19-0.19] (3) | |
 
 Faster than Gambit's JavaScript in every class, as before, and than Hoot's WebAssembly in every class:
-0.009-0.58 its time, by class. Hoot is faster on single programs, not yet looked into: `cpstak` 0.39 ms to our 2.41, `mbrotZ`
-(complex numbers) 4.6 to 22.9, `fft` 3.2 to 8.4, `simplex` 0.0047 to 0.0088. It is furthest behind
-on strings (0.028) and bignums (0.0088).
+0.009-0.58 its time, by class. Hoot is faster on single programs: `cpstak` 0.39 ms to our 2.41, `mbrotZ`
+(complex numbers) 4.6 to 22.9, `fft` 3.2 to 8.4, `simplex` 0.0047 to 0.0088. Looked into on
+2026-11-25 ([benchmarks/results/hoot-wins-2026-11-25/](../benchmarks/results/hoot-wins-2026-11-25/README.md)),
+one of the reasons is WebAssembly's: its tail calls grow no stack, and `cpstak`, every call a tail
+call, takes twice Hoot's time even written by hand in JavaScript. The rest are ours: making a closure
+is a third of `cpstak`'s time; complex arithmetic takes a long path through the tower, and `mbrotZ`
+takes 6.3 ms with a fast path for it; `fft`'s values are integral inexacts, which are boxes; and
+`simplex` makes each loop inside another loop as a closure on every turn of the outer one. Hoot is
+furthest behind on strings (0.028) and bignums (0.0088). In Hoot 0.10.0's source, its bignums are
+JavaScript `BigInt`s reached by a call out of WebAssembly for each operation, and its `string-set!`
+builds the string again around the one character.
 
 `sjs-ahead` against the native compilers:
 
