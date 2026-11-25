@@ -23,7 +23,7 @@ import { fileURLToPath, pathToFileURL } from 'url';
 import {
   BROWSER_SURFACE, ENGINES, ENGINE_GROUPS, ENGINE_HINTS, SHELL_COLUMNS, gambitLibraries, gambitScripts
 } from '../../benchmarks/lib/r7rs_shell_columns.js';
-import { COLUMNS, GROUPS, HOOT_WRAPPER } from '../../benchmarks/lib/r7rs_columns.js';
+import { COLUMNS, GROUPS, HOOT_WRAPPER, runCommand } from '../../benchmarks/lib/r7rs_columns.js';
 import { assembleAhead, assembleUpstream, mergeGlueImports } from '../../benchmarks/lib/r7rs_protocol.js';
 import { runKernel } from '../../benchmarks/r7rs/plain_js_kernels.js';
 import { assert, skip } from '../harness/helpers.js';
@@ -333,6 +333,33 @@ export function runR7rsShellColumnsTests(logger) {
         { encoding: 'utf8', timeout: 30000 });
       assert(logger, `${engine.label} runs the host file and a script after it in one global`,
         (ran.stdout ?? '').trim(), '€ number');
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  }
+
+  // === A run over its budget, and what it started ===
+
+  // jsvu's `jsc` is a bash script that runs JavaScriptCore as its child, and
+  // Kawa's launcher runs Java the same way: killing the process the harness
+  // started left the engine running, a core busy for hours.
+  if (process.platform !== 'win32') {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'r7rs-group-'));
+    try {
+      const marker = path.join(dir, 'child.pid');
+      const script = path.join(dir, 'wrapper.sh');
+      fs.writeFileSync(script, `#!/bin/sh\nsleep 60 &\necho $! > ${marker}\nwait\n`);
+      fs.chmodSync(script, 0o755);
+      const ran = runCommand(script, [], { budget: 1, cwd: dir });
+      assert(logger, 'a run over its budget is reported as over it', ran.error, 'exceeded the 1s budget');
+      const child = parseInt(fs.readFileSync(marker, 'utf8'), 10);
+      let alive = true;
+      try { process.kill(child, 0); } catch { alive = false; }
+      assert(logger, 'and what it started is stopped with it', alive, false);
+      const done = runCommand('/bin/echo', ['+!CSVLINE!+x,y,1.5'], { budget: 5, cwd: dir });
+      assert(logger, 'a run within its budget is read as before', done.seconds, 1.5);
+      const missing = runCommand(path.join(dir, 'no-such-command'), [], { budget: 5, cwd: dir });
+      assert(logger, 'a command that is not there is an error', missing.seconds === null && Boolean(missing.error), true);
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });
     }

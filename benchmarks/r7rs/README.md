@@ -279,8 +279,7 @@ The run, which takes some hours, most of them LIPS's, as a stocktake's do:
 
 ```
 caffeinate -i node benchmarks/compare_r7rs.js --columns engines --profile full \
-  --out benchmarks/results/engines-<date>.jsonl --markdown benchmarks/results/engines-<date>.md \
-  --lips <path to lips.js>
+  --out benchmarks/results/engines-<date>.jsonl --markdown benchmarks/results/engines-<date>.md
 ```
 
 The standalone chart page and the dashboard are drawn for the stock columns, and show

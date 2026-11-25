@@ -241,7 +241,21 @@ function cleanEnvironment(extra = {}) {
 }
 
 /**
+ * What starts a run in a process group of its own, then becomes the run's
+ * command: `perl`, on every Unix the harness runs on, since Node's
+ * `spawnSync` cannot start one.
+ * @type {string[]}
+ */
+const OWN_GROUP = ['/usr/bin/perl', '-e', 'setpgrp(0, 0); exec { $ARGV[0] } @ARGV or die "cannot run $ARGV[0]: $!\\n"'];
+
+/**
  * Runs a command and reads the result line it prints, under a budget.
+ *
+ * The run is a process group of its own, and when it ends the whole group is
+ * killed. A run over its budget is killed by `spawnSync`, which kills only the
+ * process it started; where that is a launcher script -- jsvu's `jsc`, which
+ * runs JavaScriptCore as its child, or Kawa's, which runs Java -- the engine
+ * under it would run on, a core busy beside every later run.
  * @param {string} command - The command.
  * @param {string[]} commandArgs - Its arguments.
  * @param {{input: (string|undefined), env: (Object|undefined), budget: number, cwd: (string|undefined)}} options -
@@ -251,10 +265,15 @@ function cleanEnvironment(extra = {}) {
  */
 export function runCommand(command, commandArgs, options) {
   const start = performance.now();
-  const ran = spawnSync(command, commandArgs, {
-    cwd: options.cwd ?? R7RS_DIR, encoding: 'utf8', input: options.input ?? '', env: options.env ?? process.env,
-    timeout: options.budget * 1000, maxBuffer: 1 << 26, killSignal: 'SIGKILL'
-  });
+  const grouped = process.platform !== 'win32' && fs.existsSync(OWN_GROUP[0]);
+  const ran = spawnSync(grouped ? OWN_GROUP[0] : command,
+    grouped ? [...OWN_GROUP.slice(1), command, ...commandArgs] : commandArgs, {
+      cwd: options.cwd ?? R7RS_DIR, encoding: 'utf8', input: options.input ?? '', env: options.env ?? process.env,
+      timeout: options.budget * 1000, maxBuffer: 1 << 26, killSignal: 'SIGKILL'
+    });
+  if (grouped && ran.pid) {
+    try { process.kill(-ran.pid, 'SIGKILL'); } catch { /* the group has already gone */ }
+  }
   const raw = { wallMs: performance.now() - start, lines: resultLines(ran.stdout ?? ''), status: ran.status };
   const parsed = parseCsvLine(ran.stdout ?? '');
   if (ran.error?.code === 'ETIMEDOUT' || ran.signal === 'SIGKILL') {

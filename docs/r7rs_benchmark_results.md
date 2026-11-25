@@ -21,6 +21,245 @@ target workload into every future decision — which is exactly how the eight mi
 
 ---
 
+## Taking stock, 2026-11-24
+
+The fifth stocktake, two and a half weeks after the fourth, with nothing changed in what a program
+compiles to since: 144 changed the source maps, and the work since was 145's, below. What is new is
+beside us: Gambit is 4.9.8, from 4.9.5, with its SRFIs linked into the JavaScript build as Gambit
+built them, and Hoot 0.10.0, Spritely's compiler of Guile to WebAssembly, is a column, the Scheme on
+WebAssembly beside the Schemes on JavaScript. The same programs, sizes, method and machine as
+2026-11-07 (below), at commit `246c912`, the night of 2026-11-24, on mains power and awake throughout,
+after the engines run (next section); the one-minute load 1.5 at the median run's end and 2.1 or less
+for nine runs in ten. Every run is in
+[benchmarks/results/stock-2026-11-24.jsonl](../benchmarks/results/stock-2026-11-24.jsonl) (6,186 runs,
+1,099 cells), the report beside it as [stock-2026-11-24.md](../benchmarks/results/stock-2026-11-24.md),
+and the charts as [stock-2026-11-24.html](../benchmarks/results/stock-2026-11-24.html). LIPS is
+1.0.0-beta.23.1, as before, now installed globally.
+
+### What moved since 2026-11-07
+
+Nothing of ours. Every configuration is within 1% of 2026-11-07 in every class, but `main`'s and
+built ahead of time's vectors (1.04x, two and four programs) and the tier's lists (0.97x, 18), each
+one cell:
+- **`lattice` under the tier**, 0.59x: 0.096 ms an iteration with a spread of 1.25, against 0.058
+  up front. 2026-11-07 measured it again for the same spread and got 0.058; in the engines run, the
+  same night, V8's tier gave 0.058. The tier's `lattice` has two modes, and this run's median fell on
+  the slow one.
+- **`array1` built ahead of time**, 1.19x: 0.64 ms with a spread of 1.18, the fast mode 2026-10-17
+  had and 2026-11-07 did not.
+
+Every other Scheme but Gambit is within 1% in every class too (Kawa's bignums 1.08x, `chudnovsky`),
+so the machine is the same. Gambit 4.9.8's interpreter is 1.16-1.39x faster than 4.9.5's by class,
+and its C 0.99-1.25x. Its JavaScript moved both ways: floats 0.81x and vectors 0.61x (`array1` 0.24x,
+`simplex` 0.57x, `pnpoly` 0.48x, `puzzle` 0.48x), `mbrotZ` 1.54x, and `sjscompiler` 6.4x faster,
+since its SRFIs, until now interpreted from a 2022 Gambit's source, are compiled.
+
+### Our progression
+
+| class | main -> pure | pure -> interp | interp -> tier | tier -> upfront | upfront -> ahead | main -> ahead |
+|---|---|---|---|---|---|---|
+| call | 2.32x [2.31-2.34] (8) | 1.15x [1.14-1.16] (8) | 108x [107-109] (8) | 0.99x [0.97-1.00] (8) | 1.08x [1.07-1.11] (8) | 308x [306-310] (8) |
+| fixnum | 2.40x [2.38-2.42] (4) | 0.99x [0.98-0.99] (4) | 268x [264-270] (4) | 1.01x [1.00-1.02] (4) | 1.03x [1.03-1.04] (4) | 660x [654-664] (4) |
+| bignum | 23.7x [23.6-24.0] (2) | 1.04x [1.04-1.05] (2) | 5.93x [5.84-5.95] (2) | 1.01x [1.00-1.02] (2) | 1.00x [0.98-1.01] (2) | 147x [144-149] (2) |
+| flonum | 2.47x [2.46-2.48] (9) | 1.00x [0.99-1.01] (9) | 130x [129-131] (9) | 1.01x [1.01-1.01] (9) | 1.06x [1.05-1.06] (9) | 343x [341-343] (9) |
+| list | 1.99x [1.99-2.00] (15) | 1.37x [1.36-1.38] (17) | 64.2x [63.8-65.0] (18) | 1.11x [1.09-1.11] (18) | 1.07x [1.06-1.07] (18) | 295x [294-296] (15) |
+| vector | 18.4x [18.2-18.5] (2) | 1.03x [1.02-1.03] (4) | 114x [113-115] (4) | 1.02x [1.02-1.03] (4) | 1.08x [1.04-1.09] (4) | 3214x [2953-3233] (2) |
+| string | 0.13x [0.13-0.13] (2) | 3.73x [3.70-3.76] (4) | 3.98x [3.83-4.05] (4) | 1.03x [1.01-1.07] (4) | 1.02x [0.99-1.03] (4) | 1.71x [1.70-1.73] (2) |
+| continuation | 2.10x [2.07-2.12] (3) | 1.98x [1.94-1.99] (3) | 7.91x [7.86-8.05] (3) | 1.03x [1.02-1.04] (3) | 1.06x [1.05-1.07] (3) | 35.8x [35.3-36.1] (3) |
+
+The tier is within 1.11x of up front in every class, the list class's 1.11 from 1.08 being
+`lattice`'s slow mode; built ahead of time is within 1.08x of up front in every class.
+
+### The groups
+
+`sjs-interp`, the program interpreted: 0.41-0.73 times BiwaScheme's time, 2.7-14.7 times Gambit's
+interpreter's (from 2.3-11.8, Gambit's being faster), 4.4-59.7 times Petite Chez's.
+
+`sjs-tier` against the Schemes that compile as the program runs:
+
+| class | racket-jit | guile | kawa |
+|---|---|---|---|
+| call | 4.05x [4.04-4.07] (8) | 1.81x [1.81-1.82] (8) | 0.63x [0.63-0.63] (8) |
+| fixnum | 2.31x [2.28-2.34] (4) | 1.25x [1.24-1.27] (4) | 0.36x [0.35-0.36] (4) |
+| bignum | 0.75x [0.75-0.77] (2) | 3.02x [2.96-3.07] (2) | 0.0014x [0.0014-0.0015] (2) |
+| flonum | 1.66x [1.65-1.66] (9) | 0.70x [0.66-0.70] (9) | 0.27x [0.26-0.27] (9) |
+| list | 2.90x [2.87-2.92] (18) | 2.73x [2.70-2.76] (17) | 0.43x [0.43-0.44] (16) |
+| vector | 1.90x [1.89-1.91] (4) | 1.64x [1.64-1.66] (4) | 0.25x [0.25-0.25] (4) |
+| string | 1.30x [1.27-1.35] (4) | 1.94x [1.86-2.01] (4) | 0.56x [0.54-0.60] (3) |
+| continuation | 6.65x [6.63-6.69] (3) | 0.80x [0.80-0.81] (3) | 0.46x [0.46-0.47] (3) |
+
+`sjs-ahead` on V8, against the Schemes compiled to run on it:
+
+| class | gambit-js | hoot | plain-js |
+|---|---|---|---|
+| call | 0.60x [0.58-0.61] (8) | 0.41x [0.41-0.41] (8) | 1.14x [1.14-1.16] (3) |
+| fixnum | 0.24x [0.23-0.24] (4) | 0.39x [0.39-0.39] (4) | 1.88x [1.86-1.91] (2) |
+| bignum | 0.015x [0.014-0.016] (2) | 0.0088x [0.0088-0.0089] (2) | |
+| flonum | 0.17x [0.16-0.17] (9) | 0.58x [0.58-0.58] (9) | 1.62x [1.62-1.62] (2) |
+| list | 0.31x [0.30-0.31] (15) | 0.24x [0.24-0.24] (18) | |
+| vector | 0.15x [0.14-0.15] (3) | 0.23x [0.22-0.23] (4) | |
+| string | 0.14x [0.14-0.14] (4) | 0.028x [0.027-0.028] (4) | |
+| continuation | 0.80x [0.78-0.81] (3) | 0.19x [0.19-0.19] (3) | |
+
+Faster than Gambit's JavaScript in every class, as before, and than Hoot's WebAssembly in every class:
+0.009-0.58 its time, by class. Hoot is faster on single programs, not yet looked into: `cpstak` 0.39 ms to our 2.41, `mbrotZ`
+(complex numbers) 4.6 to 22.9, `fft` 3.2 to 8.4, `simplex` 0.0047 to 0.0088. It is furthest behind
+on strings (0.028) and bignums (0.0088).
+
+`sjs-ahead` against the native compilers:
+
+| class | racket | chez | gambit-c |
+|---|---|---|---|
+| call | 4.24x [4.22-4.26] (8) | 5.25x [5.23-5.27] (8) | 4.34x [4.32-4.36] (8) |
+| fixnum | 2.31x [2.30-2.33] (4) | 2.62x [2.61-2.63] (4) | 2.61x [2.58-2.62] (4) |
+| bignum | 0.76x [0.75-0.77] (2) | 0.90x [0.90-0.92] (2) | 0.67x [0.67-0.68] (2) |
+| flonum | 1.71x [1.70-1.72] (9) | 2.04x [2.03-2.05] (9) | 2.31x [2.30-2.32] (9) |
+| list | 3.66x [3.64-3.68] (18) | 6.01x [6.00-6.04] (18) | 4.71x [4.69-4.73] (18) |
+| vector | 2.09x [2.08-2.18] (4) | 3.47x [3.45-3.62] (4) | 1.51x [1.50-1.57] (4) |
+| string | 1.31x [1.28-1.34] (4) | 3.31x [3.28-3.38] (4) | 3.59x [3.56-3.68] (4) |
+| continuation | 7.45x [7.39-7.48] (3) | 31.8x [31.6-31.9] (3) | 10.4x [10.4-10.5] (3) |
+
+Against Chez and Racket, as on 2026-11-07 within 1-4%. Against Gambit's C, further behind than
+before (fixnums 2.61 from 2.08, lists 4.71 from 4.30, continuations 10.4 from 8.98): Gambit 4.9.8's
+C is the faster.
+
+### What else it showed
+
+- **The tier against compiling up front**: `compiler` 2.54 times an iteration, at unequal counts
+  (R166); `lattice` 1.69, its slow mode, above; `sjscompiler` 1.33; `slatex` 1.15, its tier cell unsteady;
+  `nucleic` 1.13, `dynamic` 1.12; every other program within 1.08.
+- **In-process against the build**: `takl` 1.20 times built ahead of time, `conform` 1.19, `nucleic`
+  1.17, `fibc` 1.12, `peval` 1.12, `puzzle` 1.10, `ctak` 1.09.
+- **Within reach of the native compilers on some programs**: `sumfp` 0.21 times Chez's time, `sum`
+  1.08, `array1` 1.55; and 10.7 times on `deriv`, 4.9 on `nboyer`, 4.5 on `earley`.
+
+### Coverage and caveats
+
+Every configuration of ours ran every program but `main`'s six failures and `equal` over the budget
+for `main`'s and `sjs-pure`, as before. Hoot ran all 52. Gambit's JavaScript ran 48, as on
+2026-11-07: `graphs` and `matrix` fail in SRFI 1's `fold` ("(Argument 1, kons) PROCEDURE expected"),
+`quicksort` exhausts V8's stack, and `equal` is over the budget. Every other Scheme as before. The
+caveats are 2026-10-16's: one machine, our sizes not upstream's, the tier's compiling in its figures,
+preludes for the Schemes that need them. `slatex` raised the load to 14 itself, as macOS indexed the
+files it writes, as in every stocktake; `ctak`, which runs next, was measured again at a load of 1.1-3.6,
+its figures within 2% of the first (median 1.001).
+
+## On three engines, 2026-11-24
+
+Task 145: every Scheme of the stocktake that runs on JavaScript, and Hoot, run the same way on V8
+(Node 24.11.1, V8 13.6), SpiderMonkey (162.0b1) and JavaScriptCore (build 327649), the engines of
+Chrome, Firefox and Safari, the last two by their shells as jsvu installs them. Every earlier figure
+is V8's, and much of the compiler's work has been shaped by what V8 does; this says which of it holds
+elsewhere. The 52 programs of the full profile, 24 columns (each Scheme on each engine; plain
+JavaScript has seven programs), 1,113 cells, at commit `246c912`, from 19:00 on 2026-11-24, the
+programs that saw load measured again the next morning (below). Every run is in
+[benchmarks/results/engines-2026-11-24.jsonl](../benchmarks/results/engines-2026-11-24.jsonl) (8,907
+runs), the report as [engines-2026-11-24.md](../benchmarks/results/engines-2026-11-24.md); how the
+columns run is in [benchmarks/lib/r7rs_shell_columns.js](../benchmarks/lib/r7rs_shell_columns.js)'s
+header and `benchmarks/r7rs/README.md`, *Other JavaScript engines*.
+
+**The figures here are each Scheme against itself on another engine**, its time on SpiderMonkey or
+JavaScriptCore over its time on V8, run the same way on all three. The V8 columns of this run are not
+the stocktake's: built ahead of time reads its count from a global, not from a constant, which moves
+single programs 0.72-1.48x (1.04x over all of them) from the stocktake's cells, and LIPS runs its ES
+module build, 2.6 times slower under Node than its command-line program. Every other Scheme's V8
+cells agree with the stocktake's within 1.5%.
+
+### Each Scheme on SpiderMonkey, against itself on V8
+
+Time on SpiderMonkey over time on V8: above 1, slower than on V8. Geometric means over the programs
+both ran.
+
+| Scheme | call | fixnum | bignum | flonum | list | vector | string | continuation | programs, from-to |
+|---|---|---|---|---|---|---|---|---|---|
+| ours, interpreted | 0.94x (8) | 0.90x (4) | 0.84x (2) | 0.84x (9) | 0.92x (18) | 0.91x (4) | 0.94x (4) | 0.98x (3) | 0.61-1.76 |
+| ours, the tier | 2.16x (7) | 1.54x (4) | 1.11x (2) | 1.78x (9) | 1.97x (18) | 2.30x (4) | 1.06x (4) | 1.71x (3) | 0.58-4.31 |
+| ours, ahead of time | 2.36x (8) | 1.49x (4) | 0.88x (2) | 1.75x (9) | 1.96x (17) | 2.62x (4) | 1.05x (4) | 1.47x (3) | 0.50-6.61 |
+| Gambit, to JavaScript | 1.54x (8) | 1.23x (4) | 1.12x (2) | 1.14x (9) | 1.29x (15) | 1.05x (3) | 1.25x (4) | 0.91x (3) | 0.58-2.12 |
+| Hoot, to WebAssembly | 2.08x (8) | 3.03x (4) | 1.08x (2) | 1.82x (9) | 1.87x (18) | 2.19x (4) | 1.19x (4) | 5.36x (3) | 0.65-8.80 |
+| BiwaScheme | 1.44x (8) | 1.11x (3) | | 0.78x (6) | 1.51x (9) | 0.82x (1) | 1.08x (1) | 1.40x (2) | 0.63-2.23 |
+| LIPS | 1.09x (8) | 1.05x (3) | 1.05x (2) | 1.02x (5) | 1.07x (4) | 1.04x (1) | 1.06x (2) | 0.88x (2) | 0.85-1.36 |
+| plain JavaScript | 1.14x (3) | 1.47x (2) | | 2.26x (2) | | | | | 1.04-4.31 |
+
+### Each Scheme on JavaScriptCore, against itself on V8
+
+| Scheme | call | fixnum | bignum | flonum | list | vector | string | continuation | programs, from-to |
+|---|---|---|---|---|---|---|---|---|---|
+| ours, interpreted | 0.50x (8) | 0.47x (4) | 0.59x (2) | 0.50x (9) | 0.54x (18) | 0.50x (4) | 0.55x (4) | 0.59x (3) | 0.37-0.87 |
+| ours, the tier | 0.87x (8) | 0.92x (4) | 0.98x (2) | 1.27x (9) | 0.86x (18) | 0.72x (4) | 0.75x (4) | 0.79x (3) | 0.35-4.73 |
+| ours, ahead of time | 0.89x (8) | 0.86x (4) | 0.84x (2) | 1.26x (9) | 0.83x (18) | 0.72x (4) | 0.76x (4) | 0.66x (3) | 0.33-6.69 |
+| Gambit, to JavaScript | 0.76x (8) | 0.79x (4) | 0.60x (2) | 0.48x (9) | 0.61x (15) | 0.66x (3) | 0.77x (4) | 0.50x (3) | 0.35-1.76 |
+| Hoot, to WebAssembly | 0.82x (8) | 1.31x (4) | 0.67x (2) | 1.50x (9) | 0.94x (18) | 1.23x (4) | 1.00x (4) | 0.93x (3) | 0.56-3.03 |
+| BiwaScheme | 0.52x (8) | 0.42x (3) | | 0.43x (6) | 0.54x (9) | 0.41x (1) | 0.35x (1) | 0.53x (2) | 0.32-0.79 |
+| LIPS | 0.87x (8) | 0.87x (3) | 0.88x (2) | 0.88x (5) | 0.87x (4) | 0.91x (1) | 0.80x (2) | 0.60x (2) | 0.55-0.93 |
+| plain JavaScript | 0.53x (3) | 0.72x (2) | | 0.71x (2) | | | | | 0.51-1.00 |
+
+### What it showed
+
+- **Our interpreter is faster on both other engines than on V8**, and twice as fast on
+  JavaScriptCore: 0.47-0.59 of V8's time by class, as BiwaScheme's is (0.35-0.54). Interpreters,
+  which are JavaScript written by hand, gain on JavaScriptCore; what ours does is the evaluator's, which
+  stays JavaScript.
+- **Our compiled code is 1.5-2.6 times as slow on SpiderMonkey as on V8**, outside bignums and
+  strings, where Gambit's is 0.91-1.54 times and plain JavaScript 1.14-2.26. On JavaScriptCore it is
+  faster than on V8 in every class but floats (0.66-0.98; floats 1.26), where Gambit's is 0.48-0.79.
+  So of the speed our compiled code has on V8, a part is V8's: SpiderMonkey takes it away, and
+  JavaScriptCore gives Gambit more of a gain than it gives us.
+- **Where we stand among the Schemes holds on every engine.** Built ahead of time, against Gambit's
+  JavaScript, by class: V8 0.016-1.01 its time, SpiderMonkey 0.013-1.63, JavaScriptCore 0.023-1.34
+  (the engines report's tables). Faster in every class but continuations on all three; on
+  continuations level on V8 and slower on the other two (`ctak` 21.2 ms to Gambit's 12.8 on
+  JavaScriptCore). The margin narrows most on SpiderMonkey: calls 0.96 its time from 0.62 on V8,
+  vectors 0.38 from 0.14, lists 0.43 from 0.31. Against Hoot, faster in every class on every engine:
+  V8 0.010-0.58, SpiderMonkey 0.008-0.56, JavaScriptCore 0.013-0.49. BiwaScheme and LIPS are far
+  behind on all three.
+- **Further from plain JavaScript off V8.** Built ahead of time over plain JavaScript, on V8,
+  SpiderMonkey and JavaScriptCore: calls 1.22, 1.72, 2.02; small integers 2.06, 1.72, 2.76; floats 1.64,
+  2.25, 5.93. By program:
+  - `sumfp`, a loop over floats with integral values, is plain JavaScript's time on V8 and
+    SpiderMonkey (0.94 ms and 4.04, plain 0.94 and 4.04) and 6.7 times it on JavaScriptCore (6.28 ms
+    to 0.93).
+  - `sum`, the loop task 141 is about, is 2.0 times plain JavaScript on V8, 1.33 on SpiderMonkey and
+    5.3 on JavaScriptCore (0.0205 ms to 0.0039).
+  - `fibfp` is 2.7, 5.0 and 5.2 times.
+- **Allocation on SpiderMonkey.** The programs that allocate most are 2.1-3.1 times as slow there as
+  on V8 built ahead of time: `gcbench` 3.06, `array1` 3.00, `diviter` 3.07, `graphs` 2.93, `lattice`
+  2.63, `deriv` 2.45, `peval` 2.09. Gambit loses 1.0-1.6 on the same programs (`diviter` 2.1; `graphs` it fails), and on JavaScriptCore
+  ours gains on them (0.38-0.91).
+- **`cpstak` on SpiderMonkey**: 16.8 ms built ahead of time, 6.6 times V8's 2.5, and under the tier
+  it stops with `too much recursion`, as `maze` built ahead of time does. Both are what the stack
+  budget of compiled code (`compiledStack` in `src/core/interpreter/unwind.js`), sized on V8, does on
+  an engine whose frames cost more: the one way an engine other than V8 breaks our code.
+- **The tier's compiling costs more off V8**: the tier over built ahead of time is 1.06 over all 52
+  programs on V8, 1.09 on SpiderMonkey and 1.10 on JavaScriptCore; on `compiler`, whose iterations
+  carry the compiling, 2.00, 2.67 and 2.55.
+- **Hoot's continuations on SpiderMonkey** are 5.4 times its V8 time by class (`ctak` 8.7, 1,442 ms to
+  166), the largest of any Scheme's; on JavaScriptCore 0.93.
+
+### Coverage and caveats
+
+Correct on all three engines: ours interpreted, 52 of 52; the tier and built ahead of time 52 on V8
+and JavaScriptCore, 51 on SpiderMonkey (`cpstak` and `maze`, above); Hoot 52 on each; Gambit 48 on V8
+(as the stocktake) and 49 on the others, `quicksort` running there; BiwaScheme 30 on each, LIPS 27,
+27 and 28, their failures the stocktake's or budgets.
+
+- **The first pass of the run was slowed by itself.** jsvu's `jsc` is a shell script that starts the
+  engine without `exec`, so when a run went over its budget the harness killed the script and left
+  the engine running, at full speed, with nothing to stop it. Each such engine held a core; the load
+  was 3-6 for the programs from `fib` to `browse` and some later ones. Once found, the stray engines
+  were killed. The harness now starts each run in its own process group and kills the group after
+  it (`runCommand` in `benchmarks/lib/r7rs_columns.js`), which a test checks with a script that
+  leaves a child behind. The 29 programs that ran at that load were measured again on all 24 columns
+  at a load of 1.1-3.6 (median 1.6). Their first cells were 1.061 times the second at the median,
+  1.04-1.07 on every column, and none changed from running to failing or back, so the stray
+  engines slowed every column alike: the ratios within the first pass were nearly right, the times
+  were not. The later cells replace the earlier in the report.
+- **Shells, not browsers.** The engines run as their shells, with their default settings; a browser
+  may set them otherwise, and a page has more to do. SpiderMonkey's shell is a beta, JavaScriptCore's
+  a build of the trunk.
+- One machine, an Apple M1 Pro; plain JavaScript has seven programs; the other caveats are the
+  stocktake's.
+
 ## Taking stock, 2026-11-07
 
 The fourth stocktake, three weeks after the third, after task 135 (saved frames made by constructors, so that V8 stops allocating them in the old

@@ -16938,3 +16938,39 @@ Node, rather than as a page, and link its SRFIs as the installation compiled the
   skipped.
 
 JavaScript under `src/`: none.
+
+# The suite on three engines, and the fifth stocktake (2026-11-24)
+
+Task 145, and a stocktake after it, the same night: `docs/r7rs_benchmark_results.md`, *On three
+engines, 2026-11-24* and *Taking stock, 2026-11-24*.
+
+- **The engines run.** Every Scheme of the stocktake that runs on JavaScript, and Hoot, on V8,
+  SpiderMonkey 162.0b1 and JavaScriptCore 327649, the 52 programs of the full profile, 24 columns,
+  1,113 cells: `benchmarks/results/engines-2026-11-24.jsonl` and `.md`. Each Scheme against itself
+  on V8: ours interpreted is faster on both other engines (0.47-0.59 of V8's time on
+  JavaScriptCore); ours compiled is 1.5-2.6 times V8's time on SpiderMonkey outside bignums and
+  strings, where Gambit's is 0.91-1.54, and faster than on V8 on JavaScriptCore but for floats.
+  Built ahead of time is faster than Gambit's JavaScript in every class but continuations, and
+  than Hoot in every class, on all three engines. On SpiderMonkey, `cpstak` under the tier and
+  `maze` built ahead of time run out of stack: task 146.
+- **The stocktake.** `benchmarks/results/stock-2026-11-24.jsonl`, `.md` and `.html`, 52 programs,
+  22 columns, 1,099 cells. Nothing of ours moved since 2026-11-07. New beside us: Gambit 4.9.8,
+  its interpreter 1.16-1.39x faster than 4.9.5's and its JavaScript faster on `sjscompiler` (6.4x,
+  its SRFIs now compiled) and slower on floats and vectors; and Hoot, all 52 programs correct,
+  which built ahead of time beats in every class on V8.
+- **Engines left running.** jsvu's `jsc` is a shell script that does not `exec` the engine, so the
+  harness's timeout killed the script and left JavaScriptCore running; the first pass's programs
+  from `fib` to `browse` ran at a load of 3-6 (R169). `runCommand` now starts each run in its own
+  process group, through `perl`'s `setpgrp`, and kills the group after the run. The 29 programs
+  that saw the load were measured again on every engine column at a median load of 1.6: their first
+  cells were 1.04-1.07 times slower on every column, the same on each, none changing from running
+  to failing. The stocktake's `ctak`, after `slatex`'s load as in every stocktake, was measured
+  again too, within 2%.
+- **The plan.** 145 completed; 141-143 each hold on all three engines, so their order stands; 146,
+  the compiled-code stack budget on SpiderMonkey, first; 88 has the floats on JavaScriptCore.
+- **The README's engines command** no longer passes `--lips`, which `compare_r7rs.js` finds on
+  `PATH`.
+- **Tests:** `tests/unit/r7rs_shell_columns_tests.js`, 66, with a run over its budget whose script
+  leaves a child behind, the child gone after it.
+
+JavaScript under `src/`: none.

@@ -4333,3 +4333,18 @@ Believed, and written here and in `docs/`, until each source was checked against
 *Consequence:* nothing in the compiler changes; the decisions stand on their measurements, which were
 never these citations. What changes is what may be cited. Each passage above that rests on one of
 these is annotated, and the sources' verified details are in the project's research bibliography.
+
+**R169. A run over its budget was not stopped; on JavaScriptCore the engine went on running.**
+
+Believed since the R7RS harness took a budget for each run: that when a run goes over it, the harness
+stops the run, since `spawnSync`'s timeout kills what it started. jsvu's `jsc` is a shell script that
+starts JavaScriptCore without `exec`, so what the harness started, and killed, was the script; the
+engine ran on with nothing to stop it, a core each. In the engines run of 2026-11-24 the load was 3-6
+from `fib` to `browse` where a quiet machine gives 1.5, and the 29 programs measured at that load came
+out 1.061 times slower at the median than when measured again, 1.04-1.07 on every one of the 24
+columns. Kawa's launcher has the same shape.
+
+*Consequence:* the harness starts each run in a process group of its own and kills the group when the
+run ends, however it ends (`runCommand` in `benchmarks/lib/r7rs_columns.js`, tested with a script that
+leaves a child behind). A run's load is checked against the machine's quiet level before its cells are
+trusted, as the stocktake's notes on reading results say; this one was found that way.
