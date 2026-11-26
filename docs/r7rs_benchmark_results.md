@@ -21,6 +21,158 @@ target workload into every future decision — which is exactly how the eight mi
 
 ---
 
+## In the browsers, 2026-11-25
+
+Task 147: the Schemes of the engines run (*On three engines, 2026-11-24*, below) in the browsers users
+run -- Chrome 158.0.8127.37, Firefox 160.0.1 and Safari 26.6.2 -- beside the same Schemes on the
+engines' shells, at one commit. Users run this implementation in Node and in browsers, almost never in
+SpiderMonkey's or JavaScriptCore's shells, so the engines run's figures stand for Firefox and Safari
+only as far as each browser follows its engine's shell. This says how far.
+
+A calibration, not a full run: 19 programs, two or more of each class and the ones the engines run
+singled out, under ours interpreted, the tier and built ahead of time, Gambit's JavaScript, Hoot and
+plain JavaScript (four programs), each on Node, SpiderMonkey's shell, JavaScriptCore's shell, Chrome,
+Firefox and Safari; and Chrome and Firefox with their windows on one program of each class. 48 columns,
+678 cells, 3,664 runs, at commit `60ba1a6`, from 17:20 to 19:02 on 2026-11-25. Every run is in
+[benchmarks/results/browsers-2026-11-25.jsonl](../benchmarks/results/browsers-2026-11-25.jsonl), the
+report as [browsers-2026-11-25.md](../benchmarks/results/browsers-2026-11-25.md). How a browser runs a
+program -- the shell's own scripts, in a page that gives them a shell's functions -- is in
+[benchmarks/lib/r7rs_browser_columns.js](../benchmarks/lib/r7rs_browser_columns.js)'s header and
+`benchmarks/r7rs/README.md`, *In the browsers*. Chrome and Firefox ran headless, driven by Puppeteer;
+Safari in a window, driven by `safaridriver`. Every page was cross-origin isolated, so its clock was
+not coarsened, and none was hidden at any moment of a run; a page that was would have been refused.
+
+### Each browser against its engine's shell
+
+Each Scheme's time in the browser over its time on the shell of the browser's engine, from the
+lowest class to the highest of the eight (geometric means over each class's programs; the report has
+every class, with intervals). Above 1, slower in the browser.
+
+| Scheme | Chrome over Node | Firefox over SpiderMonkey | Safari over JavaScriptCore |
+|---|---|---|---|
+| ours, interpreted | 0.65-0.86 | 1.05-1.10; strings 1.44 | 1.11-1.28 |
+| ours, the tier | 0.57-1.08 | 0.77-1.08; lists 1.23 | 1.00-1.33; continuations 1.56 |
+| ours, ahead of time | 0.58-1.03; continuations 3.31, the harness's (below) | 0.77-1.08 | 1.06-1.32; continuations 1.44 |
+| Gambit, to JavaScript | 0.70-1.07 | 1.02-1.08 | 1.05-1.21 |
+| Hoot, to WebAssembly | 0.87-1.04 | 1.00-1.08 | 1.04-1.53; small integers 2.41 |
+| plain JavaScript | 1.00-1.09 | 1.01-1.03 | 1.04-1.10 |
+
+### Firefox and Safari against Chrome
+
+Each Scheme's time in Firefox or Safari over its time in Chrome, by class. Above 1, slower than in
+Chrome.
+
+| | call | fixnum | bignum | flonum | list | vector | string | continuation |
+|---|---|---|---|---|---|---|---|---|
+| **Firefox**, ours, the tier | 2.66x | 1.22x | 1.37x | 3.46x | 3.20x | 2.97x | 1.33x | 1.94x |
+| ours, ahead of time | 4.27x | 1.17x | 1.10x | 3.07x | 2.39x | 3.71x | 1.28x | 0.39x |
+| Gambit, to JavaScript | 1.96x | 1.61x | 1.51x | 0.94x | 1.97x | 1.26x | 1.21x | 0.97x |
+| plain JavaScript | | 1.51x | | 2.05x | | | | |
+| **Safari**, ours, the tier | 0.95x | 1.16x | 1.58x | 2.71x | 1.71x | 0.62x | 1.13x | 1.30x |
+| ours, ahead of time | 1.19x | 1.12x | 1.30x | 2.69x | 1.50x | 0.84x | 1.10x | 0.25x |
+| Gambit, to JavaScript | 0.77x | 1.26x | 0.88x | 0.56x | 1.04x | 0.65x | 1.06x | 0.62x |
+| plain JavaScript | | 0.80x | | 0.68x | | | | |
+
+Built ahead of time, continuations are faster in Firefox and Safari than in Chrome only because the
+harness slowed them in Chrome (below). Ours interpreted is 1.13-1.36 times its Chrome time in Firefox (strings
+2.22) and 0.70-0.89 in Safari (strings 1.07).
+
+### What it showed
+
+- **Headless is what users see.** With their windows, Chrome and Firefox take 0.96-1.04 of their
+  headless time for every Scheme in every class, but for ours interpreted on `deriv` in Firefox
+  (0.93), Gambit's `pi` in Chrome (1.17, its interval 0.87-1.26) and Gambit's `string` in Firefox
+  (1.07). Headless figures stand for the browsers.
+- **Firefox is its shell.** Compiled code in Firefox takes 0.94-1.08 of its SpiderMonkey shell time
+  in every class but strings (0.77) and lists under the tier (1.23, from `compiler`, whose Firefox
+  cell is unsteady: 82.4 ms, against 45.0 on the shell); Gambit, Hoot and plain JavaScript 1.00-1.08.
+  SpiderMonkey's shell stands for Firefox.
+- **Safari is its shell, a fifth slower.** Ours and Gambit take 1.00-1.33 of their JavaScriptCore
+  shell time by class, plain JavaScript 1.04-1.10, so it is mostly the browser's, not ours. The
+  exceptions are our continuations (1.44 built ahead of time, 1.56 under the tier), and Hoot, 1.04-1.53
+  and small integers 2.41. JavaScriptCore's shell stands for Safari, at about 1.2 times its time.
+- **Chrome is not Node, both ways.** Ours interpreted is faster in Chrome (0.65-0.86 of Node's time);
+  compiled code is about level (0.81-1.08 by class) but for two classes:
+  - **Strings, faster in Chrome**: 0.57-0.58 of Node's time compiled, all of it `string` (under the
+    tier 0.47 ms in Chrome, 1.41 in Node). Node is the outlier: the same program takes 0.75 ms on
+    SpiderMonkey's shell and 0.45 on JavaScriptCore's. Gambit's and Hoot's string class is level in
+    Chrome (0.99 and 0.96).
+  - **Continuations built ahead of time, 3.3 times slower in Chrome -- the harness's, not users'**:
+    `ctak` 121.9 ms in Chrome against 39.1 in Node, `fibc` 55.4 against 15.8, headed the same. Run
+    the same day in a Chrome with no DevTools protocol attached, its page posting its time to the
+    same server, `ctak` built ahead of time takes 29.7 ms and `fibc` 14.1, 0.76 and 0.90 of Node's
+    time, and under the tier `ctak` takes 23.9 ms either way. Puppeteer enables the protocol's
+    `Runtime` domain on every page, and enabled one at a time, `Runtime` alone makes `ctak` built
+    ahead of time 3.9 times slower (1.666 s for 14 iterations against 0.423), `Debugger` alone 1.8
+    times, the two together 4.8; `Page`, `Network`, `Log` and `Profiler` nothing. What they charge
+    for is a JavaScript throw: on a test page, a plain object thrown and caught from 200 frames deep
+    costs 11.8 us, 27.5 with `Runtime` enabled and 24.1 with `Debugger`; an `Error` 11.8, 12.3 and
+    24.1 -- as if `Runtime` made V8 record a stack trace at the throw of anything that does not
+    carry one already, which an `Error` does. Built ahead of time, compiled code invokes a
+    continuation by throwing a plain object to the driver that runs it (`NativeJump` in
+    `src/core/interpreter/unwind.js`), from as deep in the JavaScript stack as the program is; the
+    tier's `ctak`, at 23.9 ms with the protocol or without, evidently does not throw so, though
+    why was not looked into. Six programs without continuations (`deriv`,
+    `graphs`, `lattice`, `cpstak`, `string`, `nqueens`) time the same with and without the protocol,
+    so the other Chrome cells stand. A page with DevTools open, which enables both domains, does
+    pay it.
+- **The stack budget fails no browser.** `cpstak` under the tier and `maze` built ahead of time,
+  which run out of stack on SpiderMonkey's shell (task 146), run in Firefox: 6.95 ms (unsteady, its
+  samples spread 2.9) and 0.69 ms. The time follows the shell where the failure does not: `cpstak`
+  built ahead of time takes 17.1 ms in Firefox, 16.8 on the shell, 1.79 in Chrome.
+- **The gaps the shells showed are in the browsers.** Each is the shell's within a few tenths:
+  - Floats in Safari: built ahead of time, `sumfp` 6.72 times plain JavaScript (6.74 on the shell),
+    `fibfp` 5.48 (5.22). In Chrome 1.01 and 2.30, in Firefox 1.00 and 5.21.
+  - The loop with slow paths in Safari: `sum` 6.62 times plain JavaScript (5.30 on the shell), 1.77
+    in Chrome, 1.27 in Firefox.
+  - Allocating, closure-making programs in Firefox: built ahead of time, over Chrome, `graphs` 3.25,
+    `lattice` 2.71, `deriv` 2.65, `maze` 2.03, `cpstak` 9.58; SpiderMonkey's shell over Chrome 2.6-3.2
+    (`cpstak` 9.4). In Safari 0.92-1.36, `cpstak` 2.05.
+  - Floats in Firefox are not ours: `sumfp` built ahead of time is plain JavaScript's time there (4.08
+    ms to 4.07), and plain JavaScript is 2.05 times its Chrome time on floats.
+  - The tier's compiling: the tier over built ahead of time is 1.07 over the 17 programs without
+    continuations in Node and 1.08 in Chrome; with them, 1.03 and 0.91, the harness's slowing of
+    continuations built ahead of time in Chrome (above). Over all 19: SpiderMonkey 1.09, Firefox 1.08,
+    JavaScriptCore 1.09, Safari 1.07. On `compiler`, Node 2.02, Chrome 1.58, SpiderMonkey 2.73,
+    Firefox 6.36 (the unsteady cell above), JavaScriptCore 2.57, Safari 2.54.
+- **Where we stand among the Schemes holds in the browsers.** Built ahead of time against Gambit's
+  JavaScript, by class, it is faster in every class but calls and continuations in Firefox and Safari,
+  and but continuations in Chrome: 5.2 times Gambit's time on them as the harness measured them, and
+  about 1.3 without the protocol (`ctak` 29.7 ms to Gambit's 25.3, `fibc` 14.1 to 9.9), against 1.44
+  in Node. The calls of this subset are three programs, one of them `cpstak`.
+
+### Coverage and caveats
+
+Every program ran correctly under every column of ours in all three browsers. On the shells, ours
+failed `cpstak` under the tier and `maze` built ahead of time on SpiderMonkey, as in the engines run;
+Gambit failed `graphs` everywhere, as in every stocktake.
+
+- **Load.** The machine's load average was 1.8-5.2 by program at the median, and above 6 for a few
+  minutes in the programs from `deriv` to `nqueens`, at `maze` and `graphs`, and at `string` and
+  `read1`, mostly right after a program's builds. Of the 220 cells sampled both above and below a
+  load of 6, in 208 the samples above it were within 4% of those below it, and in the rest within
+  7.5%, but for Gambit's `sum` (0.91-1.12), unsteady at any load; no cell was sampled at a load
+  above 6 only. Nothing was measured again.
+- **Unsteady cells.** 21 of 678 cells' samples spread more than 1.15, most of them Gambit's in Chrome
+  and Node; ours in the browsers, `cpstak` and `compiler` under the tier in Firefox, `fibfp` under the
+  tier and `fibfp` and `array1` built ahead of time in Safari.
+- **A subset.** 19 programs: two or three a class, and plain JavaScript four. A class's mean here is
+  not the stocktake's, which has every program; it says how a browser moves against its shell, which
+  is what it was run for.
+- **Automation.** Chrome and Firefox run under Puppeteer, Chrome over the DevTools protocol and
+  Firefox over WebDriver BiDi, each run in a fresh browser context; Safari under `safaridriver`, each
+  run in a new window. A user's browser is driven by none of them. In Chrome the protocol's `Runtime`
+  domain, which Puppeteer enables, makes every JavaScript throw of anything but an `Error` cost more,
+  so a program that throws often is mismeasured there: continuations built ahead of time, above.
+  Since then the Chrome columns run Chrome with no protocol attached to the page
+  (`benchmarks/lib/r7rs_chrome.js`); this run's Chrome cells were taken under Puppeteer.
+  Whether Firefox's and Safari's automation does the same to anything is not known; their
+  continuations built ahead of time take their shells' time in Firefox and 1.44 of it in Safari,
+  where everything else takes about 1.2.
+- **Not measured:** iOS Safari, which needs a device rather than the simulator, which runs on the
+  Mac's processor; a page's start-up, which `benchmarks/run_startup.js` measures; one machine, an
+  Apple M1 Pro.
+
 ## Taking stock, 2026-11-24
 
 The fifth stocktake, two and a half weeks after the fourth, with nothing changed in what a program

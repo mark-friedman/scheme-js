@@ -19,8 +19,11 @@
  * started again for the next run.
  *
  * The browsers:
- *  - Chrome and Firefox are driven by Puppeteer (the project's dependency),
- *    Firefox over WebDriver BiDi. Each is the browser installed in
+ *  - Chrome is started as a user's Chrome is and told over its DevTools
+ *    protocol to open each page, with nothing attached to the page
+ *    (`r7rs_chrome.js`, which says why: Puppeteer's attaching made every
+ *    throw cost more). Firefox is driven by Puppeteer (the project's
+ *    dependency), over WebDriver BiDi. Each is the browser installed in
  *    `/Applications`, or the one `R7RS_CHROME` or `R7RS_FIREFOX` names:
  *    what users run, not a build for testing. Each runs headless -- a
  *    headless page is never hidden behind another window, where macOS would
@@ -37,6 +40,7 @@ import fs from 'fs';
 import { workerData } from 'worker_threads';
 
 import { pageVerdict, startServer } from './r7rs_browser_server.js';
+import { chromeDriver } from './r7rs_chrome.js';
 
 const { port, flag, roots } = workerData;
 const flags = new Int32Array(flag);
@@ -69,8 +73,9 @@ const within = (promise, ms, what) => Promise.race([
 ]);
 
 /**
- * A browser Puppeteer drives: Chrome, or Firefox.
- * @param {string} key - `chrome` or `firefox`.
+ * A browser Puppeteer drives: Firefox. (It drives Chrome too, but enables
+ * there what makes a throw cost more: Chrome has its own driver.)
+ * @param {string} key - `firefox`.
  * @param {boolean} headed - Whether it shows its windows.
  * @returns {Object} A driver: `start()`, `version()`, `open(url)`,
  *   `partial(handle)` (what a run has printed so far, if its page can still
@@ -178,8 +183,8 @@ function safariDriver() {
 }
 
 const drivers = {
-  chrome: puppeteerDriver('chrome', false), firefox: puppeteerDriver('firefox', false), safari: safariDriver(),
-  'chrome-headed': puppeteerDriver('chrome', true), 'firefox-headed': puppeteerDriver('firefox', true)
+  chrome: chromeDriver(executableOf('chrome'), false), firefox: puppeteerDriver('firefox', false), safari: safariDriver(),
+  'chrome-headed': chromeDriver(executableOf('chrome'), true), 'firefox-headed': puppeteerDriver('firefox', true)
 };
 const server = await startServer({ roots });
 let nextId = 1;

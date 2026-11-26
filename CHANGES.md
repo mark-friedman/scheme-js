@@ -16974,3 +16974,64 @@ engines, 2026-11-24* and *Taking stock, 2026-11-24*.
   leaves a child behind, the child gone after it.
 
 JavaScript under `src/`: none.
+
+# The suite in the browsers, beside the shells (2026-11-25)
+
+Task 147. Users run this implementation in Node and in browsers, almost never in SpiderMonkey's or
+JavaScriptCore's shells, so the engines run's figures stand for Firefox and Safari only as far as each
+browser follows its shell.
+
+- **The browsers as columns.** `benchmarks/lib/r7rs_browser_columns.js` makes each Scheme of the
+  engines run a column in Chrome, Firefox and Safari, named `<scheme>-<browser>`, and in Chrome and
+  Firefox with their windows (`-headed`) on one program of each class. A browser runs the shell's
+  own scripts, unchanged, in a page (`r7rs_browser_page.js`) that gives them a shell's `print`,
+  `readFile`, `writeFile`, `quit` and `load`, and decides when the run has ended. The page is served
+  on the loopback address by `r7rs_browser_server.js`, cross-origin isolated so that Firefox and
+  Safari do not coarsen its clock, and with Gambit's and Hoot's runtimes told they are not in a
+  browser. `r7rs_browser_service.js`, on a thread of its own, opens each run in a fresh browser
+  context (Puppeteer: Chrome, and Firefox over WebDriver BiDi) or a new window (`safaridriver`), and
+  the comparison blocks on it, so a browser's run returns as a shell's does. A page that was not
+  isolated, or was hidden at any moment of the run, is refused rather than timed. `compare_r7rs.js`
+  takes `--columns browsers` and `browser-calibration` and `--only browsers`, and reports each
+  browser against its engine's shell, against Chrome, and headed against headless.
+  `outputResult` in `r7rs_columns.js` now keeps an over-budget run's standard error.
+- **The run.** 19 programs, 48 columns, 678 cells, at commit `60ba1a6`:
+  `benchmarks/results/browsers-2026-11-25.jsonl` and `.md`, and *In the browsers, 2026-11-25* in
+  `docs/r7rs_benchmark_results.md`. Headless times as the windowed browsers do (0.96-1.04). Firefox
+  is its SpiderMonkey shell (compiled code 0.94-1.08 by class), Safari its JavaScriptCore shell a
+  fifth slower (1.00-1.33), so the shells stand for them. Chrome is not Node: interpreted code is
+  faster in Chrome (0.65-0.86), compiled code level but for strings (0.57, Node the slow one). No
+  browser fails the stack budget that SpiderMonkey's shell fails. The gaps the
+  shells showed -- floats and the loop with slow paths on JavaScriptCore, the closure-making
+  programs on SpiderMonkey -- are in Safari and Firefox within a few tenths of the shells'.
+- **Load.** Above 6 for a few minutes at a time, mostly after a program's builds. Within the 220
+  cells sampled both above and below it, 208 agreed within 4% and the rest within 7.5% but for
+  Gambit's unsteady `sum`, so nothing was measured again.
+- **Continuations built ahead of time in Chrome, the harness's.** The run measured `ctak` and
+  `fibc` built ahead of time at 3.3 times their Node time in Chrome. In a Chrome started with no
+  DevTools protocol, its page posting to the same server, they take 29.7 ms and 14.1, 0.76 and 0.90
+  of Node's. Enabled one at a time on a raw protocol connection, the `Runtime` domain, which
+  Puppeteer enables on every page, makes `ctak` built ahead of time 3.9 times slower, `Debugger`
+  1.8, both 4.8, and `Page`, `Network`, `Log` and `Profiler` nothing. On a test page, a plain
+  object thrown and caught from 200 frames deep costs 11.8 us, 27.5 with `Runtime` and 24.1 with
+  `Debugger`, and an `Error` no more with `Runtime`; compiled code built ahead of time invokes a
+  continuation by throwing a plain object to its driver. Six programs without continuations time
+  the same either way, so the rest of Chrome's cells stand. The results section says so beside the
+  figures.
+- **Chrome without Puppeteer.** `benchmarks/lib/r7rs_chrome.js` starts Chrome with a profile of its
+  own and a protocol port, and nothing else -- none of Puppeteer's flags, several of which change
+  how a page is scheduled -- and opens each run's page in a fresh browser context over the
+  browser's own connection, attaching to the page only to ask a run past its budget what it
+  printed. Headed, it is started through LaunchServices, `open -n -a`, which makes it the
+  application in front, as a user's is; started otherwise its windows open behind the application
+  in front and their pages are hidden. Through it, `ctak` built ahead of time takes 28.6 ms in
+  Chrome and `fibc` 12.4, against Node's 38.4 and 15.5; `deriv` and the tier are unchanged. Firefox
+  stays on Puppeteer, over WebDriver BiDi, whose continuations built ahead of time take the shell's
+  time. A test checks Chrome's arguments.
+- **The plan.** 147 completed, and 151, the diagnosis above, added and completed. 146: no browser
+  fails, so the budget is chosen by a sweep on V8. 150, added the same day as wins for Firefox and
+  Safari that leave V8 as it is, contingent on the browsers showing the shells' gaps: open for the
+  floats and the loop in Safari and the closure-making programs in Firefox.
+- **Tests:** `tests/unit/r7rs_browser_columns_tests.js`, 70.
+
+JavaScript under `src/`: none.

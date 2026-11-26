@@ -322,11 +322,18 @@ for a shell's process.
 
 The browsers are the ones installed in `/Applications`, or `R7RS_CHROME` and
 `R7RS_FIREFOX` name others: what users run, at their own settings, not builds for testing.
-Chrome and Firefox are driven by Puppeteer, Firefox over WebDriver BiDi, and run headless,
-so that no page is ever hidden behind a window. That headless times as the windowed browsers
+Chrome is started as a user starts it, with a profile of its own and nothing else, and told
+over its DevTools protocol to open each page, with nothing attached to the page
+(`../lib/r7rs_chrome.js`): Puppeteer enables the protocol's `Runtime` domain on every page it
+opens, which makes every JavaScript throw of anything but an `Error` cost more, and timed
+continuations built ahead of time at 3.3 times their real cost. Firefox is driven by
+Puppeteer, over WebDriver BiDi. Both run headless, so that no page is ever hidden behind a
+window. That headless times as the windowed browsers
 users see is measured, not assumed: `chrome-headed` and `firefox-headed` run each Scheme with
 its windows on one program of each class (`HEADED_PROGRAMS`), and the report sets each beside
-the same browser headless. Their windows open and close as they run; leave them be. Safari has no headless mode; it is driven by `safaridriver`, which it
+the same browser headless. Their windows open and close as they run; leave them be, and keep
+the screen unlocked: a page hidden as it runs is refused. Headed Chrome is started through
+LaunchServices (`open -n -a`), which puts it in front. Safari has no headless mode; it is driven by `safaridriver`, which it
 ships, and its remote automation must be enabled once: in Safari's settings, Advanced,
 "Show features for web developers", then Developer, "Allow remote automation"; then
 `safaridriver --enable`, which asks for an administrator's password. Its automation window

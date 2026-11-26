@@ -8,7 +8,8 @@
  * serves runs to the browsers (`benchmarks/lib/r7rs_browser_server.js`) --
  * which files it serves, the headers that isolate a page, the two runtimes it
  * tells they are not in a browser, and the runs it refuses: a page that was
- * not cross-origin isolated, or was hidden while the run ran.
+ * not cross-origin isolated, or was hidden while the run ran; and how Chrome
+ * is started (`benchmarks/lib/r7rs_chrome.js`), as a user's Chrome is.
  *
  * No browser is started here: the page runs in a context made to look like
  * one, and the server is asked over HTTP. Running in the browsers is the
@@ -26,6 +27,7 @@ import {
   HEADED_HINTS, HEADED_PROGRAMS
 } from '../../benchmarks/lib/r7rs_browser_columns.js';
 import { pageVerdict, patchServed, runPage, servedFile, startServer } from '../../benchmarks/lib/r7rs_browser_server.js';
+import { chromeArguments } from '../../benchmarks/lib/r7rs_chrome.js';
 import { SHELL_COLUMNS } from '../../benchmarks/lib/r7rs_shell_columns.js';
 import { COLUMNS } from '../../benchmarks/lib/r7rs_columns.js';
 import { R7RS_BENCHMARKS } from '../../benchmarks/r7rs/manifest.js';
@@ -355,5 +357,18 @@ export async function runR7rsBrowserColumnsTests(logger) {
       await server.close();
       fs.rmSync(real, { recursive: true, force: true });
     }
+  }
+
+  {
+    // Chrome is started as a user's is: nothing that changes how it
+    // schedules a page, nothing that attaches to a page.
+    const headless = chromeArguments('/p', false);
+    const headed = chromeArguments('/p', true);
+    assert(logger, 'Chrome gets a profile of its own and a protocol port Chrome chooses',
+      [headless.includes('--user-data-dir=/p'), headless.includes('--remote-debugging-port=0')], [true, true]);
+    assert(logger, 'Chrome runs headless unless it is to show its windows',
+      [headless.includes('--headless=new'), headed.some((a) => a.startsWith('--headless'))], [true, false]);
+    assert(logger, 'Chrome is not given the flags that change how a page is scheduled or let automation in',
+      [...headless, ...headed].filter((a) => /throttl|backgrounding|enable-automation|disable-renderer/.test(a)), []);
   }
 }

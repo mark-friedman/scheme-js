@@ -166,7 +166,8 @@ compile the page's own code as it runs (`src/compiler/tier.scm`, attached by `sr
 │   │   ├── r7rs_browser_columns.js # The same Schemes in Chrome, Firefox and Safari: --columns browsers, browser-calibration
 │   │   ├── r7rs_browser_page.js    # A run's page: a shell's print, readFile, writeFile, quit and load, and when the run has ended
 │   │   ├── r7rs_browser_server.js  # Serves the runs' pages and files on the loopback address, cross-origin isolated
-│   │   ├── r7rs_browser_service.js # The thread that opens each run in a fresh page, by Puppeteer or safaridriver, and waits for it
+│   │   ├── r7rs_browser_service.js # The thread that opens each run in a fresh page, by r7rs_chrome.js, Puppeteer or safaridriver, and waits for it
+│   │   ├── r7rs_chrome.js          # Chrome started as a user's is, each page opened over its protocol with nothing attached
 │   │   ├── r7rs_shell_driver.mjs   # Runs one program interpreted or tiered in a shell, through r7rs_program_run.js
 │   │   ├── r7rs_shell_embedded.mjs # Runs one program under BiwaScheme or LIPS in a shell, from their ES module builds
 │   │   ├── r7rs_hoot_driver.mjs    # Runs one program Hoot compiled to WebAssembly, under Node or in a shell, through Hoot's runtime
