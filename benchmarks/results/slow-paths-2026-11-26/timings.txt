@@ -1,0 +1,77 @@
+sum, count 40000
+  exits: run $loop1: 3 rewritten, 0 slow calls left
+  int32: run $loop1: 3 rewritten, 0 slow calls left
+  round 1 plain: 0.496
+  round 1 exits: 0.489
+  round 1 int32: 0.214
+  round 2 exits: 0.494
+  round 2 int32: 0.215
+  round 2 plain: 0.493
+  round 3 int32: 0.215
+  round 3 plain: 0.495
+  round 3 exits: 0.488
+  round 4 plain: 0.493
+  round 4 exits: 0.49
+  round 4 int32: 0.215
+  round 5 exits: 0.49
+  round 5 int32: 0.215
+  round 5 plain: 0.493
+  round 6 int32: 0.214
+  round 6 plain: 0.494
+  round 6 exits: 0.492
+  round 7 plain: 0.492
+  round 7 exits: 0.49
+  round 7 int32: 0.215
+mbrot, count 350
+  exits: count $doubles1: 2 rewritten, 0 slow calls left
+  int32: count $doubles1: 2 rewritten, 0 slow calls left
+  round 1 plain: 0.465
+  round 1 exits: 0.463
+  round 1 int32: 0.285
+  round 2 exits: 0.462
+  round 2 int32: 0.286
+  round 2 plain: 0.466
+  round 3 int32: 0.286
+  round 3 plain: 0.465
+  round 3 exits: 0.462
+  round 4 plain: 0.465
+  round 4 exits: 0.462
+  round 4 int32: 0.285
+  round 5 exits: 0.462
+  round 5 int32: 0.287
+  round 5 plain: 0.478
+  round 6 int32: 0.291
+  round 6 plain: 0.478
+  round 6 exits: 0.47
+  round 7 plain: 0.465
+  round 7 exits: 0.468
+  round 7 int32: 0.286
+array1, count 400
+  exits: create-x $loop1: 3 rewritten, 0 slow calls left; create-y $loop1: 4 rewritten, 0 slow calls left
+  int32: create-x $loop1: 3 rewritten, 0 slow calls left; create-y $loop1: 4 rewritten, 0 slow calls left
+  round 1 plain: 0.345
+  round 1 exits: 0.368
+  round 1 int32: 0.252
+  round 2 exits: 0.368
+  round 2 int32: 0.252
+  round 2 plain: 0.35
+  round 3 int32: 0.252
+  round 3 plain: 0.255
+  round 3 exits: 0.368
+  round 4 plain: 0.255
+  round 4 exits: 0.367
+  round 4 int32: 0.253
+  round 5 exits: 0.368
+  round 5 int32: 0.253
+  round 5 plain: 0.35
+  round 6 int32: 0.252
+  round 6 plain: 0.259
+  round 6 exits: 0.367
+  round 7 plain: 0.35
+  round 7 exits: 0.369
+  round 7 int32: 0.253
+
+program   count    plain    exits    int32  plain/exits  plain/int32
+sum        40000    0.493    0.490    0.215         1.01         2.29
+mbrot        350    0.465    0.462    0.286         1.01         1.63
+array1       400    0.345    0.368    0.252         0.94         1.37
