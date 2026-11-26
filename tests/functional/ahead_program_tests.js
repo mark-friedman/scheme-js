@@ -281,6 +281,18 @@ export async function runAheadProgramTests(logger) {
       primitives.file === null ? primitives.refusals : run(primitives.file),
       ['(15 1/2 50005000.0 (a b) 3 own)', '', 0]);
 
+    // A quoted list of 20,000 elements: written as nested constructor calls,
+    // as deep as the list is long, it overflowed the bundler's stack at 3,000
+    // and crashed Node at 5,000, and SpiderMonkey's shell would not parse 700.
+    const numbers = Array.from({ length: 20000 }, (_, i) => i).join(' ');
+    const long = build(dir, 'long', `(import (scheme base) (scheme write))
+(define data '(${numbers} . end))
+(define (sum l acc) (if (pair? l) (sum (cdr l) (+ acc (car l))) (list acc l)))
+(write (sum data 0))
+(newline)`);
+    assert(logger, 'a program holding a quoted list of 20,000 elements',
+      long.file === null ? long.refusals.slice(0, 3) : run(long.file), ['(199990000 end)', '', 0]);
+
     // A program that defines a name it imported, after code reading it ran:
     // the code reads the import until the definition runs, and the program's
     // own definition after, as the interpreter has it.

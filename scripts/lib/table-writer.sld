@@ -10,6 +10,7 @@
   (import (scheme base)
           (only (scheme complex) real-part imag-part)
           (only (scheme inexact) nan? infinite?)
+          (only (srfi 1) fold-right)
           (only (srfi 152) string-split string-join)
           (only (scheme-js interop) js-undefined? js-ref))
   (export render-tables render-tables-with-spans make-code-piece pieces-text pieces-spans join-pieces

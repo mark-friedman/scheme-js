@@ -44,6 +44,27 @@
   (test "a character, by code point" "new Char(97)" (constant-expression #\a))
   (test "a list" "new Cons(intern(\"a\"), new Cons(1, null))" (constant-expression '(a 1)))
   (test "a dotted pair" "new Cons(\"x\", true)" (constant-expression (cons "x" #t)))
+  ;; A list longer than sixteen is an array of its elements, folded into the
+  ;; list as the pool is built, so that the text does not nest as deep as the
+  ;; list is long.
+  (let ((count (lambda (n) (let loop ((i (- n 1)) (l '())) (if (< i 0) l (loop (- i 1) (cons i l)))))))
+    (test "sixteen elements, nested" (string-append (apply string-append (map (lambda (i) (string-append "new Cons(" (number->string i) ", ")) (count 16)))
+                                                    "null" (make-string 16 #\)))
+          (constant-expression (count 16)))
+    (test "seventeen, an array folded into the list"
+          "[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16].reduceRight((rest, x) => new Cons(x, rest), null)"
+          (constant-expression (count 17)))
+    (test "a dotted one keeps its tail"
+          "[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16].reduceRight((rest, x) => new Cons(x, rest), intern(\"end\"))"
+          (constant-expression (append (count 17) 'end)))
+    (test "and its elements are written as constants are"
+          "[new Cons(1, null), 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16].reduceRight((rest, x) => new Cons(x, rest), null)"
+          (constant-expression (cons '(1) (cdr (count 17)))))
+    (test "one of them that cannot be written down, and the list cannot" #f
+          (constant-expression (cons car (count 17))))
+    (test "a long one is written with no nesting of its own"
+          #f
+          (string-contains (constant-expression (count 20000)) "new Cons(1, new Cons(")))
   (test "a vector, as an array" "[1]" (constant-expression (vector 1)))
   (test "and inside a list" "new Cons(1, new Cons([2], null))" (constant-expression (list 1 (vector 2))))
   (test "an infinity, and its negation" '("Infinity" "-Infinity") (list (constant-expression (/ 1. 0.)) (constant-expression (/ -1. 0.))))

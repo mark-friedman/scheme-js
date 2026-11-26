@@ -100,11 +100,7 @@
         ((string? value) (json-string value))
         ((symbol? value) (string-append "intern(" (json-string (symbol->string value)) ")"))
         ((char? value) (string-append "new Char(" (number->string (char->integer value)) ")"))
-        ((pair? value)
-         (let ((car-expression (constant-expression (car value)))
-               (cdr-expression (constant-expression (cdr value))))
-           (and car-expression cdr-expression
-                (string-append "new Cons(" car-expression ", " cdr-expression ")"))))
+        ((pair? value) (list-expression value))
         ;; A vector is a JavaScript array.
         ((vector? value)
          (let ((expressions (map constant-expression (vector->list value))))
@@ -116,6 +112,35 @@
         ((library-environment-name value)
          => (lambda (name) (string-append "{library: " (json-strings name) "}")))
         (else #f)))
+
+;; A list longer than this is written as an array of its elements, folded into
+;; the list as the pool is built, rather than as a constructor call for each
+;; pair: those nest the text as deep as the list is long, and engines parsing
+;; it give up -- SpiderMonkey's shell before 700 deep, the bundler that a build
+;; ahead of time goes through, rollup, at 3,000, and Node at 5,000, crashing --
+;; where an array's elements sit side by side. A short list keeps the calls,
+;; which are shorter.
+(define longest-nested-list 16)
+
+;; /**
+;;  * JavaScript that rebuilds a list, proper or not, or #f if some element or
+;;  * its tail cannot be written down.
+;;  * @param {pair} value - The list.
+;;  * @returns {string|boolean}
+;;  */
+(define (list-expression value)
+  (let walk ((rest value) (elements '()))
+    (if (pair? rest)
+        (walk (cdr rest) (cons (car rest) elements))
+        (let ((expressions (map constant-expression (reverse elements)))
+              (tail (constant-expression rest)))
+          (and tail
+               (not (memq #f expressions))
+               (if (> (length expressions) longest-nested-list)
+                   (string-append "[" (string-join expressions ", ")
+                                  "].reduceRight((rest, x) => new Cons(x, rest), " tail ")")
+                   (fold-right (lambda (element rest) (string-append "new Cons(" element ", " rest ")"))
+                               tail expressions)))))))
 
 ;; /**
 ;;  * The name of the library an environment is, as a list of strings, or #f

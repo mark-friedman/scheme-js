@@ -4385,3 +4385,24 @@ got procedure", where the interpreter gives the sums. Equal counts never proved 
 *Consequence:* the temporaries the fast form takes inside a loop on raw doubles are named `$u` and
 numbered apart (`unshared-temp!` in `src/compiler/emit.scm`), so both forms number the rest alike.
 `tests/tiers/double_loop_tests.scm` saves and resumes such a frame in both tiers.
+
+**R172. `maze` built ahead of time did not fail on SpiderMonkey's shell for want of stack at run
+time; the shell could not parse a long quoted list.**
+
+Believed from task 145 until task 146's sweep: that `maze` built ahead of time stopped with "too much
+recursion" on SpiderMonkey's shell, where V8 and JavaScriptCore run it, because compiled code takes
+stack from a budget sized on V8. It failed at every budget, down to 1,024 slots. The error came from
+building the program's constant pool, before any of its code ran: the build wrote a quoted list as a
+constructor call for each pair, `new Cons(x, new Cons(y, ...))`, nested as deep as the list is long,
+and the shell gives up parsing an expression nested between 500 and 1,000 deep. `maze`'s input, a
+list the harness puts in the program, nests 673 deep. Firefox, on a bigger stack, parses it. V8 has
+the same limit further out, and the build reached it first: a program holding a quoted list of 3,000
+elements could not be built ahead of time, the bundler the build uses overflowing its stack, and one
+of 5,000 crashed Node. The tier was never affected, since it hands its constants to the code it
+makes as values rather than writing them down.
+
+*Consequence:* a list of more than sixteen elements is written as an array of its elements, folded
+into the list as the pool is built (`list-expression` in `scripts/lib/table_writer.scm`). `maze`
+built ahead of time runs on SpiderMonkey's shell. `tests/scripts/table_writer_tests.scm` checks the
+text, and `tests/functional/ahead_program_tests.js` builds and runs a program holding a quoted list
+of 20,000 elements.
