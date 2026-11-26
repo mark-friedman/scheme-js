@@ -30,6 +30,16 @@ function toNum(n) {
 // =============================================================================
 
 /**
+ * Whether a value can be a part of a complex number: a real in the tower's
+ * representation.
+ * @param {*} x - The value.
+ * @returns {boolean}
+ */
+function isPart(x) {
+    return typeof x === 'number' || typeof x === 'bigint' || x instanceof Rational;
+}
+
+/**
  * Represents a complex number with real and imaginary parts.
  * Parts can be Number, BigInt, or Rational.
  */
@@ -42,8 +52,10 @@ export class Complex {
      *                           Calculated from parts if omitted.
      */
     constructor(real, imag, exact) {
-        const validType = (x) => typeof x === 'number' || typeof x === 'bigint' || x instanceof Rational;
-        if (!validType(real) || !validType(imag)) {
+        // Checked by a function of the module's rather than one made here:
+        // made on every construction, the check cost arithmetic on complex
+        // numbers (benchmarks/r7rs/src/mbrotZ.scm) a closure a result.
+        if (!isPart(real) || !isPart(imag)) {
             throw new Error('Complex: real and imaginary parts must be numbers, BigInts, or Rationals');
         }
 

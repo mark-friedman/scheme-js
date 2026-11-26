@@ -116,6 +116,26 @@ const GROUPS = [
     ]
   },
   {
+    // Two inexact complex numbers are added, subtracted and multiplied on
+    // their parts, ahead of the tower (`addComplex` in
+    // src/compiler/runtime.js), and `real-part` and `imag-part` of one are
+    // expanded inline (task 148).
+    name: 'complex',
+    about: 'inexact complex arithmetic, and the parts of an inexact complex number',
+    definitions: `
+      (define (one x) 1)
+      (define (square z) (if (number? (* z z)) 1 0))
+      (define (sum-and-difference z) (if (number? (- (+ z z) z)) 1 0))
+      (define (parts z) (if (> (+ (real-part z) (imag-part z)) 0) 1 0))
+      (define key-a 'a)
+      (define z (make-rectangular 1.5 2.5))`,
+    workloads: [
+      ['two inexact complex numbers: *', '(square z)'],
+      ['two inexact complex numbers: + and -', '(sum-and-difference z)'],
+      ['real-part and imag-part of one, and + of the two', '(parts z)']
+    ]
+  },
+  {
     name: 'division',
     about: 'quotient, remainder and modulo of two exact integers, small and beyond V8\'s small integers (task 105)',
     definitions: `

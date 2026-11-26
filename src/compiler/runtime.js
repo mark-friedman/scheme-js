@@ -26,6 +26,7 @@ import {
 } from '../core/interpreter/unwind.js';
 import { SchemeError, SchemeApplicationError, SchemeArityError, SchemeUnboundError } from '../core/interpreter/errors.js';
 import { Cons } from '../core/interpreter/cons.js';
+import { Complex } from '../core/primitives/complex.js';
 // Kept by the interpreter, which sees every binding write; generated code only
 // reads a cell, once per inlined primitive.
 import { primitiveCell } from '../core/interpreter/primitive_bindings.js';
@@ -44,6 +45,8 @@ export { TailCall, Cons, SCHEME_RAW_CALL, SCHEME_PRIMITIVE, UNWIND, reify, Schem
 // character procedures and the type predicates ("Characters, and what a value
 // is" in inline.scm).
 export { Char } from '../core/primitives/char_class.js';
+// What `real-part` and `imag-part` test a value against, inline.
+export { Complex };
 export { Symbol as SchemeSymbol } from '../core/interpreter/symbol.js';
 export { SchemeString } from '../core/primitives/string_class.js';
 // What a record's accessor and modifier carry, and what reading and writing a
@@ -228,6 +231,8 @@ export function vectorSet(vector, index, value) {
  * @property {string} name - The primitive's name.
  * @property {function(*, *): *} op - The operation on two reals held as
  *   numbers, BigInts or Flonums, `undefined` where it does not apply.
+ * @property {function(*, *): *|null} complex - The operation on two inexact
+ *   complex numbers, `undefined` where it does not apply, or null.
  * @property {Function|null} primitive - The primitive, once found.
  */
 
@@ -238,15 +243,69 @@ export function vectorSet(vector, index, value) {
  * of its time.
  * @param {string} name - The primitive's name.
  * @param {function(*, *): *} op - The operation on two reals.
+ * @param {function(*, *): *|null} [complex=null] - The operation on two
+ *   inexact complex numbers.
  * @returns {SlowPath}
  */
-function slowPath(name, op) {
-  return { name, op, primitive: null };
+function slowPath(name, op, complex = null) {
+  return { name, op, complex, primitive: null };
 }
 
-const ADD = slowPath('+', addReals);
-const SUB = slowPath('-', subReals);
-const MUL = slowPath('*', mulReals);
+// Two inexact complex numbers, whose parts are doubles, are combined here, as
+// the tower combines them (`complexAdd` and the rest in
+// src/core/primitives/math.js), rather than through the primitive: `*` on two
+// passed through the variadic primitive, the conversions to the tower's
+// representation and back, and its tests of what each operand is, and
+// `benchmarks/r7rs/src/mbrotZ.scm` spent most of its time on that path. An
+// operand that is anything else -- an exact complex, a real -- goes to the
+// primitive, where exactness decides the result.
+
+/**
+ * Whether two values are both inexact complex numbers.
+ * @param {*} a - One.
+ * @param {*} b - The other.
+ * @returns {boolean}
+ */
+function inexactComplexes(a, b) {
+  return a instanceof Complex && b instanceof Complex && a.exact === false && b.exact === false;
+}
+
+/**
+ * The sum of two inexact complex numbers, or `undefined`.
+ * @param {*} a - One.
+ * @param {*} b - The other.
+ * @returns {Complex|undefined}
+ */
+function addComplex(a, b) {
+  return inexactComplexes(a, b) ? new Complex(a.real + b.real, a.imag + b.imag, false) : undefined;
+}
+
+/**
+ * The difference of two inexact complex numbers, or `undefined`.
+ * @param {*} a - The minuend.
+ * @param {*} b - The subtrahend.
+ * @returns {Complex|undefined}
+ */
+function subComplex(a, b) {
+  return inexactComplexes(a, b) ? new Complex(a.real - b.real, a.imag - b.imag, false) : undefined;
+}
+
+/**
+ * The product of two inexact complex numbers, (a+bi)(c+di) = (ac-bd) +
+ * (ad+bc)i, or `undefined`.
+ * @param {*} a - One.
+ * @param {*} b - The other.
+ * @returns {Complex|undefined}
+ */
+function mulComplex(a, b) {
+  return inexactComplexes(a, b)
+    ? new Complex(a.real * b.real - a.imag * b.imag, a.real * b.imag + a.imag * b.real, false)
+    : undefined;
+}
+
+const ADD = slowPath('+', addReals, addComplex);
+const SUB = slowPath('-', subReals, subComplex);
+const MUL = slowPath('*', mulReals, mulComplex);
 const LT = slowPath('<', lessReals);
 const GT = slowPath('>', (a, b) => lessReals(b, a));
 const LE = slowPath('<=', lessEqualReals);
@@ -255,8 +314,8 @@ const NUM_EQ = slowPath('=', equalReals);
 
 /**
  * An operation on two operands that are not both held as numbers or Flonums:
- * a real held as a BigInt (`addReals` and the rest), and otherwise the
- * primitive, so that every error is its own.
+ * a real held as a BigInt (`addReals` and the rest), two inexact complex
+ * numbers, and otherwise the primitive, so that every error is its own.
  * @param {SlowPath} slow - The operation.
  * @param {*} a - One operand.
  * @param {*} b - The other.
@@ -265,6 +324,10 @@ const NUM_EQ = slowPath('=', equalReals);
 function otherwise(slow, a, b) {
   const r = slow.op(a, b);
   if (r !== undefined) return r;
+  if (slow.complex !== null) {
+    const z = slow.complex(a, b);
+    if (z !== undefined) return z;
+  }
   return (slow.primitive ?? (slow.primitive = primitiveCell(slow.name).primitive))(a, b);
 }
 

@@ -2471,6 +2471,15 @@
   (total name arity local))
 
 ;; /**
+;;  * Whether an operand is an inexact complex number, whose parts are doubles
+;;  * (src/core/primitives/complex.js).
+;;  * @param {list} ops - The operands.
+;;  * @returns {list} An expression.
+;;  */
+(define (inexact-complex-test ops)
+  (js (car ops) " instanceof R.Complex && " (property-object (car ops)) ".exact === false"))
+
+;; /**
 ;;  * When an exact division's fast path holds: two integers held as numbers --
 ;;  * not an integral inexact, which is a box, nor a BigInt -- and a divisor
 ;;  * that is not zero, for which `%` is exact.
@@ -2607,6 +2616,14 @@
     (numeric-comparison '<= "<=" '$le)
     (numeric-comparison '>= ">=" '$ge)
     (numeric-comparison '= "===" '$numEq)
+    ;; The parts of an inexact complex number, which are doubles, read
+    ;; directly and made Scheme's inexact reals; any other number, the
+    ;; primitive. Called as global procedures, they were an eighth of
+    ;; benchmarks/r7rs/src/mbrotZ.scm's time.
+    (list 'real-part 1 inexact-complex-test
+          (lambda (ops) (js "R.inexactReal(" (property-object (car ops)) ".real)")))
+    (list 'imag-part 1 inexact-complex-test
+          (lambda (ops) (js "R.inexactReal(" (property-object (car ops)) ".imag)")))
     ;; Pairs: the representation is a plain class, so these are direct.
     (list 'car 1
           (lambda (ops) (js (car ops) " instanceof R.Cons"))
