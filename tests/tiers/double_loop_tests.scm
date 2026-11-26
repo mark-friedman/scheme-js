@@ -67,6 +67,39 @@
 (warm (lambda () (double-up 1. 2)))
 (warm (lambda () (iterate .25 .5)))
 
+;; A loop on raw doubles in one arm, and in the other a call whose value is
+;; kept across a call that captures a continuation, taken again: the fast form
+;; saves the frame, and the resumable form, which has no copy of the loop on
+;; raw doubles, restores it, so the two must name the value alike.
+(define kept #f)
+
+;; /**
+;;  * Its argument, after capturing a continuation that returns from it again.
+;;  * @param {*} x - The argument.
+;;  * @returns {*}
+;;  */
+(define (keep x) (call/cc (lambda (k) (set! kept k) x)))
+
+;; /**
+;;  * One hundred.
+;;  * @returns {integer}
+;;  */
+(define (hundred) 100)
+
+;; /**
+;;  * A sum of doubles, or one hundred plus what `keep` returns.
+;;  * @param {boolean} doubles - Which.
+;;  * @param {*} x - What `keep` is given.
+;;  * @returns {number}
+;;  */
+(define (doubles-or-kept doubles x)
+  (if doubles
+      (let loop ((i 0.) (s 0.)) (if (> i 10.) s (loop (+ i 1.) (+ s i))))
+      (+ (hundred) (keep x))))
+
+(doubles-or-kept #t 0)
+(doubles-or-kept #t 0)
+
 ;; /**
 ;;  * Whether a procedure is compiled.
 ;;  * @param {procedure} procedure - The procedure.
@@ -78,7 +111,7 @@
 (test-group "loops over inexact reals"
   (test "the tier compiled them, and only in the run with it attached"
         *tier-attached*
-        (and (compiled? sum-down) (compiled? double-up) (compiled? iterate)))
+        (and (compiled? sum-down) (compiled? double-up) (compiled? iterate) (compiled? doubles-or-kept)))
   (test "a sum of integral doubles" 55. (sum-down 10.))
   (test "is inexact, though every value it passes through is an integer" #f (exact? (sum-down 10.)))
   (test "entered with a box, an inexact integer, or with a fraction"
@@ -98,4 +131,11 @@
         (list (iterate .25 .5) (iterate 1. 1.) (iterate 0. 0.)))
   (test "and exact locals bound outside it, which the inexact constant makes inexact"
         '(0. 0. 10)
-        (iterate 0 0)))
+        (iterate 0 0))
+  (test "the loop in one arm, and in the other a frame saved and resumed" '(55. (101 110 120))
+        (let ((sum (doubles-or-kept #t 0))
+              (results '()))
+          (let ((r (doubles-or-kept #f 1)))
+            (set! results (cons r results))
+            (if (< (length results) 3) (kept (* (length results) 10))))
+          (list sum (reverse results)))))

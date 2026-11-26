@@ -3,8 +3,8 @@
 ;; Runs in the compiler's own environment. A tail call to the procedure that
 ;; contains it is tagged `local` or `global` on its `call` node, and the emitter
 ;; compiles it as a jump rather than a trip through the trampoline; a `letrec`
-;; group that is a loop entered once in tail position is marked to be emitted
-;; inside the procedure that enters it. These check what the lowering decides,
+;; group that is a loop entered once is marked to be emitted inside the
+;; procedure that enters it, in tail position or where its value is wanted. These check what the lowering decides,
 ;; from source run through the real analyzer (`analyze-lambda`, which the test
 ;; runner provides). What the emitter does with the tags, and that looped code
 ;; gives the interpreter's answers, is checked from JavaScript, where the
@@ -33,12 +33,21 @@
 
 ;; /**
 ;;  * How many `letrec` groups in a definition are marked to be emitted inside
-;;  * the procedure that enters them.
+;;  * the procedure that enters them, in tail position.
 ;;  * @param {list} definition - A `define` form, as data.
 ;;  * @returns {integer} The count.
 ;;  */
 (define (inlined-loops definition)
   (count letrec-inline? (ir-find (tagged? 'letrec) (lowered-definition definition))))
+
+;; /**
+;;  * How many are marked to be emitted inside it where their value is wanted.
+;;  * @param {list} definition - A `define` form, as data.
+;;  * @returns {integer} The count.
+;;  */
+(define (loops-placed-for-value definition)
+  (count (lambda (node) (and (letrec-placed? node) (not (letrec-inline? node))))
+         (ir-find (tagged? 'letrec) (lowered-definition definition))))
 
 (test-group "loops - tail calls to the procedure itself"
   (test "a top-level procedure calling itself in tail position" '(global)
@@ -95,21 +104,23 @@
                                 i))))))
 
 (test-group "loops - calls to a loop around that are not jumps"
-  ;; The inner loop's value is wanted, so it is a procedure of its own, and its
-  ;; call to the outer loop is an ordinary call; so the outer loop is not
-  ;; called only by jumps, and is not placed inside either.
+  ;; The inner loop's value is wanted, so the body of the outer loop goes on
+  ;; after it, and its call to the outer loop is an ordinary call; so the outer
+  ;; loop is not called only by jumps, and is not placed inside. The inner one
+  ;; is, where its value is wanted.
   (test "from a loop that is not placed inside" '(local)
         (loop-tags '(define (f n)
                       (let outer ((i 0))
                         (if (< i n)
                             (+ 1 (let inner ((j 0)) (if (< j i) (inner (+ j 1)) (outer (+ i 1)))))
                             i)))))
-  (test "neither loop placed inside" 0
-        (inlined-loops '(define (f n)
-                          (let outer ((i 0))
-                            (if (< i n)
-                                (+ 1 (let inner ((j 0)) (if (< j i) (inner (+ j 1)) (outer (+ i 1)))))
-                                i)))))
+  (test "the outer loop not placed inside, the inner one for its value" '(0 1)
+        (let ((definition '(define (f n)
+                             (let outer ((i 0))
+                               (if (< i n)
+                                   (+ 1 (let inner ((j 0)) (if (< j i) (inner (+ j 1)) (outer (+ i 1)))))
+                                   i)))))
+          (list (inlined-loops definition) (loops-placed-for-value definition))))
   (test "from a procedure made inside the inner loop" '(local)
         (loop-tags '(define (f g n)
                       (let outer ((i 0))
@@ -168,13 +179,40 @@
                                 (a (+ i 1))
                                 (let b ((j i)) (if (> j 0) (b (- j 1)) (list i j)))))))))
 
+;; A loop whose value the code after it wants is placed inside too: each way
+;; out of its body leaves the loop with its value, and the code after goes on.
+;; Made as a procedure instead, a loop in another loop's body was made again at
+;; every turn of the outer one.
+(test-group "loops - emitted inside the procedure that enters them, for their value"
+  (test "a loop whose value its caller wants" '(0 1)
+        (let ((definition '(define (f n) (+ 1 (let loop ((i 0)) (if (< i n) (loop (+ i 1)) i))))))
+          (list (inlined-loops definition) (loops-placed-for-value definition))))
+  (test "a do loop with more of the body after it" 1
+        (loops-placed-for-value '(define (f v n) (do ((i 0 (+ i 1))) ((= i n)) (vector-set! v i i)) v)))
+  (test "a loop in another loop's body, which goes round after it" '(1 1)
+        (let ((definition '(define (f m)
+                             (let rows ((i 0) (acc '()))
+                               (if (= i (vector-length m))
+                                   acc
+                                   (let ((s (let cols ((j 0) (s 0))
+                                              (if (= j 3) s (cols (+ j 1) (+ s (vector-ref (vector-ref m i) j)))))))
+                                     (rows (+ i 1) (cons s acc))))))))
+          (list (inlined-loops definition) (loops-placed-for-value definition))))
+  (test "and its own iterations are jumps" '(local local)
+        (loop-tags '(define (f m)
+                      (let rows ((i 0) (acc '()))
+                        (if (= i 3)
+                            acc
+                            (let ((s (let cols ((j 0) (s 0)) (if (= j 3) s (cols (+ j 1) (+ s j))))))
+                              (rows (+ i 1) (cons s acc)))))))))
+
 (test-group "loops - not emitted inside the procedure that enters them"
-  (test "a loop whose value its caller wants" 0
-        (inlined-loops '(define (f n) (+ 1 (let loop ((i 0)) (if (< i n) (loop (+ i 1)) i))))))
   (test "a loop that escapes as a value" 0
         (inlined-loops '(define (f) (let loop ((i 0)) (if (< i 3) (loop (+ i 1)) loop)))))
   (test "a loop that recurses rather than iterates" 0
         (inlined-loops '(define (f n) (let loop ((i n)) (if (= i 0) 0 (+ 1 (loop (- i 1))))))))
+  (test "nor for its value" 0
+        (loops-placed-for-value '(define (f n) (list (let loop ((i n)) (if (= i 0) 0 (+ 1 (loop (- i 1)))))))))
   (test "a loop called from a nested procedure" 0
         (inlined-loops '(define (f g)
                           (let loop ((i 0)) (if (< i 3) (g (lambda () (loop (+ i 1)))) i)))))

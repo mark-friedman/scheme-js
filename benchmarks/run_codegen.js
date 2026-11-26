@@ -242,6 +242,30 @@ const GROUPS = [
     ]
   },
   {
+    name: 'loops for their value',
+    about: 'a loop whose value the code after it wants, inside another loop and alone (task 149)',
+    definitions: `
+      (define (one x) 1)
+      (define (row-sums m)
+        (let rows ((i 0) (total 0))
+          (if (= i 5)
+              total
+              (rows (+ i 1)
+                    (+ total (let cols ((j 0) (s 0))
+                               (if (= j 6) s (cols (+ j 1) (+ s (vector-ref (vector-ref m i) j))))))))))
+      (define (length-plus-one xs)
+        (+ 1 (let loop ((xs xs) (n 0)) (if (null? xs) n (loop (cdr xs) (+ n 1))))))
+      (define matrix
+        (vector (vector 1 2 3 4 5 6) (vector 1 2 3 4 5 6) (vector 1 2 3 4 5 6)
+                (vector 1 2 3 4 5 6) (vector 1 2 3 4 5 6)))
+      (define three '(a b c))
+      (define key-a 'a)`,
+    workloads: [
+      ['five turns of a loop, each entering one of six whose value it wants', '(row-sums matrix)'],
+      ['a loop of three turns whose value is wanted', '(length-plus-one three)']
+    ]
+  },
+  {
     name: 'optional',
     about: 'an optional argument taken as a rest list, given and not, beside fixed arity and case-lambda (task 54)',
     definitions: `

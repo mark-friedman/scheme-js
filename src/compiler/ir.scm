@@ -77,8 +77,9 @@
 ;;; procedure that contains it, which the emitter compiles as a jump back to
 ;;; the procedure's top rather than a trip through the trampoline; see
 ;;; "Loops" below. Otherwise it is `#f`. A `letrec`'s `inline` is `#t` when
-;;; the group is a loop the emitter can place inside the enclosing procedure;
-;;; see `inline-loop?`.
+;;; the group is a loop the emitter can place inside the enclosing procedure in
+;;; tail position, `value` when it can place it there and the code after it
+;;; wants its value, and `#f` otherwise; see `inline-loop?`.
 ;;;
 ;;; Names are symbols, so membership tests are pointer comparisons. The
 ;;; JavaScript version compares strings, which V8 also makes a pointer
@@ -490,14 +491,16 @@
 
 ;; /**
 ;;  * Settles the calls tagged as jumps to loops around a group of lambdas, now
-;;  * that whether it is placed inline is decided: each is dropped if it is not;
-;;  * tagged as a jump if it is and the call's loop is the lambda the group is
-;;  * in, all the groups between having been placed inline already; and left to
-;;  * the group outside otherwise.
+;;  * that whether it is placed inline is decided: each is dropped if it is
+;;  * not, or if it is placed where its value is wanted, since the loop around
+;;  * then goes on after the group and a call ending the group's body does not
+;;  * end the loop's; tagged as a jump if it is placed in tail position and the
+;;  * call's loop is the lambda the group is in, all the groups between having
+;;  * been placed inline already; and left to the group outside otherwise.
 ;;  * @param {vector} st - The lowering state, its `tentative` the calls made
 ;;  *   outside the group so far.
 ;;  * @param {list} calls - The group's calls, each (call . loop).
-;;  * @param {boolean} inline - Whether the group is placed inline.
+;;  * @param {boolean|symbol} inline - How the group is placed (`inline-loop?`).
 ;;  * @returns {unspecified}
 ;;  */
 (define (settle-enclosing-jumps! st calls inline)
@@ -505,7 +508,7 @@
     (vector-set! st 16
       (fold (lambda (entry outside)
               (let ((call (car entry)) (loop (cdr entry)))
-                (cond ((not inline) (set-car! (cddddr call) #f) outside)
+                (cond ((not (eq? inline #t)) (set-car! (cddddr call) #f) outside)
                       ((eq? loop self)
                        (set-car! (cddddr call) (car loop))
                        (if (eq? (car loop) 'local) (vector-set! st 10 (cons call (vector-ref st 10))))
@@ -528,16 +531,23 @@
 ;;  * from here. It can be decided now rather than at the end, because every
 ;;  * mention of the name lies inside the group, which is fully lowered.
 ;;  *
+;;  * A group not in tail position qualifies too: the code after it wants its
+;;  * value, so the emitter has each way out of its body leave the loop with
+;;  * that value rather than return it. Made as a closure, a loop inside
+;;  * another loop's body was made again at each turn of the outer loop:
+;;  * `simp3` in benchmarks/r7rs/src/simplex.scm made its inner loop once for
+;;  * each row of a matrix of five, which was much of running it.
+;;  *
 ;;  * @param {list} names - The group's names.
 ;;  * @param {list} inits - Their lowered initializers.
 ;;  * @param {list} body - The lowered body.
 ;;  * @param {boolean} tail - Whether the group is in tail position.
 ;;  * @param {vector} st - Lowering state.
-;;  * @returns {boolean}
+;;  * @returns {boolean|symbol} #t to place it in tail position, `value` to
+;;  *   place it where its value is wanted, #f not to place it.
 ;;  */
 (define (inline-loop? names inits body tail st)
-  (and tail
-       (null? (cdr names))
+  (and (null? (cdr names))
        (let ((name (car names))
              (lam (car inits)))
          (and (not (caddr lam))
@@ -550,7 +560,8 @@
               (let ((uses (mentions name lam (cons 0 0))))
                 ;; No mention except as a callee, and every call a looping one.
                 (and (= (car uses) 0)
-                     (= (cdr uses) (looping-calls name lam))))))))
+                     (= (cdr uses) (looping-calls name lam))))))
+       (if tail #t 'value)))
 
 ;; /**
 ;;  * Counts a name's mentions in an IR subtree: as the callee of a call, and
@@ -621,8 +632,9 @@
             ((eq? tag 'if) (+ (count (caddr node)) (count (cadddr node))))
             ((eq? tag 'seq) (if (null? (cadr node)) 0 (count (last-of (cadr node)))))
             ((eq? tag 'let) (count (cadddr node)))
-            ;; A loop placed inline is this lambda's code, its body's jumps
-            ;; included.
+            ;; A loop placed inline in tail position is this lambda's code,
+            ;; its body's jumps included. One placed where its value is
+            ;; wanted makes none to a loop around it.
             ((eq? tag 'letrec)
              (+ (count (cadddr node))
                 (if (eq? (list-ref node 6) #t) (count (car (cddddr (car (caddr node))))) 0)))

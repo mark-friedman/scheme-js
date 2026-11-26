@@ -386,14 +386,18 @@
 ;;  * (`with-scope-of`). `lazy-rest` is the procedure's rest parameter, where
 ;;  * the fast form makes it a list only where it must, or #f (see "A rest
 ;;  * parameter"). `unshared` is how many temporaries the fast form took for
-;;  * code the resumable form has none of (`check-temporaries!`). `doubles` is
+;;  * code the resumable form has none of, named apart (`unshared-temp!`). `doubles` is
 ;;  * the locals that hold
 ;;  * raw doubles where the emission is, inside a loop run on them (see "Loops
-;;  * on raw doubles").
+;;  * on raw doubles"). `exit` is how a path that ends here leaves, inside the
+;;  * body of a loop placed where its value is wanted: (temporary . statement),
+;;  * the temporary that takes the loop's value and the statement that leaves
+;;  * the loop; #f where such a path returns (`emit-return!`).
 ;;  */
 (define-record-type form
   (make-form name ir unit mode path counter labels loops loop-targets declared
-             out blocks block-count current sites frames depth span placing scope lazy-rest unshared doubles)
+             out blocks block-count current sites frames depth span placing scope lazy-rest unshared doubles
+             exit)
   form?
   (name form-name)
   (ir form-ir)
@@ -417,7 +421,8 @@
   (scope form-scope set-form-scope!)
   (lazy-rest form-lazy-rest)
   (unshared form-unshared set-form-unshared!)
-  (doubles form-doubles set-form-doubles!))
+  (doubles form-doubles set-form-doubles!)
+  (exit form-exit set-form-exit!))
 
 (define-record-type <loop-target>
   (make-loop-target name params fixed-arity procedure assign jump)
@@ -511,8 +516,9 @@
 ;;; procedure that contains it, which the emitter compiles as a jump back to
 ;;; the procedure's top rather than a trip through the trampoline; see
 ;;; "Loops" below. Otherwise it is `#f`. A `letrec`'s `inline` is `#t` when
-;;; the group is a loop the emitter can place inside the enclosing procedure;
-;;; see `inline-loop?`.
+;;; the group is a loop the emitter can place inside the enclosing procedure in
+;;; tail position, `value` when it can place it there and the code after it
+;;; wants its value, and `#f` otherwise; see `inline-loop?`.
 ;;;
 ;;; Names are symbols, so membership tests are pointer comparisons. The
 ;;; JavaScript version compares strings, which V8 also makes a pointer
@@ -924,14 +930,16 @@
 
 ;; /**
 ;;  * Settles the calls tagged as jumps to loops around a group of lambdas, now
-;;  * that whether it is placed inline is decided: each is dropped if it is not;
-;;  * tagged as a jump if it is and the call's loop is the lambda the group is
-;;  * in, all the groups between having been placed inline already; and left to
-;;  * the group outside otherwise.
+;;  * that whether it is placed inline is decided: each is dropped if it is
+;;  * not, or if it is placed where its value is wanted, since the loop around
+;;  * then goes on after the group and a call ending the group's body does not
+;;  * end the loop's; tagged as a jump if it is placed in tail position and the
+;;  * call's loop is the lambda the group is in, all the groups between having
+;;  * been placed inline already; and left to the group outside otherwise.
 ;;  * @param {vector} st - The lowering state, its `tentative` the calls made
 ;;  *   outside the group so far.
 ;;  * @param {list} calls - The group's calls, each (call . loop).
-;;  * @param {boolean} inline - Whether the group is placed inline.
+;;  * @param {boolean|symbol} inline - How the group is placed (`inline-loop?`).
 ;;  * @returns {unspecified}
 ;;  */
 (define (settle-enclosing-jumps! st calls inline)
@@ -939,7 +947,7 @@
     (vector-set! st 16
       (fold (lambda (entry outside)
               (let ((call (car entry)) (loop (cdr entry)))
-                (cond ((not inline) (set-car! (cddddr call) #f) outside)
+                (cond ((not (eq? inline #t)) (set-car! (cddddr call) #f) outside)
                       ((eq? loop self)
                        (set-car! (cddddr call) (car loop))
                        (if (eq? (car loop) 'local) (vector-set! st 10 (cons call (vector-ref st 10))))
@@ -962,16 +970,23 @@
 ;;  * from here. It can be decided now rather than at the end, because every
 ;;  * mention of the name lies inside the group, which is fully lowered.
 ;;  *
+;;  * A group not in tail position qualifies too: the code after it wants its
+;;  * value, so the emitter has each way out of its body leave the loop with
+;;  * that value rather than return it. Made as a closure, a loop inside
+;;  * another loop's body was made again at each turn of the outer loop:
+;;  * `simp3` in benchmarks/r7rs/src/simplex.scm made its inner loop once for
+;;  * each row of a matrix of five, which was much of running it.
+;;  *
 ;;  * @param {list} names - The group's names.
 ;;  * @param {list} inits - Their lowered initializers.
 ;;  * @param {list} body - The lowered body.
 ;;  * @param {boolean} tail - Whether the group is in tail position.
 ;;  * @param {vector} st - Lowering state.
-;;  * @returns {boolean}
+;;  * @returns {boolean|symbol} #t to place it in tail position, `value` to
+;;  *   place it where its value is wanted, #f not to place it.
 ;;  */
 (define (inline-loop? names inits body tail st)
-  (and tail
-       (null? (cdr names))
+  (and (null? (cdr names))
        (let ((name (car names))
              (lam (car inits)))
          (and (not (caddr lam))
@@ -984,7 +999,8 @@
               (let ((uses (mentions name lam (cons 0 0))))
                 ;; No mention except as a callee, and every call a looping one.
                 (and (= (car uses) 0)
-                     (= (cdr uses) (looping-calls name lam))))))))
+                     (= (cdr uses) (looping-calls name lam))))))
+       (if tail #t 'value)))
 
 ;; /**
 ;;  * Counts a name's mentions in an IR subtree: as the callee of a call, and
@@ -1055,8 +1071,9 @@
             ((eq? tag 'if) (+ (count (caddr node)) (count (cadddr node))))
             ((eq? tag 'seq) (if (null? (cadr node)) 0 (count (last-of (cadr node)))))
             ((eq? tag 'let) (count (cadddr node)))
-            ;; A loop placed inline is this lambda's code, its body's jumps
-            ;; included.
+            ;; A loop placed inline in tail position is this lambda's code,
+            ;; its body's jumps included. One placed where its value is
+            ;; wanted makes none to a loop around it.
             ((eq? tag 'letrec)
              (+ (count (cadddr node))
                 (if (eq? (list-ref node 6) #t) (count (car (cddddr (car (caddr node))))) 0)))
@@ -3157,7 +3174,7 @@
 ;;  * @returns {unspecified}
 ;;  */
 (define (letrec-scope! node scope table)
-  (if (letrec-inline? node)
+  (if (letrec-placed? node)
       (begin (for-each (lambda (name lam) (procedure-scope! lam scope table name)) (cadr node) (caddr node))
              (scopes-within! (cadddr node) scope table))
       (let ((block (new-scope! "block" #f (node-span node) scope table node)))
@@ -3527,7 +3544,7 @@
     ((lambda) '())
     ((let define) (cons (cadr node) (inside node)))
     ((letrec)
-     (if (letrec-inline? node)
+     (if (letrec-placed? node)
          (let ((lam (car (caddr node))))
            (append (parameters-in-order lam)
                    (bound-in-order (lambda-body lam))
@@ -3667,14 +3684,15 @@
            (or (literal-text? (car expr)) (string=? (car expr) "undefined")))))
 
 ;; /**
-;;  * Whether a symbol names one of this emitter's temporaries, `$t` and digits.
+;;  * Whether a symbol names one of this emitter's temporaries, `$t` or, of the
+;;  * fast form's alone, `$u` (`unshared-temp!`), and digits.
 ;;  * @param {symbol} sym - A local.
 ;;  * @returns {boolean}
 ;;  */
 (define (temporary? sym)
   (let ((s (symbol->string sym)))
     (and (> (string-length s) 2)
-         (string=? (substring s 0 2) "$t")
+         (member (substring s 0 2) '("$t" "$u"))
          (string-every char-numeric? (substring s 2 (string-length s))))))
 
 ;; /**
@@ -4191,7 +4209,7 @@
 ;;  */
 (define (new-form name ir u mode path)
   (make-form name ir u mode path 0 0 #f '() '() '() '() 1 0 '() '() #f #f #f #f
-             (and (eq? mode 'fast) (lazy-rest ir (unit-plan u))) 0 '()))
+             (and (eq? mode 'fast) (lazy-rest ir (unit-plan u))) 0 '() #f))
 
 (define (twin? form) (eq? (form-mode form) 'twin))
 (define (plan-of form) (unit-plan (form-unit form)))
@@ -4331,12 +4349,31 @@
 ;; /**
 ;;  * A fresh temporary. It is declared without `declare!`'s search of what the
 ;;  * emission has declared, which cannot hold it: its number is new to the
-;;  * emission, and only temporaries are named `$t`.
+;;  * emission, and only temporaries are named `$t` and `$u`. Inside a loop on
+;;  * raw doubles it is one of the fast form's alone (`unshared-temp!`).
 ;;  * @param {form} form - The emission.
 ;;  * @returns {symbol} Its name.
 ;;  */
 (define (temp! form)
-  (let ((sym (string->symbol (string-append "$t" (number->string (next-number! form))))))
+  (if (pair? (form-doubles form))
+      (unshared-temp! form)
+      (let ((sym (string->symbol (string-append "$t" (number->string (next-number! form))))))
+        (set-form-declared! form (cons sym (form-declared form)))
+        sym)))
+
+;; /**
+;;  * A fresh temporary for code the resumable form has none of -- a loop on
+;;  * raw doubles, which only the fast form runs -- named `$u` and numbered
+;;  * apart. A frame the fast form saves the resumable form restores by name,
+;;  * so both must number the temporaries they share alike; numbered with them,
+;;  * these put every temporary after the loop out by as many, which code in
+;;  * the other arm of an `if` around the loop then saved under the wrong names.
+;;  * @param {form} form - The fast form's emission.
+;;  * @returns {symbol} Its name.
+;;  */
+(define (unshared-temp! form)
+  (let ((sym (string->symbol (string-append "$u" (number->string (form-unshared form))))))
+    (set-form-unshared! form (+ (form-unshared form) 1))
     (set-form-declared! form (cons sym (form-declared form)))
     sym))
 
@@ -4492,10 +4529,14 @@
            (emit! form (bind-local form (cadr node) init))
            (with-scope-of form node (lambda () (emit-value! form (cadddr node)))))))
     ((letrec)
-     (with-scope-of form node
-       (lambda ()
-         (emit-letrec-bindings! form node)
-         (emit-value! form (cadddr node)))))
+     (if (letrec-placed? node)
+         (let ((result (temp! form)))
+           (emit-inline-loop! form node result)
+           (js result))
+         (with-scope-of form node
+           (lambda ()
+             (emit-letrec-bindings! form node)
+             (emit-value! form (cadddr node))))))
     ((capture) (emit-capture! form node))
     ((call) (with-call-span form node (lambda () (or (emit-inline! form node) (emit-call! form node)))))
     (else (error "emit: cannot emit IR node" (car node)))))
@@ -5178,7 +5219,7 @@
         ((if) (if (twin? form) (emit-twin-tail-if! form node) (emit-tail-if! form node)))
         ((seq)
          (if (null? (cadr node))
-             (emit! form (list 'return (js "undefined")))
+             (emit-return! form (js "undefined"))
              (for-each (lambda (expr) (emit-statement! form expr)) (cadr node))))
         ((let)
          (if (double-let? form node)
@@ -5190,13 +5231,28 @@
                (with-scope-of form node (lambda () (emit-statement! form (cadddr node)))))))
         ((letrec)
          (if (letrec-inline? node)
-             (emit-inline-loop! form node)
+             (emit-inline-loop! form node #f)
              (with-scope-of form node
                (lambda ()
                  (emit-letrec-bindings! form node)
                  (emit-statement! form (cadddr node))))))
         ((call) (with-call-span form node (lambda () (emit-tail-call! form node))))
-        (else (emit! form (list 'return (emit-value! form node)))))))
+        (else (emit-return! form (emit-value! form node))))))
+
+;; /**
+;;  * Ends a path through the procedure with a value: returns it, or, in the
+;;  * body of a loop placed where its value is wanted, gives the loop that value
+;;  * and leaves it for the code after it (`emit-inline-loop!`).
+;;  * @param {form} form - The emission.
+;;  * @param {list} value - The value's expression.
+;;  * @returns {unspecified}
+;;  */
+(define (emit-return! form value)
+  (let ((exit (form-exit form)))
+    (if exit
+        (begin (emit! form (list 'assign (js (car exit)) value))
+               (emit! form (cdr exit)))
+        (emit! form (list 'return value)))))
 
 ;; /**
 ;;  * Whether an IR node is in tail position. Every node records it, in the
@@ -5216,7 +5272,22 @@
     ((let letrec) (car (cddddr node)))
     (else #f)))
 
+;; /**
+;;  * Whether a `letrec` group is a loop placed inside the procedure that enters
+;;  * it in tail position (`inline-loop?` in ir.scm).
+;;  * @param {list} node - A `letrec` IR node.
+;;  * @returns {boolean}
+;;  */
 (define (letrec-inline? node) (eq? (list-ref node 6) #t))
+
+;; /**
+;;  * Whether a `letrec` group is a loop placed inside the procedure that enters
+;;  * it, in tail position or where its value is wanted: either way its
+;;  * parameters are the procedure's locals and its body the procedure's code.
+;;  * @param {list} node - A `letrec` IR node.
+;;  * @returns {boolean}
+;;  */
+(define (letrec-placed? node) (and (list-ref node 6) #t))
 
 ;; /**
 ;;  * A tail `if` in the fast form: a JavaScript `if` whose branches each end
@@ -5248,8 +5319,16 @@
 ;;  */
 (define (emit-tail-call! form node)
   (let ((inlined (emit-inline! form node)))
-    (if inlined
-        (emit! form (list 'return inlined))
+    (cond
+      (inlined (emit-return! form inlined))
+      ;; In the body of a loop placed where its value is wanted, a call that
+      ;; is not one of its looping calls, or of a loop placed inside it, gives
+      ;; the loop its value: a call like any other, and a place the procedure
+      ;; can suspend at. The lowering tags no call there as a jump to a loop
+      ;; around it, nor to the procedure's own global.
+      ((and (form-exit form) (not (eq? (call-loop node) 'local)))
+       (emit-return! form (emit-call! form node)))
+      (else
         (let* ((kind (call-loop node))
                (target (loop-target form node))
                (operands (if (and kind (pair? (form-doubles form)))
@@ -5271,7 +5350,7 @@
                    (begin
                      (emit! form (list 'guarded (self-loop-test form fn) jump))
                      (emit-transfer! form fn args)))))
-            (else (emit-transfer! form fn args)))))))
+            (else (emit-transfer! form fn args))))))))
 
 ;; /**
 ;;  * Emits a tail call to a callee that is not known to be this procedure.
@@ -5487,11 +5566,20 @@
 ;;  * allocated to enter it -- for `assq`, whose loop usually runs twice,
 ;;  * entering was nearly the whole cost. The head does what a fresh call would:
 ;;  * boxes boxed parameters and makes the boxes for internal definitions.
+;;  *
+;;  * A loop whose value is wanted leaves rather than returns: each way out of
+;;  * its body puts its value in `result` and breaks out of the loop, in the
+;;  * twin jumps to a block after it (`emit-return!`), and the code after the
+;;  * loop goes on from there. Such a loop, and any loop inside one, is not run
+;;  * on raw doubles: that copy of the loop comes before the labelled one and
+;;  * leaves only by returning (`emit-double-loop!`).
 ;;  * @param {form} form - The emission.
 ;;  * @param {list} node - A `letrec` IR node marked inline.
+;;  * @param {symbol|boolean} result - The temporary that takes the loop's
+;;  *   value, if it is wanted; #f for a loop in tail position.
 ;;  * @returns {unspecified}
 ;;  */
-(define (emit-inline-loop! form node)
+(define (emit-inline-loop! form node result)
   (let* ((lam (car (caddr node)))
          (name (car (cadr node)))
          (params (lambda-params lam))
@@ -5504,48 +5592,59 @@
     ;; The loop, from its head, is in the scope of its procedure.
     (with-scope-of form lam
       (lambda ()
-        (if (and (not (twin? form)) (null? (form-doubles form)) (pure-loop-body? form (lambda-body lam) name)
+        (if (and (not (twin? form)) (not result) (not (form-exit form)) (null? (form-doubles form))
+                 (pure-loop-body? form (lambda-body lam) name)
                  (any inexact-constant? (cons (lambda-body lam) entries)))
-            (let ((doubles (double-loop-variables form params entries (lambda-body lam)))
-                  (before (form-counter form)))
-              (if (pair? doubles) (emit-double-loop! form name params doubles (lambda-body lam)))
-              ;; Only the fast form runs a loop on raw doubles, which saves
-              ;; no frame, nor does what follows it, a loop being placed
-              ;; inline only in tail position, its body calling nothing.
-              (set-form-unshared! form (+ (form-unshared form) (- (form-counter form) before)))))
-        (let ((target (enter-inline-loop! form name params)))
-          (for-each (lambda (param)
-                      (if (boxed-local? form param)
-                          (emit! form (list 'assign (js (js-local form param)) (js "[" (js-local form param) "]")))))
-                    params)
-          (emit-define-boxes! form (lambda-body lam))
-          (set-form-loop-targets! form (cons target (form-loop-targets form)))
-          (emit-statement! form (lambda-body lam))
-          (set-form-loop-targets! form (cdr (form-loop-targets form)))
-          ;; The fast form's loop is a labelled `for`, closed here; every path
-          ;; through its body has returned or jumped back by then. The twin's
-          ;; head is a block, and its blocks already end in jumps.
-          (if (not (twin? form)) (emit! form (list 'text "}"))))))))
+            (let ((doubles (double-loop-variables form params entries (lambda-body lam))))
+              (if (pair? doubles) (emit-double-loop! form name params doubles (lambda-body lam)))))
+        (let* ((join (and result (twin? form) (new-block! form)))
+               (outer-exit (form-exit form)))
+          (let-values (((target leave) (enter-inline-loop! form name params join)))
+            (for-each (lambda (param)
+                        (if (boxed-local? form param)
+                            (emit! form (list 'assign (js (js-local form param)) (js "[" (js-local form param) "]")))))
+                      params)
+            (emit-define-boxes! form (lambda-body lam))
+            (if result (set-form-exit! form (cons result leave)))
+            (set-form-loop-targets! form (cons target (form-loop-targets form)))
+            (emit-statement! form (lambda-body lam))
+            (set-form-loop-targets! form (cdr (form-loop-targets form)))
+            (set-form-exit! form outer-exit)
+            ;; The fast form's loop is a labelled `for`, closed here; every
+            ;; path through its body has returned, left or jumped back by
+            ;; then. The twin's head is a block, and its blocks already end in
+            ;; jumps; the code after a loop whose value is wanted goes on in
+            ;; the block its ways out jump to.
+            (if (not (twin? form)) (emit! form (list 'text "}")))
+            (if join (switch-to! form join))))))))
 
 ;; /**
-;;  * Opens an inline loop and returns its target. In the fast form it is a
-;;  * labelled `for`; in the twin its head is a block of its own, since block
-;;  * zero is the procedure's entry, which a loop inside it must not re-run.
+;;  * Opens an inline loop and returns its target, and the statement that leaves
+;;  * it for the code after it. In the fast form it is a labelled `for`, left by
+;;  * a `break`; in the twin its head is a block of its own, since block zero is
+;;  * the procedure's entry, which a loop inside it must not re-run, and it is
+;;  * left by a jump to the block after it, if it has one.
 ;;  * @param {form} form - The emission.
+;;  * @param {symbol} name - The loop's name.
 ;;  * @param {list} params - The loop's parameters.
-;;  * @returns {loop-target} The target.
+;;  * @param {integer|boolean} join - In the twin, the block after the loop,
+;;  *   or #f if a loop in tail position has none.
+;;  * @returns {list} Two values: the target, and the statement that leaves
+;;  *   the loop, or #f.
 ;;  */
-(define (enter-inline-loop! form name params)
+(define (enter-inline-loop! form name params join)
   (let ((plain (lambda (param value) (list 'assign (js (js-local form param)) value))))
     (if (twin? form)
         (let ((head (new-block! form)))
           (emit! form (list 'goto head))
           (switch-to! form head)
-          (make-loop-target name params #t #f plain (list 'goto head)))
+          (values (make-loop-target name params #t #f plain (list 'goto head))
+                  (and join (list 'goto join))))
         (let ((label (begin (set-form-labels! form (+ (form-labels form) 1))
                             (string-append "$loop" (number->string (form-labels form))))))
           (emit! form (list 'text (string-append label ": for (;;) {")))
-          (make-loop-target name params #t #f plain (list 'text (string-append "continue " label ";")))))))
+          (values (make-loop-target name params #t #f plain (list 'text (string-append "continue " label ";")))
+                  (list 'text (string-append "break " label ";")))))))
 
 ;; ---------------------------------------------------------------------------
 ;; Loops on raw doubles
@@ -5931,7 +6030,7 @@
               (emit-statement! form body)
               (set-form-loop-targets! form (cdr (form-loop-targets form)))
               (set-form-doubles! form '()))))
-         (note (and (> (return-count body-statements) 1) (symbol->string (temp! form)))))
+         (note (and (> (return-count body-statements) 1) (symbol->string (unshared-temp! form)))))
     (let-values (((loop-statements returns) (deferred-exits body-statements label note)))
       (let ((statements
              (append
@@ -6394,19 +6493,22 @@
 
 ;; /**
 ;;  * Raises if the fast form of a procedure numbered as many temporaries as
-;;  * the resumable form did not, but those it took for a loop on raw doubles,
-;;  * which the resumable form does not have (`form-unshared`). The two must give the same value the same
+;;  * the resumable form did not; those it took for a loop on raw doubles,
+;;  * which the resumable form does not have, are named and numbered apart
+;;  * (`unshared-temp!`). The two must give the same value the same
 ;;  * name, since a frame the fast form saves the resumable form restores by
 ;;  * name, so they take the same temporaries in the same order -- and a
 ;;  * difference, which would resume a frame with a value in the wrong place,
 ;;  * is a fault of the compiler's, which declines the procedure (`unless-
-;;  * failing` in driver.scm) and which the test suites report.
+;;  * failing` in driver.scm) and which the test suites report. Equal counts
+;;  * do not prove the same order, which a resumed frame tests
+;;  * (`tests/tiers/double_loop_tests.scm`).
 ;;  * @param {form} form - The fast form's emission, done.
 ;;  * @returns {unspecified}
 ;;  */
 (define (check-temporaries! form)
   (let ((taken (weak-table-ref temporaries-taken (form-ir form)))
-        (shared (- (form-counter form) (form-unshared form))))
+        (shared (form-counter form)))
     (if (and taken (not (= taken shared)))
         (error (string-append "emit: the two forms of " (form-name form) " numbered "
                               (number->string taken) " and " (number->string shared)

@@ -4367,3 +4367,21 @@ one iteration that takes 8.4 ms at the current limit.
 only when some are beneath it (`depth-entry` in `src/compiler/emit.scm`). The test is made only
 after `$d < 0`, so a procedure with room never makes it. `tests/tiers/rest_list_tests.scm` applies
 such a procedure to 70,000 and 100,000 arguments in both tiers.
+
+**R171. Code emitted after a loop on raw doubles was not only code run after it; a frame saved in the
+other arm of an `if` around the loop named the wrong temporaries.**
+
+Believed since loops ran on raw doubles: that the temporaries only the fast form takes for the loop's
+copy on raw doubles never reach a saved frame, because such a loop is in tail position and calls
+nothing, so no frame is saved in it or after it. The fast form numbered them with the temporaries
+both forms share and subtracted them from its count (`form-unshared`), so `check-temporaries!` found
+the counts equal. Code that only comes after the loop in the text, though, the other arm of an `if`
+around it, took numbers shifted by as many. A frame it saved at a call named its values by numbers
+the resumable form gives to others, and resuming it read the wrong ones. In
+`(if c (let loop ((i 0.) (s 0.)) ...) (+ (h) (g x)))`, with `g` capturing a continuation that is
+taken again, compiled code added the procedure `h` to a number: "+: expected number at argument 1,
+got procedure", where the interpreter gives the sums. Equal counts never proved the same order.
+
+*Consequence:* the temporaries the fast form takes inside a loop on raw doubles are named `$u` and
+numbered apart (`unshared-temp!` in `src/compiler/emit.scm`), so both forms number the rest alike.
+`tests/tiers/double_loop_tests.scm` saves and resumes such a frame in both tiers.

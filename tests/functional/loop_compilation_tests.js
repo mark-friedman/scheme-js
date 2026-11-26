@@ -77,10 +77,21 @@ export async function runLoopCompilationTests(logger) {
       /\$pc = 0; continue;/.test(source), false);
   }
   {
-    // A loop that is not inlined still loops, from inside its own procedure.
-    const { env } = createInterpreter();
+    // A loop whose value is wanted is inlined too, and left by a break.
+    const { interpreter, env } = createInterpreter();
     const { source } = compile(
       '(define (f n) (+ 1 (let loop ((i 0)) (if (< i n) (loop (+ i 1)) i))))', env);
+    assert(logger, 'a loop whose value is wanted makes no closure', source.includes('$mk'), false);
+    assert(logger, 'and is left by a break out of its label',
+      /\$loop1: for \(;;\) \{[^]*break \$loop1;/.test(source), true);
+    assert(logger, 'and gives the interpreter\'s answer', run(interpreter, env, '(f 5)'), 6);
+  }
+  {
+    // A loop that is not inlined -- its name escapes as a value -- still
+    // loops, from inside its own procedure.
+    const { env } = createInterpreter();
+    const { source } = compile(
+      '(define (f n) (let loop ((i 0)) (if (< i n) (loop (+ i 1)) loop)))', env);
     const loopFactory = source.split('function $proc(')[0];
     assert(logger, 'a loop that is not inlined allocates no TailCall per iteration',
       /new \$TailCall/.test(loopFactory), false);
