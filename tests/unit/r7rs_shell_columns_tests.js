@@ -353,8 +353,13 @@ export function runR7rsShellColumnsTests(logger) {
       const ran = runCommand(script, [], { budget: 1, cwd: dir });
       assert(logger, 'a run over its budget is reported as over it', ran.error, 'exceeded the 1s budget');
       const child = parseInt(fs.readFileSync(marker, 'utf8'), 10);
+      // A process killed is gone only once it is reaped, a moment later, and
+      // later still under the load of the whole suite: it is given two seconds.
       let alive = true;
-      try { process.kill(child, 0); } catch { alive = false; }
+      for (let waited = 0; alive && waited < 2000; waited += 50) {
+        try { process.kill(child, 0); } catch { alive = false; }
+        if (alive) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 50);
+      }
       assert(logger, 'and what it started is stopped with it', alive, false);
       const done = runCommand('/bin/echo', ['+!CSVLINE!+x,y,1.5'], { budget: 5, cwd: dir });
       assert(logger, 'a run within its budget is read as before', done.seconds, 1.5);
