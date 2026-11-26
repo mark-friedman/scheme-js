@@ -17035,3 +17035,65 @@ browser follows its shell.
 - **Tests:** `tests/unit/r7rs_browser_columns_tests.js`, 70.
 
 JavaScript under `src/`: none.
+
+# The stack budget kept, loops placed where their value is wanted, complex arithmetic, and three bugs (2026-11-26)
+
+Tasks 146, 149 and 148 of `docs/compiler_plan.md`, each timed on V8 against the tree before it, side by
+side, over the canonical suite in two passes and in `benchmarks/run_codegen.js`
+(`benchmarks/results/before-after-2026-11-26/`).
+
+- **146, the compiled-code stack budget: kept at 65,536 slots on every engine.** Swept over the suite on
+  V8 at 65,536, 16,384, 4,096 and 1,024 (`benchmarks/results/stack-budget-2026-11-25/`). No class is
+  faster with less. A quarter is level overall but for `primes`, 0.73 under the tier; a sixteenth is
+  0.88 under the tier and 0.92 built ahead of time, the programs that recurse moving their frames to
+  the heap and finishing them slowly. Only `cpstak`, whose every call is a tail call, gains. On
+  SpiderMonkey's shell a quarter makes `cpstak` built ahead of time 2.22 times faster and costs
+  `compiler` under the tier 1.67 and `primes` 1.25, so it gets no budget of its own; a shorter chain
+  for direct tail calls, leaving recursion its depth, goes to task 150 as the candidate. The power
+  failed during the sweep, and the pass run on the battery's last 9% was 5-7% slow, so 65,536 and
+  1,024 have one pass each and that pass is left out; the README says which runs count.
+- **R170: a procedure needing more than the whole room moved forever.** A fast form short of room
+  moves the frames beneath it and is called again with the whole room; one needing more than that
+  never had it. `(apply f (make-list 70000 0))`, with `f` taking a rest parameter and calling
+  anything, never returned once compiled, and at 1,024 slots the `compiler` program built ahead of
+  time never finished. A fast form entered with the whole room now runs whatever it needs. Commit
+  `f0ce252`, neutral in both tiers.
+- **R172: a long quoted list built ahead of time.** `maze` built ahead of time failed on
+  SpiderMonkey's shell at every budget, down to 1,024: the build wrote a quoted list as a constructor
+  call for each pair, nested as deep as the list is long, and the shell will not parse 673 deep. Node
+  parses past 2,000, but a program holding a list of 3,000 elements could not be built (the bundler
+  overflowed) and one of 5,000 crashed Node. A list of more than sixteen elements is now written as
+  an array folded into the list (`list-expression` in `scripts/lib/table_writer.scm`). The one such
+  constant in the prebuilt tables is `(scheme r5rs)`'s export list. Commit `45ec157`.
+- **149, a loop entered once, not in tail position, placed inside its procedure.** Counted first
+  (`benchmarks/results/loop-shapes-2026-11-25/`): 141 of the suite's 449 loops and 159 of the
+  corpus's 1,011, a third of the suite's inside another loop, where each was made as a closure at
+  every turn. Now placed where its value is wanted: in the fast form a labelled block it leaves by
+  `break`, in the resumable form a jump to a join block. The list class 1.04-1.05x faster in both
+  tiers, `triangl` 1.26-1.35, `destruc` 1.21-1.34, `simplex` 1.16-1.23, `maze` and `puzzle` 1.10-1.12,
+  nothing slower; in `run_codegen.js`'s new group, a loop whose value is wanted 2.3-3.0 times faster.
+  Commit `3fd39cd`.
+- **R171: a frame saved beside a loop on raw doubles named the wrong temporaries.** Found building
+  149. The fast form numbered the temporaries its copy of such a loop takes among those both forms
+  share, and code after the loop in the text, the other arm of an `if` around it, took numbers
+  shifted by as many, so a frame saved there and resumed read the wrong values. Those temporaries
+  are now `$u` and numbered apart. Commit `3fd39cd`.
+- **148, inexact complex arithmetic without the tower.** Compiled `+`, `-` and `*` take two inexact
+  complex numbers in their slow paths before the tower, `Complex` checks its parts without making a
+  closure, and `real-part` and `imag-part` are inline expansions. `mbrotZ` 2.2-2.5 times faster
+  (23.5 ms to 9.55 built ahead of time; Hoot's is 4.6), the flonum class 1.10; in `run_codegen.js`'s
+  new group `+` and `-` 2.0 times, `*` 1.4, the parts 1.7. Commit `54ebae2`.
+- **143 and 142, designed and put to the user.** The plan's note of 2026-11-26 has 143's proposed
+  design, generating a procedure's resumable form only when one of its frames is first resumed, with
+  two rejected alternatives, and 142's, a closure made as one function, after it.
+- **The test of the harness killing a run's process group** waits up to two seconds for the killed
+  child to be reaped, which under the whole suite's load it sometimes was not at once.
+- **Tests:** `tests/tiers/rest_list_tests.scm` and `double_loop_tests.scm` in both tiers,
+  `placed_loop_tests.scm` for loops whose value is wanted, `tests/scripts/table_writer_tests.scm` and
+  `tests/functional/ahead_program_tests.js` for the long list. The whole suite passes in Node and in
+  headless Chrome (9,690).
+
+JavaScript under `src/` since `4ac24d5` (`npm run audit:languages -- 4ac24d5`): Scheme +202 -76,
+JavaScript +93 -13. `src/compiler/runtime.js` +70, 148's slow paths for complex numbers (the runtime);
+`src/core/primitives/complex.js` +14, `Complex` checking its parts without a closure (a value
+representation); `src/core/interpreter/unwind.js` +9, comments.

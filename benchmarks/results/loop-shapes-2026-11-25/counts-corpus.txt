@@ -1,0 +1,161 @@
+unreadable: benchmarks/corpus/downloads/git/srfi-41/r6rs-test.ss
+corpus: 451 files, 1011 loops, 767 simple; placed inside 608, of them calling nothing 43; not in tail position 159, in another loop 14, calling nothing 22
+  149: loop in benchmarks/corpus/downloads/git/scheme-srfis/srfi/1.body.scm
+  149: lp in benchmarks/corpus/downloads/git/scheme-srfis/srfi/1.body.scm
+  149: lp in benchmarks/corpus/downloads/git/scheme-srfis/srfi/1.body.scm
+  149: lp in benchmarks/corpus/downloads/git/scheme-srfis/srfi/1.body.scm
+  149: loop in benchmarks/corpus/downloads/git/scheme-srfis/srfi/1.upstream.scm
+  149: lp in benchmarks/corpus/downloads/git/scheme-srfis/srfi/1.upstream.scm
+  149: lp in benchmarks/corpus/downloads/git/scheme-srfis/srfi/1.upstream.scm
+  149: do in benchmarks/corpus/downloads/git/scheme-srfis/srfi/25.main.upstream.scm, calls nothing
+  149: wok in benchmarks/corpus/downloads/git/scheme-srfis/srfi/25.main.upstream.scm
+  149: do in benchmarks/corpus/downloads/git/scheme-srfis/srfi/25.main.upstream.scm
+  149: wok in benchmarks/corpus/downloads/git/scheme-srfis/srfi/25.main.upstream.scm
+  149: do in benchmarks/corpus/downloads/git/scheme-srfis/srfi/25.main.upstream.scm
+  149: do in benchmarks/corpus/downloads/git/scheme-srfis/srfi/25.main.upstream.scm
+  149: do in benchmarks/corpus/downloads/git/scheme-srfis/srfi/25.main.upstream.scm
+  149: do in benchmarks/corpus/downloads/git/scheme-srfis/srfi/25.main.upstream.scm
+  149: do in benchmarks/corpus/downloads/git/scheme-srfis/srfi/25.main.upstream.scm, in a loop
+  149: do in benchmarks/corpus/downloads/git/scheme-srfis/srfi/25.op-ctor.upstream.scm, calls nothing
+  149: do in benchmarks/corpus/downloads/git/scheme-srfis/srfi/25.op-ctor.upstream.scm, calls nothing
+  149: do in benchmarks/corpus/downloads/git/scheme-srfis/srfi/25.op-ctor.upstream.scm
+  149: do in benchmarks/corpus/downloads/git/scheme-srfis/srfi/25.op-ctor.upstream.scm, calls nothing
+  149: do in benchmarks/corpus/downloads/git/scheme-srfis/srfi/25.op-ctor.upstream.scm
+  149: do in benchmarks/corpus/downloads/git/scheme-srfis/srfi/25.op-ctor.upstream.scm
+  149: loop in benchmarks/corpus/downloads/git/scheme-srfis/srfi/37.body.scm
+  149: loop in benchmarks/corpus/downloads/git/scheme-srfis/srfi/37.upstream.scm
+  149: loop in benchmarks/corpus/downloads/git/scheme-srfis/srfi/43.body.scm
+  149: do in benchmarks/corpus/downloads/git/scheme-srfis/srfi/43.body.scm, calls nothing
+  149: loop in benchmarks/corpus/downloads/git/scheme-srfis/srfi/43.upstream.scm
+  149: do in benchmarks/corpus/downloads/git/scheme-srfis/srfi/43.upstream.scm, calls nothing
+  149: do in benchmarks/corpus/downloads/git/scheme-srfis/srfi/43.upstream.scm, calls nothing
+  149: do in benchmarks/corpus/downloads/git/scheme-srfis/srfi/43.upstream.scm, calls nothing
+  149: loop in benchmarks/corpus/downloads/git/scheme-srfis/srfi/54.body.scm
+  149: loop in benchmarks/corpus/downloads/git/scheme-srfis/srfi/54.upstream.scm
+  149: do in benchmarks/corpus/downloads/git/scheme-srfis/srfi/63.body.scm
+  149: do in benchmarks/corpus/downloads/git/scheme-srfis/srfi/63.upstream.scm
+  149: do in benchmarks/corpus/downloads/git/scheme-srfis/srfi/95.body.scm
+  149: do in benchmarks/corpus/downloads/git/scheme-srfis/srfi/95.upstream.scm
+  149: do in benchmarks/corpus/downloads/git/srfi-130/srfi-130/portable.scm
+  149: lp in benchmarks/corpus/downloads/git/srfi-130/srfi-130/portable.scm
+  149: lp in benchmarks/corpus/downloads/git/srfi-130/srfi-130/portable.scm
+  149: lp in benchmarks/corpus/downloads/git/srfi-130/srfi-130/portable.scm
+  149: lp2 in benchmarks/corpus/downloads/git/srfi-130/srfi-130/portable.scm, in a loop
+  149: lp in benchmarks/corpus/downloads/git/srfi-130/srfi-130/portable.scm, in a loop
+  149: lp in benchmarks/corpus/downloads/git/srfi-130/srfi-130/portable.scm
+  149: lp2 in benchmarks/corpus/downloads/git/srfi-130/srfi-130/portable.scm, in a loop
+  149: lp in benchmarks/corpus/downloads/git/srfi-130/srfi-130/portable.scm, in a loop
+  149: lp in benchmarks/corpus/downloads/git/srfi-130/srfi-130/portable.scm
+  149: lp in benchmarks/corpus/downloads/git/srfi-130/srfi-130/portable.scm
+  149: lp in benchmarks/corpus/downloads/git/srfi-130/srfi-130/portable.scm
+  149: lp in benchmarks/corpus/downloads/git/srfi-130/srfi-130/portable.scm
+  149: lp in benchmarks/corpus/downloads/git/srfi-130/srfi-130/portable.scm
+  149: lp in benchmarks/corpus/downloads/git/srfi-130/srfi-130/portable.scm
+  149: do in benchmarks/corpus/downloads/git/srfi-130/srfi-130/portable.scm
+  149: lp in benchmarks/corpus/downloads/git/srfi-130/srfi-130/portable.scm
+  149: lp in benchmarks/corpus/downloads/git/srfi-130/srfi-130/portable.scm
+  149: lp in benchmarks/corpus/downloads/git/srfi-130/srfi-130/portable.scm
+  149: lp in benchmarks/corpus/downloads/git/srfi-130/srfi-130/portable.scm
+  149: lp in benchmarks/corpus/downloads/git/srfi-130/srfi-130/portable.scm
+  149: lp in benchmarks/corpus/downloads/git/srfi-130/srfi-130/portable.scm
+  149: lp in benchmarks/corpus/downloads/git/srfi-130/srfi-130/portable.scm
+  149: lp in benchmarks/corpus/downloads/git/srfi-130/srfi-130/portable.scm
+  149: do in benchmarks/corpus/downloads/git/srfi-130/srfi-130/portable.scm
+  149: do in benchmarks/corpus/downloads/git/srfi-130/srfi-130/portable.scm
+  149: lp1 in benchmarks/corpus/downloads/git/srfi-130/srfi-130/portable.scm
+  149: lp2 in benchmarks/corpus/downloads/git/srfi-130/srfi-130/portable.scm, in a loop
+  149: lp in benchmarks/corpus/downloads/git/srfi-130/srfi-130/portable.scm
+  149: lp2 in benchmarks/corpus/downloads/git/srfi-130/srfi-130/portable.scm, in a loop
+  149: do in benchmarks/corpus/downloads/git/srfi-130/srfi-130/portable.scm
+  149: do in benchmarks/corpus/downloads/git/srfi-130/srfi-130/portable.scm
+  149: do in benchmarks/corpus/downloads/git/srfi-130/srfi-130/portable.scm
+  149: do in benchmarks/corpus/downloads/git/srfi-130/srfi-130/portable.scm
+  149: do in benchmarks/corpus/downloads/git/srfi-130/srfi-130/portable.scm
+  149: lp in benchmarks/corpus/downloads/git/srfi-130/srfi-130/portable.scm
+  149: lp in benchmarks/corpus/downloads/git/srfi-130/srfi-130/portable.scm
+  149: lp in benchmarks/corpus/downloads/git/srfi-130/srfi-130/portable.scm
+  149: lp in benchmarks/corpus/downloads/git/srfi-130/srfi-130/portable.scm
+  149: loop in benchmarks/corpus/downloads/git/srfi-135/srfi/135.body.scm
+  149: loop in benchmarks/corpus/downloads/git/srfi-135/srfi/135.body.scm
+  149: loop in benchmarks/corpus/downloads/git/srfi-135/srfi/135.body.scm
+  149: loop in benchmarks/corpus/downloads/git/srfi-135/srfi/135.body.scm
+  149: loop in benchmarks/corpus/downloads/git/srfi-135/srfi/135.body.scm
+  149: do in benchmarks/corpus/downloads/git/srfi-135/srfi/135.body.scm
+  149: do in benchmarks/corpus/downloads/git/srfi-135/srfi/135.body.scm
+  149: loop in benchmarks/corpus/downloads/git/srfi-135/srfi/135.body.scm
+  149: loop in benchmarks/corpus/downloads/git/srfi-135/srfi/135.body.scm
+  149: loop in benchmarks/corpus/downloads/git/srfi-135/srfi/135.body.scm
+  149: loop in benchmarks/corpus/downloads/git/srfi-135/srfi/135.body.scm
+  149: do in benchmarks/corpus/downloads/git/srfi-135/srfi/135.body.scm
+  149: do in benchmarks/corpus/downloads/git/srfi-135/srfi/135/kernel0.body.scm, calls nothing
+  149: do in benchmarks/corpus/downloads/git/srfi-135/srfi/135/kernel0.body.scm, calls nothing
+  149: do in benchmarks/corpus/downloads/git/srfi-135/srfi/135/kernel0.body.scm
+  149: do in benchmarks/corpus/downloads/git/srfi-135/srfi/135/kernel0.body.scm
+  149: do in benchmarks/corpus/downloads/git/srfi-135/srfi/135/kernel0.body.scm
+  149: do in benchmarks/corpus/downloads/git/srfi-135/srfi/135/kernel0.body.scm, calls nothing
+  149: do in benchmarks/corpus/downloads/git/srfi-135/srfi/135/kernel16.body.scm
+  149: do in benchmarks/corpus/downloads/git/srfi-135/srfi/135/kernel16.body.scm, calls nothing
+  149: do in benchmarks/corpus/downloads/git/srfi-135/srfi/135/kernel16.body.scm, calls nothing
+  149: do in benchmarks/corpus/downloads/git/srfi-135/srfi/135/kernel16.body.scm, calls nothing
+  149: do in benchmarks/corpus/downloads/git/srfi-135/srfi/135/kernel8.body.scm
+  149: do in benchmarks/corpus/downloads/git/srfi-135/srfi/135/kernel8.body.scm, calls nothing
+  149: do in benchmarks/corpus/downloads/git/srfi-135/srfi/135/kernel8.body.scm, calls nothing
+  149: do in benchmarks/corpus/downloads/git/srfi-135/srfi/135/kernel8.body.scm, calls nothing
+  149: next-leaf in benchmarks/corpus/downloads/git/srfi-146/gleckler/hamt.scm
+  149: next-child in benchmarks/corpus/downloads/git/srfi-146/gleckler/hamt.scm
+  149: next-leaf in benchmarks/corpus/downloads/git/srfi-146/gleckler/hamt.scm
+  149: next-child in benchmarks/corpus/downloads/git/srfi-146/gleckler/hamt.scm
+  149: loop in benchmarks/corpus/downloads/git/srfi-158/srfi-158-impl.scm
+  149: do in benchmarks/corpus/downloads/git/srfi-158/srfi-158-impl.scm
+  149: loop in benchmarks/corpus/downloads/git/srfi-41/r5rs-test.ss
+  149: loop in benchmarks/corpus/downloads/git/srfi-41/r5rs-test.ss
+  149: loop in benchmarks/corpus/downloads/snow/arvyy-mustache/arvyy-mustache-1.0.2/arvyy/mustache-impl.scm
+  149: loop in benchmarks/corpus/downloads/snow/arvyy-mustache/arvyy-mustache-1.0.2/arvyy/mustache-impl.scm
+  149: lp in benchmarks/corpus/downloads/snow/chibi-diff/chibi-diff-0.9.1.3/chibi/diff.scm
+  149: lp in benchmarks/corpus/downloads/snow/chibi-diff/chibi-diff-0.9.1.3/chibi/diff.scm
+  149: lp in benchmarks/corpus/downloads/snow/chibi-irregex/chibi-irregex-0.9.3/irregex.scm
+  149: lp in benchmarks/corpus/downloads/snow/chibi-irregex/chibi-irregex-0.9.3/irregex.scm
+  149: do in benchmarks/corpus/downloads/snow/chibi-irregex/chibi-irregex-0.9.3/irregex.scm, calls nothing
+  149: do in benchmarks/corpus/downloads/snow/chibi-irregex/chibi-irregex-0.9.3/irregex.scm, calls nothing
+  149: lp in benchmarks/corpus/downloads/snow/chibi-irregex/chibi-irregex-0.9.3/irregex.scm
+  149: do in benchmarks/corpus/downloads/snow/chibi-irregex/chibi-irregex-0.9.3/irregex.scm
+  149: lp in benchmarks/corpus/downloads/snow/chibi-irregex/chibi-irregex-0.9.3/irregex.scm
+  149: lp in benchmarks/corpus/downloads/snow/chibi-regexp/chibi-regexp-0.9.0/chibi/regexp-test.sld, in a loop
+  149: lp in benchmarks/corpus/downloads/snow/chibi-regexp/chibi-regexp-0.9.0/chibi/regexp-test.sld
+  149: lp in benchmarks/corpus/downloads/snow/chibi-show/chibi-show-0.7.3.1/chibi/show/pretty.scm
+  149: do in benchmarks/corpus/downloads/snow/chibi-show/chibi-show-0.7.3.1/chibi/show/write.scm, in a loop, calls nothing
+  149: lp in benchmarks/corpus/downloads/snow/chibi-test/chibi-test-0.9.0/chibi/test.scm, in a loop
+  149: loop in benchmarks/corpus/downloads/snow/macduffie-json/macduffie-json-0.9.5/json.body.scm
+  149: loop in benchmarks/corpus/downloads/snow/macduffie-json/macduffie-json-0.9.5/json.body.scm
+  149: do in benchmarks/corpus/downloads/snow/okmij-ssax/okmij-ssax-5.4/okmij/input-parse.scm
+  149: loop in benchmarks/corpus/downloads/snow/okmij-ssax/okmij-ssax-5.4/okmij/input-parse.scm
+  149: do in benchmarks/corpus/downloads/snow/okmij-ssax/okmij-ssax-5.4/okmij/input-parse.scm
+  149: loop in benchmarks/corpus/downloads/snow/okmij-ssax/okmij-ssax-5.4/okmij/input-parse.scm
+  149: outer in benchmarks/corpus/downloads/snow/okmij-ssax/okmij-ssax-5.4/okmij/input-parse.scm
+  149: loop in benchmarks/corpus/downloads/snow/okmij-ssax/okmij-ssax-5.4/okmij/input-parse.scm, in a loop
+  149: outer in benchmarks/corpus/downloads/snow/okmij-ssax/okmij-ssax-5.4/okmij/input-parse.scm
+  149: loop in benchmarks/corpus/downloads/snow/okmij-ssax/okmij-ssax-5.4/okmij/input-parse.scm, in a loop
+  149: outer in benchmarks/corpus/downloads/snow/okmij-ssax/okmij-ssax-5.4/okmij/input-parse.scm
+  149: loop in benchmarks/corpus/downloads/snow/okmij-ssax/okmij-ssax-5.4/okmij/input-parse.scm, in a loop
+  149: loop in benchmarks/corpus/downloads/snow/okmij-ssax/okmij-ssax-5.4/okmij/input-parse.scm
+  149: do in benchmarks/corpus/downloads/snow/rapid-generator/rapid-generator-0.1.0/rapid/generator.scm
+  149: lp in benchmarks/corpus/downloads/snow/rapid-list/rapid-list-0.1.0/rapid/list.scm
+  149: lp in benchmarks/corpus/downloads/snow/rapid-list/rapid-list-0.1.0/rapid/list.scm
+  149: loop in benchmarks/corpus/downloads/snow/rapid-rbtree/rapid-rbtree-0.1.0/rapid/rbtree-test.sld
+  149: loop in benchmarks/corpus/downloads/snow/rapid-rbtree/rapid-rbtree-0.1.0/rapid/rbtree-test.sld
+  149: loop in benchmarks/corpus/downloads/snow/rapid-rbtree/rapid-rbtree-0.1.0/rapid/rbtree-test.sld
+  149: loop in benchmarks/corpus/downloads/snow/rapid-rbtree/rapid-rbtree-0.1.0/rapid/rbtree-test.sld
+  149: loop in benchmarks/corpus/downloads/snow/rapid-read/rapid-read-0.1.3/rapid/read.scm
+  149: loop in benchmarks/corpus/downloads/snow/rapid-read/rapid-read-0.1.3/rapid/read.scm
+  149: loop in benchmarks/corpus/downloads/snow/rapid-read/rapid-read-0.1.3/rapid/read.scm
+  149: do in benchmarks/corpus/downloads/snow/rapid-syntax/rapid-syntax-0.1.2/rapid/syntax.scm, calls nothing
+  149: loop in benchmarks/corpus/downloads/snow/rapid-syntax/rapid-syntax-0.1.2/rapid/syntax.scm
+  149: loop in benchmarks/corpus/downloads/snow/rebottled-pregexp/rebottled-pregexp-20050502/rebottled/pregexp.sld
+  149: loop in benchmarks/corpus/downloads/snow/rebottled-pregexp/rebottled-pregexp-20050502/rebottled/pregexp.sld, in a loop
+  149: loop in benchmarks/corpus/downloads/snow/rebottled-schelog/rebottled-schelog-20150602/rebottled/schelog.sld
+  149: lp in benchmarks/corpus/downloads/snow/srfi-14/srfi-14-0.1.1/srfi/14.scm, calls nothing
+  149: lp in benchmarks/corpus/downloads/snow/srfi-14/srfi-14-0.1.1/srfi/14.scm
+  149: lp in benchmarks/corpus/downloads/snow/srfi-14/srfi-14-0.1.1/test.scm
+  149: loop in benchmarks/corpus/downloads/snow/srfi-41/srfi-41-0.1.1/test.scm
+  149: loop in benchmarks/corpus/downloads/snow/srfi-41/srfi-41-0.1.1/test.scm
+  149: do in benchmarks/corpus/downloads/snow/srfi-69/srfi-69-0.1.1/test.scm

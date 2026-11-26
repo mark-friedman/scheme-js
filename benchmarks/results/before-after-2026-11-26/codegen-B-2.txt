@@ -1,0 +1,60 @@
+best of 5; ns per call, the baseline loop subtracted (200000 calls compiled, 10000 interpreted)
+
+## recursion -- non-tail recursion: each procedure that calls takes its frame from the room left on the stack
+
+                                            compiled interpreted
+baseline                                         8.3      1246.6
+10 levels deep                                  65.4      8242.9
+100 levels deep                               1159.4     80500.6
+fib 10: 177 calls, 2 a frame                  1180.0    154887.2
+
+best of 5; ns per call, the baseline loop subtracted (200000 calls compiled, 10000 interpreted)
+
+## deep-recursion -- recursion deeper than the JavaScript stack: compiled frames move to the heap
+
+                                            compiled interpreted
+baseline                                      1271.7      9400.0
+20,000 levels deep                         1637181.7  18105025.0
+100,000 levels deep                        9852562.5  100348425.0
+
+best of 5; ns per call, the baseline loop subtracted (200000 calls compiled, 10000 interpreted)
+
+## loops for their value -- a loop whose value the code after it wants, inside another loop and alone (task 149)
+
+                                            compiled interpreted
+baseline                                         8.3      1161.3
+five turns of a loop, each entering one of six whose value it wants     394.4     59696.7
+a loop of three turns whose value is wanted      35.2      3643.2
+
+best of 5; ns per call, the baseline loop subtracted (200000 calls compiled, 10000 interpreted)
+
+## nested loops -- a loop inside a loop, the inner one going round the outer one again, beside one loop (task 110)
+
+                                            compiled interpreted
+baseline                                         8.3      1207.9
+ten turns of the outer loop, 45 of the inner      71.8     61284.9
+55 turns of one loop, for comparison           112.3     51537.6
+
+best of 5; ns per call, the baseline loop subtracted (200000 calls compiled, 10000 interpreted)
+
+## complex -- inexact complex arithmetic, and the parts of an inexact complex number
+
+                                            compiled interpreted
+baseline                                         8.3      1188.3
+two inexact complex numbers: *                  75.8       506.0
+two inexact complex numbers: + and -           149.4       769.8
+real-part and imag-part of one, and + of the two      27.1       935.8
+
+best of 5; ns per call, the baseline loop subtracted (200000 calls compiled, 10000 interpreted)
+
+## arithmetic -- two exact integers or two flonums are one JavaScript operator; other pairs take the tower
+
+                                            compiled interpreted
+baseline                                         8.4      1232.2
+exact integers: + and =                          3.0       502.8
+flonums: + and =                                 4.5       518.2
+flonums: *, - and <                              6.7       841.2
+flonum polynomial: 3 ops, 2 constants, >        24.5       980.3
+exact integer and flonum: + and =                4.8       508.9
+rational and flonum: + and =                    64.7       576.1
+

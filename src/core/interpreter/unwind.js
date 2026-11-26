@@ -261,9 +261,11 @@ export function beginCapture(pending) {
  * about 984 KB in Node and Chrome, in 8-byte slots; the size compiled code
  * gives its frames overestimates them, so the stack those frames really hold
  * is less. It is no lower because moving frames is not free: each frame moved
- * finishes in its procedure's resumable form, which is slower, and at a
- * quarter of the stack `earley`, which never came near overflowing, moved its
- * outer loop there and ran a fifth slower.
+ * finishes in its procedure's resumable form, which is slower. Over the
+ * canonical suite on V8, a sixteenth of this limit made the programs that
+ * recurse move their frames often enough to run the suite 12% slower under the
+ * tier, `ack` and `divrec` nearly seven times slower, and a quarter of it made `primes`
+ * a quarter slower (`benchmarks/results/stack-budget-2026-11-25/`).
  *
  * `flushable` is true only while the unwind can reach an interpreter frame that
  * will finish it: in compiled code the interpreter called. Anywhere else,

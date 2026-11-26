@@ -1,0 +1,13 @@
+--- src/core/interpreter/unwind.js	2026-10-18 13:45:48
++++ src/core/interpreter/unwind.js	2026-11-25 21:48:13
+@@ -293,7 +293,9 @@
+  *
+  * @type {{room: number, limit: number, flushable: boolean, refusesCapture: boolean}}
+  */
+-export const compiledStack = { room: 65536, limit: 65536, flushable: false, refusesCapture: false };
++const BUDGET = (typeof process !== 'undefined' && process.env && process.env.SJS_STACK_BUDGET)
++  ? Number(process.env.SJS_STACK_BUDGET) : 65536;
++export const compiledStack = { room: BUDGET, limit: BUDGET, flushable: false, refusesCapture: false };
+ 
+ /**
+  * Why a capture beneath a redefined primitive is refused, for `call/cc` in

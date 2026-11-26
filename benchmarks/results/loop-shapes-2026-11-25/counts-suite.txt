@@ -1,0 +1,142 @@
+suite: 62 files, 449 loops, 411 simple; placed inside 270, of them calling nothing 33; not in tail position 141, in another loop 47, calling nothing 19
+  149: do in benchmarks/r7rs/src/browse.scm
+  149: do in benchmarks/r7rs/src/browse.scm, in a loop
+  149: do in benchmarks/r7rs/src/browse.scm, in a loop
+  149: do in benchmarks/r7rs/src/browse.scm, in a loop
+  149: do in benchmarks/r7rs/src/browse.scm, in a loop
+  149: do in benchmarks/r7rs/src/browse.scm, in a loop
+  149: do in benchmarks/r7rs/src/browse.scm, in a loop
+  149: loop in benchmarks/r7rs/src/compiler.scm
+  149: loop in benchmarks/r7rs/src/compiler.scm
+  149: loop in benchmarks/r7rs/src/compiler.scm
+  149: loop in benchmarks/r7rs/src/compiler.scm
+  149: loop in benchmarks/r7rs/src/compiler.scm
+  149: loop in benchmarks/r7rs/src/compiler.scm
+  149: loop in benchmarks/r7rs/src/compiler.scm
+  149: loop in benchmarks/r7rs/src/compiler.scm
+  149: loop1 in benchmarks/r7rs/src/compiler.scm
+  149: loop2 in benchmarks/r7rs/src/compiler.scm, in a loop
+  149: loop1 in benchmarks/r7rs/src/compiler.scm
+  149: loop2 in benchmarks/r7rs/src/compiler.scm
+  149: loop3 in benchmarks/r7rs/src/compiler.scm
+  149: loop4 in benchmarks/r7rs/src/compiler.scm
+  149: loop in benchmarks/r7rs/src/compiler.scm
+  149: loop in benchmarks/r7rs/src/compiler.scm
+  149: loop1 in benchmarks/r7rs/src/compiler.scm
+  149: loop2 in benchmarks/r7rs/src/compiler.scm
+  149: loop3 in benchmarks/r7rs/src/compiler.scm
+  149: loop4 in benchmarks/r7rs/src/compiler.scm
+  149: loop in benchmarks/r7rs/src/compiler.scm
+  149: loop2 in benchmarks/r7rs/src/compiler.scm
+  149: loop3 in benchmarks/r7rs/src/compiler.scm
+  149: loop1 in benchmarks/r7rs/src/compiler.scm
+  149: loop2 in benchmarks/r7rs/src/compiler.scm, in a loop
+  149: loop in benchmarks/r7rs/src/compiler.scm
+  149: loop in benchmarks/r7rs/src/compiler.scm
+  149: loop in benchmarks/r7rs/src/compiler.scm
+  149: loop in benchmarks/r7rs/src/compiler.scm
+  149: loop1 in benchmarks/r7rs/src/compiler.scm
+  149: loop2 in benchmarks/r7rs/src/compiler.scm, in a loop
+  149: loop in benchmarks/r7rs/src/compiler.scm
+  149: loop in benchmarks/r7rs/src/compiler.scm
+  149: loop in benchmarks/r7rs/src/compiler.scm
+  149: loop in benchmarks/r7rs/src/compiler.scm
+  149: loop in benchmarks/r7rs/src/compiler.scm
+  149: loop in benchmarks/r7rs/src/compiler.scm
+  149: loop in benchmarks/r7rs/src/compiler.scm
+  149: loop in benchmarks/r7rs/src/compiler.scm
+  149: loop1 in benchmarks/r7rs/src/compiler.scm
+  149: loop2 in benchmarks/r7rs/src/compiler.scm, in a loop
+  149: loop3 in benchmarks/r7rs/src/compiler.scm, in a loop
+  149: loop in benchmarks/r7rs/src/compiler.scm
+  149: loop1 in benchmarks/r7rs/src/compiler.scm
+  149: loop3 in benchmarks/r7rs/src/compiler.scm, in a loop
+  149: loop in benchmarks/r7rs/src/compiler.scm
+  149: loop in benchmarks/r7rs/src/compiler.scm
+  149: loop in benchmarks/r7rs/src/compiler.scm
+  149: do in benchmarks/r7rs/src/destruc.scm, calls nothing
+  149: do in benchmarks/r7rs/src/destruc.scm, in a loop
+  149: do in benchmarks/r7rs/src/destruc.scm, in a loop, calls nothing
+  149: do in benchmarks/r7rs/src/destruc.scm, in a loop
+  149: do in benchmarks/r7rs/src/destruc.scm, in a loop
+  149: do in benchmarks/r7rs/src/destruc.scm, in a loop
+  149: nt-loop in benchmarks/r7rs/src/earley.scm
+  149: loop1 in benchmarks/r7rs/src/earley.scm
+  149: loop in benchmarks/r7rs/src/earley.scm
+  149: loop1 in benchmarks/r7rs/src/earley.scm
+  149: loop2 in benchmarks/r7rs/src/earley.scm
+  149: loop1 in benchmarks/r7rs/src/fft.scm
+  149: loop2 in benchmarks/r7rs/src/fft.scm, in a loop, calls nothing
+  149: loop4 in benchmarks/r7rs/src/fft.scm, in a loop
+  149: loop5 in benchmarks/r7rs/src/fft.scm, in a loop, calls nothing
+  149: do in benchmarks/r7rs/src/gcbench.scm
+  149: do in benchmarks/r7rs/src/gcbench.scm
+  149: loop in benchmarks/r7rs/src/graphs.scm
+  149: do in benchmarks/r7rs/src/matrix.scm, calls nothing
+  149: do in benchmarks/r7rs/src/matrix.scm
+  149: do in benchmarks/r7rs/src/matrix.scm, calls nothing
+  149: lp in benchmarks/r7rs/src/maze.scm, in a loop
+  149: lp in benchmarks/r7rs/src/maze.scm
+  149: do in benchmarks/r7rs/src/maze.scm
+  149: do in benchmarks/r7rs/src/maze.scm, in a loop
+  149: do in benchmarks/r7rs/src/maze.scm
+  149: do in benchmarks/r7rs/src/maze.scm, in a loop
+  149: do in benchmarks/r7rs/src/maze.scm
+  149: bt-lp in benchmarks/r7rs/src/maze.scm, in a loop
+  149: do in benchmarks/r7rs/src/maze.scm
+  149: do in benchmarks/r7rs/src/maze.scm
+  149: do in benchmarks/r7rs/src/maze.scm, in a loop
+  149: do in benchmarks/r7rs/src/maze.scm, in a loop
+  149: loop in benchmarks/r7rs/src/mbrot.scm
+  149: loop in benchmarks/r7rs/src/mbrotZ.scm
+  149: do in benchmarks/r7rs/src/nboyer.scm
+  149: loop in benchmarks/r7rs/src/parsing.scm
+  149: loop in benchmarks/r7rs/src/peval.scm
+  149: do in benchmarks/r7rs/src/puzzle.scm, calls nothing
+  149: do in benchmarks/r7rs/src/puzzle.scm, calls nothing
+  149: do in benchmarks/r7rs/src/puzzle.scm
+  149: do in benchmarks/r7rs/src/puzzle.scm, in a loop
+  149: do in benchmarks/r7rs/src/puzzle.scm, in a loop, calls nothing
+  149: do in benchmarks/r7rs/src/puzzle.scm, calls nothing
+  149: do in benchmarks/r7rs/src/puzzle.scm
+  149: do in benchmarks/r7rs/src/puzzle.scm, in a loop
+  149: do in benchmarks/r7rs/src/puzzle.scm, in a loop, calls nothing
+  149: do in benchmarks/r7rs/src/puzzle.scm
+  149: do in benchmarks/r7rs/src/puzzle.scm, in a loop, calls nothing
+  149: do in benchmarks/r7rs/src/quicksort.scm
+  149: do in benchmarks/r7rs/src/ray.scm, in a loop
+  149: do in benchmarks/r7rs/src/ray.scm
+  149: do in benchmarks/r7rs/src/ray.scm, in a loop
+  149: do in benchmarks/r7rs/src/sboyer.scm
+  149: loop in benchmarks/r7rs/src/scheme.scm, calls nothing
+  149: loop in benchmarks/r7rs/src/scheme.scm, calls nothing
+  149: loop in benchmarks/r7rs/src/scheme.scm
+  149: loop in benchmarks/r7rs/src/simplex.scm, in a loop
+  149: do in benchmarks/r7rs/src/simplex.scm
+  149: do in benchmarks/r7rs/src/simplex.scm, in a loop
+  149: do in benchmarks/r7rs/src/simplex.scm
+  149: do in benchmarks/r7rs/src/simplex.scm, calls nothing
+  149: do in benchmarks/r7rs/src/simplex.scm
+  149: do in benchmarks/r7rs/src/simplex.scm, calls nothing
+  149: do in benchmarks/r7rs/src/simplex.scm
+  149: do in benchmarks/r7rs/src/simplex.scm, in a loop
+  149: loop in benchmarks/r7rs/src/simplex.scm
+  149: loop in benchmarks/r7rs/src/simplex.scm, in a loop
+  149: do in benchmarks/r7rs/src/simplex.scm, in a loop
+  149: do in benchmarks/r7rs/src/simplex.scm, in a loop
+  149: loop in benchmarks/r7rs/src/simplex.scm, in a loop
+  149: do in benchmarks/r7rs/src/simplex.scm, in a loop, calls nothing
+  149: do in benchmarks/r7rs/src/simplex.scm, in a loop
+  149: do in benchmarks/r7rs/src/simplex.scm, in a loop
+  149: count in benchmarks/r7rs/src/sjscompiler.scm, calls nothing
+  149: loop in benchmarks/r7rs/src/slatex.scm
+  149: loop2 in benchmarks/r7rs/src/slatex.scm, in a loop
+  149: loop in benchmarks/r7rs/src/slatex.scm
+  149: loop1 in benchmarks/r7rs/src/slatex.scm, in a loop
+  149: loop2 in benchmarks/r7rs/src/slatex.scm, in a loop
+  149: loop in benchmarks/r7rs/src/slatex.scm, in a loop, calls nothing
+  149: loop in benchmarks/r7rs/src/slatex.scm
+  149: loop in benchmarks/r7rs/src/slatex.scm
+  149: loop in benchmarks/r7rs/src/slatex.scm
+  149: loop in benchmarks/r7rs/src/slatex.scm
+  149: do in benchmarks/r7rs/src/triangl.scm

@@ -475,11 +475,22 @@ Scheme, and handed to the emitter as flags on the IR:
   time built ahead of time. Where the procedure's entry asks whether calls must go to an interpreted
   closure instead (*A way back to the interpreter*, in `emit.scm`), the guard asks it too, since a
   loop does not pass through the entry.
-- **A `letrec` loop entered once, in tail position** — a named `let`, a `do`, the loop inside `assq`
-  — is emitted inside the procedure that enters it, when its name is only ever called by that entry
-  and by its own looping calls. Its parameters become the enclosing procedure's locals and entering it
-  allocates nothing. Without this, each call of `assq` still made a closure and a `TailCall` to enter
-  a loop that usually runs twice.
+- **A `letrec` loop entered once** — a named `let`, a `do`, the loop inside `assq` — is emitted
+  inside the procedure that enters it, when its name is only ever called by that entry and by its own
+  looping calls. Its parameters become the enclosing procedure's locals and entering it allocates
+  nothing. Without this, each call of `assq` still made a closure and a `TailCall` to enter a loop
+  that usually runs twice.
+- **The same loop where its value is wanted**, not in tail position: `(+ 1 (let loop ...))`, or a
+  loop in another's body that the outer loop goes round after. Each way out of its body puts its value
+  in a temporary and leaves: a `break` out of its labelled `for` in the fast form, a jump to a block
+  after it in the twin (`emit-return!` and `form-exit` in `emit.scm`); the code after it goes on from
+  there. `inline-loop?` in `ir.scm` marks such a group `value` rather than `#t`, and a call inside it
+  to a loop around it stays a call: a jump would skip the code after the inner loop. Before this, a
+  loop inside another's body was made as a closure on every turn of the outer loop: `simplex`, whose
+  matrices are 6 by 5, made 41 closures for its 20 loops. Of the canonical suite's 449 loops, 141
+  are of this shape, 47 of them inside another loop; of the corpus's 1,011, 159
+  (`benchmarks/results/loop-shapes-2026-11-25/`). Such a loop is not run on raw doubles (below):
+  that copy leaves only by returning.
 
 A loop placed inside its procedure is that procedure's code, so a tail call from its body to a loop
 around it -- the one it was entered from, or the procedure itself -- is a jump too: to that loop's head,
@@ -600,8 +611,13 @@ a continuation shares it and may be resumed more than once.
   with a limit read from a second field, took `tak` from 7% to under 4%. A procedure that calls
   nothing cannot deepen the stack and pays nothing.
 - **The limit is half the stack**, in the emitter's estimate of frame sizes, which overstates them.
-  Moving is not free, because a moved frame finishes in its resumable form: at a quarter of the stack
-  `earley`, which never overflowed, moved its outer loop and ran a fifth slower.
+  Moving is not free, because a moved frame finishes in its resumable form. Swept over the canonical
+  suite on V8 (`benchmarks/results/stack-budget-2026-11-25/`), a quarter of the limit was level
+  overall, 0.99 in both tiers, but for `primes`, 0.73 under the tier; a sixteenth was 0.88 under the
+  tier and 0.92 built ahead of time, the programs that recurse moving their frames and finishing
+  them slowly (`ack` and `divrec` 0.15). Only `cpstak`, all tail calls, gained with less: a direct
+  tail call is a JavaScript call while room lasts, so less room bounces it off the trampoline on a
+  shallower stack -- a reason to make its tail calls cheaper, not to shrink every program's stack.
 - **A rest parameter's arguments count**: they arrive on the stack, and `apply` spreading a long list
   put 20,000 of them in one frame.
 - **A procedure entered with the whole room runs**, whatever it needs. A move would call it again
@@ -706,7 +722,11 @@ one that is not an integer is inexact, and an integer in the safe range of two i
 Anything else -- an inexact result that lands on an integer, an exact one past 2^53, a box, a
 `BigInt` -- calls the runtime's operation (`add` and the rest in `src/compiler/runtime.js`), small
 enough for V8 to inline, which decides exactness, boxes an inexact integer, and hands rationals,
-complex numbers and errors to the primitive. A comparison is the operator on two numbers; `=` as
+complex numbers and errors to the primitive. Two inexact complex numbers it adds, subtracts and
+multiplies on their parts itself, after the reals and before the primitive (`addComplex` and the
+rest), and `real-part` and `imag-part` of one are expanded inline: through the primitive, `(* z z)`
+passed through about fifteen functions before it multiplied, among them the tower's conversions and
+a constructor that made a closure to check each part. A comparison is the operator on two numbers; `=` as
 `===` agrees with the tower on NaN, and every ordering with a NaN is false. Against an inexact
 constant the result is inexact whatever the other operand is, so a box is taken inline on its
 double too -- `fibfp`'s `(- n 1.)` on every call -- and an inexact integral constant is its double
@@ -1082,7 +1102,11 @@ compiler declined, reached from anything that runs -- a procedure naming `eval` 
 which there is no compiled code yet -- refuses the program, saying which procedure and why;
 so does a constant that cannot be written down, and a primitive the runtime does not carry
 (`AHEAD_PRIMITIVES`: those that need nothing of the interpreter or the library system, JavaScript
-interop, classes, promises and the command line among them). Unreached, a procedure that could not
+interop, classes, promises and the command line among them). A constant that can be written down is
+written as JavaScript that rebuilds it (`constant-expression` in `scripts/lib/table_writer.scm`), a
+list of more than sixteen elements as an array folded into the list: a constructor call for each
+pair nests the text as deep as the list is long, and no engine parses that past a few thousand,
+SpiderMonkey's shell not past 700 (R172). Unreached, a procedure that could not
 be compiled costs nothing. A procedure JavaScript calls back -- a callback, a promise's handler --
 runs on the driver, which stands for the interpreter the environment of primitives would otherwise
 belong to. A primitive that is a door into a library the library system's seed loads for itself is

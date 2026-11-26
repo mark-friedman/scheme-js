@@ -1,0 +1,17 @@
+system: 40 files, 203 loops, 182 simple; placed inside 166, of them calling nothing 13; not in tail position 16, in another loop 1, calling nothing 0
+  149: run in src/compiler/driver.scm
+  149: count in src/compiler/emit.scm
+  149: collect in src/extras/scheme/hash_table.scm, in a loop
+  149: loop in src/extras/scheme/hash_table.scm
+  149: loop in src/core/scheme/parameter.scm
+  149: loop in src/core/scheme/printer.scm
+  149: loop in src/core/scheme/printer.scm
+  149: loop in src/core/scheme/printer.scm
+  149: loop in src/core/scheme/printer.scm
+  149: loop in src/core/scheme/printer.scm
+  149: loop in src/core/scheme/printer.scm
+  149: loop in src/core/scheme/library_system.scm
+  149: build in src/core/scheme/expander.scm
+  149: loop in src/core/scheme/list.scm
+  149: loop in src/core/scheme/list.scm
+  149: loop in src/core/scheme/reader.scm
