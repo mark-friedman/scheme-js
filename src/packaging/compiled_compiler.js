@@ -26,7 +26,7 @@ import { Flonum } from '../core/interpreter/number_representation.js';
 /** @type {Object<string, {fingerprint: string, runtime: string, files: string[], procedures: Object<string, {params: string[], rest: (string|null), constants: Array<*>, span?: Object, make: Function}>, declaration?: string, restore?: Array<{procedure: string}|{core: string}|{form: string}>}>} */
 export const LIBRARIES = {
   "scheme-js.compiler": {
-    fingerprint: "a5572b45",
+    fingerprint: "e8bdabcb",
     runtime: "49e4c380",
     files: ["compiler.sld","ir.scm","lift.scm","inline.scm","liveness.scm","scopes.scm","emit.scm","sourcemap.scm","driver.scm","safety.scm","tier.scm"],
     declaration: "[\"l\",\"define-library\",[\"l\",\"scheme-js\",\"compiler\"],[\"l\",\"import\",[\"l\",\"scheme\",\"base\"],[\"l\",\"only\",[\"l\",\"scheme\",\"primitives\"],\"emergency-exit\",\"eval\",\"exit\",\"%record-procedure-kind\",\"%environment-strict?\",\"%environment-imported?\",\"%environment-assume-fixed!\",\"%fallen-back?\"],[\"l\",\"scheme\",\"char\"],[\"l\",\"scheme\",\"cxr\"],[\"l\",\"srfi\",1],[\"l\",\"srfi\",151],[\"l\",\"srfi\",152],[\"l\",\"scheme-js\",\"interop\"],[\"l\",\"scheme-js\",\"compiler\",\"host\"]],[\"l\",\"export\",\"lower-lambda\",\"control-globals\",\"generate-unit\",\"inline-expansion-names\",\"make-local-names\",\"local-name\",\"source-map\",\"compile-definition\",\"compile-expression\",\"compile-closure\",\"generate-environment\",\"compile-environment\",\"compile-program\",\"generate-lambda\",\"expression-thunk\",\"generating-ahead?\",\"program-unsafe-definitions\",\"generated?\",\"generated-name\",\"generated-closure\",\"generated-source\",\"generated-constants\",\"generated-globals\",\"generated-spans\",\"generated-env\",\"generated-library-globals\",\"compiled?\",\"compiled-name\",\"compiled-procedure\",\"compiled-source\",\"declined?\",\"declined-name\",\"declined-reason\",\"program-run-compiled\",\"program-run-declined\",\"program-run-unsafe\",\"program-run-expressions\",\"program-run-value\",\"take-compiler-failures!\",\"make-tier\",\"tier-bound!\",\"tier-due!\",\"tier-top-level-procedure\",\"tier-compile-eagerly!\",\"note-resume\",\"first-resume-to-ask\"],[\"l\",\"include\",[\"s\",\"ir.scm\"],[\"s\",\"lift.scm\"],[\"s\",\"inline.scm\"],[\"s\",\"liveness.scm\"],[\"s\",\"scopes.scm\"],[\"s\",\"emit.scm\"],[\"s\",\"sourcemap.scm\"],[\"s\",\"driver.scm\"],[\"s\",\"safety.scm\"],[\"s\",\"tier.scm\"]]]",
@@ -45,7 +45,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3;
           if (arguments.length !== 1) R.wrongArity("make-scope", 1, false, arguments.length);
           const $d = $stack.room - 13;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [parent]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [parent]);
           $t0 = (C1.v ?? G1());
           if (typeof $t0 !== 'function') $notProc($t0);
           $t1 = $t0[$RAW];
@@ -143,7 +143,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, $t5, $t6, hit, $t7, $t8, $t9, $t10;
           if (arguments.length !== 2) R.wrongArity("scope-lookup", 2, false, arguments.length);
           const $d = $stack.room - 22;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [scope, name]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [scope, name]);
           $loop: for (;;) {
             $t0 = (scope === null);
             if ($t0 !== false) {
@@ -228,7 +228,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2;
           if (arguments.length !== 2) R.wrongArity("scope-has?", 2, false, arguments.length);
           const $d = $stack.room - 13;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [scope, name]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [scope, name]);
           $t0 = (C0.v ?? G0());
           if (typeof $t0 !== 'function') $notProc($t0);
           $t1 = $t0[$RAW];
@@ -305,7 +305,7 @@ export const LIBRARIES = {
           let $t0, atom_key, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25, $t26, $t27, $t28, $t29, $t30, $t31, $t32, $t33, $t34, $t35, $t36, $t37, $t38, $t39, $t40, $t41, $t42, $t43, $t44, $t45, $t46, $t47, $t48, $t49, $t50, $t51, $t52, $t53, $t54, $t55, $t56, $t57, $t58, $t59, $t60, $t61, $t62, $t63, $t64, $t65, $t66, $t67, $t68, $t69, $t70, $t71, $t72;
           if (arguments.length !== 2) R.wrongArity("assigned-names", 2, false, arguments.length);
           const $d = $stack.room - 84;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [form, found]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [form, found]);
           $loop: for (;;) {
             $t0 = form instanceof R.Cons ? (form.car) : R.callBinding((C0.v ?? G0()), [form]);
             atom_key = $t0;
@@ -726,7 +726,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16;
           if (arguments.length !== 3) R.wrongArity("constant-binding", 3, false, arguments.length);
           const $d = $stack.room - 28;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [name, init, st]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [name, init, st]);
           $t0 = init instanceof R.Cons ? (init.car) : R.callBinding((C1.v ?? G1()), [init]);
           $t1 = ($t0 === K[3]);
           if ($t1 !== false) {
@@ -960,7 +960,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7;
           if (arguments.length !== 2) R.wrongArity("state-add-global!", 2, false, arguments.length);
           const $d = $stack.room - 18;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [st, name]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [st, name]);
           $t0 = (C0.v ?? G0());
           $t1 = ($vectorRef(st, 0));
           $t2 = $t0;
@@ -1044,7 +1044,7 @@ export const LIBRARIES = {
             let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7;
             if (arguments.length !== 1) R.wrongArity("anonymous", 1, false, arguments.length);
             const $d = $stack.room - 17;
-            if ($d < 0 && $stack.flushable) return $flush($fn1$js, [entry]);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn1$js, [entry]);
             $t0 = (C2.v ?? G2());
             if (typeof $t0 !== 'function') $notProc($t0);
             $t1 = $t0[$RAW];
@@ -1113,7 +1113,7 @@ export const LIBRARIES = {
           let $t0, $t2, $t3, $t4, $t5, $t6, known, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, key, $t23, $t24, $t25, $t26, $t27;
           if (arguments.length !== 3) R.wrongArity("library-global-key", 3, false, arguments.length);
           const $d = $stack.room - 40;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [st, name, env]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [st, name, env]);
           $t0 = (C0.v ?? G0());
           $t2 = $mk$fn1(name, env);
           $t3 = ($vectorRef(st, 12));
@@ -1283,7 +1283,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, name, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, parts, key, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19;
           if (arguments.length !== 1) R.wrongArity("library-key-of", 1, false, arguments.length);
           const $d = $stack.room - 32;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [env]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [env]);
           $t0 = (C0.v ?? G0());
           if (typeof $t0 !== 'function') $notProc($t0);
           $t1 = $t0[$RAW];
@@ -1521,7 +1521,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7;
           if (arguments.length !== 2) R.wrongArity("state-called-local!", 2, false, arguments.length);
           const $d = $stack.room - 18;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [st, name]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [st, name]);
           $t0 = (C0.v ?? G0());
           $t1 = ($vectorRef(st, 2));
           $t2 = $t0;
@@ -1591,7 +1591,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7;
           if (arguments.length !== 2) R.wrongArity("state-assigned-local!", 2, false, arguments.length);
           const $d = $stack.room - 18;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [st, name]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [st, name]);
           $t0 = (C0.v ?? G0());
           $t1 = ($vectorRef(st, 3));
           $t2 = $t0;
@@ -1737,7 +1737,7 @@ export const LIBRARIES = {
           let $t0, pending, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18;
           if (arguments.length !== 2) R.wrongArity("take-self!", 2, false, arguments.length);
           const $d = $stack.room - 30;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [st, node]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [st, node]);
           $t0 = ($vectorRef(st, 9));
           pending = $t0;
           $t1 = ($vectorSet(st, 9, false));
@@ -1865,7 +1865,7 @@ export const LIBRARIES = {
           let $t0, self, $t1, $t2, $t3, $t4, $t5, $t6;
           if (arguments.length !== 4) R.wrongArity("loop-kind", 4, false, arguments.length);
           const $d = $stack.room - 20;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [fn, args, tail, st]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [fn, args, tail, st]);
           $t0 = ($vectorRef(st, 8));
           self = $t0;
           if (tail !== false) {
@@ -1963,7 +1963,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16;
           if (arguments.length !== 3) R.wrongArity("calls-loop?", 3, false, arguments.length);
           const $d = $stack.room - 28;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [fn, args, self]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [fn, args, self]);
           $t0 = fn instanceof R.Cons ? (fn.car) : R.callBinding((C1.v ?? G1()), [fn]);
           $t1 = self instanceof R.Cons ? (self.car) : R.callBinding((C1.v ?? G1()), [self]);
           $t2 = ($t0 === $t1);
@@ -2174,7 +2174,7 @@ export const LIBRARIES = {
             let $t0, call, $t1, loop, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25;
             if (arguments.length !== 2) R.wrongArity("anonymous", 2, false, arguments.length);
             const $d = $stack.room - 38;
-            if ($d < 0 && $stack.flushable) return $flush($fn2$js, [entry, outside]);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn2$js, [entry, outside]);
             $t0 = entry instanceof R.Cons ? (entry.car) : R.callBinding((C3.v ?? G3()), [entry]);
             call = $t0;
             $t1 = entry instanceof R.Cons ? (entry.cdr) : R.callBinding((C4.v ?? G4()), [entry]);
@@ -2332,7 +2332,7 @@ export const LIBRARIES = {
           let $t0, self, $t1, $t3, $t4, $t5, $t6, $t7, $t8;
           if (arguments.length !== 3) R.wrongArity("settle-enclosing-jumps!", 3, false, arguments.length);
           const $d = $stack.room - 20;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [st, calls, inline]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [st, calls, inline]);
           $t0 = ($vectorRef(st, 8));
           self = $t0;
           $t1 = (C2.v ?? G2());
@@ -2417,7 +2417,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, name, $t3, lam, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25, $t26, $t27, $t28, $t29, $t30, $t31, $t32, $t33, $t34, $t35, $t36, $t37, $t38, $t39, $t40, $t41, $t42, $t43, $t44, $t45, $t46, $t47, $t48, $t49, $t50, $t51, $t52, $t53, $t54, $t55, $t56, $t57, $t58, $t59, $t60, $t61, uses, $t62, $t63, $t64, $t65, $t66, $t67, $t68;
           if (arguments.length !== 5) R.wrongArity("inline-loop?", 5, false, arguments.length);
           const $d = $stack.room - 85;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [names, inits, body, tail, st]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [names, inits, body, tail, st]);
           if (tail !== false) {
             $t0 = names instanceof R.Cons ? (names.cdr) : R.callBinding((C1.v ?? G1()), [names]);
             $t1 = ($t0 === null);
@@ -2871,7 +2871,7 @@ export const LIBRARIES = {
           let $t0, tag, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, fn, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25, $t26, $t27, $t28, $t29, $t30, $t31, $t32, $t33, $t34, $t35, $t36, $t37, $t38, $t39, $t40, $t41, $t42, $t43, $t44, $t45, $t46, $t47, $t48, $t49, $t50, $t51, $t52, $t53, $t54, $t55, $t56, $t57, $t58, $t59, $t60, $t61, $t62, $t63, $t64, $t65, $t66, $t67, $t68, $t69, $t70, $t71, $t72, $t73, $t74, $t75, $t76, $t77, $t78, $t79, $t80, $t81, $t82, $t83, $t84, $t85, $t86, $t87, $t88, $t89, $t90, $t91, $t92, $t93, $t94, $t95, $t96, $t97, $t98, $t99, $t100, $t101, $t102, $t103, $t104, $t105, $t106, $t107, $t108, $t109, $t110, $t111, $t112, $t113, $t114, $t115, $t116, $t117, $t118, $t119, $t120, $t121, $t122, $t123, $t124, $t125, $t126, $t127, $t128, $t129, $t130, $t131, $t132, $t133, $t134;
           if (arguments.length !== 3) R.wrongArity("mentions", 3, false, arguments.length);
           const $d = $stack.room - 148;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [name, node, counts]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [name, node, counts]);
           $loop: for (;;) {
             $t0 = node instanceof R.Cons ? (node.car) : R.callBinding((C0.v ?? G0()), [node]);
             tag = $t0;
@@ -3579,7 +3579,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9;
           if (arguments.length !== 3) R.wrongArity("mentions-all", 3, false, arguments.length);
           const $d = $stack.room - 21;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [name, nodes, counts]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [name, nodes, counts]);
           $loop: for (;;) {
             $t0 = (nodes === null);
             if ($t0 !== false) {
@@ -3670,7 +3670,7 @@ export const LIBRARIES = {
             let $t0, tag, $t1, $t2, $t3, $t4, fn, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25, $t26, $t27, $t28, $t29, $t30, $t31, $t32, $t33, $t34, $t35, $t36, $t37, $t38, $t39, $t40, $t41, $t42, $t43, $t44, $t45, $t46, $t47, $t48, $t49, $t50, $t51, $t52, $t53, $t54, $t55, $t56, $t57, $t58, $t59, $t60, $t61, $t62, $t63, $t64, $t65, $t66, $t67, $t68, $t69, $t70, $t71;
             if (arguments.length !== 1) R.wrongArity("anonymous", 1, false, arguments.length);
             const $d = $stack.room - 83;
-            if ($d < 0 && $stack.flushable) return $flush($fn0$js, [node]);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn0$js, [node]);
             $loop: for (;;) {
               $t0 = node instanceof R.Cons ? (node.car) : R.callBinding((C0.v ?? G0()), [node]);
               tag = $t0;
@@ -4139,7 +4139,7 @@ export const LIBRARIES = {
           let count, $t1, $t2, $t3, $t4, $t5, $t6, $t7;
           if (arguments.length !== 2) R.wrongArity("looping-calls", 2, false, arguments.length);
           const $d = $stack.room - 18;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [name, lam]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [name, lam]);
           $t1 = $mk$fn0(name);
           count = $t1;
           $t2 = (C3.v ?? G3());
@@ -4249,7 +4249,7 @@ export const LIBRARIES = {
             let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7;
             if (arguments.length !== 1) R.wrongArity("anonymous", 1, false, arguments.length);
             const $d = $stack.room - 17;
-            if ($d < 0 && $stack.flushable) return $flush($fn1$js, [entry]);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn1$js, [entry]);
             $t0 = (C1.v ?? G1());
             $t1 = (C2.v ?? G2());
             $t2 = entry instanceof R.Cons ? (entry.car) : R.callBinding((C3.v ?? G3()), [entry]);
@@ -4297,7 +4297,7 @@ export const LIBRARIES = {
             let $t0, $t1, $t2, $t3, $t4, $t5, $t6, name, x, $t7, $t8, $t9, $t10, first, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25;
             if (arguments.length !== 1) R.wrongArity("anonymous", 1, false, arguments.length);
             const $d = $stack.room - 38;
-            if ($d < 0 && $stack.flushable) return $flush($fn20$js, [call]);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn20$js, [call]);
             $t0 = (C8.v ?? G8());
             $t1 = (C9.v ?? G9());
             if (typeof $t1 !== 'function') $notProc($t1);
@@ -4476,7 +4476,7 @@ export const LIBRARIES = {
           let $t0, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, assigned, $t18, defined, $t19, $t21, $t22, $t23, $t24;
           if (arguments.length !== 1) R.wrongArity("confirm-local-loops!", 1, false, arguments.length);
           const $d = $stack.room - 34;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [st]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [st]);
           $t0 = (C0.v ?? G0());
           $t2 = $mk$fn1();
           $t3 = (C4.v ?? G4());
@@ -4712,7 +4712,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3;
           if (arguments.length !== 1) R.wrongArity("ast-4", 1, false, arguments.length);
           const $d = $stack.room - 13;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [node]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [node]);
           $t0 = (C1.v ?? G1());
           if (typeof $t0 !== 'function') $notProc($t0);
           $t1 = $t0[$RAW];
@@ -4766,7 +4766,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, span, x, $t3, $t4, $t5, $t6, $t7, $t8, $t9;
           if (arguments.length !== 1) R.wrongArity("core-span", 1, false, arguments.length);
           const $d = $stack.room - 21;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [node]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [node]);
           $t0 = (C0.v ?? G0());
           if (typeof $t0 !== 'function') $notProc($t0);
           $t1 = $t0[$RAW];
@@ -4973,7 +4973,7 @@ export const LIBRARIES = {
           let $t0, tag, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25, $t26, $t27, $t28, $t29, $t30, $t31, $t32, $t33, $t34, $t35, $t36, $t37, $t38;
           if (arguments.length !== 1) R.wrongArity("ir-callable?", 1, false, arguments.length);
           const $d = $stack.room - 49;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [node]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [node]);
           $t0 = node instanceof R.Cons ? (node.car) : R.callBinding((C0.v ?? G0()), [node]);
           tag = $t0;
           $t1 = (tag === K[7]);
@@ -5194,7 +5194,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, ir, $t3, $t4, $t5, span, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25, $t26, $t27, $t28, $t29;
           if (arguments.length !== 4) R.wrongArity("lower-node", 4, false, arguments.length);
           const $d = $stack.room - 44;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [node, scope, tail, st]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [node, scope, tail, st]);
           $t0 = (C0.v ?? G0());
           if (typeof $t0 !== 'function') $notProc($t0);
           $t1 = $t0[$RAW];
@@ -5543,7 +5543,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, tag, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, name, $t14, $t15, $t16, hit, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25, $t26, $t27, $t28, $t29, $t30, $t31, $t32, $t33, $t34, $t35, $t36, $t37, $t38, $t39, $t40, $t41, $t42, const_, $t43, $t44, $t45, $t46, $t47, $t48, $t49, $t50, $t51, $t52, $t53, $t54, $t55, $t56, $t57, $t58, test, $t59, $t60, $t61, $t62, $t63, $t64, $t65, then, $t66, $t67, $t68, $t69, $t70, $t71, $t72, other, $t73, $t74, $t75, $t76, $t77, $t78, $t79, $t80, $t81, $t82, $t83, $t84, $t85, $t86, $t87, $t88, $t89, $t90, $t91, body, $t92, $t93, $t94, $t95, $t96, $t97, $t98, $t99, $t100, $t101, $t102, $t103, $t104, $t105, $t106, $t107, $t108, inner, $t109, outer_self, $t110, outer_enclosing, $t111, outer_receiver, $t112, $t113, $t114, $t115, $t116, $t117, $t118, $t119, $t120, $t121, $t122, receiver, $t123, $t124, $t125, $t126, $t127, $t128, $t129, $t130, $t131, $t132, $t133, $t134, $t135, $t136, $t137, $t138, $t139, $t140, $t141, $t142, $t143, $t144, $t145, $t146, $t147, $t148, $t149, $t150, $t151, $t152, $t153, $t154, $t155, $t156, $t157, $t158, $t159, $t160, $t161, $t162, $t163, body_2, $t164, $t165, $t166, $t167, $t168, $t169, $t170, $t171, $t172, $t173, $t174, $t175, $t176, $t177, $t178, $t179, $t180, $t181, $t182, $t183, $t184, $t185, $t186, $t187, $t188, $t189, $t190, init, $t191, $t192, $t193, inner_2, $t194, $t195, $t196, $t197, $t198, $t199, $t200, $t201, $t202, $t203, $t204, $t205, $t206, $t207, $t208, $t209, $t210, $t211, $t212, $t213, $t214, body_3, $t215, $t216, $t217, $t218, $t219, $t220, $t221, $t222, $t223, $t224, $t225, $t226, $t227, $t228, inner_3, $t229, outside, $t230, $t231, $t232, $t233, $t234, $t235, $t236, $t237, $t238, $t239, $t240, $t241, $t242, $t243, $t244, $t245, $t246, $t247, inits, $t248, calls, $t249, $t250, $t251, $t252, $t253, $t254, $t255, $t256, body_4, $t257, $t258, $t259, $t260, $t261, $t262, $t263, inline, $t264, $t265, $t266, $t267, $t268, $t269, $t270, $t271, $t272, $t273, $t274, group, $t275, $t276, $t277, $t278, $t279, $t280, $t281, $t282, $t283, $t284, $t285, $t286, $t287, $t288, $t289, $t290, $t291, $t292, $t293, $t294, $t295, $t296, key, $t297, $t298, $t299, $t300, $t301, $t302, $t303, $t304, $t305, $t306, $t307, $t308, $t309, value, $t310, $t311, $t312, $t313, $t314, $t315, $t316, $t317, $t318, $t319, key_2, $t320, $t321, $t322, $t323, $t324, $t325, $t326, $t327, $t328, $t329, $t330, $t331, $t332, value_2, $t333, $t334, $t335, name_2, $t336, $t337, $t338, local, $t339, $t340, $t341, $t342, $t343, $t344, $t345, $t346, $t347, $t348, $t349, $t350, $t351, $t352, $t353, $t354, $t355, $t356, $t357, $t358, $t359, $t360, $t361, $t362, $t363, $t364, $t365, $t366, $t367, $t368, $t369, $t370, $t371, $t372, $t373, $t374, $t375, $t376, $t377, $t378, value_3, $t379, $t380, $t381, $t382, $t383, $t384, $t385, $t386, $t387, $t388, $t389, $t390, $t391, $t392, $t393, $t394, $t395, $t396, $t397, direct, $t398, $t399, $t400, $t401, $t402, values_call, $t403, $t404, $t405, $t406, $t407, captured, $t408, $t409, $t410, $t411, $t412, $t413, $t414, $t415, $t416, $t417;
           if (arguments.length !== 4) R.wrongArity("lower-core-form", 4, false, arguments.length);
           const $d = $stack.room - 464;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [node, scope, tail, st]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [node, scope, tail, st]);
           $t0 = (C0.v ?? G0());
           if (typeof $t0 !== 'function') $notProc($t0);
           $t1 = $t0[$RAW];
@@ -7970,7 +7970,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, atom_key, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17;
           if (arguments.length !== 1) R.wrongArity("unsupported-form-reason", 1, false, arguments.length);
           const $d = $stack.room - 28;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [node]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [node]);
           $t0 = (C0.v ?? G0());
           if (typeof $t0 !== 'function') $notProc($t0);
           $t1 = $t0[$RAW];
@@ -8109,7 +8109,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, fn, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25, $t26, $t27, $t28, $t29, $t30, $t31, $t32, $t33, $t34, $t35, $t36, $t37, $t38, $t39, $t40, $t41, $t42, $t43, $t44, $t45, $t46, $t47, $t48, $t49, receiver, $t50, $t51, $t52, $t53, $t54, $t55, $t56, $t57, $t58, $t59, $t60;
           if (arguments.length !== 4) R.wrongArity("lower-call-cc", 4, false, arguments.length);
           const $d = $stack.room - 75;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [node, scope, tail, st]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [node, scope, tail, st]);
           $t0 = (C0.v ?? G0());
           if (typeof $t0 !== 'function') $notProc($t0);
           $t1 = $t0[$RAW];
@@ -8536,7 +8536,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, fn, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25, $t26, $t27, $t28, $t29, $t30, $t31, $t32, $t33, $t34, $t35, $t36, $t37, $t38, $t39, $t40, $t41, $t42, $t43, $t44, $t45, $t46, producer, $t47, $t48, $t49, $t50, $t51, $t52, $t53, $t54, $t55, $t56, $t57, consumer, $t58, $t59, $t60, $t61, $t62, $t63, nm, $t64, $t65, $t66, $t67, $t68, $t69, $t70, $t71, $t72, $t73, $t74, $t75, $t76, $t77, $t78, $t79, $t80, $t81, $t82, $t83, $t84, $t85, $t86, $t87, $t88, $t89, $t90, $t91, $t92, $t93, $t94, $t95;
           if (arguments.length !== 4) R.wrongArity("lower-call-with-values", 4, false, arguments.length);
           const $d = $stack.room - 112;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [node, scope, tail, st]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [node, scope, tail, st]);
           $t0 = (C0.v ?? G0());
           if (typeof $t0 !== 'function') $notProc($t0);
           $t1 = $t0[$RAW];
@@ -9113,7 +9113,7 @@ export const LIBRARIES = {
           let $t0, n, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13;
           if (arguments.length !== 1) R.wrongArity("synthesized-name!", 1, false, arguments.length);
           const $d = $stack.room - 24;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [st]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [st]);
           $t0 = ($vectorRef(st, 5));
           n = $t0;
           $t1 = (((typeof n === 'number' && (n | 0) === n) || (typeof n === 'number' && (!Number.isInteger((n + 1)) || (Number.isSafeInteger((n + 1)) && Number.isInteger(n))))) ? (n + 1) : $add(n, 1));
@@ -9208,7 +9208,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, atom_key, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21;
           if (arguments.length !== 1) R.wrongArity("mentions-this?", 1, false, arguments.length);
           const $d = $stack.room - 32;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [form]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [form]);
           $loop: for (;;) {
             $t0 = (C0.v ?? G0());
             if (typeof $t0 !== 'function') $notProc($t0);
@@ -9355,7 +9355,7 @@ export const LIBRARIES = {
           let $t0, n, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13;
           if (arguments.length !== 1) R.wrongArity("receiver-name!", 1, false, arguments.length);
           const $d = $stack.room - 24;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [st]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [st]);
           $t0 = ($vectorRef(st, 5));
           n = $t0;
           $t1 = (((typeof n === 'number' && (n | 0) === n) || (typeof n === 'number' && (!Number.isInteger((n + 1)) || (Number.isSafeInteger((n + 1)) && Number.isInteger(n))))) ? (n + 1) : $add(n, 1));
@@ -9445,7 +9445,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21;
           if (arguments.length !== 3) R.wrongArity("receiver-binding", 3, false, arguments.length);
           const $d = $stack.room - 33;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [receiver, outer, body]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [receiver, outer, body]);
           $t0 = (C0.v ?? G0());
           $t1 = (C0.v ?? G0());
           $t2 = (C0.v ?? G0());
@@ -9606,7 +9606,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, nm, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22;
           if (arguments.length !== 3) R.wrongArity("receiver-read", 3, false, arguments.length);
           const $d = $stack.room - 35;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [receiver, tail, st]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [receiver, tail, st]);
           $t0 = (C0.v ?? G0());
           if (typeof $t0 !== 'function') $notProc($t0);
           $t1 = $t0[$RAW];
@@ -9775,7 +9775,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, fn, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, params, $t14, $t15, $t16, args, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25, $t26, $t27, inits, $t28, $t29, $t30, inner, $t31, $t32, $t33, $t34, $t35, $t36, $t37, $t38, $t39, $t40, $t41, $t42, $t43;
           if (arguments.length !== 4) R.wrongArity("lower-direct-application", 4, false, arguments.length);
           const $d = $stack.room - 61;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [node, scope, tail, st]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [node, scope, tail, st]);
           $t0 = (C0.v ?? G0());
           if (typeof $t0 !== 'function') $notProc($t0);
           $t1 = $t0[$RAW];
@@ -10078,7 +10078,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16;
           if (arguments.length !== 4) R.wrongArity("declare-bindings!", 4, false, arguments.length);
           const $d = $stack.room - 29;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [scope, params, inits, st]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [scope, params, inits, st]);
           $loop: for (;;) {
             $t0 = (params === null);
             if ($t0 !== false) {
@@ -10185,7 +10185,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, $t5, $t6, inner, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15;
           if (arguments.length !== 4) R.wrongArity("wrap-bindings", 4, false, arguments.length);
           const $d = $stack.room - 29;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [params, inits, body, tail]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [params, inits, body, tail]);
           $t0 = (params === null);
           if ($t0 !== false) {
             return body;
@@ -10319,7 +10319,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, $t5, $t6, fn, $t7, $t8, $t9, $t10, $t11, $t12, $t13, args, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25, $t26, $t27, $t28, $t29, $t30, $t31, $t32, $t33, $t34, $t35, $t36, $t37, $t38, $t39, $t40, $t41, $t42, $t43, $t44, $t45, $t46, loop, $t47, $t48, $t49, $t50, $t51, outer, $t52, $t53, $t54, $t55, $t56, $t57, $t58, $t59, call, $t60, $t61, $t62, $t63, $t64, $t65, $t66, $t67, $t68, $t69;
           if (arguments.length !== 4) R.wrongArity("lower-ordinary-application", 4, false, arguments.length);
           const $d = $stack.room - 87;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [node, scope, tail, st]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [node, scope, tail, st]);
           $t0 = (C0.v ?? G0());
           $t1 = (C1.v ?? G1());
           if (typeof $t1 !== 'function') $notProc($t1);
@@ -10778,7 +10778,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23;
           if (arguments.length !== 1) R.wrongArity("named-let-operator?", 1, false, arguments.length);
           const $d = $stack.room - 33;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [fn]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [fn]);
           $t0 = fn instanceof R.Cons ? (fn.car) : R.callBinding((C1.v ?? G1()), [fn]);
           $t1 = ($t0 === K[2]);
           if ($t1 !== false) {
@@ -10983,7 +10983,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, names, $t3, $t4, $t5, inits, $t6, $t7, $t8, $t9, $t10, $t11, $t12, call, $t13, $t14, $t15, $t16, $t17, deferred, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25, $t26, $t27, $t28, $t29, inline, $t30, $t31, $t33, $t34, $t35, $t36, $t37, $t38, $t39, $t40, $t41, $t42, $t43, $t44, $t45;
           if (arguments.length !== 5) R.wrongArity("lower-named-let-call", 5, false, arguments.length);
           const $d = $stack.room - 63;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [fn, args, tail, span, st]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [fn, args, tail, span, st]);
           $t0 = (C0.v ?? G0());
           if (typeof $t0 !== 'function') $notProc($t0);
           $t1 = $t0[$RAW];
@@ -11264,7 +11264,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9;
           if (arguments.length !== 2) R.wrongArity("declare-all!", 2, false, arguments.length);
           const $d = $stack.room - 20;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [scope, names]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [scope, names]);
           $loop: for (;;) {
             $t0 = (names === null);
             if ($t0 !== false) {
@@ -11343,7 +11343,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9;
           if (arguments.length !== 2) R.wrongArity("declare-all-callable!", 2, false, arguments.length);
           const $d = $stack.room - 20;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [scope, names]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [scope, names]);
           $loop: for (;;) {
             $t0 = (names === null);
             if ($t0 !== false) {
@@ -11479,7 +11479,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, $t5, head, $t6, $t7, $t8, $t9, $t10, $t11;
           if (arguments.length !== 3) R.wrongArity("lower-each", 3, false, arguments.length);
           const $d = $stack.room - 24;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [nodes, scope, st]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [nodes, scope, st]);
           $t0 = (nodes === null);
           if ($t0 !== false) {
             return null;
@@ -11575,7 +11575,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, head, $t11, $t12, $t13, $t14, $t15, $t16, $t17;
           if (arguments.length !== 4) R.wrongArity("lower-letrec-inits", 4, false, arguments.length);
           const $d = $stack.room - 31;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [names, inits, scope, st]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [names, inits, scope, st]);
           $t0 = (inits === null);
           if ($t0 !== false) {
             return null;
@@ -11696,7 +11696,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, last_p, $t3, $t4, $t5, $t6, $t7, $t8, head, $t9, $t10, $t11, $t12, $t13, $t14;
           if (arguments.length !== 4) R.wrongArity("lower-sequence", 4, false, arguments.length);
           const $d = $stack.room - 29;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [nodes, scope, tail, st]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [nodes, scope, tail, st]);
           $t0 = (nodes === null);
           if ($t0 !== false) {
             return null;
@@ -11844,7 +11844,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, tag, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25, $t26, $t27;
           if (arguments.length !== 4) R.wrongArity("lower-body-in", 4, false, arguments.length);
           const $d = $stack.room - 41;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [node, scope, st, tail]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [node, scope, st, tail]);
           $t0 = (C0.v ?? G0());
           if (typeof $t0 !== 'function') $notProc($t0);
           $t1 = $t0[$RAW];
@@ -12039,7 +12039,7 @@ export const LIBRARIES = {
             let $t0, $t1, $t2, atom_key, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21;
             if (arguments.length !== 1) R.wrongArity("anonymous", 1, false, arguments.length);
             const $d = $stack.room - 32;
-            if ($d < 0 && $stack.flushable) return $flush($fn0$js, [expr]);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn0$js, [expr]);
             $t0 = (C1.v ?? G1());
             if (typeof $t0 !== 'function') $notProc($t0);
             $t1 = $t0[$RAW];
@@ -12200,7 +12200,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, entry, $t3, $t4;
           if (arguments.length !== 2) R.wrongArity("global-written-name", 2, false, arguments.length);
           const $d = $stack.room - 16;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [library_globals, global]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [library_globals, global]);
           $t0 = (C0.v ?? G0());
           if (typeof $t0 !== 'function') $notProc($t0);
           $t1 = $t0[$RAW];
@@ -12271,7 +12271,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, st, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24;
           if (arguments.length !== 1) R.wrongArity("lower-lambda", 1, false, arguments.length);
           const $d = $stack.room - 35;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [node]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [node]);
           $t0 = (C0.v ?? G0());
           if (typeof $t0 !== 'function') $notProc($t0);
           $t1 = $t0[$RAW];
@@ -12456,7 +12456,7 @@ export const LIBRARIES = {
             let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, ir, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25, $t26, $t27, $t28, $t29, $t30, $t31, $t32, $t33, $t34;
             if (arguments.length !== 1) R.wrongArity("anonymous", 1, false, arguments.length);
             const $d = $stack.room - 45;
-            if ($d < 0 && $stack.flushable) return $flush($fn0$js, [abort]);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn0$js, [abort]);
             $t0 = ($vectorSet(st, 4, abort));
             $t0;
             $t1 = (C1.v ?? G1());
@@ -12699,7 +12699,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9;
           if (arguments.length !== 2) R.wrongArity("any-assigned?", 2, false, arguments.length);
           const $d = $stack.room - 20;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [called, assigned]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [called, assigned]);
           $loop: for (;;) {
             $t0 = (called === null);
             if ($t0 !== false) {
@@ -12782,7 +12782,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, $t5, $t6, temp, $t7;
           if (arguments.length !== 2) R.wrongArity("plan-free-of", 2, false, arguments.length);
           const $d = $stack.room - 19;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [plan, lam]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [plan, lam]);
           $t0 = (C0.v ?? G0());
           $t1 = (C1.v ?? G1());
           $t2 = $t1?.[$READS] === "free" && plan instanceof $t1[$RTYPE] ? (($t3 = plan["free"]), typeof $t3 === 'number' ? R.storedToScheme(plan, "free", $t3) : $t3) : R.callBinding($t1, [plan]);
@@ -12851,7 +12851,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, $t5, $t6, temp, $t7;
           if (arguments.length !== 2) R.wrongArity("plan-self-of", 2, false, arguments.length);
           const $d = $stack.room - 19;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [plan, lam]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [plan, lam]);
           $t0 = (C0.v ?? G0());
           $t1 = (C1.v ?? G1());
           $t2 = $t1?.[$READS] === "self" && plan instanceof $t1[$RTYPE] ? (($t3 = plan["self"]), typeof $t3 === 'number' ? R.storedToScheme(plan, "self", $t3) : $t3) : R.callBinding($t1, [plan]);
@@ -12976,7 +12976,7 @@ export const LIBRARIES = {
           let $t0, atom_key, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25, $t26, $t27, $t28, $t29, $t30, $t31, $t32, $t33, $t34, $t35, $t36, $t37, $t38, $t39, $t40, $t41, $t42, $t43, $t44, $t45, $t46, $t47, $t48, $t49, $t50, $t51, $t52, $t53, $t54, $t55, $t56, $t57, $t58, $t59, $t60, $t61, $t62, $t63, $t64, $t65, $t66, $t67, $t68, $t69, $t70, $t71, $t72, $t73, $t74, $t75, $t76;
           if (arguments.length !== 1) R.wrongArity("ir-children", 1, false, arguments.length);
           const $d = $stack.room - 87;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [node]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [node]);
           $t0 = node instanceof R.Cons ? (node.car) : R.callBinding((C0.v ?? G0()), [node]);
           atom_key = $t0;
           $t1 = (atom_key === K[9]);
@@ -13478,7 +13478,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3;
           if (arguments.length !== 1) R.wrongArity("lambda-body", 1, false, arguments.length);
           const $d = $stack.room - 13;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [lam]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [lam]);
           $t0 = (C1.v ?? G1());
           if (typeof $t0 !== 'function') $notProc($t0);
           $t1 = $t0[$RAW];
@@ -13532,7 +13532,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11;
           if (arguments.length !== 1) R.wrongArity("lambda-bound", 1, false, arguments.length);
           const $d = $stack.room - 21;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [lam]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [lam]);
           $t0 = (C0.v ?? G0());
           if (typeof $t0 !== 'function') $notProc($t0);
           $t1 = $t0[$RAW];
@@ -13656,7 +13656,7 @@ export const LIBRARIES = {
           let $t0, $t2, $t3, $t4, $t5, $t6, $t7, $t8, below, $t9, $t10, $t11, $t12;
           if (arguments.length !== 2) R.wrongArity("ir-find", 2, false, arguments.length);
           const $d = $stack.room - 23;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [keep_p, node]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [keep_p, node]);
           $t0 = (C0.v ?? G0());
           $t2 = $mk$fn1(keep_p);
           $t3 = (C2.v ?? G2());
@@ -13762,7 +13762,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10;
           if (arguments.length !== 1) R.wrongArity("outermost-lambdas", 1, false, arguments.length);
           const $d = $stack.room - 20;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [node]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [node]);
           $t0 = node instanceof R.Cons ? (node.car) : R.callBinding((C1.v ?? G1()), [node]);
           $t1 = ($t0 === K[1]);
           if ($t1 !== false) {
@@ -13916,7 +13916,7 @@ export const LIBRARIES = {
           let $t0, atom_key, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, x, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t23, $t24, $t25, $t26, $t27, $t28;
           if (arguments.length !== 2) R.wrongArity("mentions?", 2, false, arguments.length);
           const $d = $stack.room - 40;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [node, name]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [node, name]);
           $loop: for (;;) {
             $t0 = node instanceof R.Cons ? (node.car) : R.callBinding((C0.v ?? G0()), [node]);
             atom_key = $t0;
@@ -14107,7 +14107,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12;
           if (arguments.length !== 1) R.wrongArity("free-variables", 1, false, arguments.length);
           const $d = $stack.room - 22;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [lam]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [lam]);
           $t0 = (C0.v ?? G0());
           $t1 = (C1.v ?? G1());
           $t2 = (C2.v ?? G2());
@@ -14276,7 +14276,7 @@ export const LIBRARIES = {
             let x, $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7;
             if (arguments.length !== 1) R.wrongArity("note", 1, false, arguments.length);
             const $d = $stack.room - 18;
-            if ($d < 0 && $stack.flushable) return $flush($fn2$js, [name]);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn2$js, [name]);
             $t0 = (C2.v ?? G2());
             if (typeof $t0 !== 'function') $notProc($t0);
             $t1 = $t0[$RAW];
@@ -14358,7 +14358,7 @@ export const LIBRARIES = {
           let $t1, scan_all, $t3, note, $t4, atom_key, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25, $t26, $t27, $t28, $t29, $t30, $t31, $t32, $t33, $t34, $t35, $t36, $t37, $t38, $t39, $t40, $t41, $t42, $t43, $t44, $t45, $t46, $t47, $t48, $t49, $t50, $t51, $t52, $t53, $t54, $t55, $t56, $t57, $t58, $t59, $t60, $t61, $t62, $t63, $t64, $t65, $t66, $t67, inner, $t68, $t69, $t70, $t71, $t72, $t73, $t74, $t75, $t76, $t77, $t78, $t79, $t80, $t81, $t82, $t83, $t84, inner_2, $t85, $t86, $t87, $t88, $t89, $t90, $t91, $t92, $t93, $t94;
           if (arguments.length !== 3) R.wrongArity("free-in", 3, false, arguments.length);
           const $d = $stack.room - 109;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [node, bound, found]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [node, bound, found]);
           $loop: for (;;) {
             $t1 = $mk$fn0();
             scan_all = $t1;
@@ -14889,7 +14889,7 @@ export const LIBRARIES = {
             let $t0, atom_key, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14;
             if (arguments.length !== 1) R.wrongArity("anonymous", 1, false, arguments.length);
             const $d = $stack.room - 25;
-            if ($d < 0 && $stack.flushable) return $flush($fn0$js, [node]);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn0$js, [node]);
             $t0 = node instanceof R.Cons ? (node.car) : R.callBinding((C1.v ?? G1()), [node]);
             atom_key = $t0;
             $t1 = (atom_key === K[2]);
@@ -15029,7 +15029,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, $t5, $t6, groups, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, boxed, $t24, $t25, $t26, self, $t27, $t28, $t29, $t30, $t31, $t32;
           if (arguments.length !== 1) R.wrongArity("plan-lifting", 1, false, arguments.length);
           const $d = $stack.room - 45;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [ir]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [ir]);
           $t0 = (C0.v ?? G0());
           $t1 = (C1.v ?? G1());
           if (typeof $t1 !== 'function') $notProc($t1);
@@ -15245,7 +15245,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15;
           if (arguments.length !== 1) R.wrongArity("assigned-locals", 1, false, arguments.length);
           const $d = $stack.room - 25;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [ir]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [ir]);
           $t0 = (C0.v ?? G0());
           $t1 = (C1.v ?? G1());
           $t2 = (C2.v ?? G2());
@@ -15409,7 +15409,7 @@ export const LIBRARIES = {
             let $t0, $t1, $t2, names, $t3, $t4, $t5, inits, $t7, $t8, $t9;
             if (arguments.length !== 1) R.wrongArity("anonymous", 1, false, arguments.length);
             const $d = $stack.room - 20;
-            if ($d < 0 && $stack.flushable) return $flush($fn0$js, [group]);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn0$js, [group]);
             $t0 = (C1.v ?? G1());
             if (typeof $t0 !== 'function') $notProc($t0);
             $t1 = $t0[$RAW];
@@ -15565,7 +15565,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, nested, $t10, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25, $t26;
           if (arguments.length !== 1) R.wrongArity("defined-and-captured", 1, false, arguments.length);
           const $d = $stack.room - 36;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [ir]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [ir]);
           $t0 = (C0.v ?? G0());
           $t1 = (C1.v ?? G1());
           if (typeof $t1 !== 'function') $notProc($t1);
@@ -15730,7 +15730,7 @@ export const LIBRARIES = {
             let $t0, $t1, $t2, $t3, $t4, $t5;
             if (arguments.length !== 2) R.wrongArity("anonymous", 2, false, arguments.length);
             const $d = $stack.room - 16;
-            if ($d < 0 && $stack.flushable) return $flush($fn0_1$js, [name, init]);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn0_1$js, [name, init]);
             $t0 = init instanceof R.Cons ? (init.car) : R.callBinding((C3.v ?? G3()), [init]);
             $t1 = ($t0 === K[1]);
             if ($t1 !== false) {
@@ -15784,7 +15784,7 @@ export const LIBRARIES = {
             let $t0, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10;
             if (arguments.length !== 1) R.wrongArity("anonymous", 1, false, arguments.length);
             const $d = $stack.room - 19;
-            if ($d < 0 && $stack.flushable) return $flush($fn0$js, [group]);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn0$js, [group]);
             $t0 = (C1.v ?? G1());
             $t2 = $mk$fn0_1(boxed);
             $t3 = (C6.v ?? G6());
@@ -15887,7 +15887,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24;
           if (arguments.length !== 3) R.wrongArity("filter-pairs", 3, false, arguments.length);
           const $d = $stack.room - 36;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [keep_p, names, inits]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [keep_p, names, inits]);
           $loop: for (;;) {
             $t0 = (names === null);
             if ($t0 !== false) {
@@ -16058,7 +16058,7 @@ export const LIBRARIES = {
             let temp, $t0, $t1, $t2, $t3, $t4, own, $t5, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18;
             if (arguments.length !== 1) R.wrongArity("anonymous", 1, false, arguments.length);
             const $d = $stack.room - 29;
-            if ($d < 0 && $stack.flushable) return $flush($fn1$js, [nested]);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn1$js, [nested]);
             $t0 = (C1.v ?? G1());
             if (typeof $t0 !== 'function') $notProc($t0);
             $t1 = $t0[$RAW];
@@ -16178,7 +16178,7 @@ export const LIBRARIES = {
           let $t0, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11;
           if (arguments.length !== 2) R.wrongArity("factory-parameters", 2, false, arguments.length);
           const $d = $stack.room - 21;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [lam, self]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [lam, self]);
           $t0 = (C0.v ?? G0());
           $t2 = $mk$fn1(self);
           $t3 = (C8.v ?? G8());
@@ -16339,7 +16339,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, first, $t3, $t4, $t5, $t6, $t7, $t8, $t9, c, $t10, $t11, $t12, x, $t13, $t14, $t15, $t16, $t17, $t18, $t19;
           if (arguments.length !== 1) R.wrongArity("property-object", 1, false, arguments.length);
           const $d = $stack.room - 32;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [op]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [op]);
           $t0 = (op instanceof R.Cons);
           if ($t0 !== false) {
             $t2 = op instanceof R.Cons ? (op.car) : R.callBinding((C1.v ?? G1()), [op]);
@@ -16513,7 +16513,7 @@ export const LIBRARIES = {
             let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, applies_p, $t12, x, $t13, $t14, $t15;
             if (arguments.length !== 1) R.wrongArity("anonymous", 1, false, arguments.length);
             const $d = $stack.room - 27;
-            if ($d < 0 && $stack.flushable) return $flush($fn0$js, [entry]);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn0$js, [entry]);
             $t0 = entry instanceof R.Cons ? (entry.car) : R.callBinding((C2.v ?? G2()), [entry]);
             $t1 = ($t0 === name);
             if ($t1 !== false) {
@@ -16665,7 +16665,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, $t5;
           if (arguments.length !== 0) R.wrongArity("inline-expansion-names", 0, false, arguments.length);
           const $d = $stack.room - 14;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, []);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, []);
           $t0 = (C0.v ?? G0());
           $t1 = (C1.v ?? G1());
           if (typeof $t1 !== 'function') $notProc($t1);
@@ -16727,7 +16727,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, $t5, $t6, x, $t7, $t8, $t9, k, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25;
           if (arguments.length !== 2) R.wrongArity("local-bit", 2, false, arguments.length);
           const $d = $stack.room - 38;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [numbering, local]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [numbering, local]);
           $t0 = (C0.v ?? G0());
           $t1 = (C1.v ?? G1());
           $t2 = $t1?.[$READS] === "bits" && numbering instanceof $t1[$RTYPE] ? (($t3 = numbering["bits"]), typeof $t3 === 'number' ? R.storedToScheme(numbering, "bits", $t3) : $t3) : R.callBinding($t1, [numbering]);
@@ -16849,7 +16849,7 @@ export const LIBRARIES = {
             let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9;
             if (arguments.length !== 2) R.wrongArity("anonymous", 2, false, arguments.length);
             const $d = $stack.room - 20;
-            if ($d < 0 && $stack.flushable) return $flush($fn0$js, [local, set]);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn0$js, [local, set]);
             $t0 = (C1.v ?? G1());
             $t1 = (C2.v ?? G2());
             $t2 = (C3.v ?? G3());
@@ -16958,7 +16958,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, def, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25, $t26, $t27;
           if (arguments.length !== 2) R.wrongArity("statement-transfer", 2, false, arguments.length);
           const $d = $stack.room - 39;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [st, numbering]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [st, numbering]);
           $t0 = (C0.v ?? G0());
           if (typeof $t0 !== 'function') $notProc($t0);
           $t1 = $t0[$RAW];
@@ -17194,7 +17194,7 @@ export const LIBRARIES = {
             let $t0, $t2, $t3, $t4, $t5, $t6, $t7;
             if (arguments.length !== 1) R.wrongArity("anonymous", 1, false, arguments.length);
             const $d = $stack.room - 16;
-            if ($d < 0 && $stack.flushable) return $flush($fn7$js, [stmts]);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn7$js, [stmts]);
             $t0 = (C4.v ?? G4());
             $t2 = $mk$fn7_1(numbering);
             $t3 = (C3.v ?? G3());
@@ -17261,7 +17261,7 @@ export const LIBRARIES = {
             let $t0, $t2, $t3, $t4, $t5, $t6, $t7;
             if (arguments.length !== 2) R.wrongArity("anonymous", 2, false, arguments.length);
             const $d = $stack.room - 17;
-            if ($d < 0 && $stack.flushable) return $flush($fn18$js, [stmts, i]);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn18$js, [stmts, i]);
             $t0 = (C7.v ?? G7());
             $t2 = $mk$fn18_1(n);
             $t3 = (C9.v ?? G9());
@@ -17333,7 +17333,7 @@ export const LIBRARIES = {
             let $t0, $t1, $t2, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, entry, $t12, $t13, $t14;
             if (arguments.length !== 2) R.wrongArity("anonymous", 2, false, arguments.length);
             const $d = $stack.room - 25;
-            if ($d < 0 && $stack.flushable) return $flush($fn33$js, [i, changed]);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn33$js, [i, changed]);
             $t0 = (C13.v ?? G13());
             $t1 = ($vectorRef(code, i));
             $t2 = (C12.v ?? G12());
@@ -17418,7 +17418,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, $t5, numbering, $t6, $t8, $t9, $t10, $t11, $t12, $t13, $t14, code, $t15, n, $t16, $t17, $t19, $t20, $t21, $t22, $t23, $t24, $t25, $t26, $t27, $t28, successors, $t29, $t30, $t31, live, $t32, $t34, $t35, $t36, $t37, $t38, $t39, $t40, $t41, $t42, $t43, $t44, changed, $t45, $t46, $t47;
           if (arguments.length !== 1) R.wrongArity("live-in", 1, false, arguments.length);
           const $d = $stack.room - 60;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [blocks]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [blocks]);
           $t0 = (C0.v ?? G0());
           $t1 = (C1.v ?? G1());
           if (typeof $t1 !== 'function') $notProc($t1);
@@ -17686,7 +17686,7 @@ export const LIBRARIES = {
             let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, n, $t11, $t12, $t13, $t14, $t15, $t16, $t17;
             if (arguments.length !== 2) R.wrongArity("anonymous", 2, false, arguments.length);
             const $d = $stack.room - 29;
-            if ($d < 0 && $stack.flushable) return $flush($fn0$js, [transfer, current]);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn0$js, [transfer, current]);
             $t0 = (C1.v ?? G1());
             $t1 = (C2.v ?? G2());
             $t2 = (C3.v ?? G3());
@@ -17800,7 +17800,7 @@ export const LIBRARIES = {
             let $t0, $t1, $t2, bit, $t3, $t4;
             if (arguments.length !== 1) R.wrongArity("anonymous", 1, false, arguments.length);
             const $d = $stack.room - 15;
-            if ($d < 0 && $stack.flushable) return $flush($fn10$js, [local]);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn10$js, [local]);
             $t0 = (C5.v ?? G5());
             if (typeof $t0 !== 'function') $notProc($t0);
             $t1 = $t0[$RAW];
@@ -17907,7 +17907,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, target, $t5, $t6, $t7, $t8, $t9;
           if (arguments.length !== 1) R.wrongArity("statement-def", 1, false, arguments.length);
           const $d = $stack.room - 20;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [st]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [st]);
           $t0 = st instanceof R.Cons ? (st.car) : R.callBinding((C1.v ?? G1()), [st]);
           $t1 = ($t0 === K[1]);
           if ($t1 !== false) {
@@ -18019,7 +18019,7 @@ export const LIBRARIES = {
           let $t0, atom_key, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25, $t26, $t27, $t28, $t29, $t30, $t31, $t32, $t33, $t34, $t35, $t36, $t37, $t38, $t39, $t40, $t41, $t42, $t43, $t44, $t45, $t46, $t47, $t48, $t49, $t50, $t51, $t52, $t53, $t54, $t55, $t56, $t57, $t58, $t59, $t60, $t61, $t62, $t63, $t64, $t65, $t66, $t67, $t68, $t69, $t70, $t71, $t72, $t73, $t74, $t75, $t76, $t77, $t78, $t79, $t80, $t81, $t82, $t83, $t84, $t85, $t86, $t87, $t88;
           if (arguments.length !== 1) R.wrongArity("statement-reads", 1, false, arguments.length);
           const $d = $stack.room - 99;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [st]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [st]);
           $t0 = st instanceof R.Cons ? (st.car) : R.callBinding((C0.v ?? G0()), [st]);
           atom_key = $t0;
           $t1 = (atom_key === K[8]);
@@ -18520,7 +18520,7 @@ export const LIBRARIES = {
           let $t0, atom_key, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20;
           if (arguments.length !== 1) R.wrongArity("statement-mentions", 1, false, arguments.length);
           const $d = $stack.room - 31;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [st]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [st]);
           $t0 = st instanceof R.Cons ? (st.car) : R.callBinding((C0.v ?? G0()), [st]);
           atom_key = $t0;
           $t1 = (atom_key === K[1]);
@@ -18708,7 +18708,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, jumps, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, ends, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25, $t26, $t27, $t28, $t29, $t30;
           if (arguments.length !== 2) R.wrongArity("block-successors", 2, false, arguments.length);
           const $d = $stack.room - 43;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [stmts, index]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [stmts, index]);
           $t0 = (C0.v ?? G0());
           if (typeof $t0 !== 'function') $notProc($t0);
           $t1 = $t0[$RAW];
@@ -18907,7 +18907,7 @@ export const LIBRARIES = {
           let $t0, atom_key, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25;
           if (arguments.length !== 1) R.wrongArity("statement-jumps", 1, false, arguments.length);
           const $d = $stack.room - 36;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [st]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [st]);
           $t0 = st instanceof R.Cons ? (st.car) : R.callBinding((C0.v ?? G0()), [st]);
           atom_key = $t0;
           $t1 = (atom_key === K[3]);
@@ -19191,7 +19191,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, span, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, root, $t11, $t12, $t13, table, $t14, $t15, $t16, $t17, $t18, $t19, read, $t21, $t22, $t23, $t24, $t25, $t26, $t27, $t29, $t30, $t31, $t32, $t33, $t34, $t35, $t36, $t37, $t38, $t39, $t40;
           if (arguments.length !== 3) R.wrongArity("original-scopes", 3, false, arguments.length);
           const $d = $stack.room - 54;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [lam, globals, library_globals]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [lam, globals, library_globals]);
           $t0 = (C0.v ?? G0());
           if (typeof $t0 !== 'function') $notProc($t0);
           $t1 = $t0[$RAW];
@@ -19434,7 +19434,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, library, $t3, $t4, $t5, $t6, $t7, $t8, $t9;
           if (arguments.length !== 2) R.wrongArity("global-shown", 2, false, arguments.length);
           const $d = $stack.room - 21;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [g, library_globals]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [g, library_globals]);
           $t0 = (C0.v ?? G0());
           if (typeof $t0 !== 'function') $notProc($t0);
           $t1 = $t0[$RAW];
@@ -19523,7 +19523,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8;
           if (arguments.length !== 1) R.wrongArity("span-start", 1, false, arguments.length);
           const $d = $stack.room - 18;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [span]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [span]);
           if (span !== false) {
             $t0 = (C2.v ?? G2());
             if (typeof $t0 !== 'function') $notProc($t0);
@@ -19611,7 +19611,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19;
           if (arguments.length !== 1) R.wrongArity("span-end", 1, false, arguments.length);
           const $d = $stack.room - 29;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [span]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [span]);
           if (span !== false) {
             $t1 = (C1.v ?? G1());
             $t2 = (C2.v ?? G2());
@@ -19756,7 +19756,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, s, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19;
           if (arguments.length !== 6) R.wrongArity("new-scope!", 6, false, arguments.length);
           const $d = $stack.room - 35;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [kind, name, span, parent, table, node]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [kind, name, span, parent, table, node]);
           $t0 = (C0.v ?? G0());
           $t1 = (C1.v ?? G1());
           if (typeof $t1 !== 'function') $notProc($t1);
@@ -19894,7 +19894,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9;
           if (arguments.length !== 2) R.wrongArity("add-local!", 2, false, arguments.length);
           const $d = $stack.room - 20;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [scope, local]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [scope, local]);
           $t0 = (C1.v ?? G1());
           if (typeof $t0 !== 'function') $notProc($t0);
           $t1 = $t0[$RAW];
@@ -19966,7 +19966,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7;
           if (arguments.length !== 1) R.wrongArity("system-name?", 1, false, arguments.length);
           const $d = $stack.room - 17;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [local]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [local]);
           $t0 = (C1.v ?? G1());
           $t1 = (C2.v ?? G2());
           if (typeof $t1 !== 'function') $notProc($t1);
@@ -20051,7 +20051,7 @@ export const LIBRARIES = {
             let $t0, $t1, $t2, $t3, $t4, $t5;
             if (arguments.length !== 1) R.wrongArity("anonymous", 1, false, arguments.length);
             const $d = $stack.room - 15;
-            if ($d < 0 && $stack.flushable) return $flush($fn10$js, [local]);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn10$js, [local]);
             $t0 = (C5.v ?? G5());
             $t1 = (C6.v ?? G6());
             if (typeof $t1 !== 'function') $notProc($t1);
@@ -20094,7 +20094,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, $t5, $t6, locals, $t7, $t8, $t9, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25, $t26, $t27, $t28, $t29, $t30, $t31;
           if (arguments.length !== 1) R.wrongArity("finish-scope!", 1, false, arguments.length);
           const $d = $stack.room - 41;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [scope]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [scope]);
           $t0 = (C0.v ?? G0());
           $t1 = (C1.v ?? G1());
           $t2 = $t1?.[$READS] === "locals" && scope instanceof $t1[$RTYPE] ? (($t3 = scope["locals"]), typeof $t3 === 'number' ? R.storedToScheme(scope, "locals", $t3) : $t3) : R.callBinding($t1, [scope]);
@@ -20258,7 +20258,7 @@ export const LIBRARIES = {
           let $t0, atom_key, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t26, $t27, $t28, $t29, $t30, $t31;
           if (arguments.length !== 3) R.wrongArity("scopes-within!", 3, false, arguments.length);
           const $d = $stack.room - 43;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [node, scope, table]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [node, scope, table]);
           $loop: for (;;) {
             $t0 = node instanceof R.Cons ? (node.car) : R.callBinding((C0.v ?? G0()), [node]);
             atom_key = $t0;
@@ -20463,7 +20463,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, scope, $t11, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25;
           if (arguments.length < 3) R.wrongArity("procedure-scope!", 3, true, arguments.length);
           const $d = $stack.room - 38 - variable$raw.length;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [lam, parent, table, ...variable$raw]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [lam, parent, table, ...variable$raw]);
           let variable;
           $t0 = (C0.v ?? G0());
           $t1 = "function";
@@ -20628,7 +20628,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, name, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17;
           if (arguments.length !== 2) R.wrongArity("shown-procedure-name", 2, false, arguments.length);
           const $d = $stack.room - 29;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [lam, variable]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [lam, variable]);
           $t0 = (C0.v ?? G0());
           if (typeof $t0 !== 'function') $notProc($t0);
           $t1 = $t0[$RAW];
@@ -20814,7 +20814,7 @@ export const LIBRARIES = {
             let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13;
             if (arguments.length !== 1) R.wrongArity("anonymous", 1, false, arguments.length);
             const $d = $stack.room - 23;
-            if ($d < 0 && $stack.flushable) return $flush($fn0$js, [body]);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn0$js, [body]);
             $t0 = body instanceof R.Cons ? (body.car) : R.callBinding((C2.v ?? G2()), [body]);
             $t1 = ($t0 === K[1]);
             if ($t1 !== false) {
@@ -20919,7 +20919,7 @@ export const LIBRARIES = {
           let more, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8;
           if (arguments.length !== 1) R.wrongArity("let-group", 1, false, arguments.length);
           const $d = $stack.room - 18;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [node]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [node]);
           $t1 = $mk$fn0();
           more = $t1;
           $t2 = (C5.v ?? G5());
@@ -21019,7 +21019,7 @@ export const LIBRARIES = {
             let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8;
             if (arguments.length !== 1) R.wrongArity("anonymous", 1, false, arguments.length);
             const $d = $stack.room - 18;
-            if ($d < 0 && $stack.flushable) return $flush($fn3$js, [n]);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn3$js, [n]);
             $t0 = (C2.v ?? G2());
             $t1 = (C3.v ?? G3());
             if (typeof $t1 !== 'function') $notProc($t1);
@@ -21103,7 +21103,7 @@ export const LIBRARIES = {
             let $t0, $t1, $t2, $t3, $t4, $t5;
             if (arguments.length !== 1) R.wrongArity("anonymous", 1, false, arguments.length);
             const $d = $stack.room - 15;
-            if ($d < 0 && $stack.flushable) return $flush($fn33$js, [n]);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn33$js, [n]);
             $t0 = (C13.v ?? G13());
             $t1 = (C4.v ?? G4());
             if (typeof $t1 !== 'function') $notProc($t1);
@@ -21146,7 +21146,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, group, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, block, $t25, $t26, $t27, $t29, $t30, $t31, $t32, $t34, $t35, $t36, $t37, $t38, $t39, $t40, $t41, $t42, $t43, $t44, $t45, $t46, $t47;
           if (arguments.length !== 3) R.wrongArity("let-scope!", 3, false, arguments.length);
           const $d = $stack.room - 58;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [node, scope, table]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [node, scope, table]);
           $t0 = (C0.v ?? G0());
           if (typeof $t0 !== 'function') $notProc($t0);
           $t1 = $t0[$RAW];
@@ -21503,7 +21503,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25, $t26, $t27, $t28, block, $t29, $t31, $t32, $t33, $t34, $t35, $t36, $t37, $t38, $t40, $t41, $t42, $t43, $t44, $t45, $t46, $t47, $t48, $t49, $t50, $t51, $t52, $t53, $t54, $t55;
           if (arguments.length !== 3) R.wrongArity("letrec-scope!", 3, false, arguments.length);
           const $d = $stack.room - 65;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [node, scope, table]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [node, scope, table]);
           $t0 = (C0.v ?? G0());
           if (typeof $t0 !== 'function') $notProc($t0);
           $t1 = $t0[$RAW];
@@ -21945,7 +21945,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, scope, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25, $t26, $t27, $t28, $t29;
           if (arguments.length !== 2) R.wrongArity("finished-range", 2, false, arguments.length);
           const $d = $stack.room - 41;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [open, line]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [open, line]);
           $t0 = (C0.v ?? G0());
           $t1 = $t0?.[$READS] === "scope" && open instanceof $t0[$RTYPE] ? (($t2 = open["scope"]), typeof $t2 === 'number' ? R.storedToScheme(open, "scope", $t2) : $t2) : R.callBinding($t0, [open]);
           scope = $t1;
@@ -22182,7 +22182,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8;
           if (arguments.length !== 0) R.wrongArity("make-local-names", 0, false, arguments.length);
           const $d = $stack.room - 17;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, []);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, []);
           $t0 = (C0.v ?? G0());
           $t1 = (C1.v ?? G1());
           if (typeof $t1 !== 'function') $notProc($t1);
@@ -22263,7 +22263,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, $t5, $t6, x, $t7, $t8, $t9, $t10, $t11, $t12, $t13, name, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25, $t26, $t27, $t28, $t29, $t30;
           if (arguments.length !== 2) R.wrongArity("local-name", 2, false, arguments.length);
           const $d = $stack.room - 43;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [names, local]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [names, local]);
           $t0 = (C0.v ?? G0());
           $t1 = (C1.v ?? G1());
           $t2 = $t1?.[$READS] === "by-local" && names instanceof $t1[$RTYPE] ? (($t3 = names["by-local"]), typeof $t3 === 'number' ? R.storedToScheme(names, "by-local", $t3) : $t3) : R.callBinding($t1, [names]);
@@ -22447,7 +22447,7 @@ export const LIBRARIES = {
           let n, $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, name, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20;
           if (arguments.length !== 2) R.wrongArity("untaken-name", 2, false, arguments.length);
           const $d = $stack.room - 33;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [names, wanted]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [names, wanted]);
           n = 1;
           $loop1: for (;;) {
           $t0 = ((typeof n === 'number' && typeof 1 === 'number') ? n === 1 : $numEq(n, 1));
@@ -22609,7 +22609,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, spelled, x, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25, name, x_2, $t26, $t27, $t28, $t29, $t30, $t31, $t32, $t33, $t34;
           if (arguments.length !== 1) R.wrongArity("readable-name", 1, false, arguments.length);
           const $d = $stack.room - 48;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [local]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [local]);
           $t0 = (C0.v ?? G0());
           $t1 = (C1.v ?? G1());
           $t2 = (C2.v ?? G2());
@@ -22875,7 +22875,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, at, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21;
           if (arguments.length !== 1) R.wrongArity("written-name", 1, false, arguments.length);
           const $d = $stack.room - 32;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [s]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [s]);
           $loop: for (;;) {
             $t0 = (C0.v ?? G0());
             if (typeof $t0 !== 'function') $notProc($t0);
@@ -23045,7 +23045,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, chars, pieces, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25, $t26, $t27;
           if (arguments.length !== 1) R.wrongArity("spell-identifier", 1, false, arguments.length);
           const $d = $stack.room - 39;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [s]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [s]);
           $t0 = (C10.v ?? G10());
           if (typeof $t0 !== 'function') $notProc($t0);
           $t1 = $t0[$RAW];
@@ -23243,7 +23243,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, x, $t3, $t4, $t5, $t6, x_2, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, temp, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25, $t26;
           if (arguments.length !== 1) R.wrongArity("spell-character", 1, false, arguments.length);
           const $d = $stack.room - 39;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [c]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [c]);
           $t0 = c instanceof R.Char ? (c.codePoint) : R.callBinding((C1.v ?? G1()), [c]);
           $t1 = ((typeof $t0 === 'number' && typeof 128 === 'number') ? $t0 < 128 : $lt($t0, 128));
           if ($t1 !== false) {
@@ -23433,7 +23433,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13;
           if (arguments.length !== 1) R.wrongArity("emitter-name?", 1, false, arguments.length);
           const $d = $stack.room - 23;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [name]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [name]);
           $t0 = (C0.v ?? G0());
           $t1 = (C1.v ?? G1());
           if (typeof $t1 !== 'function') $notProc($t1);
@@ -23546,7 +23546,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, $t5, $t6, x, $t7, $t8, $t9, names, $t10, $t11, $t12, $t13, $t14, $t15, $t16;
           if (arguments.length !== 2) R.wrongArity("function-names", 2, false, arguments.length);
           const $d = $stack.room - 29;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [u, lam]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [u, lam]);
           $t0 = (C0.v ?? G0());
           $t1 = (C1.v ?? G1());
           $t2 = $t1?.[$READS] === "names" && u instanceof $t1[$RTYPE] ? (($t3 = u["names"]), typeof $t3 === 'number' ? R.storedToScheme(u, "names", $t3) : $t3) : R.callBinding($t1, [u]);
@@ -23695,7 +23695,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, names, $t3, $t4, $t5, plan, $t6, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25, $t26, $t27, $t28, $t29, $t30, $t31;
           if (arguments.length !== 2) R.wrongArity("local-names-for", 2, false, arguments.length);
           const $d = $stack.room - 43;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [u, lam]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [u, lam]);
           $t0 = (C0.v ?? G0());
           if (typeof $t0 !== 'function') $notProc($t0);
           $t1 = $t0[$RAW];
@@ -23894,7 +23894,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17;
           if (arguments.length !== 1) R.wrongArity("parameters-in-order", 1, false, arguments.length);
           const $d = $stack.room - 27;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [lam]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [lam]);
           $t0 = (C0.v ?? G0());
           if (typeof $t0 !== 'function') $notProc($t0);
           $t1 = $t0[$RAW];
@@ -24036,7 +24036,7 @@ export const LIBRARIES = {
             let $t0, $t1, $t2, $t3, $t4, $t5, $t6;
             if (arguments.length !== 1) R.wrongArity("inside", 1, false, arguments.length);
             const $d = $stack.room - 16;
-            if ($d < 0 && $stack.flushable) return $flush($fn0$js, [node]);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn0$js, [node]);
             $t0 = (C0.v ?? G0());
             $t1 = (C1.v ?? G1());
             $t2 = (C2.v ?? G2());
@@ -24081,7 +24081,7 @@ export const LIBRARIES = {
           let $t1, inside, $t2, atom_key, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, lam, $t22, $t23, $t24, $t25, $t26, $t27, $t28, $t29, $t30, $t31, $t32, $t33, $t34, $t35, $t36, $t37, $t38, $t39, $t40, $t41, $t42, $t43, $t44, $t45, $t46, $t47, $t48, $t49, $t50, $t51, $t52;
           if (arguments.length !== 1) R.wrongArity("bound-in-order", 1, false, arguments.length);
           const $d = $stack.room - 64;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [node]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [node]);
           $t1 = $mk$fn0();
           inside = $t1;
           undefined;
@@ -24396,7 +24396,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12;
           if (arguments.length !== 2) R.wrongArity("js-name", 2, false, arguments.length);
           const $d = $stack.room - 23;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [form, name]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [form, name]);
           $t0 = (C0.v ?? G0());
           $t1 = (C1.v ?? G1());
           $t2 = (C2.v ?? G2());
@@ -24460,7 +24460,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, $t5;
           if (arguments.length !== 2) R.wrongArity("js-local", 2, false, arguments.length);
           const $d = $stack.room - 16;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [form, name]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [form, name]);
           $t0 = (C0.v ?? G0());
           $t1 = (C1.v ?? G1());
           if (typeof $t1 !== 'function') $notProc($t1);
@@ -24532,7 +24532,7 @@ export const LIBRARIES = {
             let $t0, code, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25, $t26, $t27, $t28, $t29, $t30, $t31, $t32, $t33, $t34, $t35, $t36, $t37, $t38, $t39, $t40, $t41, $t42, $t43, $t44, $t45, $t46, $t47, $t48, $t49, $t50;
             if (arguments.length !== 1) R.wrongArity("anonymous", 1, false, arguments.length);
             const $d = $stack.room - 61;
-            if ($d < 0 && $stack.flushable) return $flush($fn7$js, [c]);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn7$js, [c]);
             $t0 = c instanceof R.Char ? (c.codePoint) : R.callBinding((C3.v ?? G3()), [c]);
             code = $t0;
             $t1 = c instanceof R.Char && K[4] instanceof R.Char ? (c === K[4]) : R.callBinding((C4.v ?? G4()), [c, K[4]]);
@@ -24798,7 +24798,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, out, $t3, $t4, $t5, $t6, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19;
           if (arguments.length !== 1) R.wrongArity("js-string", 1, false, arguments.length);
           const $d = $stack.room - 29;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [s]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [s]);
           $t0 = (C0.v ?? G0());
           if (typeof $t0 !== 'function') $notProc($t0);
           $t1 = $t0[$RAW];
@@ -24945,7 +24945,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, s, $t13, $t14, $t15, n, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25, $t26, $t27, $t28, $t29, $t30;
           if (arguments.length !== 1) R.wrongArity("js-number", 1, false, arguments.length);
           const $d = $stack.room - 42;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [x]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [x]);
           $t0 = ((typeof x === 'number' && typeof x === 'number') ? x === x : $numEq(x, x));
           $t1 = ($t0 === false);
           if ($t1 !== false) {
@@ -25162,7 +25162,7 @@ export const LIBRARIES = {
             let x, $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13;
             if (arguments.length !== 1) R.wrongArity("anonymous", 1, false, arguments.length);
             const $d = $stack.room - 24;
-            if ($d < 0 && $stack.flushable) return $flush($fn0$js, [part]);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn0$js, [part]);
             $t0 = (typeof part === 'string' || part instanceof R.SchemeString);
             x = $t0;
             if (x !== false) {
@@ -25329,7 +25329,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t3, $t4, $t5, $t6, $t7, $t8;
           if (arguments.length !== 1) R.wrongArity("expr->string", 1, false, arguments.length);
           const $d = $stack.room - 17;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [expr]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [expr]);
           $t0 = (C0.v ?? G0());
           $t1 = (C1.v ?? G1());
           $t3 = $mk$fn2();
@@ -25499,7 +25499,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, x, $t14, $t15, $t16, $t17;
           if (arguments.length !== 1) R.wrongArity("settled?", 1, false, arguments.length);
           const $d = $stack.room - 28;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [expr]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [expr]);
           $t0 = (expr instanceof R.Cons);
           if ($t0 !== false) {
             $t1 = expr instanceof R.Cons ? (expr.cdr) : R.callBinding((C2.v ?? G2()), [expr]);
@@ -25618,7 +25618,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, s, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24;
           if (arguments.length !== 1) R.wrongArity("temporary?", 1, false, arguments.length);
           const $d = $stack.room - 35;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [sym]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [sym]);
           $t0 = (C0.v ?? G0());
           if (typeof $t0 !== 'function') $notProc($t0);
           $t1 = $t0[$RAW];
@@ -25803,7 +25803,7 @@ export const LIBRARIES = {
             let $t0, $t1, $t2, $t3, $t4, $t5;
             if (arguments.length !== 1) R.wrongArity("digits?", 1, false, arguments.length);
             const $d = $stack.room - 15;
-            if ($d < 0 && $stack.flushable) return $flush($fn0$js, [str]);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn0$js, [str]);
             $t0 = (C1.v ?? G1());
             if (typeof $t0 !== 'function') $notProc($t0);
             $t1 = $t0[$RAW];
@@ -25854,7 +25854,7 @@ export const LIBRARIES = {
           let $t1, digits_p, $t2, $t3, $t4, n, $t5, $t6, $t7, x, unsigned, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, m, $t18, $t19, $t20, x_3, $t21, $t22, $t23, $t24, $t25, $t26, $t27, $t28, $t29, $t30, $t31, $t32, $t33, $t34, $t35, $t36, $t37, $t38, $t39, $t40, $t41, x_2, $t42, $t43, $t44, $t45, $t46, $t47, $t48, $t49, $t50, $t51, $t52, $t53, $t54, $t55, $t56, $t57, $t58, $t59, $t60, $t61, $t62;
           if (arguments.length !== 1) R.wrongArity("literal-text?", 1, false, arguments.length);
           const $d = $stack.room - 78;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [s]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [s]);
           $t1 = $mk$fn0();
           digits_p = $t1;
           undefined;
@@ -26407,7 +26407,7 @@ export const LIBRARIES = {
           let $t1, expr, $t3, unwind, $t4, atom_key, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25, $t26, $t27, $t28, $t29, $t30, $t31, $t32, $t33, $t34, $t35, $t36, $t37, $t38, $t39, $t40, $t41, $t42, $t43, $t44, $t45, $t46, $t47, $t48, $t49, $t50, $t51, $t52, $t53, $t54, $t55, $t56, $t57, $t58, $t59, $t60, $t61, $t62, $t63, $t64, $t65, $t66, $t67, $t68, $t69, $t70, $t71, $t72, $t73, $t74, $t75, $t76, $t77, $t78, $t79, $t80, $t81, $t82, $t83, $t84, $t85, $t86, $t87, $t88, $t89, $t90, $t91, $t92, $t93, $t94, $t95, $t96, $t97, $t98, $t99, $t100, $t101, $t102, $t103, $t104, $t105, $t106, $t107, $t108, $t109, $t110, $t111, $t112, $t113, $t114, reify, $t115, $t116, $t117, $t118, $t119, $t120, $t121, $t122, $t123, $t124, $t125, $t126, $t127, $t128, $t129, $t130, $t131, $t132, $t133, $t134, $t135, $t136, $t137, $t138, $t139, $t140, $t141, $t142, $t143, $t144, $t145, $t146, $t147, $t148, $t150, $t151, $t152, $t153, $t154, $t155, $t156, $t157, $t158, $t159, $t160, $t161, $t162, $t163, $t164, $t165, $t166, $t167, $t168, $t169, $t170, $t171, $t172, $t173, $t174, $t175, $t176, $t177, $t178, $t179, $t180, $t181, $t182, $t183, $t184, $t185, $t186, $t187, $t188, $t189, $t190, spill, $t191, $t192, $t193, $t194, $t195, $t196, $t197, $t198, $t199, $t200, $t201, $t202, $t203, $t204, $t205, $t206, $t207, $t208, $t209, $t210, $t211, $t212, $t213, $t214, callee, $t215, $t216, $t217, $t218, $t219, $t220, entry, $t221, $t222, $t223, $t224, $t225, $t226, $t227, $t228, $t229, $t230, $t231, arglist, $t232, $t233, $t234, $t235, $t236, $t237, $t238, $t239, fallback, $t240, $t241, $t242, $t243, $t244, $t245, $t246, $t247, $t248, $t249, $t250, $t251, $t252, $t253, $t254, $t255, $t256, $t257, $t258, $t259, $t260, $t261, $t262;
           if (arguments.length !== 2) R.wrongArity("render-statement", 2, false, arguments.length);
           const $d = $stack.room - 279;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [form, st]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [form, st]);
           $t1 = $mk$fn0();
           expr = $t1;
           $t3 = $mk$fn2(form);
@@ -27728,7 +27728,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, ir, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23;
           if (arguments.length !== 1) R.wrongArity("frame-size", 1, false, arguments.length);
           const $d = $stack.room - 34;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [form]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [form]);
           $t0 = (C0.v ?? G0());
           $t1 = $t0?.[$READS] === "ir" && form instanceof $t0[$RTYPE] ? (($t2 = form["ir"]), typeof $t2 === 'number' ? R.storedToScheme(form, "ir", $t2) : $t2) : R.callBinding($t0, [form]);
           ir = $t1;
@@ -27853,7 +27853,7 @@ export const LIBRARIES = {
         params: ["form_$2299","args_$2300"],
         rest: null,
         constants: [intern("$stack"), intern("$stack"), intern("call"), intern("$stack"), intern("$flush"), intern("call"), intern("$stack"), intern("$flush")],
-        span: {"filename":"emit.scm","line":576,"column":1,"endLine":590,"endColumn":35},
+        span: {"filename":"emit.scm","line":580,"column":1,"endLine":597,"endColumn":35},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "lambda-rest")).v;
@@ -27877,19 +27877,18 @@ export const LIBRARIES = {
         function $S4(rest, form, args) { this.rest = rest; this.form = form; this.args = args; }
         function $S5($t13, $t14, form, args) { this.$t13 = $t13; this.$t14 = $t14; this.form = form; this.args = args; }
         function $S6(depth, form, args) { this.depth = depth; this.form = form; this.args = args; }
-        function $S7($t36, form, args) { this.$t36 = $t36; this.form = form; this.args = args; }
-        function $S8($t62) { this.$t62 = $t62; }
-        function $S9($t36, $t39, $t40, $t41, form, args) { this.$t36 = $t36; this.$t39 = $t39; this.$t40 = $t40; this.$t41 = $t41; this.form = form; this.args = args; }
-        function $S10($t36, $t39, $t40, $t41, $t44, $t45, form, args) { this.$t36 = $t36; this.$t39 = $t39; this.$t40 = $t40; this.$t41 = $t41; this.$t44 = $t44; this.$t45 = $t45; this.form = form; this.args = args; }
-        function $S11($t36, $t39, $t40, $t41, $t44, $t45, $t48, $t49, args) { this.$t36 = $t36; this.$t39 = $t39; this.$t40 = $t40; this.$t41 = $t41; this.$t44 = $t44; this.$t45 = $t45; this.$t48 = $t48; this.$t49 = $t49; this.args = args; }
-        function $S12($t36, $t39, $t40, $t41, $t44, $t45, $t48, $t49, $t52, $t53) { this.$t36 = $t36; this.$t39 = $t39; this.$t40 = $t40; this.$t41 = $t41; this.$t44 = $t44; this.$t45 = $t45; this.$t48 = $t48; this.$t49 = $t49; this.$t52 = $t52; this.$t53 = $t53; }
-        function $S13($t36, $t39) { this.$t36 = $t36; this.$t39 = $t39; }
+        function $S7($t64) { this.$t64 = $t64; }
+        function $S8(stack, $t39, form, args) { this.stack = stack; this.$t39 = $t39; this.form = form; this.args = args; }
+        function $S9(stack, $t39, $t42, $t43, $t44, $t45, $t46, $t47, form, args) { this.stack = stack; this.$t39 = $t39; this.$t42 = $t42; this.$t43 = $t43; this.$t44 = $t44; this.$t45 = $t45; this.$t46 = $t46; this.$t47 = $t47; this.form = form; this.args = args; }
+        function $S10(stack, $t39, $t42, $t43, $t44, $t45, $t46, $t47, $t50, $t51, args) { this.stack = stack; this.$t39 = $t39; this.$t42 = $t42; this.$t43 = $t43; this.$t44 = $t44; this.$t45 = $t45; this.$t46 = $t46; this.$t47 = $t47; this.$t50 = $t50; this.$t51 = $t51; this.args = args; }
+        function $S11(stack, $t39, $t42, $t43, $t44, $t45, $t46, $t47, $t50, $t51, $t54, $t55) { this.stack = stack; this.$t39 = $t39; this.$t42 = $t42; this.$t43 = $t43; this.$t44 = $t44; this.$t45 = $t45; this.$t46 = $t46; this.$t47 = $t47; this.$t50 = $t50; this.$t51 = $t51; this.$t54 = $t54; this.$t55 = $t55; }
+        function $S12($t39, $t42) { this.$t39 = $t39; this.$t42 = $t42; }
         function $mk$fn21(form, spread) {
           const $fn21 = { "anonymous": function () {
             let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14;
             if (arguments.length !== 0) R.wrongArity("anonymous", 0, false, arguments.length);
             const $d = $stack.room - 23;
-            if ($d < 0 && $stack.flushable) return $flush($fn21$js, []);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn21$js, []);
             $t0 = (C4.v ?? G4());
             $t1 = "const $d = ";
             $t2 = (C6.v ?? G6());
@@ -27971,10 +27970,10 @@ export const LIBRARIES = {
           return $fn21$js;
         }
         const $proc = { "depth-entry": function (form, args) {
-          let $t0, $t1, $t2, $t3, $t4, $t5, $t6, rest, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, spread, $t22, depth, $t23, $t24, $t25, $t26, $t27, $t28, $t29, $t30, $t31, $t32, $t33, $t34, $t35, $t36, $t37, $t38, $t39, $t40, $t41, $t42, $t43, $t44, $t45, $t46, $t47, $t48, $t49, $t50, $t51, $t52, $t53, $t54, $t55, $t56, $t57, $t58, $t59, $t60, $t61, $t62, $t63, $t64, $t65, $t66, $t67;
+          let $t0, $t1, $t2, $t3, $t4, $t5, $t6, rest, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, spread, $t22, depth, $t23, $t24, $t25, $t26, $t27, $t28, $t29, $t30, $t31, $t32, $t33, $t34, $t35, $t36, $t37, $t38, stack, $t39, $t40, $t41, $t42, $t43, $t44, $t45, $t46, $t47, $t48, $t49, $t50, $t51, $t52, $t53, $t54, $t55, $t56, $t57, $t58, $t59, $t60, $t61, $t62, $t63, $t64, $t65, $t66, $t67, $t68, $t69;
           if (arguments.length !== 2) R.wrongArity("depth-entry", 2, false, arguments.length);
-          const $d = $stack.room - 80;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [form, args]);
+          const $d = $stack.room - 83;
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [form, args]);
           $t0 = (C0.v ?? G0());
           $t1 = (C1.v ?? G1());
           $t2 = $t1?.[$READS] === "ir" && form instanceof $t1[$RTYPE] ? (($t3 = form["ir"]), typeof $t3 === 'number' ? R.storedToScheme(form, "ir", $t3) : $t3) : R.callBinding($t1, [form]);
@@ -28046,74 +28045,77 @@ export const LIBRARIES = {
               $t31 = false;
             }
             if ($t31 !== false) {
-              $t36 = (C11.v ?? G11());
-              $t37 = depth;
-              if (typeof $t37 !== 'function') $notProc($t37);
-              $t38 = $t37[$RAW];
+              $t36 = (C6.v ?? G6());
+              if (typeof $t36 !== 'function') $notProc($t36);
+              $t37 = $t36[$RAW];
               $stack.room = $d;
-              $t39 = $t38 === undefined ? ($t37[$PRIM] === true ? $t37() : $foreign($t37, [])) : $t38();
-              while ($t39 instanceof $TailCall) { $stack.room = $d; $t39 = $step($t39); }
-              if ($t39 === $UNWIND) { R.reify($proc$r, 19, new $S7($t36, form, args)); return $UNWIND; }
-              $t40 = (C4.v ?? G4());
-              $t41 = "if ($d < 0 && ";
-              $t42 = (C6.v ?? G6());
-              if (typeof $t42 !== 'function') $notProc($t42);
-              $t43 = $t42[$RAW];
+              $t38 = $t37 === undefined ? ($t36[$PRIM] === true ? $t36(form, K[6]) : $foreign($t36, [form, K[6]])) : $t37(form, K[6]);
+              while ($t38 instanceof $TailCall) { $stack.room = $d; $t38 = $step($t38); }
+              if ($t38 === $UNWIND) { R.reify($proc$r, 19, new $S6(depth, form, args)); return $UNWIND; }
+              stack = $t38;
+              $t39 = (C11.v ?? G11());
+              $t40 = depth;
+              if (typeof $t40 !== 'function') $notProc($t40);
+              $t41 = $t40[$RAW];
               $stack.room = $d;
-              $t44 = $t43 === undefined ? ($t42[$PRIM] === true ? $t42(form, K[6]) : $foreign($t42, [form, K[6]])) : $t43(form, K[6]);
-              while ($t44 instanceof $TailCall) { $stack.room = $d; $t44 = $step($t44); }
-              if ($t44 === $UNWIND) { R.reify($proc$r, 20, new $S9($t36, $t39, $t40, $t41, form, args)); return $UNWIND; }
-              $t45 = ".flushable) return ";
-              $t46 = (C6.v ?? G6());
-              if (typeof $t46 !== 'function') $notProc($t46);
-              $t47 = $t46[$RAW];
+              $t42 = $t41 === undefined ? ($t40[$PRIM] === true ? $t40() : $foreign($t40, [])) : $t41();
+              while ($t42 instanceof $TailCall) { $stack.room = $d; $t42 = $step($t42); }
+              if ($t42 === $UNWIND) { R.reify($proc$r, 20, new $S8(stack, $t39, form, args)); return $UNWIND; }
+              $t43 = (C4.v ?? G4());
+              $t44 = "if ($d < 0 && ";
+              $t45 = ".flushable && ";
+              $t46 = ".room < ";
+              $t47 = ".limit) return ";
+              $t48 = (C6.v ?? G6());
+              if (typeof $t48 !== 'function') $notProc($t48);
+              $t49 = $t48[$RAW];
               $stack.room = $d;
-              $t48 = $t47 === undefined ? ($t46[$PRIM] === true ? $t46(form, K[7]) : $foreign($t46, [form, K[7]])) : $t47(form, K[7]);
-              while ($t48 instanceof $TailCall) { $stack.room = $d; $t48 = $step($t48); }
-              if ($t48 === $UNWIND) { R.reify($proc$r, 21, new $S10($t36, $t39, $t40, $t41, $t44, $t45, form, args)); return $UNWIND; }
-              $t49 = "(";
-              $t50 = (C12.v ?? G12());
-              if (typeof $t50 !== 'function') $notProc($t50);
-              $t51 = $t50[$RAW];
+              $t50 = $t49 === undefined ? ($t48[$PRIM] === true ? $t48(form, K[7]) : $foreign($t48, [form, K[7]])) : $t49(form, K[7]);
+              while ($t50 instanceof $TailCall) { $stack.room = $d; $t50 = $step($t50); }
+              if ($t50 === $UNWIND) { R.reify($proc$r, 21, new $S9(stack, $t39, $t42, $t43, $t44, $t45, $t46, $t47, form, args)); return $UNWIND; }
+              $t51 = "(";
+              $t52 = (C12.v ?? G12());
+              if (typeof $t52 !== 'function') $notProc($t52);
+              $t53 = $t52[$RAW];
               $stack.room = $d;
-              $t52 = $t51 === undefined ? ($t50[$PRIM] === true ? $t50(form) : $foreign($t50, [form])) : $t51(form);
-              while ($t52 instanceof $TailCall) { $stack.room = $d; $t52 = $step($t52); }
-              if ($t52 === $UNWIND) { R.reify($proc$r, 22, new $S11($t36, $t39, $t40, $t41, $t44, $t45, $t48, $t49, args)); return $UNWIND; }
-              $t53 = ", [";
-              $t54 = (C13.v ?? G13());
-              if (typeof $t54 !== 'function') $notProc($t54);
-              $t55 = $t54[$RAW];
+              $t54 = $t53 === undefined ? ($t52[$PRIM] === true ? $t52(form) : $foreign($t52, [form])) : $t53(form);
+              while ($t54 instanceof $TailCall) { $stack.room = $d; $t54 = $step($t54); }
+              if ($t54 === $UNWIND) { R.reify($proc$r, 22, new $S10(stack, $t39, $t42, $t43, $t44, $t45, $t46, $t47, $t50, $t51, args)); return $UNWIND; }
+              $t55 = ", [";
+              $t56 = (C13.v ?? G13());
+              if (typeof $t56 !== 'function') $notProc($t56);
+              $t57 = $t56[$RAW];
               $stack.room = $d;
-              $t56 = $t55 === undefined ? ($t54[$PRIM] === true ? $t54(args, ", ") : $foreign($t54, [args, ", "])) : $t55(args, ", ");
-              while ($t56 instanceof $TailCall) { $stack.room = $d; $t56 = $step($t56); }
-              if ($t56 === $UNWIND) { R.reify($proc$r, 23, new $S12($t36, $t39, $t40, $t41, $t44, $t45, $t48, $t49, $t52, $t53)); return $UNWIND; }
-              $t57 = $t40;
-              if (typeof $t57 !== 'function') $notProc($t57);
-              $t58 = $t57[$RAW];
+              $t58 = $t57 === undefined ? ($t56[$PRIM] === true ? $t56(args, ", ") : $foreign($t56, [args, ", "])) : $t57(args, ", ");
+              while ($t58 instanceof $TailCall) { $stack.room = $d; $t58 = $step($t58); }
+              if ($t58 === $UNWIND) { R.reify($proc$r, 23, new $S11(stack, $t39, $t42, $t43, $t44, $t45, $t46, $t47, $t50, $t51, $t54, $t55)); return $UNWIND; }
+              $t59 = $t43;
+              if (typeof $t59 !== 'function') $notProc($t59);
+              $t60 = $t59[$RAW];
               $stack.room = $d;
-              $t59 = $t58 === undefined ? ($t57[$PRIM] === true ? $t57($t41, $t44, $t45, $t48, $t49, $t52, $t53, $t56, "]);") : $foreign($t57, [$t41, $t44, $t45, $t48, $t49, $t52, $t53, $t56, "]);"])) : $t58($t41, $t44, $t45, $t48, $t49, $t52, $t53, $t56, "]);");
-              while ($t59 instanceof $TailCall) { $stack.room = $d; $t59 = $step($t59); }
-              if ($t59 === $UNWIND) { R.reify($proc$r, 24, new $S13($t36, $t39)); return $UNWIND; }
-              $t60 = $t36;
-              if ($d > 0 && ($t61 = $t60?.[$RAW] ?? $t60)?.[$PRIM] === true) { $stack.room = $d; return $t61($t39, $t59); } return $tailCall($t60, [$t39, $t59]);
+              $t61 = $t60 === undefined ? ($t59[$PRIM] === true ? $t59($t44, stack, $t45, stack, $t46, stack, $t47, $t50, $t51, $t54, $t55, $t58, "]);") : $foreign($t59, [$t44, stack, $t45, stack, $t46, stack, $t47, $t50, $t51, $t54, $t55, $t58, "]);"])) : $t60($t44, stack, $t45, stack, $t46, stack, $t47, $t50, $t51, $t54, $t55, $t58, "]);");
+              while ($t61 instanceof $TailCall) { $stack.room = $d; $t61 = $step($t61); }
+              if ($t61 === $UNWIND) { R.reify($proc$r, 24, new $S12($t39, $t42)); return $UNWIND; }
+              $t62 = $t39;
+              if ($d > 0 && ($t63 = $t62?.[$RAW] ?? $t62)?.[$PRIM] === true) { $stack.room = $d; return $t63($t42, $t61); } return $tailCall($t62, [$t42, $t61]);
             } else {
-              $t62 = (C11.v ?? G11());
-              $t63 = depth;
-              if (typeof $t63 !== 'function') $notProc($t63);
-              $t64 = $t63[$RAW];
+              $t64 = (C11.v ?? G11());
+              $t65 = depth;
+              if (typeof $t65 !== 'function') $notProc($t65);
+              $t66 = $t65[$RAW];
               $stack.room = $d;
-              $t65 = $t64 === undefined ? ($t63[$PRIM] === true ? $t63() : $foreign($t63, [])) : $t64();
-              while ($t65 instanceof $TailCall) { $stack.room = $d; $t65 = $step($t65); }
-              if ($t65 === $UNWIND) { R.reify($proc$r, 25, new $S8($t62)); return $UNWIND; }
-              $t66 = $t62;
-              if ($d > 0 && ($t67 = $t66?.[$RAW] ?? $t66)?.[$PRIM] === true) { $stack.room = $d; return $t67($t65); } return $tailCall($t66, [$t65]);
+              $t67 = $t66 === undefined ? ($t65[$PRIM] === true ? $t65() : $foreign($t65, [])) : $t66();
+              while ($t67 instanceof $TailCall) { $stack.room = $d; $t67 = $step($t67); }
+              if ($t67 === $UNWIND) { R.reify($proc$r, 25, new $S7($t64)); return $UNWIND; }
+              $t68 = $t64;
+              if ($d > 0 && ($t69 = $t68?.[$RAW] ?? $t68)?.[$PRIM] === true) { $stack.room = $d; return $t69($t67); } return $tailCall($t68, [$t67]);
             }
           }
         } }["depth-entry"];
         const $proc$r = { "depth-entry": function ($pc, $f, $r) {
-          let $t0, $t1, $t2, $t3, $t4, $t5, $t6, rest, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, spread, $t22, depth, $t23, $t24, $t25, $t26, $t27, $t28, $t29, $t30, $t31, $t32, $t33, $t34, $t35, $t36, $t37, $t38, $t39, $t40, $t41, $t42, $t43, $t44, $t45, $t46, $t47, $t48, $t49, $t50, $t51, $t52, $t53, $t54, $t55, $t56, $t57, $t58, $t59, $t60, $t61, $t62, $t63, $t64, $t65, $t66, $t67, form, args;
-          ({ $t0, $t1, $t2, $t3, $t4, $t5, $t6, rest, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, spread, $t22, depth, $t23, $t24, $t25, $t26, $t27, $t28, $t29, $t30, $t31, $t32, $t33, $t34, $t35, $t36, $t37, $t38, $t39, $t40, $t41, $t42, $t43, $t44, $t45, $t46, $t47, $t48, $t49, $t50, $t51, $t52, $t53, $t54, $t55, $t56, $t57, $t58, $t59, $t60, $t61, $t62, $t63, $t64, $t65, $t66, $t67, form, args } = $f);
-          const $d = $stack.room - 80;
+          let $t0, $t1, $t2, $t3, $t4, $t5, $t6, rest, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, spread, $t22, depth, $t23, $t24, $t25, $t26, $t27, $t28, $t29, $t30, $t31, $t32, $t33, $t34, $t35, $t36, $t37, $t38, stack, $t39, $t40, $t41, $t42, $t43, $t44, $t45, $t46, $t47, $t48, $t49, $t50, $t51, $t52, $t53, $t54, $t55, $t56, $t57, $t58, $t59, $t60, $t61, $t62, $t63, $t64, $t65, $t66, $t67, $t68, $t69, form, args;
+          ({ $t0, $t1, $t2, $t3, $t4, $t5, $t6, rest, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, spread, $t22, depth, $t23, $t24, $t25, $t26, $t27, $t28, $t29, $t30, $t31, $t32, $t33, $t34, $t35, $t36, $t37, $t38, stack, $t39, $t40, $t41, $t42, $t43, $t44, $t45, $t46, $t47, $t48, $t49, $t50, $t51, $t52, $t53, $t54, $t55, $t56, $t57, $t58, $t59, $t60, $t61, $t62, $t63, $t64, $t65, $t66, $t67, $t68, $t69, form, args } = $f);
+          const $d = $stack.room - 83;
           for (;;) switch ($pc) {
               case 0:
                 $t0 = (C0.v ?? G0());
@@ -28218,95 +28220,98 @@ export const LIBRARIES = {
                 $t31 = $t35;
                 $pc = 15; continue;
               case 17:
-                $t36 = (C11.v ?? G11());
-                $t37 = depth;
-                if (typeof $t37 !== 'function') $notProc($t37);
-                $t38 = $t37[$RAW];
+                $t36 = (C6.v ?? G6());
+                if (typeof $t36 !== 'function') $notProc($t36);
+                $t37 = $t36[$RAW];
                 $stack.room = $d;
-                $t39 = $t38 === undefined ? ($t37[$PRIM] === true ? $t37() : $foreign($t37, [])) : $t38();
-                while ($t39 instanceof $TailCall) { $stack.room = $d; $t39 = $step($t39); }
-                if ($t39 === $UNWIND) { R.reify($proc$r, 19, new $S7($t36, form, args)); return $UNWIND; }
-                $r = $t39;
+                $t38 = $t37 === undefined ? ($t36[$PRIM] === true ? $t36(form, K[3]) : $foreign($t36, [form, K[3]])) : $t37(form, K[3]);
+                while ($t38 instanceof $TailCall) { $stack.room = $d; $t38 = $step($t38); }
+                if ($t38 === $UNWIND) { R.reify($proc$r, 19, new $S6(depth, form, args)); return $UNWIND; }
+                $r = $t38;
                 $pc = 19; continue;
               case 18:
-                $t62 = (C11.v ?? G11());
-                $t63 = depth;
-                if (typeof $t63 !== 'function') $notProc($t63);
-                $t64 = $t63[$RAW];
+                $t64 = (C11.v ?? G11());
+                $t65 = depth;
+                if (typeof $t65 !== 'function') $notProc($t65);
+                $t66 = $t65[$RAW];
                 $stack.room = $d;
-                $t65 = $t64 === undefined ? ($t63[$PRIM] === true ? $t63() : $foreign($t63, [])) : $t64();
-                while ($t65 instanceof $TailCall) { $stack.room = $d; $t65 = $step($t65); }
-                if ($t65 === $UNWIND) { R.reify($proc$r, 25, new $S8($t62)); return $UNWIND; }
-                $r = $t65;
+                $t67 = $t66 === undefined ? ($t65[$PRIM] === true ? $t65() : $foreign($t65, [])) : $t66();
+                while ($t67 instanceof $TailCall) { $stack.room = $d; $t67 = $step($t67); }
+                if ($t67 === $UNWIND) { R.reify($proc$r, 25, new $S7($t64)); return $UNWIND; }
+                $r = $t67;
                 $pc = 25; continue;
               case 19:
-                $t39 = $r;
-                $t40 = (C4.v ?? G4());
-                $t41 = "if ($d < 0 && ";
-                $t42 = (C6.v ?? G6());
-                if (typeof $t42 !== 'function') $notProc($t42);
-                $t43 = $t42[$RAW];
+                $t38 = $r;
+                stack = $t38;
+                $t39 = (C11.v ?? G11());
+                $t40 = depth;
+                if (typeof $t40 !== 'function') $notProc($t40);
+                $t41 = $t40[$RAW];
                 $stack.room = $d;
-                $t44 = $t43 === undefined ? ($t42[$PRIM] === true ? $t42(form, K[3]) : $foreign($t42, [form, K[3]])) : $t43(form, K[3]);
-                while ($t44 instanceof $TailCall) { $stack.room = $d; $t44 = $step($t44); }
-                if ($t44 === $UNWIND) { R.reify($proc$r, 20, new $S9($t36, $t39, $t40, $t41, form, args)); return $UNWIND; }
-                $r = $t44;
+                $t42 = $t41 === undefined ? ($t40[$PRIM] === true ? $t40() : $foreign($t40, [])) : $t41();
+                while ($t42 instanceof $TailCall) { $stack.room = $d; $t42 = $step($t42); }
+                if ($t42 === $UNWIND) { R.reify($proc$r, 20, new $S8(stack, $t39, form, args)); return $UNWIND; }
+                $r = $t42;
                 $pc = 20; continue;
               case 20:
-                $t44 = $r;
-                $t45 = ".flushable) return ";
-                $t46 = (C6.v ?? G6());
-                if (typeof $t46 !== 'function') $notProc($t46);
-                $t47 = $t46[$RAW];
+                $t42 = $r;
+                $t43 = (C4.v ?? G4());
+                $t44 = "if ($d < 0 && ";
+                $t45 = ".flushable && ";
+                $t46 = ".room < ";
+                $t47 = ".limit) return ";
+                $t48 = (C6.v ?? G6());
+                if (typeof $t48 !== 'function') $notProc($t48);
+                $t49 = $t48[$RAW];
                 $stack.room = $d;
-                $t48 = $t47 === undefined ? ($t46[$PRIM] === true ? $t46(form, K[4]) : $foreign($t46, [form, K[4]])) : $t47(form, K[4]);
-                while ($t48 instanceof $TailCall) { $stack.room = $d; $t48 = $step($t48); }
-                if ($t48 === $UNWIND) { R.reify($proc$r, 21, new $S10($t36, $t39, $t40, $t41, $t44, $t45, form, args)); return $UNWIND; }
-                $r = $t48;
+                $t50 = $t49 === undefined ? ($t48[$PRIM] === true ? $t48(form, K[4]) : $foreign($t48, [form, K[4]])) : $t49(form, K[4]);
+                while ($t50 instanceof $TailCall) { $stack.room = $d; $t50 = $step($t50); }
+                if ($t50 === $UNWIND) { R.reify($proc$r, 21, new $S9(stack, $t39, $t42, $t43, $t44, $t45, $t46, $t47, form, args)); return $UNWIND; }
+                $r = $t50;
                 $pc = 21; continue;
               case 21:
-                $t48 = $r;
-                $t49 = "(";
-                $t50 = (C12.v ?? G12());
-                if (typeof $t50 !== 'function') $notProc($t50);
-                $t51 = $t50[$RAW];
+                $t50 = $r;
+                $t51 = "(";
+                $t52 = (C12.v ?? G12());
+                if (typeof $t52 !== 'function') $notProc($t52);
+                $t53 = $t52[$RAW];
                 $stack.room = $d;
-                $t52 = $t51 === undefined ? ($t50[$PRIM] === true ? $t50(form) : $foreign($t50, [form])) : $t51(form);
-                while ($t52 instanceof $TailCall) { $stack.room = $d; $t52 = $step($t52); }
-                if ($t52 === $UNWIND) { R.reify($proc$r, 22, new $S11($t36, $t39, $t40, $t41, $t44, $t45, $t48, $t49, args)); return $UNWIND; }
-                $r = $t52;
+                $t54 = $t53 === undefined ? ($t52[$PRIM] === true ? $t52(form) : $foreign($t52, [form])) : $t53(form);
+                while ($t54 instanceof $TailCall) { $stack.room = $d; $t54 = $step($t54); }
+                if ($t54 === $UNWIND) { R.reify($proc$r, 22, new $S10(stack, $t39, $t42, $t43, $t44, $t45, $t46, $t47, $t50, $t51, args)); return $UNWIND; }
+                $r = $t54;
                 $pc = 22; continue;
               case 22:
-                $t52 = $r;
-                $t53 = ", [";
-                $t54 = (C13.v ?? G13());
-                if (typeof $t54 !== 'function') $notProc($t54);
-                $t55 = $t54[$RAW];
+                $t54 = $r;
+                $t55 = ", [";
+                $t56 = (C13.v ?? G13());
+                if (typeof $t56 !== 'function') $notProc($t56);
+                $t57 = $t56[$RAW];
                 $stack.room = $d;
-                $t56 = $t55 === undefined ? ($t54[$PRIM] === true ? $t54(args, ", ") : $foreign($t54, [args, ", "])) : $t55(args, ", ");
-                while ($t56 instanceof $TailCall) { $stack.room = $d; $t56 = $step($t56); }
-                if ($t56 === $UNWIND) { R.reify($proc$r, 23, new $S12($t36, $t39, $t40, $t41, $t44, $t45, $t48, $t49, $t52, $t53)); return $UNWIND; }
-                $r = $t56;
+                $t58 = $t57 === undefined ? ($t56[$PRIM] === true ? $t56(args, ", ") : $foreign($t56, [args, ", "])) : $t57(args, ", ");
+                while ($t58 instanceof $TailCall) { $stack.room = $d; $t58 = $step($t58); }
+                if ($t58 === $UNWIND) { R.reify($proc$r, 23, new $S11(stack, $t39, $t42, $t43, $t44, $t45, $t46, $t47, $t50, $t51, $t54, $t55)); return $UNWIND; }
+                $r = $t58;
                 $pc = 23; continue;
               case 23:
-                $t56 = $r;
-                $t57 = $t40;
-                if (typeof $t57 !== 'function') $notProc($t57);
-                $t58 = $t57[$RAW];
+                $t58 = $r;
+                $t59 = $t43;
+                if (typeof $t59 !== 'function') $notProc($t59);
+                $t60 = $t59[$RAW];
                 $stack.room = $d;
-                $t59 = $t58 === undefined ? ($t57[$PRIM] === true ? $t57($t41, $t44, $t45, $t48, $t49, $t52, $t53, $t56, "]);") : $foreign($t57, [$t41, $t44, $t45, $t48, $t49, $t52, $t53, $t56, "]);"])) : $t58($t41, $t44, $t45, $t48, $t49, $t52, $t53, $t56, "]);");
-                while ($t59 instanceof $TailCall) { $stack.room = $d; $t59 = $step($t59); }
-                if ($t59 === $UNWIND) { R.reify($proc$r, 24, new $S13($t36, $t39)); return $UNWIND; }
-                $r = $t59;
+                $t61 = $t60 === undefined ? ($t59[$PRIM] === true ? $t59($t44, stack, $t45, stack, $t46, stack, $t47, $t50, $t51, $t54, $t55, $t58, "]);") : $foreign($t59, [$t44, stack, $t45, stack, $t46, stack, $t47, $t50, $t51, $t54, $t55, $t58, "]);"])) : $t60($t44, stack, $t45, stack, $t46, stack, $t47, $t50, $t51, $t54, $t55, $t58, "]);");
+                while ($t61 instanceof $TailCall) { $stack.room = $d; $t61 = $step($t61); }
+                if ($t61 === $UNWIND) { R.reify($proc$r, 24, new $S12($t39, $t42)); return $UNWIND; }
+                $r = $t61;
                 $pc = 24; continue;
               case 24:
-                $t59 = $r;
-                $t60 = $t36;
-                return $tailCall($t60, [$t39, $t59]);
+                $t61 = $r;
+                $t62 = $t39;
+                return $tailCall($t62, [$t42, $t61]);
               case 25:
-                $t65 = $r;
-                $t66 = $t62;
-                return $tailCall($t66, [$t65]);
+                $t67 = $r;
+                $t68 = $t64;
+                return $tailCall($t68, [$t67]);
               default: throw new Error('$proc$r: bad resume point ' + $pc);
           }
         } }["depth-entry"];
@@ -28316,10 +28321,10 @@ export const LIBRARIES = {
         }
       },
       "goto-text": {
-        params: ["n_$2304"],
+        params: ["n_$2305"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":592,"column":1,"endLine":592,"endColumn":81},
+        span: {"filename":"emit.scm","line":599,"column":1,"endLine":599,"endColumn":81},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "string-append")).v;
@@ -28329,7 +28334,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, $t5, $t6;
           if (arguments.length !== 1) R.wrongArity("goto-text", 1, false, arguments.length);
           const $d = $stack.room - 16;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [n]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [n]);
           $t0 = (C0.v ?? G0());
           $t1 = "$pc = ";
           $t2 = (C1.v ?? G1());
@@ -28372,10 +28377,10 @@ export const LIBRARIES = {
         }
       },
       "frame-object": {
-        params: ["form_$2305","slots_$2306"],
+        params: ["form_$2306","slots_$2307"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":611,"column":1,"endLine":622,"endColumn":26},
+        span: {"filename":"emit.scm","line":618,"column":1,"endLine":629,"endColumn":26},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "form-lazy-rest")).v;
@@ -28399,7 +28404,7 @@ export const LIBRARIES = {
             let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8;
             if (arguments.length !== 1) R.wrongArity("anonymous", 1, false, arguments.length);
             const $d = $stack.room - 18;
-            if ($d < 0 && $stack.flushable) return $flush($fn22$js, [slot]);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn22$js, [slot]);
             $t0 = (slot === lazy);
             if ($t0 !== false) {
               $t1 = (C8.v ?? G8());
@@ -28454,7 +28459,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, lazy, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t23, $t24, $t25, $t26, $t27, $t28, $t29, $t30, $t31;
           if (arguments.length !== 2) R.wrongArity("frame-object", 2, false, arguments.length);
           const $d = $stack.room - 42;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [form, slots]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [form, slots]);
           $t0 = (C0.v ?? G0());
           $t1 = $t0?.[$READS] === "lazy-rest" && form instanceof $t0[$RTYPE] ? (($t2 = form["lazy-rest"]), typeof $t2 === 'number' ? R.storedToScheme(form, "lazy-rest", $t2) : $t2) : R.callBinding($t0, [form]);
           if ($t1 !== false) {
@@ -28588,10 +28593,10 @@ export const LIBRARIES = {
         }
       },
       "frame-constructor": {
-        params: ["u_$2309","slots_$2310"],
+        params: ["u_$2310","slots_$2311"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":632,"column":1,"endLine":637,"endColumn":60},
+        span: {"filename":"emit.scm","line":639,"column":1,"endLine":644,"endColumn":60},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $sub = R.sub, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $WRITES = R.RECORD_WRITES, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "unit-frame-shapes")).v;
@@ -28609,7 +28614,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, shapes, $t3, $t4, $t5, temp, $t6, $t7, $t8, $t9, tail, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24;
           if (arguments.length !== 2) R.wrongArity("frame-constructor", 2, false, arguments.length);
           const $d = $stack.room - 38;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [u, slots]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [u, slots]);
           $t0 = (C0.v ?? G0());
           $t1 = $t0?.[$READS] === "frame-shapes" && u instanceof $t0[$RTYPE] ? (($t2 = u["frame-shapes"]), typeof $t2 === 'number' ? R.storedToScheme(u, "frame-shapes", $t2) : $t2) : R.callBinding($t0, [u]);
           shapes = $t1;
@@ -28739,10 +28744,10 @@ export const LIBRARIES = {
         }
       },
       "frame-constructors": {
-        params: ["u_$2314"],
+        params: ["u_$2315"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":650,"column":1,"endLine":659,"endColumn":42},
+        span: {"filename":"emit.scm","line":657,"column":1,"endLine":666,"endColumn":42},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "reverse")).v;
@@ -28790,7 +28795,7 @@ export const LIBRARIES = {
             let $t0, $t1, $t2, names, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23;
             if (arguments.length !== 2) R.wrongArity("anonymous", 2, false, arguments.length);
             const $d = $stack.room - 34;
-            if ($d < 0 && $stack.flushable) return $flush($fn8$js, [slots, i]);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn8$js, [slots, i]);
             $t0 = (C2.v ?? G2());
             if (typeof $t0 !== 'function') $notProc($t0);
             $t1 = $t0[$RAW];
@@ -28917,7 +28922,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, $t5, $t6, shapes, $t7, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18;
           if (arguments.length !== 1) R.wrongArity("frame-constructors", 1, false, arguments.length);
           const $d = $stack.room - 28;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [u]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [u]);
           $t0 = (C0.v ?? G0());
           $t1 = (C1.v ?? G1());
           $t2 = $t1?.[$READS] === "frame-shapes" && u instanceof $t1[$RTYPE] ? (($t3 = u["frame-shapes"]), typeof $t3 === 'number' ? R.storedToScheme(u, "frame-shapes", $t3) : $t3) : R.callBinding($t1, [u]);
@@ -29006,10 +29011,10 @@ export const LIBRARIES = {
         }
       },
       "statement-lines": {
-        params: ["form_$2320","st_$2321"],
+        params: ["form_$2321","st_$2322"],
         rest: null,
         constants: [intern("if"), intern("if")],
-        span: {"filename":"emit.scm","line":687,"column":1,"endLine":697,"endColumn":62},
+        span: {"filename":"emit.scm","line":694,"column":1,"endLine":704,"endColumn":62},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $MAKES = R.RECORD_MAKES, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "eq?")).v;
@@ -29092,7 +29097,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25, $t27, $t28, $t29, $t30, $t31, $t32, $t33, $t34, $t35, $t36, $t37, $t38, $t39, $t40, $t42, $t43, $t44, $t45, $t46, $t47, $t48, $t49, $t50, $t51, $t52, $t53, $t54, $t55, $t56, $t57, $t58, $t59, $t60, $t61, $t62, $t63, $t64, $t65, $t66, $t67, $t68, lines, $t69, $t70, $t71, scope, $t72, $t73, $t74, $t75, $t76, $t77;
           if (arguments.length !== 2) R.wrongArity("statement-lines", 2, false, arguments.length);
           const $d = $stack.room - 88;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [form, st]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [form, st]);
           $t0 = st instanceof R.Cons ? (st.car) : R.callBinding((C1.v ?? G1()), [st]);
           $t1 = ($t0 === K[1]);
           if ($t1 !== false) {
@@ -29486,10 +29491,10 @@ export const LIBRARIES = {
         }
       },
       "spanned": {
-        params: ["text_$2326","span_$2327"],
+        params: ["text_$2327","span_$2328"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":705,"column":1,"endLine":705,"endColumn":61},
+        span: {"filename":"emit.scm","line":712,"column":1,"endLine":712,"endColumn":61},
         make: (R, E, K) => {
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "cons")).v;
         const $proc = { "spanned": function (text, span) {
@@ -29522,10 +29527,10 @@ export const LIBRARIES = {
         }
       },
       "render-items": {
-        params: ["items_$2328"],
+        params: ["items_$2329"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":743,"column":1,"endLine":758,"endColumn":55},
+        span: {"filename":"emit.scm","line":750,"column":1,"endLine":765,"endColumn":55},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $vectorRef = R.vectorRef, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "cons")).v;
@@ -29550,7 +29555,7 @@ export const LIBRARIES = {
             let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12;
             if (arguments.length !== 4) R.wrongArity("add", 4, false, arguments.length);
             const $d = $stack.room - 25;
-            if ($d < 0 && $stack.flushable) return $flush($fn0$js, [acc, indent, text, span]);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn0$js, [acc, indent, text, span]);
             $t0 = acc instanceof R.Cons ? (acc.car) : R.callBinding((C1.v ?? G1()), [acc]);
             if ($t0 !== false) {
               $t2 = (C2.v ?? G2());
@@ -29633,7 +29638,7 @@ export const LIBRARIES = {
             let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24;
             if (arguments.length !== 2) R.wrongArity("anonymous", 2, false, arguments.length);
             const $d = $stack.room - 35;
-            if ($d < 0 && $stack.flushable) return $flush($fn2_0$js, [item, acc]);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn2_0$js, [item, acc]);
             $t0 = (typeof item === 'string' || item instanceof R.SchemeString);
             if ($t0 !== false) {
               $t1 = add[0];
@@ -29768,7 +29773,7 @@ export const LIBRARIES = {
           let add, walk, $t1, $t3, $t4, $t5, $t6, $t7, $t8, $t9, acc, $t10, x, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19;
           if (arguments.length !== 1) R.wrongArity("render-items", 1, false, arguments.length);
           const $d = $stack.room - 31;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [items]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [items]);
           add = [undefined];
           walk = [undefined];
           $t1 = $mk$fn0();
@@ -29872,10 +29877,10 @@ export const LIBRARIES = {
         }
       },
       "render-items-with-ranges": {
-        params: ["items_$2340"],
+        params: ["items_$2341"],
         rest: null,
         constants: [intern("unknown"), intern("unknown")],
-        span: {"filename":"emit.scm","line":765,"column":1,"endLine":788,"endColumn":101},
+        span: {"filename":"emit.scm","line":772,"column":1,"endLine":795,"endColumn":101},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $vectorRef = R.vectorRef, $add = R.add, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $TESTS = R.RECORD_TESTS, $MAKES = R.RECORD_MAKES, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "eq?")).v;
@@ -29927,7 +29932,7 @@ export const LIBRARIES = {
             let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, r_2, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25, $t26, $t27, $t28, $t29, $t30, $t31, $t32, $t33, $t34, $t35, $t36, $t37, $t38;
             if (arguments.length !== 5) R.wrongArity("line", 5, false, arguments.length);
             const $d = $stack.room - 53;
-            if ($d < 0 && $stack.flushable) return $flush($fn0$js, [r, indent, text, span, scope]);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn0$js, [r, indent, text, span, scope]);
             $t0 = (C1.v ?? G1());
             $t1 = $t0?.[$READS] === "scope" && r instanceof $t0[$RTYPE] ? (($t2 = r["scope"]), typeof $t2 === 'number' ? R.storedToScheme(r, "scope", $t2) : $t2) : R.callBinding($t0, [r]);
             $t3 = (scope === $t1);
@@ -30071,7 +30076,7 @@ export const LIBRARIES = {
             let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25, $t26, $t27, $t28, $t29, $t30, $t31, $t32, $t33, $t34, $t35, $t36, $t37, $t38, $t39, $t40, start, $t41, $t42, $t43, $t44, $t45, $t46, $t47, $t48, $t49, $t50, $t51, $t52, $t53, $t54, inside, $t55, $t56, $t57, $t58, $t59, $t60, $t61, $t62, $t63, $t64, $t65, $t66, $t67, $t68;
             if (arguments.length !== 2) R.wrongArity("anonymous", 2, false, arguments.length);
             const $d = $stack.room - 81;
-            if ($d < 0 && $stack.flushable) return $flush($fn2_0$js, [item, r]);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn2_0$js, [item, r]);
             $t0 = (typeof item === 'string' || item instanceof R.SchemeString);
             if ($t0 !== false) {
               $t1 = line[0];
@@ -30352,7 +30357,7 @@ export const LIBRARIES = {
           let line, walk, $t1, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, r, $t12, x, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25, $t26, $t27, $t28, $t29, $t30, $t31, $t32;
           if (arguments.length !== 1) R.wrongArity("render-items-with-ranges", 1, false, arguments.length);
           const $d = $stack.room - 44;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [items]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [items]);
           line = [undefined];
           walk = [undefined];
           $t1 = $mk$fn0();
@@ -30486,10 +30491,10 @@ export const LIBRARIES = {
         }
       },
       "open-blocks": {
-        params: ["r_$2357"],
+        params: ["r_$2358"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":795,"column":1,"endLine":796,"endColumn":62},
+        span: {"filename":"emit.scm","line":802,"column":1,"endLine":803,"endColumn":62},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "length")).v;
@@ -30501,7 +30506,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10;
           if (arguments.length !== 1) R.wrongArity("open-blocks", 1, false, arguments.length);
           const $d = $stack.room - 20;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [r]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [r]);
           $t0 = (C0.v ?? G0());
           $t1 = (C1.v ?? G1());
           $t2 = (C2.v ?? G2());
@@ -30550,10 +30555,10 @@ export const LIBRARIES = {
         }
       },
       "open-ranged": {
-        params: ["r_$2358","item_$2359","start_$2360"],
+        params: ["r_$2359","item_$2360","start_$2361"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":806,"column":1,"endLine":812,"endColumn":91},
+        span: {"filename":"emit.scm","line":813,"column":1,"endLine":819,"endColumn":91},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "null?")).v;
@@ -30568,7 +30573,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, scopes, r_2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18;
           if (arguments.length !== 3) R.wrongArity("open-ranged", 3, false, arguments.length);
           const $d = $stack.room - 32;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [r, item, start]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [r, item, start]);
           $t0 = (C6.v ?? G6());
           $t1 = $t0?.[$READS] === "scopes" && item instanceof $t0[$RTYPE] ? (($t2 = item["scopes"]), typeof $t2 === 'number' ? R.storedToScheme(item, "scopes", $t2) : $t2) : R.callBinding($t0, [item]);
           scopes = $t1;
@@ -30662,10 +30667,10 @@ export const LIBRARIES = {
         }
       },
       "opening": {
-        params: ["r_$2364","scope_$2365","binder_$2366","frame?_$2367","block?_$2368","start_$2369"],
+        params: ["r_$2365","scope_$2366","binder_$2367","frame?_$2368","block?_$2369","start_$2370"],
         rest: null,
         constants: [intern("unknown"), intern("unknown")],
-        span: {"filename":"emit.scm","line":824,"column":1,"endLine":827,"endColumn":50},
+        span: {"filename":"emit.scm","line":831,"column":1,"endLine":834,"endColumn":50},
         make: (R, E, K) => {
         const $READS = R.RECORD_READS, $MAKES = R.RECORD_MAKES, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "make-rendering")).v;
@@ -30726,10 +30731,10 @@ export const LIBRARIES = {
         }
       },
       "close-ranges": {
-        params: ["r_$2370","n_$2371"],
+        params: ["r_$2371","n_$2372"],
         rest: null,
         constants: [intern("unknown"), intern("unknown")],
-        span: {"filename":"emit.scm","line":835,"column":1,"endLine":845,"endColumn":22},
+        span: {"filename":"emit.scm","line":842,"column":1,"endLine":852,"endColumn":22},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $sub = R.sub, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $MAKES = R.RECORD_MAKES, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "zero?")).v;
@@ -30753,7 +30758,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, range, $t14, $t15, $t16, $t17, outer, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25, $t26, $t27, $t28, $t29, $t30, $t31, $t32, $t33, $t34, $t35, $t36, $t37, $t38, $t39, $t40, $t41, $t42, $t43, $t44, $t45, $t46, $t47, $t48, $t49, $t50, $t51;
           if (arguments.length !== 2) R.wrongArity("close-ranges", 2, false, arguments.length);
           const $d = $stack.room - 64;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [r, n]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [r, n]);
           $loop: for (;;) {
             $t0 = (C0.v ?? G0());
             if (typeof $t0 !== 'function') $notProc($t0);
@@ -30930,10 +30935,10 @@ export const LIBRARIES = {
         }
       },
       "enter-scope": {
-        params: ["r_$2374","scope_$2375"],
+        params: ["r_$2375","scope_$2376"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":856,"column":1,"endLine":867,"endColumn":32},
+        span: {"filename":"emit.scm","line":863,"column":1,"endLine":874,"endColumn":32},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $add = R.add, $sub = R.sub, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "rendering-open")).v;
@@ -31112,7 +31117,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, open, $t3, $t4, $t5, $t6, $t7, $t8, $t9, blocks, $t11, $t12, $t13, $t14, function_, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, wanted, count, $t24, $t25, $t26, $t27, kept, $t28, $t30, $t31, $t32, $t33, $t34, $t35, $t36, $t37, $t38, $t39, $t40, $t41, $t42, $t43;
           if (arguments.length !== 2) R.wrongArity("enter-scope", 2, false, arguments.length);
           const $d = $stack.room - 57;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [r, scope]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [r, scope]);
           $t0 = (C0.v ?? G0());
           $t1 = $t0?.[$READS] === "open" && r instanceof $t0[$RTYPE] ? (($t2 = r["open"]), typeof $t2 === 'number' ? R.storedToScheme(r, "open", $t2) : $t2) : R.callBinding($t0, [r]);
           open = $t1;
@@ -31326,10 +31331,10 @@ export const LIBRARIES = {
         }
       },
       "runtime": {
-        params: ["form_$2388","name_$2389"],
+        params: ["form_$2389","name_$2390"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":924,"column":1,"endLine":928,"endColumn":28},
+        span: {"filename":"emit.scm","line":931,"column":1,"endLine":935,"endColumn":28},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $WRITES = R.RECORD_WRITES, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "form-unit")).v;
@@ -31344,7 +31349,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, u, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19;
           if (arguments.length !== 2) R.wrongArity("runtime", 2, false, arguments.length);
           const $d = $stack.room - 31;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [form, name]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [form, name]);
           $t0 = (C0.v ?? G0());
           $t1 = $t0?.[$READS] === "unit" && form instanceof $t0[$RTYPE] ? (($t2 = form["unit"]), typeof $t2 === 'number' ? R.storedToScheme(form, "unit", $t2) : $t2) : R.callBinding($t0, [form]);
           u = $t1;
@@ -31422,10 +31427,10 @@ export const LIBRARIES = {
         }
       },
       "global-read": {
-        params: ["u_$2391","name_$2392"],
+        params: ["u_$2392","name_$2393"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":950,"column":1,"endLine":953,"endColumn":61},
+        span: {"filename":"emit.scm","line":957,"column":1,"endLine":960,"endColumn":61},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "assq")).v;
@@ -31439,7 +31444,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, temp, $t3, $t4, $t5, $t6, i, $t7, $t8;
           if (arguments.length !== 2) R.wrongArity("global-read", 2, false, arguments.length);
           const $d = $stack.room - 21;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [u, name]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [u, name]);
           $t0 = (C0.v ?? G0());
           if (typeof $t0 !== 'function') $notProc($t0);
           $t1 = $t0[$RAW];
@@ -31510,10 +31515,10 @@ export const LIBRARIES = {
         }
       },
       "global-index": {
-        params: ["u_$2395","name_$2396"],
+        params: ["u_$2396","name_$2397"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":961,"column":1,"endLine":963,"endColumn":55},
+        span: {"filename":"emit.scm","line":968,"column":1,"endLine":970,"endColumn":55},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "weak-table-ref")).v;
@@ -31524,7 +31529,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, $t5, $t6, x, $t7, $t8;
           if (arguments.length !== 2) R.wrongArity("global-index", 2, false, arguments.length);
           const $d = $stack.room - 20;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [u, name]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [u, name]);
           $t0 = (C0.v ?? G0());
           $t1 = (C1.v ?? G1());
           $t2 = $t1?.[$READS] === "global-indices" && u instanceof $t1[$RTYPE] ? (($t3 = u["global-indices"]), typeof $t3 === 'number' ? R.storedToScheme(u, "global-indices", $t3) : $t3) : R.callBinding($t1, [u]);
@@ -31579,10 +31584,10 @@ export const LIBRARIES = {
         }
       },
       "global-indices": {
-        params: ["globals_$2398"],
+        params: ["globals_$2399"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":972,"column":1,"endLine":976,"endColumn":12},
+        span: {"filename":"emit.scm","line":979,"column":1,"endLine":983,"endColumn":12},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "make-weak-table")).v;
@@ -31601,7 +31606,7 @@ export const LIBRARIES = {
             let $t0, $t1, $t2, $t3, $t4, $t5;
             if (arguments.length !== 2) R.wrongArity("anonymous", 2, false, arguments.length);
             const $d = $stack.room - 16;
-            if ($d < 0 && $stack.flushable) return $flush($fn4$js, [g, i]);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn4$js, [g, i]);
             $t0 = (C2.v ?? G2());
             $t1 = (C3.v ?? G3());
             if (typeof $t1 !== 'function') $notProc($t1);
@@ -31644,7 +31649,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, table, $t3, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15;
           if (arguments.length !== 1) R.wrongArity("global-indices", 1, false, arguments.length);
           const $d = $stack.room - 25;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [globals]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [globals]);
           $t0 = (C0.v ?? G0());
           if (typeof $t0 !== 'function') $notProc($t0);
           $t1 = $t0[$RAW];
@@ -31745,10 +31750,10 @@ export const LIBRARIES = {
         }
       },
       "constant": {
-        params: ["u_$2402","v_$2403"],
+        params: ["u_$2403","v_$2404"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":989,"column":1,"endLine":1007,"endColumn":63},
+        span: {"filename":"emit.scm","line":996,"column":1,"endLine":1014,"endColumn":63},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $le = R.le, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $WRITES = R.RECORD_WRITES, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "null?")).v;
@@ -31778,7 +31783,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25, $t26, $t27, $t28, $t29, $t30, $t31, $t32, $t33, $t34, $t35, $t36, $t37, $t38, $t39, $t40, $t41, $t42, $t43, $t44, index, $t45, $t46, $t47, $t48, $t49, $t50, $t51, $t52, $t53, $t54, $t55, $t56, $t57;
           if (arguments.length !== 2) R.wrongArity("constant", 2, false, arguments.length);
           const $d = $stack.room - 69;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [u, v]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [u, v]);
           $t0 = (v === null);
           if ($t0 !== false) {
             return "null";
@@ -32097,10 +32102,10 @@ export const LIBRARIES = {
         }
       },
       "new-form": {
-        params: ["name_$2405","ir_$2406","u_$2407","mode_$2408","path_$2409"],
+        params: ["name_$2406","ir_$2407","u_$2408","mode_$2409","path_$2410"],
         rest: null,
         constants: [intern("fast"), intern("fast")],
-        span: {"filename":"emit.scm","line":1075,"column":1,"endLine":1077,"endColumn":73},
+        span: {"filename":"emit.scm","line":1082,"column":1,"endLine":1084,"endColumn":73},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $MAKES = R.RECORD_MAKES, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "make-form")).v;
@@ -32112,7 +32117,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11;
           if (arguments.length !== 5) R.wrongArity("new-form", 5, false, arguments.length);
           const $d = $stack.room - 25;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [name, ir, u, mode, path]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [name, ir, u, mode, path]);
           $t0 = (C0.v ?? G0());
           $t1 = (mode === K[1]);
           if ($t1 !== false) {
@@ -32174,10 +32179,10 @@ export const LIBRARIES = {
         }
       },
       "twin?": {
-        params: ["form_$2410"],
+        params: ["form_$2411"],
         rest: null,
         constants: [intern("twin"), intern("twin")],
-        span: {"filename":"emit.scm","line":1079,"column":1,"endLine":1079,"endColumn":51},
+        span: {"filename":"emit.scm","line":1086,"column":1,"endLine":1086,"endColumn":51},
         make: (R, E, K) => {
         const $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "eq?")).v;
@@ -32208,10 +32213,10 @@ export const LIBRARIES = {
         }
       },
       "plan-of": {
-        params: ["form_$2411"],
+        params: ["form_$2412"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":1080,"column":1,"endLine":1080,"endColumn":53},
+        span: {"filename":"emit.scm","line":1087,"column":1,"endLine":1087,"endColumn":53},
         make: (R, E, K) => {
         const $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "unit-plan")).v;
@@ -32244,10 +32249,10 @@ export const LIBRARIES = {
         }
       },
       "statement-span": {
-        params: ["st_$2412"],
+        params: ["st_$2413"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":1097,"column":1,"endLine":1097,"endColumn":65},
+        span: {"filename":"emit.scm","line":1104,"column":1,"endLine":1104,"endColumn":65},
         make: (R, E, K) => {
         const $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "weak-table-ref")).v;
@@ -32275,10 +32280,10 @@ export const LIBRARIES = {
         }
       },
       "statement-scope": {
-        params: ["st_$2413"],
+        params: ["st_$2414"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":1111,"column":1,"endLine":1111,"endColumn":67},
+        span: {"filename":"emit.scm","line":1118,"column":1,"endLine":1118,"endColumn":67},
         make: (R, E, K) => {
         const $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "weak-table-ref")).v;
@@ -32306,10 +32311,10 @@ export const LIBRARIES = {
         }
       },
       "emit!": {
-        params: ["form_$2414","st_$2415"],
+        params: ["form_$2415","st_$2416"],
         rest: null,
         constants: [intern("text"), intern("text")],
-        span: {"filename":"emit.scm","line":1122,"column":1,"endLine":1128,"endColumn":50},
+        span: {"filename":"emit.scm","line":1129,"column":1,"endLine":1135,"endColumn":50},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $WRITES = R.RECORD_WRITES, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "not")).v;
@@ -32330,7 +32335,7 @@ export const LIBRARIES = {
           let placing, $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, span, x, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25, $t26, $t27, $t28, $t29, $t30, $t31, $t32, $t33, $t34, $t35;
           if (arguments.length !== 2) R.wrongArity("emit!", 2, false, arguments.length);
           const $d = $stack.room - 49;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [form, st]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [form, st]);
           $t0 = st instanceof R.Cons ? (st.car) : R.callBinding((C2.v ?? G2()), [st]);
           $t1 = ($t0 === K[1]);
           $t2 = ($t1 === false);
@@ -32500,10 +32505,10 @@ export const LIBRARIES = {
         }
       },
       "with-node-placed": {
-        params: ["form_$2419","node_$2420","emit_$2421"],
+        params: ["form_$2420","node_$2421","emit_$2422"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":1143,"column":1,"endLine":1151,"endColumn":24},
+        span: {"filename":"emit.scm","line":1150,"column":1,"endLine":1158,"endColumn":24},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $WRITES = R.RECORD_WRITES, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "node-span")).v;
@@ -32517,7 +32522,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, span, $t3, $t4, $t5, $t6, $t7, $t8, outer, $t9, $t10, $t11, $t12, $t13, result, $t14, $t15, $t16, $t17, $t18, $t19, $t20;
           if (arguments.length !== 3) R.wrongArity("with-node-placed", 3, false, arguments.length);
           const $d = $stack.room - 35;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [form, node, emit]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [form, node, emit]);
           $t0 = (C0.v ?? G0());
           if (typeof $t0 !== 'function') $notProc($t0);
           $t1 = $t0[$RAW];
@@ -32625,10 +32630,10 @@ export const LIBRARIES = {
         }
       },
       "with-call-span": {
-        params: ["form_$2425","node_$2426","emit_$2427"],
+        params: ["form_$2426","node_$2427","emit_$2428"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":1163,"column":1,"endLine":1173,"endColumn":24},
+        span: {"filename":"emit.scm","line":1170,"column":1,"endLine":1180,"endColumn":24},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $WRITES = R.RECORD_WRITES, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "call-span")).v;
@@ -32642,7 +32647,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, span, $t3, $t4, $t5, $t6, $t7, $t8, outer, $t9, $t10, $t11, $t12, $t13, $t14, $t15, result, $t16, $t17;
           if (arguments.length !== 3) R.wrongArity("with-call-span", 3, false, arguments.length);
           const $d = $stack.room - 32;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [form, node, emit]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [form, node, emit]);
           $t0 = (C0.v ?? G0());
           if (typeof $t0 !== 'function') $notProc($t0);
           $t1 = $t0[$RAW];
@@ -32737,10 +32742,10 @@ export const LIBRARIES = {
         }
       },
       "with-scope-of": {
-        params: ["form_$2431","node_$2432","emit_$2433"],
+        params: ["form_$2432","node_$2433","emit_$2434"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":1183,"column":1,"endLine":1191,"endColumn":24},
+        span: {"filename":"emit.scm","line":1190,"column":1,"endLine":1198,"endColumn":24},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $WRITES = R.RECORD_WRITES, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "scope-of-node")).v;
@@ -32755,7 +32760,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, scope, $t10, $t11, $t12, $t13, $t14, $t15, outer, $t16, $t17, $t18, $t19, $t20, result, $t21, $t22;
           if (arguments.length !== 3) R.wrongArity("with-scope-of", 3, false, arguments.length);
           const $d = $stack.room - 37;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [form, node, emit]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [form, node, emit]);
           $t0 = (C0.v ?? G0());
           $t1 = (C1.v ?? G1());
           $t2 = (C2.v ?? G2());
@@ -32854,10 +32859,10 @@ export const LIBRARIES = {
         }
       },
       "declare!": {
-        params: ["form_$2437","sym_$2438"],
+        params: ["form_$2438","sym_$2439"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":1199,"column":1,"endLine":1201,"endColumn":66},
+        span: {"filename":"emit.scm","line":1206,"column":1,"endLine":1208,"endColumn":66},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $WRITES = R.RECORD_WRITES, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "not")).v;
@@ -32870,7 +32875,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13;
           if (arguments.length !== 2) R.wrongArity("declare!", 2, false, arguments.length);
           const $d = $stack.room - 24;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [form, sym]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [form, sym]);
           $t0 = (C1.v ?? G1());
           $t1 = (C2.v ?? G2());
           $t2 = $t1?.[$READS] === "declared" && form instanceof $t1[$RTYPE] ? (($t3 = form["declared"]), typeof $t3 === 'number' ? R.storedToScheme(form, "declared", $t3) : $t3) : R.callBinding($t1, [form]);
@@ -32933,10 +32938,10 @@ export const LIBRARIES = {
         }
       },
       "next-number!": {
-        params: ["form_$2439"],
+        params: ["form_$2440"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":1209,"column":1,"endLine":1212,"endColumn":8},
+        span: {"filename":"emit.scm","line":1216,"column":1,"endLine":1219,"endColumn":8},
         make: (R, E, K) => {
         const $add = R.add, $READS = R.RECORD_READS, $WRITES = R.RECORD_WRITES, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "form-counter")).v;
@@ -32976,10 +32981,10 @@ export const LIBRARIES = {
         }
       },
       "temp!": {
-        params: ["form_$2441"],
+        params: ["form_$2442"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":1221,"column":1,"endLine":1224,"endColumn":10},
+        span: {"filename":"emit.scm","line":1228,"column":1,"endLine":1231,"endColumn":10},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $WRITES = R.RECORD_WRITES, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "string->symbol")).v;
@@ -32997,7 +33002,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, sym, $t16, $t17, $t18, $t19, $t20, $t21;
           if (arguments.length !== 1) R.wrongArity("temp!", 1, false, arguments.length);
           const $d = $stack.room - 32;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [form]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [form]);
           $t0 = (C0.v ?? G0());
           $t1 = (C1.v ?? G1());
           $t2 = "$t";
@@ -33110,10 +33115,10 @@ export const LIBRARIES = {
         }
       },
       "scratch!": {
-        params: ["form_$2443"],
+        params: ["form_$2444"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":1235,"column":1,"endLine":1235,"endColumn":55},
+        span: {"filename":"emit.scm","line":1242,"column":1,"endLine":1242,"endColumn":55},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "symbol->string")).v;
@@ -33123,7 +33128,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, $t5;
           if (arguments.length !== 1) R.wrongArity("scratch!", 1, false, arguments.length);
           const $d = $stack.room - 15;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [form]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [form]);
           $t0 = (C0.v ?? G0());
           $t1 = (C1.v ?? G1());
           if (typeof $t1 !== 'function') $notProc($t1);
@@ -33164,10 +33169,10 @@ export const LIBRARIES = {
         }
       },
       "nested-name!": {
-        params: ["form_$2444"],
+        params: ["form_$2445"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":1246,"column":1,"endLine":1250,"endColumn":45},
+        span: {"filename":"emit.scm","line":1253,"column":1,"endLine":1257,"endColumn":45},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "number->string")).v;
@@ -33185,7 +33190,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, $t5, $t6, index, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, path, $t22, $t23, $t24, $t25;
           if (arguments.length !== 1) R.wrongArity("nested-name!", 1, false, arguments.length);
           const $d = $stack.room - 37;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [form]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [form]);
           $t0 = (C0.v ?? G0());
           $t1 = (C1.v ?? G1());
           if (typeof $t1 !== 'function') $notProc($t1);
@@ -33327,10 +33332,10 @@ export const LIBRARIES = {
         }
       },
       "collect-statements": {
-        params: ["form_$2447","thunk_$2448"],
+        params: ["form_$2448","thunk_$2449"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":1260,"column":1,"endLine":1271,"endColumn":19},
+        span: {"filename":"emit.scm","line":1267,"column":1,"endLine":1278,"endColumn":19},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $WRITES = R.RECORD_WRITES, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "form-out")).v;
@@ -33343,7 +33348,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, saved, $t3, $t4, $t5, placing, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, collected, $t20, $t21, $t22, $t23;
           if (arguments.length !== 2) R.wrongArity("collect-statements", 2, false, arguments.length);
           const $d = $stack.room - 37;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [form, thunk]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [form, thunk]);
           $t0 = (C0.v ?? G0());
           $t1 = $t0?.[$READS] === "out" && form instanceof $t0[$RTYPE] ? (($t2 = form["out"]), typeof $t2 === 'number' ? R.storedToScheme(form, "out", $t2) : $t2) : R.callBinding($t0, [form]);
           saved = $t1;
@@ -33444,10 +33449,10 @@ export const LIBRARIES = {
         }
       },
       "boxed-local?": {
-        params: ["form_$2452","name_$2453"],
+        params: ["form_$2453","name_$2454"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":1275,"column":1,"endLine":1275,"endColumn":63},
+        span: {"filename":"emit.scm","line":1282,"column":1,"endLine":1282,"endColumn":63},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "boxed?")).v;
@@ -33457,7 +33462,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, $t5;
           if (arguments.length !== 2) R.wrongArity("boxed-local?", 2, false, arguments.length);
           const $d = $stack.room - 16;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [form, name]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [form, name]);
           $t0 = (C0.v ?? G0());
           $t1 = (C1.v ?? G1());
           if (typeof $t1 !== 'function') $notProc($t1);
@@ -33498,10 +33503,10 @@ export const LIBRARIES = {
         }
       },
       "read-local": {
-        params: ["form_$2454","name_$2455"],
+        params: ["form_$2455","name_$2456"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":1284,"column":1,"endLine":1287,"endColumn":43},
+        span: {"filename":"emit.scm","line":1291,"column":1,"endLine":1294,"endColumn":43},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "boxed-local?")).v;
@@ -33517,7 +33522,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20;
           if (arguments.length !== 2) R.wrongArity("read-local", 2, false, arguments.length);
           const $d = $stack.room - 31;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [form, name]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [form, name]);
           $t0 = (C0.v ?? G0());
           if (typeof $t0 !== 'function') $notProc($t0);
           $t1 = $t0[$RAW];
@@ -33622,10 +33627,10 @@ export const LIBRARIES = {
         }
       },
       "bind-local": {
-        params: ["form_$2456","name_$2457","value_$2458"],
+        params: ["form_$2457","name_$2458","value_$2459"],
         rest: null,
         constants: [intern("assign"), intern("assign")],
-        span: {"filename":"emit.scm","line":1297,"column":1,"endLine":1300,"endColumn":65},
+        span: {"filename":"emit.scm","line":1304,"column":1,"endLine":1307,"endColumn":65},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "declare!")).v;
@@ -33643,7 +33648,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23;
           if (arguments.length !== 3) R.wrongArity("bind-local", 3, false, arguments.length);
           const $d = $stack.room - 35;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [form, name, value]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [form, name, value]);
           $t0 = (C0.v ?? G0());
           $t1 = (C1.v ?? G1());
           if (typeof $t1 !== 'function') $notProc($t1);
@@ -33793,10 +33798,10 @@ export const LIBRARIES = {
         }
       },
       "emit-define-boxes!": {
-        params: ["form_$2459","body_$2460"],
+        params: ["form_$2460","body_$2461"],
         rest: null,
         constants: [intern("assign"), intern("assign")],
-        span: {"filename":"emit.scm","line":1313,"column":1,"endLine":1319,"endColumn":36},
+        span: {"filename":"emit.scm","line":1320,"column":1,"endLine":1326,"endColumn":36},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "for-each")).v;
@@ -33821,7 +33826,7 @@ export const LIBRARIES = {
             let $t0, $t1, $t2, name, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25, $t26, $t27, $t28, $t29;
             if (arguments.length !== 1) R.wrongArity("anonymous", 1, false, arguments.length);
             const $d = $stack.room - 40;
-            if ($d < 0 && $stack.flushable) return $flush($fn1$js, [def]);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn1$js, [def]);
             $t0 = (C1.v ?? G1());
             if (typeof $t0 !== 'function') $notProc($t0);
             $t1 = $t0[$RAW];
@@ -34008,7 +34013,7 @@ export const LIBRARIES = {
           let $t0, $t2, $t3, $t4, $t5, $t6, $t7;
           if (arguments.length !== 2) R.wrongArity("emit-define-boxes!", 2, false, arguments.length);
           const $d = $stack.room - 17;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [form, body]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [form, body]);
           $t0 = (C0.v ?? G0());
           $t2 = $mk$fn1(form);
           $t3 = (C8.v ?? G8());
@@ -34051,10 +34056,10 @@ export const LIBRARIES = {
         }
       },
       "definitions-in": {
-        params: ["node_$2463"],
+        params: ["node_$2464"],
         rest: null,
         constants: [intern("lambda"), intern("define"), intern("lambda"), intern("define"), {library: ["scheme","control"]}],
-        span: {"filename":"emit.scm","line":1327,"column":1,"endLine":1331,"endColumn":60},
+        span: {"filename":"emit.scm","line":1334,"column":1,"endLine":1338,"endColumn":60},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "car")).v;
@@ -34071,7 +34076,7 @@ export const LIBRARIES = {
           let $t0, atom_key, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17;
           if (arguments.length !== 1) R.wrongArity("definitions-in", 1, false, arguments.length);
           const $d = $stack.room - 28;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [node]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [node]);
           $t0 = node instanceof R.Cons ? (node.car) : R.callBinding((C0.v ?? G0()), [node]);
           atom_key = $t0;
           $t1 = (atom_key === K[2]);
@@ -34178,10 +34183,10 @@ export const LIBRARIES = {
         }
       },
       "emit-value!": {
-        params: ["form_$2465","node_$2466"],
+        params: ["form_$2466","node_$2467"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":1344,"column":1,"endLine":1345,"endColumn":71},
+        span: {"filename":"emit.scm","line":1351,"column":1,"endLine":1352,"endColumn":71},
         make: (R, E, K) => {
         const $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "with-node-placed")).v;
@@ -34233,10 +34238,10 @@ export const LIBRARIES = {
         }
       },
       "emit-value-of!": {
-        params: ["form_$2467","node_$2468"],
+        params: ["form_$2468","node_$2469"],
         rest: null,
         constants: [intern("const"), intern("local"), intern("global"), intern("lambda"), intern("set"), intern("define"), intern("seq"), intern("if"), intern("let"), intern("letrec"), intern("capture"), intern("call"), intern("const"), intern("local"), intern("global"), intern("lambda"), intern("set"), intern("define"), intern("seq"), intern("if"), intern("let"), intern("letrec"), intern("capture"), intern("call"), {library: ["scheme","control"]}],
-        span: {"filename":"emit.scm","line":1353,"column":1,"endLine":1384,"endColumn":60},
+        span: {"filename":"emit.scm","line":1360,"column":1,"endLine":1391,"endColumn":60},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "car")).v;
@@ -34320,7 +34325,7 @@ export const LIBRARIES = {
             let $t0, $t1, $t2, $t3, $t4, $t5;
             if (arguments.length !== 0) R.wrongArity("anonymous", 0, false, arguments.length);
             const $d = $stack.room - 14;
-            if ($d < 0 && $stack.flushable) return $flush($fn108_0$js, []);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn108_0$js, []);
             $t0 = (C15.v ?? G15());
             $t1 = (C24.v ?? G24());
             if (typeof $t1 !== 'function') $notProc($t1);
@@ -34388,7 +34393,7 @@ export const LIBRARIES = {
             let $t0, $t1, $t2, $t3, $t4, $t5;
             if (arguments.length !== 0) R.wrongArity("anonymous", 0, false, arguments.length);
             const $d = $stack.room - 14;
-            if ($d < 0 && $stack.flushable) return $flush($fn130$js, []);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn130$js, []);
             $t0 = (C15.v ?? G15());
             $t1 = (C24.v ?? G24());
             if (typeof $t1 !== 'function') $notProc($t1);
@@ -34432,7 +34437,7 @@ export const LIBRARIES = {
             let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8;
             if (arguments.length !== 0) R.wrongArity("anonymous", 0, false, arguments.length);
             const $d = $stack.room - 17;
-            if ($d < 0 && $stack.flushable) return $flush($fn135$js, []);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn135$js, []);
             $t0 = (C27.v ?? G27());
             if (typeof $t0 !== 'function') $notProc($t0);
             $t1 = $t0[$RAW];
@@ -34496,7 +34501,7 @@ export const LIBRARIES = {
             let $t0, $t1, $t2, x, $t3, $t4;
             if (arguments.length !== 0) R.wrongArity("anonymous", 0, false, arguments.length);
             const $d = $stack.room - 14;
-            if ($d < 0 && $stack.flushable) return $flush($fn143$js, []);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn143$js, []);
             $t0 = (C30.v ?? G30());
             if (typeof $t0 !== 'function') $notProc($t0);
             $t1 = $t0[$RAW];
@@ -34547,7 +34552,7 @@ export const LIBRARIES = {
           let $t0, atom_key, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25, $t26, $t27, $t28, $t29, $t30, $t31, $t32, $t33, $t34, $t35, $t36, $t37, $t38, $t39, $t40, $t41, $t42, $t43, $t44, $t45, $t46, $t47, $t48, $t49, $t50, $t51, $t52, $t53, $t54, $t55, $t56, $t57, $t58, $t59, $t60, $t61, $t62, $t63, $t64, $t65, $t66, $t67, $t69, $t70, $t71, $t72, $t73, $t74, $t75, $t76, $t77, $t78, $t79, $t80, $t81, $t82, $t83, $t84, $t85, $t86, $t87, $t88, $t89, $t90, $t91, $t92, $t93, $t94, $t95, $t96, $t97, $t98, $t99, $t100, $t101, $t102, $t103, $t104, $t105, $t106, $t107, $t109, $t110, $t111, $t112, $t113, $t114, $t115, $t116, $t117, $t118, init, $t119, $t120, $t121, $t122, $t123, $t124, $t125, $t126, $t127, $t128, $t129, $t131, $t132, $t133, $t134, $t136, $t137, $t138, $t139, $t140, $t141, $t142, $t144, $t145, $t146, $t147, $t148, $t149, $t150, $t151;
           if (arguments.length !== 2) R.wrongArity("emit-value-of!", 2, false, arguments.length);
           const $d = $stack.room - 159;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [form, node]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [form, node]);
           $t0 = node instanceof R.Cons ? (node.car) : R.callBinding((C0.v ?? G0()), [node]);
           atom_key = $t0;
           $t1 = (atom_key === K[12]);
@@ -35226,10 +35231,10 @@ export const LIBRARIES = {
         }
       },
       "emit-operands!": {
-        params: ["form_$2474","nodes_$2475"],
+        params: ["form_$2475","nodes_$2476"],
         rest: null,
         constants: [intern("assign"), intern("assign")],
-        span: {"filename":"emit.scm","line":1407,"column":1,"endLine":1418,"endColumn":32},
+        span: {"filename":"emit.scm","line":1414,"column":1,"endLine":1425,"endColumn":32},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "null?")).v;
@@ -35257,7 +35262,7 @@ export const LIBRARIES = {
           let nodes_2, acc, $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, expr, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, t, $t21, $t22, $t23, $t24, $t25, $t26, $t27, $t28, $t29, $t30, $t31, $t32, $t33, $t34, $t35, $t36, $t37, $t38;
           if (arguments.length !== 2) R.wrongArity("emit-operands!", 2, false, arguments.length);
           const $d = $stack.room - 53;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [form, nodes]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [form, nodes]);
           nodes_2 = nodes;
           acc = null;
           $loop1: for (;;) {
@@ -35494,10 +35499,10 @@ export const LIBRARIES = {
         }
       },
       "effectful?": {
-        params: ["node_$2481"],
+        params: ["node_$2482"],
         rest: null,
         constants: [new Cons(intern("const"), new Cons(intern("local"), new Cons(intern("global"), new Cons(intern("lambda"), null)))), new Cons(intern("const"), new Cons(intern("local"), new Cons(intern("global"), new Cons(intern("lambda"), null))))],
-        span: {"filename":"emit.scm","line":1426,"column":1,"endLine":1427,"endColumn":56},
+        span: {"filename":"emit.scm","line":1433,"column":1,"endLine":1434,"endColumn":56},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "not")).v;
@@ -35508,7 +35513,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, $t5;
           if (arguments.length !== 1) R.wrongArity("effectful?", 1, false, arguments.length);
           const $d = $stack.room - 15;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [node]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [node]);
           $t0 = (C1.v ?? G1());
           $t1 = node instanceof R.Cons ? (node.car) : R.callBinding((C2.v ?? G2()), [node]);
           $t2 = $t0;
@@ -35551,10 +35556,10 @@ export const LIBRARIES = {
         }
       },
       "emit-closure!": {
-        params: ["form_$2482","lam_$2483"],
+        params: ["form_$2483","lam_$2484"],
         rest: null,
         constants: [intern("assign"), intern("assign")],
-        span: {"filename":"emit.scm","line":1435,"column":1,"endLine":1442,"endColumn":18},
+        span: {"filename":"emit.scm","line":1442,"column":1,"endLine":1449,"endColumn":18},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "nested-name!")).v;
@@ -35608,7 +35613,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, named, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, factory, $t12, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, args, $t25, $t26, $t27, result, $t28, $t29, $t30, $t31, $t32, $t33, $t34, $t35, $t36, $t37, $t38, $t39, $t40, $t41, $t42, $t43, $t44, $t45, $t46, $t47, $t48, $t49, $t50, $t51, $t52;
           if (arguments.length !== 2) R.wrongArity("emit-closure!", 2, false, arguments.length);
           const $d = $stack.room - 66;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [form, lam]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [form, lam]);
           $t0 = (C0.v ?? G0());
           if (typeof $t0 !== 'function') $notProc($t0);
           $t1 = $t0[$RAW];
@@ -35881,10 +35886,10 @@ export const LIBRARIES = {
         }
       },
       "join-exprs": {
-        params: ["exprs_$2489","separator_$2490"],
+        params: ["exprs_$2490","separator_$2491"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":1450,"column":1,"endLine":1453,"endColumn":77},
+        span: {"filename":"emit.scm","line":1457,"column":1,"endLine":1460,"endColumn":77},
         make: (R, E, K) => {
         const $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "null?")).v;
@@ -35955,10 +35960,10 @@ export const LIBRARIES = {
         }
       },
       "emit-assignment!": {
-        params: ["form_$2493","node_$2494"],
+        params: ["form_$2494","node_$2495"],
         rest: null,
         constants: [intern("assign"), intern("eval"), intern("eval"), intern("assign"), intern("eval"), intern("eval")],
-        span: {"filename":"emit.scm","line":1461,"column":1,"endLine":1471,"endColumn":23},
+        span: {"filename":"emit.scm","line":1468,"column":1,"endLine":1478,"endColumn":23},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "emit-value!")).v;
@@ -35997,7 +36002,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, $t5, $t6, value, $t7, $t8, $t9, name, $t10, $t11, $t12, u, $t13, $t14, $t15, $t16, $t17, $t18, $t19, library, $t20, $t21, $t22, $t23, $t24, $t25, $t26, $t27, $t28, $t29, $t30, $t31, $t32, $t33, $t34, $t35, $t36, $t37, $t38, $t39, $t40, $t41, $t42, $t43, $t44, $t45, $t46, $t47, $t48, $t49, $t50, $t51, $t52, $t53, $t54, $t55, $t56, $t57, $t58, $t59, $t60, $t61, $t62, $t63, $t64, $t65, $t66, $t67, $t68, $t69, $t70, $t71, $t72, $t73, $t74, $t75, $t76, $t77, $t78, $t79, $t80;
           if (arguments.length !== 2) R.wrongArity("emit-assignment!", 2, false, arguments.length);
           const $d = $stack.room - 95;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [form, node]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [form, node]);
           $t0 = (C0.v ?? G0());
           $t1 = (C1.v ?? G1());
           if (typeof $t1 !== 'function') $notProc($t1);
@@ -36432,10 +36437,10 @@ export const LIBRARIES = {
         }
       },
       "emit-definition!": {
-        params: ["form_$2499","node_$2500"],
+        params: ["form_$2500","node_$2501"],
         rest: null,
         constants: [intern("assign"), intern("assign")],
-        span: {"filename":"emit.scm","line":1481,"column":1,"endLine":1490,"endColumn":23},
+        span: {"filename":"emit.scm","line":1488,"column":1,"endLine":1497,"endColumn":23},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "cadr")).v;
@@ -36463,7 +36468,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, name, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, value, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25, $t26, $t27, $t28, $t29, $t30, $t31, $t32, $t33, $t34, $t35, value_2, $t36, $t37, $t38, $t39, $t40, $t41, $t42, $t43, $t44, $t45, $t46, $t47, $t48, $t49, $t50, $t51;
           if (arguments.length !== 2) R.wrongArity("emit-definition!", 2, false, arguments.length);
           const $d = $stack.room - 65;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [form, node]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [form, node]);
           $t0 = (C0.v ?? G0());
           if (typeof $t0 !== 'function') $notProc($t0);
           $t1 = $t0[$RAW];
@@ -36771,10 +36776,10 @@ export const LIBRARIES = {
         }
       },
       "emit-letrec-bindings!": {
-        params: ["form_$2504","node_$2505"],
+        params: ["form_$2505","node_$2506"],
         rest: null,
         constants: [intern("assign"), intern("assign"), intern("assign"), intern("assign")],
-        span: {"filename":"emit.scm","line":1504,"column":1,"endLine":1518,"endColumn":36},
+        span: {"filename":"emit.scm","line":1511,"column":1,"endLine":1525,"endColumn":36},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "cadr")).v;
@@ -36805,7 +36810,7 @@ export const LIBRARIES = {
             let $t0, $t1, $t2, $t3, $t4, $t5;
             if (arguments.length !== 1) R.wrongArity("anonymous", 1, false, arguments.length);
             const $d = $stack.room - 15;
-            if ($d < 0 && $stack.flushable) return $flush($fn3$js, [name]);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn3$js, [name]);
             $t0 = (C2.v ?? G2());
             $t1 = (C3.v ?? G3());
             if (typeof $t1 !== 'function') $notProc($t1);
@@ -36849,7 +36854,7 @@ export const LIBRARIES = {
             let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19;
             if (arguments.length !== 1) R.wrongArity("anonymous", 1, false, arguments.length);
             const $d = $stack.room - 29;
-            if ($d < 0 && $stack.flushable) return $flush($fn8$js, [name]);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn8$js, [name]);
             $t0 = (C4.v ?? G4());
             if (typeof $t0 !== 'function') $notProc($t0);
             $t1 = $t0[$RAW];
@@ -36977,7 +36982,7 @@ export const LIBRARIES = {
             let $t0, $t1, $t2, value, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25, $t26, $t27;
             if (arguments.length !== 2) R.wrongArity("anonymous", 2, false, arguments.length);
             const $d = $stack.room - 39;
-            if ($d < 0 && $stack.flushable) return $flush($fn14$js, [name, init]);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn14$js, [name, init]);
             $t0 = (C8.v ?? G8());
             if (typeof $t0 !== 'function') $notProc($t0);
             $t1 = $t0[$RAW];
@@ -37149,7 +37154,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, names, $t4, $t5, $t6, $t7, $t9, $t10, $t11, $t12, $t13, $t15, $t16, $t17, $t18, $t19, $t20;
           if (arguments.length !== 2) R.wrongArity("emit-letrec-bindings!", 2, false, arguments.length);
           const $d = $stack.room - 29;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [form, node]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [form, node]);
           $t0 = (C0.v ?? G0());
           if (typeof $t0 !== 'function') $notProc($t0);
           $t1 = $t0[$RAW];
@@ -37256,10 +37261,10 @@ export const LIBRARIES = {
         }
       },
       "emit-value-if!": {
-        params: ["form_$2512","node_$2513"],
+        params: ["form_$2513","node_$2514"],
         rest: null,
         constants: [intern("assign"), intern("assign"), intern("if"), intern("if")],
-        span: {"filename":"emit.scm","line":1527,"column":1,"endLine":1538,"endColumn":18},
+        span: {"filename":"emit.scm","line":1534,"column":1,"endLine":1545,"endColumn":18},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "emit-value!")).v;
@@ -37287,7 +37292,7 @@ export const LIBRARIES = {
             let $t0, $t1, $t2, value, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12;
             if (arguments.length !== 0) R.wrongArity("anonymous", 0, false, arguments.length);
             const $d = $stack.room - 22;
-            if ($d < 0 && $stack.flushable) return $flush($fn10_0$js, []);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn10_0$js, []);
             $t0 = (C0.v ?? G0());
             if (typeof $t0 !== 'function') $notProc($t0);
             $t1 = $t0[$RAW];
@@ -37394,7 +37399,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, $t5, $t6, test, $t7, $t8, $t9, result, $t11, arm, $t12, $t13, $t14, $t15, $t16, $t17, then, $t18, $t19, $t20, $t21, $t22, $t23, other, $t24, $t25, $t26, $t27, $t28, $t29, $t30, $t31, $t32;
           if (arguments.length !== 2) R.wrongArity("emit-value-if!", 2, false, arguments.length);
           const $d = $stack.room - 47;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [form, node]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [form, node]);
           $t0 = (C0.v ?? G0());
           $t1 = (C1.v ?? G1());
           if (typeof $t1 !== 'function') $notProc($t1);
@@ -37595,10 +37600,10 @@ export const LIBRARIES = {
         }
       },
       "emit-inline!": {
-        params: ["form_$2521","node_$2522"],
+        params: ["form_$2522","node_$2523"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":1556,"column":1,"endLine":1560,"endColumn":40},
+        span: {"filename":"emit.scm","line":1563,"column":1,"endLine":1567,"endColumn":40},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "pair?")).v;
@@ -37612,7 +37617,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, x, $t8, $t9, $t10, x_2, $t11, $t12, $t13, x_3, $t14, $t15;
           if (arguments.length !== 2) R.wrongArity("emit-inline!", 2, false, arguments.length);
           const $d = $stack.room - 29;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [form, node]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [form, node]);
           $t0 = (C1.v ?? G1());
           $t1 = $t0?.[$READS] === "doubles" && form instanceof $t0[$RTYPE] ? (($t2 = form["doubles"]), typeof $t2 === 'number' ? R.storedToScheme(form, "doubles", $t2) : $t2) : R.callBinding($t0, [form]);
           $t3 = ($t1 instanceof R.Cons);
@@ -37736,10 +37741,10 @@ export const LIBRARIES = {
         }
       },
       "emit-guarded-inline!": {
-        params: ["form_$2526","node_$2527"],
+        params: ["form_$2527","node_$2528"],
         rest: null,
         constants: [intern("global"), intern("assign"), intern("global"), intern("assign")],
-        span: {"filename":"emit.scm","line":1569,"column":1,"endLine":1598,"endColumn":27},
+        span: {"filename":"emit.scm","line":1576,"column":1,"endLine":1605,"endColumn":27},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "cadr")).v;
@@ -37820,7 +37825,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, fn, $t3, $t4, $t5, u, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25, $t26, $t27, $t28, $t29, $t30, $t31, $t32, $t33, $t34, $t35, $t36, entry, $t37, $t39, $t40, $t41, $t42, $t43, $t44, $t45, operands, $t46, $t47, $t48, $t49, $t50, $t51, $t52, index, $t53, $t54, $t55, $t56, $t57, $t58, $t59, read, $t60, $t61, $t62, $t63, $t64, $t65, shape, value, $t66, $t67, $t68, $t69, $t70, $t71, $t72, $t73, $t74, $t75, $t76, $t77, $t78, $t79, $t80, $t81, $t82, $t83, $t84, $t85, $t86, $t87, $t88, $t89, $t90, $t91, $t92, $t93, $t94, $t95, $t96, $t97, $t98, fast, $t99, $t100, $t101, $t102, $t103, $t104, $t105, binding, $t106, $t107, $t108, $t109, $t110, $t111, $t112, test, $t113, $t114, $t115, result, $t116, $t117, $t118, $t119, $t120, $t121, $t122, $t123, $t124, $t125, $t126, $t127, $t128, $t129, $t130, $t131, $t132, $t133, $t134, $t135, $t136, $t137, $t138, $t139, $t140, $t141, $t142;
           if (arguments.length !== 2) R.wrongArity("emit-guarded-inline!", 2, false, arguments.length);
           const $d = $stack.room - 164;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [form, node]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [form, node]);
           $t0 = (C0.v ?? G0());
           if (typeof $t0 !== 'function') $notProc($t0);
           $t1 = $t0[$RAW];
@@ -38644,10 +38649,10 @@ export const LIBRARIES = {
         }
       },
       "primitive-guard": {
-        params: ["u_$2541","g_$2542"],
+        params: ["u_$2542","g_$2543"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":1609,"column":1,"endLine":1612,"endColumn":71},
+        span: {"filename":"emit.scm","line":1616,"column":1,"endLine":1619,"endColumn":71},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "not")).v;
@@ -38662,7 +38667,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, i, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18;
           if (arguments.length !== 2) R.wrongArity("primitive-guard", 2, false, arguments.length);
           const $d = $stack.room - 30;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [u, g]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [u, g]);
           $t0 = (C1.v ?? G1());
           $t1 = (C2.v ?? G2());
           $t2 = $t1?.[$READS] === "fixed" && u instanceof $t1[$RTYPE] ? (($t3 = u["fixed"]), typeof $t3 === 'number' ? R.storedToScheme(u, "fixed", $t3) : $t3) : R.callBinding($t1, [u]);
@@ -38761,10 +38766,10 @@ export const LIBRARIES = {
         }
       },
       "emit-repeatable!": {
-        params: ["form_$2544","node_$2545"],
+        params: ["form_$2545","node_$2546"],
         rest: null,
         constants: [intern("assign"), intern("assign")],
-        span: {"filename":"emit.scm","line":1621,"column":1,"endLine":1627,"endColumn":21},
+        span: {"filename":"emit.scm","line":1628,"column":1,"endLine":1634,"endColumn":21},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "emit-value!")).v;
@@ -38782,7 +38787,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, value, $t3, $t4, $t5, $t6, $t7, $t8, t, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21;
           if (arguments.length !== 2) R.wrongArity("emit-repeatable!", 2, false, arguments.length);
           const $d = $stack.room - 34;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [form, node]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [form, node]);
           $t0 = (C0.v ?? G0());
           if (typeof $t0 !== 'function') $notProc($t0);
           $t1 = $t0[$RAW];
@@ -38929,10 +38934,10 @@ export const LIBRARIES = {
         }
       },
       "emit-record-access!": {
-        params: ["form_$2548","node_$2549"],
+        params: ["form_$2549","node_$2550"],
         rest: null,
         constants: [intern("global"), intern("assign"), intern("assign"), intern("accessor"), intern("modifier"), intern("predicate"), intern("global"), intern("assign"), intern("assign"), intern("accessor"), intern("modifier"), intern("predicate"), {library: ["scheme","control"]}],
-        span: {"filename":"emit.scm","line":1671,"column":1,"endLine":1690,"endColumn":30},
+        span: {"filename":"emit.scm","line":1678,"column":1,"endLine":1697,"endColumn":30},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $numEq = R.numEq, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "cadr")).v;
@@ -39011,7 +39016,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, fn, $t3, $t4, $t5, u, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, record, $t19, $t20, $t21, args, $t22, $t23, $t24, $t25, $t26, $t27, $t28, $t29, $t30, $t31, $t32, $t33, callee, $t34, $t35, $t36, $t37, $t38, $t39, $t40, $t41, $t42, $t43, $t44, $t45, $t46, $t47, $t48, $t49, $t50, $t51, $t52, $t53, $t54, $t55, $t57, $t58, $t59, $t60, operands, $t61, $t62, $t63, kind, $t64, $t65, $t66, result, $t67, $t68, $t69, $t70, $t71, atom_key, $t72, $t73, $t74, $t75, $t76, $t77, $t78, $t79, $t80, $t81, $t82, $t83, $t84, $t85, $t86, $t87, $t88, $t89, $t90, $t91, $t92, $t93, $t94, $t95, $t96, $t97, $t98, $t99, $t100, $t101, $t102, $t103, $t104, $t105, $t106, $t107, $t108, $t109, $t110, $t111, $t112, $t113, $t114, $t115, $t116, $t117, $t118, $t119, $t120, $t121, $t122, $t123, $t124;
           if (arguments.length !== 2) R.wrongArity("emit-record-access!", 2, false, arguments.length);
           const $d = $stack.room - 143;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [form, node]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [form, node]);
           $t0 = (C0.v ?? G0());
           if (typeof $t0 !== 'function') $notProc($t0);
           $t1 = $t0[$RAW];
@@ -39702,10 +39707,10 @@ export const LIBRARIES = {
         }
       },
       "record-arity": {
-        params: ["kind_$2560"],
+        params: ["kind_$2561"],
         rest: null,
         constants: [intern("accessor"), intern("predicate"), intern("modifier"), intern("accessor"), intern("predicate"), intern("modifier"), {library: ["scheme","control"]}],
-        span: {"filename":"emit.scm","line":1697,"column":1,"endLine":1701,"endColumn":52},
+        span: {"filename":"emit.scm","line":1704,"column":1,"endLine":1708,"endColumn":52},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "car")).v;
@@ -39718,7 +39723,7 @@ export const LIBRARIES = {
           let $t0, atom_key, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12;
           if (arguments.length !== 1) R.wrongArity("record-arity", 1, false, arguments.length);
           const $d = $stack.room - 23;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [kind]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [kind]);
           $t0 = kind instanceof R.Cons ? (kind.car) : R.callBinding((C0.v ?? G0()), [kind]);
           atom_key = $t0;
           $t1 = (atom_key === K[3]);
@@ -39802,10 +39807,10 @@ export const LIBRARIES = {
         }
       },
       "field-key": {
-        params: ["field_$2562"],
+        params: ["field_$2563"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":1714,"column":1,"endLine":1714,"endColumn":62},
+        span: {"filename":"emit.scm","line":1721,"column":1,"endLine":1721,"endColumn":62},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "js-string")).v;
@@ -39815,7 +39820,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, $t5;
           if (arguments.length !== 1) R.wrongArity("field-key", 1, false, arguments.length);
           const $d = $stack.room - 15;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [field]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [field]);
           $t0 = (C0.v ?? G0());
           $t1 = (C1.v ?? G1());
           if (typeof $t1 !== 'function') $notProc($t1);
@@ -39856,10 +39861,10 @@ export const LIBRARIES = {
         }
       },
       "record-read": {
-        params: ["form_$2563","callee_$2564","record_$2565","key_$2566"],
+        params: ["form_$2564","callee_$2565","record_$2566","key_$2567"],
         rest: null,
         constants: [intern("$READS"), intern("$RTYPE"), intern("$READS"), intern("$RTYPE")],
-        span: {"filename":"emit.scm","line":1724,"column":1,"endLine":1730,"endColumn":56},
+        span: {"filename":"emit.scm","line":1731,"column":1,"endLine":1737,"endColumn":56},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "scratch!")).v;
@@ -39874,7 +39879,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, value, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22;
           if (arguments.length !== 4) R.wrongArity("record-read", 4, false, arguments.length);
           const $d = $stack.room - 36;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [form, callee, record, key]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [form, callee, record, key]);
           $t0 = (C0.v ?? G0());
           if (typeof $t0 !== 'function') $notProc($t0);
           $t1 = $t0[$RAW];
@@ -39987,10 +39992,10 @@ export const LIBRARIES = {
         }
       },
       "record-write": {
-        params: ["form_$2568","callee_$2569","record_$2570","value_$2571","key_$2572"],
+        params: ["form_$2569","callee_$2570","record_$2571","value_$2572","key_$2573"],
         rest: null,
         constants: [intern("$WRITES"), intern("$RTYPE"), intern("$WRITES"), intern("$RTYPE")],
-        span: {"filename":"emit.scm","line":1741,"column":1,"endLine":1747,"endColumn":64},
+        span: {"filename":"emit.scm","line":1748,"column":1,"endLine":1754,"endColumn":64},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "js")).v;
@@ -40003,7 +40008,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18;
           if (arguments.length !== 5) R.wrongArity("record-write", 5, false, arguments.length);
           const $d = $stack.room - 32;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [form, callee, record, value, key]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [form, callee, record, value, key]);
           $t0 = (C0.v ?? G0());
           $t1 = "?.[";
           $t2 = (C1.v ?? G1());
@@ -40094,10 +40099,10 @@ export const LIBRARIES = {
         }
       },
       "record-test": {
-        params: ["form_$2573","callee_$2574","value_$2575"],
+        params: ["form_$2574","callee_$2575","value_$2576"],
         rest: null,
         constants: [intern("$TESTS"), intern("$RTYPE"), intern("$TESTS"), intern("$RTYPE")],
-        span: {"filename":"emit.scm","line":1756,"column":1,"endLine":1759,"endColumn":52},
+        span: {"filename":"emit.scm","line":1763,"column":1,"endLine":1766,"endColumn":52},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "js")).v;
@@ -40108,7 +40113,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13;
           if (arguments.length !== 3) R.wrongArity("record-test", 3, false, arguments.length);
           const $d = $stack.room - 25;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [form, callee, value]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [form, callee, value]);
           $t0 = (C0.v ?? G0());
           $t1 = "?.[";
           $t2 = (C1.v ?? G1());
@@ -40177,10 +40182,10 @@ export const LIBRARIES = {
         }
       },
       "record-make": {
-        params: ["form_$2576","callee_$2577","operands_$2578","made_$2579"],
+        params: ["form_$2577","callee_$2578","operands_$2579","made_$2580"],
         rest: null,
         constants: [intern("$MAKES"), intern("$RTYPE"), intern("$MAKES"), intern("$RTYPE")],
-        span: {"filename":"emit.scm","line":1774,"column":1,"endLine":1791,"endColumn":76},
+        span: {"filename":"emit.scm","line":1781,"column":1,"endLine":1798,"endColumn":76},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "scratch!")).v;
@@ -40277,7 +40282,7 @@ export const LIBRARIES = {
             let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11;
             if (arguments.length !== 1) R.wrongArity("anonymous", 1, false, arguments.length);
             const $d = $stack.room - 21;
-            if ($d < 0 && $stack.flushable) return $flush($fn29$js, [field]);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn29$js, [field]);
             $t0 = (C3.v ?? G3());
             $t1 = ", ";
             $t2 = "[";
@@ -40345,7 +40350,7 @@ export const LIBRARIES = {
             let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8;
             if (arguments.length !== 2) R.wrongArity("anonymous", 2, false, arguments.length);
             const $d = $stack.room - 19;
-            if ($d < 0 && $stack.flushable) return $flush($fn37$js, [tag, operand]);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn37$js, [tag, operand]);
             $t0 = (C3.v ?? G3());
             $t1 = ", ";
             $t2 = " instanceof R.Flonum && R.noteSchemeStore(";
@@ -40394,7 +40399,7 @@ export const LIBRARIES = {
           let argument_of, $t0, $t1, $t2, record, $t3, $t4, $t5, tags, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25, $t26, $t27, $t28, $t30, $t31, $t32, $t33, $t34, $t35, $t36, $t38, $t39, $t40, $t41, $t42, $t43, $t44, $t45, $t46, $t47, $t48, $t49, $t50;
           if (arguments.length !== 4) R.wrongArity("record-make", 4, false, arguments.length);
           const $d = $stack.room - 63;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [form, callee, operands, made]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [form, callee, operands, made]);
           argument_of = [undefined];
           $t0 = (C0.v ?? G0());
           if (typeof $t0 !== 'function') $notProc($t0);
@@ -40637,10 +40642,10 @@ export const LIBRARIES = {
         }
       },
       "lazy-rest": {
-        params: ["lam_$2589","plan_$2590"],
+        params: ["lam_$2590","plan_$2591"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":1822,"column":1,"endLine":1828,"endColumn":17},
+        span: {"filename":"emit.scm","line":1829,"column":1,"endLine":1835,"endColumn":17},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "lambda-rest")).v;
@@ -40684,7 +40689,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, rest, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25, $t26, $t27, $t28;
           if (arguments.length !== 2) R.wrongArity("lazy-rest", 2, false, arguments.length);
           const $d = $stack.room - 39;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [lam, plan]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [lam, plan]);
           $t0 = (C0.v ?? G0());
           if (typeof $t0 !== 'function') $notProc($t0);
           $t1 = $t0[$RAW];
@@ -40877,10 +40882,10 @@ export const LIBRARIES = {
         }
       },
       "rest-list": {
-        params: ["form_$2593"],
+        params: ["form_$2594"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":1841,"column":1,"endLine":1843,"endColumn":86},
+        span: {"filename":"emit.scm","line":1848,"column":1,"endLine":1850,"endColumn":86},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "symbol->string")).v;
@@ -40897,7 +40902,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, name, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20;
           if (arguments.length !== 1) R.wrongArity("rest-list", 1, false, arguments.length);
           const $d = $stack.room - 31;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [form]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [form]);
           $t0 = (C0.v ?? G0());
           $t1 = (C1.v ?? G1());
           $t2 = (C2.v ?? G2());
@@ -41004,10 +41009,10 @@ export const LIBRARIES = {
         }
       },
       "guarded-primitive": {
-        params: ["u_$2595","fn_$2596"],
+        params: ["u_$2596","fn_$2597"],
         rest: null,
         constants: [intern("global"), intern("global")],
-        span: {"filename":"emit.scm","line":1852,"column":1,"endLine":1855,"endColumn":66},
+        span: {"filename":"emit.scm","line":1859,"column":1,"endLine":1862,"endColumn":66},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "eq?")).v;
@@ -41024,7 +41029,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20;
           if (arguments.length !== 2) R.wrongArity("guarded-primitive", 2, false, arguments.length);
           const $d = $stack.room - 31;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [u, fn]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [u, fn]);
           $t0 = fn instanceof R.Cons ? (fn.car) : R.callBinding((C1.v ?? G1()), [fn]);
           $t1 = ($t0 === K[1]);
           if ($t1 !== false) {
@@ -41131,10 +41136,10 @@ export const LIBRARIES = {
         }
       },
       "rest-tail": {
-        params: ["u_$2597","node_$2598","rest_$2599"],
+        params: ["u_$2598","node_$2599","rest_$2600"],
         rest: null,
         constants: [intern("local"), intern("call"), intern("cdr"), intern("local"), intern("call"), intern("cdr"), {library: ["scheme","control"]}],
-        span: {"filename":"emit.scm","line":1866,"column":1,"endLine":1873,"endColumn":16},
+        span: {"filename":"emit.scm","line":1873,"column":1,"endLine":1880,"endColumn":16},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $numEq = R.numEq, $stack = R.stack, $flush = R.flush, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "car")).v;
@@ -41159,7 +41164,7 @@ export const LIBRARIES = {
           let $t0, atom_key, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25, $t26, $t27, $t28, $t29, $t30, inner, $t31, $t32, $t33, $t34, $t35, $t36, $t37, $t38;
           if (arguments.length !== 3) R.wrongArity("rest-tail", 3, false, arguments.length);
           const $d = $stack.room - 52;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [u, node, rest]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [u, node, rest]);
           $t0 = node instanceof R.Cons ? (node.car) : R.callBinding((C0.v ?? G0()), [node]);
           atom_key = $t0;
           $t1 = (atom_key === K[3]);
@@ -41416,10 +41421,10 @@ export const LIBRARIES = {
         }
       },
       "emit-rest-view!": {
-        params: ["form_$2602","node_$2603"],
+        params: ["form_$2603","node_$2604"],
         rest: null,
         constants: [new Cons(intern("null?"), new Cons(intern("pair?"), new Cons(intern("car"), null))), intern("assign"), new Cons(intern("null?"), new Cons(intern("pair?"), new Cons(intern("car"), null))), intern("assign")],
-        span: {"filename":"emit.scm","line":1883,"column":1,"endLine":1899,"endColumn":48},
+        span: {"filename":"emit.scm","line":1890,"column":1,"endLine":1906,"endColumn":48},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $numEq = R.numEq, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "form-lazy-rest")).v;
@@ -41477,7 +41482,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, rest, $t3, $t4, $t5, u, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, op, $t21, $t22, $t23, $t24, $t25, $t26, $t27, $t28, $t29, $t30, $t31, cdrs, $t33, $t34, $t35, $t36, $t37, $t38, $t39, result, $t40, $t41, $t42, $t43, $t44, $t45, $t46, $t47, $t48, $t49, $t50, $t51, $t52, $t53, $t54, $t55, $t56, $t57, $t58, $t59, $t60, $t61, $t62, $t63;
           if (arguments.length !== 2) R.wrongArity("emit-rest-view!", 2, false, arguments.length);
           const $d = $stack.room - 78;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [form, node]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [form, node]);
           $t0 = (C0.v ?? G0());
           $t1 = $t0?.[$READS] === "lazy-rest" && form instanceof $t0[$RTYPE] ? (($t2 = form["lazy-rest"]), typeof $t2 === 'number' ? R.storedToScheme(form, "lazy-rest", $t2) : $t2) : R.callBinding($t0, [form]);
           rest = $t1;
@@ -41842,10 +41847,10 @@ export const LIBRARIES = {
         }
       },
       "rest-view": {
-        params: ["form_$2610","op_$2611","op-global_$2612","cdrs_$2613"],
+        params: ["form_$2611","op_$2612","op-global_$2613","cdrs_$2614"],
         rest: null,
         constants: [intern("null?"), intern("pair?"), intern("null?"), intern("pair?"), {library: ["scheme","control"]}],
-        span: {"filename":"emit.scm","line":1910,"column":1,"endLine":1928,"endColumn":73},
+        span: {"filename":"emit.scm","line":1917,"column":1,"endLine":1935,"endColumn":73},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "form-unit")).v;
@@ -41921,7 +41926,7 @@ export const LIBRARIES = {
             let $t0, $t1, $t2, $t3, $t4, $t5, $t6;
             if (arguments.length !== 2) R.wrongArity("anonymous", 2, false, arguments.length);
             const $d = $stack.room - 17;
-            if ($d < 0 && $stack.flushable) return $flush($fn68$js, [g, inner]);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn68$js, [g, inner]);
             $t0 = (C14.v ?? G14());
             $t1 = "R.callBinding(";
             $t2 = (C17.v ?? G17());
@@ -41966,7 +41971,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, u, $t3, $t4, $t5, $t6, $t7, $t8, $t9, name, $t10, $t11, $t12, $t13, $t14, $t15, $t16, raw, $t17, $t18, $t19, $t20, $t21, $t22, $t23, k, $t24, $t26, $t27, $t28, $t29, $t30, $t31, $t32, $t33, $t34, guards, $t35, $t36, $t37, $t38, $t39, $t40, $t41, $t42, $t43, exists, atom_key, $t44, $t45, $t46, $t47, $t48, $t49, $t50, $t51, $t52, $t53, $t54, $t55, $t56, $t57, $t58, $t59, $t60, $t61, $t62, $t63, $t64, $t65, $t66, shape, $t67, $t69, $t70, $t71, $t72, $t73, $t74, $t75, $t76, $t77, $t78, made, $t79, $t80, $t81, $t82, $t83, $t84, $t85, $t86, $t87, $t88, $t89, $t90, $t91, $t92, $t93, $t94, $t95, $t96, $t97, $t98, $t99, $t100, $t101, $t102, $t103;
           if (arguments.length !== 4) R.wrongArity("rest-view", 4, false, arguments.length);
           const $d = $stack.room - 123;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [form, op, op_global, cdrs]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [form, op, op_global, cdrs]);
           $t0 = (C0.v ?? G0());
           $t1 = $t0?.[$READS] === "unit" && form instanceof $t0[$RTYPE] ? (($t2 = form["unit"]), typeof $t2 === 'number' ? R.storedToScheme(form, "unit", $t2) : $t2) : R.callBinding($t0, [form]);
           u = $t1;
@@ -42498,10 +42503,10 @@ export const LIBRARIES = {
         }
       },
       "emit-call!": {
-        params: ["form_$2626","node_$2627"],
+        params: ["form_$2627","node_$2628"],
         rest: null,
         constants: [intern("assign"), intern("raw"), intern("$notProc"), intern("assign"), intern("$RAW"), intern("call"), intern("text"), intern("$stack"), intern("assign"), intern("$PRIM"), intern("$foreign"), intern("raw"), intern("$TailCall"), intern("$stack"), intern("$step"), intern("assign"), intern("raw"), intern("$notProc"), intern("assign"), intern("$RAW"), intern("call"), intern("text"), intern("$stack"), intern("assign"), intern("$PRIM"), intern("$foreign"), intern("raw"), intern("$TailCall"), intern("$stack"), intern("$step")],
-        span: {"filename":"emit.scm","line":1963,"column":1,"endLine":1990,"endColumn":18},
+        span: {"filename":"emit.scm","line":1970,"column":1,"endLine":1997,"endColumn":18},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $WRITES = R.RECORD_WRITES, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "emit-operands!")).v;
@@ -42559,7 +42564,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, operands, $t11, fn, $t12, args, $t13, $t14, $t15, callee, $t16, $t17, $t18, raw, $t19, $t20, $t21, result, $t22, $t23, $t24, arglist, $t25, $t26, $t27, $t28, $t29, $t30, $t31, $t32, $t33, $t34, $t35, $t36, $t37, $t38, $t39, $t40, $t41, $t42, $t43, $t44, $t45, $t46, $t47, $t48, $t49, $t50, $t51, $t52, $t53, $t54, $t55, $t56, $t57, $t58, $t59, $t60, $t61, $t62, $t63, $t64, $t65, $t66, $t67, $t68, $t69, $t70, $t71, $t72, $t73, $t74, $t75, $t76, $t77, $t78, $t79, $t80, $t81, $t82, $t83, $t84, $t85, $t86, $t87, $t88, $t89, $t90, $t91, $t92, $t93, $t94, $t95, $t96, $t97, $t98, $t99, $t100, $t101, $t102, $t103, $t104, $t105, $t106, $t107, $t108, $t109, $t110, $t111, $t112, $t113, $t114, $t115, $t116, $t117, $t118, $t119, $t120, $t121, $t122, $t123, $t124, $t125, $t126, $t127, $t128, $t129, $t130, $t131, $t132, $t133, $t134, $t135, $t136, $t137, $t138, $t139, $t140, $t141, $t142, $t143, $t144, $t145, $t146, $t147, $t148, $t149, $t150, $t151, $t152, $t153, $t154, $t155, $t156, $t157, $t158, $t159, $t160;
           if (arguments.length !== 2) R.wrongArity("emit-call!", 2, false, arguments.length);
           const $d = $stack.room - 178;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [form, node]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [form, node]);
           $t0 = (C0.v ?? G0());
           $t1 = (C2.v ?? G2());
           if (typeof $t1 !== 'function') $notProc($t1);
@@ -43419,10 +43424,10 @@ export const LIBRARIES = {
         }
       },
       "emit-capture!": {
-        params: ["form_$2635","node_$2636"],
+        params: ["form_$2636","node_$2637"],
         rest: null,
         constants: [intern("eval"), intern("spill"), intern("return"), intern("$UNWIND"), intern("assign"), intern("eval"), intern("spill"), intern("return"), intern("$UNWIND"), intern("assign")],
-        span: {"filename":"emit.scm","line":1999,"column":1,"endLine":2011,"endColumn":18},
+        span: {"filename":"emit.scm","line":2006,"column":1,"endLine":2018,"endColumn":18},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "emit-value!")).v;
@@ -43458,7 +43463,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, $t5, $t6, receiver, $t7, $t8, $t9, result, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, resume, $t25, $t26, $t27, $t28, $t29, $t30, $t31, $t32, $t33, $t34, $t35, $t36, $t37, $t38, $t39, $t40, $t41, $t42, $t43, $t44, $t45, $t46, $t47, $t48, $t49, $t50, $t51, $t52, $t53, $t54, $t55, $t56, $t57, $t58, $t59, $t60, $t61, $t62, $t63, $t64, $t65, $t66, $t67, $t68, $t69, $t70, $t71, $t72, $t73, $t74, $t75, $t76, $t77, $t78;
           if (arguments.length !== 2) R.wrongArity("emit-capture!", 2, false, arguments.length);
           const $d = $stack.room - 92;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [form, node]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [form, node]);
           $t0 = (C0.v ?? G0());
           $t1 = (C1.v ?? G1());
           if (typeof $t1 !== 'function') $notProc($t1);
@@ -43918,10 +43923,10 @@ export const LIBRARIES = {
         }
       },
       "suspension": {
-        params: ["form_$2640","node_$2641","result_$2642"],
+        params: ["form_$2641","node_$2642","result_$2643"],
         rest: null,
         constants: [intern("suspend"), intern("text"), intern("$UNWIND"), intern("suspend"), intern("text"), intern("$UNWIND")],
-        span: {"filename":"emit.scm","line":2024,"column":1,"endLine":2034,"endColumn":57},
+        span: {"filename":"emit.scm","line":2031,"column":1,"endLine":2041,"endColumn":57},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "assq")).v;
@@ -43943,7 +43948,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, point, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25, $t26, $t27, $t28, $t29, $t30, $t31, $t32, $t33, $t34;
           if (arguments.length !== 3) R.wrongArity("suspension", 3, false, arguments.length);
           const $d = $stack.room - 47;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [form, node, result]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [form, node, result]);
           $t0 = (C0.v ?? G0());
           $t1 = (C1.v ?? G1());
           $t2 = (C2.v ?? G2());
@@ -44117,10 +44122,10 @@ export const LIBRARIES = {
         }
       },
       "emit-statement!": {
-        params: ["form_$2644","node_$2645"],
+        params: ["form_$2645","node_$2646"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":2048,"column":1,"endLine":2049,"endColumn":75},
+        span: {"filename":"emit.scm","line":2055,"column":1,"endLine":2056,"endColumn":75},
         make: (R, E, K) => {
         const $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "with-node-placed")).v;
@@ -44172,10 +44177,10 @@ export const LIBRARIES = {
         }
       },
       "emit-statement-of!": {
-        params: ["form_$2646","node_$2647"],
+        params: ["form_$2647","node_$2648"],
         rest: null,
         constants: [intern("eval"), intern("if"), intern("seq"), intern("return"), intern("let"), intern("letrec"), intern("call"), intern("return"), intern("eval"), intern("if"), intern("seq"), intern("return"), intern("let"), intern("letrec"), intern("call"), intern("return"), {library: ["scheme","control"]}],
-        span: {"filename":"emit.scm","line":2057,"column":1,"endLine":2082,"endColumn":70},
+        span: {"filename":"emit.scm","line":2064,"column":1,"endLine":2089,"endColumn":70},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "not")).v;
@@ -44251,7 +44256,7 @@ export const LIBRARIES = {
             let $t0, $t1, $t2, $t3, $t4, $t5;
             if (arguments.length !== 0) R.wrongArity("anonymous", 0, false, arguments.length);
             const $d = $stack.room - 14;
-            if ($d < 0 && $stack.flushable) return $flush($fn68_0$js, []);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn68_0$js, []);
             $t0 = (C14.v ?? G14());
             $t1 = (C21.v ?? G21());
             if (typeof $t1 !== 'function') $notProc($t1);
@@ -44319,7 +44324,7 @@ export const LIBRARIES = {
             let $t0, $t1, $t2, $t3, $t4, $t5;
             if (arguments.length !== 0) R.wrongArity("anonymous", 0, false, arguments.length);
             const $d = $stack.room - 14;
-            if ($d < 0 && $stack.flushable) return $flush($fn90$js, []);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn90$js, []);
             $t0 = (C14.v ?? G14());
             $t1 = (C21.v ?? G21());
             if (typeof $t1 !== 'function') $notProc($t1);
@@ -44363,7 +44368,7 @@ export const LIBRARIES = {
             let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8;
             if (arguments.length !== 0) R.wrongArity("anonymous", 0, false, arguments.length);
             const $d = $stack.room - 17;
-            if ($d < 0 && $stack.flushable) return $flush($fn100$js, []);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn100$js, []);
             $t0 = (C25.v ?? G25());
             if (typeof $t0 !== 'function') $notProc($t0);
             $t1 = $t0[$RAW];
@@ -44448,7 +44453,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, atom_key, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25, $t26, $t27, $t28, $t29, $t30, $t31, $t32, $t33, $t34, $t35, $t36, $t37, $t38, $t40, $t41, $t42, $t43, $t44, $t45, $t46, $t47, $t48, $t49, $t50, $t51, $t52, $t53, $t54, $t55, $t56, $t57, $t58, $t59, $t60, $t61, $t62, $t63, $t64, $t65, $t66, $t67, $t69, $t70, $t71, $t72, $t73, $t74, $t75, $t76, $t77, $t78, init, $t79, $t80, $t81, $t82, $t83, $t84, $t85, $t86, $t87, $t88, $t89, $t91, $t92, $t93, $t94, $t95, $t96, $t97, $t98, $t99, $t101, $t102, $t103, $t104, $t106, $t107, $t108, $t109, $t110, $t111, $t112, $t113, $t114, $t115, $t116, $t117, $t118;
           if (arguments.length !== 2) R.wrongArity("emit-statement-of!", 2, false, arguments.length);
           const $d = $stack.room - 126;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [form, node]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [form, node]);
           $t0 = (C1.v ?? G1());
           if (typeof $t0 !== 'function') $notProc($t0);
           $t1 = $t0[$RAW];
@@ -45025,10 +45030,10 @@ export const LIBRARIES = {
         }
       },
       "node-tail?": {
-        params: ["node_$2651"],
+        params: ["node_$2652"],
         rest: null,
         constants: [intern("const"), intern("local"), intern("global"), intern("capture"), intern("call"), intern("set"), intern("define"), intern("if"), intern("seq"), intern("lambda"), intern("let"), intern("letrec"), intern("const"), intern("local"), intern("global"), intern("capture"), intern("call"), intern("set"), intern("define"), intern("if"), intern("seq"), intern("lambda"), intern("let"), intern("letrec"), {library: ["scheme","control"]}],
-        span: {"filename":"emit.scm","line":2090,"column":1,"endLine":2100,"endColumn":16},
+        span: {"filename":"emit.scm","line":2097,"column":1,"endLine":2107,"endColumn":16},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "car")).v;
@@ -45043,7 +45048,7 @@ export const LIBRARIES = {
           let $t0, atom_key, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25, $t26, $t27, $t28, $t29, $t30, $t31, $t32, $t33, $t34, $t35, $t36, $t37, $t38, $t39, $t40, $t41, $t42;
           if (arguments.length !== 1) R.wrongArity("node-tail?", 1, false, arguments.length);
           const $d = $stack.room - 53;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [node]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [node]);
           $t0 = node instanceof R.Cons ? (node.car) : R.callBinding((C0.v ?? G0()), [node]);
           atom_key = $t0;
           $t1 = (atom_key === K[12]);
@@ -45296,10 +45301,10 @@ export const LIBRARIES = {
         }
       },
       "letrec-inline?": {
-        params: ["node_$2653"],
+        params: ["node_$2654"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":2102,"column":1,"endLine":2102,"endColumn":58},
+        span: {"filename":"emit.scm","line":2109,"column":1,"endLine":2109,"endColumn":58},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "eq?")).v;
@@ -45309,7 +45314,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3;
           if (arguments.length !== 1) R.wrongArity("letrec-inline?", 1, false, arguments.length);
           const $d = $stack.room - 13;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [node]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [node]);
           $t0 = (C1.v ?? G1());
           if (typeof $t0 !== 'function') $notProc($t0);
           $t1 = $t0[$RAW];
@@ -45348,10 +45353,10 @@ export const LIBRARIES = {
         }
       },
       "emit-tail-if!": {
-        params: ["form_$2654","node_$2655"],
+        params: ["form_$2655","node_$2656"],
         rest: null,
         constants: [intern("if"), intern("if")],
-        span: {"filename":"emit.scm","line":2111,"column":1,"endLine":2115,"endColumn":46},
+        span: {"filename":"emit.scm","line":2118,"column":1,"endLine":2122,"endColumn":46},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "emit-value!")).v;
@@ -45373,7 +45378,7 @@ export const LIBRARIES = {
             let $t0, $t1, $t2, $t3, $t4, $t5;
             if (arguments.length !== 0) R.wrongArity("anonymous", 0, false, arguments.length);
             const $d = $stack.room - 14;
-            if ($d < 0 && $stack.flushable) return $flush($fn7$js, []);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn7$js, []);
             $t0 = (C3.v ?? G3());
             $t1 = (C4.v ?? G4());
             if (typeof $t1 !== 'function') $notProc($t1);
@@ -45417,7 +45422,7 @@ export const LIBRARIES = {
             let $t0, $t1, $t2, $t3, $t4, $t5;
             if (arguments.length !== 0) R.wrongArity("anonymous", 0, false, arguments.length);
             const $d = $stack.room - 14;
-            if ($d < 0 && $stack.flushable) return $flush($fn12$js, []);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn12$js, []);
             $t0 = (C3.v ?? G3());
             $t1 = (C5.v ?? G5());
             if (typeof $t1 !== 'function') $notProc($t1);
@@ -45460,7 +45465,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, $t5, $t6, test, $t8, $t9, $t10, $t11, then, $t13, $t14, $t15, $t16, other, $t17, $t18, $t19, $t20, $t21, $t22;
           if (arguments.length !== 2) R.wrongArity("emit-tail-if!", 2, false, arguments.length);
           const $d = $stack.room - 34;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [form, node]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [form, node]);
           $t0 = (C0.v ?? G0());
           $t1 = (C1.v ?? G1());
           if (typeof $t1 !== 'function') $notProc($t1);
@@ -45585,10 +45590,10 @@ export const LIBRARIES = {
         }
       },
       "emit-tail-call!": {
-        params: ["form_$2659","node_$2660"],
+        params: ["form_$2660","node_$2661"],
         rest: null,
         constants: [intern("return"), intern("local"), intern("guarded"), intern("return"), intern("local"), intern("guarded")],
-        span: {"filename":"emit.scm","line":2132,"column":1,"endLine":2157,"endColumn":54},
+        span: {"filename":"emit.scm","line":2139,"column":1,"endLine":2164,"endColumn":54},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $numEq = R.numEq, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $WRITES = R.RECORD_WRITES, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "emit-inline!")).v;
@@ -45640,7 +45645,7 @@ export const LIBRARIES = {
             let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10;
             if (arguments.length !== 2) R.wrongArity("anonymous", 2, false, arguments.length);
             const $d = $stack.room - 21;
-            if ($d < 0 && $stack.flushable) return $flush($fn29$js, [arg, param]);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn29$js, [arg, param]);
             $t0 = (C11.v ?? G11());
             $t1 = (C6.v ?? G6());
             $t2 = $t1?.[$READS] === "doubles" && form instanceof $t1[$RTYPE] ? (($t3 = form["doubles"]), typeof $t3 === 'number' ? R.storedToScheme(form, "doubles", $t3) : $t3) : R.callBinding($t1, [form]);
@@ -45719,7 +45724,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, inlined, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, kind, $t12, $t13, $t14, target, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25, $t26, $t27, $t28, $t30, $t31, $t32, $t33, $t34, $t35, $t36, $t37, $t38, $t39, $t40, $t41, $t42, $t43, $t44, $t45, $t46, $t47, $t48, $t49, $t50, $t51, operands, $t52, fn, $t53, args, $t54, $t55, $t56, $t57, $t58, $t59, $t60, $t61, $t62, $t63, $t64, $t65, $t66, $t67, $t68, $t69, $t70, $t71, $t72, jump, $t73, $t74, $t75, $t76, $t77, $t78, $t79, $t81, $t82, $t83, $t84, $t85, $t86, $t87, $t88, $t89, $t90, $t91, $t92, $t93, $t94, $t95, $t96, $t97, $t98;
           if (arguments.length !== 2) R.wrongArity("emit-tail-call!", 2, false, arguments.length);
           const $d = $stack.room - 114;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [form, node]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [form, node]);
           $t0 = (C0.v ?? G0());
           if (typeof $t0 !== 'function') $notProc($t0);
           $t1 = $t0[$RAW];
@@ -46215,10 +46220,10 @@ export const LIBRARIES = {
         }
       },
       "emit-transfer!": {
-        params: ["form_$2671","fn_$2672","args_$2673"],
+        params: ["form_$2672","fn_$2673","args_$2674"],
         rest: null,
         constants: [intern("tail"), intern("assign"), intern("tail"), intern("tail"), intern("assign"), intern("tail")],
-        span: {"filename":"emit.scm","line":2197,"column":1,"endLine":2202,"endColumn":60},
+        span: {"filename":"emit.scm","line":2204,"column":1,"endLine":2209,"endColumn":60},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $WRITES = R.RECORD_WRITES, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "not")).v;
@@ -46241,7 +46246,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, callee, $t15, $t16, $t17, entry, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25, $t26, $t27, $t28, $t29, $t30, $t31, $t32, $t33, $t34, $t35, $t36, $t37, $t38, $t39, $t40, $t41;
           if (arguments.length !== 3) R.wrongArity("emit-transfer!", 3, false, arguments.length);
           const $d = $stack.room - 55;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [form, fn, args]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [form, fn, args]);
           $t0 = (C1.v ?? G1());
           if (typeof $t0 !== 'function') $notProc($t0);
           $t1 = $t0[$RAW];
@@ -46478,10 +46483,10 @@ export const LIBRARIES = {
         }
       },
       "procedure-name": {
-        params: ["form_$2676"],
+        params: ["form_$2677"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":2209,"column":1,"endLine":2213,"endColumn":16},
+        span: {"filename":"emit.scm","line":2216,"column":1,"endLine":2220,"endColumn":16},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $sub = R.sub, $gt = R.gt, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "form-name")).v;
@@ -46498,7 +46503,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, name, $t3, $t4, $t5, n, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24;
           if (arguments.length !== 1) R.wrongArity("procedure-name", 1, false, arguments.length);
           const $d = $stack.room - 36;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [form]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [form]);
           $t0 = (C0.v ?? G0());
           $t1 = $t0?.[$READS] === "name" && form instanceof $t0[$RTYPE] ? (($t2 = form["name"]), typeof $t2 === 'number' ? R.storedToScheme(form, "name", $t2) : $t2) : R.callBinding($t0, [form]);
           name = $t1;
@@ -46645,10 +46650,10 @@ export const LIBRARIES = {
         }
       },
       "procedure-value-name": {
-        params: ["form_$2679"],
+        params: ["form_$2680"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":2225,"column":1,"endLine":2226,"endColumn":47},
+        span: {"filename":"emit.scm","line":2232,"column":1,"endLine":2233,"endColumn":47},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "string-append")).v;
@@ -46658,7 +46663,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, $t5;
           if (arguments.length !== 1) R.wrongArity("procedure-value-name", 1, false, arguments.length);
           const $d = $stack.room - 15;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [form]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [form]);
           $t0 = (C0.v ?? G0());
           $t1 = (C1.v ?? G1());
           if (typeof $t1 !== 'function') $notProc($t1);
@@ -46699,10 +46704,10 @@ export const LIBRARIES = {
         }
       },
       "self-loop-test": {
-        params: ["form_$2680","fn_$2681"],
+        params: ["form_$2681","fn_$2682"],
         rest: null,
         constants: [intern("$RAW"), intern("$RAW")],
-        span: {"filename":"emit.scm","line":2250,"column":1,"endLine":2256,"endColumn":16},
+        span: {"filename":"emit.scm","line":2257,"column":1,"endLine":2263,"endColumn":16},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "entry-way-back-cell")).v;
@@ -46720,7 +46725,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, cell, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, same, $t21, $t22, $t23, $t24, $t25, $t26, $t27;
           if (arguments.length !== 2) R.wrongArity("self-loop-test", 2, false, arguments.length);
           const $d = $stack.room - 40;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [form, fn]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [form, fn]);
           $t0 = (C0.v ?? G0());
           if (typeof $t0 !== 'function') $notProc($t0);
           $t1 = $t0[$RAW];
@@ -46877,10 +46882,10 @@ export const LIBRARIES = {
         }
       },
       "entry-way-back-cell": {
-        params: ["form_$2684"],
+        params: ["form_$2685"],
         rest: null,
         constants: [intern("fallback"), intern("$fb"), intern("$dbg"), intern("fallback"), intern("$fb"), intern("$dbg")],
-        span: {"filename":"emit.scm","line":2267,"column":1,"endLine":2271,"endColumn":23},
+        span: {"filename":"emit.scm","line":2274,"column":1,"endLine":2278,"endColumn":23},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "unit-ways-back?")).v;
@@ -46894,7 +46899,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, $t5, ways_back, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15;
           if (arguments.length !== 1) R.wrongArity("entry-way-back-cell", 1, false, arguments.length);
           const $d = $stack.room - 26;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [form]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [form]);
           $t0 = (C0.v ?? G0());
           $t1 = (C1.v ?? G1());
           $t2 = $t1?.[$READS] === "unit" && form instanceof $t1[$RTYPE] ? (($t3 = form["unit"]), typeof $t3 === 'number' ? R.storedToScheme(form, "unit", $t3) : $t3) : R.callBinding($t1, [form]);
@@ -46980,10 +46985,10 @@ export const LIBRARIES = {
         }
       },
       "loop-target": {
-        params: ["form_$2686","node_$2687"],
+        params: ["form_$2687","node_$2688"],
         rest: null,
         constants: [intern("local"), intern("assign"), intern("assign"), intern("goto"), intern("text"), intern("local"), intern("goto"), intern("text")],
-        span: {"filename":"emit.scm","line":2306,"column":1,"endLine":2323,"endColumn":78},
+        span: {"filename":"emit.scm","line":2313,"column":1,"endLine":2330,"endColumn":78},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $MAKES = R.RECORD_MAKES, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "eq?")).v;
@@ -47043,7 +47048,7 @@ export const LIBRARIES = {
             let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20;
             if (arguments.length !== 2) R.wrongArity("anonymous", 2, false, arguments.length);
             const $d = $stack.room - 31;
-            if ($d < 0 && $stack.flushable) return $flush($fn32$js, [param, value]);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn32$js, [param, value]);
             $t0 = (C11.v ?? G11());
             $t1 = (C12.v ?? G12());
             $t2 = (C13.v ?? G13());
@@ -47186,7 +47191,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, name, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t14, $t15, $t16, $t17, $t18, $t19, $t20, x, $t21, $t22, $t23, ir, $t24, $t25, $t26, $t27, $t28, $t29, $t30, $t31, $t33, $t34, $t35, $t36, $t37, $t38, $t39, $t40, $t41, $t42, $t43, $t44, $t45;
           if (arguments.length !== 2) R.wrongArity("loop-target", 2, false, arguments.length);
           const $d = $stack.room - 57;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [form, node]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [form, node]);
           $t0 = (C1.v ?? G1());
           if (typeof $t0 !== 'function') $notProc($t0);
           $t1 = $t0[$RAW];
@@ -47431,10 +47436,10 @@ export const LIBRARIES = {
         }
       },
       "loop-back!": {
-        params: ["form_$2694","args_$2695","target_$2696"],
+        params: ["form_$2695","args_$2696","target_$2697"],
         rest: null,
         constants: [intern("assign"), intern("assign")],
-        span: {"filename":"emit.scm","line":2337,"column":1,"endLine":2351,"endColumn":84},
+        span: {"filename":"emit.scm","line":2344,"column":1,"endLine":2358,"endColumn":84},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "null?")).v;
@@ -47469,7 +47474,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, args_2, params, copies, assigns, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, value, $t21, param, $t22, $t23, $t24, $t25, $t26, $t27, $t28, $t29, $t30, $t31, $t32, $t33, $t34, $t35, $t36, $t37, $t38, $t39, $t40, $t41, $t42, $t43, $t44, $t45, $t46, $t47, $t48, $t49, $t50, $t51, $t52, $t53, $t54, t, $t55, $t56, $t57, $t58, $t59, $t60, $t61, $t62, $t63, $t64, $t65, $t66, $t67, $t68, $t69, $t70, $t71, $t72, $t73, $t74;
           if (arguments.length !== 3) R.wrongArity("loop-back!", 3, false, arguments.length);
           const $d = $stack.room - 93;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [form, args, target]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [form, args, target]);
           $t0 = (C16.v ?? G16());
           $t1 = $t0?.[$READS] === "params" && target instanceof $t0[$RTYPE] ? (($t2 = target["params"]), typeof $t2 === 'number' ? R.storedToScheme(target, "params", $t2) : $t2) : R.callBinding($t0, [target]);
           args_2 = args;
@@ -47867,10 +47872,10 @@ export const LIBRARIES = {
         }
       },
       "call-loop": {
-        params: ["node_$2705"],
+        params: ["node_$2706"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":2359,"column":1,"endLine":2361,"endColumn":36},
+        span: {"filename":"emit.scm","line":2366,"column":1,"endLine":2368,"endColumn":36},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "cddddr")).v;
@@ -47881,7 +47886,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, rest, $t3, $t4;
           if (arguments.length !== 1) R.wrongArity("call-loop", 1, false, arguments.length);
           const $d = $stack.room - 15;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [node]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [node]);
           $t0 = (C0.v ?? G0());
           if (typeof $t0 !== 'function') $notProc($t0);
           $t1 = $t0[$RAW];
@@ -47932,10 +47937,10 @@ export const LIBRARIES = {
         }
       },
       "call-span": {
-        params: ["node_$2707"],
+        params: ["node_$2708"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":2369,"column":1,"endLine":2371,"endColumn":56},
+        span: {"filename":"emit.scm","line":2376,"column":1,"endLine":2378,"endColumn":56},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "cddddr")).v;
@@ -47947,7 +47952,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, rest, $t3, $t4, $t5, $t6, $t7;
           if (arguments.length !== 1) R.wrongArity("call-span", 1, false, arguments.length);
           const $d = $stack.room - 18;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [node]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [node]);
           $t0 = (C0.v ?? G0());
           if (typeof $t0 !== 'function') $notProc($t0);
           $t1 = $t0[$RAW];
@@ -48010,10 +48015,10 @@ export const LIBRARIES = {
         }
       },
       "emit-inline-loop!": {
-        params: ["form_$2709","node_$2710"],
+        params: ["form_$2710","node_$2711"],
         rest: null,
         constants: [intern("assign"), intern("assign"), intern("assign"), intern("assign"), intern("text"), intern("text")],
-        span: {"filename":"emit.scm","line":2386,"column":1,"endLine":2420,"endColumn":69},
+        span: {"filename":"emit.scm","line":2393,"column":1,"endLine":2427,"endColumn":69},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $add = R.add, $sub = R.sub, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $WRITES = R.RECORD_WRITES, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "car")).v;
@@ -48085,7 +48090,7 @@ export const LIBRARIES = {
             let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20;
             if (arguments.length !== 2) R.wrongArity("anonymous", 2, false, arguments.length);
             const $d = $stack.room - 31;
-            if ($d < 0 && $stack.flushable) return $flush($fn21$js, [param, value]);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn21$js, [param, value]);
             $t0 = (C7.v ?? G7());
             $t1 = (C8.v ?? G8());
             if (typeof $t1 !== 'function') $notProc($t1);
@@ -48209,7 +48214,7 @@ export const LIBRARIES = {
             let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24;
             if (arguments.length !== 1) R.wrongArity("anonymous", 1, false, arguments.length);
             const $d = $stack.room - 34;
-            if ($d < 0 && $stack.flushable) return $flush($fn26_60$js, [param]);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn26_60$js, [param]);
             $t0 = (C31.v ?? G31());
             if (typeof $t0 !== 'function') $notProc($t0);
             $t1 = $t0[$RAW];
@@ -48359,7 +48364,7 @@ export const LIBRARIES = {
             let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25, $t26, $t27, doubles, $t28, $t29, $t30, $t31, $t32, $t33, $t34, before, $t35, $t36, $t37, $t38, $t39, $t40, $t41, $t42, $t43, $t44, $t45, $t46, $t47, $t48, $t49, $t50, $t51, $t52, $t53, $t54, $t55, $t56, $t57, $t58, $t59, target, $t61, $t62, $t63, $t64, $t65, $t66, $t67, $t68, $t69, $t70, $t71, $t72, $t73, $t74, $t75, $t76, $t77, $t78, $t79, $t80, $t81, $t82, $t83, $t84, $t85, $t86, $t87, $t88, $t89, $t90, $t91, $t92, $t93, $t94, $t95, $t96, $t97, $t98, $t99, $t100;
             if (arguments.length !== 0) R.wrongArity("anonymous", 0, false, arguments.length);
             const $d = $stack.room - 111;
-            if ($d < 0 && $stack.flushable) return $flush($fn26$js, []);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn26$js, []);
             $t0 = (C14.v ?? G14());
             if (typeof $t0 !== 'function') $notProc($t0);
             $t1 = $t0[$RAW];
@@ -48851,7 +48856,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, lam, $t4, $t5, $t6, $t7, name, $t8, $t9, $t10, params, $t11, $t12, $t13, $t14, $t15, $t16, $t17, entries, $t18, $t19, $t20, entry, $t22, $t23, $t24, $t25, $t27, $t28, $t29;
           if (arguments.length !== 2) R.wrongArity("emit-inline-loop!", 2, false, arguments.length);
           const $d = $stack.room - 43;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [form, node]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [form, node]);
           $t0 = (C1.v ?? G1());
           if (typeof $t0 !== 'function') $notProc($t0);
           $t1 = $t0[$RAW];
@@ -49020,10 +49025,10 @@ export const LIBRARIES = {
         }
       },
       "enter-inline-loop!": {
-        params: ["form_$2722","name_$2723","params_$2724"],
+        params: ["form_$2723","name_$2724","params_$2725"],
         rest: null,
         constants: [intern("assign"), intern("assign"), intern("goto"), intern("goto"), intern("text"), intern("text"), intern("goto"), intern("goto"), intern("text"), intern("text")],
-        span: {"filename":"emit.scm","line":2430,"column":1,"endLine":2440,"endColumn":108},
+        span: {"filename":"emit.scm","line":2437,"column":1,"endLine":2447,"endColumn":108},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $add = R.add, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $WRITES = R.RECORD_WRITES, $MAKES = R.RECORD_MAKES, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "list")).v;
@@ -49057,7 +49062,7 @@ export const LIBRARIES = {
             let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9;
             if (arguments.length !== 2) R.wrongArity("anonymous", 2, false, arguments.length);
             const $d = $stack.room - 20;
-            if ($d < 0 && $stack.flushable) return $flush($fn0$js, [param, value]);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn0$js, [param, value]);
             $t0 = (C0.v ?? G0());
             $t1 = (C1.v ?? G1());
             $t2 = (C2.v ?? G2());
@@ -49120,7 +49125,7 @@ export const LIBRARIES = {
           let $t1, plain, $t2, $t3, $t4, $t5, $t6, $t7, head, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25, $t26, $t27, $t28, $t29, $t30, $t31, $t32, $t33, $t34, $t35, $t36, $t37, $t38, $t39, $t40, $t41, label, $t42, $t43, $t44, $t45, $t46, $t47, $t48, $t49, $t50, $t51, $t52, $t53, $t54, $t55, $t56, $t57, $t58, $t59, $t60, $t61, $t62;
           if (arguments.length !== 3) R.wrongArity("enter-inline-loop!", 3, false, arguments.length);
           const $d = $stack.room - 76;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [form, name, params]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [form, name, params]);
           $t1 = $mk$fn0(form);
           plain = $t1;
           $t2 = (C3.v ?? G3());
@@ -49431,10 +49436,10 @@ export const LIBRARIES = {
         }
       },
       "double-arithmetic?": {
-        params: ["name_$2730"],
+        params: ["name_$2731"],
         rest: null,
         constants: [new Cons(intern("+"), new Cons(intern("-"), new Cons(intern("*"), null))), new Cons(intern("+"), new Cons(intern("-"), new Cons(intern("*"), null)))],
-        span: {"filename":"emit.scm","line":2476,"column":1,"endLine":2477,"endColumn":33},
+        span: {"filename":"emit.scm","line":2483,"column":1,"endLine":2484,"endColumn":33},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "memq")).v;
@@ -49443,7 +49448,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2;
           if (arguments.length !== 1) R.wrongArity("double-arithmetic?", 1, false, arguments.length);
           const $d = $stack.room - 12;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [name]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [name]);
           $t0 = (C0.v ?? G0());
           if (typeof $t0 !== 'function') $notProc($t0);
           $t1 = $t0[$RAW];
@@ -49488,10 +49493,10 @@ export const LIBRARIES = {
         }
       },
       "operator-text": {
-        params: ["name_$2731"],
+        params: ["name_$2732"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":2484,"column":1,"endLine":2485,"endColumn":38},
+        span: {"filename":"emit.scm","line":2491,"column":1,"endLine":2492,"endColumn":38},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "cdr")).v;
@@ -49502,7 +49507,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3;
           if (arguments.length !== 1) R.wrongArity("operator-text", 1, false, arguments.length);
           const $d = $stack.room - 13;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [name]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [name]);
           $t0 = (C1.v ?? G1());
           if (typeof $t0 !== 'function') $notProc($t0);
           $t1 = $t0[$RAW];
@@ -49541,10 +49546,10 @@ export const LIBRARIES = {
         }
       },
       "inlined-operator": {
-        params: ["form_$2732","node_$2733"],
+        params: ["form_$2733","node_$2734"],
         rest: null,
         constants: [intern("global"), intern("global")],
-        span: {"filename":"emit.scm","line":2495,"column":1,"endLine":2501,"endColumn":63},
+        span: {"filename":"emit.scm","line":2502,"column":1,"endLine":2508,"endColumn":63},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "cadr")).v;
@@ -49568,7 +49573,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, fn, $t3, $t4, $t5, u, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25, $t26, $t27, name, $t28, $t29, $t30, $t31, $t32, $t33, $t34;
           if (arguments.length !== 2) R.wrongArity("inlined-operator", 2, false, arguments.length);
           const $d = $stack.room - 48;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [form, node]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [form, node]);
           $t0 = (C0.v ?? G0());
           if (typeof $t0 !== 'function') $notProc($t0);
           $t1 = $t0[$RAW];
@@ -49765,10 +49770,10 @@ export const LIBRARIES = {
         }
       },
       "double-node?": {
-        params: ["form_$2737","node_$2738","doubles_$2739"],
+        params: ["form_$2738","node_$2739","doubles_$2740"],
         rest: null,
         constants: [intern("const"), intern("local"), intern("call"), intern("const"), intern("local"), intern("call"), {library: ["scheme","control"]}],
-        span: {"filename":"emit.scm","line":2513,"column":1,"endLine":2523,"endColumn":16},
+        span: {"filename":"emit.scm","line":2520,"column":1,"endLine":2530,"endColumn":16},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $numEq = R.numEq, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "car")).v;
@@ -49798,7 +49803,7 @@ export const LIBRARIES = {
           let $t0, atom_key, $t1, $t2, $t3, $t4, v, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25, $t26, op, $t27, $t28, $t29, args, $t30, $t31, $t32, $t33, $t34, $t35, $t36, $t37, $t38, $t39, $t40, $t41, $t42, $t43, $t44, $t45, $t46, $t47, $t48, $t49, x, $t50, $t51, $t52, $t53, $t54, $t55, $t56, $t57, $t58, $t59, $t60;
           if (arguments.length !== 3) R.wrongArity("double-node?", 3, false, arguments.length);
           const $d = $stack.room - 77;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [form, node, doubles]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [form, node, doubles]);
           $loop: for (;;) {
             $t0 = node instanceof R.Cons ? (node.car) : R.callBinding((C0.v ?? G0()), [node]);
             atom_key = $t0;
@@ -50219,10 +50224,10 @@ export const LIBRARIES = {
         }
       },
       "real-operand?": {
-        params: ["form_$2745","node_$2746","doubles_$2747"],
+        params: ["form_$2746","node_$2747","doubles_$2748"],
         rest: null,
         constants: [intern("const"), intern("const")],
-        span: {"filename":"emit.scm","line":2534,"column":1,"endLine":2536,"endColumn":67},
+        span: {"filename":"emit.scm","line":2541,"column":1,"endLine":2543,"endColumn":67},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "double-node?")).v;
@@ -50236,7 +50241,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, x, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10;
           if (arguments.length !== 3) R.wrongArity("real-operand?", 3, false, arguments.length);
           const $d = $stack.room - 23;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [form, node, doubles]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [form, node, doubles]);
           $t0 = (C0.v ?? G0());
           if (typeof $t0 !== 'function') $notProc($t0);
           $t1 = $t0[$RAW];
@@ -50317,10 +50322,10 @@ export const LIBRARIES = {
         }
       },
       "emit-double": {
-        params: ["form_$2749","node_$2750"],
+        params: ["form_$2750","node_$2751"],
         rest: null,
         constants: [intern("const"), intern("local"), intern("const"), intern("local"), {library: ["scheme","control"]}],
-        span: {"filename":"emit.scm","line":2546,"column":1,"endLine":2553,"endColumn":51},
+        span: {"filename":"emit.scm","line":2553,"column":1,"endLine":2560,"endColumn":51},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "car")).v;
@@ -50349,7 +50354,7 @@ export const LIBRARIES = {
           let $t0, atom_key, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25, $t26, $t27, $t28, $t29, $t30, args, $t31, $t32, $t33, $t34, $t35, $t36, $t37, $t38, $t39, $t40, $t41, $t42, $t43, $t44, $t45, $t46, $t47, $t48, $t49, $t50, $t51, $t52, $t53, $t54, $t55;
           if (arguments.length !== 2) R.wrongArity("emit-double", 2, false, arguments.length);
           const $d = $stack.room - 68;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [form, node]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [form, node]);
           $t0 = node instanceof R.Cons ? (node.car) : R.callBinding((C0.v ?? G0()), [node]);
           atom_key = $t0;
           $t1 = (atom_key === K[2]);
@@ -50626,10 +50631,10 @@ export const LIBRARIES = {
         }
       },
       "double-let?": {
-        params: ["form_$2753","node_$2754"],
+        params: ["form_$2754","node_$2755"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":2562,"column":1,"endLine":2564,"endColumn":62},
+        span: {"filename":"emit.scm","line":2569,"column":1,"endLine":2571,"endColumn":62},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "pair?")).v;
@@ -50641,7 +50646,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12;
           if (arguments.length !== 2) R.wrongArity("double-let?", 2, false, arguments.length);
           const $d = $stack.room - 23;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [form, node]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [form, node]);
           $t0 = (C1.v ?? G1());
           $t1 = $t0?.[$READS] === "doubles" && form instanceof $t0[$RTYPE] ? (($t2 = form["doubles"]), typeof $t2 === 'number' ? R.storedToScheme(form, "doubles", $t2) : $t2) : R.callBinding($t0, [form]);
           $t3 = ($t1 instanceof R.Cons);
@@ -50700,10 +50705,10 @@ export const LIBRARIES = {
         }
       },
       "with-double": {
-        params: ["form_$2755","name_$2756","init_$2757","thunk_$2758"],
+        params: ["form_$2756","name_$2757","init_$2758","thunk_$2759"],
         rest: null,
         constants: [intern("assign"), intern("assign")],
-        span: {"filename":"emit.scm","line":2575,"column":1,"endLine":2581,"endColumn":16},
+        span: {"filename":"emit.scm","line":2582,"column":1,"endLine":2588,"endColumn":16},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $WRITES = R.RECORD_WRITES, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "emit!")).v;
@@ -50724,7 +50729,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, outer, $t21, $t22, $t23, $t24, $t25, $t26, result, $t27, $t28;
           if (arguments.length !== 4) R.wrongArity("with-double", 4, false, arguments.length);
           const $d = $stack.room - 43;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [form, name, init, thunk]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [form, name, init, thunk]);
           $t0 = (C0.v ?? G0());
           $t1 = (C1.v ?? G1());
           $t2 = (C2.v ?? G2());
@@ -50881,10 +50886,10 @@ export const LIBRARIES = {
         }
       },
       "emit-double-inline": {
-        params: ["form_$2761","node_$2762"],
+        params: ["form_$2762","node_$2763"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":2591,"column":1,"endLine":2604,"endColumn":23},
+        span: {"filename":"emit.scm","line":2598,"column":1,"endLine":2611,"endColumn":23},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $numEq = R.numEq, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "form-doubles")).v;
@@ -50920,7 +50925,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, doubles, $t3, $t4, $t5, args, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, op, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25, $t26, $t27, $t28, $t29, $t30, $t31, $t32, $t33, $t34, $t35, $t36, $t37, $t38, $t39, $t40, $t41, $t42, $t43, $t44, $t45, $t46, $t47, $t48, $t49, $t50, $t51, $t52, x, $t53, $t54, $t55, $t56, $t57, $t58, $t59, $t60, $t61, $t62, $t63, $t64, $t65, $t66, temp, op_2, $t67, $t68, $t69, $t70, $t71, $t72, $t73, $t74, $t75, $t76, $t77, $t78, $t79, $t80, $t81, $t82, $t83, $t84, $t85, $t86, $t87;
           if (arguments.length !== 2) R.wrongArity("emit-double-inline", 2, false, arguments.length);
           const $d = $stack.room - 104;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [form, node]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [form, node]);
           $t0 = (C0.v ?? G0());
           $t1 = $t0?.[$READS] === "doubles" && form instanceof $t0[$RTYPE] ? (($t2 = form["doubles"]), typeof $t2 === 'number' ? R.storedToScheme(form, "doubles", $t2) : $t2) : R.callBinding($t0, [form]);
           doubles = $t1;
@@ -51452,10 +51457,10 @@ export const LIBRARIES = {
         }
       },
       "inexact-constant?": {
-        params: ["node_$2769"],
+        params: ["node_$2770"],
         rest: null,
         constants: [intern("const"), intern("if"), intern("seq"), intern("let"), intern("call"), intern("const"), intern("if"), intern("seq"), intern("let"), intern("call"), {library: ["scheme","control"]}],
-        span: {"filename":"emit.scm","line":2614,"column":1,"endLine":2621,"endColumn":16},
+        span: {"filename":"emit.scm","line":2621,"column":1,"endLine":2628,"endColumn":16},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "car")).v;
@@ -51483,7 +51488,7 @@ export const LIBRARIES = {
           let $t0, atom_key, $t1, $t2, $t3, $t4, v, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25, $t26, $t27, $t28, $t29, $t30, $t31, $t32, $t33, $t34, $t35, $t36, $t37, $t38, $t39, $t40, $t41, $t42, $t43, x, $t44, $t45, $t46, $t47, $t48, $t49, $t50, $t51, $t52, $t53, $t54, $t55, $t56, $t57;
           if (arguments.length !== 1) R.wrongArity("inexact-constant?", 1, false, arguments.length);
           const $d = $stack.room - 70;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [node]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [node]);
           $loop: for (;;) {
             $t0 = node instanceof R.Cons ? (node.car) : R.callBinding((C0.v ?? G0()), [node]);
             atom_key = $t0;
@@ -51806,10 +51811,10 @@ export const LIBRARIES = {
         }
       },
       "pure-loop-body?": {
-        params: ["form_$2773","node_$2774","name_$2775"],
+        params: ["form_$2774","node_$2775","name_$2776"],
         rest: null,
         constants: [intern("const"), intern("local"), intern("global"), intern("if"), intern("seq"), intern("let"), intern("call"), intern("local"), intern("const"), intern("local"), intern("global"), intern("if"), intern("seq"), intern("let"), intern("call"), intern("local"), {library: ["scheme","control"]}],
-        span: {"filename":"emit.scm","line":2631,"column":1,"endLine":2644,"endColumn":16},
+        span: {"filename":"emit.scm","line":2638,"column":1,"endLine":2651,"endColumn":16},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "pure-loop-body?")).v;
@@ -51862,7 +51867,7 @@ export const LIBRARIES = {
           let $t1, pure_p, $t2, atom_key, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25, $t26, $t27, $t28, $t29, $t30, $t31, $t32, $t33, $t34, $t35, $t36, $t37, $t38, $t39, $t40, $t41, $t42, $t43, $t44, $t45, $t46, $t47, $t48, $t49, $t50, $t51, $t52, $t53, $t54, $t55, $t56, $t57, $t58, $t59, $t60, $t61, $t62, $t63, $t64, $t65, $t66, $t67, $t68, $t69;
           if (arguments.length !== 3) R.wrongArity("pure-loop-body?", 3, false, arguments.length);
           const $d = $stack.room - 82;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [form, node, name]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [form, node, name]);
           $t1 = $mk$fn0(form, name);
           pure_p = $t1;
           undefined;
@@ -52301,10 +52306,10 @@ export const LIBRARIES = {
         }
       },
       "double-loop-variables": {
-        params: ["form_$2778","params_$2779","entries_$2780","body_$2781"],
+        params: ["form_$2779","params_$2780","entries_$2781","body_$2782"],
         rest: null,
         constants: [intern("const"), intern("const")],
-        span: {"filename":"emit.scm","line":2660,"column":1,"endLine":2682,"endColumn":28},
+        span: {"filename":"emit.scm","line":2667,"column":1,"endLine":2689,"endColumn":28},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "filter")).v;
@@ -52344,7 +52349,7 @@ export const LIBRARIES = {
             let $t0, $t1, $t2, $t3;
             if (arguments.length !== 1) R.wrongArity("anonymous", 1, false, arguments.length);
             const $d = $stack.room - 13;
-            if ($d < 0 && $stack.flushable) return $flush($fn1$js, [name]);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn1$js, [name]);
             $t0 = (C2.v ?? G2());
             if (typeof $t0 !== 'function') $notProc($t0);
             $t1 = $t0[$RAW];
@@ -52386,7 +52391,7 @@ export const LIBRARIES = {
             let x, $t0, $t1, $t2, $t3, v, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13;
             if (arguments.length !== 2) R.wrongArity("anonymous", 2, false, arguments.length);
             const $d = $stack.room - 26;
-            if ($d < 0 && $stack.flushable) return $flush($fn11$js, [param, entry]);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn11$js, [param, entry]);
             $t0 = entry instanceof R.Cons ? (entry.car) : R.callBinding((C8.v ?? G8()), [entry]);
             $t1 = ($t0 === K[1]);
             $t2 = ($t1 === false);
@@ -52552,7 +52557,7 @@ export const LIBRARIES = {
             let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, without, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19;
             if (arguments.length !== 2) R.wrongArity("anonymous", 2, false, arguments.length);
             const $d = $stack.room - 31;
-            if ($d < 0 && $stack.flushable) return $flush($fn28$js, [local, kept]);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn28$js, [local, kept]);
             $t0 = (C12.v ?? G12());
             if (typeof $t0 !== 'function') $notProc($t0);
             $t1 = $t0[$RAW];
@@ -52703,7 +52708,7 @@ export const LIBRARIES = {
           let $t0, $t2, $t3, $t4, $t5, $t6, $t7, $t8, outer, $t9, $t10, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, raw, $t23, raw_params, $t24, $t25, $t26, $t27, $t29, $t30, $t31;
           if (arguments.length !== 4) R.wrongArity("double-loop-variables", 4, false, arguments.length);
           const $d = $stack.room - 43;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [form, params, entries, body]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [form, params, entries, body]);
           $t0 = (C0.v ?? G0());
           $t2 = $mk$fn1(form);
           $t3 = (C3.v ?? G3());
@@ -52862,10 +52867,10 @@ export const LIBRARIES = {
         }
       },
       "double-fixed-point": {
-        params: ["form_$2795","params_$2796","body_$2797","candidates_$2798"],
+        params: ["form_$2796","params_$2797","body_$2798","candidates_$2799"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":2694,"column":1,"endLine":2699,"endColumn":94},
+        span: {"filename":"emit.scm","line":2701,"column":1,"endLine":2706,"endColumn":94},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "loop-back-failures")).v;
@@ -52882,7 +52887,7 @@ export const LIBRARIES = {
             let $t0, $t1, $t2, $t3;
             if (arguments.length !== 1) R.wrongArity("anonymous", 1, false, arguments.length);
             const $d = $stack.room - 13;
-            if ($d < 0 && $stack.flushable) return $flush($fn5$js, [name]);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn5$js, [name]);
             $t0 = (C5.v ?? G5());
             if (typeof $t0 !== 'function') $notProc($t0);
             $t1 = $t0[$RAW];
@@ -52923,7 +52928,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, failing, $t3, $t4, $t6, $t7, $t8, $t9, $t10, $t11;
           if (arguments.length !== 4) R.wrongArity("double-fixed-point", 4, false, arguments.length);
           const $d = $stack.room - 24;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [form, params, body, candidates]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [form, params, body, candidates]);
           $loop: for (;;) {
             $t0 = (C0.v ?? G0());
             if (typeof $t0 !== 'function') $notProc($t0);
@@ -53000,10 +53005,10 @@ export const LIBRARIES = {
         }
       },
       "operand-locals": {
-        params: ["form_$2801","node_$2802","bound_$2803"],
+        params: ["form_$2802","node_$2803","bound_$2804"],
         rest: null,
         constants: [intern("if"), intern("seq"), intern("let"), intern("call"), intern("local"), intern("local"), intern("if"), intern("seq"), intern("let"), intern("call"), {library: ["scheme","control"]}],
-        span: {"filename":"emit.scm","line":2709,"column":1,"endLine":2725,"endColumn":23},
+        span: {"filename":"emit.scm","line":2716,"column":1,"endLine":2732,"endColumn":23},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "delete-duplicates")).v;
@@ -53090,7 +53095,7 @@ export const LIBRARIES = {
             let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11;
             if (arguments.length !== 1) R.wrongArity("anonymous", 1, false, arguments.length);
             const $d = $stack.room - 21;
-            if ($d < 0 && $stack.flushable) return $flush($fn1_67$js, [arg]);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn1_67$js, [arg]);
             $t0 = arg instanceof R.Cons ? (arg.car) : R.callBinding((C1.v ?? G1()), [arg]);
             $t1 = ($t0 === K[5]);
             if ($t1 !== false) {
@@ -53197,7 +53202,7 @@ export const LIBRARIES = {
             let $t0, atom_key, $t1, $t2, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t23, $t24, $t25, $t26, $t27, $t28, $t29, $t30, $t31, $t32, $t33, $t34, $t35, $t36, $t37, $t38, $t39, $t40, $t41, $t42, $t43, $t44, $t45, $t46, $t47, $t48, $t49, $t50, $t51, $t52, args, $t53, $t54, $t55, $t56, $t57, $t58, $t59, $t60, op, $t61, $t62, $t63, $t64, $t65, $t66, $t68, $t69, $t70, $t71, $t73, $t74, $t75, $t76, $t77, $t78;
             if (arguments.length !== 2) R.wrongArity("anonymous", 2, false, arguments.length);
             const $d = $stack.room - 88;
-            if ($d < 0 && $stack.flushable) return $flush($fn1$js, [node, bound]);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn1$js, [node, bound]);
             $t0 = node instanceof R.Cons ? (node.car) : R.callBinding((C1.v ?? G1()), [node]);
             atom_key = $t0;
             $t1 = (atom_key === K[6]);
@@ -53624,7 +53629,7 @@ export const LIBRARIES = {
           let $t0, walk, $t2, $t3, $t4, $t5, $t6, $t7;
           if (arguments.length !== 3) R.wrongArity("operand-locals", 3, false, arguments.length);
           const $d = $stack.room - 19;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [form, node, bound]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [form, node, bound]);
           $t0 = (C0.v ?? G0());
           $t2 = $mk$fn1(form);
           walk = $t2;
@@ -53669,10 +53674,10 @@ export const LIBRARIES = {
         }
       },
       "loop-back-failures": {
-        params: ["form_$2814","params_$2815","candidates_$2816","node_$2817"],
+        params: ["form_$2815","params_$2816","candidates_$2817","node_$2818"],
         rest: null,
         constants: [intern("if"), intern("seq"), intern("let"), intern("call"), intern("if"), intern("seq"), intern("let"), intern("call"), {library: ["scheme","control"]}],
-        span: {"filename":"emit.scm","line":2737,"column":1,"endLine":2756,"endColumn":20},
+        span: {"filename":"emit.scm","line":2744,"column":1,"endLine":2763,"endColumn":20},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $numEq = R.numEq, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "car")).v;
@@ -53780,7 +53785,7 @@ export const LIBRARIES = {
             let $t0, $t1, $t2, $t3, $t4, $t5, $t6;
             if (arguments.length !== 2) R.wrongArity("anonymous", 2, false, arguments.length);
             const $d = $stack.room - 17;
-            if ($d < 0 && $stack.flushable) return $flush($fn0_81$js, [param, arg]);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn0_81$js, [param, arg]);
             $t0 = (C15.v ?? G15());
             if (typeof $t0 !== 'function') $notProc($t0);
             $t1 = $t0[$RAW];
@@ -53857,7 +53862,7 @@ export const LIBRARIES = {
             let $t0, atom_key, $t1, $t2, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t23, $t24, $t25, $t26, $t27, $t28, $t29, $t30, $t31, $t32, $t33, $t34, $t35, $t36, $t37, $t38, $t39, $t40, $t41, $t42, $t43, $t44, $t45, $t46, $t47, $t48, $t49, $t50, $t51, $t52, $t53, $t54, $t55, $t56, $t57, $t58, $t59, $t60, args, $t61, $t63, $t64, $t65, $t66, $t67, $t68, $t69, $t70, $t71, $t72, $t73, $t74, $t75, $t76, $t77, $t78, $t79, $t80, $t82, $t83, $t84, $t85, $t86, $t87;
             if (arguments.length !== 2) R.wrongArity("anonymous", 2, false, arguments.length);
             const $d = $stack.room - 96;
-            if ($d < 0 && $stack.flushable) return $flush($fn0$js, [node, doubles]);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn0$js, [node, doubles]);
             $t0 = node instanceof R.Cons ? (node.car) : R.callBinding((C0.v ?? G0()), [node]);
             atom_key = $t0;
             $t1 = (atom_key === K[4]);
@@ -54347,10 +54352,10 @@ export const LIBRARIES = {
         }
       },
       "operator-indices": {
-        params: ["form_$2828","node_$2829"],
+        params: ["form_$2829","node_$2830"],
         rest: null,
         constants: [intern("if"), intern("seq"), intern("let"), intern("call"), intern("if"), intern("seq"), intern("let"), intern("call"), {library: ["scheme","control"]}],
-        span: {"filename":"emit.scm","line":2766,"column":1,"endLine":2778,"endColumn":17},
+        span: {"filename":"emit.scm","line":2773,"column":1,"endLine":2785,"endColumn":17},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "car")).v;
@@ -54459,7 +54464,7 @@ export const LIBRARIES = {
           let $t0, atom_key, $t1, $t2, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t23, $t24, $t25, $t26, $t27, $t28, $t29, $t30, $t31, $t32, $t33, $t34, $t35, $t36, $t37, $t38, $t39, $t40, $t41, $t42, $t43, $t44, $t45, $t46, $t47, $t48, $t49, $t51, $t52, $t53, $t54, $t55, $t56, $t57, op, $t58, $t59, $t60, $t61, $t62, $t63, $t64, $t65, $t66, $t67, $t68, $t69, $t70, $t71, $t72, $t73, $t74, $t75, $t76, $t77, $t78, $t79, $t80, $t81, $t82, $t83, $t84, $t85, $t86, $t87, $t88, $t89, $t90, $t91, $t92, $t93, $t94, $t95, $t96, $t97, $t98, $t99, $t100, $t101, $t102, $t103, $t104, $t105, $t106, $t107, $t108, $t109;
           if (arguments.length !== 2) R.wrongArity("operator-indices", 2, false, arguments.length);
           const $d = $stack.room - 119;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [form, node]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [form, node]);
           $t0 = node instanceof R.Cons ? (node.car) : R.callBinding((C0.v ?? G0()), [node]);
           atom_key = $t0;
           $t1 = (atom_key === K[4]);
@@ -55010,10 +55015,10 @@ export const LIBRARIES = {
         }
       },
       "emit-double-loop!": {
-        params: ["form_$2835","name_$2836","params_$2837","doubles_$2838","body_$2839"],
+        params: ["form_$2836","name_$2837","params_$2838","doubles_$2839","body_$2840"],
         rest: null,
         constants: [intern("assign"), intern("assign"), intern("text"), intern("text"), intern("assign"), intern("assign"), intern("text"), intern("text"), intern("guarded"), intern("text"), intern("text"), intern("text"), intern("assign"), intern("assign"), intern("if"), intern("text"), intern("text"), intern("guarded"), intern("text"), intern("text"), intern("text"), intern("if")],
-        span: {"filename":"emit.scm","line":2802,"column":1,"endLine":2852,"endColumn":103},
+        span: {"filename":"emit.scm","line":2809,"column":1,"endLine":2859,"endColumn":103},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $add = R.add, $gt = R.gt, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $WRITES = R.RECORD_WRITES, $MAKES = R.RECORD_MAKES, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "map")).v;
@@ -55117,7 +55122,7 @@ export const LIBRARIES = {
             let $t0, $t1, $t2, v, $t3, $t4;
             if (arguments.length !== 1) R.wrongArity("anonymous", 1, false, arguments.length);
             const $d = $stack.room - 15;
-            if ($d < 0 && $stack.flushable) return $flush($fn13$js, [param]);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn13$js, [param]);
             $t0 = (C4.v ?? G4());
             if (typeof $t0 !== 'function') $notProc($t0);
             $t1 = $t0[$RAW];
@@ -55161,7 +55166,7 @@ export const LIBRARIES = {
             let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9;
             if (arguments.length !== 2) R.wrongArity("anonymous", 2, false, arguments.length);
             const $d = $stack.room - 20;
-            if ($d < 0 && $stack.flushable) return $flush($fn34_4$js, [param, value]);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn34_4$js, [param, value]);
             $t0 = (C15.v ?? G15());
             $t1 = (C1.v ?? G1());
             $t2 = (C4.v ?? G4());
@@ -55225,7 +55230,7 @@ export const LIBRARIES = {
             let $t0, $t1, $t2, $t3, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25, $t26, $t27, $t28, $t29, $t30;
             if (arguments.length !== 0) R.wrongArity("anonymous", 0, false, arguments.length);
             const $d = $stack.room - 38;
-            if ($d < 0 && $stack.flushable) return $flush($fn34$js, []);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn34$js, []);
             $t0 = (C11.v ?? G11());
             $t1 = $t0?.[$WRITES] === "doubles" && form instanceof $t0[$RTYPE] ? (form["doubles"] = doubles, (typeof doubles === 'number' || doubles instanceof R.Flonum) && R.noteSchemeStore(form, "doubles", doubles), undefined) : R.callBinding($t0, [form, doubles]);
             $t1;
@@ -55367,7 +55372,7 @@ export const LIBRARIES = {
             let $t0, $t1, $t2, v, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11;
             if (arguments.length !== 1) R.wrongArity("anonymous", 1, false, arguments.length);
             const $d = $stack.room - 22;
-            if ($d < 0 && $stack.flushable) return $flush($fn54_1$js, [param]);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn54_1$js, [param]);
             $t0 = (C4.v ?? G4());
             if (typeof $t0 !== 'function') $notProc($t0);
             $t1 = $t0[$RAW];
@@ -55449,7 +55454,7 @@ export const LIBRARIES = {
             let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17;
             if (arguments.length !== 1) R.wrongArity("anonymous", 1, false, arguments.length);
             const $d = $stack.room - 27;
-            if ($d < 0 && $stack.flushable) return $flush($fn54_74$js, [param]);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn54_74$js, [param]);
             $t0 = (C15.v ?? G15());
             $t1 = (C1.v ?? G1());
             $t2 = (C4.v ?? G4());
@@ -55553,7 +55558,7 @@ export const LIBRARIES = {
             let $t0, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25, $t26, $t27, $t28, $t29, $t30, $t31, $t32, $t33, $t34, $t35, $t36, $t37, $t38, $t39, $t40, $t41, $t42, $t43, $t44, $t45, $t46, $t47, $t48, $t49, $t50, $t51, $t52, $t53, $t54, $t55, $t56, $t57, $t58, $t59, $t60, $t61, $t62, $t63, $t64, $t65, $t66, $t67, $t68, $t69, $t70, $t71, $t72, $t73, $t75, $t76, $t77, $t78, $t79, $t80, $t81, $t82, statements, $t83, $t84, $t85, $t86, $t87, $t88, $t89, $t90, $t91, $t92, $t93, $t94, $t95, $t96, $t97, $t98, $t99, $t100;
             if (arguments.length !== 2) R.wrongArity("anonymous", 2, false, arguments.length);
             const $d = $stack.room - 110;
-            if ($d < 0 && $stack.flushable) return $flush($fn54$js, [loop_statements, returns]);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn54$js, [loop_statements, returns]);
             $t0 = (C24.v ?? G24());
             $t2 = $mk$fn54_1(form);
             $t3 = (C0.v ?? G0());
@@ -56093,7 +56098,7 @@ export const LIBRARIES = {
           let $t0, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, intact, $t14, inexact_test, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25, $t26, $t27, number, $t28, $t29, $t30, label, $t31, $t32, $t33, rebound, $t35, $t36, $t37, $t38, body_statements, $t39, $t40, $t41, $t42, $t43, $t44, $t45, $t46, $t47, $t48, $t49, $t50, note, $t52, _cwv0, $t53, $t55, $t56, $t57, $t58, $t59, $t60, $t61, $t62, $t63, $t64;
           if (arguments.length !== 5) R.wrongArity("emit-double-loop!", 5, false, arguments.length);
           const $d = $stack.room - 81;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [form, name, params, doubles, body]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [form, name, params, doubles, body]);
           $t0 = (C0.v ?? G0());
           $t2 = $mk$fn1();
           $t3 = (C2.v ?? G2());
@@ -56397,10 +56402,10 @@ export const LIBRARIES = {
         }
       },
       "return-count": {
-        params: ["statements_$2858"],
+        params: ["statements_$2859"],
         rest: null,
         constants: [intern("return"), intern("if"), intern("guarded"), intern("return"), intern("if"), intern("guarded"), {library: ["scheme","control"]}],
-        span: {"filename":"emit.scm","line":2860,"column":1,"endLine":2868,"endColumn":21},
+        span: {"filename":"emit.scm","line":2867,"column":1,"endLine":2875,"endColumn":21},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $add = R.add, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "fold")).v;
@@ -56421,7 +56426,7 @@ export const LIBRARIES = {
             let atom_key, $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25, $t26, $t27, $t28, $t29;
             if (arguments.length !== 2) R.wrongArity("anonymous", 2, false, arguments.length);
             const $d = $stack.room - 41;
-            if ($d < 0 && $stack.flushable) return $flush($fn0$js, [st, n]);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn0$js, [st, n]);
             $t0 = st instanceof R.Cons ? (st.car) : R.callBinding((C2.v ?? G2()), [st]);
             atom_key = $t0;
             $t1 = (atom_key === K[3]);
@@ -56630,10 +56635,10 @@ export const LIBRARIES = {
         }
       },
       "deferred-exits": {
-        params: ["statements_$2862","label_$2863","note_$2864"],
+        params: ["statements_$2863","label_$2864","note_$2865"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":2882,"column":1,"endLine":2884,"endColumn":42},
+        span: {"filename":"emit.scm","line":2889,"column":1,"endLine":2891,"endColumn":42},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "deferred-exits-in")).v;
@@ -56669,7 +56674,7 @@ export const LIBRARIES = {
             let $t0, $t1, $t2, $t3, $t4, $t5;
             if (arguments.length !== 2) R.wrongArity("anonymous", 2, false, arguments.length);
             const $d = $stack.room - 16;
-            if ($d < 0 && $stack.flushable) return $flush($fn3$js, [statements, found]);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn3$js, [statements, found]);
             $t0 = (C1.v ?? G1());
             $t1 = (C2.v ?? G2());
             if (typeof $t1 !== 'function') $notProc($t1);
@@ -56712,7 +56717,7 @@ export const LIBRARIES = {
           let $t1, _cwv0, $t2, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13;
           if (arguments.length !== 3) R.wrongArity("deferred-exits", 3, false, arguments.length);
           const $d = $stack.room - 24;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [statements, label, note]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [statements, label, note]);
           $t1 = $mk$fn0(statements, label, note);
           _cwv0 = $t1;
           $t2 = R.applyProcedure;
@@ -56779,10 +56784,10 @@ export const LIBRARIES = {
         }
       },
       "deferred-exits-in": {
-        params: ["statements_$2867","label_$2868","note_$2869","found_$2870"],
+        params: ["statements_$2868","label_$2869","note_$2870","found_$2871"],
         rest: null,
         constants: [intern("return"), intern("text"), intern("if"), intern("if"), intern("if"), intern("guarded"), intern("guarded"), intern("guarded"), intern("return"), intern("text"), intern("if"), intern("guarded"), {library: ["scheme","control"]}],
-        span: {"filename":"emit.scm","line":2895,"column":1,"endLine":2920,"endColumn":61},
+        span: {"filename":"emit.scm","line":2902,"column":1,"endLine":2927,"endColumn":61},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "null?")).v;
@@ -56828,7 +56833,7 @@ export const LIBRARIES = {
             let $t0, $t1, $t2, $t3, $t4, $t5;
             if (arguments.length !== 0) R.wrongArity("anonymous", 0, false, arguments.length);
             const $d = $stack.room - 14;
-            if ($d < 0 && $stack.flushable) return $flush($fn0_35$js, []);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn0_35$js, []);
             $t0 = (C11.v ?? G11());
             $t1 = (C12.v ?? G12());
             if (typeof $t1 !== 'function') $notProc($t1);
@@ -56872,7 +56877,7 @@ export const LIBRARIES = {
             let $t0, $t1, $t2, $t3, $t4, $t5;
             if (arguments.length !== 0) R.wrongArity("anonymous", 0, false, arguments.length);
             const $d = $stack.room - 14;
-            if ($d < 0 && $stack.flushable) return $flush($fn0_38_0$js, []);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn0_38_0$js, []);
             $t0 = (C11.v ?? G11());
             $t1 = (C13.v ?? G13());
             if (typeof $t1 !== 'function') $notProc($t1);
@@ -56916,7 +56921,7 @@ export const LIBRARIES = {
             let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17;
             if (arguments.length !== 2) R.wrongArity("anonymous", 2, false, arguments.length);
             const $d = $stack.room - 28;
-            if ($d < 0 && $stack.flushable) return $flush($fn0_38_3$js, [else_statements, found]);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn0_38_3$js, [else_statements, found]);
             $t0 = sts instanceof R.Cons ? (sts.cdr) : R.callBinding((C5.v ?? G5()), [sts]);
             $t1 = (C14.v ?? G14());
             $t2 = (C15.v ?? G15());
@@ -57020,7 +57025,7 @@ export const LIBRARIES = {
             let $t1, _cwv0, $t2, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13;
             if (arguments.length !== 2) R.wrongArity("anonymous", 2, false, arguments.length);
             const $d = $stack.room - 23;
-            if ($d < 0 && $stack.flushable) return $flush($fn0_38$js, [then_statements, found]);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn0_38$js, [then_statements, found]);
             $t1 = $mk$fn0_38_0(st, label, note, found);
             _cwv0 = $t1;
             $t2 = R.applyProcedure;
@@ -57090,7 +57095,7 @@ export const LIBRARIES = {
             let $t0, $t1, $t2, $t3, $t4, $t5;
             if (arguments.length !== 0) R.wrongArity("anonymous", 0, false, arguments.length);
             const $d = $stack.room - 14;
-            if ($d < 0 && $stack.flushable) return $flush($fn0_50$js, []);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn0_50$js, []);
             $t0 = (C11.v ?? G11());
             $t1 = (C12.v ?? G12());
             if (typeof $t1 !== 'function') $notProc($t1);
@@ -57134,7 +57139,7 @@ export const LIBRARIES = {
             let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17;
             if (arguments.length !== 2) R.wrongArity("anonymous", 2, false, arguments.length);
             const $d = $stack.room - 28;
-            if ($d < 0 && $stack.flushable) return $flush($fn0_53$js, [inner, found]);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn0_53$js, [inner, found]);
             $t0 = sts instanceof R.Cons ? (sts.cdr) : R.callBinding((C5.v ?? G5()), [sts]);
             $t1 = (C14.v ?? G14());
             $t2 = (C15.v ?? G15());
@@ -57239,7 +57244,7 @@ export const LIBRARIES = {
             let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, st, $t8, atom_key, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25, $t26, $t27, $t28, $t29, $t30, $t31, $t32, $t33, $t34, $t36, _cwv1, $t37, $t39, $t40, $t41, $t42, $t43, $t44, $t45, $t46, $t47, $t48, $t49, $t51, _cwv2, $t52, $t54, $t55, $t56, $t57, $t58, $t59, $t60, $t61, $t62, $t63, $t64, $t65;
             if (arguments.length !== 3) R.wrongArity("anonymous", 3, false, arguments.length);
             const $d = $stack.room - 77;
-            if ($d < 0 && $stack.flushable) return $flush($fn0$js, [sts, out, found]);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn0$js, [sts, out, found]);
             $loop: for (;;) {
               $t0 = (sts === null);
               if ($t0 !== false) {
@@ -57585,10 +57590,10 @@ export const LIBRARIES = {
         }
       },
       "exit-statements": {
-        params: ["note_$2883","returns_$2884"],
+        params: ["note_$2884","returns_$2885"],
         rest: null,
         constants: [intern("guarded"), intern("guarded")],
-        span: {"filename":"emit.scm","line":2930,"column":1,"endLine":2935,"endColumn":56},
+        span: {"filename":"emit.scm","line":2937,"column":1,"endLine":2942,"endColumn":56},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $add = R.add, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "null?")).v;
@@ -57610,7 +57615,7 @@ export const LIBRARIES = {
             let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25;
             if (arguments.length !== 2) R.wrongArity("anonymous", 2, false, arguments.length);
             const $d = $stack.room - 36;
-            if ($d < 0 && $stack.flushable) return $flush($fn0$js, [k, returns]);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn0$js, [k, returns]);
             $t0 = (returns === null);
             if ($t0 !== false) {
               return null;
@@ -57783,10 +57788,10 @@ export const LIBRARIES = {
         }
       },
       "with-span-of": {
-        params: ["old_$2888","new_$2889"],
+        params: ["old_$2889","new_$2890"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":2943,"column":1,"endLine":2948,"endColumn":10},
+        span: {"filename":"emit.scm","line":2950,"column":1,"endLine":2955,"endColumn":10},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "statement-span")).v;
@@ -57802,7 +57807,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, span, $t3, $t4, $t5, scope, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13;
           if (arguments.length !== 2) R.wrongArity("with-span-of", 2, false, arguments.length);
           const $d = $stack.room - 26;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [old, new_]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [old, new_]);
           $t0 = (C0.v ?? G0());
           if (typeof $t0 !== 'function') $notProc($t0);
           $t1 = $t0[$RAW];
@@ -57927,10 +57932,10 @@ export const LIBRARIES = {
         }
       },
       "new-block!": {
-        params: ["form_$2892"],
+        params: ["form_$2893"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":2959,"column":1,"endLine":2962,"endColumn":8},
+        span: {"filename":"emit.scm","line":2966,"column":1,"endLine":2969,"endColumn":8},
         make: (R, E, K) => {
         const $add = R.add, $READS = R.RECORD_READS, $WRITES = R.RECORD_WRITES, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "form-block-count")).v;
@@ -57970,10 +57975,10 @@ export const LIBRARIES = {
         }
       },
       "switch-to!": {
-        params: ["form_$2894","n_$2895"],
+        params: ["form_$2895","n_$2896"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":2971,"column":1,"endLine":2975,"endColumn":28},
+        span: {"filename":"emit.scm","line":2978,"column":1,"endLine":2982,"endColumn":28},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $WRITES = R.RECORD_WRITES, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "set-form-blocks!")).v;
@@ -57989,7 +57994,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20;
           if (arguments.length !== 2) R.wrongArity("switch-to!", 2, false, arguments.length);
           const $d = $stack.room - 31;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [form, n]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [form, n]);
           $t0 = (C0.v ?? G0());
           $t1 = (C2.v ?? G2());
           $t2 = $t1?.[$READS] === "current" && form instanceof $t1[$RTYPE] ? (($t3 = form["current"]), typeof $t3 === 'number' ? R.storedToScheme(form, "current", $t3) : $t3) : R.callBinding($t1, [form]);
@@ -58060,10 +58065,10 @@ export const LIBRARIES = {
         }
       },
       "note-resume-site!": {
-        params: ["form_$2896","node_$2897","block_$2898"],
+        params: ["form_$2897","node_$2898","block_$2899"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":2985,"column":1,"endLine":2986,"endColumn":69},
+        span: {"filename":"emit.scm","line":2992,"column":1,"endLine":2993,"endColumn":69},
         make: (R, E, K) => {
         const $READS = R.RECORD_READS, $WRITES = R.RECORD_WRITES, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "set-form-sites!")).v;
@@ -58101,10 +58106,10 @@ export const LIBRARIES = {
         }
       },
       "resume-after!": {
-        params: ["form_$2899","node_$2900","result_$2901"],
+        params: ["form_$2900","node_$2901","result_$2902"],
         rest: null,
         constants: [intern("spill"), intern("assign"), intern("goto"), intern("assign"), intern("spill"), intern("assign"), intern("goto"), intern("assign")],
-        span: {"filename":"emit.scm","line":2997,"column":1,"endLine":3004,"endColumn":56},
+        span: {"filename":"emit.scm","line":3004,"column":1,"endLine":3011,"endColumn":56},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "new-block!")).v;
@@ -58129,7 +58134,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, resume, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25, $t26, $t27, $t28, $t29, $t30, $t31, $t32, $t33, $t34, $t35, $t36, $t37, $t38, $t39, $t40, $t41, $t42, $t43, $t44, $t45, $t46, $t47, $t48, $t49, $t50, $t51, $t52, $t53;
           if (arguments.length !== 3) R.wrongArity("resume-after!", 3, false, arguments.length);
           const $d = $stack.room - 66;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [form, node, result]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [form, node, result]);
           $t0 = (C0.v ?? G0());
           if (typeof $t0 !== 'function') $notProc($t0);
           $t1 = $t0[$RAW];
@@ -58446,10 +58451,10 @@ export const LIBRARIES = {
         }
       },
       "emit-twin-tail-if!": {
-        params: ["form_$2903","node_$2904"],
+        params: ["form_$2904","node_$2905"],
         rest: null,
         constants: [intern("branch"), intern("branch")],
-        span: {"filename":"emit.scm","line":3012,"column":1,"endLine":3020,"endColumn":43},
+        span: {"filename":"emit.scm","line":3019,"column":1,"endLine":3027,"endColumn":43},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "emit-value!")).v;
@@ -58474,7 +58479,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, $t5, $t6, test, $t7, $t8, $t9, then, $t10, $t11, $t12, other, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25, $t26, $t27, $t28, $t29, $t30, $t31, $t32, $t33, $t34, $t35, $t36, $t37, $t38;
           if (arguments.length !== 2) R.wrongArity("emit-twin-tail-if!", 2, false, arguments.length);
           const $d = $stack.room - 52;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [form, node]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [form, node]);
           $t0 = (C0.v ?? G0());
           $t1 = (C1.v ?? G1());
           if (typeof $t1 !== 'function') $notProc($t1);
@@ -58715,10 +58720,10 @@ export const LIBRARIES = {
         }
       },
       "emit-twin-value-if!": {
-        params: ["form_$2908","node_$2909"],
+        params: ["form_$2909","node_$2910"],
         rest: null,
         constants: [intern("assign"), intern("goto"), intern("assign"), intern("goto"), intern("branch"), intern("branch")],
-        span: {"filename":"emit.scm","line":3031,"column":1,"endLine":3046,"endColumn":18},
+        span: {"filename":"emit.scm","line":3038,"column":1,"endLine":3053,"endColumn":18},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "emit-value!")).v;
@@ -58753,7 +58758,7 @@ export const LIBRARIES = {
             let $t0, $t1, $t2, $t3, $t4, $t5, value, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22;
             if (arguments.length !== 2) R.wrongArity("anonymous", 2, false, arguments.length);
             const $d = $stack.room - 34;
-            if ($d < 0 && $stack.flushable) return $flush($fn19$js, [block, branch]);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn19$js, [block, branch]);
             $t0 = (C4.v ?? G4());
             if (typeof $t0 !== 'function') $notProc($t0);
             $t1 = $t0[$RAW];
@@ -58896,7 +58901,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, $t5, $t6, test, $t7, $t8, $t9, result, $t10, $t11, $t12, then, $t13, $t14, $t15, other, $t16, $t17, $t18, join, $t20, arm, $t21, $t22, $t23, $t24, $t25, $t26, $t27, $t28, $t29, $t30, $t31, $t32, $t33, $t34, $t35, $t36, $t37, $t38, $t39, $t40, $t41, $t42, $t43, $t44;
           if (arguments.length !== 2) R.wrongArity("emit-twin-value-if!", 2, false, arguments.length);
           const $d = $stack.room - 60;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [form, node]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [form, node]);
           $t0 = (C0.v ?? G0());
           $t1 = (C1.v ?? G1());
           if (typeof $t1 !== 'function') $notProc($t1);
@@ -59177,10 +59182,10 @@ export const LIBRARIES = {
         }
       },
       "arity-guard": {
-        params: ["ir_$2919"],
+        params: ["ir_$2920"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":3065,"column":1,"endLine":3073,"endColumn":57},
+        span: {"filename":"emit.scm","line":3072,"column":1,"endLine":3080,"endColumn":57},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $numEq = R.numEq, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "length")).v;
@@ -59204,7 +59209,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, $t5, $t6, required, $t7, $t8, $t9, rest, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, x, $t21, $t22, $t23, $t24, $t25, $t26, $t27, $t28, $t29, $t30, $t31, $t32, $t33, $t34, $t35, $t36, $t37, $t38;
           if (arguments.length !== 1) R.wrongArity("arity-guard", 1, false, arguments.length);
           const $d = $stack.room - 51;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [ir]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [ir]);
           $t0 = (C0.v ?? G0());
           $t1 = (C1.v ?? G1());
           if (typeof $t1 !== 'function') $notProc($t1);
@@ -59453,10 +59458,10 @@ export const LIBRARIES = {
         }
       },
       "named-function": {
-        params: ["form_$2923","binding_$2924","key_$2925","header_$2926","body_$2927"],
+        params: ["form_$2924","binding_$2925","key_$2926","header_$2927","body_$2928"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":3101,"column":1,"endLine":3106,"endColumn":48},
+        span: {"filename":"emit.scm","line":3108,"column":1,"endLine":3113,"endColumn":48},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "string-append")).v;
@@ -59476,7 +59481,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, declaration, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25, $t26;
           if (arguments.length !== 5) R.wrongArity("named-function", 5, false, arguments.length);
           const $d = $stack.room - 41;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [form, binding, key, header, body]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [form, binding, key, header, body]);
           $t0 = (C0.v ?? G0());
           if (typeof $t0 !== 'function') $notProc($t0);
           $t1 = $t0[$RAW];
@@ -59633,10 +59638,10 @@ export const LIBRARIES = {
         }
       },
       "in-procedure-scope": {
-        params: ["form_$2929","column_$2930","items_$2931"],
+        params: ["form_$2930","column_$2931","items_$2932"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":3116,"column":1,"endLine":3120,"endColumn":17},
+        span: {"filename":"emit.scm","line":3123,"column":1,"endLine":3127,"endColumn":17},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $MAKES = R.RECORD_MAKES, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "scope-of-node")).v;
@@ -59653,7 +59658,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, scope, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25, $t26, $t27, $t28, $t29, $t30, $t31;
           if (arguments.length !== 3) R.wrongArity("in-procedure-scope", 3, false, arguments.length);
           const $d = $stack.room - 44;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [form, column, items]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [form, column, items]);
           $t0 = (C0.v ?? G0());
           $t1 = (C1.v ?? G1());
           $t2 = (C2.v ?? G2());
@@ -59768,10 +59773,10 @@ export const LIBRARIES = {
         }
       },
       "in-enclosing-scopes": {
-        params: ["u_$2933","lam_$2934","items_$2935"],
+        params: ["u_$2934","lam_$2935","items_$2936"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":3132,"column":1,"endLine":3137,"endColumn":17},
+        span: {"filename":"emit.scm","line":3139,"column":1,"endLine":3144,"endColumn":17},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $MAKES = R.RECORD_MAKES, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "scope-of-node")).v;
@@ -59787,7 +59792,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, $t5, $t6, scope, $t7, $t8, $t9, $t10, enclosing, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20;
           if (arguments.length !== 3) R.wrongArity("in-enclosing-scopes", 3, false, arguments.length);
           const $d = $stack.room - 34;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [u, lam, items]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [u, lam, items]);
           $t0 = (C0.v ?? G0());
           $t1 = (C1.v ?? G1());
           $t2 = $t1?.[$READS] === "source-scopes" && u instanceof $t1[$RTYPE] ? (($t3 = u["source-scopes"]), typeof $t3 === 'number' ? R.storedToScheme(u, "source-scopes", $t3) : $t3) : R.callBinding($t1, [u]);
@@ -59901,10 +59906,10 @@ export const LIBRARIES = {
         }
       },
       "local-binder": {
-        params: ["u_$2938","lam_$2939"],
+        params: ["u_$2939","lam_$2940"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":3147,"column":1,"endLine":3152,"endColumn":80},
+        span: {"filename":"emit.scm","line":3154,"column":1,"endLine":3159,"endColumn":80},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "function-names")).v;
@@ -59921,7 +59926,7 @@ export const LIBRARIES = {
             let $t0, $t1, $t2, $t3, $t4, $t5, $t6, name, $t7, $t8, $t9, $t10, $t11;
             if (arguments.length !== 1) R.wrongArity("anonymous", 1, false, arguments.length);
             const $d = $stack.room - 22;
-            if ($d < 0 && $stack.flushable) return $flush($fn6$js, [local]);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn6$js, [local]);
             $t0 = (C2.v ?? G2());
             $t1 = (C3.v ?? G3());
             $t2 = $t1?.[$READS] === "by-local" && names instanceof $t1[$RTYPE] ? (($t3 = names["by-local"]), typeof $t3 === 'number' ? R.storedToScheme(names, "by-local", $t3) : $t3) : R.callBinding($t1, [names]);
@@ -60004,7 +60009,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, names, $t3, $t4, $t5, plan, $t7;
           if (arguments.length !== 2) R.wrongArity("local-binder", 2, false, arguments.length);
           const $d = $stack.room - 19;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [u, lam]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [u, lam]);
           $t0 = (C0.v ?? G0());
           if (typeof $t0 !== 'function') $notProc($t0);
           $t1 = $t0[$RAW];
@@ -60051,10 +60056,10 @@ export const LIBRARIES = {
         }
       },
       "with-entry-placed": {
-        params: ["items_$2944"],
+        params: ["items_$2945"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":3164,"column":1,"endLine":3166,"endColumn":60},
+        span: {"filename":"emit.scm","line":3171,"column":1,"endLine":3173,"endColumn":60},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "first-span")).v;
@@ -60066,7 +60071,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, first, $t3, $t4, $t5, $t6;
           if (arguments.length !== 1) R.wrongArity("with-entry-placed", 1, false, arguments.length);
           const $d = $stack.room - 17;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [items]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [items]);
           $t0 = (C0.v ?? G0());
           if (typeof $t0 !== 'function') $notProc($t0);
           $t1 = $t0[$RAW];
@@ -60133,10 +60138,10 @@ export const LIBRARIES = {
         }
       },
       "first-span": {
-        params: ["items_$2946"],
+        params: ["items_$2947"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":3173,"column":1,"endLine":3178,"endColumn":15},
+        span: {"filename":"emit.scm","line":3180,"column":1,"endLine":3185,"endColumn":15},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "any")).v;
@@ -60151,7 +60156,7 @@ export const LIBRARIES = {
             let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8;
             if (arguments.length !== 1) R.wrongArity("anonymous", 1, false, arguments.length);
             const $d = $stack.room - 18;
-            if ($d < 0 && $stack.flushable) return $flush($fn0$js, [item]);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn0$js, [item]);
             $t0 = (item instanceof R.Cons);
             if ($t0 !== false) {
               $t1 = item instanceof R.Cons ? (item.cdr) : R.callBinding((C2.v ?? G2()), [item]);
@@ -60237,10 +60242,10 @@ export const LIBRARIES = {
         }
       },
       "place-until-span": {
-        params: ["items_$2948","span_$2949"],
+        params: ["items_$2949","span_$2950"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":3187,"column":1,"endLine":3200,"endColumn":103},
+        span: {"filename":"emit.scm","line":3194,"column":1,"endLine":3207,"endColumn":103},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "null?")).v;
@@ -60262,7 +60267,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, item, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, rest, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, inner, $t23, $t24, $t25, $t26, $t27, $t28, $t29, $t30, $t31, $t32, $t33, $t34, $t35, $t36, rest_2, $t37, $t38, $t39, $t40, $t41, $t42, $t43, $t44, $t45;
           if (arguments.length !== 2) R.wrongArity("place-until-span", 2, false, arguments.length);
           const $d = $stack.room - 60;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [items, span]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [items, span]);
           $t0 = (items === null);
           if ($t0 !== false) {
             $t1 = (new R.Cons(null, false));
@@ -60485,10 +60490,10 @@ export const LIBRARIES = {
         }
       },
       "group-items": {
-        params: ["item_$2954"],
+        params: ["item_$2955"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":3207,"column":1,"endLine":3210,"endColumn":43},
+        span: {"filename":"emit.scm","line":3214,"column":1,"endLine":3217,"endColumn":43},
         make: (R, E, K) => {
         const $vectorRef = R.vectorRef, $READS = R.RECORD_READS, $TESTS = R.RECORD_TESTS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "vector?")).v;
@@ -60548,10 +60553,10 @@ export const LIBRARIES = {
         }
       },
       "group-with-items": {
-        params: ["item_$2955","items_$2956"],
+        params: ["item_$2956","items_$2957"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":3218,"column":1,"endLine":3222,"endColumn":97},
+        span: {"filename":"emit.scm","line":3225,"column":1,"endLine":3229,"endColumn":97},
         make: (R, E, K) => {
         const $RAW = R.SCHEME_RAW_CALL, $vectorRef = R.vectorRef, $stack = R.stack, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $READS = R.RECORD_READS, $TESTS = R.RECORD_TESTS, $MAKES = R.RECORD_MAKES, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "vector?")).v;
@@ -60642,10 +60647,10 @@ export const LIBRARIES = {
         }
       },
       "fast-form": {
-        params: ["name_$2957","shown_$2958","ir_$2959","u_$2960","path_$2961"],
+        params: ["name_$2958","shown_$2959","ir_$2960","u_$2961","path_$2962"],
         rest: null,
         constants: [intern("fast"), intern("fast")],
-        span: {"filename":"emit.scm","line":3241,"column":1,"endLine":3278,"endColumn":91},
+        span: {"filename":"emit.scm","line":3248,"column":1,"endLine":3285,"endColumn":91},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "new-form")).v;
@@ -60750,7 +60755,7 @@ export const LIBRARIES = {
             let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9;
             if (arguments.length !== 1) R.wrongArity("anonymous", 1, false, arguments.length);
             const $d = $stack.room - 19;
-            if ($d < 0 && $stack.flushable) return $flush($fn101$js, [p]);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn101$js, [p]);
             $t0 = (C12.v ?? G12());
             $t1 = (C7.v ?? G7());
             if (typeof $t1 !== 'function') $notProc($t1);
@@ -60857,7 +60862,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, form, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, rest, $t23, $t25, $t26, $t27, $t28, $t29, $t30, $t31, params, $t32, $t33, $t34, $t35, $t36, $t37, $t38, $t39, $t40, $t41, $t42, $t43, $t44, $t45, $t46, $t47, $t48, $t49, $t50, $t51, $t52, signature, $t53, $t54, $t55, $t56, $t57, $t58, $t59, $t60, $t61, $t62, $t63, $t64, $t65, $t66, $t67, $t68, $t69, $t70, $t71, list_expr, $t72, $t73, $t74, $t75, $t76, $t77, $t78, $t79, $t80, $t81, $t82, $t83, $t84, $t85, $t86, $t87, $t88, $t89, $t90, $t91, $t92, $t93, $t94, $t95, $t96, $t97, $t98, $t99, $t100, $t102, $t103, $t105, $t106, $t107, $t108, $t109, $t110, $t111, $t112, $t113, $t114, $t115, $t116, $t117, prologue, $t118, $t119, $t120, $t121, $t122, $t123, $t124, declared, $t125, $t126, $t127, $t128, $t129, $t130, $t131, $t132, $t133, $t134, $t135, $t136, $t137, $t138, $t139, $t140, $t141, $t142, declaration, $t143, $t145, $t146, $t147, $t148, $t149, $t150, $t151, $t152, $t153, $t154, $t155, body, $t156, $t157, $t158, $t159, $t160, $t161, $t162, $t163, $t164, $t165, $t166, $t167, $t168, $t169, $t170, $t171, $t172, arguments_, $t173, $t174, $t175, $t176, $t177, $t178, $t179, $t180, $t181, $t182, $t183, $t184, $t185, $t186, $t187, $t188, $t189, entry, $t190, $t191, $t192, $t193, $t194, $t195, $t196, $t197, $t198, $t199, $t200, $t201, $t202, $t203, $t204, $t205, $t206, $t207, $t208, $t209, $t210, $t211, $t212, $t213, items, $t214, $t215, $t216, $t217, $t218, $t219;
           if (arguments.length !== 5) R.wrongArity("fast-form", 5, false, arguments.length);
           const $d = $stack.room - 241;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [name, shown, ir, u, path]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [name, shown, ir, u, path]);
           $t0 = (C0.v ?? G0());
           if (typeof $t0 !== 'function') $notProc($t0);
           $t1 = $t0[$RAW];
@@ -62016,10 +62021,10 @@ export const LIBRARIES = {
         }
       },
       "check-temporaries!": {
-        params: ["form_$2978"],
+        params: ["form_$2979"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":3299,"column":1,"endLine":3305,"endColumn":50},
+        span: {"filename":"emit.scm","line":3306,"column":1,"endLine":3312,"endColumn":50},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $sub = R.sub, $numEq = R.numEq, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "weak-table-ref")).v;
@@ -62042,7 +62047,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, taken, $t8, $t9, $t10, $t11, $t12, $t13, $t14, shared, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25, $t26, $t27, $t28, $t29, $t30, $t31, $t32, $t33, $t34, $t35, $t36;
           if (arguments.length !== 1) R.wrongArity("check-temporaries!", 1, false, arguments.length);
           const $d = $stack.room - 48;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [form]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [form]);
           $t0 = (C0.v ?? G0());
           $t1 = (C1.v ?? G1());
           $t2 = (C2.v ?? G2());
@@ -62196,10 +62201,10 @@ export const LIBRARIES = {
         }
       },
       "way-back": {
-        params: ["form_$2981","lam_$2982","proc_$2983","arguments_$2984"],
+        params: ["form_$2982","lam_$2983","proc_$2984","arguments_$2985"],
         rest: null,
         constants: [intern("fallback"), intern("$tailCall"), intern("fallback"), intern("$tailCall")],
-        span: {"filename":"emit.scm","line":3341,"column":1,"endLine":3353,"endColumn":32},
+        span: {"filename":"emit.scm","line":3348,"column":1,"endLine":3360,"endColumn":32},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $WRITES = R.RECORD_WRITES, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "lambda-core")).v;
@@ -62227,7 +62232,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, core, $t3, $t4, $t5, frame, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25, $t26, dbg, $t27, $t28, $t29, $t30, $t31, $t32, $t33, $t34, $t35, $t36, $t37, $t38, $t39, $t40, $t41, $t42, $t43, $t44, $t45, $t46, $t47, $t48, $t49, $t50, $t51, $t52, $t53, $t54;
           if (arguments.length !== 4) R.wrongArity("way-back", 4, false, arguments.length);
           const $d = $stack.room - 70;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [form, lam, proc, arguments_]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [form, lam, proc, arguments_]);
           $t0 = (C0.v ?? G0());
           if (typeof $t0 !== 'function') $notProc($t0);
           $t1 = $t0[$RAW];
@@ -62469,10 +62474,10 @@ export const LIBRARIES = {
         }
       },
       "way-back-frame": {
-        params: ["form_$2988","lam_$2989"],
+        params: ["form_$2989","lam_$2990"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":3366,"column":1,"endLine":3375,"endColumn":57},
+        span: {"filename":"emit.scm","line":3373,"column":1,"endLine":3382,"endColumn":57},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "plan-of")).v;
@@ -62511,7 +62516,7 @@ export const LIBRARIES = {
             let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12;
             if (arguments.length !== 3) R.wrongArity("anonymous", 3, false, arguments.length);
             const $d = $stack.room - 24;
-            if ($d < 0 && $stack.flushable) return $flush($fn6$js, [name, value, box_p]);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn6$js, [name, value, box_p]);
             $t0 = (C2.v ?? G2());
             $t1 = (C3.v ?? G3());
             $t2 = (C4.v ?? G4());
@@ -62592,7 +62597,7 @@ export const LIBRARIES = {
             let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7;
             if (arguments.length !== 1) R.wrongArity("anonymous", 1, false, arguments.length);
             const $d = $stack.room - 17;
-            if ($d < 0 && $stack.flushable) return $flush($fn9$js, [v]);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn9$js, [v]);
             $t0 = (C6.v ?? G6());
             if (typeof $t0 !== 'function') $notProc($t0);
             $t1 = $t0[$RAW];
@@ -62652,7 +62657,7 @@ export const LIBRARIES = {
             let $t0, $t1, $t2, $t3, $t4;
             if (arguments.length !== 1) R.wrongArity("anonymous", 1, false, arguments.length);
             const $d = $stack.room - 14;
-            if ($d < 0 && $stack.flushable) return $flush($fn18$js, [v]);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn18$js, [v]);
             $t0 = (C6.v ?? G6());
             if (typeof $t0 !== 'function') $notProc($t0);
             $t1 = $t0[$RAW];
@@ -62694,7 +62699,7 @@ export const LIBRARIES = {
             let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11;
             if (arguments.length !== 1) R.wrongArity("anonymous", 1, false, arguments.length);
             const $d = $stack.room - 21;
-            if ($d < 0 && $stack.flushable) return $flush($fn27$js, [c]);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn27$js, [c]);
             $t0 = (C10.v ?? G10());
             if (typeof $t0 !== 'function') $notProc($t0);
             $t1 = $t0[$RAW];
@@ -62773,7 +62778,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, plan, $t3, $t4, $t5, u, $t7, entry, $t8, $t10, $t11, $t12, $t13, $t14, $t15, $t16, captured, $t17, $t19, $t20, $t21, $t22, $t23, $t24, $t25, own, $t26, $t28, $t29, $t30, $t31, $t32, $t33, $t34, constants, $t35, $t36, $t37, $t38, $t39, $t40;
           if (arguments.length !== 2) R.wrongArity("way-back-frame", 2, false, arguments.length);
           const $d = $stack.room - 53;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [form, lam]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [form, lam]);
           $t0 = (C0.v ?? G0());
           if (typeof $t0 !== 'function') $notProc($t0);
           $t1 = $t0[$RAW];
@@ -62970,10 +62975,10 @@ export const LIBRARIES = {
         }
       },
       "constants-read-within": {
-        params: ["lam_$3002"],
+        params: ["lam_$3003"],
         rest: null,
         constants: [intern("const"), intern("const")],
-        span: {"filename":"emit.scm","line":3382,"column":1,"endLine":3389,"endColumn":106},
+        span: {"filename":"emit.scm","line":3389,"column":1,"endLine":3396,"endColumn":106},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "append-map")).v;
@@ -63001,7 +63006,7 @@ export const LIBRARIES = {
             let $t0, x, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25, $t26, $t27, $t28, $t29, $t30, $t31, $t32;
             if (arguments.length !== 2) R.wrongArity("anonymous", 2, false, arguments.length);
             const $d = $stack.room - 44;
-            if ($d < 0 && $stack.flushable) return $flush($fn8$js, [consts, seen]);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn8$js, [consts, seen]);
             $loop: for (;;) {
               $t0 = (consts === null);
               if ($t0 !== false) {
@@ -63228,7 +63233,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, bound, keep, $t9, $t11, $t12, $t13, $t14, $t15, $t16;
           if (arguments.length !== 1) R.wrongArity("constants-read-within", 1, false, arguments.length);
           const $d = $stack.room - 26;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [lam]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [lam]);
           $t0 = (C0.v ?? G0());
           $t1 = (C1.v ?? G1());
           $t2 = (C2.v ?? G2());
@@ -63315,10 +63320,10 @@ export const LIBRARIES = {
         }
       },
       "binding-node?": {
-        params: ["node_$3009"],
+        params: ["node_$3010"],
         rest: null,
         constants: [new Cons(intern("lambda"), new Cons(intern("let"), new Cons(intern("letrec"), new Cons(intern("define"), null)))), new Cons(intern("lambda"), new Cons(intern("let"), new Cons(intern("letrec"), new Cons(intern("define"), null))))],
-        span: {"filename":"emit.scm","line":3396,"column":1,"endLine":3396,"endColumn":85},
+        span: {"filename":"emit.scm","line":3403,"column":1,"endLine":3403,"endColumn":85},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "memq")).v;
@@ -63328,7 +63333,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4;
           if (arguments.length !== 1) R.wrongArity("binding-node?", 1, false, arguments.length);
           const $d = $stack.room - 14;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [node]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [node]);
           $t0 = (C0.v ?? G0());
           $t1 = node instanceof R.Cons ? (node.car) : R.callBinding((C1.v ?? G1()), [node]);
           $t2 = $t0;
@@ -63377,10 +63382,10 @@ export const LIBRARIES = {
         }
       },
       "names-bound-by": {
-        params: ["node_$3010"],
+        params: ["node_$3011"],
         rest: null,
         constants: [intern("lambda"), intern("let"), intern("define"), intern("letrec"), intern("lambda"), intern("let"), intern("define"), intern("letrec"), {library: ["scheme","control"]}],
-        span: {"filename":"emit.scm","line":3403,"column":1,"endLine":3408,"endColumn":17},
+        span: {"filename":"emit.scm","line":3410,"column":1,"endLine":3415,"endColumn":17},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "car")).v;
@@ -63393,7 +63398,7 @@ export const LIBRARIES = {
           let $t0, atom_key, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15;
           if (arguments.length !== 1) R.wrongArity("names-bound-by", 1, false, arguments.length);
           const $d = $stack.room - 26;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [node]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [node]);
           $t0 = node instanceof R.Cons ? (node.car) : R.callBinding((C0.v ?? G0()), [node]);
           atom_key = $t0;
           $t1 = (atom_key === K[4]);
@@ -63487,10 +63492,10 @@ export const LIBRARIES = {
         }
       },
       "twin-form": {
-        params: ["name_$3012","shown_$3013","ir_$3014","u_$3015","path_$3016"],
+        params: ["name_$3013","shown_$3014","ir_$3015","u_$3016","path_$3017"],
         rest: null,
         constants: [intern("twin"), intern("twin")],
-        span: {"filename":"emit.scm","line":3430,"column":1,"endLine":3474,"endColumn":35},
+        span: {"filename":"emit.scm","line":3437,"column":1,"endLine":3481,"endColumn":35},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $add = R.add, $ge = R.ge, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $WRITES = R.RECORD_WRITES, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "new-form")).v;
@@ -63622,7 +63627,7 @@ export const LIBRARIES = {
             let $t0, $t1, $t2, $t3, $t4, $t5, $t6;
             if (arguments.length !== 1) R.wrongArity("anonymous", 1, false, arguments.length);
             const $d = $stack.room - 16;
-            if ($d < 0 && $stack.flushable) return $flush($fn92$js, [site]);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn92$js, [site]);
             $t0 = site instanceof R.Cons ? (site.cdr) : R.callBinding((C9.v ?? G9()), [site]);
             $t1 = (C28.v ?? G28());
             $t2 = site instanceof R.Cons ? (site.cdr) : R.callBinding((C9.v ?? G9()), [site]);
@@ -63670,7 +63675,7 @@ export const LIBRARIES = {
             let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14;
             if (arguments.length !== 1) R.wrongArity("anonymous", 1, false, arguments.length);
             const $d = $stack.room - 24;
-            if ($d < 0 && $stack.flushable) return $flush($fn98$js, [site]);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn98$js, [site]);
             $t0 = (C30.v ?? G30());
             $t1 = site instanceof R.Cons ? (site.car) : R.callBinding((C13.v ?? G13()), [site]);
             $t2 = site instanceof R.Cons ? (site.cdr) : R.callBinding((C9.v ?? G9()), [site]);
@@ -63755,7 +63760,7 @@ export const LIBRARIES = {
             let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25, $t26, $t27;
             if (arguments.length !== 2) R.wrongArity("anonymous", 2, false, arguments.length);
             const $d = $stack.room - 37;
-            if ($d < 0 && $stack.flushable) return $flush($fn110$js, [blocks, i]);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn110$js, [blocks, i]);
             $t0 = (blocks === null);
             if ($t0 !== false) {
               return null;
@@ -63899,7 +63904,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, form, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25, $t26, $t27, $t28, $t29, $t30, $t31, $t33, $t34, $t35, $t36, $t37, $t38, $t39, $t40, $t41, $t42, $t43, $t44, $t45, blocks, $t46, $t47, $t48, rest, $t49, $t50, $t51, $t52, $t53, $t54, $t55, $t56, $t57, $t58, $t60, $t61, $t62, $t63, $t64, $t65, $t66, $t67, $t68, $t69, $t70, $t71, $t72, $t73, $t74, $t75, $t76, $t77, $t78, $t79, $t80, slots, $t81, $t82, $t83, live, $t84, $t85, $t86, $t87, $t88, $t89, $t90, sites, $t91, $t93, $t94, $t95, $t96, $t97, $t99, $t100, $t101, $t102, $t103, $t104, $t105, $t106, $t107, $t108, $t109, names, number, $t111, $t112, $t113, $t114, cases, $t115, $t116, $t117, $t118, $t119, $t120, $t121, $t122, $t123, $t124, $t125, $t126, $t127, $t128, $t129, $t130, $t131, $t132, $t133, $t134, $t135, $t136, $t137, $t138, $t139, $t140, $t141, $t142, $t143, $t144, $t145, $t146, $t147;
           if (arguments.length !== 5) R.wrongArity("twin-form", 5, false, arguments.length);
           const $d = $stack.room - 165;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [name, shown, ir, u, path]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [name, shown, ir, u, path]);
           $t0 = (C0.v ?? G0());
           if (typeof $t0 !== 'function') $notProc($t0);
           $t1 = $t0[$RAW];
@@ -64642,10 +64647,10 @@ export const LIBRARIES = {
         }
       },
       "form-frame": {
-        params: ["form_$3033","block_$3034"],
+        params: ["form_$3034","block_$3035"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":3482,"column":1,"endLine":3483,"endColumn":62},
+        span: {"filename":"emit.scm","line":3489,"column":1,"endLine":3490,"endColumn":62},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "assv")).v;
@@ -64656,7 +64661,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, $t5, $t6, temp, $t7;
           if (arguments.length !== 2) R.wrongArity("form-frame", 2, false, arguments.length);
           const $d = $stack.room - 19;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [form, block]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [form, block]);
           $t0 = (C0.v ?? G0());
           $t1 = (C1.v ?? G1());
           $t2 = $t1?.[$READS] === "frames" && form instanceof $t1[$RTYPE] ? (($t3 = form["frames"]), typeof $t3 === 'number' ? R.storedToScheme(form, "frames", $t3) : $t3) : R.callBinding($t1, [form]);
@@ -64711,10 +64716,10 @@ export const LIBRARIES = {
         }
       },
       "sort-blocks": {
-        params: ["blocks_$3036"],
+        params: ["blocks_$3037"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":3490,"column":1,"endLine":3493,"endColumn":27},
+        span: {"filename":"emit.scm","line":3497,"column":1,"endLine":3500,"endColumn":27},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $vectorSet = R.vectorSet, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "make-vector")).v;
@@ -64753,7 +64758,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, $t5, $t6, table, $t8, $t9, $t10, $t11, $t12, $t13;
           if (arguments.length !== 1) R.wrongArity("sort-blocks", 1, false, arguments.length);
           const $d = $stack.room - 23;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [blocks]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [blocks]);
           $t0 = (C0.v ?? G0());
           $t1 = (C1.v ?? G1());
           if (typeof $t1 !== 'function') $notProc($t1);
@@ -64836,10 +64841,10 @@ export const LIBRARIES = {
         }
       },
       "factory-for!": {
-        params: ["u_$3039","proc_$3040","path_$3041","lam_$3042"],
+        params: ["u_$3040","proc_$3041","path_$3042","lam_$3043"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":3510,"column":1,"endLine":3516,"endColumn":19},
+        span: {"filename":"emit.scm","line":3517,"column":1,"endLine":3523,"endColumn":19},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $WRITES = R.RECORD_WRITES, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "assq")).v;
@@ -64857,7 +64862,7 @@ export const LIBRARIES = {
           let temp, $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, x, $t9, $t10, $t11, factory, $t12, $t13, $t14, $t15, $t16, $t17, $t18, items, $t19, $t20, $t21, $t22, $t23, $t24, $t25, $t26, $t27;
           if (arguments.length !== 4) R.wrongArity("factory-for!", 4, false, arguments.length);
           const $d = $stack.room - 44;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [u, proc, path, lam]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [u, proc, path, lam]);
           $t0 = (C0.v ?? G0());
           $t1 = (C1.v ?? G1());
           $t2 = $t1?.[$READS] === "emitted" && u instanceof $t1[$RTYPE] ? (($t3 = u["emitted"]), typeof $t3 === 'number' ? R.storedToScheme(u, "emitted", $t3) : $t3) : R.callBinding($t1, [u]);
@@ -64993,10 +64998,10 @@ export const LIBRARIES = {
         }
       },
       "render-factory": {
-        params: ["u_$3047","factory_$3048","proc_$3049","path_$3050","lam_$3051"],
+        params: ["u_$3048","factory_$3049","proc_$3050","path_$3051","lam_$3052"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":3533,"column":1,"endLine":3555,"endColumn":72},
+        span: {"filename":"emit.scm","line":3540,"column":1,"endLine":3562,"endColumn":72},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "unit-plan")).v;
@@ -65119,7 +65124,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, plan, $t3, $t4, $t5, names, $t6, $t8, $t9, $t10, $t11, $t12, $t13, $t14, params, $t15, $t17, $t18, $t19, $t20, $t21, $t22, $t23, own, $t24, x, $t25, $t26, $t27, $t28, $t29, $t30, $t31, shown, $t32, $t33, $t34, $t35, $t36, $t37, $t38, twin, $t39, $t40, $t41, fast, $t42, $t43, $t44, value, $t45, $t46, $t47, $t48, $t49, $t50, $t51, $t52, $t53, $t54, $t55, $t56, $t57, $t58, $t59, $t60, $t61, $t62, $t63, $t64, $t65, $t66, $t67, $t68, x_2, $t69, $t70, $t71, $t72, $t73, $t74, $t75, $t76, $t77, $t78, $t79, $t80, $t81, $t82, $t83, $t84, $t85, $t86, $t87, $t88, $t89, $t90, $t91, $t92, $t94, $t95, $t96, $t97, $t98, $t99, $t100, $t101, $t102, $t103, $t104, $t105, $t106, $t107, items, $t108, $t109, $t110, $t111, $t112, $t113, $t114, $t115, $t116, $t117, $t118, $t119, $t120, $t121, $t122, $t123, $t124, $t125, $t126, $t127, $t128;
           if (arguments.length !== 5) R.wrongArity("render-factory", 5, false, arguments.length);
           const $d = $stack.room - 150;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [u, factory, proc, path, lam]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [u, factory, proc, path, lam]);
           $t0 = (C0.v ?? G0());
           $t1 = $t0?.[$READS] === "plan" && u instanceof $t0[$RTYPE] ? (($t2 = u["plan"]), typeof $t2 === 'number' ? R.storedToScheme(u, "plan", $t2) : $t2) : R.callBinding($t0, [u]);
           plan = $t1;
@@ -65826,10 +65831,10 @@ export const LIBRARIES = {
         }
       },
       "runtime-prelude": {
-        params: ["used_$3066"],
+        params: ["used_$3067"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":3591,"column":1,"endLine":3599,"endColumn":31},
+        span: {"filename":"emit.scm","line":3598,"column":1,"endLine":3606,"endColumn":31},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "filter")).v;
@@ -65877,7 +65882,7 @@ export const LIBRARIES = {
             let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9;
             if (arguments.length !== 1) R.wrongArity("anonymous", 1, false, arguments.length);
             const $d = $stack.room - 19;
-            if ($d < 0 && $stack.flushable) return $flush($fn9$js, [c]);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn9$js, [c]);
             $t0 = (C5.v ?? G5());
             $t1 = (C8.v ?? G8());
             $t2 = c instanceof R.Cons ? (c.car) : R.callBinding((C2.v ?? G2()), [c]);
@@ -65928,7 +65933,7 @@ export const LIBRARIES = {
           let $t1, $t2, $t3, $t4, declared, $t5, $t6, $t7, $t8, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18;
           if (arguments.length !== 1) R.wrongArity("runtime-prelude", 1, false, arguments.length);
           const $d = $stack.room - 27;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [used]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [used]);
           $t1 = $mk$fn0(used);
           $t2 = (C0.v ?? G0());
           if (typeof $t2 !== 'function') $notProc($t2);
@@ -66025,10 +66030,10 @@ export const LIBRARIES = {
         }
       },
       "generate-unit": {
-        params: ["ir_$3070","globals_$3071","library-globals_$3072","name_$3073","guarded_$3074"],
-        rest: "options_$3075",
+        params: ["ir_$3071","globals_$3072","library-globals_$3073","name_$3074","guarded_$3075"],
+        rest: "options_$3076",
         constants: [],
-        span: {"filename":"emit.scm","line":3637,"column":1,"endLine":3686,"endColumn":32},
+        span: {"filename":"emit.scm","line":3644,"column":1,"endLine":3693,"endColumn":32},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $MAKES = R.RECORD_MAKES, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "pair?")).v;
@@ -66121,7 +66126,7 @@ export const LIBRARIES = {
             let $t0, $t1, $t2, i, $t3, $t4, $t5, library, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, literal, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25, holder, $t26, $t27, $t28, $t29, $t30, $t31, $t32, $t33, $t34, $t35, $t36, $t37, $t38, $t39, $t40, $t41, $t42, $t43, $t44, $t45;
             if (arguments.length !== 1) R.wrongArity("anonymous", 1, false, arguments.length);
             const $d = $stack.room - 59;
-            if ($d < 0 && $stack.flushable) return $flush($fn67$js, [g]);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn67$js, [g]);
             $t0 = (C17.v ?? G17());
             if (typeof $t0 !== 'function') $notProc($t0);
             $t1 = $t0[$RAW];
@@ -66452,7 +66457,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, ways_back_p, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, scopes_p, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, records, $t24, $t25, $t26, $t27, $t28, $t29, $t30, $t31, $t32, $t33, $t34, $t35, $t36, $t37, $t38, $t39, $t40, $t41, fixed, $t42, $t43, $t44, $t45, $t46, $t47, $t48, $t49, $t50, $t51, $t52, $t53, $t54, $t55, $t56, $t57, u, $t58, $t59, $t60, key, $t61, $t62, $t63, twin, $t64, $t65, $t66, fast, $t68, $t69, $t70, $t71, accessors, $t72, $t73, $t74, $t75, $t76, $t77, $t78, prelude, $t79, $t80, $t81, $t82, $t83, $t84, $t85, $t86, $t87, $t88, $t89, $t90, $t91, $t92, $t93, $t94, $t95, $t97, $t98, $t99, $t100, $t101, $t102, $t103, $t104, $t105, $t106, $t107, $t108, $t109, $t110, $t111, $t112, $t113, $t114, $t115, $t116, $t117, $t118, $t119, $t120, $t121, $t122, $t123, $t124, $t125, $t126, $t127, $t128, $t129, $t130, $t131, $t132, $t133, $t134, $t135, $t136, rendered, $t137, $t138, $t139, scopes, $t140, $t141, $t142, $t143, $t144, $t145, $t146, $t147, $t148, $t149, $t150, $t151, $t152, $t153, $t154, $t155, $t156, $t157, $t158, $t159, $t160, $t161, $t162, $t163, $t164, $t165, $t166, $t167, $t168, $t169;
           if (arguments.length < 5) R.wrongArity("generate-unit", 5, true, arguments.length);
           const $d = $stack.room - 194 - options$raw.length;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [ir, globals, library_globals, name, guarded, ...options$raw]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [ir, globals, library_globals, name, guarded, ...options$raw]);
           let options;
           $t0 = options == null ? options$raw.length > 0 : R.callBinding((C0.v ?? G0()), [(options ??= R.listFrom(options$raw))]);
           if ($t0 !== false) {
@@ -67344,10 +67349,10 @@ export const LIBRARIES = {
         }
       },
       "in-file-scope": {
-        params: ["u_$3094","items_$3095"],
+        params: ["u_$3095","items_$3096"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":3695,"column":1,"endLine":3699,"endColumn":17},
+        span: {"filename":"emit.scm","line":3702,"column":1,"endLine":3706,"endColumn":17},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $MAKES = R.RECORD_MAKES, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "unit-source-scopes")).v;
@@ -67382,7 +67387,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, scopes, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t13, $t14, $t15, $t16, $t17;
           if (arguments.length !== 2) R.wrongArity("in-file-scope", 2, false, arguments.length);
           const $d = $stack.room - 28;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [u, items]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [u, items]);
           $t0 = (C0.v ?? G0());
           $t1 = $t0?.[$READS] === "source-scopes" && u instanceof $t0[$RTYPE] ? (($t2 = u["source-scopes"]), typeof $t2 === 'number' ? R.storedToScheme(u, "source-scopes", $t2) : $t2) : R.callBinding($t0, [u]);
           scopes = $t1;
@@ -67449,7 +67454,7 @@ export const LIBRARIES = {
         }
       },
       "encode-vlq": {
-        params: ["n_$3098"],
+        params: ["n_$3099"],
         rest: null,
         constants: [],
         span: {"filename":"sourcemap.scm","line":40,"column":1,"endLine":41,"endColumn":60},
@@ -67464,7 +67469,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9;
           if (arguments.length !== 1) R.wrongArity("encode-vlq", 1, false, arguments.length);
           const $d = $stack.room - 19;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [n]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [n]);
           $t0 = (C0.v ?? G0());
           $t1 = (C1.v ?? G1());
           if (typeof $t1 !== 'function') $notProc($t1);
@@ -67524,7 +67529,7 @@ export const LIBRARIES = {
         }
       },
       "unsigned-vlq": {
-        params: ["n_$3099"],
+        params: ["n_$3100"],
         rest: null,
         constants: [],
         span: {"filename":"sourcemap.scm","line":51,"column":1,"endLine":56,"endColumn":78},
@@ -67547,7 +67552,7 @@ export const LIBRARIES = {
           let v, digits, $t0, low, $t1, high, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23;
           if (arguments.length !== 1) R.wrongArity("unsigned-vlq", 1, false, arguments.length);
           const $d = $stack.room - 37;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [n]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [n]);
           v = n;
           digits = null;
           $loop1: for (;;) {
@@ -67684,7 +67689,7 @@ export const LIBRARIES = {
         }
       },
       "vlq": {
-        params: ["n_$3105"],
+        params: ["n_$3106"],
         rest: null,
         constants: [],
         span: {"filename":"sourcemap.scm","line":70,"column":1,"endLine":77,"endColumn":23},
@@ -67702,7 +67707,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, i, $t4, $t5, x, $t6, $t7, $t8, text, $t9, $t10, $t11, $t12;
           if (arguments.length !== 1) R.wrongArity("vlq", 1, false, arguments.length);
           const $d = $stack.room - 25;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [n]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [n]);
           $t0 = ((typeof n === 'number' && typeof -1024 === 'number') ? n >= -1024 : $ge(n, -1024));
           if ($t0 !== false) {
             $t2 = ((typeof n === 'number' && typeof 1024 === 'number') ? n < 1024 : $lt(n, 1024));
@@ -67792,7 +67797,7 @@ export const LIBRARIES = {
         }
       },
       "url-path-special?": {
-        params: ["c_$3109"],
+        params: ["c_$3110"],
         rest: null,
         constants: [new Char(37), new Char(63), new Char(35), new Char(32), new Char(37), new Char(63), new Char(35), new Char(32), {library: ["scheme","control"]}],
         span: {"filename":"sourcemap.scm","line":85,"column":1,"endLine":86,"endColumn":49},
@@ -67875,7 +67880,7 @@ export const LIBRARIES = {
         }
       },
       "url-path-escape": {
-        params: ["text_$3111"],
+        params: ["text_$3112"],
         rest: null,
         constants: [new Char(37), new Char(63), new Char(35), new Char(32), new Char(37), new Char(63), new Char(35), new Char(32), {library: ["scheme","control"]}],
         span: {"filename":"sourcemap.scm","line":95,"column":1,"endLine":103,"endColumn":13},
@@ -67959,7 +67964,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14;
           if (arguments.length !== 1) R.wrongArity("url-path-escape", 1, false, arguments.length);
           const $d = $stack.room - 23;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [text]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [text]);
           $t0 = (C0.v ?? G0());
           if (typeof $t0 !== 'function') $notProc($t0);
           $t1 = $t0[$RAW];
@@ -68048,7 +68053,7 @@ export const LIBRARIES = {
         }
       },
       "span-file": {
-        params: ["span_$3114"],
+        params: ["span_$3115"],
         rest: null,
         constants: [],
         span: {"filename":"sourcemap.scm","line":115,"column":1,"endLine":117,"endColumn":66},
@@ -68064,7 +68069,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, file, $t3, $t4, $t5, $t6, $t7;
           if (arguments.length !== 1) R.wrongArity("span-file", 1, false, arguments.length);
           const $d = $stack.room - 18;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [span]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [span]);
           $t0 = (C0.v ?? G0());
           if (typeof $t0 !== 'function') $notProc($t0);
           $t1 = $t0[$RAW];
@@ -68141,8 +68146,8 @@ export const LIBRARIES = {
         }
       },
       "source-map": {
-        params: ["spans_$3116","offset_$3117","text-of_$3118"],
-        rest: "options_$3119",
+        params: ["spans_$3117","offset_$3118","text-of_$3119"],
+        rest: "options_$3120",
         constants: [new Char(59), new Char(59)],
         span: {"filename":"sourcemap.scm","line":153,"column":1,"endLine":217,"endColumn":71},
         make: (R, E, K) => {
@@ -68262,7 +68267,7 @@ export const LIBRARIES = {
             let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9;
             if (arguments.length !== 1) R.wrongArity("anonymous", 1, false, arguments.length);
             const $d = $stack.room - 19;
-            if ($d < 0 && $stack.flushable) return $flush($fn31$js, [file]);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn31$js, [file]);
             $t0 = (C8.v ?? G8());
             $t1 = (C5.v ?? G5());
             $t2 = $t1?.[$READS] === "file" && scopes instanceof $t1[$RTYPE] ? (($t3 = scopes["file"]), typeof $t3 === 'number' ? R.storedToScheme(scopes, "file", $t3) : $t3) : R.callBinding($t1, [scopes]);
@@ -68320,7 +68325,7 @@ export const LIBRARIES = {
             let $t0, $t1, $t2;
             if (arguments.length !== 2) R.wrongArity("anonymous", 2, false, arguments.length);
             const $d = $stack.room - 13;
-            if ($d < 0 && $stack.flushable) return $flush($fn46$js, [file, index]);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn46$js, [file, index]);
             $t0 = ignored_p;
             if (typeof $t0 !== 'function') $notProc($t0);
             $t1 = $t0[$RAW];
@@ -68398,7 +68403,7 @@ export const LIBRARIES = {
             let $t0, $t2, $t3, $t4, $t5, $t6, $t7;
             if (arguments.length !== 1) R.wrongArity("anonymous", 1, false, arguments.length);
             const $d = $stack.room - 16;
-            if ($d < 0 && $stack.flushable) return $flush($fn58$js, [strings]);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn58$js, [strings]);
             $t0 = (C14.v ?? G14());
             $t2 = $mk$fn58_1();
             $t3 = (C7.v ?? G7());
@@ -68461,7 +68466,7 @@ export const LIBRARIES = {
           let $t1, $t2, $t3, $t4, name_of, $t6, $t7, $t8, $t9, ignored_p, $t10, $t11, $t12, scopes, $t13, $t14, $t15, spans_2, first_p, mappings, sources, source, line, column, previous, $t16, $t17, $t18, $t19, $t20, files, $t21, $t22, $t23, $t24, $t25, $t26, $t27, $t28, $t29, $t30, $t32, $t33, $t34, $t35, $t36, $t37, $t38, $t39, $t40, $t41, field, $t42, $t43, $t44, texts, $t45, $t47, $t48, $t49, $t50, $t51, $t52, $t53, $t54, $t55, $t56, $t57, ignore_list, $t59, json_list, $t60, $t61, $t62, $t63, $t64, $t65, $t66, $t67, $t68, $t70, $t71, $t72, $t73, $t74, $t75, $t76, $t77, $t78, $t79, $t80, $t81, $t82, $t83, $t84, $t85, $t86, $t87, $t88, $t89, $t90, $t91, $t92, $t93, $t94, $t95, $t96, $t97, $t98, $t99, $t100, $t101, $t102, $t103, $t104, $t105, $t106, $t107, $t108, $t109, $t110, $t111, $t112, $t113, $t114, $t115, $t116, $t117, $t118, $t119, $t120, $t121, $t122, $t123, $t124, $t125, $t126, $t127, $t128, $t129, $t130, $t131, $t132, $t133, $t134, $t135, $t136, $t137, span, $t138, $t139, $t140, $t141, mappings_2, $t142, $t143, $t144, $t145, $t146, $t147, $t148, $t149, $t150, $t151, $t152, $t153, $t154, $t155, $t156, $t157, $t158, file, $t159, $t160, $t161, $t162, $t163, sources_2, $t164, $t165, $t166, $t167, $t168, $t169, $t170, $t171, index, $t172, $t173, $t174, $t175, span_line, $t176, $t177, $t178, $t179, span_column, $t180, $t181, $t182, $t183, $t184, $t185, $t186, $t187, $t188, $t189, $t190, $t191, $t192, $t193, $t194, $t195, $t196, $t197, $t198, $t199, $t200, $t201, $t202, $t203, $t204, $t205;
           if (arguments.length < 3) R.wrongArity("source-map", 3, true, arguments.length);
           const $d = $stack.room - 235 - options$raw.length;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [spans, offset, text_of, ...options$raw]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [spans, offset, text_of, ...options$raw]);
           let options;
           $t1 = $mk$fn0();
           $t2 = (C0.v ?? G0());
@@ -69600,7 +69605,7 @@ export const LIBRARIES = {
         }
       },
       "source-map-url": {
-        params: ["json_$3152"],
+        params: ["json_$3153"],
         rest: null,
         constants: [],
         span: {"filename":"sourcemap.scm","line":225,"column":1,"endLine":226,"endColumn":81},
@@ -69613,7 +69618,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, $t5, $t6;
           if (arguments.length !== 1) R.wrongArity("source-map-url", 1, false, arguments.length);
           const $d = $stack.room - 16;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [json]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [json]);
           $t0 = (C0.v ?? G0());
           $t1 = "data:application/json;charset=utf-8,";
           $t2 = (C1.v ?? G1());
@@ -69656,7 +69661,7 @@ export const LIBRARIES = {
         }
       },
       "optional": {
-        params: ["options_$3153","n_$3154","default_$3155"],
+        params: ["options_$3154","n_$3155","default_$3156"],
         rest: null,
         constants: [],
         span: {"filename":"sourcemap.scm","line":236,"column":1,"endLine":237,"endColumn":60},
@@ -69670,7 +69675,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, $t5;
           if (arguments.length !== 3) R.wrongArity("optional", 3, false, arguments.length);
           const $d = $stack.room - 17;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [options, n, default_]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [options, n, default_]);
           $t0 = (C1.v ?? G1());
           if (typeof $t0 !== 'function') $notProc($t0);
           $t1 = $t0[$RAW];
@@ -69719,7 +69724,7 @@ export const LIBRARIES = {
         }
       },
       "scopes-field": {
-        params: ["roots_$3156","ranges_$3157","offset_$3158"],
+        params: ["roots_$3157","ranges_$3158","offset_$3159"],
         rest: null,
         constants: [],
         span: {"filename":"sourcemap.scm","line":273,"column":1,"endLine":287,"endColumn":25},
@@ -69815,7 +69820,7 @@ export const LIBRARIES = {
             let items_2, at, texts, $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, written, $t13, $t14, $t15, $t16;
             if (arguments.length !== 1) R.wrongArity("anonymous", 1, false, arguments.length);
             const $d = $stack.room - 30;
-            if ($d < 0 && $stack.flushable) return $flush($fn24$js, [items]);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn24$js, [items]);
             items_2 = items;
             at = (C14.v ?? G14());
             texts = null;
@@ -69948,7 +69953,7 @@ export const LIBRARIES = {
           let $t1, $t2, $t3, $t4, source_items, $t5, $t6, $t7, items_of_ranges, $t8, $t9, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, names, $t21, $t22, $t23, numbers, $t25, text_of, $t26, $t28, $t29, $t30, $t31, $t32, $t33, $t34, $t35, $t36, $t37;
           if (arguments.length !== 3) R.wrongArity("scopes-field", 3, false, arguments.length);
           const $d = $stack.room - 50;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [roots, ranges, offset]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [roots, ranges, offset]);
           $t1 = $mk$fn0();
           $t2 = (C0.v ?? G0());
           if (typeof $t2 !== 'function') $notProc($t2);
@@ -70139,7 +70144,7 @@ export const LIBRARIES = {
         }
       },
       "indexed-names": {
-        params: ["items_$3174"],
+        params: ["items_$3175"],
         rest: null,
         constants: [],
         span: {"filename":"sourcemap.scm","line":298,"column":1,"endLine":304,"endColumn":81},
@@ -70166,7 +70171,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, indices, $t3, $t4, $t5, names, kept, count, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25, $t26, $t27, $t28, $t29, $t30, $t31, $t32, $t33;
           if (arguments.length !== 1) R.wrongArity("indexed-names", 1, false, arguments.length);
           const $d = $stack.room - 47;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [items]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [items]);
           $t0 = (C0.v ?? G0());
           if (typeof $t0 !== 'function') $notProc($t0);
           $t1 = $t0[$RAW];
@@ -70375,7 +70380,7 @@ export const LIBRARIES = {
         }
       },
       "scope-numbers": {
-        params: ["roots_$3180"],
+        params: ["roots_$3181"],
         rest: null,
         constants: [],
         span: {"filename":"sourcemap.scm","line":313,"column":1,"endLine":321,"endColumn":14},
@@ -70426,7 +70431,7 @@ export const LIBRARIES = {
             let $t0, $t1, $t2, scopes, $t3, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14;
             if (arguments.length !== 2) R.wrongArity("anonymous", 2, false, arguments.length);
             const $d = $stack.room - 25;
-            if ($d < 0 && $stack.flushable) return $flush($fn4$js, [root, source]);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn4$js, [root, source]);
             if (root !== false) {
               $t0 = (C2.v ?? G2());
               if (typeof $t0 !== 'function') $notProc($t0);
@@ -70519,7 +70524,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, numbers, $t3, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15;
           if (arguments.length !== 1) R.wrongArity("scope-numbers", 1, false, arguments.length);
           const $d = $stack.room - 25;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [roots]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [roots]);
           $t0 = (C0.v ?? G0());
           if (typeof $t0 !== 'function') $notProc($t0);
           $t1 = $t0[$RAW];
@@ -70620,7 +70625,7 @@ export const LIBRARIES = {
         }
       },
       "scope-items": {
-        params: ["scope_$3187","file?_$3188"],
+        params: ["scope_$3188","file?_$3189"],
         rest: null,
         constants: [intern("start"), intern("variables"), intern("end"), intern("start"), intern("variables"), intern("end")],
         span: {"filename":"sourcemap.scm","line":330,"column":1,"endLine":336,"endColumn":37},
@@ -70666,7 +70671,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t26, $t27, $t28, $t29, $t30, $t31, $t32, $t33, $t34, $t35, $t36, $t37, $t38, $t39, $t40, $t41;
           if (arguments.length !== 2) R.wrongArity("scope-items", 2, false, arguments.length);
           const $d = $stack.room - 51;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [scope, file_p]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [scope, file_p]);
           $t0 = (C0.v ?? G0());
           $t1 = (C1.v ?? G1());
           $t2 = (C1.v ?? G1());
@@ -70854,7 +70859,7 @@ export const LIBRARIES = {
         }
       },
       "range-items": {
-        params: ["range_$3190"],
+        params: ["range_$3191"],
         rest: null,
         constants: [intern("range-start"), intern("bindings"), intern("range-end"), intern("range-start"), intern("bindings"), intern("range-end")],
         span: {"filename":"sourcemap.scm","line":343,"column":1,"endLine":349,"endColumn":43},
@@ -70878,7 +70883,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25, $t26, $t27, $t28, $t29, $t30, $t31, $t32, $t33, $t34, $t35, $t36, $t37, $t38, $t39, $t40;
           if (arguments.length !== 1) R.wrongArity("range-items", 1, false, arguments.length);
           const $d = $stack.room - 50;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [range]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [range]);
           $t0 = (C0.v ?? G0());
           $t1 = (C1.v ?? G1());
           $t2 = (C1.v ?? G1());
@@ -71066,7 +71071,7 @@ export const LIBRARIES = {
         }
       },
       "item-names": {
-        params: ["item_$3191"],
+        params: ["item_$3192"],
         rest: null,
         constants: [intern("start"), intern("variables"), intern("bindings"), intern("start"), intern("variables"), intern("bindings"), {library: ["scheme","control"]}],
         span: {"filename":"sourcemap.scm","line":357,"column":1,"endLine":363,"endColumn":17},
@@ -71087,7 +71092,7 @@ export const LIBRARIES = {
           let $t0, atom_key, $t1, $t2, $t3, $t4, scope, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25, $t26, $t27, $t28, $t29;
           if (arguments.length !== 1) R.wrongArity("item-names", 1, false, arguments.length);
           const $d = $stack.room - 41;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [item]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [item]);
           $t0 = item instanceof R.Cons ? (item.car) : R.callBinding((C0.v ?? G0()), [item]);
           atom_key = $t0;
           $t1 = (atom_key === K[3]);
@@ -71220,7 +71225,7 @@ export const LIBRARIES = {
         }
       },
       "preorder": {
-        params: ["scope_$3194"],
+        params: ["scope_$3195"],
         rest: null,
         constants: [],
         span: {"filename":"sourcemap.scm","line":371,"column":1,"endLine":372,"endColumn":70},
@@ -71235,7 +71240,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8;
           if (arguments.length !== 1) R.wrongArity("preorder", 1, false, arguments.length);
           const $d = $stack.room - 18;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [scope]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [scope]);
           $t0 = (C1.v ?? G1());
           $t1 = (C2.v ?? G2());
           $t2 = (C3.v ?? G3());
@@ -71282,7 +71287,7 @@ export const LIBRARIES = {
         }
       },
       "cursor-at-scope": {
-        params: ["at_$3195","position_$3196","name_$3197","kind_$3198"],
+        params: ["at_$3196","position_$3197","name_$3198","kind_$3199"],
         rest: null,
         constants: [],
         span: {"filename":"sourcemap.scm","line":401,"column":1,"endLine":402,"endColumn":113},
@@ -71328,7 +71333,7 @@ export const LIBRARIES = {
         }
       },
       "cursor-at-variable": {
-        params: ["at_$3199","variable_$3200"],
+        params: ["at_$3200","variable_$3201"],
         rest: null,
         constants: [],
         span: {"filename":"sourcemap.scm","line":410,"column":1,"endLine":412,"endColumn":73},
@@ -71384,7 +71389,7 @@ export const LIBRARIES = {
         }
       },
       "cursor-at-range": {
-        params: ["at_$3201","position_$3202","definition_$3203"],
+        params: ["at_$3202","position_$3203","definition_$3204"],
         rest: null,
         constants: [],
         span: {"filename":"sourcemap.scm","line":421,"column":1,"endLine":423,"endColumn":43},
@@ -71435,7 +71440,7 @@ export const LIBRARIES = {
         }
       },
       "scope-item-text": {
-        params: ["item_$3204","at_$3205","indices_$3206","numbers_$3207","offset_$3208"],
+        params: ["item_$3205","at_$3206","indices_$3207","numbers_$3208","offset_$3209"],
         rest: null,
         constants: [intern("start"), new Cons(0, 0), intern("variables"), intern("end"), intern("range-start"), intern("bindings"), intern("range-end"), intern("start"), new Cons(0, 0), intern("variables"), intern("end"), intern("range-start"), intern("bindings"), intern("range-end"), {library: ["scheme","control"]}],
         span: {"filename":"sourcemap.scm","line":435,"column":1,"endLine":470,"endColumn":69},
@@ -71510,7 +71515,7 @@ export const LIBRARIES = {
             let $t0, $t1, $t2, $t3, $t4, $t5;
             if (arguments.length !== 1) R.wrongArity("anonymous", 1, false, arguments.length);
             const $d = $stack.room - 15;
-            if ($d < 0 && $stack.flushable) return $flush($fn0$js, [name]);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn0$js, [name]);
             $t0 = (C0.v ?? G0());
             $t1 = (C1.v ?? G1());
             if (typeof $t1 !== 'function') $notProc($t1);
@@ -71554,7 +71559,7 @@ export const LIBRARIES = {
             let $t0, $t1, $t2, $t3, $t4, $t5, $t6;
             if (arguments.length !== 1) R.wrongArity("anonymous", 1, false, arguments.length);
             const $d = $stack.room - 16;
-            if ($d < 0 && $stack.flushable) return $flush($fn139$js, [b]);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn139$js, [b]);
             if (b !== false) {
               $t0 = (C28.v ?? G28());
               $t1 = index_of;
@@ -71607,7 +71612,7 @@ export const LIBRARIES = {
           let $t1, index_of, $t2, atom_key, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25, $t26, $t27, variables, text, at_2, $t28, $t29, $t30, $t31, $t32, $t33, i, $t34, $t35, $t36, $t37, $t38, $t39, $t40, $t41, $t42, $t43, $t44, $t45, $t46, $t47, $t48, $t49, $t50, $t51, $t52, $t53, $t54, $t55, $t56, $t57, $t58, $t59, $t60, end, $t61, $t62, $t63, $t64, $t65, $t66, $t67, $t68, $t69, $t70, $t71, $t72, $t73, $t74, $t75, $t76, $t77, $t78, $t79, $t80, $t81, $t82, $t83, range, $t84, $t85, $t86, $t87, $t88, $t89, $t90, start, $t91, $t92, $t93, $t94, $t95, $t96, $t97, definition, $t98, $t99, $t100, $t101, $t102, $t103, $t104, $t105, $t106, $t107, $t108, $t109, $t110, $t111, $t112, flags, $t113, $t114, $t115, $t116, $t117, $t118, $t119, $t120, $t121, $t122, $t123, $t124, $t125, $t126, $t127, $t128, $t129, $t130, $t131, $t132, $t133, $t134, $t135, $t136, $t137, $t138, $t140, $t141, $t142, $t143, $t144, $t145, $t146, $t147, $t148, $t149, $t150, $t151, $t152, $t153, $t154, $t155, $t156, $t157, $t158, $t159, $t160, $t161, $t162, end_2, $t163, $t164, $t165, $t166, $t167, $t168, $t169, $t170, $t171, $t172, $t173, $t174, $t175, $t176, $t177, $t178;
           if (arguments.length !== 5) R.wrongArity("scope-item-text", 5, false, arguments.length);
           const $d = $stack.room - 202;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [item, at, indices, numbers, offset]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [item, at, indices, numbers, offset]);
           $t1 = $mk$fn0(indices);
           index_of = $t1;
           $t2 = item instanceof R.Cons ? (item.car) : R.callBinding((C2.v ?? G2()), [item]);
@@ -72435,7 +72440,7 @@ export const LIBRARIES = {
         }
       },
       "definition-text": {
-        params: ["definition_$3224","last_$3225"],
+        params: ["definition_$3225","last_$3226"],
         rest: null,
         constants: [],
         span: {"filename":"sourcemap.scm","line":480,"column":1,"endLine":485,"endColumn":59},
@@ -72455,7 +72460,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, sources, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24;
           if (arguments.length !== 2) R.wrongArity("definition-text", 2, false, arguments.length);
           const $d = $stack.room - 36;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [definition, last]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [definition, last]);
           $t0 = definition instanceof R.Cons ? (definition.car) : R.callBinding((C1.v ?? G1()), [definition]);
           $t1 = last instanceof R.Cons ? (last.car) : R.callBinding((C1.v ?? G1()), [last]);
           $t2 = (((typeof $t0 === 'number' && ($t0 | 0) === $t0 && typeof $t1 === 'number' && ($t1 | 0) === $t1) || (typeof $t0 === 'number' && typeof $t1 === 'number' && (!Number.isInteger(($t0 - $t1)) || (Number.isSafeInteger(($t0 - $t1)) && Number.isInteger($t0) && Number.isInteger($t1))))) ? ($t0 - $t1) : $sub($t0, $t1));
@@ -72583,7 +72588,7 @@ export const LIBRARIES = {
         }
       },
       "scope-start-text": {
-        params: ["scope_$3227","at_$3228","index-of_$3229"],
+        params: ["scope_$3228","at_$3229","index-of_$3230"],
         rest: null,
         constants: [],
         span: {"filename":"sourcemap.scm","line":494,"column":1,"endLine":504,"endColumn":84},
@@ -72619,7 +72624,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, $t5, $t6, start, $t7, $t8, $t9, name, $t10, $t11, $t12, kind, $t13, $t14, $t15, $t16, name_index, $t17, $t18, $t19, kind_index, $t20, $t21, $t22, $t23, $t24, $t25, $t26, $t27, $t28, flags, $t29, $t30, $t31, $t32, $t33, $t34, $t35, $t36, $t37, $t38, $t39, $t40, $t41, $t42, $t43, $t44, $t45, $t46, $t47, $t48, $t49, $t50, $t51, $t52, $t53, $t54, $t55, $t56, $t57, x, $t58, $t59, $t60, $t61, $t62, $t63, $t64, $t65;
           if (arguments.length !== 3) R.wrongArity("scope-start-text", 3, false, arguments.length);
           const $d = $stack.room - 84;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [scope, at, index_of]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [scope, at, index_of]);
           $t0 = (C0.v ?? G0());
           $t1 = (C1.v ?? G1());
           $t2 = $t1?.[$READS] === "start" && scope instanceof $t1[$RTYPE] ? (($t3 = scope["start"]), typeof $t3 === 'number' ? R.storedToScheme(scope, "start", $t3) : $t3) : R.callBinding($t1, [scope]);
@@ -72959,7 +72964,7 @@ export const LIBRARIES = {
         }
       },
       "not-before": {
-        params: ["position_$3237","at_$3238"],
+        params: ["position_$3238","at_$3239"],
         rest: null,
         constants: [],
         span: {"filename":"sourcemap.scm","line":515,"column":1,"endLine":519,"endColumn":20},
@@ -73050,7 +73055,7 @@ export const LIBRARIES = {
         }
       },
       "scope-position-text": {
-        params: ["position_$3241","at_$3242"],
+        params: ["position_$3242","at_$3243"],
         rest: null,
         constants: [],
         span: {"filename":"sourcemap.scm","line":528,"column":1,"endLine":532,"endColumn":101},
@@ -73070,7 +73075,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, last, $t3, $t4, $t5, lines, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23;
           if (arguments.length !== 2) R.wrongArity("scope-position-text", 2, false, arguments.length);
           const $d = $stack.room - 36;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [position, at]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [position, at]);
           $t0 = (C0.v ?? G0());
           $t1 = $t0?.[$READS] === "position" && at instanceof $t0[$RTYPE] ? (($t2 = at["position"]), typeof $t2 === 'number' ? R.storedToScheme(at, "position", $t2) : $t2) : R.callBinding($t0, [at]);
           last = $t1;
@@ -73184,7 +73189,7 @@ export const LIBRARIES = {
         }
       },
       "range-position-text": {
-        params: ["position_$3245","at_$3246"],
+        params: ["position_$3246","at_$3247"],
         rest: null,
         constants: [],
         span: {"filename":"sourcemap.scm","line":542,"column":1,"endLine":547,"endColumn":56},
@@ -73203,7 +73208,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, last, $t3, $t4, $t5, lines, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23;
           if (arguments.length !== 2) R.wrongArity("range-position-text", 2, false, arguments.length);
           const $d = $stack.room - 36;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [position, at]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [position, at]);
           $t0 = (C0.v ?? G0());
           $t1 = $t0?.[$READS] === "range-position" && at instanceof $t0[$RTYPE] ? (($t2 = at["range-position"]), typeof $t2 === 'number' ? R.storedToScheme(at, "range-position", $t2) : $t2) : R.callBinding($t0, [at]);
           last = $t1;
@@ -73300,7 +73305,7 @@ export const LIBRARIES = {
         }
       },
       "generated-position": {
-        params: ["position_$3249","offset_$3250"],
+        params: ["position_$3250","offset_$3251"],
         rest: null,
         constants: [],
         span: {"filename":"sourcemap.scm","line":556,"column":1,"endLine":557,"endColumn":51},
@@ -73338,8 +73343,8 @@ export const LIBRARIES = {
         }
       },
       "control-global-in": {
-        params: ["globals_$3251"],
-        rest: "library-globals_$3252",
+        params: ["globals_$3252"],
+        rest: "library-globals_$3253",
         constants: [],
         span: {"filename":"driver.scm","line":104,"column":1,"endLine":106,"endColumn":81},
         make: (R, E, K) => {
@@ -73393,7 +73398,7 @@ export const LIBRARIES = {
         }
       },
       "control-global-among": {
-        params: ["controls_$3253","globals_$3254","library-globals_$3255"],
+        params: ["controls_$3254","globals_$3255","library-globals_$3256"],
         rest: null,
         constants: [],
         span: {"filename":"driver.scm","line":117,"column":1,"endLine":119,"endColumn":87},
@@ -73452,7 +73457,7 @@ export const LIBRARIES = {
           let $t0, $t2, $t4, $t5, $t6, $t7, $t8, $t9;
           if (arguments.length !== 3) R.wrongArity("control-global-among", 3, false, arguments.length);
           const $d = $stack.room - 19;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [controls, globals, library_globals]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [controls, globals, library_globals]);
           $t0 = (C0.v ?? G0());
           $t2 = $mk$fn1(controls);
           $t4 = $mk$fn3(library_globals);
@@ -73497,8 +73502,8 @@ export const LIBRARIES = {
         }
       },
       "lowering-decline": {
-        params: ["lowered_$3258","decline-captures?_$3259"],
-        rest: "ordinary_$3260",
+        params: ["lowered_$3259","decline-captures?_$3260"],
+        rest: "ordinary_$3261",
         constants: [],
         span: {"filename":"driver.scm","line":144,"column":1,"endLine":154,"endColumn":16},
         make: (R, E, K) => {
@@ -73523,7 +73528,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, temp, g, $t24, $t25, $t26, $t27, $t28, $t29, $t30, $t31, $t32, $t33, $t34;
           if (arguments.length < 2) R.wrongArity("lowering-decline", 2, true, arguments.length);
           const $d = $stack.room - 48 - ordinary$raw.length;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [lowered, decline_captures_p, ...ordinary$raw]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [lowered, decline_captures_p, ...ordinary$raw]);
           let ordinary;
           $t0 = (C0.v ?? G0());
           $t1 = $t0?.[$TESTS] === true ? lowered instanceof $t0[$RTYPE] : R.callBinding($t0, [lowered]);
@@ -73689,7 +73694,7 @@ export const LIBRARIES = {
         }
       },
       "subforms": {
-        params: ["form_$3263"],
+        params: ["form_$3264"],
         rest: null,
         constants: [intern("if"), intern("seq"), intern("lambda"), intern("let"), intern("letrec"), intern("set"), intern("define"), intern("app"), intern("if"), intern("seq"), intern("lambda"), intern("let"), intern("letrec"), intern("set"), intern("define"), intern("app"), {library: ["scheme","control"]}],
         span: {"filename":"driver.scm","line":171,"column":1,"endLine":180,"endColumn":17},
@@ -73717,7 +73722,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, atom_key, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25, $t26, $t27, $t28, $t29, $t30, $t31, $t32, $t33, $t34, $t35, $t36, $t37, $t38, $t39, $t40, $t41, $t42, $t43, $t44, $t45, $t46, $t47, $t48, $t49, $t50, $t51, $t52, $t53, $t54, $t55, $t56, $t57, $t58, $t59, $t60;
           if (arguments.length !== 1) R.wrongArity("subforms", 1, false, arguments.length);
           const $d = $stack.room - 71;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [form]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [form]);
           $t0 = (C0.v ?? G0());
           if (typeof $t0 !== 'function') $notProc($t0);
           $t1 = $t0[$RAW];
@@ -74061,7 +74066,7 @@ export const LIBRARIES = {
         }
       },
       "contains-kind?": {
-        params: ["tags_$3265","form_$3266"],
+        params: ["tags_$3266","form_$3267"],
         rest: null,
         constants: [],
         span: {"filename":"driver.scm","line":188,"column":1,"endLine":191,"endColumn":40},
@@ -74080,7 +74085,7 @@ export const LIBRARIES = {
             let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, x, $t8, $t9, $t10, $t11, $t12, $t13;
             if (arguments.length !== 1) R.wrongArity("anonymous", 1, false, arguments.length);
             const $d = $stack.room - 24;
-            if ($d < 0 && $stack.flushable) return $flush($fn0$js, [form]);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn0$js, [form]);
             $t0 = (C0.v ?? G0());
             $t1 = (C1.v ?? G1());
             if (typeof $t1 !== 'function') $notProc($t1);
@@ -74208,7 +74213,7 @@ export const LIBRARIES = {
         }
       },
       "makes-procedures-or-loops?": {
-        params: ["form_$3270"],
+        params: ["form_$3271"],
         rest: null,
         constants: [new Cons(intern("lambda"), new Cons(intern("letrec"), null)), new Cons(intern("lambda"), new Cons(intern("letrec"), null))],
         span: {"filename":"driver.scm","line":200,"column":1,"endLine":200,"endColumn":82},
@@ -74238,7 +74243,7 @@ export const LIBRARIES = {
         }
       },
       "contains-loop?": {
-        params: ["form_$3271"],
+        params: ["form_$3272"],
         rest: null,
         constants: [new Cons(intern("letrec"), null), new Cons(intern("letrec"), null)],
         span: {"filename":"driver.scm","line":207,"column":1,"endLine":207,"endColumn":63},
@@ -74268,7 +74273,7 @@ export const LIBRARIES = {
         }
       },
       "defines-at-top-level?": {
-        params: ["form_$3272"],
+        params: ["form_$3273"],
         rest: null,
         constants: [intern("define"), intern("seq"), intern("define"), intern("seq"), {library: ["scheme","control"]}],
         span: {"filename":"driver.scm","line":215,"column":1,"endLine":219,"endColumn":16},
@@ -74285,7 +74290,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, atom_key, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11;
           if (arguments.length !== 1) R.wrongArity("defines-at-top-level?", 1, false, arguments.length);
           const $d = $stack.room - 22;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [form]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [form]);
           $t0 = (C0.v ?? G0());
           if (typeof $t0 !== 'function') $notProc($t0);
           $t1 = $t0[$RAW];
@@ -74368,7 +74373,7 @@ export const LIBRARIES = {
         }
       },
       "procedure-definition?": {
-        params: ["form_$3274"],
+        params: ["form_$3275"],
         rest: null,
         constants: [intern("define"), intern("lambda"), intern("define"), intern("lambda")],
         span: {"filename":"driver.scm","line":226,"column":1,"endLine":227,"endColumn":75},
@@ -74384,7 +74389,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11;
           if (arguments.length !== 1) R.wrongArity("procedure-definition?", 1, false, arguments.length);
           const $d = $stack.room - 21;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [form]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [form]);
           $t0 = (C1.v ?? G1());
           if (typeof $t0 !== 'function') $notProc($t0);
           $t1 = $t0[$RAW];
@@ -74471,7 +74476,7 @@ export const LIBRARIES = {
         }
       },
       "source-too-large": {
-        params: ["source_$3275"],
+        params: ["source_$3276"],
         rest: null,
         constants: [],
         span: {"filename":"driver.scm","line":254,"column":1,"endLine":259,"endColumn":83},
@@ -74489,7 +74494,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, size, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15;
           if (arguments.length !== 1) R.wrongArity("source-too-large", 1, false, arguments.length);
           const $d = $stack.room - 26;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [source]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [source]);
           $t0 = (C0.v ?? G0());
           if (typeof $t0 !== 'function') $notProc($t0);
           $t1 = $t0[$RAW];
@@ -74584,7 +74589,7 @@ export const LIBRARIES = {
         }
       },
       "guarded-globals": {
-        params: ["globals_$3277","library-globals_$3278","env_$3279"],
+        params: ["globals_$3278","library-globals_$3279","env_$3280"],
         rest: null,
         constants: [],
         span: {"filename":"driver.scm","line":279,"column":1,"endLine":285,"endColumn":20},
@@ -74608,7 +74613,7 @@ export const LIBRARIES = {
             let $t0, $t1, $t2, library, $t3, $t4, $t5, $t6, name, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19;
             if (arguments.length !== 1) R.wrongArity("anonymous", 1, false, arguments.length);
             const $d = $stack.room - 31;
-            if ($d < 0 && $stack.flushable) return $flush($fn0$js, [g]);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn0$js, [g]);
             $t0 = (C1.v ?? G1());
             if (typeof $t0 !== 'function') $notProc($t0);
             $t1 = $t0[$RAW];
@@ -74782,7 +74787,7 @@ export const LIBRARIES = {
         }
       },
       "fixed-primitives": {
-        params: ["guarded_$3283","library-globals_$3284","env_$3285","for-devtools?_$3286"],
+        params: ["guarded_$3284","library-globals_$3285","env_$3286","for-devtools?_$3287"],
         rest: null,
         constants: [],
         span: {"filename":"driver.scm","line":321,"column":1,"endLine":332,"endColumn":12},
@@ -74808,7 +74813,7 @@ export const LIBRARIES = {
             let $t0, $t1, $t2, library, $t3, $t4, $t5, $t6, holder, $t7, $t8, $t9, $t10, name, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, x, $t20, $t21, $t22, $t23;
             if (arguments.length !== 1) R.wrongArity("anonymous", 1, false, arguments.length);
             const $d = $stack.room - 37;
-            if ($d < 0 && $stack.flushable) return $flush($fn5$js, [g]);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn5$js, [g]);
             $t0 = (C3.v ?? G3());
             if (typeof $t0 !== 'function') $notProc($t0);
             $t1 = $t0[$RAW];
@@ -75023,7 +75028,7 @@ export const LIBRARIES = {
           let x, $t0, $t1, $t2, $t3, $t4, $t6, $t7, $t8;
           if (arguments.length !== 4) R.wrongArity("fixed-primitives", 4, false, arguments.length);
           const $d = $stack.room - 21;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [guarded, library_globals, env, for_devtools_p]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [guarded, library_globals, env, for_devtools_p]);
           $t0 = (C0.v ?? G0());
           if (typeof $t0 !== 'function') $notProc($t0);
           $t1 = $t0[$RAW];
@@ -75089,7 +75094,7 @@ export const LIBRARIES = {
         }
       },
       "assume-fixed!": {
-        params: ["fixed_$3293","library-globals_$3294","env_$3295"],
+        params: ["fixed_$3294","library-globals_$3295","env_$3296"],
         rest: null,
         constants: [],
         span: {"filename":"driver.scm","line":342,"column":1,"endLine":347,"endColumn":20},
@@ -75110,7 +75115,7 @@ export const LIBRARIES = {
             let $t0, $t1, $t2, library, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17;
             if (arguments.length !== 1) R.wrongArity("anonymous", 1, false, arguments.length);
             const $d = $stack.room - 28;
-            if ($d < 0 && $stack.flushable) return $flush($fn0$js, [g]);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn0$js, [g]);
             $t0 = (C1.v ?? G1());
             if (typeof $t0 !== 'function') $notProc($t0);
             $t1 = $t0[$RAW];
@@ -75258,7 +75263,7 @@ export const LIBRARIES = {
         }
       },
       "global-value": {
-        params: ["g_$3298","library-globals_$3299","env_$3300"],
+        params: ["g_$3299","library-globals_$3300","env_$3301"],
         rest: null,
         constants: [],
         span: {"filename":"driver.scm","line":359,"column":1,"endLine":362,"endColumn":93},
@@ -75277,7 +75282,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, library, $t3, $t4, $t5, $t6, holder, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17;
           if (arguments.length !== 3) R.wrongArity("global-value", 3, false, arguments.length);
           const $d = $stack.room - 31;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [g, library_globals, env]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [g, library_globals, env]);
           $t0 = (C0.v ?? G0());
           if (typeof $t0 !== 'function') $notProc($t0);
           $t1 = $t0[$RAW];
@@ -75412,7 +75417,7 @@ export const LIBRARIES = {
         }
       },
       "debugger-stop-among": {
-        params: ["globals_$3303","value-of_$3304"],
+        params: ["globals_$3304","value-of_$3305"],
         rest: null,
         constants: [],
         span: {"filename":"driver.scm","line":374,"column":1,"endLine":378,"endColumn":18},
@@ -75428,7 +75433,7 @@ export const LIBRARIES = {
             let $t0, $t1, $t2, value, $t3, $t4, $t5, $t6, $t7;
             if (arguments.length !== 1) R.wrongArity("anonymous", 1, false, arguments.length);
             const $d = $stack.room - 18;
-            if ($d < 0 && $stack.flushable) return $flush($fn0$js, [g]);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn0$js, [g]);
             $t0 = value_of;
             if (typeof $t0 !== 'function') $notProc($t0);
             $t1 = $t0[$RAW];
@@ -75520,7 +75525,7 @@ export const LIBRARIES = {
         }
       },
       "debugger-stop-decline": {
-        params: ["globals_$3307","value-of_$3308"],
+        params: ["globals_$3308","value-of_$3309"],
         rest: null,
         constants: [],
         span: {"filename":"driver.scm","line":394,"column":1,"endLine":396,"endColumn":105},
@@ -75535,7 +75540,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, g, $t3, $t4, $t5, $t6, $t7, $t8, $t9;
           if (arguments.length !== 2) R.wrongArity("debugger-stop-decline", 2, false, arguments.length);
           const $d = $stack.room - 21;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [globals, value_of]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [globals, value_of]);
           $t0 = (C0.v ?? G0());
           if (typeof $t0 !== 'function') $notProc($t0);
           $t1 = $t0[$RAW];
@@ -75606,7 +75611,7 @@ export const LIBRARIES = {
         }
       },
       "record-globals": {
-        params: ["globals_$3310","library-globals_$3311","env_$3312"],
+        params: ["globals_$3311","library-globals_$3312","env_$3313"],
         rest: null,
         constants: [],
         span: {"filename":"driver.scm","line":411,"column":1,"endLine":416,"endColumn":24},
@@ -75622,7 +75627,7 @@ export const LIBRARIES = {
             let $t0, $t1, $t2, value, $t3, $t4, $t5, $t6, kind, $t7;
             if (arguments.length !== 1) R.wrongArity("anonymous", 1, false, arguments.length);
             const $d = $stack.room - 19;
-            if ($d < 0 && $stack.flushable) return $flush($fn0$js, [g]);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn0$js, [g]);
             $t0 = (C1.v ?? G1());
             if (typeof $t0 !== 'function') $notProc($t0);
             $t1 = $t0[$RAW];
@@ -75727,7 +75732,7 @@ export const LIBRARIES = {
         }
       },
       "emit-lowered": {
-        params: ["lowered_$3316","name_$3317","closure_$3318","env_$3319","span_$3320","for-devtools?_$3321"],
+        params: ["lowered_$3317","name_$3318","closure_$3319","env_$3320","span_$3321","for-devtools?_$3322"],
         rest: null,
         constants: [intern("fallback"), intern("fallback")],
         span: {"filename":"driver.scm","line":434,"column":1,"endLine":461,"endColumn":67},
@@ -75774,7 +75779,7 @@ export const LIBRARIES = {
             let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9;
             if (arguments.length !== 2) R.wrongArity("anonymous", 2, false, arguments.length);
             const $d = $stack.room - 20;
-            if ($d < 0 && $stack.flushable) return $flush($fn36$js, [fixed, ways_back]);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn36$js, [fixed, ways_back]);
             $t0 = (C11.v ?? G11());
             $t1 = (C2.v ?? G2());
             $t2 = $t1?.[$READS] === "ir" && lowered instanceof $t1[$RTYPE] ? (($t3 = lowered["ir"]), typeof $t3 === 'number' ? R.storedToScheme(lowered, "ir", $t3) : $t3) : R.callBinding($t1, [lowered]);
@@ -75823,7 +75828,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, globals, $t21, $t22, $t23, library_globals, $t24, $t25, $t26, guarded, $t27, $t28, $t29, fixed, $t30, $t31, $t32, $t33, $t34, $t35, falls_back_p, $t37, generate, first, $t38, $t39, $t40, $t41, $t42, $t43, $t44, $t45, $t46, $t47, $t48, $t49, $t50, $t51, $t52, $t53, unit, $t54, source, $t55, $t56, $t57, temp, reason, $t58, $t59, $t60, $t61, $t62, $t63, $t64, $t65, $t66, $t67, $t68, $t69, $t70, $t71, $t72;
           if (arguments.length !== 6) R.wrongArity("emit-lowered", 6, false, arguments.length);
           const $d = $stack.room - 97;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [lowered, name, closure, env, span, for_devtools_p]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [lowered, name, closure, env, span, for_devtools_p]);
           if (span !== false) {
             $t1 = (C1.v ?? G1());
             $t2 = (C2.v ?? G2());
@@ -76252,7 +76257,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, failures;
           if (arguments.length !== 0) R.wrongArity("take-compiler-failures!", 0, false, arguments.length);
           const $d = $stack.room - 12;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, []);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, []);
           $t0 = (C0.v ?? G0());
           if (typeof $t0 !== 'function') $notProc($t0);
           $t1 = $t0[$RAW];
@@ -76295,8 +76300,8 @@ export const LIBRARIES = {
         }
       },
       "lower-and-emit": {
-        params: ["node_$3347","name_$3348","closure_$3349","env_$3350","span_$3351","decline-captures?_$3352","for-devtools?_$3353"],
-        rest: "ordinary_$3354",
+        params: ["node_$3348","name_$3349","closure_$3350","env_$3351","span_$3352","decline-captures?_$3353","for-devtools?_$3354"],
+        rest: "ordinary_$3355",
         constants: [],
         span: {"filename":"driver.scm","line":541,"column":1,"endLine":549,"endColumn":70},
         make: (R, E, K) => {
@@ -76344,7 +76349,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, lowered, x, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t12, $t13, $t14, $t15, reason, $t16, $t17, $t18, $t19, $t20;
           if (arguments.length < 7) R.wrongArity("lower-and-emit", 7, true, arguments.length);
           const $d = $stack.room - 39 - ordinary$raw.length;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [node, name, closure, env, span, decline_captures_p, for_devtools_p, ...ordinary$raw]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [node, name, closure, env, span, decline_captures_p, for_devtools_p, ...ordinary$raw]);
           let ordinary;
           $t0 = (C0.v ?? G0());
           if (typeof $t0 !== 'function') $notProc($t0);
@@ -76459,8 +76464,8 @@ export const LIBRARIES = {
         }
       },
       "generate-lambda": {
-        params: ["node_$3359","name_$3360","closure_$3361","env_$3362","span_$3363","decline-captures?_$3364"],
-        rest: "ordinary_$3365",
+        params: ["node_$3360","name_$3361","closure_$3362","env_$3363","span_$3364","decline-captures?_$3365"],
+        rest: "ordinary_$3366",
         constants: [],
         span: {"filename":"driver.scm","line":555,"column":1,"endLine":557,"endColumn":98},
         make: (R, E, K) => {
@@ -76516,7 +76521,7 @@ export const LIBRARIES = {
         }
       },
       "file-place": {
-        params: ["file_$3366"],
+        params: ["file_$3367"],
         rest: null,
         constants: [new Char(47), new Char(47)],
         span: {"filename":"driver.scm","line":566,"column":1,"endLine":570,"endColumn":73},
@@ -76555,7 +76560,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, scheme_end, $t3, $t4, $t6, $t7, $t8, $t9, $t10, path, $t11, $t12, $t13, $t14, $t15, $t16, $t17;
           if (arguments.length !== 1) R.wrongArity("file-place", 1, false, arguments.length);
           const $d = $stack.room - 28;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [file]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [file]);
           $t0 = (C0.v ?? G0());
           if (typeof $t0 !== 'function') $notProc($t0);
           $t1 = $t0[$RAW];
@@ -76665,7 +76670,7 @@ export const LIBRARIES = {
         }
       },
       "source-url": {
-        params: ["code_$3370"],
+        params: ["code_$3371"],
         rest: null,
         constants: [],
         span: {"filename":"driver.scm","line":581,"column":1,"endLine":589,"endColumn":103},
@@ -76690,7 +76695,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, span, $t3, $t4, $t5, $t6, file, $t7, $t8, $t9, $t10, $t11, $t12, $t13, library, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25, place, $t26, $t27, $t28, $t29, $t30, $t31, $t32, $t33, $t34, $t35, $t36, $t37, $t38, $t39, $t40;
           if (arguments.length !== 1) R.wrongArity("source-url", 1, false, arguments.length);
           const $d = $stack.room - 54;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [code]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [code]);
           $t0 = (C0.v ?? G0());
           $t1 = $t0?.[$READS] === "span" && code instanceof $t0[$RTYPE] ? (($t2 = code["span"]), typeof $t2 === 'number' ? R.storedToScheme(code, "span", $t2) : $t2) : R.callBinding($t0, [code]);
           span = $t1;
@@ -76908,7 +76913,7 @@ export const LIBRARIES = {
         }
       },
       "script-of": {
-        params: ["code_$3375"],
+        params: ["code_$3376"],
         rest: null,
         constants: [],
         span: {"filename":"driver.scm","line":606,"column":1,"endLine":611,"endColumn":97},
@@ -76967,7 +76972,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, $t5, $t7, $t9, $t10, $t11, $t12, $t13, $t14, $t15, map, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25, $t26, $t27, $t28, $t29, $t30, $t31, $t32, $t33, $t34;
           if (arguments.length !== 1) R.wrongArity("script-of", 1, false, arguments.length);
           const $d = $stack.room - 43;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [code]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [code]);
           $t0 = (C0.v ?? G0());
           $t1 = (C1.v ?? G1());
           $t2 = $t1?.[$READS] === "spans" && code instanceof $t1[$RTYPE] ? (($t3 = code["spans"]), typeof $t3 === 'number' ? R.storedToScheme(code, "spans", $t3) : $t3) : R.callBinding($t1, [code]);
@@ -77105,7 +77110,7 @@ export const LIBRARIES = {
         }
       },
       "instantiate-generated": {
-        params: ["code_$3379"],
+        params: ["code_$3380"],
         rest: null,
         constants: [],
         span: {"filename":"driver.scm","line":619,"column":1,"endLine":624,"endColumn":66},
@@ -77126,7 +77131,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, script, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, procedure, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25, $t26, $t27, $t28;
           if (arguments.length !== 1) R.wrongArity("instantiate-generated", 1, false, arguments.length);
           const $d = $stack.room - 40;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [code]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [code]);
           $t0 = (C0.v ?? G0());
           if (typeof $t0 !== 'function') $notProc($t0);
           $t1 = $t0[$RAW];
@@ -77225,7 +77230,7 @@ export const LIBRARIES = {
         }
       },
       "compile-lambda": {
-        params: ["node_$3382","name_$3383","closure_$3384","env_$3385","span_$3386","decline-captures?_$3387","for-devtools?_$3388"],
+        params: ["node_$3383","name_$3384","closure_$3385","env_$3386","span_$3387","decline-captures?_$3388","for-devtools?_$3389"],
         rest: null,
         constants: [],
         span: {"filename":"driver.scm","line":631,"column":1,"endLine":635,"endColumn":75},
@@ -77241,7 +77246,7 @@ export const LIBRARIES = {
             let $t0, $t1, $t2, result, $t3, $t4, $t5, $t6;
             if (arguments.length !== 0) R.wrongArity("anonymous", 0, false, arguments.length);
             const $d = $stack.room - 16;
-            if ($d < 0 && $stack.flushable) return $flush($fn0$js, []);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn0$js, []);
             $t0 = (C1.v ?? G1());
             if (typeof $t0 !== 'function') $notProc($t0);
             $t1 = $t0[$RAW];
@@ -77317,7 +77322,7 @@ export const LIBRARIES = {
         }
       },
       "compile-definition": {
-        params: ["node_$3390","env_$3391","decline-captures?_$3392"],
+        params: ["node_$3391","env_$3392","decline-captures?_$3393"],
         rest: null,
         constants: [intern("define"), intern("lambda"), intern("define"), intern("lambda")],
         span: {"filename":"driver.scm","line":648,"column":1,"endLine":655,"endColumn":77},
@@ -77346,7 +77351,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, form, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25, $t26, $t27, $t28, $t29, $t30, $t31, $t32, $t33, $t34, $t35, $t36, $t37, $t38, $t39, $t40, $t41, $t42, $t43, $t44, $t45, $t46, $t47;
           if (arguments.length !== 3) R.wrongArity("compile-definition", 3, false, arguments.length);
           const $d = $stack.room - 60;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [node, env, decline_captures_p]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [node, env, decline_captures_p]);
           $t0 = (C0.v ?? G0());
           if (typeof $t0 !== 'function') $notProc($t0);
           $t1 = $t0[$RAW];
@@ -77593,7 +77598,7 @@ export const LIBRARIES = {
         }
       },
       "expression-thunk": {
-        params: ["form_$3394"],
+        params: ["form_$3395"],
         rest: null,
         constants: [intern("lambda"), intern("lambda")],
         span: {"filename":"driver.scm","line":662,"column":1,"endLine":662,"endColumn":72},
@@ -77623,7 +77628,7 @@ export const LIBRARIES = {
         }
       },
       "compile-expression": {
-        params: ["node_$3395","env_$3396","name_$3397","decline-captures?_$3398"],
+        params: ["node_$3396","env_$3397","name_$3398","decline-captures?_$3399"],
         rest: null,
         constants: [],
         span: {"filename":"driver.scm","line":686,"column":1,"endLine":687,"endColumn":91},
@@ -77638,7 +77643,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8;
           if (arguments.length !== 4) R.wrongArity("compile-expression", 4, false, arguments.length);
           const $d = $stack.room - 21;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [node, env, name, decline_captures_p]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [node, env, name, decline_captures_p]);
           $t0 = (C0.v ?? G0());
           $t1 = (C1.v ?? G1());
           if (typeof $t1 !== 'function') $notProc($t1);
@@ -77697,7 +77702,7 @@ export const LIBRARIES = {
         }
       },
       "compile-expression-form": {
-        params: ["form_$3399","env_$3400","span_$3401","name_$3402","decline-captures?_$3403"],
+        params: ["form_$3400","env_$3401","span_$3402","name_$3403","decline-captures?_$3404"],
         rest: null,
         constants: [],
         span: {"filename":"driver.scm","line":698,"column":1,"endLine":703,"endColumn":64},
@@ -77713,7 +77718,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16;
           if (arguments.length !== 5) R.wrongArity("compile-expression-form", 5, false, arguments.length);
           const $d = $stack.room - 30;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [form, env, span, name, decline_captures_p]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [form, env, span, name, decline_captures_p]);
           $t0 = (C0.v ?? G0());
           if (typeof $t0 !== 'function') $notProc($t0);
           $t1 = $t0[$RAW];
@@ -77800,7 +77805,7 @@ export const LIBRARIES = {
         }
       },
       "compile-thunk": {
-        params: ["form_$3404","env_$3405","span_$3406","decline-captures?_$3407","for-devtools?_$3408"],
+        params: ["form_$3405","env_$3406","span_$3407","decline-captures?_$3408","for-devtools?_$3409"],
         rest: null,
         constants: [],
         span: {"filename":"driver.scm","line":716,"column":1,"endLine":717,"endColumn":100},
@@ -77813,7 +77818,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, $t5;
           if (arguments.length !== 5) R.wrongArity("compile-thunk", 5, false, arguments.length);
           const $d = $stack.room - 19;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [form, env, span, decline_captures_p, for_devtools_p]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [form, env, span, decline_captures_p, for_devtools_p]);
           $t0 = (C0.v ?? G0());
           $t1 = (C1.v ?? G1());
           if (typeof $t1 !== 'function') $notProc($t1);
@@ -77854,7 +77859,7 @@ export const LIBRARIES = {
         }
       },
       "compile-closure": {
-        params: ["closure_$3409","name_$3410","decline-captures?_$3411","for-devtools?_$3412"],
+        params: ["closure_$3410","name_$3411","decline-captures?_$3412","for-devtools?_$3413"],
         rest: null,
         constants: [],
         span: {"filename":"driver.scm","line":729,"column":1,"endLine":733,"endColumn":61},
@@ -77874,7 +77879,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18;
           if (arguments.length !== 4) R.wrongArity("compile-closure", 4, false, arguments.length);
           const $d = $stack.room - 31;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [closure, name, decline_captures_p, for_devtools_p]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [closure, name, decline_captures_p, for_devtools_p]);
           $t0 = (C0.v ?? G0());
           if (typeof $t0 !== 'function') $notProc($t0);
           $t1 = $t0[$RAW];
@@ -77983,7 +77988,7 @@ export const LIBRARIES = {
         }
       },
       "defined-within?": {
-        params: ["closure_$3413","env_$3414"],
+        params: ["closure_$3414","env_$3415"],
         rest: null,
         constants: [],
         span: {"filename":"driver.scm","line":747,"column":1,"endLine":749,"endColumn":73},
@@ -77997,7 +78002,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, scope, $t3, x, $t4, $t5, $t6;
           if (arguments.length !== 2) R.wrongArity("defined-within?", 2, false, arguments.length);
           const $d = $stack.room - 19;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [closure, env]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [closure, env]);
           $t0 = (C2.v ?? G2());
           if (typeof $t0 !== 'function') $notProc($t0);
           $t1 = $t0[$RAW];
@@ -78080,7 +78085,7 @@ export const LIBRARIES = {
         }
       },
       "made-at-top-level?": {
-        params: ["closure_$3418"],
+        params: ["closure_$3419"],
         rest: null,
         constants: [],
         span: {"filename":"driver.scm","line":761,"column":1,"endLine":763,"endColumn":83},
@@ -78096,7 +78101,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, scope, x, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10;
           if (arguments.length !== 1) R.wrongArity("made-at-top-level?", 1, false, arguments.length);
           const $d = $stack.room - 22;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [closure]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [closure]);
           $t0 = (C0.v ?? G0());
           if (typeof $t0 !== 'function') $notProc($t0);
           $t1 = $t0[$RAW];
@@ -78196,7 +78201,7 @@ export const LIBRARIES = {
         }
       },
       "environment-closures": {
-        params: ["env_$3421","own-only?_$3422"],
+        params: ["env_$3422","own-only?_$3423"],
         rest: null,
         constants: [],
         span: {"filename":"driver.scm","line":775,"column":1,"endLine":781,"endColumn":43},
@@ -78219,7 +78224,7 @@ export const LIBRARIES = {
             let $t0, value, $t1, $t2, $t3, x, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14;
             if (arguments.length !== 1) R.wrongArity("anonymous", 1, false, arguments.length);
             const $d = $stack.room - 26;
-            if ($d < 0 && $stack.flushable) return $flush($fn1$js, [binding]);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn1$js, [binding]);
             $t0 = binding instanceof R.Cons ? (binding.cdr) : R.callBinding((C1.v ?? G1()), [binding]);
             value = $t0;
             $t1 = (C2.v ?? G2());
@@ -78337,7 +78342,7 @@ export const LIBRARIES = {
           let $t0, $t2, $t3, $t4, $t5, $t6, $t7;
           if (arguments.length !== 2) R.wrongArity("environment-closures", 2, false, arguments.length);
           const $d = $stack.room - 17;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [env, own_only_p]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [env, own_only_p]);
           $t0 = (C0.v ?? G0());
           $t2 = $mk$fn1(own_only_p, env);
           $t3 = (C8.v ?? G8());
@@ -78380,7 +78385,7 @@ export const LIBRARIES = {
         }
       },
       "generate-environment": {
-        params: ["env_$3426","own-only?_$3427","decline-captures?_$3428","strict?_$3429"],
+        params: ["env_$3427","own-only?_$3428","decline-captures?_$3429","strict?_$3430"],
         rest: null,
         constants: [],
         span: {"filename":"driver.scm","line":802,"column":1,"endLine":818,"endColumn":88},
@@ -78420,7 +78425,7 @@ export const LIBRARIES = {
             let $t0, $t1, $t2, $t3, $t4, name, $t5, closure, $t6, $t7, $t8, $t9, $t10, temp, u, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25, $t26, $t27, $t28, $t29, $t30, $t31, $t32, $t33, $t34, $t35, $t36;
             if (arguments.length !== 1) R.wrongArity("attempt", 1, false, arguments.length);
             const $d = $stack.room - 50;
-            if ($d < 0 && $stack.flushable) return $flush($fn7$js, [entry]);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn7$js, [entry]);
             $t0 = (C2.v ?? G2());
             $t1 = entry instanceof R.Cons ? (entry.car) : R.callBinding((C3.v ?? G3()), [entry]);
             $t2 = $t0;
@@ -78618,7 +78623,7 @@ export const LIBRARIES = {
             let $t0, $t1, $t2, $t3, $t4, $t5, $t6;
             if (arguments.length !== 0) R.wrongArity("anonymous", 0, false, arguments.length);
             const $d = $stack.room - 15;
-            if ($d < 0 && $stack.flushable) return $flush($fn9$js, []);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn9$js, []);
             $t0 = (C14.v ?? G14());
             $t1 = (C15.v ?? G15());
             $t2 = (C16.v ?? G16());
@@ -78663,7 +78668,7 @@ export const LIBRARIES = {
           let attempt, $t0, $t1, $t2, closures, $t3, $t4, $t5, $t6, unsafe, $t8, $t10, _cwv0, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21;
           if (arguments.length !== 4) R.wrongArity("generate-environment", 4, false, arguments.length);
           const $d = $stack.room - 36;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [env, own_only_p, decline_captures_p, strict_p]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [env, own_only_p, decline_captures_p, strict_p]);
           attempt = [undefined];
           $t0 = (C0.v ?? G0());
           if (typeof $t0 !== 'function') $notProc($t0);
@@ -78791,7 +78796,7 @@ export const LIBRARIES = {
         }
       },
       "compile-environment": {
-        params: ["env_$3437","strict?_$3438"],
+        params: ["env_$3438","strict?_$3439"],
         rest: null,
         constants: [],
         span: {"filename":"driver.scm","line":838,"column":1,"endLine":855,"endColumn":101},
@@ -78949,7 +78954,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, $t5, generation, $t6, codes, $t8, $t9, $t10, $t11, outcomes, $t13, $t14, $t15, $t16, replaced, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25, $t26, $t27, $t28, $t29, $t30, $t31, $t32, $t33, $t34, $t35, $t36;
           if (arguments.length !== 2) R.wrongArity("compile-environment", 2, false, arguments.length);
           const $d = $stack.room - 48;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [env, strict_p]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [env, strict_p]);
           $t0 = (C0.v ?? G0());
           if (typeof $t0 !== 'function') $notProc($t0);
           $t1 = $t0[$RAW];
@@ -79164,7 +79169,7 @@ export const LIBRARIES = {
         }
       },
       "run-top-level": {
-        params: ["node_$3447","env_$3448","interpreter_$3449","unsafe_$3450","decline-captures?_$3451"],
+        params: ["node_$3448","env_$3449","interpreter_$3450","unsafe_$3451","decline-captures?_$3452"],
         rest: null,
         constants: [intern("define"), intern("procedure"), intern("interpreted"), intern("expression"), intern("expression"), intern("define"), intern("procedure"), intern("interpreted"), intern("expression"), intern("expression")],
         span: {"filename":"driver.scm","line":911,"column":1,"endLine":939,"endColumn":108},
@@ -79219,7 +79224,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, form, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, name, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, ruled_out, $t23, $t24, $t25, $t26, $t27, $t28, $t29, $t30, $t31, closure, $t32, $t33, $t34, $t35, $t36, $t37, $t38, $t39, outcome, $t40, $t41, $t42, procedure, $t43, $t44, $t45, $t46, $t47, $t48, $t49, $t50, $t51, $t52, $t53, $t54, $t55, $t56, $t57, $t58, $t59, $t60, $t61, $t62, $t63, $t64, $t65, $t66, $t67, $t68, $t69, $t70, $t71, $t72, $t73, $t74, $t75, $t76, $t77, $t78, $t79, $t80, $t81, outcome_2, $t82, $t83, $t84, $t85, $t86, $t87, $t88, $t89, $t90, $t91, $t92, $t93, $t94, $t95, $t96, $t97, $t98, $t99, $t100, $t101, $t102, $t103, $t104, $t105, $t106, $t107, $t108, $t109, $t110, $t111, $t112, $t113, $t114, $t115;
           if (arguments.length !== 5) R.wrongArity("run-top-level", 5, false, arguments.length);
           const $d = $stack.room - 136;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [node, env, interpreter, unsafe, decline_captures_p]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [node, env, interpreter, unsafe, decline_captures_p]);
           $t0 = (C0.v ?? G0());
           if (typeof $t0 !== 'function') $notProc($t0);
           $t1 = $t0[$RAW];
@@ -79825,7 +79830,7 @@ export const LIBRARIES = {
         }
       },
       "compile-program": {
-        params: ["nodes_$3459","env_$3460","interpreter_$3461","decline-captures?_$3462","strict?_$3463"],
+        params: ["nodes_$3460","env_$3461","interpreter_$3462","decline-captures?_$3463","strict?_$3464"],
         rest: null,
         constants: [intern("procedure"), intern("procedure"), intern("expression"), intern("expression")],
         span: {"filename":"driver.scm","line":954,"column":1,"endLine":970,"endColumn":67},
@@ -79873,7 +79878,7 @@ export const LIBRARIES = {
             let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9;
             if (arguments.length !== 2) R.wrongArity("anonymous", 2, false, arguments.length);
             const $d = $stack.room - 20;
-            if ($d < 0 && $stack.flushable) return $flush($fn11$js, [nodes, steps]);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn11$js, [nodes, steps]);
             $loop: for (;;) {
               $t0 = (nodes === null);
               if ($t0 !== false) {
@@ -80024,7 +80029,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, nodes_2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, unsafe, run, $t12, $t13, $t14, $t15, steps, $t16, $t17, $t18, outcomes, $t19, $t20, $t21, $t22, $t23, $t24, $t25, $t27, $t28, $t29, $t30, $t31, $t32, $t33, $t34, $t35, $t36, $t37, $t38, $t39, $t41, $t42, $t43, $t44, $t46, $t47, $t48, $t49, $t50, $t51, $t52, $t53, $t54, $t55, $t56, $t57, $t58, $t59;
           if (arguments.length !== 5) R.wrongArity("compile-program", 5, false, arguments.length);
           const $d = $stack.room - 74;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [nodes, env, interpreter, decline_captures_p, strict_p]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [nodes, env, interpreter, decline_captures_p, strict_p]);
           $t0 = (C0.v ?? G0());
           if (typeof $t0 !== 'function') $notProc($t0);
           $t1 = $t0[$RAW];
@@ -80327,7 +80332,7 @@ export const LIBRARIES = {
         }
       },
       "lambda-facts": {
-        params: ["node_$3474"],
+        params: ["node_$3475"],
         rest: null,
         constants: [],
         span: {"filename":"safety.scm","line":60,"column":1,"endLine":66,"endColumn":100},
@@ -80347,7 +80352,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, lowered, $t3, $t4, $t5, $t6, $t7, globals, $t8, $t9, $t10, library_globals, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22;
           if (arguments.length !== 1) R.wrongArity("lambda-facts", 1, false, arguments.length);
           const $d = $stack.room - 35;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [node]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [node]);
           $t0 = (C0.v ?? G0());
           if (typeof $t0 !== 'function') $notProc($t0);
           $t1 = $t0[$RAW];
@@ -80440,7 +80445,7 @@ export const LIBRARIES = {
         }
       },
       "closure-facts": {
-        params: ["closure_$3478","name_$3479"],
+        params: ["closure_$3479","name_$3480"],
         rest: null,
         constants: [],
         span: {"filename":"safety.scm","line":74,"column":1,"endLine":75,"endColumn":65},
@@ -80455,7 +80460,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9;
           if (arguments.length !== 2) R.wrongArity("closure-facts", 2, false, arguments.length);
           const $d = $stack.room - 20;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [closure, name]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [closure, name]);
           $t0 = (C0.v ?? G0());
           $t1 = (C1.v ?? G1());
           $t2 = (C2.v ?? G2());
@@ -80516,7 +80521,7 @@ export const LIBRARIES = {
         }
       },
       "environment-facts": {
-        params: ["env_$3480"],
+        params: ["env_$3481"],
         rest: null,
         constants: [],
         span: {"filename":"safety.scm","line":84,"column":1,"endLine":87,"endColumn":71},
@@ -80534,7 +80539,7 @@ export const LIBRARIES = {
             let $t0, $t1, $t2, $t3, $t4, $t5, $t6, value, $t7, $t8, $t9, $t10, $t11;
             if (arguments.length !== 1) R.wrongArity("anonymous", 1, false, arguments.length);
             const $d = $stack.room - 22;
-            if ($d < 0 && $stack.flushable) return $flush($fn0$js, [name]);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn0$js, [name]);
             $t0 = (C0.v ?? G0());
             $t1 = (C1.v ?? G1());
             if (typeof $t1 !== 'function') $notProc($t1);
@@ -80641,7 +80646,7 @@ export const LIBRARIES = {
         }
       },
       "unsafe-from-facts": {
-        params: ["local_$3483","external_$3484","strict?_$3485"],
+        params: ["local_$3484","external_$3485","strict?_$3486"],
         rest: null,
         constants: [],
         span: {"filename":"safety.scm","line":102,"column":1,"endLine":171,"endColumn":68},
@@ -80694,7 +80699,7 @@ export const LIBRARIES = {
             let $t0, $t1, $t2, $t3, $t4, $t5, $t6;
             if (arguments.length !== 1) R.wrongArity("note-library-globals!", 1, false, arguments.length);
             const $d = $stack.room - 16;
-            if ($d < 0 && $stack.flushable) return $flush($fn0$js, [facts]);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn0$js, [facts]);
             $t0 = (C0.v ?? G0());
             $t1 = (C1.v ?? G1());
             $t2 = $t1?.[$READS] === "library-globals" && facts instanceof $t1[$RTYPE] ? (($t3 = facts["library-globals"]), typeof $t3 === 'number' ? R.storedToScheme(facts, "library-globals", $t3) : $t3) : R.callBinding($t1, [facts]);
@@ -80744,7 +80749,7 @@ export const LIBRARIES = {
             let $t0, $t1, $t2, library, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16;
             if (arguments.length !== 1) R.wrongArity("facts-of", 1, false, arguments.length);
             const $d = $stack.room - 27;
-            if ($d < 0 && $stack.flushable) return $flush($fn2$js, [name]);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn2$js, [name]);
             $t0 = (C2.v ?? G2());
             if (typeof $t0 !== 'function') $notProc($t0);
             $t1 = $t0[$RAW];
@@ -80854,7 +80859,7 @@ export const LIBRARIES = {
             let $t0, $t1, $t2, temp, $t3, $t4, $t5, $t6, $t7, $t8, $t9, facts, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, reason, $t19, $t20, $t21;
             if (arguments.length !== 2) R.wrongArity("outside-reason", 2, false, arguments.length);
             const $d = $stack.room - 35;
-            if ($d < 0 && $stack.flushable) return $flush($fn4$js, [name, visiting]);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn4$js, [name, visiting]);
             $t0 = (C2.v ?? G2());
             if (typeof $t0 !== 'function') $notProc($t0);
             $t1 = $t0[$RAW];
@@ -81017,7 +81022,7 @@ export const LIBRARIES = {
             let $t0, $t1, $t2, inner, $t3, $t4;
             if (arguments.length !== 1) R.wrongArity("anonymous", 1, false, arguments.length);
             const $d = $stack.room - 15;
-            if ($d < 0 && $stack.flushable) return $flush($fn6_25$js, [g]);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn6_25$js, [g]);
             $t0 = outside_reason[0];
             if (typeof $t0 !== 'function') $notProc($t0);
             $t1 = $t0[$RAW];
@@ -81069,7 +81074,7 @@ export const LIBRARIES = {
             let $t0, $t1, $t2, label, $t3, $t4, $t5, temp, control, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t26, $t27, $t28, $t29, $t30, $t31;
             if (arguments.length !== 3) R.wrongArity("outside-facts-reason", 3, false, arguments.length);
             const $d = $stack.room - 45;
-            if ($d < 0 && $stack.flushable) return $flush($fn6$js, [name, facts, visiting]);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn6$js, [name, facts, visiting]);
             $t0 = (C9.v ?? G9());
             if (typeof $t0 !== 'function') $notProc($t0);
             $t1 = $t0[$RAW];
@@ -81202,7 +81207,7 @@ export const LIBRARIES = {
             let $t0, $t1, $t2, $t3, $t4, $t5, $t6, reason, $t7, $t8;
             if (arguments.length !== 1) R.wrongArity("anonymous", 1, false, arguments.length);
             const $d = $stack.room - 19;
-            if ($d < 0 && $stack.flushable) return $flush($fn8_18$js, [g]);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn8_18$js, [g]);
             $t0 = (C2.v ?? G2());
             if (typeof $t0 !== 'function') $notProc($t0);
             $t1 = $t0[$RAW];
@@ -81282,7 +81287,7 @@ export const LIBRARIES = {
             let $t0, $t1, $t2, temp, control, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t19, $t20, $t21, $t22, $t23, $t24;
             if (arguments.length !== 1) R.wrongArity("own-reason", 1, false, arguments.length);
             const $d = $stack.room - 35;
-            if ($d < 0 && $stack.flushable) return $flush($fn8$js, [facts]);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn8$js, [facts]);
             $t0 = (C10.v ?? G10());
             $t1 = $t0?.[$READS] === "control" && facts instanceof $t0[$RTYPE] ? (($t2 = facts["control"]), typeof $t2 === 'number' ? R.storedToScheme(facts, "control", $t2) : $t2) : R.callBinding($t0, [facts]);
             temp = $t1;
@@ -81413,7 +81418,7 @@ export const LIBRARIES = {
             let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, callee, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25, $t26, $t27, $t28, $t29, $t30;
             if (arguments.length !== 1) R.wrongArity("anonymous", 1, false, arguments.length);
             const $d = $stack.room - 40;
-            if ($d < 0 && $stack.flushable) return $flush($fn10_0$js, [entry]);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn10_0$js, [entry]);
             $t0 = (C2.v ?? G2());
             $t1 = entry instanceof R.Cons ? (entry.car) : R.callBinding((C18.v ?? G18()), [entry]);
             $t2 = $t0;
@@ -81571,7 +81576,7 @@ export const LIBRARIES = {
             let $t1, $t2, $t3, $t4, more, $t5, $t6, $t7, $t8, $t9;
             if (arguments.length !== 1) R.wrongArity("spread", 1, false, arguments.length);
             const $d = $stack.room - 19;
-            if ($d < 0 && $stack.flushable) return $flush($fn10$js, [unsafe]);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn10$js, [unsafe]);
             $loop: for (;;) {
               $t1 = $mk$fn10_0(unsafe);
               $t2 = (C17.v ?? G17());
@@ -81675,7 +81680,7 @@ export const LIBRARIES = {
             let $t0, $t1, $t2, $t3, $t4, reason, $t5, $t6;
             if (arguments.length !== 1) R.wrongArity("anonymous", 1, false, arguments.length);
             const $d = $stack.room - 17;
-            if ($d < 0 && $stack.flushable) return $flush($fn18$js, [entry]);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn18$js, [entry]);
             $t0 = own_reason[0];
             $t1 = entry instanceof R.Cons ? (entry.cdr) : R.callBinding((C6.v ?? G6()), [entry]);
             $t2 = $t0;
@@ -81758,7 +81763,7 @@ export const LIBRARIES = {
           let verdicts, library_globals, note_library_globals_bang, facts_of, outside_reason, outside_facts_reason, own_reason, spread, $t1, $t3, $t5, $t7, $t9, $t11, $t13, $t14, $t15, $t16, $t17, $t19, $t20, $t21, $t22, $t23, $t24, $t25, unsafe, $t27, $t28, $t29;
           if (arguments.length !== 3) R.wrongArity("unsafe-from-facts", 3, false, arguments.length);
           const $d = $stack.room - 41;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [local, external, strict_p]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [local, external, strict_p]);
           verdicts = [undefined];
           library_globals = [undefined];
           note_library_globals_bang = [undefined];
@@ -81905,7 +81910,7 @@ export const LIBRARIES = {
         }
       },
       "unsafe-definitions": {
-        params: ["forms_$3517","env_$3518","strict?_$3519"],
+        params: ["forms_$3518","env_$3519","strict?_$3520"],
         rest: null,
         constants: [],
         span: {"filename":"safety.scm","line":181,"column":1,"endLine":189,"endColumn":14},
@@ -81929,7 +81934,7 @@ export const LIBRARIES = {
             let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, facts, $t10, $t11, $t12, $t13;
             if (arguments.length !== 1) R.wrongArity("anonymous", 1, false, arguments.length);
             const $d = $stack.room - 24;
-            if ($d < 0 && $stack.flushable) return $flush($fn1$js, [form]);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn1$js, [form]);
             $t0 = (C2.v ?? G2());
             if (typeof $t0 !== 'function') $notProc($t0);
             $t1 = $t0[$RAW];
@@ -82044,7 +82049,7 @@ export const LIBRARIES = {
           let $t0, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10;
           if (arguments.length !== 3) R.wrongArity("unsafe-definitions", 3, false, arguments.length);
           const $d = $stack.room - 21;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [forms, env, strict_p]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [forms, env, strict_p]);
           $t0 = (C0.v ?? G0());
           $t2 = $mk$fn1();
           $t3 = (C1.v ?? G1());
@@ -82105,7 +82110,7 @@ export const LIBRARIES = {
         }
       },
       "program-unsafe-definitions": {
-        params: ["nodes_$3522","env_$3523","strict?_$3524"],
+        params: ["nodes_$3523","env_$3524","strict?_$3525"],
         rest: null,
         constants: [],
         span: {"filename":"safety.scm","line":197,"column":1,"endLine":198,"endColumn":75},
@@ -82121,7 +82126,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10;
           if (arguments.length !== 3) R.wrongArity("program-unsafe-definitions", 3, false, arguments.length);
           const $d = $stack.room - 22;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [nodes, env, strict_p]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [nodes, env, strict_p]);
           $t0 = (C0.v ?? G0());
           $t1 = (C1.v ?? G1());
           $t2 = (C2.v ?? G2());
@@ -82184,7 +82189,7 @@ export const LIBRARIES = {
         }
       },
       "unsafe-closures": {
-        params: ["closures_$3525","env_$3526","strict?_$3527"],
+        params: ["closures_$3526","env_$3527","strict?_$3528"],
         rest: null,
         constants: [],
         span: {"filename":"safety.scm","line":210,"column":1,"endLine":217,"endColumn":14},
@@ -82205,7 +82210,7 @@ export const LIBRARIES = {
             let $t0, $t1, $t2, $t3, $t4, $t5, facts, $t6, $t7;
             if (arguments.length !== 1) R.wrongArity("anonymous", 1, false, arguments.length);
             const $d = $stack.room - 18;
-            if ($d < 0 && $stack.flushable) return $flush($fn1$js, [entry]);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn1$js, [entry]);
             $t0 = (C2.v ?? G2());
             $t1 = entry instanceof R.Cons ? (entry.cdr) : R.callBinding((C3.v ?? G3()), [entry]);
             $t2 = entry instanceof R.Cons ? (entry.car) : R.callBinding((C4.v ?? G4()), [entry]);
@@ -82264,7 +82269,7 @@ export const LIBRARIES = {
           let $t0, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10;
           if (arguments.length !== 3) R.wrongArity("unsafe-closures", 3, false, arguments.length);
           const $d = $stack.room - 21;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [closures, env, strict_p]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [closures, env, strict_p]);
           $t0 = (C0.v ?? G0());
           $t2 = $mk$fn1();
           $t3 = (C1.v ?? G1());
@@ -82325,7 +82330,7 @@ export const LIBRARIES = {
         }
       },
       "compiled-when-bound?": {
-        params: ["body_$3530"],
+        params: ["body_$3531"],
         rest: null,
         constants: [],
         span: {"filename":"tier.scm","line":77,"column":1,"endLine":77,"endColumn":71},
@@ -82355,7 +82360,7 @@ export const LIBRARIES = {
         }
       },
       "make-tier": {
-        params: ["interpreter_$3531","env_$3532","prebuilt?_$3533","decline-captures?_$3534","outcomes_$3535","eager?_$3536"],
+        params: ["interpreter_$3532","env_$3533","prebuilt?_$3534","decline-captures?_$3535","outcomes_$3536","eager?_$3537"],
         rest: null,
         constants: [],
         span: {"filename":"tier.scm","line":186,"column":1,"endLine":199,"endColumn":17},
@@ -82451,7 +82456,7 @@ export const LIBRARIES = {
             let $t0, value, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12;
             if (arguments.length !== 1) R.wrongArity("anonymous", 1, false, arguments.length);
             const $d = $stack.room - 23;
-            if ($d < 0 && $stack.flushable) return $flush($fn20$js, [binding]);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn20$js, [binding]);
             $t0 = binding instanceof R.Cons ? (binding.cdr) : R.callBinding((C8.v ?? G8()), [binding]);
             value = $t0;
             $t1 = (C9.v ?? G9());
@@ -82541,7 +82546,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, tier, $t3, $t4, $t5, $t6, $t8, $t10, $t12, $t13, $t14, $t15, $t16, $t17, $t18, tier_init, $t19, $t21, $t22, $t23, $t24, $t25, $t26, $t27;
           if (arguments.length !== 6) R.wrongArity("make-tier", 6, false, arguments.length);
           const $d = $stack.room - 40;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [interpreter, env, prebuilt_p, decline_captures_p, outcomes, eager_p]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [interpreter, env, prebuilt_p, decline_captures_p, outcomes, eager_p]);
           $t0 = (C0.v ?? G0());
           if (typeof $t0 !== 'function') $notProc($t0);
           $t1 = $t0[$RAW];
@@ -82684,7 +82689,7 @@ export const LIBRARIES = {
         }
       },
       "programs-own?": {
-        params: ["closure_$3547","env_$3548"],
+        params: ["closure_$3548","env_$3549"],
         rest: null,
         constants: [],
         span: {"filename":"tier.scm","line":209,"column":1,"endLine":213,"endColumn":91},
@@ -82701,7 +82706,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, scope, $t3, x, $t4, $t5, $t6, $t7, $t8, $t9, $t10;
           if (arguments.length !== 2) R.wrongArity("programs-own?", 2, false, arguments.length);
           const $d = $stack.room - 23;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [closure, env]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [closure, env]);
           $t0 = (C4.v ?? G4());
           if (typeof $t0 !== 'function') $notProc($t0);
           $t1 = $t0[$RAW];
@@ -82812,7 +82817,7 @@ export const LIBRARIES = {
         }
       },
       "program-environment?": {
-        params: ["tier_$3552","env_$3553"],
+        params: ["tier_$3553","env_$3554"],
         rest: null,
         constants: [],
         span: {"filename":"tier.scm","line":224,"column":1,"endLine":226,"endColumn":72},
@@ -82829,7 +82834,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, x, $t4, $t5, $t6, $t7, $t8, $t9, $t10;
           if (arguments.length !== 2) R.wrongArity("program-environment?", 2, false, arguments.length);
           const $d = $stack.room - 22;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [tier, env]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [tier, env]);
           $t0 = (C1.v ?? G1());
           $t1 = $t0?.[$READS] === "env" && tier instanceof $t0[$RTYPE] ? (($t2 = tier["env"]), typeof $t2 === 'number' ? R.storedToScheme(tier, "env", $t2) : $t2) : R.callBinding($t0, [tier]);
           $t3 = (env === $t1);
@@ -82910,7 +82915,7 @@ export const LIBRARIES = {
         }
       },
       "tier-manages?": {
-        params: ["tier_$3555","env_$3556"],
+        params: ["tier_$3556","env_$3557"],
         rest: null,
         constants: [],
         span: {"filename":"tier.scm","line":236,"column":1,"endLine":240,"endColumn":73},
@@ -82927,7 +82932,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, x, $t3, $t4, $t5, library, $t6, $t7, $t8, $t9, $t10, $t11, $t12;
           if (arguments.length !== 2) R.wrongArity("tier-manages?", 2, false, arguments.length);
           const $d = $stack.room - 25;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [tier, env]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [tier, env]);
           if (env !== false) {
             $t0 = (C0.v ?? G0());
             if (typeof $t0 !== 'function') $notProc($t0);
@@ -83034,7 +83039,7 @@ export const LIBRARIES = {
         }
       },
       "tier-deferring?": {
-        params: ["tier_$3559"],
+        params: ["tier_$3560"],
         rest: null,
         constants: [],
         span: {"filename":"tier.scm","line":248,"column":1,"endLine":249,"endColumn":64},
@@ -83048,7 +83053,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, $t5, $t6, x, $t7, $t8;
           if (arguments.length !== 1) R.wrongArity("tier-deferring?", 1, false, arguments.length);
           const $d = $stack.room - 19;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [tier]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [tier]);
           $t0 = (C0.v ?? G0());
           $t1 = (C1.v ?? G1());
           $t2 = $t1?.[$READS] === "interpreter" && tier instanceof $t1[$RTYPE] ? (($t3 = tier["interpreter"]), typeof $t3 === 'number' ? R.storedToScheme(tier, "interpreter", $t3) : $t3) : R.callBinding($t1, [tier]);
@@ -83103,7 +83108,7 @@ export const LIBRARIES = {
         }
       },
       "tier-bound!": {
-        params: ["tier_$3561","name_$3562","closure_$3563","env_$3564"],
+        params: ["tier_$3562","name_$3563","closure_$3564","env_$3565"],
         rest: null,
         constants: [],
         span: {"filename":"tier.scm","line":261,"column":1,"endLine":269,"endColumn":65},
@@ -83130,7 +83135,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25, $t26, $t27, $t28, $t29, x, $t30, $t31, $t32, $t33, $t34, $t35, $t36, $t37, $t38, $t39, $t40, $t41, $t42, $t43, $t44;
           if (arguments.length !== 4) R.wrongArity("tier-bound!", 4, false, arguments.length);
           const $d = $stack.room - 58;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [tier, name, closure, env]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [tier, name, closure, env]);
           $t0 = (C0.v ?? G0());
           if (typeof $t0 !== 'function') $notProc($t0);
           $t1 = $t0[$RAW];
@@ -83353,7 +83358,7 @@ export const LIBRARIES = {
         }
       },
       "tier-due!": {
-        params: ["tier_$3566","closure_$3567"],
+        params: ["tier_$3567","closure_$3568"],
         rest: null,
         constants: [],
         span: {"filename":"tier.scm","line":277,"column":1,"endLine":280,"endColumn":37},
@@ -83367,7 +83372,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, $t5, $t6;
           if (arguments.length !== 2) R.wrongArity("tier-due!", 2, false, arguments.length);
           const $d = $stack.room - 17;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [tier, closure]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [tier, closure]);
           $t0 = (C0.v ?? G0());
           if (typeof $t0 !== 'function') $notProc($t0);
           $t1 = $t0[$RAW];
@@ -83416,7 +83421,7 @@ export const LIBRARIES = {
         }
       },
       "tier-compile-eagerly!": {
-        params: ["tier_$3568","eager?_$3569"],
+        params: ["tier_$3569","eager?_$3570"],
         rest: null,
         constants: [],
         span: {"filename":"tier.scm","line":292,"column":1,"endLine":299,"endColumn":56},
@@ -83441,7 +83446,7 @@ export const LIBRARIES = {
             let $t0, value, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11;
             if (arguments.length !== 1) R.wrongArity("anonymous", 1, false, arguments.length);
             const $d = $stack.room - 22;
-            if ($d < 0 && $stack.flushable) return $flush($fn8$js, [binding]);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn8$js, [binding]);
             $t0 = binding instanceof R.Cons ? (binding.cdr) : R.callBinding((C4.v ?? G4()), [binding]);
             value = $t0;
             $t1 = (typeof value === 'function');
@@ -83515,7 +83520,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18;
           if (arguments.length !== 2) R.wrongArity("tier-compile-eagerly!", 2, false, arguments.length);
           const $d = $stack.room - 28;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [tier, eager_p]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [tier, eager_p]);
           $t0 = (C0.v ?? G0());
           $t1 = $t0?.[$WRITES] === "eager" && tier instanceof $t0[$RTYPE] ? (tier["eager"] = eager_p, (typeof eager_p === 'number' || eager_p instanceof R.Flonum) && R.noteSchemeStore(tier, "eager", eager_p), undefined) : R.callBinding($t0, [tier, eager_p]);
           $t1;
@@ -83611,7 +83616,7 @@ export const LIBRARIES = {
         }
       },
       "tier-compile!": {
-        params: ["tier_$3572","closure_$3573"],
+        params: ["tier_$3573","closure_$3574"],
         rest: null,
         constants: [],
         span: {"filename":"tier.scm","line":309,"column":1,"endLine":323,"endColumn":47},
@@ -83646,7 +83651,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, $t5, $t6, entry, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, name, $t25, env, $t26, $t27, $t28, outcome, $t29, $t30, $t31, $t32, $t33, $t34, $t35, $t36, $t37, $t38, $t39, $t40, $t41, $t42, $t43, $t44, $t45, $t46, $t47, $t48, $t49, $t50, $t51, $t52, $t53, $t54, $t55, $t56, $t57, $t58, $t59, $t60, $t61, $t62, $t63, $t64;
           if (arguments.length !== 2) R.wrongArity("tier-compile!", 2, false, arguments.length);
           const $d = $stack.room - 79;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [tier, closure]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [tier, closure]);
           $t0 = (C0.v ?? G0());
           $t1 = (C1.v ?? G1());
           $t2 = $t1?.[$READS] === "waiting" && tier instanceof $t1[$RTYPE] ? (($t3 = tier["waiting"]), typeof $t3 === 'number' ? R.storedToScheme(tier, "waiting", $t3) : $t3) : R.callBinding($t1, [tier]);
@@ -83949,7 +83954,7 @@ export const LIBRARIES = {
         }
       },
       "outermost-environment": {
-        params: ["env_$3578"],
+        params: ["env_$3579"],
         rest: null,
         constants: [],
         span: {"filename":"tier.scm","line":331,"column":1,"endLine":333,"endColumn":53},
@@ -83962,7 +83967,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, parent, $t3, $t4, $t5;
           if (arguments.length !== 1) R.wrongArity("outermost-environment", 1, false, arguments.length);
           const $d = $stack.room - 16;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [env]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [env]);
           $loop: for (;;) {
             $t0 = (C0.v ?? G0());
             if (typeof $t0 !== 'function') $notProc($t0);
@@ -84015,7 +84020,7 @@ export const LIBRARIES = {
         }
       },
       "compile-unnamed!": {
-        params: ["tier_$3580","closure_$3581"],
+        params: ["tier_$3581","closure_$3582"],
         rest: null,
         constants: [],
         span: {"filename":"tier.scm","line":343,"column":1,"endLine":350,"endColumn":119},
@@ -84042,7 +84047,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, lambda_body, x, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, compiled, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25, $t26, $t27, $t28, $t29, $t30, $t31, outcome, $t32, $t33, $t34, $t35, $t36, $t37, $t38, $t39, $t40, $t41, $t42, $t43;
           if (arguments.length !== 2) R.wrongArity("compile-unnamed!", 2, false, arguments.length);
           const $d = $stack.room - 58;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [tier, closure]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [tier, closure]);
           $t0 = (C0.v ?? G0());
           if (typeof $t0 !== 'function') $notProc($t0);
           $t1 = $t0[$RAW];
@@ -84234,7 +84239,7 @@ export const LIBRARIES = {
         }
       },
       "compile-waiting": {
-        params: ["tier_$3586","closure_$3587","name_$3588","env_$3589"],
+        params: ["tier_$3587","closure_$3588","name_$3589","env_$3590"],
         rest: null,
         constants: [],
         span: {"filename":"tier.scm","line":359,"column":1,"endLine":364,"endColumn":92},
@@ -84258,7 +84263,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, ruled_out, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25, $t26, $t27, $t28, $t29, $t30, $t31;
           if (arguments.length !== 4) R.wrongArity("compile-waiting", 4, false, arguments.length);
           const $d = $stack.room - 45;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [tier, closure, name, env]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [tier, closure, name, env]);
           $t0 = (C0.v ?? G0());
           $t1 = $t0?.[$READS] === "decline-captures?" && tier instanceof $t0[$RTYPE] ? (($t2 = tier["decline-captures?"]), typeof $t2 === 'number' ? R.storedToScheme(tier, "decline-captures?", $t2) : $t2) : R.callBinding($t0, [tier]);
           if ($t1 !== false) {
@@ -84400,7 +84405,7 @@ export const LIBRARIES = {
         }
       },
       "install-compiled!": {
-        params: ["tier_$3591","closure_$3592","procedure_$3593","name_$3594","env_$3595"],
+        params: ["tier_$3592","closure_$3593","procedure_$3594","name_$3595","env_$3596"],
         rest: null,
         constants: [],
         span: {"filename":"tier.scm","line":376,"column":1,"endLine":378,"endColumn":75},
@@ -84417,7 +84422,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13;
           if (arguments.length !== 5) R.wrongArity("install-compiled!", 5, false, arguments.length);
           const $d = $stack.room - 27;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [tier, closure, procedure, name, env]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [tier, closure, procedure, name, env]);
           $t0 = (C0.v ?? G0());
           if (typeof $t0 !== 'function') $notProc($t0);
           $t1 = $t0[$RAW];
@@ -84486,7 +84491,7 @@ export const LIBRARIES = {
         }
       },
       "tier-top-level-procedure": {
-        params: ["tier_$3596","node_$3597","env_$3598"],
+        params: ["tier_$3597","node_$3598","env_$3599"],
         rest: null,
         constants: [intern("define"), intern("lambda"), intern("define"), intern("lambda")],
         span: {"filename":"tier.scm","line":401,"column":1,"endLine":421,"endColumn":50},
@@ -84524,7 +84529,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, form, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25, $t26, $t27, $t28, $t29, $t30, $t31, $t32, $t33, $t34, $t35, $t36, $t37, $t38, $t39, $t40, $t41, $t42, $t43, $t44, $t45, $t46, $t47, $t48, $t49, $t50, $t51, $t52, $t53, $t54, $t55, $t56, $t57, $t58, $t59, $t60, $t61, $t62, $t63, $t64, $t65, $t66, $t67, $t68, $t69, $t70, $t71, $t72, $t73, outcome, $t74, $t75, $t76, $t77, $t78, $t79, $t80, $t81, $t82, $t83, $t84;
           if (arguments.length !== 3) R.wrongArity("tier-top-level-procedure", 3, false, arguments.length);
           const $d = $stack.room - 98;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [tier, node, env]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [tier, node, env]);
           $t0 = (C0.v ?? G0());
           if (typeof $t0 !== 'function') $notProc($t0);
           $t1 = $t0[$RAW];
@@ -84983,7 +84988,7 @@ export const LIBRARIES = {
         }
       },
       "re-entered?": {
-        params: ["saved_$3601","resumed_$3602"],
+        params: ["saved_$3602","resumed_$3603"],
         rest: null,
         constants: [],
         span: {"filename":"tier.scm","line":467,"column":1,"endLine":468,"endColumn":75},
@@ -85031,7 +85036,7 @@ export const LIBRARIES = {
         }
       },
       "next-resume-to-ask": {
-        params: ["saved_$3603","resumed_$3604"],
+        params: ["saved_$3604","resumed_$3605"],
         rest: null,
         constants: [],
         span: {"filename":"tier.scm","line":478,"column":1,"endLine":479,"endColumn":63},
@@ -85105,7 +85110,7 @@ export const LIBRARIES = {
         }
       },
       "note-resume": {
-        params: ["twin_$3605","saved_$3606","resumed_$3607"],
+        params: ["twin_$3606","saved_$3607","resumed_$3608"],
         rest: null,
         constants: [],
         span: {"filename":"tier.scm","line":498,"column":1,"endLine":501,"endColumn":43},
@@ -85120,7 +85125,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7;
           if (arguments.length !== 3) R.wrongArity("note-resume", 3, false, arguments.length);
           const $d = $stack.room - 19;
-          if ($d < 0 && $stack.flushable) return $flush($proc$js, [twin, saved, resumed]);
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [twin, saved, resumed]);
           $t0 = (C0.v ?? G0());
           if (typeof $t0 !== 'function') $notProc($t0);
           $t1 = $t0[$RAW];
@@ -85593,9 +85598,9 @@ export const LIBRARIES = {
       {procedure: "record-globals"},
       {procedure: "emit-lowered"},
       {core: "[\"l\",\"define\",\"compiler-failures\",[\"l\",\"lit\",null]]"},
-      {core: "[\"l\",\"define\",\"failure-message\",[\"l\",\"lambda\",[\"l\",\"e_$3335\"],false,[\"s\",\"failure-message\"],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"error-object?\"],[\"l\",[\"l\",\"var\",\"e_$3335\"]]],[\"l\",\"app\",[\"l\",\"var\",\"error-object-message\"],[\"l\",[\"l\",\"var\",\"e_$3335\"]]],[\"l\",\"lit\",[\"s\",\"an object that is not an error was raised\"]]],[\"l\",\"e\"],false]]"},
-      {core: "[\"l\",\"define\",\"compiler-failed\",[\"l\",\"lambda\",[\"l\",\"name_$3336\",\"e_$3337\"],false,[\"s\",\"compiler-failed\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"message_$3338\",\"port_$3339\",\"named_$3340\"],false,[\"s\",\"let\"],[\"l\",\"seq\",[\"l\",[\"l\",\"set\",\"compiler-failures\",[\"l\",\"app\",[\"l\",\"var\",\"cons\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"cons\"],[\"l\",[\"l\",\"var\",\"named_$3340\"],[\"l\",\"var\",\"message_$3338\"]]],[\"l\",\"var\",\"compiler-failures\"]]]],[\"l\",\"app\",[\"l\",\"var\",\"write-string\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"string-append\"],[\"l\",[\"l\",\"lit\",[\"s\",\"scheme-js: the compiler failed on \"]],[\"l\",\"var\",\"named_$3340\"],[\"l\",\"lit\",[\"s\",\", which runs interpreted instead. This is a bug in the compiler: \"]],[\"l\",\"var\",\"message_$3338\"],[\"l\",\"lit\",[\"s\",\"\\n\"]]]],[\"l\",\"var\",\"port_$3339\"]]],[\"l\",\"app\",[\"l\",\"var\",\"flush-output-port\"],[\"l\",[\"l\",\"var\",\"port_$3339\"]]],[\"l\",\"app\",[\"l\",\"var\",\"make-declined\"],[\"l\",[\"l\",\"var\",\"name_$3336\"],[\"l\",\"app\",[\"l\",\"var\",\"string-append\"],[\"l\",[\"l\",\"lit\",[\"s\",\"the compiler failed: \"]],[\"l\",\"var\",\"message_$3338\"]]],[\"l\",\"lit\",false]]]]],[\"l\",\"message\",\"port\",\"named\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"failure-message\"],[\"l\",[\"l\",\"var\",\"e_$3337\"]]],[\"l\",\"app\",[\"l\",\"var\",\"current-error-port\"],null],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"string?\"],[\"l\",[\"l\",\"var\",\"name_$3336\"]]],[\"l\",\"var\",\"name_$3336\"],[\"l\",\"lit\",[\"s\",\"an expression\"]]]]],[\"l\",\"name\",\"e\"],false]]"},
-      {core: "[\"l\",\"define\",\"unless-failing\",[\"l\",\"lambda\",[\"l\",\"name_$3341\",\"thunk_$3342\"],false,[\"s\",\"unless-failing\"],[\"l\",\"app\",[\"l\",\"library-var\",\"call/cc\",[\"e\",\"scheme\",\"control\"]],[\"l\",[\"l\",\"lambda\",[\"l\",\"guard-exit_$3343\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"library-var\",\"with-exception-handler\",[\"e\",\"scheme\",\"control\"]],[\"l\",[\"l\",\"lambda\",[\"l\",\"condition_$3344\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"e_$3345\"],false,[\"s\",\"let\"],[\"l\",\"if\",[\"l\",\"lit\",true],[\"l\",\"app\",[\"l\",\"var\",\"guard-exit_$3343\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"compiler-failed\"],[\"l\",[\"l\",\"var\",\"name_$3341\"],[\"l\",\"var\",\"e_$3345\"]]]]],[\"l\",\"app\",[\"l\",\"library-var\",\"raise\",[\"e\",\"scheme\",\"control\"]],[\"l\",[\"l\",\"var\",\"e_$3345\"]]]],[\"l\",\"e\"],false],[\"l\",[\"l\",\"var\",\"condition_$3344\"]]],[\"l\",\"condition\"],false],[\"l\",\"lambda\",null,false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"thunk_$3342\"],null],null,false]]],[\"l\",\"guard-exit\"],false]]],[\"l\",\"name\",\"thunk\"],false]]"},
+      {core: "[\"l\",\"define\",\"failure-message\",[\"l\",\"lambda\",[\"l\",\"e_$3336\"],false,[\"s\",\"failure-message\"],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"error-object?\"],[\"l\",[\"l\",\"var\",\"e_$3336\"]]],[\"l\",\"app\",[\"l\",\"var\",\"error-object-message\"],[\"l\",[\"l\",\"var\",\"e_$3336\"]]],[\"l\",\"lit\",[\"s\",\"an object that is not an error was raised\"]]],[\"l\",\"e\"],false]]"},
+      {core: "[\"l\",\"define\",\"compiler-failed\",[\"l\",\"lambda\",[\"l\",\"name_$3337\",\"e_$3338\"],false,[\"s\",\"compiler-failed\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"message_$3339\",\"port_$3340\",\"named_$3341\"],false,[\"s\",\"let\"],[\"l\",\"seq\",[\"l\",[\"l\",\"set\",\"compiler-failures\",[\"l\",\"app\",[\"l\",\"var\",\"cons\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"cons\"],[\"l\",[\"l\",\"var\",\"named_$3341\"],[\"l\",\"var\",\"message_$3339\"]]],[\"l\",\"var\",\"compiler-failures\"]]]],[\"l\",\"app\",[\"l\",\"var\",\"write-string\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"string-append\"],[\"l\",[\"l\",\"lit\",[\"s\",\"scheme-js: the compiler failed on \"]],[\"l\",\"var\",\"named_$3341\"],[\"l\",\"lit\",[\"s\",\", which runs interpreted instead. This is a bug in the compiler: \"]],[\"l\",\"var\",\"message_$3339\"],[\"l\",\"lit\",[\"s\",\"\\n\"]]]],[\"l\",\"var\",\"port_$3340\"]]],[\"l\",\"app\",[\"l\",\"var\",\"flush-output-port\"],[\"l\",[\"l\",\"var\",\"port_$3340\"]]],[\"l\",\"app\",[\"l\",\"var\",\"make-declined\"],[\"l\",[\"l\",\"var\",\"name_$3337\"],[\"l\",\"app\",[\"l\",\"var\",\"string-append\"],[\"l\",[\"l\",\"lit\",[\"s\",\"the compiler failed: \"]],[\"l\",\"var\",\"message_$3339\"]]],[\"l\",\"lit\",false]]]]],[\"l\",\"message\",\"port\",\"named\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"failure-message\"],[\"l\",[\"l\",\"var\",\"e_$3338\"]]],[\"l\",\"app\",[\"l\",\"var\",\"current-error-port\"],null],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"string?\"],[\"l\",[\"l\",\"var\",\"name_$3337\"]]],[\"l\",\"var\",\"name_$3337\"],[\"l\",\"lit\",[\"s\",\"an expression\"]]]]],[\"l\",\"name\",\"e\"],false]]"},
+      {core: "[\"l\",\"define\",\"unless-failing\",[\"l\",\"lambda\",[\"l\",\"name_$3342\",\"thunk_$3343\"],false,[\"s\",\"unless-failing\"],[\"l\",\"app\",[\"l\",\"library-var\",\"call/cc\",[\"e\",\"scheme\",\"control\"]],[\"l\",[\"l\",\"lambda\",[\"l\",\"guard-exit_$3344\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"library-var\",\"with-exception-handler\",[\"e\",\"scheme\",\"control\"]],[\"l\",[\"l\",\"lambda\",[\"l\",\"condition_$3345\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"e_$3346\"],false,[\"s\",\"let\"],[\"l\",\"if\",[\"l\",\"lit\",true],[\"l\",\"app\",[\"l\",\"var\",\"guard-exit_$3344\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"compiler-failed\"],[\"l\",[\"l\",\"var\",\"name_$3342\"],[\"l\",\"var\",\"e_$3346\"]]]]],[\"l\",\"app\",[\"l\",\"library-var\",\"raise\",[\"e\",\"scheme\",\"control\"]],[\"l\",[\"l\",\"var\",\"e_$3346\"]]]],[\"l\",\"e\"],false],[\"l\",[\"l\",\"var\",\"condition_$3345\"]]],[\"l\",\"condition\"],false],[\"l\",\"lambda\",null,false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"thunk_$3343\"],null],null,false]]],[\"l\",\"guard-exit\"],false]]],[\"l\",\"name\",\"thunk\"],false]]"},
       {procedure: "take-compiler-failures!"},
       {procedure: "lower-and-emit"},
       {procedure: "generate-lambda"},

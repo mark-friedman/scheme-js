@@ -243,7 +243,10 @@ export function beginCapture(pending) {
  * asks, with `beginFlush`, to be called again from the interpreter, and
  * unwinds. Every compiled frame beneath it saves itself on the way out, as for
  * a capture, and `completeCapture` puts them on the interpreter's frame stack
- * and makes the call, with the JavaScript stack empty again.
+ * and makes the call, with the JavaScript stack empty again. One entered with
+ * the whole room, `limit`, runs whatever it needs, since a move would call it
+ * again with no more: one whose frame and arguments are more than that -- a
+ * rest parameter given a long list by `apply` -- would move forever.
  *
  * `room` is in slots, a slot being one local of a frame. Compiled code stores
  * what room it leaves before each call and takes its own frame from what it

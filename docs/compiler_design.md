@@ -604,6 +604,11 @@ a continuation shares it and may be resumed more than once.
   `earley`, which never overflowed, moved its outer loop and ran a fifth slower.
 - **A rest parameter's arguments count**: they arrive on the stack, and `apply` spreading a long list
   put 20,000 of them in one frame.
+- **A procedure entered with the whole room runs**, whatever it needs. A move would call it again
+  with no more room than it had, so one whose frame and arguments are more than the limit -- a rest
+  parameter given 70,000 arguments by `apply`, or at a small enough limit a procedure with many
+  locals -- moved and was called again forever (R170). The test, `R.stack.room < R.stack.limit`,
+  comes after `$d < 0`, so a procedure with room never makes it.
 
 **Recursion that alternates between compiled and interpreted code** goes as deep as either alone. An
 interpreted procedure called from compiled code runs in a nested run on the JavaScript stack, so a

@@ -497,7 +497,7 @@
   (test "and so does each step of a pending tail call" #t
         (and (string-contains calls "{ $stack.room = $d; $t") #t))
   (test "entered with no room, the fast form moves the frames beneath it, passing its arguments" #t
-        (and (string-contains calls "if ($d < 0 && $stack.flushable) return $flush($proc$js, [x]);") #t))
+        (and (string-contains calls "if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [x]);") #t))
   (test "the resumable form never does" 1 (count-of calls "$stack.flushable"))
   (test "a rest parameter is passed on as it arrived" #t
         (and (string-contains rest "return $flush($proc$js, [a, ...r$raw]);") #t))

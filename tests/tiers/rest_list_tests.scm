@@ -93,6 +93,36 @@
       (callee (capture (car (cdr more))))
       'short))
 
+;; A procedure with a rest parameter that calls another: in compiled code it
+;; takes its frame and its arguments from the stack's room on entry, and moves
+;; the frames beneath it to the heap when there is not enough (`depth-entry` in
+;; src/compiler/emit.scm). Applied to a list longer than the whole room, 65,536
+;; slots, it never had enough: each move left it the whole room again, and it
+;; moved again, forever.
+
+;; /**
+;;  * The length of a list, by a loop.
+;;  * @param {list} xs - The list.
+;;  * @returns {integer}
+;;  */
+(define (walk xs)
+  (let loop ((xs xs) (n 0))
+    (if (null? xs) n (loop (cdr xs) (+ n 1)))))
+
+;; /**
+;;  * How many arguments it was given, counted by another procedure.
+;;  * @param {list} more - The arguments.
+;;  * @returns {integer}
+;;  */
+(define (counted . more) (+ 0 (walk more)))
+
+;; /**
+;;  * `counted` beneath a frame of its caller's, applied to a list.
+;;  * @param {integer} n - The list's length.
+;;  * @returns {integer}
+;;  */
+(define (counted-beneath n) (+ 1 (apply counted (make-list n 0))))
+
 ;; /**
 ;;  * Whether a thunk raises an error.
 ;;  * @param {procedure} thunk - The thunk.
@@ -113,6 +143,8 @@
 (none-after-two? 1 2)
 (through-a-capture 1 2)
 (through-a-capture 1 2)
+(counted-beneath 2)
+(counted-beneath 2)
 
 (test-group "A rest parameter"
   (test "the tier compiled them" (list *tier-attached* *tier-attached* *tier-attached*)
@@ -136,4 +168,8 @@
   (test "kept across a continuation captured before it was made, and taken again" '((a #t (a)) 2)
         (let ((first-time (across-a-capture 'a)))
           (if (= times 1) (taken #f))
-          (list first-time times))))
+          (list first-time times)))
+  (test "the tier compiled the one applied to a long list" *tier-attached*
+        (eq? #t (js-ref counted "$compiled")))
+  (test "applied to more arguments than the stack has room for" '(70001 100001)
+        (list (counted-beneath 70000) (counted-beneath 100000))))

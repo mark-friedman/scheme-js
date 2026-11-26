@@ -3782,7 +3782,11 @@
 ;;  * interpreter puts the saved frames on its heap stack and makes the call from
 ;;  * there, with the JavaScript stack empty again -- if the interpreter is there
 ;;  * to do it, which `R.stack.flushable` says; see `compiledStack` in
-;;  * `src/core/interpreter/unwind.js`. The test is at entry rather than at each
+;;  * `src/core/interpreter/unwind.js`. A procedure entered with the whole room,
+;;  * `R.stack.limit`, runs whatever it needs: moving no frames, a move would
+;;  * call it again with the same room, and one whose frame and arguments are
+;;  * more than that -- a rest parameter given a long list by `apply` -- moved
+;;  * and was called again forever. The test is at entry rather than at each
 ;;  * call site because a procedure is entered once and may call from many
 ;;  * places: the arguments recorded for the call are its parameters.
 ;;  *
@@ -3810,10 +3814,13 @@
                                  (number->string (frame-size form)) spread ";"))))
     (cond ((not (form-depth form)) '())
           ((and (eq? (form-depth form) 'call) (not (twin? form)))
-           (list (depth)
-                 (string-append "if ($d < 0 && " (runtime form '$stack) ".flushable) return "
-                                (runtime form '$flush) "(" (procedure-value-name form)
-                                ", [" (string-join args ", ") "]);")))
+           (let ((stack (runtime form '$stack)))
+             (list (depth)
+                   ;; Only when frames are beneath it: entered with the
+                   ;; whole room, a move would call it again with no more.
+                   (string-append "if ($d < 0 && " stack ".flushable && " stack ".room < " stack ".limit) return "
+                                  (runtime form '$flush) "(" (procedure-value-name form)
+                                  ", [" (string-join args ", ") "]);"))))
           (else (list (depth))))))
 
 (define (goto-text n) (string-append "$pc = " (number->string n) "; continue;"))

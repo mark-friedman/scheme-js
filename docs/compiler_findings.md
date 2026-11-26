@@ -4348,3 +4348,22 @@ columns. Kawa's launcher has the same shape.
 run ends, however it ends (`runCommand` in `benchmarks/lib/r7rs_columns.js`, tested with a script that
 leaves a child behind). A run's load is checked against the machine's quiet level before its cells are
 trusted, as the stocktake's notes on reading results say; this one was found that way.
+
+**R170. A fast form short of room did not always have it once the frames beneath it moved; given
+more than the whole room, it moved forever.**
+
+Believed since compiled frames first moved to the heap for deep recursion: that a fast form entered
+without room for its frame runs once the frames beneath it have moved, because the interpreter then
+calls it with the whole room, `compiledStack.limit`. A procedure that needs more than the whole room
+never has it. Its fast form moved, was called again with the same room, and moved again, forever.
+A rest parameter's arguments count towards its procedure's frame, since they arrive on the stack, so
+at the limit of 65,536 slots `(apply f (make-list 70000 0))`, where `f` takes a rest parameter and
+calls any procedure, never returned once `f` was compiled, under the tier or built ahead of time. It
+was found by task 146's sweep of smaller limits. At 1,024 slots, the `compiler` program built ahead
+of time, which has a procedure whose frame the emitter sizes at 1,498 slots, ran past its 180 s on
+one iteration that takes 8.4 ms at the current limit.
+
+*Consequence:* a fast form entered with the whole room runs whatever it needs, and moves frames
+only when some are beneath it (`depth-entry` in `src/compiler/emit.scm`). The test is made only
+after `$d < 0`, so a procedure with room never makes it. `tests/tiers/rest_list_tests.scm` applies
+such a procedure to 70,000 and 100,000 arguments in both tiers.
