@@ -387,9 +387,9 @@
 ;;  * the fast form makes it a list only where it must, or #f (see "A rest
 ;;  * parameter"). `unshared` is how many temporaries the fast form took for
 ;;  * code the resumable form has none of, named apart (`unshared-temp!`). `doubles` is
-;;  * the locals that hold
-;;  * raw doubles where the emission is, inside a loop run on them (see "Loops
-;;  * on raw doubles"). `exit` is how a path that ends here leaves, inside the
+;;  * the locals that hold raw doubles where the emission is, and `smalls` those
+;;  * that hold small integers, inside the copy of a loop run on them (see
+;;  * "Loops on raw doubles and small integers"). `exit` is how a path that ends here leaves, inside the
 ;;  * body of a loop placed where its value is wanted: (temporary . statement),
 ;;  * the temporary that takes the loop's value and the statement that leaves
 ;;  * the loop; #f where such a path returns (`emit-return!`).
@@ -397,7 +397,7 @@
 (define-record-type form
   (make-form name ir unit mode path counter labels loops loop-targets declared
              out blocks block-count current sites frames depth span placing scope lazy-rest unshared doubles
-             exit)
+             smalls exit)
   form?
   (name form-name)
   (ir form-ir)
@@ -422,6 +422,7 @@
   (lazy-rest form-lazy-rest)
   (unshared form-unshared set-form-unshared!)
   (doubles form-doubles set-form-doubles!)
+  (smalls form-smalls set-form-smalls!)
   (exit form-exit set-form-exit!))
 
 (define-record-type <loop-target>
@@ -4226,9 +4227,18 @@
 ;;  */
 (define (new-form name ir u mode path)
   (make-form name ir u mode path 0 0 #f '() '() '() '() 1 0 '() '() #f #f #f #f
-             (and (eq? mode 'fast) (lazy-rest ir (unit-plan u))) 0 '() #f))
+             (and (eq? mode 'fast) (lazy-rest ir (unit-plan u))) 0 '() '() #f))
 
 (define (twin? form) (eq? (form-mode form) 'twin))
+
+;; /**
+;;  * Whether the emission is inside the copy of a loop run on raw doubles or
+;;  * small integers, which only the fast form has.
+;;  * @param {form} form - The emission.
+;;  * @returns {boolean}
+;;  */
+(define (in-loop-copy? form)
+  (or (pair? (form-doubles form)) (pair? (form-smalls form))))
 (define (plan-of form) (unit-plan (form-unit form)))
 
 ;; /**
@@ -4366,22 +4376,24 @@
 ;; /**
 ;;  * A fresh temporary. It is declared without `declare!`'s search of what the
 ;;  * emission has declared, which cannot hold it: its number is new to the
-;;  * emission, and only temporaries are named `$t` and `$u`. Inside a loop on
-;;  * raw doubles it is one of the fast form's alone (`unshared-temp!`).
+;;  * emission, and only temporaries are named `$t` and `$u`. Inside the copy of
+;;  * a loop run on raw doubles or small integers it is one of the fast form's
+;;  * alone (`unshared-temp!`).
 ;;  * @param {form} form - The emission.
 ;;  * @returns {symbol} Its name.
 ;;  */
 (define (temp! form)
-  (if (pair? (form-doubles form))
+  (if (in-loop-copy? form)
       (unshared-temp! form)
       (let ((sym (string->symbol (string-append "$t" (number->string (next-number! form))))))
         (set-form-declared! form (cons sym (form-declared form)))
         sym)))
 
 ;; /**
-;;  * A fresh temporary for code the resumable form has none of -- a loop on
-;;  * raw doubles, which only the fast form runs -- named `$u` and numbered
-;;  * apart. A frame the fast form saves the resumable form restores by name,
+;;  * A fresh temporary for code the resumable form has none of -- the copy of
+;;  * a loop on raw doubles or small integers, which only the fast form runs --
+;;  * named `$u` and numbered apart. A frame the fast form saves the resumable
+;;  * form restores by name,
 ;;  * so both must number the temporaries they share alike; numbered with them,
 ;;  * these put every temporary after the loop out by as many, which code in
 ;;  * the other arm of an `if` around the loop then saved under the wrong names.
@@ -4729,7 +4741,16 @@
 ;;  * @returns {list|boolean} The expression holding the value, or #f.
 ;;  */
 (define (emit-inline! form node)
-  (or (and (pair? (form-doubles form)) (emit-double-inline form node))
+  (or (cond ((or (and (pair? (form-smalls form)) (emit-small-inline form node))
+                 (and (pair? (form-doubles form)) (emit-double-inline form node)))
+             ;; In a statement of its own, placed at the call, as the other
+             ;; expansions' values are: a debugger stepping through the copy
+             ;; of a loop stops at each, as in the ordinary loop.
+             => (lambda (expression)
+                  (let ((result (temp! form)))
+                    (emit! form (list 'assign (js result) expression))
+                    (js result))))
+            (else #f))
       (emit-rest-view! form node)
       (emit-guarded-inline! form node)
       (emit-record-access! form node)))
@@ -5588,8 +5609,8 @@
 ;;  * its body puts its value in `result` and breaks out of the loop, in the
 ;;  * twin jumps to a block after it (`emit-return!`), and the code after the
 ;;  * loop goes on from there. Such a loop, and any loop inside one, is not run
-;;  * on raw doubles: that copy of the loop comes before the labelled one and
-;;  * leaves only by returning (`emit-double-loop!`).
+;;  * on raw doubles or small integers: that copy of the loop comes before the
+;;  * labelled one and leaves only by returning (`emit-loop-copy!`).
 ;;  * @param {form} form - The emission.
 ;;  * @param {list} node - A `letrec` IR node marked inline.
 ;;  * @param {symbol|boolean} result - The temporary that takes the loop's
@@ -5609,11 +5630,15 @@
     ;; The loop, from its head, is in the scope of its procedure.
     (with-scope-of form lam
       (lambda ()
-        (if (and (not (twin? form)) (not result) (not (form-exit form)) (null? (form-doubles form))
-                 (pure-loop-body? form (lambda-body lam) name)
-                 (any inexact-constant? (cons (lambda-body lam) entries)))
-            (let ((doubles (double-loop-variables form params entries (lambda-body lam))))
-              (if (pair? doubles) (emit-double-loop! form name params doubles (lambda-body lam)))))
+        (if (and (not (twin? form)) (not result) (not (form-exit form)) (not (in-loop-copy? form))
+                 (pure-loop-body? form (lambda-body lam) name))
+            (let* ((body (lambda-body lam))
+                   (doubles (if (any inexact-constant? (cons body entries))
+                                (double-loop-variables form params entries body)
+                                '()))
+                   (smalls (small-loop-variables form params entries body doubles)))
+              (if (or (pair? doubles) (pair? smalls))
+                  (emit-loop-copy! form name params doubles smalls body))))
         (let* ((join (and result (twin? form) (new-block! form)))
                (outer-exit (form-exit form)))
           (let-values (((target leave) (enter-inline-loop! form name params join)))
@@ -5664,7 +5689,7 @@
                   (list 'text (string-append "break " label ";")))))))
 
 ;; ---------------------------------------------------------------------------
-;; Loops on raw doubles
+;; Loops on raw doubles and small integers
 ;; ---------------------------------------------------------------------------
 ;;
 ;; An inexact real whose value is an integer is boxed
@@ -5683,6 +5708,24 @@
 ;; variables arrive inexact and the operators it uses are still the
 ;; primitives; were one rebound while it runs, it boxes its variables and goes
 ;; on as the ordinary loop, which follows it.
+;;
+;; The same copy holds a loop's small integers, those that fit in 32 bits:
+;; its variables that arrive so, and that each looping call passes a sum or
+;; difference of such values, and the locals bound outside it that it adds,
+;; subtracts or compares with them. Every arithmetic expansion tests that its
+;; operands are small integers or else numbers whose result is exact, and
+;; calls the general operation if neither holds; with that call in it, or the
+;; second test, V8 keeps the loop's integers tagged and rechecks them at
+;; every step, though the call is never made: `sum` in benchmarks/r7rs/src
+;; took 2.3 times as long so, and with the second test but no call no less
+;; (benchmarks/results/slow-paths-2026-11-26/). In the copy the loop's small
+;; integers are tested as it is entered and again at the head of every
+;; iteration, and `+`, `-` and the comparisons of them are JavaScript's
+;; operators alone: the sum or difference of two small integers is exact, and
+;; of sums nested no deeper than `small-depth-limit` too. When one is no
+;; longer small -- a sum passed 32 bits -- the copy leaves at the head of the
+;; iteration, where nothing of it has run, and the ordinary loop goes on from
+;; the same values, which are Scheme's already.
 
 ;; /**
 ;;  * The operators a raw double takes, by the Scheme name, and their
@@ -5826,6 +5869,172 @@
                 (js "(" (emit-double form (car args)) " " (operator-text op) " "
                     (emit-double form (cadr args)) ")")))
           (else #f))))
+
+;; /**
+;;  * How deep sums and differences of small integers may nest in the copy of a
+;;  * loop: a small integer is under 2^31 in magnitude, a sum or difference of
+;;  * two values under 2^n is under 2^(n+1), and every integer under 2^53 is
+;;  * exact as a double.
+;;  */
+(define small-depth-limit 20)
+
+;; /**
+;;  * Whether a value is a small integer, an exact integer in 32 bits, as
+;;  * `(x | 0) === x` finds one.
+;;  * @param {*} value - The value.
+;;  * @returns {boolean}
+;;  */
+(define (small-integer? value)
+  (and (exact-integer? value) (<= -2147483648 value 2147483647)))
+
+;; /**
+;;  * How deeply a node nests sums and differences of small integers, where
+;;  * `smalls` are held so: 0 for such a local or a small constant, and for `+`
+;;  * or `-` of two such nodes one more than the deeper; or #f for any other
+;;  * node, and past `small-depth-limit`.
+;;  * @param {form} form - The emission.
+;;  * @param {list} node - An IR node.
+;;  * @param {list} smalls - The locals held as small integers.
+;;  * @returns {integer|boolean}
+;;  */
+(define (small-depth form node smalls)
+  (case (car node)
+    ((local) (and (memq (cadr node) smalls) 0))
+    ((const) (and (small-integer? (cadr node)) 0))
+    ((call)
+     (let ((args (caddr node))
+           (op (and (not (call-loop node)) (inlined-operator form node))))
+       (and (memq op '(+ -))
+            (= (length args) 2)
+            (let ((a (small-depth form (car args) smalls))
+                  (b (small-depth form (cadr args) smalls)))
+              (and a b (< (max a b) small-depth-limit) (+ (max a b) 1))))))
+    (else #f)))
+
+;; /**
+;;  * The JavaScript expression of a node `small-depth` accepts. Nothing in it
+;;  * has an effect, so it needs no temporaries.
+;;  * @param {form} form - The emission.
+;;  * @param {list} node - An IR node.
+;;  * @returns {list} The expression.
+;;  */
+(define (emit-small form node)
+  (case (car node)
+    ((const) (js "(" (number->string (cadr node)) ")"))
+    ((local) (js (js-local form (cadr node))))
+    (else
+     (let ((args (caddr node)))
+       (js "(" (emit-small form (car args)) " " (operator-text (inlined-operator form node)) " "
+           (emit-small form (cadr args)) ")")))))
+
+;; /**
+;;  * Inside the copy of a loop, a call its small integers serve: `+` or `-` of
+;;  * two, or a comparison of two, as JavaScript's operator; else #f, for
+;;  * another expansion.
+;;  * @param {form} form - The emission.
+;;  * @param {list} node - A `call` IR node.
+;;  * @returns {list|boolean} The expression, or #f.
+;;  */
+(define (emit-small-inline form node)
+  (let ((smalls (form-smalls form))
+        (args (caddr node))
+        (op (and (not (call-loop node)) (inlined-operator form node))))
+    (and op
+         (assq op double-operators)
+         (not (eq? op '*))
+         (= (length args) 2)
+         (small-depth form (car args) smalls)
+         (small-depth form (cadr args) smalls)
+         (or (not (memq op '(+ -))) (small-depth form node smalls))
+         (js "(" (emit-small form (car args)) " " (operator-text op) " " (emit-small form (cadr args)) ")"))))
+
+;; /**
+;;  * The locals the copy of a loop holds as small integers, given those it
+;;  * holds as raw doubles: the loop's variables that each arrive as a small
+;;  * constant or as a value tested when the loop is entered, and that each
+;;  * looping call passes a sum or difference of small integers, where the
+;;  * locals under consideration are small; and the locals bound outside the
+;;  * loop that its body adds, subtracts or compares, tested on entry too.
+;;  * None, unless some variable of the loop is held so.
+;;  * @param {form} form - The emission.
+;;  * @param {list} params - The loop's variables.
+;;  * @param {list} entries - The IR nodes of their first values.
+;;  * @param {list} body - The loop's body.
+;;  * @param {list} doubles - The locals held as raw doubles.
+;;  * @returns {list} The locals.
+;;  */
+(define (small-loop-variables form params entries body doubles)
+  (let* ((eligible? (lambda (name) (not (or (memq name doubles) (boxed-local? form name)))))
+         (candidates (append (filter-map (lambda (param entry)
+                                           (and (eligible? param)
+                                                (or (not (eq? (car entry) 'const))
+                                                    (small-integer? (cadr entry)))
+                                                param))
+                                         params entries)
+                             (filter eligible? (small-operand-locals form body params))))
+         (smalls (small-fixed-point form params body candidates)))
+    (if (any (lambda (param) (memq param smalls)) params) smalls '())))
+
+;; /**
+;;  * The locals bound outside a loop that its body adds, subtracts or
+;;  * compares: those the copy could hold as small integers. A bound it
+;;  * multiplies by, which the copy leaves to the expansion, would only be
+;;  * tested, and keep the copy from being entered when it is not small.
+;;  * @param {form} form - The emission.
+;;  * @param {list} node - An IR node of the body.
+;;  * @param {list} bound - The locals bound in the loop where it is.
+;;  * @returns {list} The locals, each once.
+;;  */
+(define (small-operand-locals form node bound)
+  (delete-duplicates
+    (let walk ((node node) (bound bound))
+      (case (car node)
+        ((if) (append-map (lambda (n) (walk n bound)) (list (cadr node) (caddr node) (cadddr node))))
+        ((seq) (append-map (lambda (n) (walk n bound)) (cadr node)))
+        ((let) (append (walk (caddr node) bound) (walk (cadddr node) (cons (cadr node) bound))))
+        ((call)
+         (let* ((args (caddr node))
+                (op (and (not (call-loop node)) (inlined-operator form node))))
+           (append (if (and op (assq op double-operators) (not (eq? op '*)))
+                       (filter-map (lambda (arg)
+                                     (and (eq? (car arg) 'local) (not (memq (cadr arg) bound)) (cadr arg)))
+                                   args)
+                       '())
+                   (append-map (lambda (n) (walk n bound)) args))))
+        (else '())))))
+
+;; /**
+;;  * The greatest fixed point of the locals a loop's copy holds as small
+;;  * integers, from the candidates down: those of the loop's variables some
+;;  * looping call passes anything but a sum or difference of small integers
+;;  * are dropped until none is.
+;;  * @param {form} form - The emission.
+;;  * @param {list} params - The loop's variables.
+;;  * @param {list} body - The loop's body.
+;;  * @param {list} candidates - The locals taken to be small at first.
+;;  * @returns {list} Those that are.
+;;  */
+(define (small-fixed-point form params body candidates)
+  (let ((failing (let walk ((node body))
+                   (case (car node)
+                     ((if) (append-map walk (list (cadr node) (caddr node) (cadddr node))))
+                     ((seq) (append-map walk (cadr node)))
+                     ((let) (append (walk (caddr node)) (walk (cadddr node))))
+                     ((call)
+                      (let ((args (caddr node)))
+                        (append (append-map walk args)
+                                (cond ((not (call-loop node)) '())
+                                      ((not (= (length args) (length params))) params)
+                                      (else (filter-map (lambda (param arg)
+                                                          (and (memq param candidates)
+                                                               (not (small-depth form arg candidates))
+                                                               param))
+                                                        params args))))))
+                     (else '())))))
+    (if (any (lambda (name) (memq name candidates)) failing)
+        (small-fixed-point form params body
+                           (filter (lambda (name) (not (memq name failing))) candidates))
+        candidates)))
 
 ;; /**
 ;;  * Whether an IR node holds an inexact constant: a loop that does is one
@@ -6002,11 +6211,13 @@
     (else '())))
 
 ;; /**
-;;  * Emits a loop on raw doubles before the ordinary one: entered when the
-;;  * loop's variables in `doubles` arrive inexact and the operators it uses
-;;  * are intact, its variables unboxed; it returns from the procedure as the
-;;  * loop would, and at the head of each iteration, were an operator rebound,
-;;  * leaves, boxes its variables and goes on in the ordinary loop.
+;;  * Emits the copy of a loop on raw doubles and small integers before the
+;;  * ordinary loop: entered when the loop's locals in `doubles` arrive
+;;  * inexact, those in `smalls` small, and the operators it uses are intact,
+;;  * its doubles unboxed; it returns from the procedure as the loop would, and
+;;  * at the head of each iteration, were an operator rebound or one of its
+;;  * variables in `smalls` no longer small, leaves, boxes its doubles and goes
+;;  * on in the ordinary loop.
 ;;  *
 ;;  * Nothing in the loop boxes a value or calls anything: a way out of it
 ;;  * breaks out, and what it returns is made after the loop
@@ -6019,25 +6230,33 @@
 ;;  * @param {form} form - The emission.
 ;;  * @param {symbol} name - The loop's name, which its looping calls call.
 ;;  * @param {list} params - The loop's variables.
-;;  * @param {list} doubles - Those held as raw doubles.
+;;  * @param {list} doubles - The locals held as raw doubles.
+;;  * @param {list} smalls - The locals held as small integers.
 ;;  * @param {list} body - The loop's body.
 ;;  * @returns {unspecified}
 ;;  */
-(define (emit-double-loop! form name params doubles body)
+(define (emit-loop-copy! form name params doubles smalls body)
   (let* ((intact (map (lambda (index) (js "W" index ".intact"))
                       (delete-duplicates (operator-indices form body))))
-         (inexact-test (lambda (param)
-                         (let ((v (js-local form param)))
+         (inexact-test (lambda (local)
+                         (let ((v (js-local form local)))
                            (js "((typeof " v " === 'number' && !Number.isInteger(" v ")) || " v
                                " instanceof R.Flonum)"))))
+         (small-test (lambda (local)
+                       (let ((v (js-local form local)))
+                         (js "(typeof " v " === 'number' && (" v " | 0) === " v ")"))))
+         ;; At the head of an iteration: the operators intact, and the loop's
+         ;; variables still small. Locals bound outside it cannot change.
+         (staying (append intact (map small-test (filter (lambda (param) (memq param smalls)) params))))
          (number (begin (set-form-labels! form (+ (form-labels form) 1))
                         (number->string (form-labels form))))
-         (label (string-append "$doubles" number))
-         (rebound (string-append "$rebound" number))
+         (label (string-append (if (pair? doubles) "$doubles" "$smalls") number))
+         (leave (string-append "$leave" number))
          (body-statements
           (collect-statements form
             (lambda ()
               (set-form-doubles! form doubles)
+              (set-form-smalls! form smalls)
               (set-form-loop-targets!
                 form
                 (cons (make-loop-target name params #t #f
@@ -6046,20 +6265,30 @@
                       (form-loop-targets form)))
               (emit-statement! form body)
               (set-form-loop-targets! form (cdr (form-loop-targets form)))
-              (set-form-doubles! form '()))))
-         (note (and (> (return-count body-statements) 1) (symbol->string (unshared-temp! form)))))
-    (let-values (((loop-statements returns) (deferred-exits body-statements label note)))
+              (set-form-doubles! form '())
+              (set-form-smalls! form '()))))
+         ;; A copy on raw doubles makes what it returns after the loop, so as
+         ;; to box nothing in it; one on small integers alone boxes nothing,
+         ;; and returns where the ordinary loop does.
+         (note (and (pair? doubles) (> (return-count body-statements) 1) (symbol->string (unshared-temp! form)))))
+    (let-values (((loop-statements returns) (if (pair? doubles)
+                                                (deferred-exits body-statements label note)
+                                                (values body-statements '()))))
       (let ((statements
              (append
               (map (lambda (param)
                      (let ((v (js-local form param)))
                        (list 'assign (js v) (js "typeof " v " === 'number' ? " v " : " v ".value"))))
                    doubles)
-              (if (pair? intact) (list (list 'text (string-append rebound ": {"))) '())
+              (if (pair? staying) (list (list 'text (string-append leave ": {"))) '())
               (list (list 'text (string-append label ": for (;;) {")))
-              (if (pair? intact)
-                  (list (list 'guarded (js "!(" (all-of intact) ")")
-                              (list (list 'text (string-append "break " rebound ";")))))
+              ;; Placed where the body's first statement is, so that a
+              ;; debugger stepping round the loop goes from the last step to
+              ;; the test, as in the ordinary loop, and not back to the head.
+              (if (pair? staying)
+                  (let ((guard (list 'guarded (js "!(" (all-of staying) ")")
+                                     (list (list 'text (string-append "break " leave ";"))))))
+                    (list (if (pair? loop-statements) (with-span-of (car loop-statements) guard) guard)))
                   '())
               loop-statements
               (list (list 'text "}"))
@@ -6067,13 +6296,14 @@
               ;; Reached only by the break out of the block: every way out of
               ;; the loop returns, and every other path through it goes round
               ;; again.
-              (if (pair? intact)
+              (if (pair? staying)
                   (cons (list 'text "}")
                         (map (lambda (param)
                                (list 'assign (js (js-local form param)) (js "R.inexactReal(" (js-local form param) ")")))
                              doubles))
                   '()))))
-        (emit! form (list 'if (all-of (append (map inexact-test doubles) intact)) statements '()))))))
+        (emit! form (list 'if (all-of (append (map inexact-test doubles) (map small-test smalls) intact))
+                          statements '()))))))
 
 ;; /**
 ;;  * How many `return` statements there are among statements, in their

@@ -587,7 +587,7 @@
   (test "and a value leaving it is boxed" #t
         (contains? summing "return R.inexactReal(acc"))
   (test "it leaves at the head of an iteration if an operator is rebound, on a test that is JavaScript's" #t
-        (contains? summing ".intact)) { break $rebound"))
+        (contains? summing ".intact)) { break $leave"))
   ;; A box made, or any call made, in a branch of the loop keeps V8 from
   ;; holding the loop's variables raw: such a loop took 6.6 ns an iteration
   ;; against 0.9.
@@ -617,6 +617,51 @@
   (test "but not an exact bound it only compares with" #f
         (contains? (source-of '(define (f n) (let loop ((x 0.) (i 0)) (if (= i n) x (loop (+ x 1.) (+ i 1))))))
                    "'number' ? n :")))
+
+;; The same copy of a loop holds its small integers, those in 32 bits: tested
+;; as it is entered and at the head of each iteration, and added, subtracted
+;; and compared with JavaScript's operators alone, with no call left in the
+;; loop for V8 to keep. The answers are checked in both tiers by
+;; tests/tiers/small_loop_tests.scm.
+(test-group "emit - loops on small integers"
+  (define (source-of definition)
+    (let ((lowered (lower-lambda (analyze-lambda definition))))
+      (car (generate-unit (lowered-ir lowered) (lowered-globals lowered)
+                          (lowered-library-globals lowered) "f" '(+ - * < > >= = cons)))))
+  (define (contains? text part) (and (string-contains text part) #t))
+  (define counting
+    (source-of '(define (f n) (let loop ((i n) (acc 0)) (if (< i 0) acc (loop (- i 1) (+ i acc)))))))
+  (test "a loop counting exactly is run on its small integers" #t (contains? counting "$smalls"))
+  (test "entered only when they arrive small" #t
+        (contains? counting "if ((typeof i === 'number' && (i | 0) === i) && (typeof acc === 'number' && (acc | 0) === acc)"))
+  (test "leaving at the head of an iteration when one no longer is" #t
+        (contains? counting "(typeof acc === 'number' && (acc | 0) === acc))) { break $leave"))
+  (test "its arithmetic is JavaScript's, with no test" #t (contains? counting "= (i - (1));"))
+  (test "and its comparisons" #t (contains? counting "= (i < (0));"))
+  ;; Each in a statement of its own, where a debugger stepping through the
+  ;; copy stops as it does in the ordinary loop (tests/devtools/stepping_tests.js).
+  (test "returning from inside the loop, as the ordinary loop does" #t
+        (< (string-contains counting "return acc") (string-contains counting "continue $smalls")))
+  (test "a counter in a loop on raw doubles is held small there" '(#t #t #t)
+        (let ((source (source-of '(define (f c)
+                                    (let loop ((z 0.) (k 0))
+                                      (if (= k 64) k (if (> z 4.) k (loop (+ (* z z) c) (+ k 1)))))))))
+          (map (lambda (part) (contains? source part)) '("$doubles" "(k | 0) === k" "(k + (1))"))))
+  (test "a variable passed anything else is not held small, and the rest are" '(#t #f)
+        (let ((source (source-of '(define (f n) (let loop ((i n) (l '())) (if (< i 0) l (loop (- i 1) (cons i l))))))))
+          (list (contains? source "$smalls") (contains? source "(l | 0) === l"))))
+  (test "a bound outside the loop it compares with is tested as it is entered" '(#t #t)
+        (let ((source (source-of '(define (f n) (let loop ((i 0) (acc 0)) (if (>= i n) acc (loop (+ i 1) (+ acc i))))))))
+          (list (contains? source "(n | 0) === n") (contains? source "(i >= n)"))))
+  (test "but not one it only multiplies by" #f
+        (contains? (source-of '(define (f n k) (let loop ((i 0) (acc 0)) (if (>= i n) acc (loop (+ i 1) (+ acc (* i k)))))))
+                   "(k | 0) === k"))
+  (test "nor a loop that calls a procedure" #f
+        (contains? (source-of '(define (f n g) (let loop ((i n)) (if (< i 0) i (loop (- (g i) 1))))))
+                   "$smalls"))
+  (test "nor one with no variable to hold small" #f
+        (contains? (source-of '(define (f l) (let loop ((l l) (k 'a)) (if (null? l) k (loop (cdr l) k)))))
+                   "$smalls")))
 
 ;; A local bound to a constant and never assigned is the constant where it is
 ;; read (`constant-binding` in ir.scm): an inexact integer in arithmetic is then

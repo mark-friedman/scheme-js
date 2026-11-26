@@ -511,7 +511,7 @@ internal definitions — so no two iterations share a binding.
 **Loops on raw doubles.** An inexact integer is a box, so a loop whose variables are inexact reals
 allocated whenever one landed on an integer, and V8, finding a variable sometimes a double and
 sometimes a box, stopped holding it in a register. So the fast form runs a second copy of such a loop
-first, on raw doubles (`emit-double-loop!` in `emit.scm`): one whose body calls nothing but inlined
+first, on raw doubles (`emit-loop-copy!` in `emit.scm`): one whose body calls nothing but inlined
 primitives and itself -- so no continuation can be captured in it, and no frame of it is ever
 reified -- holds an inexact constant, and whose variables provably stay inexact, found as a fixed
 point over its looping calls, with the `let`s in its body and the locals bound outside it that those
@@ -523,6 +523,26 @@ there; and the test that the operators are intact is JavaScript's boolean, not a
 made in a branch inside the loop, even one that never ran, made `sumfp`'s loop seven times slower,
 since V8 compiles such a loop as it runs and then stopped holding its variables raw (R120). The cost
 is the compiler's size: the analysis and the emitter are about 600 KB of its prebuilt image.
+
+**And on small integers.** The same copy holds the loop's small integers, those in 32 bits: its
+variables that arrive so and that each looping call passes a sum or difference of such values, and
+the locals bound outside it that it adds, subtracts or compares with them. Every arithmetic
+expansion tests its operands twice -- small integers, or else numbers whose result needs no deciding
+-- and calls the general operation if neither holds; that call, never made, or the second test alone,
+made V8 keep the loop's integers tagged and recheck them at every step: `sum` took 2.3 times as long,
+`mbrot`'s counter 1.6 (`benchmarks/results/slow-paths-2026-11-26/`). In the copy they are tested as
+it is entered and at the head of every iteration, and `+`, `-` and the comparisons of them are
+JavaScript's operators alone, since the sum or difference of two small integers is exact, and of
+sums nested up to `small-depth-limit` deep. When one no longer is small, the copy leaves at the head
+of the iteration -- nothing of it has run, so nothing has to be undone -- and the ordinary loop goes
+on from the same values, which need no boxing: they are Scheme's exact integers already. A copy is
+made when some variable of the loop can be held small, with no inexact constant needed. A copy with
+no doubles returns from inside the loop, as the ordinary loop does, having nothing to box.
+
+A debugger steps through the copy as through the ordinary loop: the value of each arithmetic or
+comparison in it is set in a statement of its own, placed at its call, and the test at the head of
+an iteration is placed where the body's first statement is, so that a step from the last of the
+loop's steps goes to its test and not back to the loop's start (`tests/devtools/stepping_tests.js`).
 
 ## Tail calls between procedures
 
