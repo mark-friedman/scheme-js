@@ -290,26 +290,30 @@ const GROUPS = [
     // copy on its small integers, tested at the head of each iteration and
     // added, subtracted and compared with JavaScript's operators alone, so
     // that no slow path's call is left in it ("Loops on raw doubles and small
-    // integers" in src/compiler/emit.scm). The last leaves the copy when its
-    // sum passes 32 bits and finishes in the ordinary loop.
+    // integers" in src/compiler/emit.scm). One leaves the copy when its sum
+    // passes 32 bits and finishes in the ordinary loop; another compares its
+    // doubles with a flonum bound it is given, which the copy does not test.
     name: 'loops on small integers',
-    about: 'a loop counting, filling a vector, and counting in a loop on raw doubles, and one leaving 32 bits (task 141)',
+    about: 'a loop counting, filling a vector, and counting in a loop on raw doubles, one with a bound given, and one leaving 32 bits (task 141)',
     definitions: `
       (define (one x) 1)
       (define (sum-down n) (let loop ((i n) (acc 0)) (if (< i 0) acc (loop (- i 1) (+ i acc)))))
-      (define (fill! v) (let ((n (vector-length v))) (do ((i 0 (+ i 1))) ((>= i n) v) (vector-set! v i i))))
+      (define (fill! v) (let ((n (vector-length v))) (do ((i 0 (+ i 1))) ((>= i n) i) (vector-set! v i i))))
       (define (escape c) (let loop ((z 0.) (k 0)) (if (= k 64) k (if (> z 4.) k (loop (+ (* z z) c) (+ k 1))))))
+      (define (escape-past c limit) (let loop ((z 0.) (k 0)) (if (= k 64) k (if (> z limit) k (loop (+ (* z z) c) (+ k 1))))))
       (define (count-up n step) (let loop ((i 0) (acc 0)) (if (>= i n) acc (loop (+ i 1) (+ acc step)))))
       (define thousand 1000)
       (define hundred 100)
       (define vec (make-vector 100 0))
       (define tenth .1)
+      (define four 4.)
       (define big-step 50000000)
       (define key-a 'a)`,
     workloads: [
       ['a loop of 1,001 turns summing small integers', '(sum-down thousand)'],
       ['a loop filling a vector of 100', '(fill! vec)'],
       ['a counter in a loop on raw doubles, 64 turns', '(escape tenth)'],
+      ['the same, the bound a flonum given to it', '(escape-past tenth four)'],
       ['100 turns, the sum leaving 32 bits after 43', '(count-up hundred big-step)']
     ]
   },

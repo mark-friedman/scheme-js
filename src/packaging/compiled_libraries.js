@@ -65852,6 +65852,7 @@ export const LIBRARIES = {
           l = lst;
           n = 0;
           if ((typeof n === 'number' && (n | 0) === n) !== false) {
+            n = n | 0;
             $leave1: {
             $smalls1: for (;;) {
             if (!((typeof n === 'number' && (n | 0) === n))) { break $leave1; }
@@ -78404,9 +78405,9 @@ export const LIBRARIES = {
         function $S0(count, options) { this.count = count; this.options = options; }
         function $S1(start, count) { this.start = start; this.count = count; }
         const $proc = { "iota": function (count, ...options$raw) {
-          let $t0, $t1, $t2, $t3, $t4, $t5, start, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, step, $t14, i, acc, $u0, $u1, $u2, $u3, $u4, $t15, $t16, $t17, $t18, $t19;
+          let $t0, $t1, $t2, $t3, $t4, $t5, start, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, step, $t14, i, acc, $t15, $t16, $t17, $t18, $t19;
           if (arguments.length < 1) R.wrongArity("iota", 1, true, arguments.length);
-          const $d = $stack.room - 39 - options$raw.length;
+          const $d = $stack.room - 34 - options$raw.length;
           if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [count, ...options$raw]);
           let options;
           $t0 = (C0.v ?? G0());
@@ -78448,27 +78449,7 @@ export const LIBRARIES = {
           $t14 = (((typeof count === 'number' && (count | 0) === count) || (typeof count === 'number' && (!Number.isInteger((count - 1)) || (Number.isSafeInteger((count - 1)) && Number.isInteger(count))))) ? (count - 1) : $sub(count, 1));
           i = $t14;
           acc = null;
-          if ((typeof i === 'number' && (i | 0) === i) && (typeof start === 'number' && (start | 0) === start) !== false) {
-            $leave1: {
-            $smalls1: for (;;) {
-            if (!((typeof i === 'number' && (i | 0) === i))) { break $leave1; }
-            $u0 = (i < (0));
-            if ($u0 !== false) {
-              return acc;
-            } else {
-              $u1 = (i - (1));
-              $u2 = ((typeof i === 'number' && typeof step === 'number' && (!Number.isInteger((i * step)) || (Number.isSafeInteger((i * step)) && (i * step) !== 0 && Number.isInteger(i) && Number.isInteger(step)))) ? (i * step) : $mul(i, step));
-              $u3 = (((typeof start === 'number' && (start | 0) === start && typeof $u2 === 'number' && ($u2 | 0) === $u2) || (typeof start === 'number' && typeof $u2 === 'number' && (!Number.isInteger((start + $u2)) || (Number.isSafeInteger((start + $u2)) && Number.isInteger(start) && Number.isInteger($u2))))) ? (start + $u2) : $add(start, $u2));
-              $u4 = (new R.Cons($u3, acc));
-              i = $u1;
-              acc = $u4;
-              continue $smalls1;
-            }
-            }
-            }
-          } else {
-          }
-          $loop2: for (;;) {
+          $loop1: for (;;) {
           $t15 = ((typeof i === 'number' && typeof 0 === 'number') ? i < 0 : $lt(i, 0));
           if ($t15 !== false) {
             return acc;
@@ -78479,7 +78460,7 @@ export const LIBRARIES = {
             $t19 = (new R.Cons($t18, acc));
             i = $t16;
             acc = $t19;
-            continue $loop2;
+            continue $loop1;
           }
           }
         } }["iota"];

@@ -653,9 +653,22 @@
   (test "a bound outside the loop it compares with is tested as it is entered" '(#t #t)
         (let ((source (source-of '(define (f n) (let loop ((i 0) (acc 0)) (if (>= i n) acc (loop (+ i 1) (+ acc i))))))))
           (list (contains? source "(n | 0) === n") (contains? source "(i >= n)"))))
-  (test "but not one it only multiplies by" #f
-        (contains? (source-of '(define (f n k) (let loop ((i 0) (acc 0)) (if (>= i n) acc (loop (+ i 1) (+ acc (* i k)))))))
-                   "(k | 0) === k"))
+  ;; Tested, a flonum bound would keep the copy from ever being entered.
+  (test "but not one it compares with anything but a small integer" '(#t #t #f)
+        (let ((source (source-of '(define (f c limit)
+                                    (let loop ((z 0.) (k 0))
+                                      (if (= k 64) k (if (> z limit) k (loop (+ (* z z) c) (+ k 1)))))))))
+          (map (lambda (part) (contains? source part)) '("$doubles" "(k | 0) === k" "(limit | 0) === limit"))))
+  ;; As the loop on complex numbers in `mbrotZ` in benchmarks/r7rs/src: a
+  ;; second copy of the rest would cost more than holding the counter gains.
+  (test "nor a loop doing arithmetic on anything else" '(#f #f)
+        (map (lambda (definition) (contains? (source-of definition) "$smalls"))
+             '((define (f n k) (let loop ((i 0) (acc 0)) (if (>= i n) acc (loop (+ i 1) (+ acc (* i k))))))
+               (define (f z0 limit)
+                 (let loop ((z z0) (c 0))
+                   (if (= c 64) c (if (> (* z z) limit) c (loop (+ (* z z) z0) (+ c 1)))))))))
+  (test "its variables made 32-bit integers as it is entered, the same values" '(#t #t)
+        (map (lambda (part) (contains? counting part)) '("i = i | 0;" "acc = acc | 0;")))
   (test "nor a loop that calls a procedure" #f
         (contains? (source-of '(define (f n g) (let loop ((i n)) (if (< i 0) i (loop (- (g i) 1))))))
                    "$smalls"))

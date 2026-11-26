@@ -2798,16 +2798,16 @@
            (emit-small form (cadr args)) ")")))))
 
 ;; /**
-;;  * Inside the copy of a loop, a call its small integers serve: `+` or `-` of
-;;  * two, or a comparison of two, as JavaScript's operator; else #f, for
-;;  * another expansion.
+;;  * The operator of a call the copy of a loop does with JavaScript's own, on
+;;  * small integers: `+` or `-` of two, within `small-depth-limit`, or a
+;;  * comparison of two; else #f.
 ;;  * @param {form} form - The emission.
 ;;  * @param {list} node - A `call` IR node.
-;;  * @returns {list|boolean} The expression, or #f.
+;;  * @param {list} smalls - The locals held as small integers.
+;;  * @returns {symbol|boolean} The operator, or #f.
 ;;  */
-(define (emit-small-inline form node)
-  (let ((smalls (form-smalls form))
-        (args (caddr node))
+(define (small-operation form node smalls)
+  (let ((args (caddr node))
         (op (and (not (call-loop node)) (inlined-operator form node))))
     (and op
          (assq op double-operators)
@@ -2816,7 +2816,20 @@
          (small-depth form (car args) smalls)
          (small-depth form (cadr args) smalls)
          (or (not (memq op '(+ -))) (small-depth form node smalls))
-         (js "(" (emit-small form (car args)) " " (operator-text op) " " (emit-small form (cadr args)) ")"))))
+         op)))
+
+;; /**
+;;  * Inside the copy of a loop, a call its small integers serve, as
+;;  * JavaScript's operator; else #f, for another expansion.
+;;  * @param {form} form - The emission.
+;;  * @param {list} node - A `call` IR node.
+;;  * @returns {list|boolean} The expression, or #f.
+;;  */
+(define (emit-small-inline form node)
+  (let ((op (small-operation form node (form-smalls form))))
+    (and op
+         (let ((args (caddr node)))
+           (js "(" (emit-small form (car args)) " " (operator-text op) " " (emit-small form (cadr args)) ")")))))
 
 ;; /**
 ;;  * The locals the copy of a loop holds as small integers, given those it
@@ -2825,7 +2838,12 @@
 ;;  * looping call passes a sum or difference of small integers, where the
 ;;  * locals under consideration are small; and the locals bound outside the
 ;;  * loop that its body adds, subtracts or compares, tested on entry too.
-;;  * None, unless some variable of the loop is held so.
+;;  * None, unless some variable of the loop is held so; and none in a loop
+;;  * not on raw doubles whose body does arithmetic on anything else. Holding
+;;  * only its counter, the copy of the loop on complex numbers in `mbrotZ` in
+;;  * benchmarks/r7rs/src gained nothing on the rest, and the second copy of
+;;  * that arithmetic took the budget V8 has for inlining into the procedure:
+;;  * 12% slower, built ahead of time.
 ;;  * @param {form} form - The emission.
 ;;  * @param {list} params - The loop's variables.
 ;;  * @param {list} entries - The IR nodes of their first values.
@@ -2843,7 +2861,30 @@
                                          params entries)
                              (filter eligible? (small-operand-locals form body params))))
          (smalls (small-fixed-point form params body candidates)))
-    (if (any (lambda (param) (memq param smalls)) params) smalls '())))
+    (if (and (any (lambda (param) (memq param smalls)) params)
+             (or (pair? doubles) (not (other-arithmetic? form body smalls))))
+        smalls
+        '())))
+
+;; /**
+;;  * Whether a loop's body adds, subtracts, multiplies or compares anything
+;;  * but small integers: calls an operator of `double-operators` in a way
+;;  * that is no `small-operation`.
+;;  * @param {form} form - The emission.
+;;  * @param {list} node - An IR node of the body.
+;;  * @param {list} smalls - The locals held as small integers.
+;;  * @returns {boolean}
+;;  */
+(define (other-arithmetic? form node smalls)
+  (let walk ((node node))
+    (case (car node)
+      ((if) (any walk (list (cadr node) (caddr node) (cadddr node))))
+      ((seq) (any walk (cadr node)))
+      ((let) (or (walk (caddr node)) (walk (cadddr node))))
+      ((call) (or (let ((op (and (not (call-loop node)) (inlined-operator form node))))
+                    (and op (assq op double-operators) (not (small-operation form node smalls)) #t))
+                  (any walk (caddr node))))
+      (else #f))))
 
 ;; /**
 ;;  * The locals bound outside a loop that its body adds, subtracts or
@@ -2874,10 +2915,34 @@
         (else '())))))
 
 ;; /**
+;;  * The locals that are operands of the calls in a loop's body the copy does
+;;  * on small integers (`small-operation`), where `smalls` are held so.
+;;  * @param {form} form - The emission.
+;;  * @param {list} node - An IR node of the body.
+;;  * @param {list} smalls - The locals held as small integers.
+;;  * @returns {list} The locals, perhaps repeated.
+;;  */
+(define (small-operands form node smalls)
+  (let walk ((node node))
+    (case (car node)
+      ((if) (append-map walk (list (cadr node) (caddr node) (cadddr node))))
+      ((seq) (append-map walk (cadr node)))
+      ((let) (append (walk (caddr node)) (walk (cadddr node))))
+      ((call) (append (if (small-operation form node smalls)
+                          (filter-map (lambda (arg) (and (eq? (car arg) 'local) (cadr arg))) (caddr node))
+                          '())
+                      (append-map walk (caddr node))))
+      (else '()))))
+
+;; /**
 ;;  * The greatest fixed point of the locals a loop's copy holds as small
 ;;  * integers, from the candidates down: those of the loop's variables some
-;;  * looping call passes anything but a sum or difference of small integers
-;;  * are dropped until none is.
+;;  * looping call passes anything but a sum or difference of small integers,
+;;  * and those bound outside the loop that no operation on small integers
+;;  * uses, are dropped until none is. A local bound outside is only tested,
+;;  * as the copy is entered, and one an operation on other values uses -- a
+;;  * flonum bound a loop on raw doubles compares its doubles with, say --
+;;  * would only keep the copy from being entered.
 ;;  * @param {form} form - The emission.
 ;;  * @param {list} params - The loop's variables.
 ;;  * @param {list} body - The loop's body.
@@ -2885,22 +2950,26 @@
 ;;  * @returns {list} Those that are.
 ;;  */
 (define (small-fixed-point form params body candidates)
-  (let ((failing (let walk ((node body))
-                   (case (car node)
-                     ((if) (append-map walk (list (cadr node) (caddr node) (cadddr node))))
-                     ((seq) (append-map walk (cadr node)))
-                     ((let) (append (walk (caddr node)) (walk (cadddr node))))
-                     ((call)
-                      (let ((args (caddr node)))
-                        (append (append-map walk args)
-                                (cond ((not (call-loop node)) '())
-                                      ((not (= (length args) (length params))) params)
-                                      (else (filter-map (lambda (param arg)
-                                                          (and (memq param candidates)
-                                                               (not (small-depth form arg candidates))
-                                                               param))
-                                                        params args))))))
-                     (else '())))))
+  (let* ((used (small-operands form body candidates))
+         (failing
+          (append
+           (filter (lambda (name) (not (or (memq name params) (memq name used)))) candidates)
+           (let walk ((node body))
+             (case (car node)
+               ((if) (append-map walk (list (cadr node) (caddr node) (cadddr node))))
+               ((seq) (append-map walk (cadr node)))
+               ((let) (append (walk (caddr node)) (walk (cadddr node))))
+               ((call)
+                (let ((args (caddr node)))
+                  (append (append-map walk args)
+                          (cond ((not (call-loop node)) '())
+                                ((not (= (length args) (length params))) params)
+                                (else (filter-map (lambda (param arg)
+                                                    (and (memq param candidates)
+                                                         (not (small-depth form arg candidates))
+                                                         param))
+                                                  params args))))))
+               (else '()))))))
     (if (any (lambda (name) (memq name candidates)) failing)
         (small-fixed-point form params body
                            (filter (lambda (name) (not (memq name failing))) candidates))
@@ -3150,6 +3219,16 @@
                      (let ((v (js-local form param)))
                        (list 'assign (js v) (js "typeof " v " === 'number' ? " v " : " v ".value"))))
                    doubles)
+              ;; The same value, as the entry test found, but V8 then knows
+              ;; the variable for a 32-bit integer at the head of the loop
+              ;; and drops the guard's test of it there. Not knowing what
+              ;; the procedure was given, it kept the test, which cost `sum`
+              ;; in benchmarks/r7rs/src half its speed wherever its loop was
+              ;; not inlined into the caller.
+              (map (lambda (param)
+                     (let ((v (js-local form param)))
+                       (list 'assign (js v) (js v " | 0"))))
+                   (filter (lambda (param) (memq param smalls)) params))
               (if (pair? staying) (list (list 'text (string-append leave ": {"))) '())
               (list (list 'text (string-append label ": for (;;) {")))
               ;; Placed where the body's first statement is, so that a

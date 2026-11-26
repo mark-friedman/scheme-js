@@ -526,7 +526,9 @@ is the compiler's size: the analysis and the emitter are about 600 KB of its pre
 
 **And on small integers.** The same copy holds the loop's small integers, those in 32 bits: its
 variables that arrive so and that each looping call passes a sum or difference of such values, and
-the locals bound outside it that it adds, subtracts or compares with them. Every arithmetic
+the locals bound outside it that it adds, subtracts or compares with them -- only those: a flonum
+bound a loop on raw doubles compares a double with, tested too, kept that copy from being entered.
+Every arithmetic
 expansion tests its operands twice -- small integers, or else numbers whose result needs no deciding
 -- and calls the general operation if neither holds; that call, never made, or the second test alone,
 made V8 keep the loop's integers tagged and recheck them at every step: `sum` took 2.3 times as long,
@@ -536,8 +538,15 @@ JavaScript's operators alone, since the sum or difference of two small integers 
 sums nested up to `small-depth-limit` deep. When one no longer is small, the copy leaves at the head
 of the iteration -- nothing of it has run, so nothing has to be undone -- and the ordinary loop goes
 on from the same values, which need no boxing: they are Scheme's exact integers already. A copy is
-made when some variable of the loop can be held small, with no inexact constant needed. A copy with
-no doubles returns from inside the loop, as the ordinary loop does, having nothing to box.
+made when some variable of the loop can be held small, with no inexact constant needed -- but a loop
+with no doubles gets none when it does arithmetic on anything else: holding only the counter of its
+loop on complex numbers, `mbrotZ`'s copy gained nothing, and the second copy of the complex
+arithmetic took V8's budget for inlining into the procedure, 12% slower built ahead of time. As it is
+entered the copy makes each small variable a 32-bit integer, `i = i | 0`, the value it already has:
+V8 then knows it for one at the head of the loop and drops the test there. Without it V8 knew the
+variable only where it inlined the procedure into a caller that showed what it was given, and
+elsewhere kept the test, which cost `sum` built ahead of time all the copy gained. A copy with no
+doubles returns from inside the loop, as the ordinary loop does, having nothing to box.
 
 A debugger steps through the copy as through the ordinary loop: the value of each arithmetic or
 comparison in it is set in a statement of its own, placed at its call, and the test at the head of

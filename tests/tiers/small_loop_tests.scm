@@ -11,8 +11,9 @@
 ;; that the answers are the interpreter's where that matters: a loop variable
 ;; leaving 32 bits upward and downward, an entry that is no small integer -- a
 ;; BigInt, a rational, an inexact -- a bound that is none, the vector loops of
-;; benchmarks/r7rs/src/array1.scm, a counter in a loop on raw doubles, and a
-;; frame saved and resumed in the other arm of an `if` around the loop.
+;; benchmarks/r7rs/src/array1.scm, a counter in a loop on raw doubles and one
+;; beside a complex number, and a frame saved and resumed in the other arm of
+;; an `if` around the loop.
 ;;
 ;; The file runs twice, interpreted and with the tier attached
 ;; (tests/run_tiered_scheme_tests_lib.js), and each procedure is called twice
@@ -78,6 +79,33 @@
   (let loop ((z 0.) (k 0))
     (if (= k 64) k (if (> z 4.) k (loop (+ (* z z) c) (+ k 1))))))
 
+;; /**
+;;  * `escape`, the bound given: a local bound outside the loop that it
+;;  * compares a double with, which the copy does not test as it is entered.
+;;  * @param {number} c - The constant.
+;;  * @param {number} limit - The bound.
+;;  * @returns {integer}
+;;  */
+(define (escape-past c limit)
+  (let loop ((z 0.) (k 0))
+    (if (= k 64) k (if (> z limit) k (loop (+ (* z z) c) (+ k 1))))))
+
+;; /**
+;;  * How many steps z := z^2 + z0 takes to pass `limit` in magnitude squared,
+;;  * up to 64, as `count` in benchmarks/r7rs/src/mbrotZ.scm: the counter
+;;  * exact, z complex, and the bound a flonum given to it -- a loop given no
+;;  * copy, since the rest of its arithmetic is on other numbers.
+;;  * @param {number} z0 - The constant.
+;;  * @param {number} limit - The bound.
+;;  * @returns {integer}
+;;  */
+(define (escape-complex z0 limit)
+  (let loop ((z z0) (c 0))
+    (if (= c 64)
+        c
+        (let ((zr (real-part z)) (zi (imag-part z)))
+          (if (> (+ (* zr zr) (* zi zi)) limit) c (loop (+ (* z z) z0) (+ c 1)))))))
+
 (define held #f)
 
 ;; /**
@@ -118,6 +146,10 @@
 (copy-down (vector 1 2))
 (escape .1)
 (escape .1)
+(escape-past .1 4.)
+(escape-past .1 4.)
+(escape-complex .5+.5i 16.)
+(escape-complex .5+.5i 16.)
 (smalls-or-held #t 0)
 (smalls-or-held #t 0)
 
@@ -133,7 +165,9 @@
   (test "the tier compiled them, and only in the run with it attached"
         *tier-attached*
         (and (compiled? sum-down) (compiled? count-up) (compiled? doublings) (compiled? fill)
-             (compiled? copy-down) (compiled? escape) (compiled? smalls-or-held)))
+             (compiled? copy-down) (compiled? escape) (compiled? escape-past)
+             (compiled? escape-complex)
+             (compiled? smalls-or-held)))
   (test "a sum" '(50005000 #t) (let ((s (sum-down 10000))) (list s (exact? s))))
   (test "an accumulator that leaves 32 bits" 10000000000 (count-up 0 100 100000000))
   (test "and one that leaves the safe integers" (* 100 (expt 2 52)) (count-up 0 100 (expt 2 52)))
@@ -149,6 +183,11 @@
   (test "and copied from its end" #(0 1 2 3 4) (copy-down (fill 5)))
   (test "a long one" '(1000 999) (let ((v (copy-down (fill 1000)))) (list (vector-length v) (vector-ref v 999))))
   (test "a counter in a loop on raw doubles" '(64 3 1) (list (escape .1) (escape 1.) (escape 5.)))
+  (test "and with a bound given, a flonum or exact" '(64 3 1 3 1)
+        (list (escape-past .1 4.) (escape-past 1. 4.) (escape-past 5. 4.) (escape-past 1. 4) (escape-past 1. 1/2)))
+  (test "a counter beside a complex number and a flonum bound" '(5 64 2 1)
+        (list (escape-complex -1.-.5i 16.) (escape-complex .3+.5i 16.) (escape-complex 1.+1.i 16.)
+              (escape-complex 1.+1.i 4)))
   (test "the loop in one arm, and in the other a frame saved and resumed" '(55 (101 110 120))
         (let ((sum (smalls-or-held #t 0))
               (results '()))
