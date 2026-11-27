@@ -119,7 +119,10 @@ no program has it now.
 `sjscompiler` is ours, not upstream's: this implementation's compiler, which is Scheme,
 compiling to JavaScript the 62 procedures of its own lowering pass. Every Scheme that runs it
 runs the same compiler on the same input, so set beside each other they say how much of what
-the compiler costs here is the compiler and how much is the Scheme running it.
+the compiler costs here is the compiler and how much is the Scheme running it. Where the
+compiler uses weak tables the program costs more than the compiler does: here a weak table is an
+association list searched with `assq`, where the compiler has a `WeakMap`, so a change adding
+lookups in one is judged on the compiler's own builds (R175 in `docs/compiler_findings.md`).
 `sjscompiler/make.scm` makes it from `src/compiler/`, and is run again whenever the compiler
 changes (`npm run build:sjscompiler`; `tests/unit/sjscompiler_tests.js` fails until it is):
 

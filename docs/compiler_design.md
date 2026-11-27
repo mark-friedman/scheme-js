@@ -247,7 +247,11 @@ compiler, through `R.lateTwin`, to generate the twin from the IR its unit kept (
 `driver.scm`); the twin is then a function of its own, outside the factory around its procedure, so the
 stub gives it, at every call, what it would have found there -- itself, the procedure and its fast form,
 and the procedure's free variables -- and the unit gave it once its factories, by which it makes the
-procedures nested in it. The prebuilt tables, programs built ahead of time and code compiled for
+procedures nested in it. The stub names only the procedure, and reads itself and the fast form from it,
+its `$resume` and raw entry: every function a closure's stub names, the factory keeps in the context its
+closures share rather than in a register. What is left of the stub's cost is a function more made with
+each closure -- as the twin was -- and a call more at each resume, which a closure as one function, its
+free variables saved in its frames, would take away (task 142). The prebuilt tables, programs built ahead of time and code compiled for
 DevTools keep their twins, made with the fast forms: the first two are written down once and run where
 no compiler may be loaded, and DevTools reads both forms' scopes.
 

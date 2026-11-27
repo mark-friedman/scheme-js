@@ -4445,3 +4445,25 @@ loop's body twice over took the budget that inlined something hotter.
 before the task, and the loop with a flonum bound given takes 465 ns.
 `tests/compiler/emit_tests.scm` checks both, and `tests/tiers/small_loop_tests.scm` runs such loops
 in both tiers.
+
+**R175. `sjscompiler` did not stand for the compiler where the compiler uses weak tables: a change
+that made builds 2% slower made it 25% slower.**
+
+Believed since `sjscompiler` was made (`benchmarks/r7rs/README.md`, *This implementation's compiler,
+as a program*): that the compiler run as a program costs what the compiler costs, so a change to
+the compiler moves the two alike. Task 143 had the fast form find its frames by liveness, which
+numbers each local in a weak table, and as first committed it looked each local up once for every
+frame of its procedure. In the compiler a weak table is a `WeakMap`; in `sjscompiler` it is an
+association list searched with `assq`, R7RS-small having nothing keyed by identity
+(`benchmarks/r7rs/sjscompiler/host.scm`), so each lookup walks the table. The 52 programs' builds
+ahead of time took 2.0% longer; `sjscompiler` ran 0.72 of its time before under the tier and 0.75
+built ahead of time, and on Chez, with the same tables, 0.95. Profiled, `assq` went from 66 ms of
+the run to 158, and with it `list?`, which `assq` calls over the rest of any list longer than 32
+before searching it, and the conversion to `BigInt` that SRFI 151's operations make of every
+argument (`exactInteger`, 25 ms to 62).
+
+*Consequence:* each local is now looked up once for all of a procedure's frames
+(`numbered-locals` in `src/compiler/liveness.scm`), which brought `sjscompiler` to 0.79 and left
+the builds where they were. A change that adds lookups in weak tables is judged on the compiler's
+own builds or the tier's compiling, not on `sjscompiler`
+(`benchmarks/results/late-twins-2026-11-26/`).

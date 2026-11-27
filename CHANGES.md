@@ -17142,3 +17142,59 @@ canonical suite in two passes and in `benchmarks/run_codegen.js`
   for the copy's text. The whole suite passes in Node (10,285) and in headless Chrome (9,742).
 
 JavaScript under `src/` since `c474028` (`npm run audit:languages -- c474028`): none; Scheme +349 -40.
+
+# Resumable forms made when first needed, under the tier (2026-11-26)
+
+Task 143 of `docs/compiler_plan.md`, design A as the user chose it, timed on V8 against the tree
+before it, side by side (`benchmarks/results/late-twins-2026-11-26/`).
+
+- **Why.** Run once, as a page runs it, a program spent 41-64% of its time in the tier's hooks, and
+  half of that generating resumable forms, which run only when a frame is resumed (R167). With none
+  generated, which is unsound, `run_tier.js`'s sets ran 1.11-1.44x faster.
+- **The fast form finds its own frames.** The places where a procedure can save a frame are
+  numbered as its fast form is emitted, and what each saves comes from a backward liveness over the
+  fast form's structured statements -- `if`, labelled loops and blocks, `break`, `continue`,
+  returns -- rather than from the resumable form's blocks (`fast-frames` in
+  `src/compiler/liveness.scm`). The resumable form resumes each numbered site at the block of that
+  number, and checks that each frame the fast form saves holds what it reads there. Commit `af1eadd`.
+- **Made when first needed.** Under the tier, code the compiler generates has a stub in each
+  resumable form's place, which at its first call asks the compiler for the form
+  (`R.lateTwin`, `make-late-twin` in `src/compiler/driver.scm`), generated from the procedure's IR,
+  kept for it, as a function of its own given what it would have found around it: the unit's
+  runtime, environment, constants and factories, and the procedure's free variables. The form is
+  made once for the procedure, all its closures sharing it. Prebuilt tables and builds ahead of time
+  make theirs at once, as before. Commit `c7b4f17`.
+- **Timed, as first committed:** the tier's sets 1.06-1.19x faster run once, compiling 1.32-1.38x;
+  compiled code level, but `sjscompiler` 0.72-0.75, builds ahead of time 2.0% slower, and making a
+  closure under the tier 19.8 ns against 15.9.
+- **R175: `sjscompiler` did not stand for the compiler where it uses weak tables.** Liveness looked
+  up each local's bit in a weak table once for every frame; in the compiler that is a `WeakMap`, in
+  `sjscompiler` an association list, so the program paid the square of the locals for each frame.
+  Each local is now looked up once for all of a procedure's frames (`numbered-locals`). The stub
+  named the fast form, the function facing JavaScript and the raw entry, which moved all three into
+  the context the closure's functions share; it now names only the function facing JavaScript and
+  reads the others from it. Commit `a3b45dd`.
+- **Timed, corrected:** run once as a page runs them, canonical 1.18x faster, test files 1.06,
+  corpus 1.06, pages 1.08, compiling 1.30-1.37x, between a quarter and a half of R167's ceiling;
+  the rest is the fast form finding and saving its frames. Compiled code level in both tiers;
+  `sjscompiler` 0.79, 0.95 on Chez with the same tables; making a closure 18.8 ns; a resume 2-3%
+  dearer, through the stub; builds ahead of time 2.5% slower, their resumable forms running a
+  liveness of their own beside the fast form's.
+- **Left for 142:** the stub per closure, the call more per resume, and the second liveness in
+  builds; a closure as one function, its free variables saved in its frames, removes all three.
+- **Found on the way, not the compiler's:** `assq` on a list longer than 32 walks the rest with
+  `list?` before searching it, a third of its time in `sjscompiler`; SRFI 151's operations convert
+  every argument to `BigInt`, a tenth of generating fast forms under the tier, now task 152.
+- **Tests:** `tests/compiler/liveness_tests.scm` for liveness over structured statements and which
+  locals a set holds; `tests/compiler/emit_tests.scm` for the numbered sites, the stub's text and
+  the form made later; `tests/compiler/driver_tests.scm`, made late only beside the program;
+  `tests/tiers/late_twin_tests.scm`, in both tiers, frames resumed through forms made late -- free
+  variables, one assigned, two closures sharing a form, a rest parameter, a capture again once
+  resumed, a tail call to its own global, a `letrec` procedure calling itself by name. The whole
+  suite passes in Node (10,332) and in headless Chrome (9,789).
+
+JavaScript under `src/` since `ee75893` (`npm run audit:languages -- ee75893`): +47 -11, all of it
+allowed. `src/compiler/host.js`, `instantiate-late-twin`: code generation (`new Function`).
+`src/compiler/runtime.js`, `lateTwin` and `setLateTwinMaker`, replacing `captureWithoutResume`:
+`runtime.js`, and they only call the compiler's Scheme. `src/compiler/lowering.js`: the door into
+the compiler, handing the runtime the compiler's `make-late-twin`. Scheme +657 -146.
