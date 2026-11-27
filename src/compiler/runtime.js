@@ -600,7 +600,10 @@ export function flush(procedure, args) {
  * Compiled procedures signal a tail call they do not make directly (see
  * `stack`) by returning the interpreter's own `TailCall`, which is why an
  * interpreted procedure and a compiled one are interchangeable at a call site
- * in either direction.
+ * in either direction. One that carries an expression rather than a procedure
+ * -- what `call/cc`, `dynamic-wind` and the other control primitives answer
+ * with -- is evaluated by the interpreter in progress (`callForeign` in
+ * values.js).
  *
  * @param {TailCall} pending - The pending call.
  * @returns {*} The callee's result, which may itself be a `TailCall`.

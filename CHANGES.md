@@ -17362,3 +17362,30 @@ comments.
 - `library_loader.js` (+4 -3): an export renamed.
 
 Scheme +228 -24: the rule, in `library_system.scm`, and the compiler's warning port.
+
+# The control primitives as values in compiled code (2026-11-27)
+
+Task 153 of `docs/compiler_plan.md`, a fault met while investigating 137 and older than it.
+
+- **The fault (R179).** `call/cc`, `dynamic-wind`, `call-with-values`, `with-exception-handler` and
+  `eval` answer a call with an expression for the interpreter to evaluate. A procedure naming one
+  is left interpreted, but one reached as a value -- given to `map`, which the shipped libraries'
+  table has compiled, or applied by a procedure the tier compiled -- was called by compiled code,
+  which runs a pending call by calling its procedure: `(map with-exception-handler ...)` threw a
+  JavaScript `TypeError` in the CLI.
+- **The fix.** Such an expression is evaluated in a run nested in the run in progress, as an
+  interpreted closure's raw entry runs its body, wherever code that is not the interpreter meets
+  one: compiled code and the drivers, through `callForeign`, and a primitive settling a tail call,
+  through `settleTailCalls`, which used to hand the expression back as though it were a value
+  (`runPendingExpression` in `src/core/interpreter/values.js`). `eval`'s is evaluated in its
+  environment (`runWithSentinel` takes one). The record of the run in progress moved to
+  `values.js`, beside `methodReceiver`, so that both modules reach it.
+- **Not timed:** code generation is unchanged, and calls of JavaScript functions with no raw entry
+  test the callee's type once more.
+- **Tests:** `tests/tiers/control_values_tests.scm`, in both tiers: each primitive given to `map`,
+  `vector-map` and a procedure the tier compiled, an escape through a wind, a continuation re-entered
+  after `map` returned, a handler escaping and one raising to a guard. Node 10,496 passed, 0 failed;
+  browser (headless Chrome 157) 9,958 passed, 0 failed.
+
+JavaScript under `src/` since `b7dfc3b`: +82 -33, the evaluator -- running an expression for code
+that is not the interpreter -- in `values.js` and `interpreter.js`, and a comment in `runtime.js`.

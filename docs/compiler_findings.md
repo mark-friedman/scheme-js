@@ -4548,3 +4548,24 @@ it on the seed's, runs the rest of the form once too. `tests/tiers/continuation_
 from inside a shared procedure in both tiers; `tests/functional/shared_libraries_tests.js` escapes
 from one called by `callSchemeProcedure`, and stops at a breakpoint in `with-output-to-file`'s
 thunk.
+
+**R179. A procedure that names a control primitive is left interpreted, so compiled code never
+holds the expression such a primitive answers with: false of one reached as a value.**
+
+Believed since the control globals were first declined (`control-globals` in `src/compiler/ir.scm`):
+`call/cc`, `dynamic-wind`, `call-with-values`, `with-exception-handler` and `eval` answer a call
+with an expression for the interpreter to evaluate, and since a procedure that names one is never
+compiled, only the interpreter would ever be given that answer; `settleTailCalls` said as much,
+returning such a call "as it arrived". But naming is not the only way to reach a procedure. Given
+to `map`, which the shipped libraries' table has compiled, or applied by a procedure the tier
+compiled, each was called by compiled code, which runs a pending call by calling its procedure
+(`step` in `src/compiler/runtime.js`), and an expression is none: `(map with-exception-handler
+...)` threw a JavaScript `TypeError` in the CLI, in both tiers, since before task 137. Met while
+investigating 137 (R178).
+
+*Consequence:* an expression in a pending call's place is evaluated in a run nested in the run in
+progress, as an interpreted closure's raw entry runs its body, wherever code that is not the
+interpreter meets one -- compiled code, a driver, a primitive settling a tail call
+(`runPendingExpression` in `src/core/interpreter/values.js`); a continuation captured in it passes
+out through the compiled frames beneath. `tests/tiers/control_values_tests.scm` gives each primitive
+to `map`, `vector-map` and a procedure the tier compiled, escapes and re-entries included.

@@ -694,10 +694,9 @@ export class TailCall {
  * the program failed with "port is closed" -- which is what the `read1`
  * benchmark did under the compiler tier while passing under the interpreter.
  *
- * Only a `TailCall` naming a procedure can be continued here. One carrying an
- * expression for the interpreter to evaluate cannot be, since a primitive has
- * no evaluator; it is returned as it arrived, which is what happened before
- * this existed.
+ * A `TailCall` carrying an expression for the interpreter to evaluate --
+ * what `call/cc` and the other control primitives answer with -- is evaluated
+ * in a run of the interpreter in progress (`runPendingExpression`).
  *
  * @param {*} result - What the procedure returned.
  * @returns {*} The settled value.
@@ -708,13 +707,49 @@ export function settleTailCalls(result) {
     // moves compiled frames to the heap stack.
     const flush = suspendFlush();
     try {
-        while (result instanceof TailCall && typeof result.func === 'function') {
-            result = callWithSchemeValues(result.func, result.args || []);
+        while (result instanceof TailCall) {
+            result = typeof result.func === 'function'
+                ? callWithSchemeValues(result.func, result.args || [])
+                : runPendingExpression(result.func, result.args);
         }
     } finally {
         restoreFlush(flush);
     }
     return result;
+}
+
+/**
+ * Evaluates the expression a pending call carries, for code that is not the
+ * interpreter: compiled code stepping a call it was given, a driver of
+ * compiled code, a primitive settling a tail call. Five primitives answer a
+ * call with an expression for the interpreter rather than a value --
+ * `call/cc` and `call-with-current-continuation`, `dynamic-wind`,
+ * `call-with-values`, `with-exception-handler` and `eval`
+ * (src/core/primitives/control.js, exception.js) -- since what they do is the
+ * interpreter's: its frames, its handlers, its winds. A procedure that names
+ * one is left interpreted, but one reached as a value, given to `map` or
+ * applied, is called by compiled code all the same.
+ *
+ * It is evaluated in a run nested in the run in progress, as an interpreted
+ * closure's raw entry runs its body: compiled code beneath may pass on a
+ * continuation captured in it, which then holds its frames, and a JavaScript
+ * caller beneath -- a primitive, with its frames kept from moving -- has the
+ * run finish the capture.
+ *
+ * @param {Object} expression - The expression, an analyzed node.
+ * @param {Object|null} env - The environment to evaluate it in, which only
+ *   `eval`'s has; the global one otherwise.
+ * @returns {*} Its value, a Scheme value, or the unwind sentinel.
+ * @throws {SchemeError} If no run is in progress, as in a program built ahead
+ *   of time, which has no interpreter.
+ */
+function runPendingExpression(expression, env) {
+    const interpreter = innermostRun.v;
+    if (interpreter === null) {
+        throw new SchemeError('a control primitive was called as a value where no interpreter runs');
+    }
+    return interpreter.runWithSentinel(expression, methodReceiver.v,
+        { jsAutoConvert: 'raw', compiledBoundary: true, env: env ?? undefined });
 }
 
 /**
@@ -789,11 +824,17 @@ export function callWithSchemeValues(fn, args) {
  * not move to the heap while it runs, since a compiled procedure it calls back
  * would find no interpreter beneath it to finish the move.
  *
- * @param {Function} fn - The callee.
- * @param {Array<*>} args - Scheme values.
+ * What a pending call carries in a callee's place may be an expression rather
+ * than a function, one of the control primitives' (`runPendingExpression`);
+ * its arguments are then the environment to evaluate it in, or null.
+ *
+ * @param {Function|Object} fn - The callee, or a pending call's expression.
+ * @param {Array<*>|Object|null} args - Scheme values, or the expression's
+ *   environment.
  * @returns {*} Its result.
  */
 export function callForeign(fn, args) {
+    if (typeof fn !== 'function') return runPendingExpression(fn, args);
     if (fn[SCHEME_CONTINUATION] === true) return invokeWithSchemeValues(fn, args);
     if (isSchemePrimitive(fn)) return fn(...args);
     const flush = suspendFlush();
@@ -829,6 +870,19 @@ export function takesSchemeValues(f) {
  * @type {{v: *}}
  */
 export const methodReceiver = { v: undefined };
+
+/**
+ * The interpreter whose run is the innermost of the runs in progress, of any
+ * interpreter, or null when none is: where a call into an interpreter that
+ * joins the run in progress is made (`Interpreter.joinsRunInProgress`), and
+ * where an expression a pending call carries is evaluated for code that is
+ * not the interpreter (`runPendingExpression`). Code compiled code is running
+ * for JavaScript counts as a run (`Interpreter.callCompiledEntry`), and an
+ * asynchronous run is in progress across its waits, as its depth counts it.
+ * Each run sets it for as long as it runs, and puts back what it found.
+ * @type {{v: (Object|null)}}
+ */
+export const innermostRun = { v: null };
 
 /**
  * Calls a procedure for which `takesSchemeValues` holds, from a primitive that

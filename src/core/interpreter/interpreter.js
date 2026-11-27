@@ -1,4 +1,4 @@
-import { Values, isSchemeClosure, callSchemeProcedure, registerGlobalEnvironment, methodReceiver } from './values.js';
+import { Values, isSchemeClosure, callSchemeProcedure, registerGlobalEnvironment, methodReceiver, innermostRun } from './values.js';
 import { LiteralNode, TailAppNode, DefineNode, ANS, CTL, ENV, FSTACK, RaiseNode } from './ast.js';
 import { SchemeError } from './errors.js';
 import { CaptureUnwind, UNWIND, completeCapture, unwinding, compiledStack, flushState, restoreFlush, beginStepAgain, openCompiledSegment, enterRun, leaveRun } from './unwind.js';
@@ -190,16 +190,6 @@ class SentinelResult {
     this.value = value;
   }
 }
-
-/**
- * The interpreter whose run is the innermost of the runs in progress, of any
- * interpreter, or null when none is: where a call into an interpreter that
- * joins the run in progress is made (`joinsRunInProgress`). Code compiled code
- * is running for JavaScript counts as a run (`callCompiledEntry`), and an
- * asynchronous run is in progress across its waits, as its depth counts it.
- * @type {Interpreter|null}
- */
-let innermostRun = null;
 
 /**
  * The core Scheme interpreter.
@@ -431,8 +421,8 @@ export class Interpreter {
       && initialStack[initialStack.length - 1].compiledBoundary === true;
     // No driver beneath this run takes a continuation by a jump through it.
     const driver = enterRun();
-    const outerRun = innermostRun;
-    innermostRun = this;
+    const outerRun = innermostRun.v;
+    innermostRun.v = this;
     // A run JavaScript started on an interpreter that joins the run in
     // progress, while another interpreter's is, is nested in that one, as a
     // run of that interpreter would be (`nestedInAnother`).
@@ -572,7 +562,7 @@ export class Interpreter {
       restoreFlush(flush);
       this.unwindsOut = unwindsOut;
       leaveRun(driver);
-      innermostRun = outerRun;
+      innermostRun.v = outerRun;
       this.nestedInAnother = nestedInAnother;
       methodReceiver.v = receiver;
       // A run at the top level ended: the debugger lets go of its calls, and
@@ -600,7 +590,7 @@ export class Interpreter {
    * @returns {Interpreter}
    */
   callHost() {
-    return this.joinsRunInProgress && innermostRun !== null ? innermostRun : this;
+    return this.joinsRunInProgress && innermostRun.v !== null ? innermostRun.v : this;
   }
 
   /**
@@ -611,7 +601,9 @@ export class Interpreter {
    *
    * @param {Executable} ast - The AST to execute.
    * @param {*} [thisContext] - The value for the 'this' register.
-   * @param {Object} [options={}] - Options for unpacking the result.
+   * @param {Object} [options={}] - Options for unpacking the result;
+   *   `compiledBoundary`, true when compiled code called; and `env`, the
+   *   environment to run in, the global one by default.
    * @returns {*} The result of the computation.
    */
   runWithSentinel(ast, thisContext = undefined, options = {}) {
@@ -629,7 +621,7 @@ export class Interpreter {
       new SentinelFrame(options.compiledBoundary === true && compiledStack.flushable,
         options.compiledBoundary === true && compiledStack.refusesCapture)
     ];
-    return this.run(ast, this.globalEnv, stackWithSentinel, thisContext, options);
+    return this.run(ast, options.env ?? this.globalEnv, stackWithSentinel, thisContext, options);
   }
 
   /**
@@ -665,19 +657,19 @@ export class Interpreter {
       // The code runs as a run of this interpreter would, inside whatever
       // called it.
       this.depth++;
-      const outerRun = innermostRun;
-      innermostRun = this;
+      const outerRun = innermostRun.v;
+      innermostRun.v = this;
       try {
         result = raw(...args);
       } catch (e) {
         restoreFlush(flush);
         this.depth--;
-        innermostRun = outerRun;
+        innermostRun.v = outerRun;
         return this.runWithSentinel(new CompiledEntryRemainder('throw', e), thisContext);
       }
       restoreFlush(flush);
       this.depth--;
-      innermostRun = outerRun;
+      innermostRun.v = outerRun;
       if (result === UNWIND) return this.runWithSentinel(new CompiledEntryRemainder('unwind', null), thisContext);
       if (result instanceof TailCall) return this.runWithSentinel(new CompiledEntryRemainder('tail', result), thisContext);
       return unpackForJs(result);
@@ -826,8 +818,8 @@ export class Interpreter {
     const unwindsOut = this.unwindsOut;
     this.unwindsOut = false;
     const driver = enterRun();
-    const outerRun = innermostRun;
-    innermostRun = this;
+    const outerRun = innermostRun.v;
+    innermostRun.v = this;
     const receiver = methodReceiver.v;
     methodReceiver.v = undefined;
 
@@ -929,7 +921,7 @@ export class Interpreter {
       restoreFlush(flush);
       this.unwindsOut = unwindsOut;
       leaveRun(driver);
-      innermostRun = outerRun;
+      innermostRun.v = outerRun;
       methodReceiver.v = receiver;
       // A run at the top level ended: the debugger lets go of its calls, and
       // of a step still in progress, which the next run would otherwise stop at
