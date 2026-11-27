@@ -2373,8 +2373,10 @@
 ;;  */
 (define (self-loop-test form fn)
   (let ((cell (entry-way-back-cell form))
-        (same (js "(" fn " === " (procedure-value-name form) " || "
-                  fn "?.[" (runtime form '$RAW) "] === " (procedure-name form) ")")))
+        ;; Named as locals are, so that a nested procedure's frames save
+        ;; them where the test follows (`captured-by-frames`).
+        (same (js "(" fn " === " (string->symbol (procedure-value-name form)) " || "
+                  fn "?.[" (runtime form '$RAW) "] === " (string->symbol (procedure-name form)) ")")))
     (if cell
         (js same " && " (runtime form cell) ".which === false")
         same)))
@@ -3749,7 +3751,8 @@
          (slots (delete-duplicates
                   (append (remove unshared-temporary? (reverse (form-declared form)))
                           (map (lambda (p) (js-local form p)) (lambda-params ir))
-                          (if rest (list (js-local form rest)) '()))
+                          (if rest (list (js-local form rest)) '())
+                          (captured-by-frames form))
                   eq?))
          (aliases (if (form-lazy-rest form)
                       (list (cons (car (rest-list form)) (js-local form (form-lazy-rest form))))
@@ -3766,6 +3769,27 @@
 ;;  */
 (define site-counts (make-weak-table))
 (define site-frames (make-weak-table))
+
+;; /**
+;;  * What a nested procedure's frames save besides its own locals: what its
+;;  * factory gives its function -- its free variables and the `letrec` names
+;;  * it binds itself by -- and the procedure and its fast form, which a tail
+;;  * call through a global to itself is compared with (`self-loop-test`).
+;;  * Its resumable form is the unit's, one for every closure of it, so finds
+;;  * them in the frame it resumes rather than around it. The unit's own
+;;  * procedure has none: its resumable form is beside it.
+;;  * @param {form} form - Either form's emission.
+;;  * @returns {list} Their JavaScript names, as symbols.
+;;  */
+(define (captured-by-frames form)
+  (if (string=? (form-path form) "")
+      '()
+      (let ((plan (plan-of form))
+            (lam (form-ir form)))
+        (append (map (lambda (v) (js-local form v))
+                     (append (plan-free-of plan lam) (plan-self-of plan lam)))
+                (list (string->symbol (procedure-value-name form))
+                      (string->symbol (procedure-name form)))))))
 
 ;; /**
 ;;  * Whether a local is one of the temporaries only the fast form has, for the
@@ -3908,12 +3932,18 @@
 ;;  * name.
 ;;  *
 ;;  * It takes no argument list: everything, a rest parameter included, arrives
-;;  * in the frame `$f`. Generated after the fast form, it resumes each of the
-;;  * fast form's suspension points at the block of the number the fast form
-;;  * gave it (`resume-block!`), its other blocks numbered after those, and
-;;  * checks that a frame the fast form saves there holds every local it reads
-;;  * (`check-frames!`). Restoring names every local; one that was not saved
-;;  * comes back undefined, which is safe because it is dead there.
+;;  * in the frame `$f`, and for a nested procedure, whose resumable form is
+;;  * the unit's, made once for all its closures, so do its free variables and
+;;  * itself (`captured-by-frames`). Generated after the fast form, it resumes
+;;  * each of the fast form's suspension points at the block of the number the
+;;  * fast form gave it (`resume-block!`), its other blocks numbered after
+;;  * those, and saves at each the frame the fast form saves there, which holds
+;;  * at least what it reads where it resumes: made later, it checks that
+;;  * (`check-frames!`), and made with its fast form, it checks only where the
+;;  * frames are to be checked (`check-resumable-frames!`), since the check is
+;;  * a liveness of its own, which made builds 2.5% longer. Restoring names
+;;  * every local; one that was not saved comes back undefined, which is safe
+;;  * because it is dead there.
 ;;  *
 ;;  * @param {string} name - The JavaScript name it is bound to.
 ;;  * @param {string} shown - The name it shows as, as a JavaScript string
@@ -3942,16 +3972,12 @@
            (rest (lambda-rest ir))
            (slots (delete-duplicates (append (reverse (form-declared form))
                                              (map (lambda (p) (js-local form p)) (lambda-params ir))
-                                             (if rest (list (js-local form rest)) '()))
-                                     eq?))
-           (live (live-in blocks))
-           (numbered (numbered-locals (liveness-numbering live) slots))
-           (sites (reverse (form-sites form))))
-      (set-form-frames! form
-        (map (lambda (site)
-               (cons (cdr site) (members numbered (vector-ref (liveness-live live) (cdr site)))))
-             sites))
-      (check-frames! form)
+                                             (if rest (list (js-local form rest)) '())
+                                             (captured-by-frames form))
+                                     eq?)))
+      (set-form-frames! form (or (weak-table-ref site-frames ir) '()))
+      (if (or (pair? late) frames-checked?)
+          (check-frames! form blocks slots))
       (let ((names (string-join (map symbol->string slots) ", "))
             (cases (let number ((blocks blocks) (i 0))
                      (if (null? blocks)
@@ -3976,32 +4002,57 @@
 
 ;; /**
 ;;  * The locals a frame suspended at a resume block saves.
-;;  * @param {form} form - A twin emission, after liveness.
-;;  * @param {integer} block - The resume block.
-;;  * @returns {list} The locals, in declaration order.
+;;  * @param {form} form - An emission, its frames found.
+;;  * @param {integer} block - The resume block, the suspension point's number.
+;;  * @returns {list} The locals.
 ;;  */
 (define (form-frame form block)
   (cond ((assv block (form-frames form)) => cdr) (else '())))
 
 ;; /**
 ;;  * Raises unless each frame the fast form saves holds every local the
-;;  * resumable form reads where it resumes that frame: the frames are found
-;;  * apart, the fast form's over its own statements, and a local one missed
-;;  * would come back undefined where it is read. Saving more is only larger.
-;;  * Like `check-temporaries!`, a failure is the compiler's.
-;;  * @param {form} form - The resumable form's emission, after liveness.
+;;  * resumable form reads where it resumes that frame, by a liveness over the
+;;  * resumable form's own blocks: the frames are found over the fast form's
+;;  * statements, and a local they missed would come back undefined where it is
+;;  * read. Saving more is only larger. Like `check-temporaries!`, a failure is
+;;  * the compiler's.
+;;  * @param {form} form - The resumable form's emission, its frames the fast
+;;  *   form's.
+;;  * @param {list} blocks - Its blocks' statements, in order.
+;;  * @param {list} slots - The locals it restores.
 ;;  * @returns {unspecified}
 ;;  */
-(define (check-frames! form)
-  (for-each (lambda (site)
-              (let ((missing (remove (lambda (local) (memq local (cdr site)))
-                                     (form-frame form (car site)))))
-                (if (pair? missing)
-                    (error (string-append "emit: a frame the fast form of " (form-name form)
-                                          " saves at its suspension point "
-                                          (number->string (car site)) " lacks "
-                                          (string-join (map symbol->string missing) ", "))))))
-            (or (weak-table-ref site-frames (form-ir form)) '())))
+(define (check-frames! form blocks slots)
+  (let* ((live (live-in blocks))
+         (numbered (numbered-locals (liveness-numbering live) slots)))
+    (for-each (lambda (site)
+                (let* ((block (cdr site))
+                       (frame (form-frame form block))
+                       (missing (remove (lambda (local) (memq local frame))
+                                        (members numbered (vector-ref (liveness-live live) block)))))
+                  (if (pair? missing)
+                      (error (string-append "emit: a frame the fast form of " (form-name form)
+                                            " saves at its suspension point "
+                                            (number->string block) " lacks "
+                                            (string-join (map symbol->string missing) ", "))))))
+              (form-sites form))))
+
+;; /**
+;;  * Whether a resumable form made with its fast form checks the frames the
+;;  * fast form saves (`check-frames!`). One made later always does: it is
+;;  * made seldom, and the check is cheap beside making it.
+;;  */
+(define frames-checked? #f)
+
+;; /**
+;;  * Has every resumable form made from now on check the frames the fast form
+;;  * saves: what the build steps that make the prebuilt tables ask, so that the
+;;  * libraries' every procedure is checked as the tests run, and the compiler's
+;;  * harnesses.
+;;  * @returns {unspecified}
+;;  */
+(define (check-resumable-frames!)
+  (set! frames-checked? #t))
 
 ;; /**
 ;;  * Blocks sorted by number, which run from zero with none missing: each of
@@ -4045,13 +4096,19 @@
         factory)))
 
 ;; /**
-;;  * A nested procedure as a factory over its free variables. Both forms go
-;;  * inside, and what the factory returns is the procedure made over the fast
-;;  * form, which faces JavaScript with the fast form as its raw entry
-;;  * (`markProcedure` in `src/compiler/runtime.js`). A `letrec`
-;;  * name the procedure refers to only itself by is declared here and assigned
-;;  * before returning, so the recursive call resolves lexically -- a named
-;;  * `let` is this shape, and usually a hot loop.
+;;  * A nested procedure as a factory over its free variables, which makes its
+;;  * fast form and the procedure over it, facing JavaScript with the fast form
+;;  * as its raw entry (`markProcedure` in `src/compiler/runtime.js`). A
+;;  * `letrec` name the procedure refers to only itself by is declared here and
+;;  * assigned before returning, so the recursive call resolves lexically -- a
+;;  * named `let` is this shape, and usually a hot loop.
+;;  *
+;;  * Its resumable form is the unit's, made once rather than with each
+;;  * closure, since a closure is made as often as the code making it runs: it
+;;  * finds what the factory gives the fast form in the frames the fast form
+;;  * saves (`captured-by-frames`). It goes among the unit's items here, before
+;;  * the factory, or its stub where it is made later (`late-stub`). One that
+;;  * never suspends has none.
 ;;  * @param {unit} u - The unit.
 ;;  * @param {string} factory - The factory's name.
 ;;  * @param {string} proc - The procedure's name.
@@ -4070,20 +4127,19 @@
          ;; The fast form first: it numbers the points it suspends at, which
          ;; the twin resumes at.
          (fast (fast-form proc shown lam u path))
-         (twin (if (unit-late u)
-                   (late-stub u proc shown lam path (append params own))
-                   (twin-form (string-append proc "$r") shown lam u path)))
+         (twin (cond ((zero? (weak-table-ref site-counts lam)) #f)
+                     ((unit-late u) (late-stub u proc shown lam path))
+                     (else (twin-form (string-append proc "$r") shown lam u path))))
          (value (string-append proc "$js"))
          (items (append
                   (if (null? own) '() (list (string-append "let " (string-join own ", ") ";")))
                   (list (vector "" fast)
                         (string-append "const " value " = R.markProcedure(" proc ", "
                                        (js-string (or (lambda-name lam) "anonymous")) ", E"
-                                       (if (lambda-rest lam) ", true" "") ");")
-                        (vector "" twin)
-                        (string-append value ".$resume = " proc "$r;"))
+                                       (if (lambda-rest lam) ", true" "") ");"))
                   (map (lambda (self) (string-append self " = " value ";")) own)
                   (list (string-append "return " value ";")))))
+    (if twin (set-unit-factories! u (cons (in-enclosing-scopes u lam twin) (unit-factories u))))
     (cons (string-append "function " factory "(" (string-join params ", ") ") {")
           (in-enclosing-scopes u lam (list (vector "  " items) "}")))))
 
@@ -4187,7 +4243,7 @@
          (fast (fast-form "$proc" key ir u ""))
          (twin (begin (if late (set-late-unit-unit! late u))
                       (if late
-                          (late-stub u "$proc" key ir "" '())
+                          (late-stub u "$proc" key ir "")
                           (twin-form "$proc$r" key ir u ""))))
          (accessors (global-accessors u))
          (prelude (runtime-prelude (unit-runtime u)))
@@ -4254,14 +4310,15 @@
 ;; generate the resumable form from the IR the unit kept, and calls it, then
 ;; and every time after (`R.lateTwin`, `make-late-twin` in driver.scm).
 ;;
-;; The resumable form made later is a function of its own, outside the
-;; factory around the procedure, so it is given what it would find there:
-;; the stub, the procedure and its fast form, by which it saves frames and
-;; loops to itself, and the procedure's free variables, as arguments each
-;; time; and once, as it is made, the unit's runtime and environment, its
-;; nested procedures' factories, and a constant pool of its own. It declares
-;; its own cells of the globals it reads, which are the same cells, and the
-;; constructors of the frames it saves.
+;; The resumable form made later is a function of its own, outside the unit,
+;; so it is given what it would find there: the stub, by which it saves
+;; frames, and for the unit's own procedure the procedure and its fast form,
+;; to which it loops, as arguments each time -- a nested procedure's
+;; resumable form finds its closure's in the frame, as one made with its fast
+;; form does (`captured-by-frames`) -- and once, as it is made, the unit's
+;; runtime and environment, its nested procedures' factories, and a constant
+;; pool of its own. It declares its own cells of the globals it reads, which
+;; are the same cells, and the constructors of the frames it saves.
 ;;
 ;; Only where the compiler runs beside the code: the prebuilt tables and a
 ;; program built ahead of time keep every resumable form, made with its fast
@@ -4273,9 +4330,9 @@
 ;;  * needed, and what making one needs.
 ;;  * @property {unit} unit - The unit, its code generated.
 ;;  * @property {list} procedures - Each procedure, the latest first, as
-;;  *   (lam name shown path captured): its lambda IR node, its fast form's
+;;  *   (lam name shown path given): its lambda IR node, its fast form's
 ;;  *   name, the name it shows as, its place in the tree of procedures, and the
-;;  *   names of what its factory gives it.
+;;  *   names of what its stub gives it (`late-stub`).
 ;;  * @property {string} url - Where the unit's code says it comes from
 ;;  *   (`source-url` in driver.scm), which its resumable forms' extends.
 ;;  */
@@ -4289,33 +4346,25 @@
 ;; /**
 ;;  * The stub in a procedure's resumable form's place, which makes the
 ;;  * resumable form the first time it is called and calls it with what it
-;;  * needs from around the stub. `$T` and the procedure's number keep it,
-;;  * once made, for every closure of the procedure.
-;;  *
-;;  * Of the procedure's own functions the stub names only the one facing
-;;  * JavaScript, and reads the stub itself and the fast form from it (its
-;;  * `$resume` and raw entry): each function a closure's stub names, the
-;;  * factory has to keep in the context its closures share, not in a
-;;  * register, and naming all three made a closure 1.25 times as dear to make
-;;  * (`closures` in benchmarks/run_codegen.js).
+;;  * needs from around the stub: the stub itself, which the frames it saves
+;;  * name, and for the unit's own procedure, the procedure and its fast form.
+;;  * A nested procedure's resumable form finds those of its closure in the
+;;  * frame (`captured-by-frames`), so its stub is the unit's, one for every
+;;  * closure. `$T` and the procedure's number keep the form once made.
 ;;  * @param {unit} u - The unit.
 ;;  * @param {string} proc - The procedure's fast form's name.
 ;;  * @param {string} shown - The name it shows as, a JavaScript string literal.
 ;;  * @param {list} lam - Its lambda IR node.
 ;;  * @param {string} path - Its place in the tree of procedures.
-;;  * @param {list} captured - The names its factory gives it, free variables
-;;  *   and its own `letrec` names.
 ;;  * @returns {list} Its items.
 ;;  */
-(define (late-stub u proc shown lam path captured)
+(define (late-stub u proc shown lam path)
   (let* ((late (unit-late u))
          (index (length (late-unit-procedures late)))
          (cache (string-append "$T" (number->string index)))
-         (value (string-append proc "$js"))
-         (given (append (list (string-append value ".$resume") value
-                              (string-append value "[" (unit-runtime-name u '$RAW) "]"))
-                        captured)))
-    (set-late-unit-procedures! late (cons (list lam proc shown path captured) (late-unit-procedures late)))
+         (given (cons (string-append proc "$r")
+                      (if (string=? path "") (list (string-append proc "$js") proc) '()))))
+    (set-late-unit-procedures! late (cons (list lam proc shown path given) (late-unit-procedures late)))
     (list (string-append "const " proc "$r = { " shown ": function ($pc, $f, $r) { return (" cache " ?? ("
                          cache " = R.lateTwin($L, " (number->string index) ", E, $F)))($pc, $f, $r, "
                          (string-join given ", ") "); } }[" shown "];"))))
@@ -4358,8 +4407,7 @@
          (lam (car entry))
          (proc (cadr entry))
          (twin (twin-form (string-append proc "$r") (caddr entry) lam u (cadddr entry)
-                          (append (list (string-append proc "$r") (string-append proc "$js") proc)
-                                  (list-ref entry 4)))))
+                          (list-ref entry 4))))
     (if (pair? (unit-factories u))
         (error "emit: a resumable form made later met a procedure its unit had not made" proc))
     (let* ((factories (map cdr (unit-emitted u)))

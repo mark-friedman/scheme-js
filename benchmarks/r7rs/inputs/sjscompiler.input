@@ -4,4 +4,4 @@
 ;;; compiler gives them. Made by benchmarks/r7rs/sjscompiler/make.scm.
 1
 "inputs/sjscompiler.data"
-(61 355259 895150)
+(61 355285 699359)

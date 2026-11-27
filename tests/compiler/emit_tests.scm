@@ -928,28 +928,43 @@
   (define nested '(define (f x y) (lambda (z) (set! y (+ y 1)) (list x y (g z)))))
   (test "the unit has a stub in each resumable form's place, and no resumable form" '(#t #t #f)
         (let ((text (car (late-unit-of nested))))
-          (list (has? text "$fn0$r = { \"anonymous\": function ($pc, $f, $r) { return ($T0 ?? ($T0 = R.lateTwin($L, 0, E, $F)))($pc, $f, $r, $fn0$js.$resume, $fn0$js, $fn0$js[$RAW], y, x); } }")
+          (list (has? text "$fn0$r = { \"anonymous\": function ($pc, $f, $r) { return ($T0 ?? ($T0 = R.lateTwin($L, 0, E, $F)))($pc, $f, $r, $fn0$r); } }")
                 (has? text "const $F = { $mk$fn0 };")
                 (has? text "switch ($pc)"))))
-  ;; The first point is the call of `+`, which is not inlined here.
+  (test "a nested procedure's stub is the unit's, made once, not its factory's" '(#f #t)
+        (let* ((text (car (late-unit-of nested)))
+               (start (string-contains text "function $mk$fn0"))
+               (factory (substring text start (+ (string-contains text "\n}" start) 2))))
+          (list (has? factory "$fn0$r =") (has? text "const $fn0$r ="))))
+  ;; The first point is the call of `+`, which is not inlined here. A nested
+  ;; procedure's frames save its free variables too, which its resumable
+  ;; form, outside its factory, finds in them.
   (test "the fast form saves at each suspension point what is live after it" '(#t #t)
         (let ((text (car (late-unit-of nested))))
-          (list (has? text "R.reify($fn0$r, 1, new $S0(z))")
-                (has? text "R.reify($fn0$r, 2, new $S1($t3, $t4))"))))
-  (test "the resumable form made later takes what the stub gives it, and is returned" '(#t #t #t #t)
+          (list (has? text "R.reify($fn0$r, 1, new $S0(z, y, x))")
+                (has? text "R.reify($fn0$r, 2, new $S1($t3, $t4, x))"))))
+  (test "the resumable form made later takes the stub, and finds the rest in the frame" '(#t #t #t #t #t)
         (let* ((late (cdr (late-unit-of nested)))
                (text (car (late-twin-code late 0))))
-          (list (has? text "function ($pc, $f, $r, $fn0$r, $fn0$js, $fn0, y, x)")
+          (list (has? text "function ($pc, $f, $r, $fn0$r)")
+                (has? text "z, y, x, $fn0$js, $fn0 } = $f);")
                 (has? text "switch ($pc)")
                 (has? text "case 1:")
                 (has? text "return $late;"))))
+  ;; `n` is read only before the first call, by `<`, which is not inlined here.
+  (test "a procedure bound by letrec finds itself in its frames" #t
+        (let ((text (car (late-unit-of '(define (f n)
+                                          (letrec ((walk (lambda (i) (if (< i n) (cons (g i) (walk (+ i 1))) '()))))
+                                            walk))))))
+          (has? text "new $S0(i, walk)")))
   (test "and saves its own frames as the stub, with constructors of its own" '(#t #t)
         (let ((text (car (late-twin-code (cdr (late-unit-of nested)) 0))))
           (list (has? text "R.reify($fn0$r, 1, new $S0(")
                 (has? text "function $S0("))))
-  ;; The nested procedure is the first numbered, and the procedure itself the second.
+  ;; The nested procedure never suspends, so has no resumable form, and the
+  ;; procedure itself is the first numbered.
   (test "a procedure making a procedure once resumed takes its factory from the unit's" '(#t #t)
-        (let ((text (car (late-twin-code (cdr (late-unit-of '(define (f x) (list (g x) (lambda () x))))) 1))))
+        (let ((text (car (late-twin-code (cdr (late-unit-of '(define (f x) (list (g x) (lambda () x))))) 0))))
           (list (has? text "} = F;") (has? text "$mk$fn"))))
   (test "a loop that is not inlined jumps to its resumable form's first block, made later" #t
         (let ((late (cdr (late-unit-of '(define (f n) (let loop ((i 0)) (if (< i n) (loop (+ i 1)) loop)))))))
@@ -960,3 +975,29 @@
                (text (car (generate-unit (lowered-ir lowered) (lowered-globals lowered)
                                          (lowered-library-globals lowered) "f" '()))))
           (list (has? text "switch ($pc)") (has? text "R.lateTwin")))))
+
+(test-group "a nested procedure's resumable form, made once for its lambda"
+  ;; Generated with every resumable form made with its fast form, as the
+  ;; prebuilt tables and builds ahead of time make them.
+  (define (unit-of definition)
+    (let ((lowered (lower-lambda (analyze-lambda definition))))
+      (car (generate-unit (lowered-ir lowered) (lowered-globals lowered)
+                          (lowered-library-globals lowered) "f" '()))))
+  (define (has? text part) (and (string-contains text part) #t))
+  (define (factory-of text)
+    (let ((start (string-contains text "function $mk$fn0")))
+      (substring text start (+ (string-contains text "\n}" start) 2))))
+  (define nested '(define (f x y) (lambda (z) (set! y (+ y 1)) (list x y (g z)))))
+  (test "it is the unit's, outside the factory, which makes only the procedure" '(#t #f #f)
+        (let ((text (unit-of nested)))
+          (list (has? text "const $fn0$r = { \"anonymous\": function ($pc, $f, $r) {")
+                (has? (factory-of text) "$fn0$r =")
+                (has? (factory-of text) ".$resume"))))
+  (test "and restores the free variables from the frame, as locals of its own" '(#t #t)
+        (let ((text (unit-of nested)))
+          (list (has? text "R.reify($fn0$r, 1, new $S0(z, y, x))")
+                (has? (substring text (string-contains text "const $fn0$r") (string-length text))
+                      "z, y, x, $fn0$js, $fn0 } = $f);"))))
+  (test "a nested procedure that never suspends has none" '(#f #f)
+        (let ((text (unit-of '(define (f x) (lambda (y) (if y x y))))))
+          (list (has? text "$fn0$r") (has? text "R.reify")))))

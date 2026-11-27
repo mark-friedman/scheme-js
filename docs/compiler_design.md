@@ -241,25 +241,32 @@ the twin: it numbers the points it suspends at, in the order it meets them, and 
 at each from its own statements (`fast-frames` in `liveness.scm`), and the twin, whenever it is generated,
 resumes each point at the block of that number (`resume-block!`), its other blocks numbered after them.
 Code the tier compiles -- and anything else compiled beside the running program -- has a stub where each
-twin would be, which faces the runtime as the twin did: a saved frame names it, the procedure's
-`$resume` is it, and the re-entry counts are kept by it. Called the first time, the stub asks the
-compiler, through `R.lateTwin`, to generate the twin from the IR its unit kept (`make-late-twin` in
-`driver.scm`); the twin is then a function of its own, outside the factory around its procedure, so the
-stub gives it, at every call, what it would have found there -- itself, the procedure and its fast form,
-and the procedure's free variables -- and the unit gave it once its factories, by which it makes the
-procedures nested in it. The stub names only the procedure, and reads itself and the fast form from it,
-its `$resume` and raw entry: every function a closure's stub names, the factory keeps in the context its
-closures share rather than in a register. What is left of the stub's cost is a function more made with
-each closure -- as the twin was -- and a call more at each resume, which a closure as one function, its
-free variables saved in its frames, would take away (task 142). The prebuilt tables, programs built ahead of time and code compiled for
-DevTools keep their twins, made with the fast forms: the first two are written down once and run where
-no compiler may be loaded, and DevTools reads both forms' scopes.
+twin would be, which faces the runtime as the twin did: a saved frame names it, and the re-entry counts
+are kept by it. Called the first time, the stub asks the compiler, through `R.lateTwin`, to generate the
+twin from the IR its unit kept (`make-late-twin` in `driver.scm`); the twin is then a function of its
+own, outside its unit, so the stub gives it, at every call, itself, and for the unit's own procedure
+the procedure and its fast form, and the unit gave it once its factories, by which it makes the
+procedures nested in it. What is left of the stub's cost is a call more at each resume. The prebuilt
+tables, programs built ahead of time and code compiled for DevTools keep their twins, made with the
+fast forms: the first two are written down once and run where no compiler may be loaded, and DevTools
+reads both forms' scopes.
 
-The frames the fast form finds and those the twin's own analysis finds are not the same computation, so
-when the twin is generated it checks that each frame the fast form saves holds every local the twin reads
-where it resumes (`check-frames!`); a frame that saves more is only larger. Every library procedure and
-the compiler itself pass it, made with their fast forms, and a failure is a fault of the compiler's,
-which declines the procedure where the twin is made with it and raises where it is made late.
+**A nested procedure's twin is its lambda's, not its closure's** (task 142). A closure is made as
+often as the code making it runs, and a twin made in its factory was a second function made with each,
+over the same free variables. So the twin, or its stub, is the unit's, made once, and a nested
+procedure's frames save what its factory gives it -- its free variables, the `letrec` name it calls
+itself by -- and the procedure itself, wherever its code reads them after the call
+(`captured-by-frames` in `emit.scm`); the twin restores them with its own locals. A procedure that
+never suspends has no twin.
+
+The twin saves, when it suspends again, the frames the fast form saves, which hold at least what it
+reads. The two are found apart, the fast form's over its own statements, so a twin generated later
+checks that each frame holds every local its own liveness says it reads where it resumes
+(`check-frames!`); a frame that saves more is only larger. Made with the fast form, a twin checks only
+where the build steps that make the prebuilt tables ask it to (`check-resumable-frames!`), since the
+check is a second liveness, which made builds ahead of time 2.5% longer: so every library procedure
+and the compiler itself are checked as the tests run. A failure is a fault of the compiler's, which
+declines the procedure where the twin is made with it and raises where it is made late.
 
 One emitter produces both, in `src/compiler/emit.scm`, with a mode. Only control flow — `if`,
 calls, captures, loop heads — depends on the mode; all expression emission — inlining, global
@@ -1080,8 +1087,8 @@ does:
   resumable form (`reify` and `noteResume` in `src/core/interpreter/unwind.js`). An escape saves a
   frame and resumes it once; so does a frame moved to the heap to make room on the JavaScript
   stack. Backtracking resumes the same saved frame again and again: `btsearch` resumes its frames
-  200 times for each save. A procedure nested in another has a resumable form per closure, so its
-  counts are per closure (R91); only a top-level procedure can be switched back, and it has one.
+  200 times for each save. A procedure nested in another has one resumable form for all its
+  closures, so its counts are its lambda's; only a top-level procedure can be switched back.
 - **A procedure whose frames are resumed at least four times as often as they are saved, after a
   thousand resumes, is switched back to its interpreted closure, for good**
   (`note-resume` in `src/compiler/tier.scm`, through `switch-back-to-closure!` in

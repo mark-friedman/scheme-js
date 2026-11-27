@@ -34,6 +34,11 @@
         (scheme-js compiler build)
         (scheme-js prebuild))
 
+;; Every resumable form these tables hold checks the frames its fast form
+;; saves against a liveness of its own, which builds ahead of time are spared,
+;; so that the compiler's every procedure is checked as the tests run.
+(check-resumable-frames!)
+
 ;; /**
 ;;  * Where the compiler's files, and the libraries it imports, live.
 ;;  */
