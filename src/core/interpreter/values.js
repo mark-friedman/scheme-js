@@ -33,7 +33,10 @@ export const SCHEME_CLOSURE = Symbol.for('scheme.closure');
 export const SCHEME_CONTINUATION = Symbol.for('scheme.continuation');
 
 /**
- * Symbol used to mark JavaScript functions as Scheme-aware primitives.
+ * Symbol used to mark JavaScript functions as Scheme-aware primitives: `true`
+ * for a primitive, and for a procedure compiled code makes nested in another,
+ * which also takes and returns Scheme values, its lambda's `CompiledLambda`.
+ * Either is true, which is what a caller holding Scheme values asks.
  * @type {symbol}
  */
 export const SCHEME_PRIMITIVE = Symbol.for('scheme.primitive');
@@ -101,7 +104,8 @@ export function isSchemeContinuation(x) {
  */
 export function isSchemePrimitive(x) {
     return typeof x === 'function' && (
-        x[SCHEME_PRIMITIVE] === true ||
+        // `true`, or a nested compiled procedure's lambda (`CompiledLambda`).
+        Boolean(x[SCHEME_PRIMITIVE]) ||
         x[SCHEME_CLOSURE] === true ||
         x[SCHEME_CONTINUATION] === true
     );
@@ -149,6 +153,8 @@ export function argumentsFittedTo(proc, args) {
         return fitToParameters(args, proc.params.length, proc.restParam !== null && proc.restParam !== undefined);
     }
     if (proc.$compiled === true) return fitToParameters(args, proc[SCHEME_RAW_CALL].length, proc.$rest === true);
+    const lambda = compiledLambdaOf(proc);
+    if (lambda !== undefined) return fitToParameters(args, proc.length, lambda.rest);
     return args;
 }
 
@@ -391,6 +397,101 @@ export function createCompiledProcedure(raw, env) {
     procedure.$environment = env;
     return procedure;
 }
+
+/**
+ * How a compiled procedure shows itself to JavaScript, as its `toString`: one
+ * function for every procedure, rather than one made for each.
+ * @this {Function} The procedure.
+ * @returns {string} Its text.
+ */
+export function compiledProcedureText() {
+    const name = this.schemeName;
+    return `#<compiled-procedure${name && name !== 'anonymous' ? ' ' + name : ''}>`;
+}
+
+/**
+ * What a procedure compiled code makes nested in another is: its lambda, one
+ * for every closure of it, made with its unit (`render-factory` in
+ * src/compiler/emit.scm).
+ *
+ * Such a procedure is its fast form alone, the function compiled code calls,
+ * with this under `SCHEME_PRIMITIVE`: one property set as each closure is
+ * made, where a procedure facing JavaScript over the fast form (as
+ * `createCompiledProcedure` makes for a unit's own procedure) was a second
+ * function made with each, with six properties, which a closure made at every
+ * turn of a loop paid every turn. What faces JavaScript is made the first time
+ * the procedure crosses into JavaScript (`facingFunction`).
+ */
+export class CompiledLambda {
+    /**
+     * @param {string} name - The name its procedures show as.
+     * @param {Environment} env - The environment its unit runs in.
+     * @param {boolean} rest - Whether it has a rest parameter.
+     */
+    constructor(name, env, rest) {
+        this.name = name;
+        this.env = env;
+        this.rest = rest;
+    }
+}
+
+/**
+ * The lambda a procedure is a closure of, if it is one compiled code made
+ * nested in another (`CompiledLambda`).
+ * @param {*} x - A value.
+ * @returns {CompiledLambda|undefined}
+ */
+export function compiledLambdaOf(x) {
+    if (typeof x !== 'function') return undefined;
+    const mark = x[SCHEME_PRIMITIVE];
+    return mark instanceof CompiledLambda ? mark : undefined;
+}
+
+/**
+ * Whether a value is a procedure compiled code is, in either of its
+ * representations: one facing JavaScript over its fast form, as a unit's own
+ * procedures and the function made for a nested one as it crosses into
+ * JavaScript are (`$compiled`); or a fast form alone, as a procedure compiled
+ * code makes nested in another is (`CompiledLambda`).
+ * @param {*} x - A value.
+ * @returns {boolean}
+ */
+export function isCompiledProcedure(x) {
+    return typeof x === 'function' && (x.$compiled === true || x[SCHEME_PRIMITIVE] instanceof CompiledLambda);
+}
+
+/**
+ * The function that faces JavaScript for a procedure compiled code made
+ * nested in another: made the first time it is asked for, as a value crosses
+ * into JavaScript (`schemeToJs` in js_interop.js), and kept on the procedure,
+ * so that JavaScript sees one function for it. It is a procedure over the
+ * fast form as `createCompiledProcedure` makes one for a unit's own
+ * procedure, its plain call converting, and the fast form its raw entry, so
+ * that Scheme handed it back calls the procedure, and takes it for the
+ * procedure where it is converted back (`jsToScheme`).
+ * @param {Function} fn - The procedure.
+ * @param {CompiledLambda} lambda - Its lambda.
+ * @returns {Function}
+ */
+export function facingFunction(fn, lambda) {
+    let facing = fn[FACING_FUNCTION];
+    if (facing === undefined) {
+        facing = createCompiledProcedure(fn, lambda.env);
+        facing.$compiled = true;
+        facing.$rest = lambda.rest;
+        facing.schemeName = lambda.name;
+        facing.toString = compiledProcedureText;
+        fn[FACING_FUNCTION] = facing;
+    }
+    return facing;
+}
+
+/**
+ * Where a procedure compiled code made nested in another keeps the function
+ * that faces JavaScript for it, once made (`facingFunction`).
+ * @type {symbol}
+ */
+const FACING_FUNCTION = Symbol('facing function');
 
 /**
  * What a continuation is invoked with: nothing, one value, or several.
@@ -638,7 +739,7 @@ export function settleTailCalls(result) {
  */
 export function callSchemeProcedure(proc, args) {
     const env = proc.$compiled === true ? proc.$environment
-        : proc[SCHEME_CLOSURE] === true ? proc.env : undefined;
+        : proc[SCHEME_CLOSURE] === true ? proc.env : compiledLambdaOf(proc)?.env;
     if (env !== undefined) {
         const ast = new TailAppNode(new LiteralNode(proc), args.map((value) => new LiteralNode(value)));
         return interpreterOf(env).runWithSentinel(ast, undefined, { jsAutoConvert: 'raw' });
@@ -701,7 +802,8 @@ export function callForeign(fn, args) {
  * Whether a function takes and returns Scheme values, so that a primitive
  * calling it should pass its arguments unconverted: an interpreted closure or
  * a compiled procedure, through its raw entry, or a function marked
- * `SCHEME_PRIMITIVE` -- a primitive, a `define-class` class. A continuation is
+ * `SCHEME_PRIMITIVE` -- a primitive, a `define-class` class, a procedure
+ * compiled code made nested in another (`CompiledLambda`). A continuation is
  * excluded: its callable form is a JavaScript entry point that converts what it
  * is given.
  * @param {*} f - The value to check.
@@ -709,7 +811,7 @@ export function callForeign(fn, args) {
  */
 export function takesSchemeValues(f) {
     return typeof f === 'function' &&
-        (f[SCHEME_CLOSURE] === true || f[SCHEME_PRIMITIVE] === true || f.$compiled === true);
+        (f[SCHEME_CLOSURE] === true || Boolean(f[SCHEME_PRIMITIVE]) || f.$compiled === true);
 }
 
 /**

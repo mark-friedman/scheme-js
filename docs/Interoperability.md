@@ -179,6 +179,17 @@ was captured.
 function that takes and returns Scheme values, and its plain call converts nothing. To hand one to
 JavaScript, wrap it in a procedure: `(lambda (x) (car x))`.
 
+**A procedure crosses as JavaScript is to call it.** Wherever Scheme hands JavaScript a procedure as
+a value crosses -- an argument to a JavaScript function, a property set, a callback given to a timer,
+a promise or a `define-class` class, a procedure's result -- JavaScript gets a function it calls as
+above. A procedure that compiled code made inside another procedure is, in Scheme, a function that
+takes and returns Scheme values, as a primitive is, since that makes such a closure cheaper to make;
+what JavaScript gets for it is made the first time it crosses and kept, so JavaScript sees one
+function for it, and handed back to Scheme it is the procedure again. Where a procedure reaches
+JavaScript unconverted -- in a list JavaScript walks, a record's field, or what
+`callSchemeProcedure` returns -- JavaScript holds Scheme's own representation: call it with
+`callSchemeProcedure`, or convert it with `schemeToJs`, which gives the function to call.
+
 ### The call that converts nothing
 
 `callSchemeProcedure(proc, args)` calls a Scheme procedure with Scheme values and returns a Scheme
@@ -191,16 +202,17 @@ in Scheme. Anything else -- a primitive, a function of JavaScript's own -- is ca
 What JavaScript then holds are Scheme's own representations (*Data Mapping Strategy*, above): an
 exact integer is a JavaScript number, or a `BigInt` past ±2^53, an inexact integer a `Flonum` holding its double as
 `value`, a list a chain of `Cons` pairs ending in `null`, a newly made string a
-`SchemeString`, a character a `Char`, a symbol a `Symbol`, and several values a `Values`, whose
-`first()` is the first.
+`SchemeString`, a character a `Char`, a symbol a `Symbol`, several values a `Values`, whose
+`first()` is the first, and a procedure compiled code made inside another a function taking and
+returning Scheme values, as a primitive is.
 
 ### The conversions
 
 | function | direction | converts |
 |---|---|---|
-| `jsToScheme` | into Scheme, one level | an integral number to an exact integer: itself in the safe range, the `BigInt` of its value past it; a `BigInt` in the safe range to a number |
+| `jsToScheme` | into Scheme, one level | an integral number to an exact integer: itself in the safe range, the `BigInt` of its value past it; a `BigInt` in the safe range to a number; the function `schemeToJs` gave for a procedure to the procedure |
 | `jsToSchemeDeep` | into Scheme, throughout | the same, and an array to a vector and a plain object to a `js-object` record, recursively |
-| `schemeToJs` | out of Scheme, one level | several values to the first; an exact integer to a number, throwing beyond ±2^53; an inexact integer to its double; a rational to a number; a character or a Scheme string to a JavaScript string |
+| `schemeToJs` | out of Scheme, one level | several values to the first; an exact integer to a number, throwing beyond ±2^53; an inexact integer to its double; a rational to a number; a character or a Scheme string to a JavaScript string; a procedure compiled code made inside another to the function JavaScript calls for it |
 | `schemeToJsDeep` | out of Scheme, throughout | the same, and a vector to an array and a `js-object` record to a plain object, recursively; a list stays a list of pairs |
 
 The plain call converts its arguments with `jsToScheme`, and its result with `schemeToJsDeep`,

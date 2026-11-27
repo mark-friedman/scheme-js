@@ -23,6 +23,9 @@ import { Flonum } from '../../core/interpreter/number_representation.js';
  */
 function storable(value) {
     if (value instanceof SchemeString) return value.toString();
+    // A procedure compiled code made nested in another takes Scheme values;
+    // what JavaScript reads from the property is the function facing it.
+    if (typeof value === 'function') return schemeToJs(value);
     // An inexact integer is boxed in Scheme (number_representation.js), and
     // stored as JavaScript's double, noted so that it reads back inexact.
     if (value instanceof Flonum) return value.value;

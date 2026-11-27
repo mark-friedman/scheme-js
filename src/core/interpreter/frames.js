@@ -9,7 +9,7 @@
  */
 
 import { Executable, ANS, CTL, ENV, FSTACK, THIS } from './stepables_base.js';
-import { isSchemeClosure, isSchemeContinuation, isSchemePrimitive, TailCall, ContinuationUnwind, Values, createContinuation, createNativeContinuation, SCHEME_RAW_CALL, callWithSchemeValues, callSchemeProcedure } from './values.js';
+import { isSchemeClosure, isSchemeContinuation, isSchemePrimitive, TailCall, ContinuationUnwind, Values, createContinuation, createNativeContinuation, SCHEME_RAW_CALL, isCompiledProcedure, callWithSchemeValues, callSchemeProcedure } from './values.js';
 import { registerFrames, getWindFrameClass } from './frame_registry.js';
 import { schemeToJsDeep, jsToScheme } from './js_interop.js';
 import { Cons } from './cons.js';
@@ -643,11 +643,13 @@ export function continueApplication(exprs, index, values, env, registers, interp
         // sets it again. A `finally` here would sit in every nested run on the
         // JavaScript stack, and cost recursion alternating between compiled
         // and interpreted code 8% of the depth it can reach.
-        const compiled = func.$compiled === true;
+        // A procedure compiled code made nested in another is compiled too,
+        // and is its own raw entry (`CompiledLambda` in values.js).
+        const compiled = isCompiledProcedure(func);
         const flush = compiled ? openCompiledSegment(interpreter.unwindsOut) : suspendFlush();
         // A compiled procedure's plain call faces JavaScript, converting; the
         // interpreter holds Scheme values, so calls its raw entry.
-        const callee = compiled ? func[SCHEME_RAW_CALL] : func;
+        const callee = compiled ? (func[SCHEME_RAW_CALL] ?? func) : func;
         let result;
         try {
             // A JavaScript function of JavaScript's own, rather than one that

@@ -4012,7 +4012,7 @@
          (if (twin? form)
              fallback
              (string-append "if ($d > 0 && (" entry " = " callee "?.[" (runtime form '$RAW) "] ?? " callee
-                            ")?.[" (runtime form '$PRIM) "] === true) { "
+                            ")?.[" (runtime form '$PRIM) "]) { "
                             (runtime form '$stack) ".room = $d; return " entry "(" arglist "); } "
                             fallback))))
       (else (error "emit: unknown statement" st)))))
@@ -5411,11 +5411,12 @@
     (emit! form (list 'assign (js raw) (js callee "[" (runtime form '$RAW) "]")))
     (set-form-depth! form 'call)
     (emit! form (list 'text (string-append (runtime form '$stack) ".room = $d;")))
-    ;; No raw entry: a primitive, called directly, or anything else -- a
-    ;; JavaScript function -- through `$foreign`, which converts its arguments
-    ;; as the interpreter does.
+    ;; No raw entry: a primitive, or a procedure compiled code makes nested
+    ;; in another, which is its fast form alone (`render-factory`), called
+    ;; directly; or anything else -- a JavaScript function -- through
+    ;; `$foreign`, which converts its arguments as the interpreter does.
     (emit! form (list 'assign (js result)
-                      (js raw " === undefined ? (" callee "[" (runtime form '$PRIM) "] === true ? "
+                      (js raw " === undefined ? (" callee "[" (runtime form '$PRIM) "] ? "
                           callee "(" arglist ") : " (runtime form '$foreign) "(" callee ", [" arglist "])) : "
                           raw "(" arglist ")")))
     (emit! form (list 'raw (js "while (" result " instanceof " (runtime form '$TailCall) ") { "
@@ -5632,10 +5633,10 @@
 ;; /**
 ;;  * Emits a tail call to a callee that is not known to be this procedure.
 ;;  *
-;;  * A compiled procedure or a primitive is called directly -- a compiled
-;;  * procedure through its raw entry, which faces Scheme where the procedure
-;;  * itself faces JavaScript, so the call costs a property load more than when
-;;  * the two were one -- as long as this
+;;  * A compiled procedure or a primitive is called directly -- a unit's own
+;;  * compiled procedure through its raw entry, which faces Scheme where the
+;;  * procedure itself faces JavaScript, and a nested one, which is its fast
+;;  * form, as a primitive is, marked as taking Scheme values -- as long as this
 ;;  * procedure leaves room on the stack (see `depth-entry`); the callee then
 ;;  * takes its frame from that room, since this frame stays on the stack
 ;;  * beneath it. With no room, and for any other callee, the call is returned
@@ -5686,17 +5687,20 @@
         name)))
 
 ;; /**
-;;  * The identifier of the procedure itself, which faces JavaScript and has the
-;;  * fast form as its raw entry (`markProcedure` in `src/compiler/runtime.js`):
-;;  * what a global built ahead of time holds, so the first thing a global
-;;  * self-call is compared against (`self-loop-test`), and what a move of frames
-;;  * to the heap records to call again, since it is what the interpreter knows
-;;  * to be compiled.
+;;  * The identifier of the procedure itself: what a global built ahead of time
+;;  * holds, so the first thing a global self-call is compared against
+;;  * (`self-loop-test`), and what a move of frames to the heap records to call
+;;  * again, since it is what the interpreter knows to be compiled. The unit's
+;;  * own procedure faces JavaScript and has the fast form as its raw entry
+;;  * (`markProcedure` in `src/compiler/runtime.js`); a nested one is its fast
+;;  * form (`render-factory`).
 ;;  * @param {form} form - The emission.
 ;;  * @returns {string} The identifier.
 ;;  */
 (define (procedure-value-name form)
-  (string-append (procedure-name form) "$js"))
+  (if (string=? (form-path form) "")
+      (string-append (procedure-name form) "$js")
+      (procedure-name form)))
 
 ;; /**
 ;;  * The test that a tail call through a global is to this procedure, and may
@@ -7128,8 +7132,7 @@
             (lam (form-ir form)))
         (append (map (lambda (v) (js-local form v))
                      (append (plan-free-of plan lam) (plan-self-of plan lam)))
-                (list (string->symbol (procedure-value-name form))
-                      (string->symbol (procedure-name form)))))))
+                (list (string->symbol (procedure-name form)))))))
 
 ;; /**
 ;;  * Whether a local is one of the temporaries only the fast form has, for the
@@ -7207,7 +7210,7 @@
           '())
         (let ((dbg (runtime form (entry-way-back-cell form))))
           (list (string-append
-                  "if (" dbg ".which !== false) { const $c = R.wayBack(" proc "$js, " dbg
+                  "if (" dbg ".which !== false) { const $c = R.wayBack(" (procedure-value-name form) ", " dbg
                   ", () => R.closureOver(E, " (constant (form-unit form) core) ", [" frame "])); "
                   "if ($c !== null) return " (runtime form '$tailCall) "($c, [" (string-join arguments ", ")
                   "]); }"))))))
@@ -7437,9 +7440,15 @@
 
 ;; /**
 ;;  * A nested procedure as a factory over its free variables, which makes its
-;;  * fast form and the procedure over it, facing JavaScript with the fast form
-;;  * as its raw entry (`markProcedure` in `src/compiler/runtime.js`). A
-;;  * `letrec` name the procedure refers to only itself by is declared here and
+;;  * fast form, and the procedure is that: its fast form alone, given its
+;;  * lambda's descriptor, the unit's, which marks it a function taking Scheme
+;;  * values and says what JavaScript needs of it (`CompiledLambda` in
+;;  * src/core/interpreter/values.js). A closure is made as often as the code
+;;  * making it runs, and a procedure facing JavaScript over the fast form, as
+;;  * the unit's own procedure has, was a second function made with each and
+;;  * six properties set on it: what faces JavaScript is made the first time
+;;  * the procedure crosses into JavaScript (`facingFunction`). A `letrec`
+;;  * name the procedure refers to only itself by is declared here and
 ;;  * assigned before returning, so the recursive call resolves lexically -- a
 ;;  * named `let` is this shape, and usually a hot loop.
 ;;  *
@@ -7470,16 +7479,18 @@
          (twin (cond ((zero? (weak-table-ref site-counts lam)) #f)
                      ((unit-late u) (late-stub u proc shown lam path))
                      (else (twin-form (string-append proc "$r") shown lam u path))))
-         (value (string-append proc "$js"))
+         (descriptor (string-append proc "$i"))
          (items (append
                   (if (null? own) '() (list (string-append "let " (string-join own ", ") ";")))
                   (list (vector "" fast)
-                        (string-append "const " value " = R.markProcedure(" proc ", "
-                                       (js-string (or (lambda-name lam) "anonymous")) ", E"
-                                       (if (lambda-rest lam) ", true" "") ");"))
-                  (map (lambda (self) (string-append self " = " value ";")) own)
-                  (list (string-append "return " value ";")))))
-    (if twin (set-unit-factories! u (cons (in-enclosing-scopes u lam twin) (unit-factories u))))
+                        (string-append proc "[" (unit-runtime-name u '$PRIM) "] = " descriptor ";"))
+                  (map (lambda (self) (string-append self " = " proc ";")) own)
+                  (list (string-append "return " proc ";")))))
+    (set-unit-factories! u (cons (append (list (string-append "const " descriptor " = R.compiledLambda("
+                                                              shown ", E" (if (lambda-rest lam) ", true" "")
+                                                              ");"))
+                                         (if twin (in-enclosing-scopes u lam twin) '()))
+                                 (unit-factories u)))
     (cons (string-append "function " factory "(" (string-join params ", ") ") {")
           (in-enclosing-scopes u lam (list (vector "  " items) "}")))))
 

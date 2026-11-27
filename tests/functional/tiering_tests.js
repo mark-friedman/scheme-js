@@ -17,7 +17,7 @@ import { analyze } from '../../src/core/interpreter/expand.js';
 import { writeString } from '../../src/core/primitives/io/printer.js';
 import { settle } from '../../src/compiler/runtime.js';
 import { attachTier, detachTier, setEagerCompiling } from '../../src/compiler/tiering.js';
-import { SCHEME_PRIMITIVE } from '../../src/core/interpreter/values.js';
+import { SCHEME_PRIMITIVE, isCompiledProcedure } from '../../src/core/interpreter/values.js';
 import { isCompiledOver, withPrivateLibraries, getLibraryEnv } from '../../src/core/interpreter/library_registry.js';
 import { BUNDLED_SOURCES } from '../../src/packaging/bundled_libraries.js';
 import { installLibraryTable } from '../../src/compiler/prebuilt.js';
@@ -422,7 +422,7 @@ export async function runTieringTests(logger) {
     };
     define('(define dt-handlers\n  (list (lambda (x)\n          (* x 2))))');
     assert(logger, "compiling every procedure, a definition's value is compiled, and a procedure it holds in data with it",
-      [t.env.lookup('dt-handlers').car.$compiled === true, t.run('((car dt-handlers) 21)')], [true, '42']);
+      [isCompiledProcedure(t.env.lookup('dt-handlers').car), t.run('((car dt-handlers) 21)')], [true, '42']);
     define('(define dt-counter\n  (let ((n 0))\n    (lambda ()\n      (set! n\n            (+ n 1))\n      n)))');
     const first = t.run('(dt-counter)');
     let paused = 0;

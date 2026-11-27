@@ -11,6 +11,7 @@ import { toArray } from '../../core/interpreter/cons.js';
 import { Closure } from '../../core/interpreter/values.js';
 import { assertProcedure, isList } from '../../core/interpreter/type_check.js';
 import { SchemeTypeError } from '../../core/interpreter/errors.js';
+import { schemeToJs } from '../../core/interpreter/js_interop.js';
 
 /**
  * A Scheme procedure as a callback for JavaScript: every Scheme procedure is
@@ -21,10 +22,10 @@ import { SchemeTypeError } from '../../core/interpreter/errors.js';
  * @returns {Function} A JavaScript function that can be called by Promise.then()
  */
 function wrapSchemeCallback(proc) {
-    // If it's a function (plain JS function, new-style Closure, or new-style Continuation)
-    // we can use it directly.
+    // A procedure is a function JavaScript can call, converting, as it is
+    // given one (`schemeToJs`): a closure or a continuation is that already.
     if (typeof proc === 'function') {
-        return proc;
+        return schemeToJs(proc);
     }
 
     throw new SchemeTypeError('wrapSchemeCallback', 1, 'procedure', proc);

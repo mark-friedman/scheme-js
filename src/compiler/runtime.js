@@ -15,6 +15,7 @@
 
 import {
   TailCall, Values, SCHEME_PRIMITIVE, SCHEME_RAW_CALL, callWithSchemeValues, callForeign, createCompiledProcedure,
+  compiledProcedureText, CompiledLambda,
   createNativeContinuation, callSchemeProcedure, methodReceiver, interpreterOf
 } from '../core/interpreter/values.js';
 import { schemeToJsDeep } from '../core/interpreter/js_interop.js';
@@ -725,20 +726,23 @@ export function markProcedure(code, name, env, rest = false) {
   procedure.$compiled = true;
   procedure.$rest = rest;
   procedure.schemeName = name;
-  // One function for every procedure, rather than one made for each: a
-  // closure made in a loop makes a procedure each time round.
+  // One function for every procedure, rather than one made for each.
   procedure.toString = compiledProcedureText;
   return procedure;
 }
 
 /**
- * How a compiled procedure shows itself to JavaScript, as its `toString`.
- * @this {Function} The procedure.
- * @returns {string} Its text.
+ * The descriptor of a lambda nested in a unit's procedure, made once with the
+ * unit, which every closure of it carries as its mark of a function taking
+ * Scheme values (`CompiledLambda` in `src/core/interpreter/values.js`;
+ * `render-factory` in emit.scm).
+ * @param {string} name - The name its procedures show as.
+ * @param {Object} env - The environment the unit runs in.
+ * @param {boolean} [rest=false] - Whether it has a rest parameter.
+ * @returns {CompiledLambda}
  */
-function compiledProcedureText() {
-  const name = this.schemeName;
-  return `#<compiled-procedure${name && name !== 'anonymous' ? ' ' + name : ''}>`;
+export function compiledLambda(name, env, rest = false) {
+  return new CompiledLambda(name, env, rest);
 }
 
 /**

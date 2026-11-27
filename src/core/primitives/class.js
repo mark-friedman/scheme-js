@@ -10,7 +10,7 @@ import { toArray } from '../interpreter/cons.js';
 import { assertString, assertSymbol } from '../interpreter/type_check.js';
 import { SchemeTypeError } from '../interpreter/errors.js';
 import { SCHEME_PRIMITIVE, takesSchemeValues, callSchemeMethod, argumentsFittedTo } from '../interpreter/values.js';
-import { noteSchemeStore } from '../interpreter/js_interop.js';
+import { noteSchemeStore, schemeToJs } from '../interpreter/js_interop.js';
 
 // ============================================================================
 // Construction from Scheme
@@ -187,7 +187,10 @@ export const classPrimitives = {
         if (typeof proc !== 'function') {
             throw new SchemeTypeError('class-method-set!', 3, 'procedure', proc);
         }
-        cls.prototype[methodName] = proc;
+        // JavaScript calls a method as a JavaScript function, so it is given
+        // what faces JavaScript for the procedure (`schemeToJs`); Scheme
+        // calling it through dot notation calls the procedure's raw entry.
+        cls.prototype[methodName] = schemeToJs(proc);
     },
 
     /**

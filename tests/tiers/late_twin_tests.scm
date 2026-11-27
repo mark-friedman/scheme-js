@@ -110,12 +110,17 @@
 (down 0)
 
 ;; /**
-;;  * Whether a procedure is compiled.
+;;  * Whether a procedure is compiled, as JavaScript sees it: given to a
+;;  * JavaScript function, a compiled procedure is a function marked
+;;  * `$compiled`. A procedure compiled code makes nested in another is its fast
+;;  * form alone, unmarked, and the function made for it as it crosses into
+;;  * JavaScript is marked as a top-level one is.
 ;;  * @param {procedure} procedure - The procedure.
 ;;  * @returns {boolean}
 ;;  */
-(define (compiled? procedure)
-  (eq? #t (js-ref procedure "$compiled")))
+(define compiled?
+  (let ((marked? (js-eval "(procedure) => procedure.$compiled === true")))
+    (lambda (procedure) (marked? procedure))))
 
 (test-group "resumable forms made late"
   (test "the tier compiled them, and only in the run with it attached"

@@ -104,12 +104,13 @@ export const devtoolsPrimitives = {
 
   /**
    * Whether a value is a Scheme procedure: a closure, a compiled procedure,
-   * or a primitive -- not a function of JavaScript's own.
+   * or a primitive -- not a function of JavaScript's own. A procedure compiled
+   * code made nested in another is marked as a primitive is, with its lambda.
    * @param {*} value - The value.
    * @returns {boolean}
    */
   '%scheme-procedure?': (value) => typeof value === 'function'
-    && (value[SCHEME_CLOSURE] !== undefined || value.$compiled !== undefined || value[SCHEME_PRIMITIVE] === true),
+    && (value[SCHEME_CLOSURE] !== undefined || value.$compiled !== undefined || Boolean(value[SCHEME_PRIMITIVE])),
 
   /**
    * A record's type's name and its fields, `(name (field . value) ...)`, or

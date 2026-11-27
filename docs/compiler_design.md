@@ -221,6 +221,23 @@ nothing.
 
 What it cost, compiled, measured in `run_codegen.js` (best of five, alternated with the commit before): a direct tail call 1.0 to 2.4 ns, ten mutually recursive ones 56 to 77 ns, a tail call to a primitive 5.8 to 7.1 ns, from the second property load; making a closure 13.5 to 14.5-14.9 ns, from the second function, once every compiled procedure shared one `toString` rather than each being given its own, which had made it 17.5; calls whose value is wanted unchanged, since they always read the raw entry; recursion deep enough to move frames 5-7% slower; JavaScript calling a compiled procedure about 600 ns, as it costs an interpreted closure, where calling the code itself was 30 ns and wrong; the generated code 1.1% larger, 1.3-1.8% gzipped. On the canonical suite, compiled, best of two passes alternated with the commit before, every workload class within 1-2% (0.99-1.02), and `earley`, which makes many tail calls, 7-8% slower, measured alone three times.
 
+**A procedure nested in another is its code alone** (task 142). A closure is made as often as the
+code making it runs, and the two functions, the second with six properties, were most of what making
+one cost. So a procedure compiled code makes nested in another is its fast form, marked as a
+primitive is, as taking Scheme values, with its lambda's descriptor in place of `true`
+(`SCHEME_PRIMITIVE`, `CompiledLambda` in `values.js`): one property set as each closure is made, the
+descriptor made once with the unit (`render-factory` in `emit.scm`). Compiled code calls it as it
+calls a primitive, and so does the interpreter, which counts it compiled (`isCompiledProcedure` in
+`values.js`, which knows both representations). What faces JavaScript for
+it is made the first time the procedure crosses into JavaScript, as a value is converted for
+JavaScript -- an argument to a JavaScript function, a property set, a value returned to JavaScript, a
+callback handed to a timer, a promise or a class (`schemeToJs` in `js_interop.js`) -- and kept on it,
+so that JavaScript sees one function for the procedure, and Scheme handed that function back takes it
+for the procedure (`jsToScheme`). What crosses unconverted -- a procedure in a list JavaScript walks,
+or what `callSchemeProcedure` returns -- is Scheme's own representation, a function taking and
+returning Scheme values, as a primitive is (`Interoperability.md`). A unit's own procedure keeps both
+functions: it is made once, and it is what a global holds.
+
 ## Every procedure is emitted twice
 
 Straight-line JavaScript is fast and impossible to re-enter in the middle. So each compiled

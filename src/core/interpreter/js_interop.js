@@ -5,7 +5,7 @@ import { Complex } from '../primitives/complex.js';
 import { Rational } from '../primitives/rational.js';
 import { Char } from '../primitives/char_class.js';
 import { SchemeString } from '../primitives/string_class.js';
-import { Closure, Continuation, Values } from './values.js';
+import { Closure, Continuation, Values, SCHEME_PRIMITIVE, SCHEME_RAW_CALL, CompiledLambda, facingFunction } from './values.js';
 import { Flonum, exactInteger } from './number_representation.js';
 
 // Registry for the JS Object Record constructor
@@ -44,6 +44,8 @@ function isPrimitive(val) {
  - Char: converted to String
  - A mutable Scheme string: converted to the JavaScript string it holds now
  - Several values: the first of them, converted, since JavaScript receives one
+ - A procedure compiled code made nested in another: the function that faces
+   JavaScript for it (`facingFunction` in values.js)
  - Other: returned as-is
  */
 export function schemeToJs(val) {
@@ -64,8 +66,34 @@ export function schemeToJs(val) {
     // characters it holds now, as a number crosses as its value.
     if (val instanceof SchemeString) return val.toString();
     if (val instanceof Rational) return val.toNumber();
+    if (typeof val === 'function') return facingProcedure(val);
     // Complex, Vector, Records, Cons -> passed as opaque objects
     return val;
+}
+
+/**
+ * A function as JavaScript is to be given it: a procedure compiled code made
+ * nested in another, which is its fast form and takes and returns Scheme
+ * values, as the function that faces JavaScript for it; any other as it is.
+ * @param {Function} fn - The function.
+ * @returns {Function}
+ */
+function facingProcedure(fn) {
+    const lambda = fn[SCHEME_PRIMITIVE];
+    return lambda instanceof CompiledLambda ? facingFunction(fn, lambda) : fn;
+}
+
+/**
+ * A function JavaScript gives Scheme, as Scheme is to hold it: the function
+ * that faces JavaScript for a procedure compiled code made nested in another
+ * as the procedure, so that the procedure JavaScript was given comes back the
+ * same procedure; any other as it is.
+ * @param {Function} fn - The function.
+ * @returns {Function}
+ */
+export function schemeProcedure(fn) {
+    const raw = fn[SCHEME_RAW_CALL];
+    return raw !== undefined && raw !== fn && raw[SCHEME_PRIMITIVE] instanceof CompiledLambda ? raw : fn;
 }
 
 /**
@@ -78,6 +106,8 @@ export function schemeToJs(val) {
  * - Several values: the first of them, converted, since JavaScript receives one
  * - Vector: recursively converted to Array
  * - JsObjectRecord: recursively converted to plain Object
+ * - A procedure compiled code made nested in another: the function that faces
+ *   JavaScript for it
  * - Other: returned as-is
  *
  * @param {*} val - Value to convert
@@ -102,6 +132,7 @@ export function schemeToJsDeep(val, options = {}) {
     if (val instanceof Char) return val.toString();
     if (val instanceof SchemeString) return val.toString();
     if (val instanceof Rational) return val.toNumber();
+    if (typeof val === 'function') return facingProcedure(val);
 
     // Vectors are Arrays in this implementation - recursively convert elements
     if (Array.isArray(val)) {
@@ -154,9 +185,11 @@ function schemeNumber(val) {
 }
 
 /**
- * Shallow conversion JS -> Scheme.
+ * Shallow conversion JS -> Scheme: a number as `schemeNumber` takes it, and a
+ * function as `schemeProcedure` does.
  */
 export function jsToScheme(val) {
+    if (typeof val === 'function') return schemeProcedure(val);
     return schemeNumber(val);
 }
 
@@ -164,6 +197,7 @@ export function jsToScheme(val) {
  * Deep recursive conversion JS -> Scheme.
  */
 export function jsToSchemeDeep(val) {
+    if (typeof val === 'function') return schemeProcedure(val);
     val = schemeNumber(val);
 
     if (isPrimitive(val)) return val;
@@ -259,6 +293,7 @@ export function noteSchemeStore(object, key, value) {
  * @returns {*} The Scheme value.
  */
 export function storedToScheme(object, key, value) {
+    if (typeof value === 'function') return schemeProcedure(value);
     if (!isIntegerNumber(value)) {
         return value;
     }

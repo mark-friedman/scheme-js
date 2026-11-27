@@ -450,7 +450,7 @@
         (and (string-contains small "$stack.room = $d; return $t") #t))
   (test "or else returned to the trampoline" #t (and (string-contains small "return $tailCall($t") #t))
   (test "the room is tested before the callee, which a call with none need not load" #t
-        (< (position small "$d > 0 &&") (position small "?.[$PRIM] === true")))
+        (< (position small "$d > 0 &&") (position small "?.[$PRIM]) {")))
   (test "a procedure that only tail-calls never moves its frames" #f
         (and (string-contains small "$stack.flushable") #t))
   (test "the procedure declares the room, the marker it tests and the fallback" #t
@@ -526,7 +526,7 @@
   (test "which the procedure declares" #t
         (and (string-contains call "$notProc = R.notAProcedure") #t))
   (test "and the call itself is made through the raw entry, directly, or through $foreign" 2
-        (count-of call "[$PRIM] === true ? $t")))
+        (count-of call "[$PRIM] ? $t")))
 
 ;; A callee with no raw entry is a primitive or a compiled procedure, which
 ;; takes Scheme values and is called directly, or a JavaScript function, which
@@ -947,7 +947,7 @@
         (let* ((late (cdr (late-unit-of nested)))
                (text (car (late-twin-code late 0))))
           (list (has? text "function ($pc, $f, $r, $fn0$r)")
-                (has? text "z, y, x, $fn0$js, $fn0 } = $f);")
+                (has? text "z, y, x, $fn0 } = $f);")
                 (has? text "switch ($pc)")
                 (has? text "case 1:")
                 (has? text "return $late;"))))
@@ -997,7 +997,30 @@
         (let ((text (unit-of nested)))
           (list (has? text "R.reify($fn0$r, 1, new $S0(z, y, x))")
                 (has? (substring text (string-contains text "const $fn0$r") (string-length text))
-                      "z, y, x, $fn0$js, $fn0 } = $f);"))))
+                      "z, y, x, $fn0 } = $f);"))))
   (test "a nested procedure that never suspends has none" '(#f #f)
         (let ((text (unit-of '(define (f x) (lambda (y) (if y x y))))))
           (list (has? text "$fn0$r") (has? text "R.reify")))))
+
+(test-group "a nested procedure, its fast form alone"
+  (define (unit-of definition)
+    (let ((lowered (lower-lambda (analyze-lambda definition))))
+      (car (generate-unit (lowered-ir lowered) (lowered-globals lowered)
+                          (lowered-library-globals lowered) "f" '()))))
+  (define (has? text part) (and (string-contains text part) #t))
+  (define (factory-of text)
+    (let ((start (string-contains text "function $mk$fn0")))
+      (substring text start (+ (string-contains text "\n}" start) 2))))
+  (define nested '(define (f x) (lambda (y . z) (g x y z))))
+  (test "the factory marks the fast form with its lambda's descriptor, and returns it" '(#t #t #f)
+        (let ((factory (factory-of (unit-of nested))))
+          (list (has? factory "$fn0[$PRIM] = $fn0$i;")
+                (has? factory "return $fn0;")
+                (has? factory "markProcedure"))))
+  (test "the descriptor is the unit's, made once" #t
+        (has? (unit-of nested) "const $fn0$i = R.compiledLambda(\"anonymous\", E, true);"))
+  (test "the unit's own procedure still faces JavaScript" #t
+        (has? (unit-of nested) "const $proc$js = R.markProcedure($proc, \"f\", E);"))
+  (test "a call with no raw entry calls directly whatever is marked as taking Scheme values" '(#t #f)
+        (let ((text (unit-of '(define (f h) (list (h 1))))))
+          (list (has? text "[$PRIM] ? ") (has? text "[$PRIM] === true")))))

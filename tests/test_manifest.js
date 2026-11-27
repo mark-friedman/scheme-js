@@ -94,6 +94,7 @@ export const functionalTests = [
     { path: 'functional/compiled_error_tests.js', fn: 'runCompiledErrorTests', async: true, needsInterpreter: false },
     { path: 'functional/scheme_call_tests.js', fn: 'runSchemeCallTests', async: true, needsInterpreter: false },
     { path: 'functional/compiled_closure_tests.js', fn: 'runCompiledClosureTests', async: true, needsInterpreter: false },
+    { path: 'functional/nested_procedure_tests.js', fn: 'runNestedProcedureTests', async: true, needsInterpreter: false },
     { path: 'functional/javascript_boundary_tests.js', fn: 'runJavaScriptBoundaryTests', async: true, needsInterpreter: false },
     { path: 'functional/tiering_tests.js', fn: 'runTieringTests', async: true, needsInterpreter: false },
     { path: 'functional/string_interop_tests.js', fn: 'runStringInteropTests', needsInterpreter: false },
@@ -163,6 +164,7 @@ export const tieredSchemeTestFiles = [
     'tests/tiers/rest_list_tests.scm',
     'tests/tiers/placed_loop_tests.scm',
     'tests/tiers/late_twin_tests.scm',
+    'tests/tiers/nested_procedure_tests.scm',
 ];
 
 // Scheme tests of the compiler's own Scheme, run in the environment the

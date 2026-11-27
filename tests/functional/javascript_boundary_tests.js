@@ -10,15 +10,19 @@
  * and procedures the tier compiled, top-level and nested -- since the two
  * tiers give a procedure its plain call in different places
  * (`createClosure` in `src/core/interpreter/values.js`, and the code
- * `src/compiler/emit.scm` generates). JavaScript tests, since only JavaScript
- * makes a plain call.
+ * `src/compiler/emit.scm` generates). The plain call is made on the function
+ * JavaScript is given for the procedure, as a value crossing into JavaScript
+ * is given it (`schemeToJs`): for a procedure compiled code made nested in
+ * another, that is a function made over it, the procedure itself being its
+ * fast form, which takes Scheme values (`CompiledLambda` in values.js).
+ * JavaScript tests, since only JavaScript makes a plain call.
  */
 
 import { assert } from '../harness/helpers.js';
 import { parse } from '../../src/core/interpreter/reader.js';
 import { analyze } from '../../src/core/interpreter/expand.js';
-import { callSchemeProcedure } from '../../src/core/interpreter/values.js';
-import { jsToScheme, schemeToJsDeep } from '../../src/core/interpreter/js_interop.js';
+import { callSchemeProcedure, isCompiledProcedure } from '../../src/core/interpreter/values.js';
+import { jsToScheme, schemeToJs, schemeToJsDeep } from '../../src/core/interpreter/js_interop.js';
 import { attachTier } from '../../src/compiler/tiering.js';
 import { interpretedLibrary, installStandardLibrary } from '../harness/standard_library.js';
 
@@ -94,11 +98,12 @@ export async function runJavaScriptBoundaryTests(logger) {
     const env = program(withTier);
     const procedures = Object.keys(CALLS).map((name) => env.lookup(name));
     assert(logger, `setup: the procedures are ${withTier ? '' : 'not '}compiled`,
-      procedures.every((p) => p.$compiled === true), withTier);
+      procedures.every(isCompiledProcedure), withTier);
     for (const [name, calls] of Object.entries(CALLS)) {
       const procedure = env.lookup(name);
+      const given = schemeToJs(procedure);
       for (const args of calls) {
-        const plain = procedure(...args);
+        const plain = given(...args);
         const stepwise = schemeToJsDeep(callSchemeProcedure(procedure, args.map(jsToScheme)));
         assert(logger, `${name} of ${JSON.stringify(args)}: the plain call gives what the steps give`,
           same(plain, stepwise) ? 'same' : `plain ${String(plain)}, steps ${String(stepwise)}`, 'same');
