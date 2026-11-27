@@ -17405,3 +17405,22 @@ entry under a caller V8 has optimized against the interpreted one. No change: a 
 would cost every call an indirection. Records in `benchmarks/results/tier-feedback-2026-11-27/`.
 
 JavaScript under `src/`: none.
+
+# A loop on raw doubles holding a double of a bound it is given (2026-11-27)
+
+Task 88's first lever, of the two the user chose to build. The copy of a loop run on raw doubles
+dropped an outer local it only compares a double with -- held raw it would fail the entry test
+whenever exact, and come back inexact after the loop -- so such a comparison went through the
+tower. It now holds a double of the local in a variable of its own, made as the copy is entered when
+the local is a JavaScript number or a `Flonum`, exact or not, and leaves the local as it was
+(`double-partners`, `real-operand?` and `emit-loop-copy!` in `src/compiler/emit.scm`; commit
+`8188afd`). In `run_codegen.js` the loop given a flonum bound is 4.0 times faster, 117 ns for 64
+turns against 469, within 8 of the same loop with a constant bound; the suite is level, its kernels
+writing their bounds as constants (`benchmarks/results/loop-bounds-2026-11-27/`).
+
+Tests: `tests/tiers/double_loop_tests.scm`, limits and bounds given to a loop, exact, inexact,
+rational and bignum, their exactness after the loop; `tests/compiler/emit_tests.scm`, the double
+made on entry and the comparison JavaScript's. Node 10,507 passed, `sjscompiler` rebuilt for the
+changed compiler; browser 9,969 passed.
+
+JavaScript under `src/`: none; Scheme in `emit.scm`.
