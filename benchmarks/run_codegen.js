@@ -541,9 +541,11 @@ const GROUPS = [
     name: 'bitwise',
     about: 'SRFI 151\'s operations on exact integers within 32 bits, up to 2^53, and beyond (task 152)',
     definitions: `
+      (define (one x) 1)
       (define (union a b) (if (= (%bitwise-ior a b) 0) 0 1))
       (define (meet a b) (if (= (%bitwise-and a b) -1) 0 1))
       (define (bit? index i) (if (odd? (%arithmetic-shift i (- index))) 1 0))
+      (define key-a 'a)
       (define small 12345)
       (define other 678)
       (define wide 4398046511104)
