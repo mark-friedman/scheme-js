@@ -4467,3 +4467,27 @@ argument (`exactInteger`, 25 ms to 62).
 the builds where they were. A change that adds lookups in weak tables is judged on the compiler's
 own builds or the tier's compiling, not on `sjscompiler`
 (`benchmarks/results/late-twins-2026-11-26/`).
+
+**R176. A microbenchmark's call site is not compiled code's: a closure with no raw entry, faster
+there, cost three programs 7-9%.**
+
+Believed while designing task 142: that a closure marked only by its lambda's descriptor, with no
+raw entry, is the cheapest representation to call, and that giving it itself as its raw entry, as a
+primitive has, would slow calls. `repr.mjs` (`benchmarks/results/closures-2026-11-27/`) made
+closures in each representation and called them through a copy of compiled code's call path, with
+a primitive and a top-level procedure at the same site: four calls took 31 ns with no raw entry and
+45 with one, each representation run in its own process. Built so, `nboyer`, `sboyer` and `gcbench`
+ran 7-9% slower than before the task in every pass, built ahead of time and under the tier, while
+the rest of the suite gained. Compiled call sites load the callee's raw entry first and fall back to
+the callee itself only when it has none (`($t9 = $t8?.[$RAW] ?? $t8)?.[$PRIM]`), so every call to a
+closure missed that load; profiled, `nboyer`'s `rewrite` and `rewrite-args` went from 531 ms to 619.
+Given itself as its raw entry, by hand in the built program and then by the emitter, `nboyer` took
+1.414 s against 1.41 before the task and 1.505 without it. Run in one process with the other
+representations it measures, the microbenchmark finds the two nearly level (77.4 and 75.6 ns): what
+it reported was the state of its own call site. Why a missed load costs so much more in a program's
+call sites, which see many more kinds of callee, was not measured.
+
+*Consequence:* a closure is its own raw entry (`render-factory` in `src/compiler/emit.scm`), the
+three programs are level with before the task, and making and calling a closure costs half a
+nanosecond more for the store. A representation is judged on the suite, built ahead of time and
+under the tier, before a microbenchmark's choice between two of them is built in.

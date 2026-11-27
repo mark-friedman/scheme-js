@@ -1,0 +1,37 @@
+best of 5; ns per call, the baseline loop subtracted (200000 calls compiled, 10000 interpreted)
+
+## captures -- continuations: an escape from ten calls deep, and one continuation re-entered twice
+
+                                            compiled interpreted
+baseline                                         8.3      1238.7
+an escape from 10 calls deep                  1016.0      8493.5
+a continuation re-entered twice                819.0      4047.7
+
+best of 5; ns per call, the baseline loop subtracted (200000 calls compiled, 10000 interpreted)
+
+## deep-recursion -- recursion deeper than the JavaScript stack: compiled frames move to the heap
+
+                                            compiled interpreted
+baseline                                      1299.2      9900.0
+20,000 levels deep                         1704581.7  17823475.0
+100,000 levels deep                       10271707.5  100629125.0
+
+best of 5; ns per call, the baseline loop subtracted (200000 calls compiled, 10000 interpreted)
+
+## closures -- making a closure in compiled code, and calling it
+
+                                            compiled interpreted
+baseline                                         8.3      1188.9
+making a closure                                12.0       430.1
+making a closure and calling it                 15.1       508.4
+
+best of 5; ns per call, the baseline loop subtracted (200000 calls compiled, 10000 interpreted)
+
+## calls -- a callee with no raw entry: a primitive not inlined, a compiled procedure, a JavaScript function
+
+                                            compiled interpreted
+baseline                                         8.4      1238.4
+a primitive the compiler does not inline         6.7       401.4
+a compiled procedure, passed in                  5.6       517.9
+a JavaScript function, passed in                46.2       491.9
+

@@ -17198,3 +17198,59 @@ allowed. `src/compiler/host.js`, `instantiate-late-twin`: code generation (`new 
 `src/compiler/runtime.js`, `lateTwin` and `setLateTwinMaker`, replacing `captureWithoutResume`:
 `runtime.js`, and they only call the compiler's Scheme. `src/compiler/lowering.js`: the door into
 the compiler, handing the runtime the compiler's `make-late-twin`. Scheme +657 -146.
+
+# A closure as one function (2026-11-27)
+
+Task 142 of `docs/compiler_plan.md`, built after 143 as the user chose, timed on V8 against the tree
+before it, side by side, in three steps (`benchmarks/results/closures-2026-11-27/`).
+
+- **Why.** 139's ceiling: a nested procedure made as its fast form alone, with no function facing
+  JavaScript over it, ran the list class 1.08x faster built ahead of time, unsoundly. Since 143 each
+  closure also had a stub made with it in its resumable form's place.
+- **The resumable form made once for its lambda.** A nested procedure's resumable form, or its stub
+  under the tier, is the unit's, made once, not in each closure's factory. The fast form's frames
+  save what the factory gives it -- free variables, its `letrec` name -- and the procedure itself
+  where its code reads them after the call; the resumable form restores them as locals of its own.
+  It saves the fast form's frames when it suspends again, and checks them against a liveness of its
+  own only where it is made later or where the prebuild steps ask (`check-resumable-frames!`), so
+  builds ahead of time run one liveness again. Commit `f5530c3`.
+- **The fast form alone.** A nested procedure is its fast form, marked under `SCHEME_PRIMITIVE` with
+  its lambda's descriptor, a `CompiledLambda` made once with its unit. Compiled code and the
+  interpreter call it as they call a primitive. The function facing JavaScript is made the first
+  time the procedure crosses into JavaScript -- `schemeToJs`, timers, promises, JavaScript classes,
+  storable values -- and kept on it, and `jsToScheme` maps that function back to the procedure
+  (`facingFunction` and `isCompiledProcedure` in `src/core/interpreter/values.js`). A unit's own
+  top-level procedure keeps both functions. Commit `33f8432`.
+- **The interop contract.** What reaches JavaScript unconverted -- in a list, a record, a result of
+  `callSchemeProcedure` -- is Scheme's own representation, a function taking Scheme values as a
+  primitive does (`docs/Interoperability.md`). Tests that read `$compiled` on a nested procedure ask
+  `isCompiledProcedure` instead.
+- **R176: its own raw entry.** As first committed the procedure had no raw entry, the choice of a
+  microbenchmark (`repr.mjs`). Compiled call sites load a callee's raw entry first, so every call to
+  a closure missed that load: `nboyer`, `sboyer` and `gcbench` 7-9% slower in every pass. Each
+  closure is now given itself as its raw entry, as a primitive is, which brought them back level.
+  Commit `1273088`.
+- **Timed.** Built ahead of time, the list class 1.088x faster (139's ceiling 1.08), call 1.097,
+  continuation 1.123, all 52 programs 1.058; `cpstak` 1.74, `graphs` 1.48, `sjscompiler` 1.32,
+  `ctak` 1.30, `lattice` 1.29, `matrix` 1.21, `deriv` 1.19, `peval` 1.14; none slower by more than
+  5%. Under the tier the same classes 1.065-1.112. Making a closure 4.0 ns against 18.8 (15.8 before
+  143), making and calling it 6.3 against 24.9; resumes 2-6% faster, the stub's call gone; builds
+  ahead of time 1.8% faster, most of what 143 cost them; run once as a page runs them, 1.03-1.04x,
+  compiling 1.04-1.06x.
+- **Tests:** `tests/tiers/nested_procedure_tests.scm`, in both tiers: nested procedures called by
+  compiled code and the interpreter, applied, recursing past the JavaScript stack, handed to
+  JavaScript and called by it, stored in a property and read back as the same procedure, and shown;
+  `tests/functional/nested_procedure_tests.js`, the representation as JavaScript sees it, raw entry
+  included; `tests/compiler/emit_tests.scm`, the factory's text. The whole suite passes in Node
+  (10,370) and in headless Chrome (9,833) at `33f8432`, and again with the correction (10,425 and
+  9,882, 152's tests among them).
+
+JavaScript under `src/` from `8f4eb58` to `1273088`: +183 -29, all of it allowed.
+`src/core/interpreter/values.js` (+109 -5), `CompiledLambda`, `facingFunction`,
+`isCompiledProcedure`: the value representations. `src/core/interpreter/js_interop.js` (+37 -2),
+`schemeToJs` and `jsToScheme` making and mapping back the function facing JavaScript: the value
+representations, where they cross. `src/compiler/runtime.js` (+12 -8): `runtime.js`.
+`src/core/interpreter/frames.js` (+5 -3): the evaluator, fixed in place. `src/core/primitives/async.js`,
+`class.js`, `src/extras/primitives/promise.js`, `interop.js`, `devtools.js` (+20 -11): the places a
+procedure is handed to JavaScript -- timers, JavaScript classes, promises -- fixed in place to hand
+it the function facing JavaScript. Scheme +167 -103.
