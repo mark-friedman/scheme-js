@@ -17254,3 +17254,36 @@ representations, where they cross. `src/compiler/runtime.js` (+12 -8): `runtime.
 `class.js`, `src/extras/primitives/promise.js`, `interop.js`, `devtools.js` (+20 -11): the places a
 procedure is handed to JavaScript -- timers, JavaScript classes, promises -- fixed in place to hand
 it the function facing JavaScript. Scheme +167 -103.
+
+# SRFI 151 on exact integers held as numbers (2026-11-27)
+
+Task 152 of `docs/compiler_plan.md`, timed on V8 against the tree before it, side by side
+(`benchmarks/results/bitwise-2026-11-27/`).
+
+- **Why.** SRFI 151's primitives converted every argument to a `BigInt` and the result back, small
+  integers too, and the compiler's liveness keeps its sets of locals as such integers: found by 143,
+  124 ms of 5,564 under the bitwise operations when the tier compiles and runs the canonical set.
+- **On numbers to 2^53.** The associative operations, `arithmetic-shift`, `bit-count` and
+  `integer-length` work on numbers while their arguments and result are: within 32 bits with
+  JavaScript's operators directly, up to 2^53 as two halves, the low 32 bits and the rest, which
+  JavaScript's 32-bit operators also hold; `BigInt` only past 2^53
+  (`src/extras/primitives/bitwise.js`). Commit `abe1ea3`.
+- **-2^53.** Two operands within 2^53 can make -2^53 itself, past the safe range and so a `BigInt`;
+  the draft returned a number, which `eqv?` told apart from the same integer made otherwise. Caught
+  by a test written before the fix.
+- **Past 2^53.** As first committed, an operation reaching a `BigInt` argument converted and
+  combined the identity first, which made `bitwise-ior` of a large and a small integer 0.77 of its
+  time before; it now starts from the large argument. A procedure with more than 53 locals has its
+  sets past 2^53. Commit `554d9c6`.
+- **Timed.** `bitwise-ior` and `bitwise-and` within 32 bits 12x faster (54.5 ns to 4.6), up to 2^53
+  2.3x, `bit-set?` 2.4-3.7x, past 2^53 level. Run once as a page runs them, `run_tier.js`'s sets
+  1.01-1.03x faster, compiling 1.03-1.05x (the canonical set's 103 ms less); the build steps and
+  `sjscompiler` level.
+- **Tests:** `tests/extras/scheme/srfi_151_tests.scm`, a group across 32 bits and 2^53 on either
+  side of zero, with numbers and `BigInt`s together, results of -2^53, and arguments refused after
+  a large one. `run_codegen.js` has a group `bitwise`. The whole suite passes in Node (10,435) and in
+  headless Chrome (9,892).
+
+JavaScript under `src/` since `df2e84f` (`npm run audit:languages -- df2e84f`): +220 -29, all in
+`src/extras/primitives/bitwise.js`, the primitives of SRFI 151 doing their work with JavaScript's own
+operators on whole numbers and `BigInt`s. Scheme +8 -5, comments.

@@ -1,0 +1,13 @@
+best of 5; ns per call, the baseline loop subtracted (200000 calls compiled, 10000 interpreted)
+
+## bitwise -- SRFI 151's operations on exact integers within 32 bits, up to 2^53, and beyond (task 152)
+
+                                            compiled interpreted
+baseline                                         8.3      1185.1
+bitwise-ior within 32 bits                      54.5       659.7
+bitwise-and within 32 bits                      56.3       628.6
+bitwise-ior up to 2^53                          62.3       663.9
+bit-set? within 32 bits                         75.8       907.1
+bit-set? up to 2^53                             90.4       873.9
+bitwise-ior beyond 2^53                         49.1       625.0
+
