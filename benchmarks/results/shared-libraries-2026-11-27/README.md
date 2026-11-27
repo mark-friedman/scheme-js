@@ -95,8 +95,9 @@ over B:
 `equal` and `destruc` were most of the list class's distance: compiled up front, `equal` was 1.39
 times its time built ahead of time and is now 1.14, `destruc` 1.32 and now 1.04. R163 measured
 `equal` 1.28x faster with the program given its own copy of the libraries; shared, it is 1.19-1.21x.
-`lattice` under the tier is 1.39 at counts 13,826-19,707 an iteration apart, its A-1 pass alone at
-the smaller.
+`lattice` under the tier takes either about 44 us an iteration or about 61, sample by sample:
+A's samples are mostly at 61 and B's at 44, a few of each in the other state. Two states of V8's,
+which 137 makes the faster the likelier; `run_fix.sh`'s runs, below, show the same.
 
 `quicksort` is the one program slower, and only under the tier: B's runs take 4.0 ms an iteration
 where A's take 3.1-3.4, and one of B's four runs took 3.0 for two of its five samples. Compiled up
@@ -198,6 +199,29 @@ with the shared libraries, and `tests/functional/shared_libraries_tests.js`, an 
 No test caught it before, because the suites run `port_tests.scm` against libraries read from
 source, which are never shared, and the browser skips its file tests.
 
+## The fix, timed
+
+`run_fix.sh` times the tree with the fix, **C**, commit 2b132e0, against A, in turns A C C A: the
+runs with the tier attached, and nine programs of the suite in the three columns -- the seven that
+moved and `fib` and `tak`, which did not (`fix/`). Load 1.5-2.5, no sleep. C is B again, within a
+hundredth:
+
+| program | tier, A | C | | up front, A | C | | ahead, A | C | |
+|---|---|---|---|---|---|---|---|---|---|
+| `equal` | 2153 | 1804 | 1.19 | 2141 | 1780 | 1.20 | 1570 | 1578 | 0.99 |
+| `destruc` | 2.544 | 2.005 | 1.27 | 2.508 | 2.003 | 1.25 | 1.927 | 1.933 | 1.00 |
+| `peval` | 5.009 | 4.664 | 1.07 | 4.798 | 4.474 | 1.07 | 4.303 | 4.249 | 1.01 |
+| `conform` | 21.5 | 20.3 | 1.06 | 20.9 | 19.6 | 1.07 | 18.4 | 18.3 | 1.01 |
+| `lattice` | 0.061 | 0.044 | 1.39 | 0.043 | 0.043 | 1.01 | 0.040 | 0.040 | 1.00 |
+| `quicksort` | 3.343 | 4.076 | 0.82 | 3.055 | 3.023 | 1.01 | 2.860 | 2.856 | 1.00 |
+| `sjscompiler` | 70.9 | 55.1 | 1.29 | 55.2 | 47.5 | 1.16 | 43.2 | 56.6 | 0.76 |
+| `fib` | 1.176 | 1.178 | 1.00 | 1.182 | 1.176 | 1.00 | 1.175 | 1.179 | 1.00 |
+| `tak` | 0.302 | 0.302 | 1.00 | 0.301 | 0.301 | 1.00 | 0.295 | 0.296 | 1.00 |
+
+`sjscompiler` sampled at the same counts as in `run.sh`'s runs, 8 and 11, 12 and 14, 17 and 9, and
+read the same. The tier's runs, A over C: canonical 1.05 (compiling 1.06), test files 1.18 (1.09),
+now 89 of them with `port_tests` right, corpus 1.31 (1.10), pages 1.03 (0.92, 35 ms in all).
+
 ## Files
 
 - `run.sh`: the measurement, `zsh run.sh <A copy> <B copy> <out dir>`.
@@ -206,3 +230,5 @@ source, which are never shared, and the browser skips its file tests.
 - `A-*.jsonl`, `B-*.jsonl` and their `.log`s: the suite's records.
 - `gap.mjs A-1,A-2 B-1,B-2`: each in-process column's distance to built ahead of time.
 - `compare_matched.mjs A-1,A-2 B-1,B-2`: the suite A over B, cells whose counts differ left out.
+- `run_fix.sh` and `fix/`: the tree with the fix against A, the same records by the same names, C
+  for the fixed tree.
