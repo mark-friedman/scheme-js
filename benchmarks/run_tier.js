@@ -354,7 +354,7 @@ function runOnce(program, withTier) {
   process.chdir(program.cwd);
   try {
     // Each run is a page of its own (`asOwnPage`).
-    asOwnPage(() => withPrivateLibraries({ resolver: libraries.resolve, hook: libraries.hook, restorer: libraries.restorer }, () => {
+    asOwnPage(() => withPrivateLibraries({ resolver: libraries.resolve, hook: libraries.hook, restorer: libraries.restorer, share: libraries.share }, () => {
       const { interpreter, env } = createInterpreter();
       const evaluate = (source) => {
         let value;

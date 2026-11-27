@@ -139,7 +139,7 @@ export function runSuite(suite, sources, logger, { compiledLibraries = false, fi
     const savedMacros = new Map(globalMacroRegistry.macros);
     try {
         const results = withPrivateLibraries(
-            { resolver: libraries.resolve, hook: libraries.hook, restorer: libraries.restorer },
+            { resolver: libraries.resolve, hook: libraries.hook, restorer: libraries.restorer, share: libraries.share },
             () => runInPrivate(suite, sources, files, logger));
         return { results, installation: libraries.installation, fromSource: libraries.fromSource };
     } finally {

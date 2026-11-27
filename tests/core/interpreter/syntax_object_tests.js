@@ -1,8 +1,6 @@
 import {
     SyntaxObject,
     internSyntax,
-    resetSyntaxCache,
-    resetScopeCounter,
     freshScope,
     flipScopeInExpression,
     unwrapSyntax
@@ -14,8 +12,10 @@ import { assert } from '../../harness/helpers.js';
 export function runSyntaxObjectTests(logger) {
     logger.title('Running SyntaxObject Unit Tests...');
 
-    resetSyntaxCache();
-    resetScopeCounter();
+    // The scopes here only mark syntax objects, and the process's own counter
+    // and cache are left as they are: the libraries every registry shares were
+    // given their scopes by that counter, and a library given one of theirs
+    // again, after a reset, would take their keywords.
 
     // Interning
     try {

@@ -415,30 +415,32 @@
 ;;  *   environment the procedure was installed into (`record-compiled-over!`).
 ;;  * @property {procedure|boolean} restorer - The host's restorer, or #f:
 ;;  *   from a library's name and its files' text, as strings, to
-;;  *   `(bind . items)` if a prebuilt table built from that text restores the
-;;  *   library, else #f. `items` are the library's top-level forms in the
-;;  *   order loading runs them, each `(procedure name)`, bound by `(bind env
-;;  *   name)` from compiled code, or `(form form)`, run as source is.
+;;  *   `(declaration table bind . items)` if a prebuilt table built from that
+;;  *   text restores the library, else #f (`restoring`).
+;;  * @property {process-libraries|boolean} process - The process's libraries,
+;;  *   if the registry shares them, else #f (`process-library`).
 ;;  */
 (define-record-type library-registry
-  (make-registry libraries resolver load-hook features compiled-over restorer)
+  (make-registry libraries resolver load-hook features compiled-over restorer process)
   library-registry?
   (libraries registry-libraries set-registry-libraries!)
   (resolver registry-resolver set-registry-resolver!)
   (load-hook registry-load-hook set-registry-load-hook!)
   (features registry-features set-registry-features!)
   (compiled-over registry-compiled-over)
-  (restorer registry-restorer set-registry-restorer!))
+  (restorer registry-restorer set-registry-restorer!)
+  (process registry-process set-registry-process!))
 
 ;; /**
-;;  * A registry with no libraries in it.
+;;  * A registry with no libraries in it, sharing none of the process's until
+;;  * it is made to (`set-registry-process!`).
 ;;  * @param {procedure|boolean} resolver - The host's file resolver, or #f.
 ;;  * @param {procedure|boolean} load-hook - The host's load hook, or #f.
 ;;  * @param {list} features - The features `cond-expand` finds.
 ;;  * @returns {library-registry}
 ;;  */
 (define (make-library-registry resolver load-hook features)
-  (make-registry '() resolver load-hook features (%make-hash-store 'eq) #f))
+  (make-registry '() resolver load-hook features (%make-hash-store 'eq) #f #f))
 
 ;; /**
 ;;  * The features this implementation has, on a host: R7RS's, its own name,
@@ -687,9 +689,11 @@
 
 ;; /**
 ;;  * The exports of a library, loaded from its file if it is not loaded yet:
-;;  * restored from its prebuilt table, if the registry's restorer has one
-;;  * built from the library's files as they are, or else from its source. A
-;;  * library loaded so is given to the load hook.
+;;  * the process's instance, if the registry shares the process's libraries
+;;  * and this is one (`process-library`); else restored from its prebuilt
+;;  * table, if the registry's restorer has one built from the library's files
+;;  * as they are, or else from its source. A library loaded so, made or
+;;  * found, is given to the load hook.
 ;;  * @param {loader} loader - The loader.
 ;;  * @param {list} name - The library's name.
 ;;  * @returns {list} Its exports, `(name . value)`.
@@ -706,7 +710,9 @@
                               (if (null? forms) (error "library: empty library file" (library-key name)))
                               (car forms))))
                   (definition (parse-define-library form (feature-test loader)))
-                  (library (evaluate-definition! loader definition (and restoring (cdr restoring)))))
+                  (library (or (and restoring
+                                    (process-library loader definition (cadr restoring) (cddr restoring)))
+                               (evaluate-definition! loader definition (and restoring (cddr restoring))))))
              (let ((hook (registry-load-hook registry)))
                (if hook
                    (%call-load-hook hook (name-strings (library-definition-name definition))
@@ -719,12 +725,14 @@
 ;;  * those it includes, then its files of library declarations -- and, given
 ;;  * their text as it is now, restores the library if the table was built from
 ;;  * that text: giving its `define-library` form too, where the table has it,
-;;  * so that the file is fetched, to be fingerprinted, but never read.
+;;  * so that the file is fetched, to be fingerprinted, but never read; and the
+;;  * table, by which the process's libraries know a shipped library's.
 ;;  * @param {loader} loader - The loader.
 ;;  * @param {list} name - The library's name.
 ;;  * @param {list} path - The path its file is found at.
-;;  * @returns {pair|boolean} `(declaration bind . items)`, as the restorer
-;;  *   gives it, the declaration #f where the table has none; or #f.
+;;  * @returns {pair|boolean} `(declaration table bind . items)`, as the
+;;  *   restorer gives it, the declaration #f where the table has none, the
+;;  *   table #f where the restorer names none; or #f.
 ;;  */
 (define (restoring loader name path)
   (let ((restorer (registry-restorer (loader-registry loader))))
@@ -758,8 +766,9 @@
 ;;  * defines -- and then each file of library declarations' forms, in turn.
 ;;  * @param {loader} loader - The loader.
 ;;  * @param {library-definition} definition - The definition.
-;;  * @param {pair|boolean} restoring - How to restore it (`restoring`), or #f
-;;  *   to run its source.
+;;  * @param {pair|boolean} restoring - How to restore it, `(bind . items)` as
+;;  *   `restoring` gives them after the declaration and the table, or #f to
+;;  *   run its source.
 ;;  * @returns {library}
 ;;  */
 (define (evaluate-definition! loader definition restoring)
@@ -776,11 +785,20 @@
                         (evaluate (cadr item))))
                   (cdr restoring))
         (for-each evaluate (append-each (lambda (part) (body-forms loader name part)) definitions)))
-    (let ((library (make-library (map (lambda (spec) (cons (cdr spec) (export-value env (car spec))))
-                                      (append-each library-definition-exports definitions))
-                                 env)))
+    (let ((library (make-library (definitions-exports env definitions) env)))
       (register-library! (loader-registry loader) (library-key name) library)
       library)))
+
+;; /**
+;;  * What a library exports, once its body has run in its environment.
+;;  * @param {object} env - The library's environment.
+;;  * @param {list} definitions - Its definition, and those of its files of
+;;  *   library declarations.
+;;  * @returns {list} Each export, `(name . value)`.
+;;  */
+(define (definitions-exports env definitions)
+  (map (lambda (spec) (cons (cdr spec) (export-value env (car spec))))
+       (append-each library-definition-exports definitions)))
 
 ;; /**
 ;;  * The declarations of the files a definition's
@@ -910,6 +928,177 @@
   (let ((entry (%keyword-entry scope name)))
     (if (if entry (cdr entry) (%process-macro name))
         (%bind-keyword! scope name #f #f))))
+
+;; ---------------------------------------------------------------------------
+;; The process's libraries
+;; ---------------------------------------------------------------------------
+;;
+;; A library restored from its prebuilt table is bound from the table's code,
+;; and every registry that restores it calls that code again, so each of its
+;; procedures' functions has one closure for each registry: the library
+;; system's seed's, the compiler's and the program's. V8 specializes a
+;; function's optimized code to its closure's context only while the function
+;; has one closure, and compiled code calling into the libraries ran 1.05-1.2x
+;; slower in a process than built ahead of time for it.
+;;
+;; So the shipped libraries are the process's: a library a table of the
+;; shipped libraries' restores, from the text the table was built from, is
+;; made once, in the seed's environment, on its interpreter, which no
+;; program's debugger steps, and registered by every registry that shares the
+;; process's libraries -- the program's, and the compiler's private one. The
+;; first to load it makes it; whichever that is, the instance is the same. The
+;; seed's own libraries are the first, entered as the seed loads them.
+;;
+;; What the rule leaves a registry's own: a library loaded from source -- one
+;; being edited, whose table is stale, one a program defines, one whose
+;; resolver finds other text -- and one restored from another table, such as
+;; the compiler's own library, whose state is the tier's; a library that
+;; imports one of those, so that it imports the library as edited; and one
+;; that chooses a primitive that answers for the interpreter that made it
+;; (`interpreter-primitives`), and what imports it.
+;;
+;; Sharing a library shares its state with every registry that does: the one
+;; dynamic environment `parameterize` binds, the current ports, record types.
+;; A program's own definition of a name it imported is a binding of its own,
+;; which the library's procedures never read.
+
+;; /**
+;;  * The process's libraries.
+;;  * @property {library-registry} registry - Where they are registered once
+;;  *   made, with the `(scheme primitives)` they import.
+;;  * @property {object} base-environment - The environment their own are made
+;;  *   inside: the seed's.
+;;  * @property {procedure} evaluate - What runs their forms: on the seed's
+;;  *   interpreter, as for `make-loader`.
+;;  * @property {object} tables - The shipped libraries' tables, in an `eq`
+;;  *   store, each mapped to #t.
+;;  */
+(define-record-type process-libraries
+  (make-process registry base-environment evaluate tables)
+  process-libraries?
+  (registry process-registry)
+  (base-environment process-base-environment)
+  (evaluate process-evaluate)
+  (tables process-tables))
+
+;; /**
+;;  * The process's libraries, with none made yet.
+;;  * @param {object} base-environment - The environment their own are made
+;;  *   inside.
+;;  * @param {procedure} evaluate - What runs their forms.
+;;  * @param {list} tables - The shipped libraries' tables, as the restorer
+;;  *   names them (`restoring`).
+;;  * @param {list} primitives - The exports of the `(scheme primitives)` they
+;;  *   import, `(name . value)`: those of `base-environment`'s interpreter.
+;;  * @returns {process-libraries}
+;;  */
+(define (make-process-libraries base-environment evaluate tables primitives)
+  (let ((registry (make-library-registry #f #f '()))
+        (store (%make-hash-store 'eq)))
+    (for-each (lambda (table) (%hash-store-set! store table #t)) tables)
+    (register-exports! registry primitives-key primitives base-environment)
+    (make-process registry base-environment evaluate store)))
+
+;; The key of the built-in library of the interpreter's primitives.
+(define primitives-key "scheme.primitives")
+
+;; /**
+;;  * Enters a library the seed loaded, before there was a library system to
+;;  * load it, among the process's libraries, unless one of its name is there.
+;;  * @param {process-libraries} process - The process's libraries.
+;;  * @param {list} form - Its `define-library` form.
+;;  * @param {object} env - Its environment, its body run.
+;;  */
+(define (enter-process-library! process form env)
+  (let* ((definition (parse-define-library form (lambda (requirement) #f)))
+         (key (library-key (library-definition-name definition)))
+         (registry (process-registry process)))
+    (if (not (registered-library registry key))
+        (register-library! registry key (make-library (definitions-exports env (list definition)) env)))))
+
+;; /**
+;;  * The process's instance of a library, registered in the loader's
+;;  * registry, if the registry shares the process's libraries and the library
+;;  * is one of them; made, the first time, in the process's environment by
+;;  * the process's evaluator. Its imports are loaded first, as loading the
+;;  * library would load them, to learn whether each is the process's.
+;;  * @param {loader} loader - The loader.
+;;  * @param {library-definition} definition - The library's definition.
+;;  * @param {*} table - The table that restores it, as the restorer names it.
+;;  * @param {pair} restoring - How to restore it: `(bind . items)`.
+;;  * @returns {library|boolean} The library, or #f if it is the registry's
+;;  *   own.
+;;  */
+(define (process-library loader definition table restoring)
+  (let* ((registry (loader-registry loader))
+         (process (registry-process registry)))
+    (and process
+         (%hash-store-contains? (process-tables process) table)
+         (let* ((name (library-definition-name definition))
+                (key (library-key name))
+                (specs (append-each library-definition-imports
+                                    (cons definition (declared-definitions loader name definition)))))
+           (for-each (lambda (spec) (load-library loader (import-set-library-name spec))) specs)
+           (and (all? (lambda (spec) (process-import? process registry spec)) specs)
+                (let ((library (or (registered-library (process-registry process) key)
+                                   (evaluate-definition! (process-loader process loader) definition restoring))))
+                  (register-library! registry key library)
+                  ;; Its scope's entry goes with a private registry it was
+                  ;; made in; a registry that outlives that one puts it back.
+                  (%reregister-library! (library-environment library))
+                  library))))))
+
+;; /**
+;;  * A loader that makes libraries among the process's: in their environment,
+;;  * by their evaluator, reading what files it must as a registry's loader
+;;  * does.
+;;  * @param {process-libraries} process - The process's libraries.
+;;  * @param {loader} loader - The registry's loader.
+;;  * @returns {loader}
+;;  */
+(define (process-loader process loader)
+  (make-loader (process-registry process) (loader-resolve loader)
+               (process-base-environment process) (process-evaluate process)))
+
+;; /**
+;;  * Whether what an import set names, loaded in a registry, is the process's:
+;;  * the instance the registry holds is the process's, or it is the built-in
+;;  * `(scheme primitives)` and the set chooses none of the interpreter's own.
+;;  * @param {process-libraries} process - The process's libraries.
+;;  * @param {library-registry} registry - The registry.
+;;  * @param {import-set} spec - The import set.
+;;  * @returns {boolean}
+;;  */
+(define (process-import? process registry spec)
+  (let ((key (library-key (import-set-library-name spec))))
+    (if (equal? key primitives-key)
+        (not (chooses-interpreter-primitive? spec))
+        (let ((library (registered-library registry key)))
+          (and library (eq? library (registered-library (process-registry process) key)))))))
+
+;; /**
+;;  * The primitives that answer for the interpreter that made them, whose
+;;  * global environment they hold (`getControlPrimitives` in
+;;  * src/core/primitives/control.js): `(interaction-environment)` is that
+;;  * environment, and `environment` imports into one of that interpreter's. A
+;;  * library made among the process's imports the seed's, so one that uses
+;;  * them -- `(scheme repl)`, `(scheme eval)` -- would answer for the seed.
+;;  */
+(define interpreter-primitives '(interaction-environment null-environment %import-environment))
+
+;; /**
+;;  * Whether an import set of `(scheme primitives)` chooses one of the
+;;  * primitives that answer for their interpreter: filters it, and keeps one.
+;;  * A library that imports them all, unfiltered, is one of the system's,
+;;  * which take the primitives whole and use none of these; one that uses a
+;;  * primitive names it.
+;;  * @param {import-set} spec - The import set.
+;;  * @returns {boolean}
+;;  */
+(define (chooses-interpreter-primitive? spec)
+  (let ((steps (import-set-steps spec)))
+    (and (pair? steps)
+         (some? (lambda (name) (imported-name name steps)) interpreter-primitives))))
 
 ;; ---------------------------------------------------------------------------
 ;; Closures run compiled, and run as themselves for a debugger

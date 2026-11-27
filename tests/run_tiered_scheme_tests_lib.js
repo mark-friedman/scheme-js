@@ -131,7 +131,7 @@ export function compiledSince(tier, earlier) {
  */
 function runConfiguration(logger, withTier, harness, files) {
   const libraries = pageLibraries({ resolve: bundledSource, isShipped: isPrebuilt });
-  withPrivateLibraries({ resolver: libraries.resolve, hook: libraries.hook, restorer: libraries.restorer }, () => {
+  withPrivateLibraries({ resolver: libraries.resolve, hook: libraries.hook, restorer: libraries.restorer, share: libraries.share }, () => {
     const { interpreter, env } = createInterpreter();
     const evaluate = (source) => {
       let value;

@@ -1,62 +1,67 @@
-import { assert, createTestLogger } from '../../harness/helpers.js';
-import { clearGlobalState } from '../../harness/state_control.js';
-import { globalContext } from '../../../src/core/interpreter/context.js';
-import { internSyntax } from '../../../src/core/interpreter/syntax_object.js';
+import { assert } from '../../harness/helpers.js';
+import { InterpreterContext } from '../../../src/core/interpreter/context.js';
 
 /**
  * State Isolation Tests
- * 
- * Verifies that clearGlobalState() correctly resets all global state
- * (counters, registries, caches) to ensure test isolation.
- * 
- * Uses the InterpreterContext API which is the preferred way to manage state.
+ *
+ * Verifies that an interpreter context's `reset()` returns its state --
+ * counters, registries, caches -- to what a new context has, as isolating a
+ * test calls for.
+ *
+ * Each test resets a context of its own, never the process's
+ * `globalContext`: the process's libraries -- the library system's seed's,
+ * and every shipped library restored from its table, which the program's
+ * registry and the compiler's share -- are made once, and their scopes and
+ * keywords live in the global context's tables, so resetting it in the middle
+ * of the suite would leave every library loaded so far unable to expand its
+ * own macros.
  */
 export function runStateIsolationTests(logger) {
     logger.title('State Isolation Tests');
 
     try {
-        // Test 1: Scope Counter Reset (using context)
-        clearGlobalState(); // Start clean
-        const s1 = globalContext.freshScope();
-        const s2 = globalContext.freshScope();
+        // Test 1: Scope Counter Reset
+        const context = new InterpreterContext();
+        const s1 = context.freshScope();
+        const s2 = context.freshScope();
         assert(logger, 'Scopes increment', s2 > s1, true);
 
-        clearGlobalState(); // Reset
-        const s3 = globalContext.freshScope();
+        context.reset();
+        const s3 = context.freshScope();
         assert(logger, 'Scope counter reset', s3, s1);
 
-        // Test 2: Syntax Cache Clearing (using context)
-        clearGlobalState();
-        const scopes1 = [globalContext.freshScope()];
-        const key1 = globalContext.getSyntaxKey('foo', new Set(scopes1));
+        // Test 2: Syntax Cache Clearing
+        context.reset();
+        const scopes1 = [context.freshScope()];
+        const key1 = context.getSyntaxKey('foo', new Set(scopes1));
         // Manually add to cache to test clearing
-        globalContext.syntaxInternCache.set(key1, { name: 'foo', scopes: scopes1 });
-        assert(logger, 'Syntax cache has entry', globalContext.syntaxInternCache.has(key1), true);
+        context.syntaxInternCache.set(key1, { name: 'foo', scopes: scopes1 });
+        assert(logger, 'Syntax cache has entry', context.syntaxInternCache.has(key1), true);
 
-        clearGlobalState(); // Reset
-        assert(logger, 'Syntax cache cleared', globalContext.syntaxInternCache.size, 0);
+        context.reset();
+        assert(logger, 'Syntax cache cleared', context.syntaxInternCache.size, 0);
 
-        // Test 3: Macro Registry Clearing (using context)
-        clearGlobalState();
-        globalContext.macroRegistry.define('my-macro', () => { });
-        assert(logger, 'Macro defined', globalContext.macroRegistry.isMacro('my-macro'), true);
+        // Test 3: Macro Registry Clearing
+        context.reset();
+        context.macroRegistry.define('my-macro', () => { });
+        assert(logger, 'Macro defined', context.macroRegistry.isMacro('my-macro'), true);
 
-        clearGlobalState(); // Reset
-        assert(logger, 'Macro registry cleared', globalContext.macroRegistry.isMacro('my-macro'), false);
+        context.reset();
+        assert(logger, 'Macro registry cleared', context.macroRegistry.isMacro('my-macro'), false);
 
         // Test 4: Unique ID Counter Reset
-        clearGlobalState();
-        const id1 = globalContext.freshUniqueId();
-        const id2 = globalContext.freshUniqueId();
+        context.reset();
+        const id1 = context.freshUniqueId();
+        const id2 = context.freshUniqueId();
         assert(logger, 'IDs increment', id2 > id1, true);
 
-        clearGlobalState();
-        const id3 = globalContext.freshUniqueId();
+        context.reset();
+        const id3 = context.freshUniqueId();
         assert(logger, 'Unique ID counter reset', id3, 0);
 
-        // Test 5: clearGlobalState runs without error
-        clearGlobalState();
-        logger.pass('clearGlobalState ran without error');
+        // Test 5: a reset leaves no library's scope
+        context.reset();
+        assert(logger, 'No library scope after a reset', context.libraryScopeEnvMap.size, 0);
 
     } catch (e) {
         logger.fail(`State isolation test failed: ${e.message}`);

@@ -17,7 +17,7 @@ import { list, cons, toArray } from './cons.js';
 import { Symbol, intern } from './symbol.js';
 import { callSchemeProcedure, SCHEME_PRIMITIVE } from './values.js';
 import { globalContext } from './context.js';
-import { seedLibrarySystem } from './library_seed.js';
+import { seedLibrarySystem, processLibraries } from './library_seed.js';
 import { stringValue } from '../primitives/string_class.js';
 
 // =============================================================================
@@ -51,7 +51,8 @@ export function callLibrarySystem(name, ...args) {
 /**
  * The registry libraries are loaded into now, made at first use with no
  * libraries, no resolver, and the features of this implementation on this
- * host.
+ * host: the program's, which shares the process's libraries
+ * (`process-library` in library_system.scm).
  * @returns {Object} The registry.
  */
 export function currentLibraryRegistry() {
@@ -59,6 +60,7 @@ export function currentLibraryRegistry() {
         const host = typeof process !== 'undefined' && process.versions?.node != null ? 'node' : 'browser';
         libraryRegistry = callLibrarySystem('make-library-registry', false, false,
             callLibrarySystem('standard-features', intern(host)));
+        callLibrarySystem('set-registry-process!', libraryRegistry, processLibraries());
     }
     return libraryRegistry;
 }
@@ -188,9 +190,9 @@ export function setLibraryRestorer(restorer) {
  * A restorer as the library system calls it: with a list of the strings of a
  * library's name and #f, answering the names of the files its table was built
  * from, or #f; and with a list of their text, answering
- * `(declaration bind . items)` -- the library's `define-library` form, or #f
- * where the table has none -- or #f (`registry-restorer` in
- * library_system.scm).
+ * `(declaration table bind . items)` -- the library's `define-library` form,
+ * or #f where the table has none, and the table, or #f where the restorer
+ * names none -- or #f (`restoring` in library_system.scm).
  * @param {Function|null} restorer - The host's restorer, or null.
  * @returns {Function|boolean} The procedure, or #f for none.
  */
@@ -206,7 +208,7 @@ function schemeRestorer(restorer) {
     if (restoring === null) return false;
     const bind = (env, procedure) => { restoring.bind(env, procedure.name); return undefined; };
     bind[SCHEME_PRIMITIVE] = true;
-    return cons(restoring.declaration ?? false, cons(bind, restoring.items));
+    return cons(restoring.declaration ?? false, cons(restoring.table ?? false, cons(bind, restoring.items)));
   };
   restore[SCHEME_PRIMITIVE] = true;
   return restore;
@@ -218,11 +220,11 @@ function schemeRestorer(restorer) {
  *
  * The registry, the file resolver and the load hook are shared by everything
  * in the process, which is right for a program and its libraries and wrong for
- * a tool that runs Scheme on the program's behalf. The compiler is one: it is
- * written with `(scheme base)` and SRFI 1, and if it shared the program's
- * instances of those, a program that redefined one of their procedures would
- * change the compiler, and a build step compiling those very libraries would
- * find them already loaded -- by the compiler -- and never see them load.
+ * a tool that runs Scheme on the program's behalf. The compiler is one: its
+ * own library holds the tier's state, which a program importing the library
+ * must not share, and the program may load a library of its own under a
+ * shipped library's name. A build step is another: compiling the libraries,
+ * it must see them load, and not find them loaded already by the compiler.
  *
  * Inside `fn`, the registry starts empty and the resolver and hook are the
  * ones given, with the features of the registry outside; afterwards the
@@ -233,20 +235,29 @@ function schemeRestorer(restorer) {
  * (`leavePrivateLibraries` in context.js). Loading is synchronous, so nothing
  * else can observe the swap.
  *
+ * Asked to, it shares the process's libraries, as the program's registry
+ * does (`process-library` in library_system.scm): a shipped library restored
+ * from its table is the process's instance, which nothing a program defines
+ * can change. The compiler asks, and a harness that stands for a page's
+ * registry; a tool that must see libraries load does not.
+ *
  * @param {Object} loader - How to load inside.
  * @param {Function} loader.resolver - The file resolver to use, which must be
  *   synchronous for `loadLibrarySync`.
  * @param {Function|null} [loader.hook=null] - The load hook to use.
  * @param {Function|null} [loader.restorer=null] - The restorer to use
  *   (`setLibraryRestorer`).
+ * @param {boolean} [loader.share=false] - Whether to share the process's
+ *   libraries.
  * @param {() => *} fn - What to run.
  * @returns {*} What `fn` returned.
  */
-export function withPrivateLibraries({ resolver, hook = null, restorer = null }, fn) {
+export function withPrivateLibraries({ resolver, hook = null, restorer = null, share = false }, fn) {
     const saved = currentLibraryRegistry();
     const registry = callLibrarySystem('make-library-registry', resolver ?? false, hook ?? false,
         callLibrarySystem('registry-features', saved));
     callLibrarySystem('set-registry-restorer!', registry, schemeRestorer(restorer));
+    if (share) callLibrarySystem('set-registry-process!', registry, processLibraries());
     globalContext.enterPrivateLibraries();
     libraryRegistry = registry;
     try {

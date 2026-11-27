@@ -30,14 +30,6 @@ export function freshScope() {
     return globalContext.freshScope();
 }
 
-/**
- * Resets the scope counter. Used for testing.
- * @deprecated Use globalContext.reset() instead
- */
-export function resetScopeCounter() {
-    globalContext.resetScopeCounter();
-}
-
 // =============================================================================
 // Syntax Object Interning (delegated to globalContext)
 // =============================================================================
@@ -94,14 +86,6 @@ export function internSyntax(name, scopes, context = null) {
     const obj = new SyntaxObject(name, scopeSet, context);
     globalContext.internSyntaxObject(key, obj);
     return obj;
-}
-
-/**
- * Clear the intern cache. Used for testing/reset.
- * @deprecated Use globalContext.reset() instead
- */
-export function resetSyntaxCache() {
-    globalContext.syntaxInternCache.clear();
 }
 
 /**

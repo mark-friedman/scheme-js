@@ -27,16 +27,19 @@ import { BUNDLED_SOURCES } from '../../src/packaging/bundled_libraries.js';
  * from its files as they are -- a source edited and not rebuilt -- is read and
  * run from its source, as a page would too, and is named in `fromSource`, so
  * that a harness can refuse to report a run no page would make. Any other
- * library is read and run from its source.
+ * library is read and run from its source. The registry shares the process's
+ * libraries, as a page's does (`share`, for `withPrivateLibraries`): a shipped
+ * library restored is the instance the compiler and the library system have.
  *
  * @param {Object} options - What the libraries are.
  * @param {function(Array): string} options.resolve - The text of a library's
  *   file, or of a file one includes, by name.
  * @param {function(Array): boolean} options.isShipped - Whether a library is
  *   one the bundle ships, with a prebuilt table.
- * @returns {{resolve: Function, hook: Function, restorer: Function,
+ * @returns {{resolve: Function, hook: Function, restorer: Function, share: boolean,
  *   isPrebuilt: Function, restored: Set<string>, fromSource: Set<string>,
- *   installation: Map<string, Object>}} The resolver, hook and restorer,
+ *   installation: Map<string, Object>}} The resolver, hook and restorer, and
+ *   whether to share the process's libraries,
  *   `isShipped` again as the tier's `isPrebuilt`; the shipped libraries
  *   restored and those read from their source; and what installing each
  *   shipped library's table did (`installLibraryTable`): each by key,
@@ -63,5 +66,5 @@ export function pageLibraries({ resolve, isShipped }) {
     const outcome = installLibraryTable(prebuiltLibraries, name, env, (file) => BUNDLED_SOURCES[file]);
     if (outcome !== null) installation.set(key, outcome);
   };
-  return { resolve, hook, restorer, isPrebuilt: isShipped, restored, fromSource, installation };
+  return { resolve, hook, restorer, share: true, isPrebuilt: isShipped, restored, fromSource, installation };
 }

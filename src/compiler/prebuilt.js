@@ -170,6 +170,16 @@ export function installProcedures(env, table, fingerprint, libraryEnvironment = 
       installed.push(name);
       continue;
     }
+    // Made to run this entry's code by an earlier installing: the process's
+    // libraries are installed into once by each registry that shares them
+    // (`process-library` in src/core/scheme/library_system.scm). Recorded
+    // again, for this registry's debugger, as the procedure it was made to run
+    // as, though a debugger now runs it as itself.
+    if (typeof closure === 'function' && closure[INSTALLED]?.entry === entry) {
+      replaced.set(closure, closure[INSTALLED].procedure);
+      installed.push(name);
+      continue;
+    }
     if (typeof closure !== 'function' || closure.body === undefined || closure.compiled !== undefined) {
       // Not an interpreted closure any more -- already compiled, redefined, or
       // never loaded. Whatever is there now is what the program asked for.
@@ -184,6 +194,7 @@ export function installProcedures(env, table, fingerprint, libraryEnvironment = 
     // resolve where they did when it was interpreted.
     const procedure = R.recordSource(entry.make(RUNTIME, closure.env, poolOf(entry, libraryEnvironment)), closure.source);
     runCompiled(closure, procedure);
+    closure[INSTALLED] = { entry, procedure };
     replaced.set(closure, procedure);
     installed.push(name);
   }
@@ -286,11 +297,14 @@ export function installLibraryProcedures(tables, libraryName, env, sourceOf, lib
  *   default; the library system's seed, whose libraries are in no registry,
  *   finds its own.
  * @returns {(libraryName: string[], texts: (Array<*>|null)) =>
- *   (string[]|{declaration: *, bind: (env: Object, name: string) => void, items: Cons}|null)}
+ *   (string[]|{declaration: *, table: Object, bind: (env: Object, name: string) => void,
+ *   items: Cons}|null)}
  *   The restorer: given no texts, the files, or null if no table restores the
- *   library; given texts, its `define-library` form or null, what binds a
- *   restored procedure, and the sequence as a list of `(procedure name)` and
- *   `(form form)`, a form a node or a datum; or null.
+ *   library; given texts, its `define-library` form or null, the table itself,
+ *   by which the library system knows a shipped library's (`process-library`
+ *   in src/core/scheme/library_system.scm), what binds a restored procedure,
+ *   and the sequence as a list of `(procedure name)` and `(form form)`, a
+ *   form a node or a datum; or null.
  */
 export function libraryRestorer(tables, libraryEnvironment = getLibraryEnv) {
   return (libraryName, texts) => {
@@ -302,6 +316,7 @@ export function libraryRestorer(tables, libraryEnvironment = getLibraryEnv) {
     }
     return {
       declaration: table.declaration === undefined ? null : decodeDatum(table.declaration),
+      table,
       bind: (env, name) => restoreProcedure(table, env, name, libraryEnvironment),
       items: list(...table.restore.map((item) => {
         if (item.procedure !== undefined) return list(PROCEDURE, intern(item.procedure));
@@ -403,6 +418,13 @@ export function restoreProcedure(table, env, name, libraryEnvironment = getLibra
  * table's installing, which follows, counts it restored rather than skipped.
  */
 const RESTORED = Symbol('restored from');
+
+/**
+ * The entry a closure was made to run the code of, and the procedure it was
+ * made to run as, on the closure, so that installing the table again counts
+ * it installed rather than skipped (`installProcedures`).
+ */
+const INSTALLED = Symbol('installed from');
 
 /**
  * Whether a live closure still takes the arguments the generated code expects.

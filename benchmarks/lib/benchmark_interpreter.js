@@ -97,7 +97,7 @@ export function asOwnPage(fn) {
 export function withBenchmarkInterpreter(options, fn) {
   const libraries = options.compileStdlib ? shippedLibraries() : { resolve: bundledSource, hook: null, restorer: null };
   return asOwnPage(() => withPrivateLibraries(
-    { resolver: libraries.resolve, hook: libraries.hook, restorer: libraries.restorer },
+    { resolver: libraries.resolve, hook: libraries.hook, restorer: libraries.restorer, share: libraries.share },
     () => {
       const { interpreter, env } = createInterpreter();
 

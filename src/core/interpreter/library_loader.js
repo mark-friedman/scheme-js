@@ -63,12 +63,13 @@ export {
 /**
  * The procedure the library system runs a library's body with: each form
  * analyzed and run on the caller's interpreter, in the library's environment,
- * with the library's scope the one its definitions are made in.
+ * with the library's scope the one its definitions are made in. The seed's,
+ * on its interpreter, makes the process's libraries (library_seed.js).
  * @param {Function} analyze - The analyze function.
  * @param {Object} interpreter - The interpreter.
  * @returns {Function} From a form and a library's environment.
  */
-function evaluator(analyze, interpreter) {
+export function libraryEvaluator(analyze, interpreter) {
     const evaluate = (form, env) => {
         globalContext.pushDefiningScope(env.libraryScope);
         try {
@@ -94,7 +95,7 @@ function evaluator(analyze, interpreter) {
  */
 function loaderFor(analyze, interpreter, baseEnv, files = null) {
     const registry = currentLibraryRegistry();
-    const evaluate = evaluator(analyze, interpreter);
+    const evaluate = libraryEvaluator(analyze, interpreter);
     if (files === null) return callLibrarySystem('registry-loader', registry, baseEnv, evaluate);
     const resolver = getFileResolver();
     const resolve = (path, library) => {

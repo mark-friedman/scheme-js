@@ -64,14 +64,22 @@
  * Scheme; with the library interpreted, compiling the compiler is worth 1.5x,
  * and with it compiled, 20x. The order matters more than either step.
  *
- * ## Libraries of its own
+ * ## Libraries of its own, and the process's
  *
- * The compiler loads its library, and the libraries that one imports, into a
- * registry of its own and an interpreter of its own, built once and shared.
- * It cannot share the program's: the program may have redefined a procedure of
- * `(scheme base)`, need not have loaded a standard library at all, and may be
- * a build step compiling those very libraries, which must see them load
- * rather than find the compiler's instances already there.
+ * The compiler loads its library into a registry of its own and an
+ * interpreter of its own, built once. Its library is its registry's own,
+ * restored from the compiler's table: what it holds -- the failures it has
+ * warned of, its weak tables, whether it generates for a build -- is the
+ * tier's, and a program or a build step importing the library has another.
+ *
+ * The shipped libraries it imports -- `(scheme base)`, SRFI 1, 151 and 152 --
+ * are the process's (`process-library` in src/core/scheme/library_system.scm):
+ * the instances the program's registry and the library system's seed have,
+ * so that each of their procedures has one closure, which V8 specializes its
+ * optimized code to, rather than one for each registry. A program's
+ * redefinition of one of their names is a binding of the program's own,
+ * which the libraries never read; a library a program loads from other text,
+ * or that a build step loads to compile, is that registry's own.
  */
 
 import { createInterpreter } from '../core/interpreter/index.js';
@@ -170,7 +178,8 @@ export function withCompilerLibrary(fn) {
   return withPrivateLibraries({
     resolver: resolve,
     hook: (name, env) => installLibraryTable(tables, name, env, compilerSourceOf),
-    restorer: libraryRestorer(tables)
+    restorer: libraryRestorer(tables),
+    share: true
   }, () => {
     const { interpreter, env } = createInterpreter();
     registerCompilerHost(env);

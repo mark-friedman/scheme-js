@@ -41,7 +41,7 @@ const ships = (name) => BUNDLED_SOURCES[`${String(name[name.length - 1])}.sld`] 
  */
 function load(libraries, names) {
   const exports = withPrivateLibraries(
-    { resolver: libraries.resolve, hook: libraries.hook, restorer: libraries.restorer },
+    { resolver: libraries.resolve, hook: libraries.hook, restorer: libraries.restorer, share: libraries.share },
     () => {
       const { interpreter, env } = createInterpreter();
       return names.map((name) => loadLibrarySync(name, analyze, interpreter, env));

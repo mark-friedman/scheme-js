@@ -1,9 +1,13 @@
 # Library instances shared by the process: a design, 2026-11-27
 
-Task 137, written up for a decision before any of it is built. It answers the question left open
+Task 137, written up for a decision before any of it was built. It answers the question left open
 when the task was audited on 2026-10-17: which library instances belong to the process, and what the
 compiler and the system's own Scheme would then share with a program -- record types, parameters,
 ports.
+
+**Decided and built, 2026-11-27.** The user took the rule below, the warning on the error port current
+when the compiler started, and building it now (*Decisions*). Building it found one thing this
+design missed, and the rule as built has one clause more (*What the build found*).
 
 ## The problem, as measured
 
@@ -175,6 +179,46 @@ restored around each wait, is its own task.
 
 The JavaScript changed is the registry's door and the seed's start-up; the logic is Scheme.
 
+## What the build found
+
+The table of libraries with state above was complete, and its last line -- "none of them is" a
+library whose state is meant to be a registry's -- was right of state and wrong of the primitives. A
+few primitives answer for the interpreter that made them, whose global environment they hold
+(`getControlPrimitives` in `src/core/primitives/control.js`): `interaction-environment` returns it,
+`%import-environment` imports into an environment of that interpreter's, `null-environment` returns
+it. A library made among the process's imports the seed's `(scheme primitives)`, so `(scheme repl)`,
+shared, would have answered every program's `(interaction-environment)` with the seed's global
+environment, and `(scheme eval)`'s `environment` would have made its environments on the seed's
+interpreter. A test written first showed it: with the clause below disabled, the program's
+`(interaction-environment)` was not its own.
+
+So the rule has a clause more: **a library that chooses one of those primitives -- an import set of
+`(scheme primitives)` with filters that keeps one -- is a registry's own, and so is every library
+that imports it** (`interpreter-primitives` and `chooses-interpreter-primitive?` in
+`library_system.scm`). That is `(scheme repl)` and `(scheme eval)`, and through them `(scheme load)`
+and `(scheme r5rs)`. A library that imports `(scheme primitives)` whole, unfiltered, is one of the
+system's, which take the primitives whole and use none of these; one that uses a primitive names it.
+
+As built, the rest is as designed:
+
+- The restorer answers `(declaration table bind . items)`: the table object names which table
+  restores a library, and the process's libraries hold the shipped libraries' tables in an `eq`
+  store, so the compiler's own table, or a test's, is never the process's.
+- A library is the process's only if every library it imports is, as the registry loading it loads
+  them: so while `(scheme core)` is being edited, and loaded from its source, a program's `(scheme
+  base)` -- whose own table is current -- is the program's own and imports the edited core, rather
+  than a shipped one importing the shipped core.
+- The process's libraries are a library registry of their own, holding the seed's primitives, made
+  by the seed with its global environment and an evaluator on its interpreter; the seed's restored
+  libraries are entered as it loads them (`enter-process-library!`).
+- Each registry's load hook is called with a library it registers, made or found, so that each
+  host's bookkeeping -- what a page's table installed, the closures a registry's debugger may run as
+  themselves -- is as it was. Installing a table over closures an earlier installing made run
+  compiled counts them installed (`INSTALLED` in `src/compiler/prebuilt.js`).
+- The harnesses that stand for a page's registry -- `run_tier.js`, the tiered Scheme tests, the
+  conformance suite with compiled libraries, `withBenchmarkInterpreter` -- share too, as a page's
+  registry does; every other private registry keeps its libraries to itself.
+
 ## Decisions
 
 1. **The rule.** Libraries restored from the shipped libraries' table, by their shipped text, are the
@@ -185,3 +229,7 @@ The JavaScript changed is the registry's door and the seed's start-up; the logic
    today's behaviour, the warning going to the error port current when the compiler started -- the
    console's -- read once as the compiler loads.
 3. **Whether to build it now**, ahead of 152, 88, 150 and the rest, or after them.
+
+Taken 2026-11-27: the rule as stated; the warning on the error port current when the compiler
+started (`compiler-warning-port` in `src/compiler/driver.scm`, a parameter of the compiler's own,
+which its tests bind); built now, after 152.

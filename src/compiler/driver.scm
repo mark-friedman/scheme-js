@@ -481,6 +481,17 @@
 (define compiler-failures '())
 
 ;; /**
+;;  * The port the compiler warns of its failures on: the error port current
+;;  * when the compiler started, the console's. The compiler shares the
+;;  * program's libraries, and so its current ports, and a program capturing
+;;  * its own errors with `parameterize` would capture the compiler's warnings
+;;  * too, which are not the program's. A parameter of the compiler's own, so
+;;  * that its tests can.
+;;  * @type {parameter}
+;;  */
+(define compiler-warning-port (make-parameter (current-error-port)))
+
+;; /**
 ;;  * The message an error raised in the compiler carries.
 ;;  * @param {*} e - What was raised.
 ;;  * @returns {string}
@@ -496,7 +507,7 @@
 ;;  */
 (define (compiler-failed name e)
   (let ((message (failure-message e))
-        (port (current-error-port))
+        (port (compiler-warning-port))
         (named (if (string? name) name "an expression")))
     (set! compiler-failures (cons (cons named message) compiler-failures))
     (write-string (string-append "scheme-js: the compiler failed on " named

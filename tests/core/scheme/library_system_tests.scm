@@ -324,10 +324,10 @@
   ;; A restorer standing for a table of (test a): asked with the library's
   ;; name alone, it names the one file the table was built from; given that
   ;; file's text, it answers with no `define-library` form, so that the file
-  ;; is read for it, what binds a procedure the table restores and the
-  ;; library's forms in order -- x such a procedure, bound here to 1000, and
-  ;; y's definition a form -- or #f for any other library, or for text it was
-  ;; not built from.
+  ;; is read for it, no table the process's libraries know, what binds a
+  ;; procedure the table restores and the library's forms in order -- x such a
+  ;; procedure, bound here to 1000, and y's definition a form -- or #f for any
+  ;; other library, or for text it was not built from.
   (define bound '())
   (define (restorer name texts)
     (and (equal? name '("test" "a"))
@@ -335,10 +335,11 @@
              '("a.sld")
              (and (equal? texts (list (cdr (assoc '("test" "a") test-files))))
                   (cons #f
-                        (cons (lambda (env name)
-                                (set! bound (cons name bound))
-                                (%environment-define! env name 1000))
-                              '((procedure x) (form (define y 2000)))))))))
+                        (cons #f
+                              (cons (lambda (env name)
+                                      (set! bound (cons name bound))
+                                      (%environment-define! env name 1000))
+                                    '((procedure x) (form (define y 2000))))))))))
   (define loader (loader-over test-files))
   (set-registry-restorer! (loader-registry loader) restorer)
   (test "a procedure the table restores, bound by it" 1000 (exported loader '(test a) 'x))
@@ -356,8 +357,8 @@
           (set-registry-restorer! (loader-registry inline)
                                   (lambda (name texts)
                                     (if texts
-                                        (cons #f (cons (lambda (env name) (%environment-define! env name 0))
-                                                       '((procedure v))))
+                                        (cons #f (cons #f (cons (lambda (env name) (%environment-define! env name 0))
+                                                                '((procedure v)))))
                                         '("a.sld"))))
           (cdr (assq 'v (define-library! inline '(define-library (test a) (export v) (import (scheme-js special-forms)) (begin (define v 5))))))))
   ;; A table that has the library's `define-library` form gives it, and the
@@ -368,7 +369,196 @@
                                   (lambda (name texts)
                                     (and (equal? name '("test" "c"))
                                          (if texts
-                                             (list '(define-library (test c) (export c) (import (scheme-js special-forms))) (lambda (env name) #f)
-                                                   '(form (define c 7)))
+                                             (list '(define-library (test c) (export c) (import (scheme-js special-forms))) #f
+                                                   (lambda (env name) #f) '(form (define c 7)))
                                              '("c.sld")))))
           (exported unreadable '(test c) 'c))))
+
+;; ---------------------------------------------------------------------------
+;; The process's libraries
+;; ---------------------------------------------------------------------------
+
+;; Libraries as the shipped libraries' tables stand for them, each
+;; `(name text forms)`: its name, the text of its file the table was built
+;; from, and the forms the table restores it with. Each entry stands for its
+;; table, as the object the restorer names.
+(define shipped-tables
+  (list
+   (list '(scheme-js special-forms)
+         "(define-library (scheme-js special-forms) (export define quote))" '())
+   (list '(test shared)
+         "(define-library (test shared) (export cell made-by) (import (scheme-js special-forms) (scheme primitives)) (begin (define cell (cons 1 2)) (define made-by marker)))"
+         '((define cell (cons 1 2)) (define made-by marker)))
+   (list '(test user)
+         "(define-library (test user) (export user-cell) (import (scheme-js special-forms) (scheme primitives) (test shared)) (begin (define user-cell (cons cell 0))))"
+         '((define user-cell (cons cell 0))))
+   (list '(test interpreter)
+         "(define-library (test interpreter) (export here) (import (scheme-js special-forms) (only (scheme primitives) interaction-environment cons)) (begin (define here (cons interaction-environment 0))))"
+         '((define here (cons interaction-environment 0))))
+   (list '(test above-interpreter)
+         "(define-library (test above-interpreter) (export above) (import (scheme-js special-forms) (scheme primitives) (test interpreter)) (begin (define above (cons here 0))))"
+         '((define above (cons here 0))))
+   (list '(test seeded)
+         "(define-library (test seeded) (export seeded) (import (scheme-js special-forms)) (begin (define seeded 'made)))"
+         '((define seeded 'made)))))
+
+;; A table of the same text no shipped library has: a library restored from it
+;; is the registry's own.
+(define other-table
+  (list '(test unshipped)
+        "(define-library (test unshipped) (export lone) (import (scheme-js special-forms) (scheme primitives)) (begin (define lone (cons 3 4))))"
+        '((define lone (cons 3 4)))))
+
+;; /**
+;;  * A restorer over tables: named a library's file, and given its text,
+;;  * answers its `define-library` form, the table, a binder no table here
+;;  * needs, and its forms, if a table was built from that text.
+;;  * @param {list} tables - The tables.
+;;  * @returns {procedure}
+;;  */
+(define (restorer-over tables)
+  (lambda (name texts)
+    (let ((table (assoc (map string->symbol name) tables)))
+      (cond ((not table) #f)
+            ((not texts) (list (string-append (car (reverse name)) ".sld")))
+            ((equal? (car texts) (cadr table))
+             (cons (car (%read-forms (cadr table) #f #f))
+                   (cons table
+                         (cons (lambda (env name) #f)
+                               (map (lambda (form) (list 'form form)) (caddr table))))))
+            (else #f)))))
+
+;; The forms each evaluator ran, newest first.
+(define process-ran '())
+(define registries-ran '())
+
+;; /**
+;;  * The process's libraries for these tests: made in this environment, by an
+;;  * evaluator that notes each form it runs, with the shipped tables, and
+;;  * primitives whose `marker` and `interaction-environment` say they are the
+;;  * process's.
+;;  * @returns {process-libraries}
+;;  */
+(define (test-process)
+  (make-process-libraries (interaction-environment)
+                          (lambda (form env)
+                            (set! process-ran (cons form process-ran))
+                            (eval form env))
+                          shipped-tables
+                          (list (cons 'cons cons)
+                                (cons 'marker 'process)
+                                (cons 'interaction-environment 'process))))
+
+;; /**
+;;  * A loader for these tests over a registry of its own, sharing a process's
+;;  * libraries or not, restoring from the shipped tables and the other one,
+;;  * its own primitives named `who`, and the files the tables were built from,
+;;  * or those given in their place.
+;;  * @param {process-libraries|boolean} process - The process's libraries, or
+;;  *   #f for a registry that does not share them.
+;;  * @param {symbol} who - What its primitives say it is.
+;;  * @param {list} [edited] - Files in place of the tables' text, each
+;;  *   `(path . text)`.
+;;  * @returns {loader}
+;;  */
+(define (sharing-loader process who . edited)
+  (let* ((files (append (if (pair? edited) (car edited) '())
+                        (map (lambda (table) (cons (map symbol->string (car table)) (cadr table)))
+                             (cons other-table shipped-tables))))
+         (registry (make-library-registry #f #f '(r7rs))))
+    (register-exports! registry "scheme.primitives"
+                       (list (cons 'cons cons) (cons 'marker who) (cons 'interaction-environment who))
+                       #f)
+    (set-registry-restorer! registry (restorer-over (cons other-table shipped-tables)))
+    (if process (set-registry-process! registry process))
+    (make-loader registry
+                 (lambda (path . library)
+                   (cond ((assoc path files) => cdr)
+                         (else (error "no such file" path))))
+                 (interaction-environment)
+                 (lambda (form env)
+                   (set! registries-ran (cons form registries-ran))
+                   (eval form env)))))
+
+;; /**
+;;  * The forms among some that are a given one.
+;;  * @param {*} form - The form.
+;;  * @param {list} forms - The forms.
+;;  * @returns {list}
+;;  */
+(define (filter-forms form forms)
+  (cond ((null? forms) '())
+        ((equal? (car forms) form) (cons (car forms) (filter-forms form (cdr forms))))
+        (else (filter-forms form (cdr forms)))))
+
+(test-group "library system - the process's libraries"
+  (define process (test-process))
+  (define a (sharing-loader process 'a))
+  (define b (sharing-loader process 'b))
+  (define own (sharing-loader #f 'own))
+  (test "a library a shipped table restores is one instance in every registry that shares them" #t
+        (eq? (exported a '(test shared) 'cell) (exported b '(test shared) 'cell)))
+  (test "its forms run once, by the process's evaluator" '(1 0)
+        (list (length (filter-forms '(define cell (cons 1 2)) process-ran))
+              (length (filter-forms '(define cell (cons 1 2)) registries-ran))))
+  (test "with the process's primitives" 'process (exported b '(test shared) 'made-by))
+  (test "and registered in both" #t
+        (eq? (registered-environment (loader-registry a) "test.shared")
+             (registered-environment (loader-registry b) "test.shared")))
+  (test "one that imports it, restored too, is the process's" #t
+        (eq? (exported a '(test user) 'user-cell) (exported b '(test user) 'user-cell)))
+  (test "a registry that does not share has its own" #f
+        (eq? (exported own '(test shared) 'cell) (exported a '(test shared) 'cell)))
+  (test "made by its own evaluator, with its own primitives" 'own (exported own '(test shared) 'made-by))
+  (test "a library restored from a table not of the shipped ones is the registry's own" #f
+        (eq? (exported a '(test unshipped) 'lone) (exported b '(test unshipped) 'lone)))
+  (test "a library that chooses a primitive of the interpreter's own is the registry's own" '(a b)
+        (list (car (exported a '(test interpreter) 'here)) (car (exported b '(test interpreter) 'here))))
+  (test "and so is one that imports it" #f
+        (eq? (exported a '(test above-interpreter) 'above) (exported b '(test above-interpreter) 'above))))
+
+(test-group "library system - the process's libraries, while one is edited"
+  ;; A library loaded from its source, its text not the table's, is the
+  ;; registry's own; so is one importing it, though its own table restores
+  ;; it, so that it imports the library as edited.
+  (define process (test-process))
+  (define a (sharing-loader process 'a))
+  (define edited
+    (sharing-loader process 'edited
+                    (list (cons '("test" "shared")
+                                "(define-library (test shared) (export cell made-by) (import (scheme-js special-forms) (scheme primitives)) (begin (define cell (cons 'edited 2)) (define made-by marker)))"))))
+  (test "a library read from other text than its table's is the registry's own" '(1 edited)
+        (list (car (exported a '(test shared) 'cell)) (car (exported edited '(test shared) 'cell))))
+  (test "and one that imports it imports it as edited" 'edited
+        (car (car (exported edited '(test user) 'user-cell))))
+  (test "where another registry's is the process's" 1
+        (car (car (exported a '(test user) 'user-cell)))))
+
+(test-group "library system - the process's libraries, the load hook and the seed"
+  (define process (test-process))
+  ;; Each call of a registry's load hook, newest first: `(registry . env)`.
+  (define hooked '())
+  (define a (sharing-loader process 'a))
+  (define b (sharing-loader process 'b))
+  (set-registry-load-hook! (loader-registry a) (lambda (name env) (set! hooked (cons (cons 'a env) hooked))))
+  (set-registry-load-hook! (loader-registry b) (lambda (name env) (set! hooked (cons (cons 'b env) hooked))))
+  (load-library a '(test shared))
+  (load-library b '(test shared))
+  (test "each registry's load hook is called with a library of the process's, made or found"
+        '(a b)
+        (let ((shared (registered-environment (loader-registry a) "test.shared")))
+          (let loop ((calls (reverse hooked)))
+            (cond ((null? calls) '())
+                  ((eq? (cdar calls) shared) (cons (caar calls) (loop (cdr calls))))
+                  (else (loop (cdr calls)))))))
+  ;; The seed's own libraries are loaded before the library system is, and
+  ;; enter the process's libraries as they are.
+  (let ((env (%make-library-environment (interaction-environment) '("test" "seeded"))))
+    (%environment-define! env 'seeded 'from-the-seed)
+    (enter-process-library! process '(define-library (test seeded) (export seeded)) env)
+    (test "a library the seed entered is found, not made again" 'from-the-seed
+          (exported a '(test seeded) 'seeded))
+    (load-library b '(test seeded))
+    (test "and found by every registry that shares" #t
+          (eq? (registered-environment (loader-registry b) "test.seeded")
+               (registered-environment (loader-registry a) "test.seeded")))))

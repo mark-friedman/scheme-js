@@ -42,9 +42,12 @@ interpreted library is worth 1.5x, against a compiled one 25x. `npm run
 benchmark:self-host` measures all three configurations and checks that they agree about
 every answer.
 
-The compiler loads its library, and the libraries that imports, into a registry of its
-own (`withPrivateLibraries`), so it never shares `(scheme base)` or SRFI 1 with the
-program it compiles.
+The compiler loads its library into a registry of its own (`withPrivateLibraries`), so
+its library, and the tier's state it holds, is never the program's. The shipped libraries
+it imports -- `(scheme base)`, SRFI 1, 151 and 152 -- are the process's: one instance of
+each shipped library restored from its table, made in the library system's seed's
+environment and shared by the program's registry, the compiler's and the seed (*The
+process's libraries*, below).
 
 ### Two bundle files
 
@@ -66,7 +69,7 @@ compile the page's own code as it runs (`src/compiler/tier.scm`, attached by `sr
 | `expand.js` | The door into the expander, `(scheme-js expander)`: `analyze`, a form into the evaluator's node |
 | `assembler.js` | The evaluator's door: a core form, as the expander makes it, into nodes |
 | `library_registry.js` | The library system's door from JavaScript: the current registry, and the API calling the Scheme |
-| `library_seed.js` | Loads the library system (Scheme) at first use, apart from programs, and installs its prebuilt tables |
+| `library_seed.js` | Loads the library system (Scheme) at first use, apart from programs, installs its prebuilt tables, and makes the process's libraries |
 | `source_texts.js` | The text of code read under a name nothing could fetch it by -- a page's inline script -- for source maps |
 | `library_loader.js` | Loading, defining and importing libraries from JavaScript, through the Scheme; fetching an asynchronous resolver's files first |
 | `number_representation.js` | How a number is held: an exact integer a JavaScript number in the safe range and a `BigInt` beyond it, an inexact real a number unless its value is an integer, when it is a `Flonum` box; the arithmetic the primitives and compiled code share on numbers held so, and the conversions to the numeric tower's own representation, `BigInt` exact and number inexact, which `math.js` computes in |
@@ -338,7 +341,7 @@ compile the page's own code as it runs (`src/compiler/tier.scm`, attached by `sr
 │           ├── numbers.scm         # Variadic comparisons, predicates, min/max
 │           ├── list.scm            # map, for-each, memq, assq, length, etc.
 │           ├── library-system.sld  # (scheme-js library-system): the library system
-│           ├── library_system.scm  # define-library, import sets, cond-expand, registries, loading, importing, closures run compiled for a debugger
+│           ├── library_system.scm  # define-library, import sets, cond-expand, registries, loading, importing, the process's libraries, closures run compiled for a debugger
 │           ├── debugger.sld        # (scheme-js debugger): the debugger's logic, loaded beside the library system
 │           ├── debugger.scm        # breakpoints, the calls a program is in, stepping, exceptions, the REPL's commands
 │           ├── reader.sld          # (scheme-js reader): text into data, with spans
@@ -567,6 +570,8 @@ compile the page's own code as it runs (`src/compiler/tier.scm`, attached by `sr
 4. **Tests mirror source**: `tests/core/` tests `src/core/`.
 5. **Split Stepables**: AST nodes in `ast_nodes.js`, frames in `frames.js`, shared base in `stepables_base.js`.
 6. **The library system is Scheme**: `(scheme-js library-system)` parses libraries, keeps the registries, loads and imports libraries, and keeps the closures run compiled for a debugger to run as themselves. Its seed (`library_seed.js`) loads it, with `(scheme core)` and `(scheme control)`, from the bundled sources onto an interpreter of its own, apart from every program, installing their prebuilt tables so that it runs compiled; `library_registry.js` and `library_loader.js` are the JavaScript API, which calls it; `primitives/library.js` is what it needs of the host. A library's environment, and one `environment` makes, holds its imports and nothing else (R7RS 5.6.1): it has no parent (`makeScopedEnvironment` in `primitives/library.js`), the primitives reach it through `(scheme primitives)`, which exports every one, and a macro is found by name only where something imported it. A name bound nowhere still falls back to JavaScript's globals, as it does in a program. A program -- a CLI file, `-e` code, a page's script -- that begins with `import` declarations runs in such an environment too: the CLI and the page start-up ask `programEnvironment` (`library_loader.js`), which takes the program apart with the library system's `program-parts`, for the environment and the forms to run there, and run each with `runProgramForm`, under the environment's scope. A program with none runs in the interaction environment, which sees everything. The library system reads every library's files with the reader, `(scheme-js reader)`, and expands every form with the expander, `(scheme-js expander)`, both of which the seed loads before it; a library whose prebuilt table is current is loaded with no file read and no form expanded, the table holding its `define-library` form and its top-level forms as compiled procedures and core forms -- a macro's definition as one that binds it pending, its transformer made the first time it is used -- and the seed reads and expands its own libraries, when their tables are stale, with the pinned seed (`src/packaging/pinned_seed.js`), the reader's and the expander's libraries as core forms.
+
+   **The process's libraries.** A shipped library restored from its table, from the text the table was built from, is the process's (`process-library` in `library_system.scm`): made once, in the seed's environment, on its interpreter, and registered by every registry that shares -- the program's (`currentLibraryRegistry`), the compiler's private one, and a harness's that stands for a page's (`withPrivateLibraries` with `share`). Each of its procedures then has one closure, which V8 specializes its optimized code to. The seed's own libraries, restored, are the first of them. A registry's own are a library loaded from source (edited, defined by a program, or other text under a shipped name), one restored from another table (the compiler's own library), one that imports either, and one that chooses a primitive answering for the interpreter that made it -- `(scheme repl)`, `(scheme eval)` -- and what imports that. Shared libraries share their state: one dynamic environment, the current ports, record types; a program's redefinition of an imported name is a binding of its own, which the library never reads.
 7. **The expander is Scheme**: `(scheme-js expander)` turns a form into a core form, a tagged list `expander.sld` lists, which `assembler.js` turns into the evaluator's nodes; `expand.js` is the door, `analyze`. It is one of the library system's seed libraries, loaded on its interpreter, and reaches the tables a form's meaning depends on -- scopes, the keywords bound in each library and at the top level, the macros defined for the process -- through `primitives/expander_support.js`, as the library system does. Its `syntax-rules` is `syntax_rules.scm`; identifiers are `SyntaxObject`s (`syntax_object.js`), a value representation.
 8. **Minimal Bootstrap**: Scheme libraries define what's needed to load `(scheme base)`.
 9. **Self-hosting where it pays**: the compiler's lowering pass is Scheme, and the

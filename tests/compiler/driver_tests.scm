@@ -87,13 +87,13 @@
 (define unlowerable '(lambda (x) #f #f (set)))
 
 ;; /**
-;;  * What a thunk writes to the error port, and its value.
+;;  * What a thunk writes as the compiler's warnings, and its value.
 ;;  * @param {procedure} thunk - The thunk.
 ;;  * @returns {pair} The value and the text.
 ;;  */
 (define (with-error-text thunk)
   (let ((port (open-output-string)))
-    (let ((value (parameterize ((current-error-port port)) (thunk))))
+    (let ((value (parameterize ((compiler-warning-port port)) (thunk))))
       (cons value (get-output-string port)))))
 
 (test-group "driver - when the compiler fails"
@@ -101,8 +101,22 @@
     (test "the procedure is declined, to run interpreted" #t (declined? (car outcome)))
     (test "with the failure as the reason"
           #t (string-prefix? "the compiler failed: " (declined-reason (car outcome))))
-    (test "a warning naming it is written to the error port"
+    (test "a warning naming it is written to the compiler's warning port"
           #t (and (string-contains (cdr outcome) "the compiler failed on f") #t))
+    (take-compiler-failures!))
+  ;; The compiler shares the program's libraries, and with them the current
+  ;; ports: a program capturing its own errors with `parameterize` does not
+  ;; capture the compiler's warnings, which go where the error port was when
+  ;; the compiler started.
+  (test "not to the error port current where it failed" ""
+        (let ((port (open-output-string)))
+          (parameterize ((current-error-port port))
+            (with-error-text (lambda () (generate-lambda unlowerable "e" #f #f #f #f))))
+          (get-output-string port)))
+  (test "which is the error port current when the compiler started, here the console's" #t
+        (eq? (compiler-warning-port) (current-error-port)))
+  (take-compiler-failures!)
+  (let ((outcome (with-error-text (lambda () (generate-lambda unlowerable "f" #f #f #f #f)))))
     (test "and the failure is kept, by the procedure's name"
           '("f") (map car (take-compiler-failures!)))
     (test "until it is taken" '() (take-compiler-failures!)))

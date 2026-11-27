@@ -4491,3 +4491,24 @@ call sites, which see many more kinds of callee, was not measured.
 three programs are level with before the task, and making and calling a closure costs half a
 nanosecond more for the store. A representation is judged on the suite, built ahead of time and
 under the tier, before a microbenchmark's choice between two of them is built in.
+
+**R177. Sharing the shipped libraries across the process's registries shares no state a registry
+needs of its own: false of the primitives that answer for their interpreter.**
+
+Believed while designing task 137 (`docs/shared_library_instances_2026-11-27.md`, *What it should
+gain, and cost*): the libraries with top-level state -- `(scheme core)`'s dynamic environment and
+current ports, record types, two of the expander's parameters, SRFI 128's comparators -- were every
+risk of making each shipped library one instance for the process, and none of them was meant to be a
+registry's. The state was listed right; the primitives were not looked at. `interaction-environment`,
+`null-environment` and `%import-environment` close over the interpreter that made them
+(`getControlPrimitives` in `src/core/primitives/control.js`), and a library made among the process's
+imports the seed's. Built so, `(scheme repl)` answered every program's `(interaction-environment)`
+with the library system's seed's global environment, which a test written first for the task showed
+(`tests/functional/shared_libraries_tests.js`), and `(scheme eval)`'s `environment` would have made
+its environments on the seed's interpreter.
+
+*Consequence:* a library that chooses one of those primitives from `(scheme primitives)` with a
+filtered import set, and every library importing it, is its registry's own (`interpreter-primitives`
+in `src/core/scheme/library_system.scm`): `(scheme repl)`, `(scheme eval)`, `(scheme load)` and
+`(scheme r5rs)`. A library that imports the primitives whole is taken to use none of them, which
+holds of every shipped library and is the assumption to revisit if one ever does.

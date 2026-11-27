@@ -33,11 +33,19 @@
  * has run; nothing else holds them, so nothing else is changed.
  *
  * They are loaded apart from every program, on an interpreter of their own,
- * and registered nowhere: the library system is a tool that runs Scheme on a
- * program's behalf, as the compiler is (src/compiler/lowering.js), and a
- * program that defined a procedure the library system uses, at its own top
- * level, must not change how its libraries load. A program's `(scheme core)`
- * is loaded for it by the library system, like any other library.
+ * which no program's debugger steps: the library system is a tool that runs
+ * Scheme on a program's behalf, as the compiler is (src/compiler/lowering.js),
+ * and a program that defined a procedure the library system uses, at its own
+ * top level, must not change how its libraries load -- which it cannot, since
+ * a program's definition is a binding of its own.
+ *
+ * The process's libraries are made here too (`make-process-libraries` in
+ * library_system.scm): every shipped library a registry restores from its
+ * table is made once, in this environment, on this interpreter, and shared by
+ * the program's registry and the compiler's, so that each of its procedures
+ * has one closure. The seed's own libraries, restored from their tables, are
+ * the first of them, entered as they are; one loaded from its source, while it
+ * is being edited, is not, and a program then loads its own.
  */
 
 import { Environment } from './environment.js';
@@ -52,8 +60,8 @@ import { intern } from './symbol.js';
 import { Symbol } from './symbol.js';
 import { createGlobalEnvironment } from '../primitives/index.js';
 import { BUNDLED_SOURCES } from '../../packaging/bundled_libraries.js';
-import { createPrimitiveExports } from './library_loader.js';
-import { SYNTAX_KEYWORDS } from './library_registry.js';
+import { createPrimitiveExports, libraryEvaluator } from './library_loader.js';
+import { SYNTAX_KEYWORDS, exportsAlist } from './library_registry.js';
 import { callSchemeProcedure } from './values.js';
 import { SchemeLibraryError } from './errors.js';
 import {
@@ -91,9 +99,10 @@ class SeedKeyword {
 /**
  * The seed made with the shipped tables, kept so that the system's other
  * libraries load beside the library system, on its interpreter
- * (`systemLibrary`).
+ * (`systemLibrary`), with the process's libraries.
  * @type {{interpreter: Interpreter, globalEnv: Environment, loaded: Map<string, Map<string, *>>,
- *   environments: Map<string, Environment>, tables: Object}|null}
+ *   environments: Map<string, Environment>, tables: Object, restored: Array<Array<*>>,
+ *   process: Object}|null}
  */
 let shipped = null;
 
@@ -107,17 +116,53 @@ let shipped = null;
  */
 export function seedLibrarySystem(tables = prebuiltLibraries) {
     if (tables !== prebuiltLibraries) return plant(tables).loaded.get('scheme-js.library-system');
-    if (shipped === null) shipped = plant(tables);
-    return shipped.loaded.get('scheme-js.library-system');
+    return shippedSeed().loaded.get('scheme-js.library-system');
+}
+
+/**
+ * The process's libraries, which a registry that shares them is given
+ * (`set-registry-process!` in library_system.scm).
+ * @returns {Object}
+ */
+export function processLibraries() {
+    return shippedSeed().process;
+}
+
+/**
+ * The seed made with the shipped tables, made the first time it is asked
+ * for, with the process's libraries.
+ * @returns {Object} As `shipped` holds it.
+ */
+function shippedSeed() {
+    if (shipped === null) {
+        const seed = plant(prebuiltLibraries);
+        seed.process = callSchemeProcedure(seed.loaded.get('scheme-js.library-system').get('make-process-libraries'),
+            [seed.globalEnv, libraryEvaluator(analyze, seed.interpreter), list(...Object.values(seed.tables)),
+                exportsAlist(seed.loaded.get('scheme.primitives'))]);
+        enterRestored(seed);
+        shipped = seed;
+    }
+    return shipped;
+}
+
+/**
+ * Enters the seed's libraries restored since it last did among the process's
+ * (`enter-process-library!` in library_system.scm).
+ * @param {Object} seed - The shipped seed.
+ */
+function enterRestored(seed) {
+    const enter = seed.loaded.get('scheme-js.library-system').get('enter-process-library!');
+    for (const [form, env] of seed.restored.splice(0)) callSchemeProcedure(enter, [seed.process, form, env]);
 }
 
 /**
  * An interpreter of the seed's own, with the seed's libraries loaded on it.
  * @param {Object<string, Object>} tables - The prebuilt tables to install.
  * @returns {{interpreter: Interpreter, globalEnv: Environment, loaded: Map<string, Map<string, *>>,
- *   environments: Map<string, Environment>, tables: Object}}
+ *   environments: Map<string, Environment>, tables: Object, restored: Array<Array<*>>}}
  *   It, its global environment, the exports of the libraries loaded and their
- *   environments, by key, and the tables.
+ *   environments, by key, the tables, and each library restored from its
+ *   table, as its `define-library` form and its environment.
  */
 function plant(tables) {
     const interpreter = new Interpreter(globalContext);
@@ -126,7 +171,8 @@ function plant(tables) {
     const seed = {
         interpreter, globalEnv, tables,
         loaded: new Map([['scheme.primitives', createPrimitiveExports(globalEnv)]]),
-        environments: new Map()
+        environments: new Map(),
+        restored: []
     };
     for (const name of SEED_LIBRARIES) seed.loaded.set(name.join('.'), seedLibrary(name, seed));
     return seed;
@@ -137,15 +183,19 @@ function plant(tables) {
  * interpreter, the first time it is asked for: one that runs Scheme on a
  * program's behalf, as the debugger's does, and so must not run where the
  * program's debugger could pause it. It is written with the seed's
- * libraries, and loaded as they are.
+ * libraries, and loaded as they are, and is the process's if no registry has
+ * made the process's already.
  * @param {string[]} name - The library's name.
  * @returns {Map<string, *>} Its exports, by name.
  */
 export function systemLibrary(name) {
-    if (shipped === null) shipped = plant(prebuiltLibraries);
+    const seed = shippedSeed();
     const key = name.join('.');
-    if (!shipped.loaded.has(key)) shipped.loaded.set(key, seedLibrary(name, shipped));
-    return shipped.loaded.get(key);
+    if (!seed.loaded.has(key)) {
+        seed.loaded.set(key, seedLibrary(name, seed));
+        enterRestored(seed);
+    }
+    return seed.loaded.get(key);
 }
 
 /**
@@ -259,12 +309,14 @@ const FORM = intern('form');
 /**
  * Loads one of the seed's libraries: from its prebuilt table, which has its
  * `define-library` form, when that is current, and otherwise from its source.
+ * Restored, it is noted among the seed's restored libraries, to enter among
+ * the process's.
  * @param {string[]} name - The library's name.
  * @param {{interpreter: Interpreter, globalEnv: Environment, loaded: Map<string, Map<string, *>>,
- *   environments: Map<string, Environment>, tables: Object}} seed - The seed:
- *   its interpreter and global environment, the exports and environments of
- *   the libraries it has loaded so far, by key, and the prebuilt tables to
- *   install.
+ *   environments: Map<string, Environment>, tables: Object, restored: Array<Array<*>>}} seed -
+ *   The seed: its interpreter and global environment, the exports and
+ *   environments of the libraries it has loaded so far, by key, the prebuilt
+ *   tables to install, and the libraries restored from them.
  * @returns {Map<string, *>} The library's exports.
  */
 function seedLibrary(name, seed) {
@@ -273,16 +325,21 @@ function seedLibrary(name, seed) {
     const table = tables[name.join('.')];
     const form = isCurrent(table) ? decodeDatum(table.declaration) : seedRead(loaded, source, name.join('/'))[0];
     const libraryEnvironment = environmentIn(seed);
-    return loadDeclared(name, form, seed, {
+    let restored = false;
+    const exports = loadDeclared(name, form, seed, {
         restoring: () => {
             const restorer = libraryRestorer(tables, libraryEnvironment);
             const files = restorer(name, null);
-            return files === null ? null : restorer(name, files.map((file) => BUNDLED_SOURCES[file] ?? null));
+            const restoring = files === null ? null : restorer(name, files.map((file) => BUNDLED_SOURCES[file] ?? null));
+            restored = restoring !== null;
+            return restoring;
         },
         formsOf: (file) => seedRead(loaded, BUNDLED_SOURCES[file], file),
         expand: (expr) => seedExpand(loaded, expr),
         install: (env) => installLibraryProcedures(tables, name, env, (file) => BUNDLED_SOURCES[file], libraryEnvironment)
     });
+    if (restored) seed.restored.push([form, seed.environments.get(name.join('.'))]);
+    return exports;
 }
 
 /**

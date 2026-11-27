@@ -1029,11 +1029,19 @@ compiled. A closure run compiled stops being marked a closure, the interpreter's
 its body, and answers as a compiled procedure, with the compiled procedure's raw entry, so neither
 tier asks anything more on a call.
 
-The compiler loads its library, and the ones that imports, into **a registry of its own**
-(`withPrivateLibraries` in `src/core/interpreter/library_registry.js`). The library registry is
-otherwise one per process, and sharing it would be wrong both ways: a program that redefined a
-procedure of `(scheme base)` would change the compiler, and the build step compiling
-`(scheme base)` would find it already loaded -- by the compiler -- and never see it load.
+The compiler loads its library into **a registry of its own** (`withPrivateLibraries` in
+`src/core/interpreter/library_registry.js`): its library holds the tier's state -- the failures it
+has warned of, its weak tables, whether it generates for a build -- which a program or a build step
+importing the library must not share, and a build step compiling the libraries must see them load.
+The shipped libraries it imports are **the process's** (`process-library` in
+`src/core/scheme/library_system.scm`): one instance of each, made in the library system's seed's
+environment, which the program's registry and the seed share. Each of their procedures then has one
+closure; with one closure for each registry, V8 did not specialize their optimized code to the
+closure's context, and compiled code calling into the libraries ran 1.05-1.2x slower in a process
+than built ahead of time (R163). A program's redefinition of `map` is a binding of its own, which
+`(scheme base)` never reads. What sharing does expose is the libraries' state: the compiler warns of
+its failures on the error port current when it started, not on one a program has made current with
+`parameterize` (`compiler-warning-port` in `driver.scm`).
 
 `npm run prebuild` runs the chain in about 1.8 s from a checked-in build, and about 15 s from
 nothing, where the first link compiles every shipped library with the compiler still interpreted.
