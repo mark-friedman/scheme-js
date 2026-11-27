@@ -483,15 +483,34 @@ export function wrongArity(name, required, rest, given) {
 }
 
 /**
- * Reports a capture in a procedure with no resumable form.
- * @returns {void}
- * @throws {SchemeError} Always.
+ * What makes a procedure's resumable form the first time one of its frames is
+ * resumed: a Scheme procedure, the compiler's (`make-late-twin` in
+ * src/compiler/driver.scm), registered as the compiler starts, which it always
+ * has before it generates code that asks.
+ * @type {Function|null}
  */
-export function captureWithoutResume() {
-  throw new SchemeError(
-    'call/cc: a continuation was captured in or beneath a compiled procedure '
-    + 'that has no resumable form. Run this program with the compiler tier '
-    + 'disabled.');
+let lateTwinMaker = null;
+
+/**
+ * Registers what makes resumable forms when they are first needed.
+ * @param {Function} maker - The compiler's `make-late-twin`.
+ */
+export function setLateTwinMaker(maker) {
+  lateTwinMaker = maker;
+}
+
+/**
+ * A procedure's resumable form, made now: called by the stub in its place
+ * the first time one of the procedure's frames is resumed ("Resumable forms
+ * made when first needed" in src/compiler/emit.scm).
+ * @param {Object} late - The unit's procedures, which the compiler kept.
+ * @param {number} index - The procedure's number among them.
+ * @param {Object} env - The environment the unit runs in.
+ * @param {Object} factories - The unit's factories, by name.
+ * @returns {Function} The resumable form.
+ */
+export function lateTwin(late, index, env, factories) {
+  return callSchemeProcedure(lateTwinMaker, [late, index, env, factories]);
 }
 
 /**

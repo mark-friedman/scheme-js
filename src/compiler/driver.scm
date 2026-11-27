@@ -429,9 +429,14 @@
 ;;  *   the REPL's debugger (`way-back` in `emit.scm`), and its source map
 ;;  *   gives the scopes of its Scheme (`scopes.scm`), which cost as much
 ;;  *   again to make as the rest of the code and its map.
+;;  * @param {boolean} late? - Whether each resumable form is to be made when
+;;  *   first needed ("Resumable forms made when first needed" in emit.scm):
+;;  *   only for code made a procedure beside the program, by
+;;  *   `compile-lambda`, never for code compiled for DevTools; code a build
+;;  *   writes down keeps them.
 ;;  * @returns {generated|declined} The code, or why it is too large to keep.
 ;;  */
-(define (emit-lowered lowered name closure env span for-devtools?)
+(define (emit-lowered lowered name closure env span for-devtools? late?)
   ;; A lambda rebuilt from a closure (`closure-lambda`), or made for a
   ;; top-level expression (`expression-thunk`), has no span of its own: the
   ;; procedure's is its, which the scopes of its source map are placed by
@@ -446,7 +451,7 @@
          (generate (lambda (fixed ways-back)
                      (generate-unit (lowered-ir lowered) globals library-globals name guarded
                                     ways-back (eq? for-devtools? #t)
-                                    (record-globals globals library-globals env) fixed)))
+                                    (record-globals globals library-globals env) fixed late?)))
          ;; A procedure left with no way back to fall back by could not stop
          ;; taking an import for its primitive: the unit keeps its tests.
          (unit (let ((first (generate fixed (if falls-back? 'fallback for-devtools?))))
@@ -534,11 +539,12 @@
 ;;  * @param {object|boolean} span - Its source span, or #f.
 ;;  * @param {boolean} decline-captures? - Whether to decline a capture.
 ;;  * @param {boolean} for-devtools? - As for `emit-lowered`.
+;;  * @param {boolean} late? - As for `emit-lowered`.
 ;;  * @param {list} [ordinary] - The control globals that are ordinary
 ;;  *   procedures where the code runs (`lowering-decline`).
 ;;  * @returns {generated|declined}
 ;;  */
-(define (lower-and-emit node name closure env span decline-captures? for-devtools? . ordinary)
+(define (lower-and-emit node name closure env span decline-captures? for-devtools? late? . ordinary)
   (let* ((lowered (lower-lambda node))
          (reason (or (apply lowering-decline lowered decline-captures? ordinary)
                      (debugger-stop-decline
@@ -546,7 +552,7 @@
                       (lambda (g) (global-value g (lowered-library-globals lowered) env))))))
     (if reason
         (make-declined name reason #f)
-        (emit-lowered lowered name closure env span for-devtools?))))
+        (emit-lowered lowered name closure env span for-devtools? late?))))
 
 ;; /**
 ;;  * `lower-and-emit`, declining the procedure if the compiler fails.
@@ -554,7 +560,7 @@
 ;;  */
 (define (generate-lambda node name closure env span decline-captures? . ordinary)
   (unless-failing name
-    (lambda () (apply lower-and-emit node name closure env span decline-captures? #f ordinary))))
+    (lambda () (apply lower-and-emit node name closure env span decline-captures? #f #f ordinary))))
 
 ;; /**
 ;;  * A file's name as a place in a `scheme:///` URL: a name that is itself a
@@ -618,20 +624,48 @@
 ;;  */
 (define (instantiate-generated code)
   (let* ((script (script-of code))
+         (late (find late-unit? (generated-constants code)))
          (procedure (instantiate script (generated-env code) (generated-constants code) (generated-span code))))
+    (if late (set-late-unit-url! late (source-url code)))
     (if (string? procedure)
         (make-declined (generated-name code) procedure script)
         (make-compiled (generated-name code) procedure script))))
 
 ;; /**
+;;  * Makes a procedure's resumable form the first time one of its frames is
+;;  * resumed, for the stub in its place (`late-stub` in emit.scm, which
+;;  * `R.lateTwin` calls this for): its code, named as the unit's is, with a
+;;  * source map, as a function.
+;;  * @param {late-unit} late - The unit's procedures.
+;;  * @param {integer} index - The procedure's number.
+;;  * @param {object} env - The environment the unit runs in.
+;;  * @param {object} factories - The unit's factories, by name.
+;;  * @returns {procedure} The resumable form.
+;;  */
+(define (make-late-twin late index env factories)
+  (let* ((code (late-twin-code late index))
+         (map (source-map (caddr code) lines-before-generated-code source-text
+                          (lambda (file) file) (lambda (file) #f) #f))
+         (script (string-append (car code)
+                                "\n//# sourceURL=" (late-unit-url late) "$r" (number->string index)
+                                (if map (string-append "\n//# sourceMappingURL=" (source-map-url map)) "")))
+         (twin (instantiate-late-twin script env (cadr code) factories)))
+    (if (string? twin)
+        (error "the compiler could not make a resumable form" twin)
+        twin)))
+
+;; /**
 ;;  * Compiles a lambda: `lower-and-emit`, then `instantiate-generated`,
-;;  * declining the procedure if the compiler fails in either.
+;;  * declining the procedure if the compiler fails in either. The code is
+;;  * made a procedure here, beside the program, with the compiler loaded, so
+;;  * it makes each resumable form when first needed, but compiled for DevTools.
 ;;  * @returns {compiled|declined}
 ;;  */
 (define (compile-lambda node name closure env span decline-captures? for-devtools?)
   (unless-failing name
     (lambda ()
-      (let ((result (lower-and-emit node name closure env span decline-captures? for-devtools?)))
+      (let ((result (lower-and-emit node name closure env span decline-captures? for-devtools?
+                                    (not (eq? for-devtools? #t)))))
         (if (generated? result) (instantiate-generated result) result)))))
 
 ;; ---------------------------------------------------------------------------

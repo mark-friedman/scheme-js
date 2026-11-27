@@ -233,8 +233,29 @@ procedure is emitted as:
 
 The twin runs *only* during continuation reinstatement, so it is allowed to be slow. The cost is
 code size at compile time rather than speed at run time: measured at 2.21x, against 4.09x predicted. Where the
-tier compiles, though, compile time is run time: generating the twins is half of what the tier spends
-compiling, and compiling is 41-64% of a short program's first run (R167, task 143).
+tier compiles, though, compile time is run time: generating the twins was half of what the tier spent
+compiling, and compiling is 41-64% of a short program's first run (R167).
+
+**So the tier makes a twin when it is first needed** (task 143). Nothing the fast form does depends on
+the twin: it numbers the points it suspends at, in the order it meets them, and finds what a frame saves
+at each from its own statements (`fast-frames` in `liveness.scm`), and the twin, whenever it is generated,
+resumes each point at the block of that number (`resume-block!`), its other blocks numbered after them.
+Code the tier compiles -- and anything else compiled beside the running program -- has a stub where each
+twin would be, which faces the runtime as the twin did: a saved frame names it, the procedure's
+`$resume` is it, and the re-entry counts are kept by it. Called the first time, the stub asks the
+compiler, through `R.lateTwin`, to generate the twin from the IR its unit kept (`make-late-twin` in
+`driver.scm`); the twin is then a function of its own, outside the factory around its procedure, so the
+stub gives it, at every call, what it would have found there -- itself, the procedure and its fast form,
+and the procedure's free variables -- and the unit gave it once its factories, by which it makes the
+procedures nested in it. The prebuilt tables, programs built ahead of time and code compiled for
+DevTools keep their twins, made with the fast forms: the first two are written down once and run where
+no compiler may be loaded, and DevTools reads both forms' scopes.
+
+The frames the fast form finds and those the twin's own analysis finds are not the same computation, so
+when the twin is generated it checks that each frame the fast form saves holds every local the twin reads
+where it resumes (`check-frames!`); a frame that saves more is only larger. Every library procedure and
+the compiler itself pass it, made with their fast forms, and a failure is a fault of the compiler's,
+which declines the procedure where the twin is made with it and raises where it is made late.
 
 One emitter produces both, in `src/compiler/emit.scm`, with a mode. Only control flow — `if`,
 calls, captures, loop heads — depends on the mode; all expression emission — inlining, global
@@ -292,10 +313,15 @@ the benchmark corpus — and a frame only needs what can still be read after it 
 properties make that safe, and they belong to three different modules, which is why they are
 recorded here:
 
-- **The analysis runs over the resumable form's statements, not the IR**, because what must
+- **The analysis runs over the generated statements, not the IR**, because what must
   survive a suspension includes JavaScript temporaries the IR has no name for: in
   `(list (one) (capturer))`, the result of `(one)` is live across `(capturer)`. The statements are
-  data with every local marked, so a local's name inside a string literal is not a read.
+  data with every local marked, so a local's name inside a string literal is not a read. The fast
+  form's frames come from its own statements, which are structured -- an `if` with its arms, the
+  loops and labelled blocks a `break` or `continue` leaves -- and the analysis follows the structure
+  backwards, going round each loop until nothing more is live at its head; a loop inside another
+  starts from its last answer, or a loop nested n deep would be gone round 2^n times. The twin's
+  frames come from its blocks, as below, for the frames it saves itself.
 - **A spill reads what is live at its resume block.** A capture has no ordinary control-flow edge
   to the code after it — it spills and returns, and the frame is the only path. Treat the spill as
   anything less and a value read only after a capture is judged dead before it.
@@ -304,8 +330,11 @@ recorded here:
   inline closure could instead read a local whenever it was *called*, invisibly; the emitter has
   no way to write one, since every nested lambda is lifted.
 
-The analysis is ordinary backward dataflow over the twin's blocks, with each set of locals an exact
-integer holding a bit per local (SRFI 151): a large procedure has hundreds of locals live across
+The twin's analysis is ordinary backward dataflow over its blocks, with each set of locals an exact
+integer holding a bit per local (SRFI 151). A guarded jump inside a block -- a tail call to the
+procedure's own global, which loops while the global still holds it -- is a path of its own, whose
+assignments kill only on it; counted as reads, they made the copies a jump takes of its arguments live
+at every call before it. The sets are integers because a large procedure has hundreds of locals live across
 its call sites, and kept as lists, where each union tests every member of one set against the
 whole of the other, the sets were a sixth of what compiling cost the canonical programs under the
 tier.

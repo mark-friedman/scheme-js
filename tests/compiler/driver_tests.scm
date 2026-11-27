@@ -234,10 +234,21 @@
   ;; They cost as much again to make as the rest of the code and its map,
   ;; and only a debugger reads them (scopes.scm).
   (define (generated-for for-devtools?)
-    (lower-and-emit (analyze-lambda '(lambda (x) (let ((y x)) y))) "f" #f #f #f #f for-devtools?))
+    (lower-and-emit (analyze-lambda '(lambda (x) (let ((y x)) y))) "f" #f #f #f #f for-devtools? #f))
   (test "compiled while DevTools debugs, a procedure's code has the scopes of its Scheme" #t
         (unit-scopes? (generated-scopes (generated-for #t))))
   (test "and otherwise none" #f (generated-scopes (generated-for #f))))
+
+(test-group "driver - resumable forms made when first needed, only beside the program"
+  (define (source-of late?)
+    (generated-source
+      (lower-and-emit (analyze-lambda '(lambda (x) (list (g x) x))) "f" #f #f #f #f #f late?)))
+  (test "asked to, the code has a stub in the resumable form's place" '(#t #f)
+        (let ((text (source-of #t)))
+          (list (and (string-contains text "R.lateTwin(") #t) (and (string-contains text "switch ($pc)") #t))))
+  (test "and otherwise the resumable form itself" '(#f #t)
+        (let ((text (source-of #f)))
+          (list (and (string-contains text "R.lateTwin(") #t) (and (string-contains text "switch ($pc)") #t)))))
 
 (test-group "driver - which globals hold a record's procedure"
   (define-record-type spot (make-spot x y) spot? (x spot-x set-spot-x!) (y spot-y))

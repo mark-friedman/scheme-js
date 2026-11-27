@@ -131,6 +131,19 @@ const hostProcedures = {
     }
   },
 
+  // Turns a resumable form generated after its unit (`make-late-twin` in
+  // driver.scm) into a function: the body of a function of the runtime `R`,
+  // the environment `E`, its constant pool `K` and its unit's factories `F`,
+  // in strict mode as the unit's is. Returns the form, or a string saying why
+  // it could not be made.
+  'instantiate-late-twin': (source, env, constants, factories) => {
+    try {
+      return new Function('R', 'E', 'K', 'F', `'use strict';\n${text(source)}`)(TIER_RUNTIME, env, toArray(constants), factories);
+    } catch (e) {
+      return `code generation failed: ${e.message}`;
+    }
+  },
+
   // -- Reading the interpreter's structures ------------------------------------
 
   'ast->scheme': (node) => coreOf(node),

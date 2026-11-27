@@ -96,7 +96,10 @@ export async function runLoopCompilationTests(logger) {
     assert(logger, 'a loop that is not inlined allocates no TailCall per iteration',
       /new \$TailCall/.test(loopFactory), false);
     assert(logger, 'it jumps back to the top of its own fast form', source.includes('continue $loop;'), true);
-    assert(logger, 'and of its own resumable form', /\$pc = 0; continue;/.test(source), true);
+    // Its resumable form, which jumps to its own first block, is made when a
+    // frame of it is first resumed (`tests/compiler/emit_tests.scm` checks
+    // that jump); until then a stub stands in its place.
+    assert(logger, 'and its resumable form is made when first needed', source.includes('R.lateTwin('), true);
   }
 
   // A tail call from an inlined loop to the loop it was entered from is a

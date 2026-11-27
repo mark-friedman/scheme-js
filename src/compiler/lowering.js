@@ -85,6 +85,7 @@ import prebuiltCompiler from '../packaging/compiled_compiler.js';
 import { installLibraryTable, libraryRestorer } from './prebuilt.js';
 import { registerCompilerHost } from './host.js';
 import { setReentryPolicy } from '../core/interpreter/unwind.js';
+import { setLateTwinMaker } from './runtime.js';
 import { callSchemeProcedure } from '../core/interpreter/values.js';
 
 /**
@@ -182,15 +183,18 @@ export function withCompilerLibrary(fn) {
  * Starts the compiler, and hands the runtime what it asks the compiler's
  * Scheme about as a program runs: whether a procedure whose saved frames are
  * being resumed is re-entered often enough to switch back (`note-resume` in
- * `tier.scm`). Until the compiler has started nothing is switched back, which
- * only a program running prebuilt library code with its own code interpreted
- * can see.
+ * `tier.scm`), and the resumable form of a procedure the compiler made
+ * without one, the first time one of its frames is resumed (`make-late-twin`
+ * in `driver.scm`). Until the compiler has started nothing is switched back,
+ * which only a program running prebuilt library code with its own code
+ * interpreted can see; and nothing has been made without its resumable form.
  * @returns {Object} What `bootstrap` returns.
  */
 function start() {
   const scheme = bootstrap();
   setReentryPolicy(scheme.exports.get('note-resume'),
     Number(callSchemeProcedure(scheme.exports.get('first-resume-to-ask'), [])));
+  setLateTwinMaker(scheme.exports.get('make-late-twin'));
   return scheme;
 }
 

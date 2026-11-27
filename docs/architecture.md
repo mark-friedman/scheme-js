@@ -362,9 +362,9 @@ compile the page's own code as it runs (`src/compiler/tier.scm`, attached by `sr
 │      ├── index.js           # EXPORT: tryCompileDefinition(), tryCompileExpression(), compileProgram(); hands each to driver.scm
 │      ├── compiler.sld       # (scheme-js compiler): its imports, files and entry points
 │      ├── ir.scm             # Analyzed AST -> IR, in Scheme
-│      ├── emit.scm           # IR -> JavaScript, in Scheme: both forms of a procedure
+│      ├── emit.scm           # IR -> JavaScript, in Scheme: both forms of a procedure, the resumable one made when first needed where the tier compiles
 │      ├── lift.scm           # Which nested procedures are emitted once, at top level
-│      ├── liveness.scm       # Which locals a suspended frame saves
+│      ├── liveness.scm       # Which locals a suspended frame saves: over the fast form's structured statements, and over the resumable form's blocks
 │      ├── sourcemap.scm      # Source maps: each line of generated code to the Scheme it came from, and the scopes' encoding
 │      ├── scopes.scm         # Source map scopes, for DevTools: the Scheme's scopes and variables, and what reads each in the generated code
 │      ├── inline.scm         # Inline expansions for primitives, tower-faithful
@@ -377,7 +377,7 @@ compile the page's own code as it runs (`src/compiler/tier.scm`, attached by `sr
 │      ├── lowering.js        # Door into the compiler's Scheme: starts its library, hands out its entry points
 │      ├── prebuilt.js        # Installing each library's code compiled at build time, fingerprinted; restoring it, its data decoded from JSON
 │      ├── tiering.js         # Attaching the tier: makes its record, whose Scheme procedures the interpreter calls
-│      ├── runtime.js         # Tail-call step, stack room and flush, global cells, vector helpers, non-procedure report, procedure marking
+│      ├── runtime.js         # Tail-call step, stack room and flush, global cells, vector helpers, non-procedure report, procedure marking, the call that makes a resumable form late
 │      └── runtime_object.js  # The runtime as generated code is given it: a copy, which V8 reads fast where a bundler's namespace it does not
 │
 │   └── debug/                  # The debugger's doors and backends; its logic is (scheme-js debugger)

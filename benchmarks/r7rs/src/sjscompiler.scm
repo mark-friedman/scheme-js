@@ -352,7 +352,7 @@
 ;;  */
 (define-record-type unit
   (make-unit plan globals library-globals global-indices guarded fixed constants factories emitted sites
-             runtime names ways-back? source-scopes records unbacked? frame-shapes)
+             runtime names ways-back? source-scopes records unbacked? frame-shapes late)
   unit?
   (plan unit-plan)
   (globals unit-globals)
@@ -376,7 +376,11 @@
   (unbacked? unit-unbacked? set-unit-unbacked!)
   ;; Each set of locals a frame of the unit saves, the latest first, which
   ;; numbers its constructor (see `frame-constructor`).
-  (frame-shapes unit-frame-shapes set-unit-frame-shapes!))
+  (frame-shapes unit-frame-shapes set-unit-frame-shapes!)
+  ;; The unit's procedures whose resumable forms are made when first needed,
+  ;; or #f if it makes them with their fast forms (see "Resumable forms made
+  ;; when first needed").
+  (late unit-late))
 
 ;; /**
 ;;  * The state of one emission -- one form of one procedure.
@@ -446,6 +450,24 @@
   (procedure loop-procedure?)
   (assign loop-assign)
   (jump loop-jump))
+
+;; /**
+;;  * The procedures of a unit whose resumable forms are made when first
+;;  * needed, and what making one needs.
+;;  * @property {unit} unit - The unit, its code generated.
+;;  * @property {list} procedures - Each procedure, the latest first, as
+;;  *   (lam name shown path captured): its lambda IR node, its fast form's
+;;  *   name, the name it shows as, its place in the tree of procedures, and the
+;;  *   names of what its factory gives it.
+;;  * @property {string} url - Where the unit's code says it comes from
+;;  *   (`source-url` in driver.scm), which its resumable forms' extends.
+;;  */
+(define-record-type late-unit
+  (make-late-unit unit procedures url)
+  late-unit?
+  (unit late-unit-unit set-late-unit-unit!)
+  (procedures late-unit-procedures set-late-unit-procedures!)
+  (url late-unit-url set-late-unit-url!))
 ;;; ==========================================================================
 ;;; src/compiler/ir.scm, but for its record types
 ;;; ==========================================================================
@@ -7213,9 +7235,12 @@
 ;;  * @param {list} ir - The lambda IR node.
 ;;  * @param {unit} u - The unit.
 ;;  * @param {string} path - Its position in the tree of procedures.
+;;  * @param {list} [late] - Made when first needed: the names it is given
+;;  *   after its own three, what it would otherwise find around it
+;;  * (`late-twin-code`); it is then bound to `$late`.
 ;;  * @returns {list} Its items.
 ;;  */
-(define (twin-form name shown ir u path)
+(define (twin-form name shown ir u path . late)
   (let ((form (new-form name ir u 'twin path)))
     (set-form-block-count! form (+ (or (weak-table-ref site-counts ir)
                                        (error "emit: a resumable form made before its fast form" name))
@@ -7247,7 +7272,10 @@
                                (cons (vector "      " (append-map (lambda (st) (statement-lines form st))
                                                                   (car blocks)))
                                      (number (cdr blocks) (+ i 1))))))))
-        (named-function form name shown "function ($pc, $f, $r)"
+        (named-function form (if (pair? late) "$late" name) shown
+          (string-append "function ($pc, $f, $r"
+                         (if (pair? late) (string-append ", " (string-join (car late) ", ")) "")
+                         ")")
           (append (if (null? slots)
                       '()
                       (list (string-append "let " names ";")
@@ -7354,7 +7382,9 @@
          ;; The fast form first: it numbers the points it suspends at, which
          ;; the twin resumes at.
          (fast (fast-form proc shown lam u path))
-         (twin (twin-form (string-append proc "$r") shown lam u path))
+         (twin (if (unit-late u)
+                   (late-stub u proc shown lam path (append params own))
+                   (twin-form (string-append proc "$r") shown lam u path)))
          (value (string-append proc "$js"))
          (items (append
                   (if (null? own) '() (list (string-append "let " (string-join own ", ") ";")))
@@ -7456,29 +7486,22 @@
          (fixed (if (and (pair? options) (pair? (cdr options)) (pair? (cddr options)) (pair? (cdddr options)))
                     (cadddr options)
                     '()))
+         (late? (and (pair? options) (pair? (cdr options)) (pair? (cddr options)) (pair? (cdddr options))
+                     (pair? (cddddr options)) (car (cddddr options))))
+         (late (and late? (make-late-unit #f '() "scheme:///program")))
          (u (make-unit (plan-lifting ir) globals library-globals (global-indices globals) guarded fixed
                        '() '() '() (make-weak-table) '() (make-weak-table) ways-back?
                        (and scopes? (original-scopes ir globals library-globals))
-                       records #f '()))
+                       records #f '() late))
          ;; The fast form first: it numbers the points it suspends at and
          ;; finds what a frame saves at each, and the twin resumes them.
          (key (js-string name))
          (fast (fast-form "$proc" key ir u ""))
-         (twin (twin-form "$proc$r" key ir u ""))
-         (accessors
-           (append-map
-             (lambda (g)
-               (let* ((i (global-index u g))
-                      (library (assq g library-globals))
-                      (literal (js-string (symbol->string (if library (cadr library) g))))
-                      (holder (if library (constant u (cddr library)) "E")))
-                 (cons (string-append "let C" i " = R.UNRESOLVED; const G" i
-                                      " = () => (C" i " = R.globalCell(" holder ", " literal ")).v;")
-                       (if (and (memq g guarded) (not (memq g fixed)))
-                           (list (string-append "const W" i " = R.primitiveCell(" literal "), P" i
-                                                " = W" i ".primitive;"))
-                           '()))))
-             globals))
+         (twin (begin (if late (set-late-unit-unit! late u))
+                      (if late
+                          (late-stub u "$proc" key ir "" '())
+                          (twin-form "$proc$r" key ir u ""))))
+         (accessors (global-accessors u))
          (prelude (runtime-prelude (unit-runtime u)))
          (rendered
            ((if (unit-source-scopes u) render-items-with-ranges render-items)
@@ -7486,6 +7509,7 @@
                (append (if (string=? prelude "") '() (list prelude))
                        accessors
                        (frame-constructors u)
+                       (if late (late-declarations u) '())
                        (map (lambda (factory) (vector "" factory)) (reverse (unit-factories u)))
                        (list (vector "" fast)
                              (vector "" twin)
@@ -7494,10 +7518,146 @@
                              "$proc$js.$resume = $proc$r;"
                              "return $proc$js;")))))
          (scopes (unit-source-scopes u)))
+    ;; Kept for the twins made later, which need none of the factories' text.
+    (set-unit-factories! u '())
     (list (car rendered) (reverse (unit-constants u)) (cadr rendered)
           (and scopes
                (make-unit-scopes (original-scopes-file scopes) (original-scopes-root scopes) (caddr rendered)))
           (unit-unbacked? u))))
+
+;; /**
+;;  * The declarations of the cells and accessors of a unit's globals: a
+;;  * global's cell, which its resolver `G` finds on the first read, and for one
+;;  * whose primitive an expansion guards, the primitive's cell and the
+;;  * primitive (`generate-unit`).
+;;  * @param {unit} u - The unit.
+;;  * @returns {list} Lines of JavaScript.
+;;  */
+(define (global-accessors u)
+  (append-map
+    (lambda (g)
+      (let* ((i (global-index u g))
+             (library (assq g (unit-library-globals u)))
+             (literal (js-string (symbol->string (if library (cadr library) g))))
+             (holder (if library (constant u (cddr library)) "E")))
+        (cons (string-append "let C" i " = R.UNRESOLVED; const G" i
+                             " = () => (C" i " = R.globalCell(" holder ", " literal ")).v;")
+              (if (and (memq g (unit-guarded u)) (not (memq g (unit-fixed u))))
+                  (list (string-append "const W" i " = R.primitiveCell(" literal "), P" i
+                                       " = W" i ".primitive;"))
+                  '()))))
+    (unit-globals u)))
+
+;; ---------------------------------------------------------------------------
+;; Resumable forms made when first needed
+;; ---------------------------------------------------------------------------
+;;
+;; A resumable form runs only when a frame of its procedure is resumed, which
+;; most procedures' frames never are, and generating it was half of what the
+;; tier spent compiling -- the tier compiles as the program runs, so that was
+;; up to two fifths of a short program's first run (task 143,
+;; benchmarks/results/interpreted-share-2026-10-18/). So code the tier
+;; compiles makes each procedure's resumable form the first time one of its
+;; frames is resumed. The fast form needs nothing of it: it numbers the points
+;; it suspends at and finds what a frame saves at each itself (`suspension`,
+;; `note-fast-sites!`). In the resumable form's place is a stub, which faces
+;; the runtime as the resumable form did -- a frame saved names it, and the
+;; procedure's `$resume` is it -- and, called the first time, has the compiler
+;; generate the resumable form from the IR the unit kept, and calls it, then
+;; and every time after (`R.lateTwin`, `make-late-twin` in driver.scm).
+;;
+;; The resumable form made later is a function of its own, outside the
+;; factory around the procedure, so it is given what it would find there:
+;; the stub, the procedure and its fast form, by which it saves frames and
+;; loops to itself, and the procedure's free variables, as arguments each
+;; time; and once, as it is made, the unit's runtime and environment, its
+;; nested procedures' factories, and a constant pool of its own. It declares
+;; its own cells of the globals it reads, which are the same cells, and the
+;; constructors of the frames it saves.
+;;
+;; Only where the compiler runs beside the code: the prebuilt tables and a
+;; program built ahead of time keep every resumable form, made with its fast
+;; form, and so does code compiled for DevTools, whose source maps give the
+;; scopes of both.
+
+
+;; /**
+;;  * The stub in a procedure's resumable form's place, which makes the
+;;  * resumable form the first time it is called and calls it with what it
+;;  * needs from around the stub. `$T` and the procedure's number keep it,
+;;  * once made, for every closure of the procedure.
+;;  * @param {unit} u - The unit.
+;;  * @param {string} proc - The procedure's fast form's name.
+;;  * @param {string} shown - The name it shows as, a JavaScript string literal.
+;;  * @param {list} lam - Its lambda IR node.
+;;  * @param {string} path - Its place in the tree of procedures.
+;;  * @param {list} captured - The names its factory gives it, free variables
+;;  *   and its own `letrec` names.
+;;  * @returns {list} Its items.
+;;  */
+(define (late-stub u proc shown lam path captured)
+  (let* ((late (unit-late u))
+         (index (length (late-unit-procedures late)))
+         (cache (string-append "$T" (number->string index)))
+         (given (append (list (string-append proc "$r") (string-append proc "$js") proc) captured)))
+    (set-late-unit-procedures! late (cons (list lam proc shown path captured) (late-unit-procedures late)))
+    (list (string-append "const " proc "$r = { " shown ": function ($pc, $f, $r) { return (" cache " ?? ("
+                         cache " = R.lateTwin($L, " (number->string index) ", E, $F)))($pc, $f, $r, "
+                         (string-join given ", ") "); } }[" shown "];"))))
+
+;; /**
+;;  * The lines a unit whose resumable forms are made later declares for its
+;;  * stubs: the unit kept, a place for each made form, and its factories,
+;;  * which the made forms call to make the procedures nested in theirs.
+;;  * @param {unit} u - The unit, its code generated.
+;;  * @returns {list} Lines of JavaScript.
+;;  */
+(define (late-declarations u)
+  (let ((count (length (late-unit-procedures (unit-late u)))))
+    (list (string-append "const $L = " (constant u (unit-late u)) ";")
+          (string-append "let " (string-join (map (lambda (i) (string-append "$T" (number->string i)))
+                                                  (iota count))
+                                             ", ")
+                         ";")
+          (string-append "const $F = { " (string-join (map cdr (unit-emitted u)) ", ") " };"))))
+
+;; /**
+;;  * The code of a procedure's resumable form, made after its unit's: the body
+;;  * of a function of the runtime `R`, the environment `E`, its constant pool
+;;  * `K` and the unit's factories `F`, which returns the form, a function
+;;  * taking what the stub gives it after its own three (`late-stub`). It is
+;;  * generated as the unit would have generated it, in a unit of its own that
+;;  * shares the first's names, lifting and globals, so that it names every
+;;  * value as the fast form did.
+;;  * @param {late-unit} late - The unit's procedures.
+;;  * @param {integer} index - The procedure's number.
+;;  * @returns {list} (source constants spans).
+;;  */
+(define (late-twin-code late index)
+  (let* ((entries (late-unit-procedures late))
+         (entry (list-ref entries (- (length entries) 1 index)))
+         (base (late-unit-unit late))
+         (u (make-unit (unit-plan base) (unit-globals base) (unit-library-globals base) (unit-global-indices base)
+                       (unit-guarded base) (unit-fixed base) '() '() (unit-emitted base) (unit-sites base) '()
+                       (unit-names base) (unit-ways-back? base) #f (unit-records base) #f '() #f))
+         (lam (car entry))
+         (proc (cadr entry))
+         (twin (twin-form (string-append proc "$r") (caddr entry) lam u (cadddr entry)
+                          (append (list (string-append proc "$r") (string-append proc "$js") proc)
+                                  (list-ref entry 4)))))
+    (if (pair? (unit-factories u))
+        (error "emit: a resumable form made later met a procedure its unit had not made" proc))
+    (let* ((factories (map cdr (unit-emitted u)))
+           (prelude (runtime-prelude (unit-runtime u)))
+           (rendered (render-items
+                       (append (if (string=? prelude "") '() (list prelude))
+                               (global-accessors u)
+                               (frame-constructors u)
+                               (if (null? factories)
+                                   '()
+                                   (list (string-append "const { " (string-join factories ", ") " } = F;")))
+                               (list (vector "" twin) "return $late;")))))
+      (list (car rendered) (reverse (unit-constants u)) (cadr rendered)))))
 
 ;; /**
 ;;  * The items of a unit as a range of the file's scope, if it has scopes,
