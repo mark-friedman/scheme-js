@@ -166,6 +166,9 @@ function enterRestored(seed) {
  */
 function plant(tables) {
     const interpreter = new Interpreter(globalContext);
+    // The shipped libraries are made on it and shared: their procedures run
+    // on the interpreter whose run calls them.
+    interpreter.joinsRunInProgress = true;
     const globalEnv = createGlobalEnvironment(interpreter);
     interpreter.setGlobalEnv(globalEnv);
     const seed = {

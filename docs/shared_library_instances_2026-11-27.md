@@ -6,8 +6,10 @@ compiler and the system's own Scheme would then share with a program -- record t
 ports.
 
 **Decided and built, 2026-11-27.** The user took the rule below, the warning on the error port current
-when the compiler started, and building it now (*Decisions*). Building it found one thing this
-design missed, and the rule as built has one clause more (*What the build found*).
+when the compiler started, and building it now (*Decisions*). Building it found two things this
+design missed: the rule as built has one clause more, and a shared procedure runs on the program's
+interpreter when the program calls it (*What the build found*). Measured against the tree before it
+in `benchmarks/results/shared-libraries-2026-11-27/`.
 
 ## The problem, as measured
 
@@ -198,6 +200,22 @@ that imports it** (`interpreter-primitives` and `chooses-interpreter-primitive?`
 `library_system.scm`). That is `(scheme repl)` and `(scheme eval)`, and through them `(scheme load)`
 and `(scheme r5rs)`. A library that imports `(scheme primitives)` whole, unfiltered, is one of the
 system's, which take the primitives whole and use none of these; one that uses a primitive names it.
+
+The second was found by the runs that timed the task, not by a test (R178). A closure keeps the
+interpreter that made it, and its raw entry and plain call, how compiled code and JavaScript call
+it, start a run of that interpreter. The procedures a library's table leaves interpreted --
+`param-dynamic-bind`, and every other that names `dynamic-wind`, an exception handler or
+`parameterize` -- were closures of the seed's interpreter, so `with-output-to-file`, compiled,
+called `param-dynamic-bind` in a run of the seed's own, nested in the program's. A continuation the
+program took, invoked from the thunk, was taken by that run, the seed's interpreter's outermost, as
+its own: the rest of the program's form ran there, and again in the program's run. And the thunk ran
+where the program's debugger does not look. Shared compiled procedures that JavaScript called did
+the same. So **a procedure of the seed's interpreter, called by compiled code or JavaScript as a
+procedure is called while another interpreter's run is in progress, runs on that interpreter**, as
+it did when each program made its own (`joinsRunInProgress` and `callHost` in
+`src/core/interpreter/interpreter.js`). The system's own calls into its Scheme, by
+`callSchemeProcedure`, stay on the seed's interpreter, which no program's debugger steps, but a run
+of it started during another interpreter's run is nested in that one (`nestedInAnother`).
 
 As built, the rest is as designed:
 

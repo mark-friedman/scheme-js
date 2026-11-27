@@ -193,7 +193,9 @@ export function createClosure(params, body, env, restParam, interpreter, name = 
 
         // Run through the interpreter with a sentinel frame to capture result.
         // Unpacking will respect the default interop policy (deep conversion by default).
-        return interpreter.runWithSentinel(ast, this);
+        // A closure of the libraries the process shares runs on the program's
+        // interpreter, if one is running (`callHost`).
+        return interpreter.callHost().runWithSentinel(ast, this);
     } }[name];
 
     // Entry point for callers that already hold Scheme values -- today, the
@@ -206,7 +208,7 @@ export function createClosure(params, body, env, restParam, interpreter, name = 
         const ast = new TailAppNode(
             new LiteralNode(closure),
             schemeArgs.map((value) => new LiteralNode(value)));
-        return interpreter.runWithSentinel(
+        return interpreter.callHost().runWithSentinel(
             ast, methodReceiver.v, { jsAutoConvert: 'raw', compiledBoundary: true });
     };
 
@@ -215,7 +217,7 @@ export function createClosure(params, body, env, restParam, interpreter, name = 
         const ast = new TailAppNode(
             new LiteralNode(closure),
             schemeArgs.map((value) => new LiteralNode(value)));
-        return interpreter.runWithSentinel(ast, thisArg, { jsAutoConvert: 'raw' });
+        return interpreter.callHost().runWithSentinel(ast, thisArg, { jsAutoConvert: 'raw' });
     };
 
     // Attach marker and closure data
@@ -381,7 +383,9 @@ export function interpreterOf(env) {
  *
  * The interpreter it runs on is the one whose global environment the
  * procedure's is inside: the program's, or for the compiler's own procedures
- * the compiler's.
+ * the compiler's. A procedure of the libraries the process shares, inside the
+ * library system's seed's, runs on the program's interpreter, if one is running
+ * (`Interpreter.callHost`).
  *
  * @param {Function} raw - The compiled code.
  * @param {Environment} env - The environment the procedure closes over.
@@ -389,7 +393,7 @@ export function interpreterOf(env) {
  */
 export function createCompiledProcedure(raw, env) {
     const procedure = function (...jsArgs) {
-        return interpreterOf(env).callCompiledEntry(raw,
+        return interpreterOf(env).callHost().callCompiledEntry(raw,
             fitToParameters(jsArgs, raw.length, procedure.$rest === true).map(jsToScheme), this);
     };
     procedure[SCHEME_RAW_CALL] = raw;

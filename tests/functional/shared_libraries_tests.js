@@ -21,10 +21,11 @@ import { analyze } from '../../src/core/interpreter/expand.js';
 import { withPrivateLibraries, getLibraryEnv } from '../../src/core/interpreter/library_registry.js';
 import { programEnvironment, runProgramForm } from '../../src/core/interpreter/library_loader.js';
 import { systemLibrary } from '../../src/core/interpreter/library_seed.js';
-import { callSchemeProcedure } from '../../src/core/interpreter/values.js';
+import { callSchemeProcedure, SCHEME_PRIMITIVE } from '../../src/core/interpreter/values.js';
 import { list, toArray } from '../../src/core/interpreter/cons.js';
 import { compilerEnvironment, compilerSourceOf, COMPILER_LIBRARY } from '../../src/compiler/lowering.js';
 import { registerCompilerHost } from '../../src/compiler/host.js';
+import { SchemeDebugRuntime } from '../../src/debug/scheme_debug_runtime.js';
 import { libraryRestorer, installLibraryTable } from '../../src/compiler/prebuilt.js';
 import { BUNDLED_SOURCES } from '../../src/packaging/bundled_libraries.js';
 import prebuiltLibraries from '../../src/packaging/compiled_libraries.js';
@@ -167,4 +168,78 @@ export async function runSharedLibrariesTests(logger) {
   });
   assert(logger, 'the compiler\'s own library is never the process\'s',
     compiler !== null && compiler !== compilerEnvironment().env, true);
+
+  // JavaScript the program calls, calling a shared procedure by
+  // `callSchemeProcedure`, which the system's own calls into its Scheme use
+  // and which so runs it on the seed's interpreter: a continuation the
+  // program took, invoked from the program's procedure it calls, is passed on
+  // to the program's run, which runs the rest of the form once. Taken by the
+  // seed's run as its own, the rest ran there, and again in the program's.
+  const finished = withPrivateLibraries({
+    resolver: shippedSource,
+    hook: (name, env) => { installLibraryTable(prebuiltLibraries, name, env, compilerSourceOf); },
+    restorer: libraryRestorer(prebuiltLibraries),
+    share: true
+  }, () => {
+    const { interpreter, env } = createInterpreter();
+    const source = '(import (scheme base))\n'
+      + '(define finished 0)\n'
+      + '(begin\n'
+      + '  (call/cc (lambda (k) (by-interop vector-map (lambda (x) (k x)) (vector 1 2))))\n'
+      + '  (set! finished (+ finished 1)))\n'
+      + 'finished';
+    const run = programEnvironment(parse(source), analyze, interpreter, env);
+    const byInterop = (procedure, ...args) => callSchemeProcedure(procedure, args);
+    byInterop[SCHEME_PRIMITIVE] = true;
+    run.env.define('by-interop', byInterop);
+    let value;
+    for (const form of run.forms) value = runProgramForm(form, analyze, interpreter, run.env, { jsAutoConvert: 'raw' });
+    return value;
+  });
+  assert(logger, 'an escape from a procedure a shared one calls, called by callSchemeProcedure, runs the rest of the form once',
+    finished, 1);
+
+  // A shared library's procedure that compiled code or JavaScript calls runs
+  // on the program's interpreter, as it did when each program made its own
+  // (`Interpreter.joinsRunInProgress`), so the program's procedures it calls
+  // run where the program's debugger looks. `with-output-to-file`, compiled,
+  // calls its thunk inside `param-dynamic-bind`, which names `dynamic-wind`
+  // and so is left interpreted, made by the seed's interpreter: run on that
+  // interpreter, the thunk ran where no breakpoint fires. A browser has no
+  // files, so this is for Node.
+  if (typeof process !== 'undefined') {
+    const fs = process.getBuiltinModule('node:fs');
+    const file = 'shared_libraries_tests.tmp';
+    const program = withPrivateLibraries({
+      resolver: shippedSource,
+      hook: (name, env) => { installLibraryTable(prebuiltLibraries, name, env, compilerSourceOf); },
+      restorer: libraryRestorer(prebuiltLibraries),
+      share: true
+    }, () => {
+      const { interpreter, env } = createInterpreter();
+      const source = '(import (scheme base) (scheme file))\n'
+        + '(define (thunk)\n'
+        + '  (write-string "x"))\n'
+        + `(define (write-it) (with-output-to-file "${file}" thunk))`;
+      const run = programEnvironment(parse(source, { filename: 'thunk.scm' }), analyze, interpreter, env);
+      for (const form of run.forms) runProgramForm(form, analyze, interpreter, run.env, { jsAutoConvert: 'raw' });
+      return { interpreter, env: run.env, call: analyze(parse('(write-it)')[0], run.env) };
+    });
+    let paused = null;
+    const runtime = new SchemeDebugRuntime({
+      onPause: (info) => { paused = paused ?? info; setTimeout(() => runtime.resume(), 2); }
+    });
+    program.interpreter.setDebugRuntime(runtime);
+    runtime.enable();
+    const id = runtime.setBreakpoint('thunk.scm', 3);
+    try {
+      await program.interpreter.runAsync(program.call, program.env, {});
+    } finally {
+      runtime.removeBreakpoint(id);
+      program.interpreter.setDebugRuntime(null);
+      if (fs.existsSync(file)) fs.unlinkSync(file);
+    }
+    assert(logger, 'a breakpoint fires in a program\'s procedure that a shared procedure calls, through one left interpreted',
+      paused !== null, true);
+  }
 }

@@ -4,10 +4,10 @@
 # against the tree before it, side by side, on V8 (Node):
 #
 #   A  commit a5f3869, before it;
-#   B  the commit with it, named on the command line.
+#   B  commit d61af90, with it.
 #
 # Each copy has its prebuilt tables and its `sjscompiler` program made from its
-# own compiler. Four measurements, each in turns, A B B A, so that drift falls
+# own compiler. Three measurements, each in turns, A B B A, so that drift falls
 # on each copy alike:
 #
 #   - programs run once as a page runs them, the tier attached, compiling

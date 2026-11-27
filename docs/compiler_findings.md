@@ -4512,3 +4512,39 @@ filtered import set, and every library importing it, is its registry's own (`int
 in `src/core/scheme/library_system.scm`): `(scheme repl)`, `(scheme eval)`, `(scheme load)` and
 `(scheme r5rs)`. A library that imports the primitives whole is taken to use none of them, which
 holds of every shipped library and is the assumption to revisit if one ever does.
+
+**R178. Which interpreter runs the shared libraries' procedures matters only to the primitives that
+answer for their interpreter: false of every interpreted closure, which runs on the one that made
+it.**
+
+Believed while building task 137, once R177 was found: with the three primitives that answer for
+their interpreter kept out, a shipped library made on the library system's seed's interpreter was
+as good to a program as one made on its own. It was not. A closure the interpreter makes keeps that
+interpreter, and its raw entry and its plain call -- how compiled code and JavaScript call it --
+start a run of it (`createClosure` in `src/core/interpreter/values.js`); the procedures a library's
+table leaves interpreted, those naming `dynamic-wind`, an exception handler or `parameterize`, and
+`param-dynamic-bind` among them, were therefore closures of the seed's interpreter. Called from
+compiled code -- `with-output-to-file`'s call to bind the current port -- each ran in a run of the
+seed's own, nested in the program's, which was that interpreter's outermost and so took a
+continuation the program took, invoked from inside it, as its own: it ran the rest of the
+program's top-level form, and the program's run, once the call returned, ran it again. The same
+held of any shared compiled procedure that JavaScript called, `vector-map` given a procedure that
+escapes. The program's procedures such a call ran ran where the program's debugger does not look.
+Found by the runs that timed the task, in which `port_tests` was wrong under `run_tier.js`; no test
+had caught it, since the suites run `port_tests.scm` only against libraries read from source,
+which are never shared, and the browser skips its file tests.
+
+*Consequence:* a procedure of the seed's interpreter, called by compiled code or by JavaScript as a
+procedure is called -- its raw entry, its plain call -- while another interpreter's run is in
+progress, runs on that interpreter (`joinsRunInProgress` and `callHost` in
+`src/core/interpreter/interpreter.js`), as the libraries' procedures did when each program made its
+own. The system's own calls into its Scheme, by `callSchemeProcedure`, stay on the seed's: done for
+every call, the first form of the fix ran the debugger's hooks on the program being debugged, which
+stepped them and recursed without end. A run of the seed's that such a call starts while another
+interpreter's run is in progress is nested in it, as a run of that interpreter would be: it starts
+on the frames beneath that run's call out, and passes a continuation it does not hold on to it
+(`nestedInAnother`); so JavaScript calling a shared procedure by `callSchemeProcedure`, which runs
+it on the seed's, runs the rest of the form once too. `tests/tiers/continuation_tests.scm` escapes
+from inside a shared procedure in both tiers; `tests/functional/shared_libraries_tests.js` escapes
+from one called by `callSchemeProcedure`, and stops at a breakpoint in `with-output-to-file`'s
+thunk.

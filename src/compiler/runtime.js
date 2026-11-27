@@ -800,10 +800,15 @@ export function runAhead(procedure, args) {
  * of time runs in, which has none: JavaScript calling one of its procedures
  * (`createCompiledProcedure` in values.js) runs the call with `runAhead`, and
  * gets its value as it would from the interpreter, the first of several and
- * converted for JavaScript.
- * @type {{callCompiledEntry: function(Function, Array<*>, *): *}}
+ * converted for JavaScript. It is the only runner such a program has, so a
+ * call is made on it whatever else is running (`callHost`, which an
+ * interpreter of libraries shared by the process answers otherwise).
+ * @type {{callHost: function(): Object, callCompiledEntry: function(Function, Array<*>, *): *}}
  */
 export const aheadRunner = {
+  callHost() {
+    return this;
+  },
   callCompiledEntry(raw, args, thisContext = undefined) {
     // What the code reads as `this` is the receiver it was called with.
     const receiver = methodReceiver.v;

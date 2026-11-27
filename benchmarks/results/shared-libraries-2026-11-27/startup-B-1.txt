@@ -1,0 +1,12 @@
+Start-up: the median of 20 starts, each in a fresh process or browser context
+
+The CLI, from spawning to exit
+  Node itself (node -e "")                                 24.4 ms
+  the CLI evaluating 1, the tier attached                 248.7 ms
+  the CLI evaluating 1, --no-compile                      150.8 ms
+
+A fresh process, phase by phase
+  importing the runtime's modules                         139.3 ms
+  making an interpreter: the library system starts         56.4 ms
+  importing (scheme base) and (scheme write), restored     13.2 ms
+  starting the compiler                                    93.6 ms

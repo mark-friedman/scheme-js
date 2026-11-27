@@ -443,7 +443,7 @@ function invokeContinuationFrom(func, args, env, registers, interpreter) {
         registers[FSTACK] = [...filteredStack];
         registers[ANS] = value;
 
-        if (interpreter.depth > 1) {
+        if (interpreter.inNestedRun()) {
             throw new ContinuationUnwind(registers, true, func, args, targetStack);
         }
         return false;
@@ -464,7 +464,7 @@ function invokeContinuationFrom(func, args, env, registers, interpreter) {
     registers[CTL] = firstAction;
 
     // CRITICAL: Unwind JS stack (Tail Call Mode)
-    if (interpreter.depth > 1) {
+    if (interpreter.inNestedRun()) {
         throw new ContinuationUnwind(registers, false, func, args, targetStack);
     }
 

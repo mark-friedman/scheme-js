@@ -17287,3 +17287,78 @@ Task 152 of `docs/compiler_plan.md`, timed on V8 against the tree before it, sid
 JavaScript under `src/` since `df2e84f` (`npm run audit:languages -- df2e84f`): +220 -29, all in
 `src/extras/primitives/bitwise.js`, the primitives of SRFI 151 doing their work with JavaScript's own
 operators on whole numbers and `BigInt`s. Scheme +8 -5, comments.
+
+# The shipped libraries made once for the process, and shared (2026-11-27)
+
+Task 137 of `docs/compiler_plan.md`, built to the design in
+`docs/shared_library_instances_2026-11-27.md` and the user's three decisions, and timed on V8
+against the tree before it, side by side (`benchmarks/results/shared-libraries-2026-11-27/`).
+
+- **Why.** Each shipped library procedure was made three times from its one prebuilt table, in the
+  library system's seed's registry, the compiler's and the program's, so its function had three
+  closures and V8 did not specialize its optimized code to the closure context: why the libraries
+  ran slower in-process than built ahead of time (R163).
+- **The rule, as decided.** A library restored from the shipped libraries' table, from the text the
+  table was built from, is the process's: made once, in the seed's environment, and registered by
+  every registry that shares -- the program's, the compiler's private one, and the harnesses that
+  stand for a page's (`process-library` in `src/core/scheme/library_system.scm`). The compiler's
+  own library, every library loaded from source, and what imports either stay a registry's own, so
+  while `(scheme core)` is edited a program's `(scheme base)` imports the edited one. Commit
+  `d61af90`.
+- **What the build found (R177).** `interaction-environment`, `null-environment` and
+  `%import-environment` answer for the interpreter that made them, so `(scheme repl)`, shared, would
+  have answered every program's `(interaction-environment)` with the seed's environment. A library
+  that chooses one of them, and every library importing it -- `(scheme repl)`, `(scheme eval)`,
+  `(scheme load)`, `(scheme r5rs)` -- stays a registry's own. Caught by a test written first.
+- **The compiler's warning**, as decided, goes to the error port current when the compiler started,
+  the console's, read once as it loads (`compiler-warning-port` in `src/compiler/driver.scm`), not
+  to a port a program has bound.
+- **Two tests that reset the process.** `state_isolation_tests` reset the global interpreter context
+  and `syntax_object_tests` its scope counter and syntax cache, in the middle of the suite: harmless
+  while every registry made its own libraries, fatal to libraries made once (every later suite
+  failed to start the compiler, "unbound variable: letrec*"). The first now resets a context of its
+  own; the second's resets, and the two helpers in `syntax_object.js` nothing else called, are gone.
+- **Timed.** The distance to built ahead of time in the list class from 1.10 to 1.04 compiled up
+  front and from 1.17 to 1.11 under the tier: `equal` 1.19-1.21x, `destruc` 1.25-1.27x,
+  `sjscompiler` 1.23x under the tier and 1.11x up front an iteration once warm. Built ahead of time
+  level, as it should be. `run_tier.js`'s corpus 1.31x and test files 1.19x, a registry after a
+  process's first no longer restoring its libraries; the tier's compiling 1.05-1.11x. Start-up
+  level. `quicksort` under the tier 0.81, unexplained (154). `sjscompiler` needed taking apart: the
+  harness calibrated different counts for the two trees, which read built ahead of time as 0.76.
+- **What the timing found (R178).** Under the tier `port_tests` was wrong in both of the new tree's
+  passes: a continuation the program took, invoked from inside the thunk of `with-output-to-file`,
+  ran the rest of the program's top-level form twice, in the CLI too. `with-output-to-file` calls
+  `param-dynamic-bind`, left interpreted, a closure of the seed's interpreter, which ran it in a run
+  of its own; that run, its interpreter's outermost, took the program's continuation as its own.
+  Fixed: a procedure of the seed's interpreter, called by compiled code or JavaScript as a procedure
+  is called while another interpreter's run is in progress, runs on that interpreter
+  (`joinsRunInProgress`, `callHost`); the system's own calls into its Scheme stay on the seed's, and a
+  run of it started during a program's run is nested in it (`nestedInAnother`). The first form of
+  the fix moved every call, and the debugger's hooks, run on the program being debugged, stepped
+  themselves without end; a build ahead of time, whose runner is not an interpreter, needed
+  `callHost` too.
+- **Found on the way, not fixed:** `(map with-exception-handler ...)` throws a JavaScript
+  `TypeError`, as before 137: five primitives answer with an expression for the interpreter, which
+  compiled code cannot run (153).
+- **Tests.** `tests/core/scheme/library_system_tests.scm`, three groups on the rule;
+  `tests/compiler/driver_tests.scm`, where the warning goes; `tests/functional/shared_libraries_tests.js`,
+  which instance each registry holds, `interaction-environment` and `environment` in a program that
+  shares, an edited library, the compiler's own, an escape through `callSchemeProcedure`, and a
+  breakpoint in `with-output-to-file`'s thunk; `tests/tiers/continuation_tests.scm`, escapes from
+  inside shared procedures, in both tiers. Node: 10,466 passed, 0 failed, 9 skipped. Browser (headless Chrome 157): 9,928 passed, 0 failed, 40 skipped.
+
+JavaScript under `src/` since `a5f3869` (`npm run audit:languages -- a5f3869`): +274 -88, much of it
+comments.
+
+- `library_seed.js` (+84 -24) and `library_registry.js` (+23 -12): JavaScript that starts Scheme --
+  the seed making the process's libraries, the registry's door -- calling the library system's
+  Scheme and doing nothing else, and the restorer's answer carrying its table across.
+- `lowering.js` (+18 -9): the door into the compiler, asking to share.
+- `prebuilt.js` (+26 -4): installing a table, fixed in place, so that installing one over closures
+  already installed counts them installed.
+- `interpreter.js` (+101 -11), `values.js` (+9 -5) and `frames.js` (+2 -2): the evaluator, which
+  interpreter runs a call and which run takes a continuation; 27 lines of code in `interpreter.js`.
+- `runtime.js` (+7 -2): the runner of a build ahead of time answering `callHost`.
+- `library_loader.js` (+4 -3): an export renamed.
+
+Scheme +228 -24: the rule, in `library_system.scm`, and the compiler's warning port.

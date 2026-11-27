@@ -246,6 +246,54 @@
 
 (define (two-values) (call/cc (lambda (k) (k 1 2))))
 
+;; ---------------------------------------------------------------------------
+;; Escapes from inside the shipped libraries
+;; ---------------------------------------------------------------------------
+;;
+;; The shipped libraries are the process's: made once, on the library system's
+;; seed's interpreter, and shared by every program (`process-library` in
+;; src/core/scheme/library_system.scm). A procedure of theirs that JavaScript
+;; or compiled code calls must run on the interpreter whose run is in
+;; progress, the program's. Run on the seed's, which had no run of its own in
+;; progress, an escape from inside it to a continuation the program took was
+;; taken by that run as its own, which ran the rest of the program's form;
+;; the program's run then ran the rest again. Each form below escapes from
+;; inside a library's procedure and then notes that the rest of it ran, and a
+;; test after them counts the notes.
+
+(import (scheme file))
+
+(define escapes-finished '())
+
+(define (finished! name) (set! escapes-finished (cons name escapes-finished)))
+
+;; From a procedure of the program's that `vector-map`, called by
+;; JavaScript, calls.
+(begin
+  (call/cc (lambda (k) ((js-eval "(map, f, v) => map(f, v)") vector-map (lambda (x) (k x)) (vector 1 2))))
+  (finished! 'javascript))
+
+;; From the thunk of `with-output-to-file`, which is compiled, and binds the
+;; port by `param-dynamic-bind`, which names `dynamic-wind` and so is left
+;; interpreted: the compiled procedure's call to it is what ran on the seed.
+(cond-expand
+  (node
+   (begin
+     (call/cc (lambda (k) (with-output-to-file "continuation_tests_escape.tmp" (lambda () (k #f)))))
+     (finished! 'with-output-to-file)))
+  (else #f))
+
+(cond-expand
+  (node
+   (begin
+     (call/cc (lambda (k) (with-input-from-file "continuation_tests_escape.tmp" (lambda () (k #f)))))
+     (finished! 'with-input-from-file)))
+  (else #f))
+
+(cond-expand
+  (node (delete-file "continuation_tests_escape.tmp"))
+  (else #f))
+
 (define (warm thunk) (thunk) (thunk))
 (warm (lambda () (capture-and-return 1)))
 (warm (lambda () (capture-later)))
@@ -282,4 +330,9 @@
   (test "a continuation given two values"
         '(1 2) (call-with-values two-values list))
   (test "re-entered, a frame holding a local named __proto__"
-        '(10 11 12) (proto-reenter)))
+        '(10 11 12) (proto-reenter))
+  (test "an escape from inside a shipped library's procedure runs the rest of the form once"
+        (cond-expand
+          (node '(javascript with-output-to-file with-input-from-file))
+          (else '(javascript)))
+        (reverse escapes-finished)))
