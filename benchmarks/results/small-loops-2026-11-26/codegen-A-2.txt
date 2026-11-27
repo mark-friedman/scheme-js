@@ -1,0 +1,79 @@
+best of 5; ns per call, the baseline loop subtracted (200000 calls compiled, 10000 interpreted)
+
+file:///private/tmp/claude-501/-Users-mark-code-scheme-js-4/b7ef4476-c006-43e7-9b29-19b5d6c73867/scratchpad/a141/src/core/interpreter/type_check.js:183
+        throw new SchemeTypeError(procName, argPos, typeName, value);
+              ^
+
+SchemeTypeError: +: expected number at argument 2, got vector
+    at assertType (file:///private/tmp/claude-501/-Users-mark-code-scheme-js-4/b7ef4476-c006-43e7-9b29-19b5d6c73867/scratchpad/a141/src/core/interpreter/type_check.js:183:15)
+    at assertNumber (file:///private/tmp/claude-501/-Users-mark-code-scheme-js-4/b7ef4476-c006-43e7-9b29-19b5d6c73867/scratchpad/a141/src/core/interpreter/type_check.js:221:12)
+    at file:///private/tmp/claude-501/-Users-mark-code-scheme-js-4/b7ef4476-c006-43e7-9b29-19b5d6c73867/scratchpad/a141/src/core/primitives/math.js:898:34
+    at Array.forEach (<anonymous>)
+    at + (file:///private/tmp/claude-501/-Users-mark-code-scheme-js-4/b7ef4476-c006-43e7-9b29-19b5d6c73867/scratchpad/a141/src/core/primitives/math.js:898:14)
+    at file:///private/tmp/claude-501/-Users-mark-code-scheme-js-4/b7ef4476-c006-43e7-9b29-19b5d6c73867/scratchpad/a141/src/core/primitives/math.js:1841:22
+    at file:///private/tmp/claude-501/-Users-mark-code-scheme-js-4/b7ef4476-c006-43e7-9b29-19b5d6c73867/scratchpad/a141/src/core/primitives/math.js:1881:20
+    at otherwise (file:///private/tmp/claude-501/-Users-mark-code-scheme-js-4/b7ef4476-c006-43e7-9b29-19b5d6c73867/scratchpad/a141/src/compiler/runtime.js:331:83)
+    at add (file:///private/tmp/claude-501/-Users-mark-code-scheme-js-4/b7ef4476-c006-43e7-9b29-19b5d6c73867/scratchpad/a141/src/compiler/runtime.js:344:10)
+    at workload-2 (scheme:///program/workload-2:32:345) {
+  irritants: [
+    [
+       0,  1,  2,  3,  4,  5,  6,  7,  8,  9, 10, 11,
+      12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23,
+      24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35,
+      36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47,
+      48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59,
+      60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71,
+      72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83,
+      84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95,
+      96, 97, 98, 99
+    ]
+  ],
+  procName: '+',
+  schemeStack: [],
+  argPos: 2,
+  expectedType: 'number',
+  actualValue: [
+     0,  1,  2,  3,  4,  5,  6,  7,  8,  9, 10, 11,
+    12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23,
+    24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35,
+    36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47,
+    48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59,
+    60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71,
+    72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83,
+    84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95,
+    96, 97, 98, 99
+  ]
+}
+
+Node.js v24.11.1
+best of 5; ns per call, the baseline loop subtracted (200000 calls compiled, 10000 interpreted)
+
+## loops for their value -- a loop whose value the code after it wants, inside another loop and alone (task 149)
+
+                                            compiled interpreted
+baseline                                         8.5      1235.6
+five turns of a loop, each entering one of six whose value it wants     175.1     58996.4
+a loop of three turns whose value is wanted      11.9      3711.2
+
+best of 5; ns per call, the baseline loop subtracted (200000 calls compiled, 10000 interpreted)
+
+## nested loops -- a loop inside a loop, the inner one going round the outer one again, beside one loop (task 110)
+
+                                            compiled interpreted
+baseline                                         8.3      1226.1
+ten turns of the outer loop, 45 of the inner      71.8     62956.0
+55 turns of one loop, for comparison           112.4     53952.7
+
+best of 5; ns per call, the baseline loop subtracted (200000 calls compiled, 10000 interpreted)
+
+## arithmetic -- two exact integers or two flonums are one JavaScript operator; other pairs take the tower
+
+                                            compiled interpreted
+baseline                                         8.5      1198.2
+exact integers: + and =                          3.1       596.3
+flonums: + and =                                 4.6       590.5
+flonums: *, - and <                              7.0       903.1
+flonum polynomial: 3 ops, 2 constants, >        25.2      1079.1
+exact integer and flonum: + and =                5.0       609.3
+rational and flonum: + and =                    65.1       647.4
+

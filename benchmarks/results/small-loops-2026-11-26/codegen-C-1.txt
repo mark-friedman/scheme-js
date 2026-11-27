@@ -1,0 +1,43 @@
+best of 5; ns per call, the baseline loop subtracted (200000 calls compiled, 10000 interpreted)
+
+## loops on small integers -- a loop counting, filling a vector, and counting in a loop on raw doubles, one with a bound given, and one leaving 32 bits (task 141)
+
+                                            compiled interpreted
+baseline                                         8.4      1173.1
+a loop of 1,001 turns summing small integers     529.2    948416.1
+a loop filling a vector of 100                 285.8     99812.8
+a counter in a loop on raw doubles, 64 turns     110.5     99497.2
+the same, the bound a flonum given to it       467.9     99726.7
+100 turns, the sum leaving 32 bits after 43     212.0     99524.9
+
+best of 5; ns per call, the baseline loop subtracted (200000 calls compiled, 10000 interpreted)
+
+## loops for their value -- a loop whose value the code after it wants, inside another loop and alone (task 149)
+
+                                            compiled interpreted
+baseline                                         8.3      1255.7
+five turns of a loop, each entering one of six whose value it wants     172.3     57813.9
+a loop of three turns whose value is wanted      12.1      3598.2
+
+best of 5; ns per call, the baseline loop subtracted (200000 calls compiled, 10000 interpreted)
+
+## nested loops -- a loop inside a loop, the inner one going round the outer one again, beside one loop (task 110)
+
+                                            compiled interpreted
+baseline                                         8.5      1199.1
+ten turns of the outer loop, 45 of the inner      72.6     63853.8
+55 turns of one loop, for comparison            31.3     52961.9
+
+best of 5; ns per call, the baseline loop subtracted (200000 calls compiled, 10000 interpreted)
+
+## arithmetic -- two exact integers or two flonums are one JavaScript operator; other pairs take the tower
+
+                                            compiled interpreted
+baseline                                         8.4      1213.0
+exact integers: + and =                          2.9       570.7
+flonums: + and =                                 4.5       571.2
+flonums: *, - and <                              6.7       856.8
+flonum polynomial: 3 ops, 2 constants, >        24.7      1038.9
+exact integer and flonum: + and =                4.8       589.3
+rational and flonum: + and =                    65.7       619.6
+

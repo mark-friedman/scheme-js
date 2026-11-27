@@ -4406,3 +4406,42 @@ into the list as the pool is built (`list-expression` in `scripts/lib/table_writ
 built ahead of time runs on SpiderMonkey's shell. `tests/scripts/table_writer_tests.scm` checks the
 text, and `tests/functional/ahead_program_tests.js` builds and runs a program holding a quoted list
 of 20,000 elements.
+
+**R173. The test at the head of each iteration of a loop on small integers was not free; built ahead
+of time, it cost `sum` half its speed.**
+
+Believed from task 141's ceiling until its change was timed built ahead of time: that once a loop's
+copy holds its integers as small integers, V8 keeps them untagged, and the test at the head of each
+iteration -- that each is still a small integer -- costs nothing beside the loop. The ceiling
+(`benchmarks/results/slow-paths-2026-11-26/`) was taken under the tier, where V8 inlines the
+procedure holding the loop into the one calling it and so knows what the loop is given. Built ahead
+of time, where it does not, `sum` gained nothing: the variables are shared with the general loop,
+which assigns them whatever its slow paths return, so each test at the head is a real one. The
+loop alone, 10,001 turns: 5.05 µs with V8's inlining, 10.37 without; with no test at the head, 5.05
+either way.
+
+*Consequence:* the copy makes its small variables 32-bit integers as it is entered, `i = i | 0`,
+the same value, after which V8 drops the test (`emit-loop-copy!` in `src/compiler/emit.scm`).
+`sum` built ahead of time is 2.41 times faster than before the task, as under the tier
+(`benchmarks/results/small-loops-2026-11-26/`, with the loop alone in three shapes).
+
+**R174. A copy of a loop that is never entered, or holds only a counter beside other arithmetic, was
+not free; it cost `mbrotZ` 12% built ahead of time.**
+
+Believed when task 141's change was made: that a copy of a loop costs nothing where it does not
+help, since a copy whose entry test fails leaves for the loop as it was. Two things made `mbrotZ`'s
+count loop, a small counter beside a complex number compared with a flonum bound, 12% slower built
+ahead of time. The copy tested on entry every local from outside the loop that was an operand of
+`+`, `-` or a comparison, whatever it was added to or compared with, and the bound, a `Flonum` box,
+and `z0`, complex, failed the test every time; the same fault cost a loop on raw doubles comparing
+with a flonum bound given to it its copy on doubles (483 ns before the task, 629 with it, in
+`run_codegen.js`). With that fixed, a copy holding only the counter was entered and was still
+slower, 3.18 s for 300 runs against 2.85, and level with V8's cumulative inlining budget raised: the
+loop's body twice over took the budget that inlined something hotter.
+
+*Consequence:* only the outside locals that an operation on small integers uses are tested on entry
+(`small-operands`), and a loop whose body does other arithmetic gets no copy on small integers alone
+(`other-arithmetic?`, both in `src/compiler/emit.scm`). `mbrotZ` built ahead of time is level with
+before the task, and the loop with a flonum bound given takes 465 ns.
+`tests/compiler/emit_tests.scm` checks both, and `tests/tiers/small_loop_tests.scm` runs such loops
+in both tiers.

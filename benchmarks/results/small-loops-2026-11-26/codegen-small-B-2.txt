@@ -1,0 +1,11 @@
+best of 5; ns per call, the baseline loop subtracted (200000 calls compiled, 10000 interpreted)
+
+## loops on small integers -- a loop counting, filling a vector, and counting in a loop on raw doubles, and one leaving 32 bits (task 141)
+
+                                            compiled interpreted
+baseline                                         8.3      1197.6
+a loop of 1,001 turns summing small integers     519.6    943789.2
+a loop filling a vector of 100                 281.1     98203.3
+a counter in a loop on raw doubles, 64 turns     109.2     95558.6
+100 turns, the sum leaving 32 bits after 43     210.6     99139.4
+

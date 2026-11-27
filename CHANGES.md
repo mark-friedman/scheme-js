@@ -17097,3 +17097,48 @@ JavaScript under `src/` since `4ac24d5` (`npm run audit:languages -- 4ac24d5`): 
 JavaScript +93 -13. `src/compiler/runtime.js` +70, 148's slow paths for complex numbers (the runtime);
 `src/core/primitives/complex.js` +14, `Complex` checking its parts without a closure (a value
 representation); `src/core/interpreter/unwind.js` +9, comments.
+
+# Loops on small integers (2026-11-26)
+
+Task 141 of `docs/compiler_plan.md`, timed on V8 against the tree before it, side by side, over the
+canonical suite in two passes and in `benchmarks/run_codegen.js`
+(`benchmarks/results/small-loops-2026-11-26/`).
+
+- **141's ceiling, by hand.** `slow-paths-2026-11-26/`: copies of the builds of `sum`, `mbrot` and
+  `array1` with their loops rewritten. Leaving the loop when the compiler's test fails gained
+  nothing, the test's second half letting through numbers that are not small integers; with its first
+  half alone, `sum` 2.29 times faster, at plain JavaScript's time a step, and `mbrot` 1.63. Commit
+  `3ff7cb0`.
+- **The change.** A loop whose body calls nothing but inlined primitives runs first as a copy in
+  which its integer variables are small integers, those that fit in 32 bits: tested as it is entered
+  and at the head of each iteration, and added, subtracted and compared by JavaScript's operators
+  alone, the sum or difference of two such integers being exact. When one is no longer small the copy
+  leaves at the head of an iteration, where nothing of it has run, and the general loop goes on with
+  the same values. A loop on raw doubles holds its counter the same way. Commit `984d7ab`.
+- **Timed, as first committed:** under the tier at its ceiling (`sum` 2.28, `mbrot` 1.63, the fixnum
+  class 1.24), but built ahead of time `sum` gained nothing and `mbrotZ` lost 12%.
+- **R173: the test at the head was not free.** Where V8 does not inline the loop's procedure into a
+  caller that shows it what the loop is given, as it does under the tier's harness and not in a
+  program built ahead of time, each test is a real one, and costs the loop alone twice its time
+  (`sum_shapes.mjs`). The copy now makes its small variables 32-bit integers as it is entered,
+  `i = i | 0`, the same value, and V8 drops the test.
+- **R174: a copy never entered, or holding only a counter beside other arithmetic, was not free.**
+  The copy tested on entry every outside local that was an operand of `+`, `-` or a comparison,
+  whatever the other operand: `mbrotZ`'s flonum bound and complex `z0` failed it every time, and a
+  loop on raw doubles comparing with a flonum given to it lost its copy on doubles (483 ns to 629).
+  With that fixed, a copy holding only `mbrotZ`'s counter took V8's inlining budget from something
+  hotter. Now only the outside locals an operation on small integers uses are tested, and a loop
+  doing other arithmetic gets no copy on small integers alone. Commit `184ba5f`.
+- **Timed, corrected:** `sum` 2.29 times faster under the tier and 2.41 built ahead of time, `mbrot`
+  1.63 and 1.64, the fixnum class 1.24 and 1.26, the flonum class 1.06, every other program within
+  5% but one cell of `slatex`, whose other pass was level; `mbrotZ` level, its timed code the same
+  as before. In `run_codegen.js`'s new group, a sum of 1,001 turns 4.8 times faster, a sum leaving
+  32 bits 1.65, a counter in a loop on raw doubles 1.12, and a loop filling a vector level.
+- **Left for 88:** a loop on raw doubles comparing with an integral flonum given to it, a `Flonum` box,
+  compares through `$gt` each turn, four times the loop with a constant bound.
+- **Tests:** `tests/tiers/small_loop_tests.scm` in both tiers, loops leaving 32 bits up and down,
+  entered with a BigInt, a rational or an inexact, the vector loops of `array1`, a counter beside raw
+  doubles and beside a complex number, and a frame saved beside the loop; `tests/compiler/emit_tests.scm`
+  for the copy's text. The whole suite passes in Node (10,285) and in headless Chrome (9,742).
+
+JavaScript under `src/` since `c474028` (`npm run audit:languages -- c474028`): none; Scheme +349 -40.
