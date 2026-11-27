@@ -128,16 +128,24 @@ function xor(a, b) {
  * An associative operation over its arguments from one on, as `BigInt`s: from
  * the first argument past 2^53, or the first after the result so far has
  * become -2^53, and every one after it.
+ *
+ * What the arguments before it came to is combined with it only if it is not
+ * the operation's identity, as it is when the first argument is past 2^53:
+ * the compiler's sets of a procedure's locals are past 2^53 once it has more
+ * than 53 locals, and the conversion and operation spared are about a quarter
+ * of the time of `bitwise-ior` on one of them and a small integer.
  * @param {string} who - The procedure, for the message.
  * @param {function(bigint, bigint): bigint} op - The operation.
+ * @param {number} identity - The operation's identity, as a number.
  * @param {number|bigint} acc - What the arguments before it came to.
  * @param {Array<*>} is - The arguments.
  * @param {number} from - The index of the first not yet taken.
  * @returns {number|bigint} The result, as Scheme holds an exact integer.
  */
-function onBigInts(who, op, acc, is, from) {
-  let result = BigInt(acc);
-  for (let k = from; k < is.length; k++) result = op(result, exactInteger(who, k + 1, is[k]));
+function onBigInts(who, op, identity, acc, is, from) {
+  let result = exactInteger(who, from + 1, is[from]);
+  if (acc !== identity) result = op(BigInt(acc), result);
+  for (let k = from + 1; k < is.length; k++) result = op(result, exactInteger(who, k + 1, is[k]));
   return schemeInteger(result);
 }
 
@@ -201,7 +209,7 @@ export const bitwisePrimitives = {
     let acc = -1;
     for (let k = 0; k < is.length; k++) {
       const i = is[k];
-      if (!isSmall(i) || !isSmall(acc)) return onBigInts('bitwise-and', bigAnd, acc, is, k);
+      if (!isSmall(i) || !isSmall(acc)) return onBigInts('bitwise-and', bigAnd, -1, acc, is, k);
       acc = and(acc, i);
     }
     return acc;
@@ -216,7 +224,7 @@ export const bitwisePrimitives = {
     let acc = 0;
     for (let k = 0; k < is.length; k++) {
       const i = is[k];
-      if (!isSmall(i) || !isSmall(acc)) return onBigInts('bitwise-ior', bigIor, acc, is, k);
+      if (!isSmall(i) || !isSmall(acc)) return onBigInts('bitwise-ior', bigIor, 0, acc, is, k);
       acc = ior(acc, i);
     }
     return acc;
@@ -231,7 +239,7 @@ export const bitwisePrimitives = {
     let acc = 0;
     for (let k = 0; k < is.length; k++) {
       const i = is[k];
-      if (!isSmall(i) || !isSmall(acc)) return onBigInts('bitwise-xor', bigXor, acc, is, k);
+      if (!isSmall(i) || !isSmall(acc)) return onBigInts('bitwise-xor', bigXor, 0, acc, is, k);
       acc = xor(acc, i);
     }
     return acc;

@@ -196,6 +196,12 @@
   (test "bitwise-ior of a number and an integer beyond 2^53" (+ (expt 2 60) (expt 2 32))
         (bitwise-ior (expt 2 60) 4294967296))
   (test "bitwise-and of integers just beyond 2^53" (expt 2 53) (bitwise-and (expt 2 53) (+ (expt 2 53) 1)))
+  (test "bitwise-xor of numbers before and after an integer beyond 2^53" (+ (expt 2 60) 6)
+        (bitwise-xor 5 (expt 2 60) 3))
+  (test "bitwise-and of -1 and an integer beyond 2^53" (expt 2 60) (bitwise-and -1 (expt 2 60)))
+  (test "bitwise-ior of 0 and an integer beyond 2^53" (expt 2 60) (bitwise-ior 0 (expt 2 60)))
+  (test "bitwise-and of a number and a negative beyond -2^53" 2
+        (bitwise-and 7 (- 2 (expt 2 60))))
   (test "an exact integer, whatever it was computed on" #t (exact-integer? (bitwise-and 4294967295 2147483648)))
   (test "arithmetic-shift to 2^31" 2147483648 (arithmetic-shift 1 31))
   (test "arithmetic-shift to 2^52" 4503599627370496 (arithmetic-shift 1 52))
@@ -236,6 +242,10 @@
   (test-error "bitwise-and refuses an inexact number" "bitwise-and" (bitwise-and 1 2.0))
   (test-error "bitwise-ior refuses a rational" "bitwise-ior" (bitwise-ior 1/2))
   (test-error "bitwise-xor refuses a non-number" "bitwise-xor" (bitwise-xor 1 'a))
+  (test-error "bitwise-ior refuses a non-number after an integer beyond 2^53" "bitwise-ior"
+              (bitwise-ior (expt 2 60) 'a))
+  (test-error "bitwise-and refuses an inexact number after an integer beyond 2^53" "bitwise-and"
+              (bitwise-and 1 (expt 2 60) 2.0))
   (test-error "bitwise-not refuses a non-integer" "bitwise-not" (bitwise-not 1.5))
   (test-error "bitwise-eqv refuses a non-integer" "bitwise-eqv" (bitwise-eqv 1 "2"))
   (test-error "bitwise-nand refuses a non-integer" "bitwise-nand" (bitwise-nand 1 #f))
