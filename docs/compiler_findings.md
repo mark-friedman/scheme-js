@@ -4569,3 +4569,21 @@ interpreter meets one -- compiled code, a driver, a primitive settling a tail ca
 (`runPendingExpression` in `src/core/interpreter/values.js`); a continuation captured in it passes
 out through the compiled frames beneath. `tests/tiers/control_values_tests.scm` gives each primitive
 to `map`, `vector-map` and a procedure the tier compiled, escapes and re-entries included.
+
+**R180. `quicksort` under the tier was slower after task 137 because the compiler, sharing the
+program's library procedures, made V8 optimize them against its own use: false.**
+
+The guess recorded with task 154: the compiler runs inside the timed loop under the tier and, since
+137, calls the very closures of the library procedures the program calls. Made not to share, the
+compiler leaves `quicksort` never slow -- but takes all of 137's gain with it, being the second
+closure of every procedure. What the samples showed instead is two states by the process: with 137,
+`quicksort` takes 3.0-3.2 ms an iteration, faster than before, or 4.0-4.2, in 8 of the 20
+processes the suite ran, and `lattice` 0.044 ms, never reached before, or 0.060. Run alone with V8's
+trace, the slow processes are those that deoptimize the program's own `helper` exactly once for a
+wrong call target: the tier compiles a procedure by changing its raw entry, and a caller V8 had
+already optimized against the interpreted entry is deoptimized and made again slower. 137 changes
+when V8 and the tier each get there (`benchmarks/results/tier-feedback-2026-11-27/`).
+
+*Consequence:* no change; a stable raw entry would cost every call an indirection for one program's
+occasional slow process. A program whose cell is the median of a few processes in two states can
+read either; such a cell is compared by its samples, not its median.

@@ -17389,3 +17389,19 @@ Task 153 of `docs/compiler_plan.md`, a fault met while investigating 137 and old
 
 JavaScript under `src/` since `b7dfc3b`: +82 -33, the evaluator -- running an expression for code
 that is not the interpreter -- in `values.js` and `interpreter.js`, and a comment in `runtime.js`.
+
+# `quicksort` under the tier after 137, diagnosed (2026-11-27)
+
+Task 154 of `docs/compiler_plan.md`. After 137, `quicksort` under the tier read 0.81 of its time
+before, and the plan guessed the compiler, calling the program's library procedures' very closures
+inside the timed loop, was the cause. Measured with three copies -- before 137, with it, and with it
+but the compiler not sharing -- it is not (R180): the compiler not sharing leaves `quicksort` never
+slow but takes all of 137's gain with it. With 137, `quicksort` and `lattice` under the tier are each
+in one of two states by the process, `quicksort` faster than before in its fast state and 1.3 times
+slower in its slow one (8 processes of 20), `lattice` mostly in a fast state never reached before.
+Run alone with V8's trace, the slow `quicksort` processes are those in which V8 deoptimized the
+program's `helper` once for a wrong call target: the tier compiling a procedure changes its raw
+entry under a caller V8 has optimized against the interpreted one. No change: a stable raw entry
+would cost every call an indirection. Records in `benchmarks/results/tier-feedback-2026-11-27/`.
+
+JavaScript under `src/`: none.
