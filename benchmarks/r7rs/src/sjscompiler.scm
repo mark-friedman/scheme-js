@@ -7252,10 +7252,16 @@
 ;; /**
 ;;  * Whether a procedure's fast form has an entry on raw doubles: the unit's
 ;;  * own procedure, named by its definition, with parameters and no rest
-;;  * parameter, none boxed, which calls itself and whose body runs on raw
-;;  * doubles (`raw-double-body?`). Not in a unit that asks on entry whether to
-;;  * run as a closure for the debugger, nor in one with source scopes, which
-;;  * DevTools steps.
+;;  * parameter, none boxed, which calls itself, holds an inexact constant and
+;;  * whose body runs on raw doubles (`raw-double-body?`). Without an inexact
+;;  * constant its values could be inexact only if its arguments were, and the
+;;  * test as it is entered would fail on every call: `fib` in
+;;  * benchmarks/r7rs/src, on exact integers, took 1.14 times as long built
+;;  * ahead of time with one. In a unit with ways back to the closures -- the
+;;  * tier's -- the entry follows the way back, and a closure run interpreted
+;;  * again fails the test that the global holds the procedure. Not in a unit
+;;  * with source scopes, which DevTools steps, and which has no map of the
+;;  * entry on raw doubles.
 ;;  * @param {form} form - The fast form's emission, after its body.
 ;;  * @returns {boolean}
 ;;  */
@@ -7270,9 +7276,9 @@
          (string=? (form-path form) "")
          (not (lambda-rest ir))
          (pair? params)
-         (not (unit-ways-back? u))
          (not (unit-source-scopes u))
          (not (any (lambda (p) (boxed-local? form p)) params))
+         (inexact-constant? (lambda-body ir))
          (calls-itself? (lambda-body ir) self arity)
          (raw-double-body? form (lambda-body ir) params self arity))))
 

@@ -657,7 +657,21 @@
   (test "nor one that may return an exact value" #f
         (contains? (source-of '(define (f n) (if (< n 2.) 1 (+ (f (- n 1.)) (f (- n 2.)))))) "$proc$d"))
   (test "nor one that does not call itself" #f
-        (contains? (source-of '(define (f x) (* x 2.))) "$proc$d")))
+        (contains? (source-of '(define (f x) (* x 2.))) "$proc$d"))
+  ;; Its every value could be inexact only if its arguments were: the test as
+  ;; it is entered would fail on every call, and cost `fib` in
+  ;; benchmarks/r7rs/src 13% built ahead of time.
+  (test "nor one with no inexact constant" #f
+        (contains? (source-of '(define (fib n) (if (< n 2) n (+ (fib (- n 1)) (fib (- n 2)))))) "$proc$d"))
+  ;; The tier compiles with ways back to a procedure's closure; the entry on
+  ;; raw doubles is made after the way back, and the global's holding the
+  ;; procedure fails once its closure runs interpreted again.
+  (test "and in a unit with ways back, after the way back" #t
+        (let* ((lowered (lower-lambda (analyze-lambda '(define (fib n) (if (< n 2.) n (+ (fib (- n 1.)) (fib (- n 2.))))))))
+               (source (car (generate-unit (lowered-ir lowered) (lowered-globals lowered)
+                                           (lowered-library-globals lowered) "fib" '(+ - * < > =) 'fallback))))
+          (and (string-contains source "$proc$d")
+               (< (string-contains source "R.wayBack") (string-contains source "R.inexactReal($proc$d("))))))
 
 ;; The same copy of a loop holds its small integers, those in 32 bits: tested
 ;; as it is entered and at the head of each iteration, and added, subtracted

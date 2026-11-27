@@ -39,6 +39,7 @@ import { analyze } from '../src/core/interpreter/expand.js';
 import { settle } from '../src/compiler/runtime.js';
 import { LambdaNode } from '../src/core/interpreter/ast_nodes.js';
 import { runCompiled } from '../src/core/interpreter/values.js';
+import { schemeToJs } from '../src/core/interpreter/js_interop.js';
 
 const args = process.argv.slice(2);
 const valueOf = (flag, fallback) => {
@@ -671,11 +672,12 @@ function measure(group, compiled) {
     const ops = Math.max(5, Math.floor((compiled ? OPS : INTERPRETER_OPS) * (group.scale ?? 1)));
     const labels = ['baseline', ...group.workloads.map(([label]) => label)];
     const raw = labels.map((label, i) => ({ label, ...time(interpreter, env, `workload-${i}`, ops) }));
-    // Totals scale with the count, so compare them per call.
+    // Totals scale with the count, so compare them per call: as JavaScript
+    // numbers, which an inexact integer, boxed, is not until converted.
     return raw.map((r) => ({
       label: r.label,
       ns: r.label === 'baseline' ? r.ns : r.ns - raw[0].ns,
-      perCall: Number(r.total) / ops
+      perCall: Number(schemeToJs(r.total)) / ops
     }));
   });
 }
