@@ -61,6 +61,13 @@
                  0))
   (test "an assignment inside a guarded jump is not a definition" "c,x"
         (live-at '(((guarded (c) ((assign (x) ("1")) (goto 1))) (return (x))) ((return ("0")))) 0))
+  ;; A loop's jump copies its arguments into temporaries and assigns them to
+  ;; its variables: counted as reads, the copies were live at every call
+  ;; before the jump, and saved in every frame there.
+  (test "but kills on the guarded path, which goes on to the block it jumps to" "a,b,c"
+        (live-at '(((guarded (c) ((assign (x) (a)) (goto 1))) (return (b))) ((return (x)))) 0))
+  (test "and a guarded path that returns needs only what it reads" "a,c,y"
+        (live-at '(((guarded (c) ((assign (x) (a)) (return (x)))) (return (y)))) 0))
   (test "a tail call reads its callee and its arguments" "a,b,f"
         (live-at '(((tail (f) ((a) (b " + 1"))))) 0))
   (test "and ends the block, since it returns either way" "f"
@@ -79,3 +86,129 @@
     (test "a spill needs what its resume block reads" "x" (live-at assigned-first 1))
     (test "a variable set before the spill is not live above it" "" (live-at assigned-first 0))
     (test "a variable read only after a capture is live before it" "x" (live-at not-assigned 0))))
+
+;; What the fast form's frames save (`fast-frames`): its statements are
+;; structured, a JavaScript `if`, `guarded` statements, and loops and labelled
+;; blocks opened and closed by statements of their own, and a suspension point
+;; `(suspend result site resumed)` saves what is live after it but the value
+;; it resumes with.
+
+;; /**
+;;  * The locals a fast form saves at each of its suspension points, as
+;;  * (site . "names"), the names sorted and comma-separated.
+;;  * @param {list} statements - The fast form's statements.
+;;  * @param {boolean} loops? - Whether its body is the loop `$loop`.
+;;  * @param {list} slots - The locals a frame can hold.
+;;  * @returns {list}
+;;  */
+(define (frames-at statements loops? slots . aliases)
+  (define (insert s sorted)
+    (cond ((null? sorted) (list s))
+          ((string<? s (car sorted)) (cons s sorted))
+          (else (cons (car sorted) (insert s (cdr sorted))))))
+  (map (lambda (frame)
+         (cons (car frame) (string-join (fold insert '() (map symbol->string (cdr frame))) ",")))
+       (sort-frames (fast-frames statements loops? slots (if (pair? aliases) (car aliases) '())))))
+
+;; /**
+;;  * Frames ordered by site.
+;;  * @param {list} frames - (site . locals) pairs.
+;;  * @returns {list}
+;;  */
+(define (sort-frames frames)
+  (let insert-all ((frames frames) (sorted '()))
+    (if (null? frames)
+        sorted
+        (insert-all (cdr frames)
+                    (let insert ((s sorted))
+                      (cond ((null? s) (list (car frames)))
+                            ((< (caar frames) (caar s)) (cons (car frames) s))
+                            (else (cons (car s) (insert (cdr s))))))))))
+
+(define all-slots '(a b c x y $t0 $t1 $t2 rest))
+
+(test-group "the fast form's frames - in a line"
+  (test "a local read after the call is saved, the call's value is not" '((1 . "a"))
+        (frames-at '((assign ($t0) ("f()")) (suspend ($t0) 1 $t0) (return ($t0 " + " a))) #f all-slots))
+  (test "one assigned after the call before it is read is not" '((1 . ""))
+        (frames-at '((assign ($t0) ("f()")) (suspend ($t0) 1 $t0) (assign (a) ("1")) (return (a))) #f all-slots))
+  (test "one read only before the call is not" '((1 . ""))
+        (frames-at '((eval (a)) (assign ($t0) ("f()")) (suspend ($t0) 1 $t0) (return ($t0))) #f all-slots))
+  (test "a capture saves what the code after it reads, but its value" '((1 . "b"))
+        (frames-at '((eval ("R.capture(" a ")")) (suspend #f 1 $t1) (return ($t1 " + " b))) #f all-slots))
+  (test "only locals a frame can hold" '((1 . "a"))
+        (frames-at '((assign ($t0) ("f()")) (suspend ($t0) 1 $t0) (return (a " + " free))) #f all-slots))
+  (test "a symbol that reads a local is that local" '((1 . "rest"))
+        (frames-at '((assign ($t0) ("f()")) (suspend ($t0) 1 $t0) (return (|(rest ??= R.listFrom(rest$raw))|)))
+                   #f all-slots '((|(rest ??= R.listFrom(rest$raw))| . rest)))))
+
+(test-group "the fast form's frames - branches"
+  (test "each arm of an if adds what it reads" '((1 . "a,b,c"))
+        (frames-at '((assign ($t0) ("f()")) (suspend ($t0) 1 $t0)
+                     (if (c) ((return (a))) ((return (b)))))
+                   #f all-slots))
+  (test "an arm that assigns kills only on its own path" '((1 . "a,c"))
+        (frames-at '((assign ($t0) ("f()")) (suspend ($t0) 1 $t0)
+                     (if (c) ((assign (a) ("1"))) ())
+                     (return (a)))
+                   #f all-slots))
+  (test "a guarded statement's assignment kills only on its path" '((1 . "a,c"))
+        (frames-at '((assign ($t0) ("f()")) (suspend ($t0) 1 $t0)
+                     (guarded (c) ((assign (a) ("1"))))
+                     (return (a)))
+                   #f all-slots))
+  (test "a tail call reads its callee and arguments, and ends the path" '((1 . "a,b"))
+        (frames-at '((assign ($t0) ("f()")) (suspend ($t0) 1 $t0) (tail (a) ((b))) (return (c))) #f all-slots)))
+
+(test-group "the fast form's frames - loops and blocks"
+  (test "a loop's next turn reads what its head reads" '((1 . "a,x"))
+        (frames-at '((open-loop "$loop1")
+                     (assign ($t0) ("f(" x ")")) (suspend ($t0) 1 $t0)
+                     (if ($t0) ((return (a))) ((assign (y) ($t0 " - 1")) (continue "$loop1")))
+                     (close))
+                   #f all-slots))
+  (test "and one it assigns before going round is not" '((1 . "a"))
+        (frames-at '((open-loop "$loop1")
+                     (assign ($t0) ("f(" x ")")) (suspend ($t0) 1 $t0)
+                     (if ($t0) ((return (a))) ((assign (x) ($t0 " - 1")) (continue "$loop1")))
+                     (close))
+                   #f all-slots))
+  (test "a break reads what follows the loop" '((1 . "b"))
+        (frames-at '((open-loop "$loop1")
+                     (assign ($t0) ("f()")) (suspend ($t0) 1 $t0)
+                     (if ($t0) ((break "$loop1")) ((continue "$loop1")))
+                     (close)
+                     (return (b)))
+                   #f all-slots))
+  (test "and a labelled block's what follows the block, beside the way past the break" '((1 . "a,b,c"))
+        (frames-at '((open-block "$leave1")
+                     (assign ($t0) ("f()")) (suspend ($t0) 1 $t0)
+                     (guarded (c) ((break "$leave1")))
+                     (return (a))
+                     (close)
+                     (return (b)))
+                   #f all-slots))
+  (test "the procedure's own loop, when a tail call to itself goes round it" '((1 . "a,b"))
+        (frames-at '((assign ($t0) ("f(" a ")")) (suspend ($t0) 1 $t0)
+                     (if ($t0) ((return (b))) ((assign (b) ($t0)) (continue "$loop"))))
+                   #t all-slots))
+  (test "a value read on the turn after next reaches the head through two rounds" '((1 . "a,b,c"))
+        (frames-at '((open-loop "$loop1")
+                     (assign ($t0) ("f()")) (suspend ($t0) 1 $t0)
+                     (if (c) ((return (a))) ((assign (a) (b)) (continue "$loop1")))
+                     (close))
+                   #f all-slots))
+  (test "a loop inside a loop" '((1 . "a,b,y"))
+        (frames-at '((open-loop "$loop1")
+                     (open-loop "$loop2")
+                     (assign ($t0) ("f(" y ")")) (suspend ($t0) 1 $t0)
+                     (if ($t0) ((break "$loop2")) ((continue "$loop2")))
+                     (close)
+                     (if (a) ((return (b))) ((continue "$loop1")))
+                     (close))
+                   #f all-slots))
+  (test "a frame for each site" '((1 . "a,b") (2 . "b"))
+        (frames-at '((assign ($t0) ("f()")) (suspend ($t0) 1 $t0)
+                     (assign ($t1) ("g(" a ")")) (suspend ($t1) 2 $t1)
+                     (return ($t1 " + " b)))
+                   #f all-slots)))

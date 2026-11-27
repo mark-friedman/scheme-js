@@ -16,8 +16,12 @@
 ;;; reads and writes are read off them directly.
 ;;;
 ;;; Getting it wrong one way loses a value on resume; the other way saves a
-;;; name unnecessarily. So where a statement is only conditionally a write --
-;;; an assignment inside a guarded jump -- it counts as a read and not a write.
+;;; name unnecessarily. A guarded jump -- the statements a tail call to the
+;;; procedure's own global runs when the global still holds it, then a jump to
+;;; its head -- is a path of its own: what it assigns is dead above it only on
+;;; that path, and what it reads is live, and the path past it joins the
+;;; other. Counted as reads, its assignments made the copies a loop's jump
+;;; takes of its arguments live at every call before it.
 
 ;; ---------------------------------------------------------------------------
 ;; Sets of locals, as bits
@@ -71,16 +75,26 @@
 ;;  * transfer function: the
 ;;  * locals still live above it are those live below it that it does not
 ;;  * write, with those it reads, and with those live where it spills a frame.
+;;  * A guarded statement's are those live below it, those its test reads, and
+;;  * those live above its own statements, which go on to the block they jump
+;;  * to, or past it if they do not jump.
 ;;  * @property {integer} keeps - Every local but the one it writes.
 ;;  * @property {integer} reads - The locals it reads.
 ;;  * @property {integer|boolean} spill - The block it spills a frame for, or #f.
+;;  * @property {list|boolean} inner - A guarded statement's statements'
+;;  *   transfers, the last first; #f for any other statement.
+;;  * @property {integer|symbol|boolean} jump - Where a guarded statement's
+;;  *   statements go: the block they jump to, `ends` if they return, or #f
+;;  *   if they go on past it.
 ;;  */
 (define-record-type transfer
-  (make-transfer keeps reads spill)
+  (make-transfer keeps reads spill inner jump)
   transfer?
   (keeps transfer-keeps)
   (reads transfer-reads)
-  (spill transfer-spill))
+  (spill transfer-spill)
+  (inner transfer-inner)
+  (jump transfer-jump))
 
 ;; /**
 ;;  * A statement's transfer.
@@ -92,7 +106,15 @@
   (let ((def (statement-def st)))
     (make-transfer (if def (bitwise-not (arithmetic-shift 1 (local-bit numbering def))) -1)
                    (set-of numbering (statement-reads st))
-                   (statement-spill st))))
+                   (statement-spill st)
+                   (and (eq? (car st) 'guarded)
+                        (reverse (map (lambda (inner) (statement-transfer inner numbering)) (caddr st))))
+                   (and (eq? (car st) 'guarded) (pair? (caddr st))
+                        (let ((last (list-ref (caddr st) (- (length (caddr st)) 1))))
+                          (case (car last)
+                            ((goto) (cadr last))
+                            ((return tail) 'ends)
+                            (else #f)))))))
 
 ;; ---------------------------------------------------------------------------
 ;; The analysis
@@ -160,9 +182,18 @@
 ;;  */
 (define (block-entry transfers exit live)
   (fold (lambda (transfer current)
-          (bitwise-ior (bitwise-and current (transfer-keeps transfer))
-                       (transfer-reads transfer)
-                       (let ((n (transfer-spill transfer))) (if n (vector-ref live n) 0))))
+          (if (transfer-inner transfer)
+              (let ((jump (transfer-jump transfer)))
+                (bitwise-ior current
+                             (transfer-reads transfer)
+                             (block-entry (transfer-inner transfer)
+                                          (cond ((eq? jump 'ends) 0)
+                                                (jump (vector-ref live jump))
+                                                (else current))
+                                          live)))
+              (bitwise-ior (bitwise-and current (transfer-keeps transfer))
+                           (transfer-reads transfer)
+                           (let ((n (transfer-spill transfer))) (if n (vector-ref live n) 0)))))
         exit
         transfers))
 
@@ -213,22 +244,10 @@
     ((eval return raw) (expr-locals (cadr st)))
     ((branch) (expr-locals (cadr st)))
     ((spill) (if (cadr st) (expr-locals (cadr st)) '()))
-    ;; Conditional, so a write inside it is not certain: everything it names
-    ;; counts as read.
-    ((guarded) (append (expr-locals (cadr st))
-                       (append-map statement-mentions (caddr st))))
+    ;; Its own statements are a path of their own (`statement-transfer`).
+    ((guarded) (expr-locals (cadr st)))
     ((tail) (append (expr-locals (cadr st)) (append-map expr-locals (caddr st))))
     (else '())))
-
-;; /**
-;;  * Every local a statement names, written or read.
-;;  * @param {list} st - A statement.
-;;  * @returns {list} The locals.
-;;  */
-(define (statement-mentions st)
-  (case (car st)
-    ((assign) (append (expr-locals (cadr st)) (expr-locals (caddr st))))
-    (else (statement-reads st))))
 
 ;; /**
 ;;  * The block a statement spills a frame for, whose live-in set it reads:
@@ -240,27 +259,182 @@
   (and (eq? (car st) 'spill) (caddr st)))
 
 ;; /**
-;;  * The blocks control can reach after a block: its jumps, and the next block
-;;  * if it may fall through -- which it may unless it ends in a return, a tail
-;;  * call, which returns whichever way it is made, or an unconditional jump.
+;;  * The blocks control goes on to from a block's end: where its last
+;;  * statement jumps, none if it returns -- a tail call returns whichever way
+;;  * it is made -- and otherwise the next block, which it falls through to. A
+;;  * guarded jump inside the block goes where it goes on its own path
+;;  * (`statement-transfer`), not from the block's end.
 ;;  * @param {list} stmts - The block's statements.
 ;;  * @param {integer} index - The block's own number.
 ;;  * @returns {list} Successor block numbers.
 ;;  */
 (define (block-successors stmts index)
-  (let ((jumps (append-map statement-jumps stmts))
-        (ends (and (pair? stmts)
-                   (memq (car (list-ref stmts (- (length stmts) 1))) '(return goto branch tail)))))
-    (delete-duplicates (if ends jumps (append jumps (list (+ index 1)))) eqv?)))
+  (let ((last (and (pair? stmts) (list-ref stmts (- (length stmts) 1)))))
+    (case (and last (car last))
+      ((goto) (list (cadr last)))
+      ((branch) (delete-duplicates (list (caddr last) (cadddr last)) eqv?))
+      ((return tail) '())
+      (else (list (+ index 1))))))
+
+;; ---------------------------------------------------------------------------
+;; What the fast form's frames save
+;; ---------------------------------------------------------------------------
+;;
+;; The fast form decides for itself what each of its frames saves, without the
+;; resumable form, so that the resumable form need not be generated before the
+;; procedure runs: the tier makes it only when one of the procedure's frames is
+;; first resumed (`late-twin` in emit.scm), and generating it was half of what
+;; compiling cost. A frame saved where the procedure suspends holds what is
+;; live just after the call it suspended at, but the value that call returns,
+;; which the resumable form takes from the resume: the code after the call is
+;; the same in both forms, so what it reads is the same.
+;;
+;; The fast form's statements are structured, not blocks: a JavaScript `if`
+;; with its arms, a `guarded` statement's conditional ones, and the loops and
+;; labelled blocks a `break` or `continue` leaves, each open and close a
+;; statement of its own in the list they are in (emit.scm). So the analysis
+;; follows the structure backwards: an `if` joins what its arms need, a
+;; `break` needs what is live after the block or loop it leaves, a `continue`
+;; what is live at its loop's head, which is found by going round the loop
+;; until nothing more is live there. A statement inside a `guarded` one kills
+;; only on its own path, which joins the path past it.
 
 ;; /**
-;;  * The blocks a statement can jump to.
-;;  * @param {list} st - A statement.
-;;  * @returns {list} Block numbers.
+;;  * The statements of a list with each loop and labelled block made one
+;;  * statement holding its own: `(loop label body)` and `(block label body)`,
+;;  * and so within the arms of an `if` and a `guarded` statement.
+;;  * @param {list} statements - Statements, with open and close statements.
+;;  * @returns {list} The statements, nested.
 ;;  */
-(define (statement-jumps st)
-  (case (car st)
-    ((goto) (list (cadr st)))
-    ((branch) (list (caddr st) (cadddr st)))
-    ((guarded) (append-map statement-jumps (caddr st)))
-    (else '())))
+(define (nested-statements statements)
+  (let-values (((nested rest) (nest-until-close statements)))
+    (if (pair? rest) (error "liveness: a close with nothing open" rest))
+    nested))
+
+;; /**
+;;  * Nested statements up to the close of what is open, and the statements
+;;  * after that close.
+;;  * @param {list} statements - Statements.
+;;  * @returns {list} Two values: the nested statements, and the rest, which
+;;  *   begins after the close, or is '() at the end of the list.
+;;  */
+(define (nest-until-close statements)
+  (let walk ((sts statements) (out '()))
+    (if (null? sts)
+        (values (reverse out) '())
+        (let ((st (car sts)))
+          (case (car st)
+            ((close) (values (reverse out) (cons st (cdr sts))))
+            ((open-loop open-block)
+             (let-values (((body rest) (nest-until-close (cdr sts))))
+               (if (null? rest) (error "liveness: a loop or block never closed" (cadr st)))
+               (walk (cdr rest)
+                     (cons (list (if (eq? (car st) 'open-loop) 'loop 'block) (cadr st) body) out))))
+            ((if) (walk (cdr sts) (cons (list 'if (cadr st) (nested-statements (caddr st))
+                                              (nested-statements (cadddr st)))
+                                        out)))
+            ((guarded) (walk (cdr sts) (cons (list 'guarded (cadr st) (nested-statements (caddr st))) out)))
+            (else (walk (cdr sts) (cons st out))))))))
+
+;; /**
+;;  * What each suspension point of a fast form saves.
+;;  * @param {list} statements - The fast form's statements, as it emitted
+;;  *   them, its suspension points `(suspend result site resumed)`.
+;;  * @param {boolean} loops? - Whether its body is a loop of its own, `$loop`,
+;;  *   which a tail call to itself continues.
+;;  * @param {list} slots - The locals a frame can hold, in their order.
+;;  * @param {list} aliases - Pairs (symbol . local): a symbol an expression
+;;  *   names that reads the local, as the rest parameter made a list where it
+;;  *   is first used is named (`rest-list` in emit.scm).
+;;  * @returns {list} Pairs (site . locals), the locals among `slots` live
+;;  *   just after the site but for the value it resumes with, in their order.
+;;  */
+(define (fast-frames statements loops? slots aliases)
+  (let* ((numbering (make-numbering (make-weak-table) 0 '()))
+         ;; What each site saves, by its number, or #f for a number not met.
+         (sites (make-vector (+ (last-site statements) 1) #f))
+         (reads (lambda (expr)
+                  (set-of numbering (map (lambda (s) (cond ((assq s aliases) => cdr) (else s)))
+                                         (expr-locals expr)))))
+         (body (nested-statements statements)))
+    (define (bit local) (arithmetic-shift 1 (local-bit numbering local)))
+    ;; What is live before statements, given what is live after them and the
+    ;; loops and blocks around them, each (label leave . head), `head` #f for
+    ;; a block.
+    (define (before statements after around)
+      (fold (lambda (st live) (transfer st live around)) after (reverse statements)))
+    (define (transfer st live around)
+      (case (car st)
+        ((assign)
+         (let ((target (cadr st)))
+           (if (and (null? (cdr target)) (symbol? (car target)))
+               (bitwise-ior (bitwise-and live (bitwise-not (bit (car target)))) (reads (caddr st)))
+               (bitwise-ior live (reads target) (reads (caddr st))))))
+        ((eval raw) (bitwise-ior live (reads (cadr st))))
+        ((return) (reads (cadr st)))
+        ((tail) (fold (lambda (arg set) (bitwise-ior set (reads arg))) (reads (cadr st)) (caddr st)))
+        ((break) (cadr (label-of (cadr st) around)))
+        ((continue) (cddr (label-of (cadr st) around)))
+        ((if) (bitwise-ior (reads (cadr st))
+                           (before (caddr st) live around)
+                           (before (cadddr st) live around)))
+        ((guarded) (bitwise-ior (reads (cadr st)) live (before (caddr st) live around)))
+        ((block) (before (caddr st) live (cons (cons* (cadr st) live #f) around)))
+        ((loop) (loop-head-of st live around))
+        ((suspend)
+         (let* ((resumed (cadddr st))
+                (frame (if resumed (bitwise-and live (bitwise-not (bit resumed))) live))
+                (site (caddr st)))
+           (vector-set! sites site (bitwise-ior frame (or (vector-ref sites site) 0)))
+           (if (cadr st) (bitwise-ior live (reads (cadr st))) frame)))
+        (else live)))
+    ;; What is live at a loop's head: what its body needs, going round again
+    ;; at its end and at each `continue`, found by going round until it grows
+    ;; no more. Every set only grows, so it ends.
+    (define (loop-head label statements after around start)
+      (let round ((head start))
+        (let ((next (before statements head (cons (cons* label after head) around))))
+          (if (= next head) head (round next)))))
+    ;; A loop statement's head. A loop inside another is met again at each
+    ;; round of the outer one: given what it was given last time, it answers
+    ;; as it did, and given more, it starts from its last head, which what is
+    ;; live there can only have grown past. Gone round afresh each time, a
+    ;; loop nested n deep would be gone round 2^n times or more.
+    (define (loop-head-of st after around)
+      (let* ((given (cons after (map cdr around)))
+             (last (weak-table-ref heads st)))
+        (if (and last (equal? (car last) given))
+            (cdr last)
+            (let ((head (loop-head (cadr st) (caddr st) after around (if last (cdr last) 0))))
+              (weak-table-set! heads st (cons given head))
+              head))))
+    (define heads (make-weak-table))
+    (define (label-of label around)
+      (or (assoc label around) (error "liveness: a jump to no loop or block around it" label)))
+    (if loops?
+        (loop-head "$loop" body 0 '() 0)
+        (before body 0 '()))
+    (filter-map (lambda (site)
+                  (let ((set (vector-ref sites site)))
+                    (and set
+                         (cons site (filter (lambda (local)
+                                              (let ((b (weak-table-ref (numbering-bits numbering) local)))
+                                                (and b (bit-set? b set))))
+                                            slots)))))
+                (iota (vector-length sites)))))
+
+;; /**
+;;  * The highest number of a suspension point among statements, in the arms
+;;  * of an `if` and a `guarded` statement too; 0 if there is none.
+;;  * @param {list} statements - Statements.
+;;  * @returns {integer}
+;;  */
+(define (last-site statements)
+  (fold (lambda (st n)
+          (case (car st)
+            ((suspend) (max n (caddr st)))
+            ((if) (max n (last-site (caddr st)) (last-site (cadddr st))))
+            ((guarded) (max n (last-site (caddr st))))
+            (else n)))
+        0
+        statements))

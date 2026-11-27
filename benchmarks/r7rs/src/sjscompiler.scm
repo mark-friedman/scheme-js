@@ -139,16 +139,26 @@
 ;;  * transfer function: the
 ;;  * locals still live above it are those live below it that it does not
 ;;  * write, with those it reads, and with those live where it spills a frame.
+;;  * A guarded statement's are those live below it, those its test reads, and
+;;  * those live above its own statements, which go on to the block they jump
+;;  * to, or past it if they do not jump.
 ;;  * @property {integer} keeps - Every local but the one it writes.
 ;;  * @property {integer} reads - The locals it reads.
 ;;  * @property {integer|boolean} spill - The block it spills a frame for, or #f.
+;;  * @property {list|boolean} inner - A guarded statement's statements'
+;;  *   transfers, the last first; #f for any other statement.
+;;  * @property {integer|symbol|boolean} jump - Where a guarded statement's
+;;  *   statements go: the block they jump to, `ends` if they return, or #f
+;;  *   if they go on past it.
 ;;  */
 (define-record-type transfer
-  (make-transfer keeps reads spill)
+  (make-transfer keeps reads spill inner jump)
   transfer?
   (keeps transfer-keeps)
   (reads transfer-reads)
-  (spill transfer-spill))
+  (spill transfer-spill)
+  (inner transfer-inner)
+  (jump transfer-jump))
 
 ;; /**
 ;;  * What the analysis found: the locals live on entry to each block.
@@ -341,7 +351,7 @@
 ;;  * into exactly the frame the twin restores.
 ;;  */
 (define-record-type unit
-  (make-unit plan globals library-globals global-indices guarded fixed constants factories emitted resume-points
+  (make-unit plan globals library-globals global-indices guarded fixed constants factories emitted sites
              runtime names ways-back? source-scopes records unbacked? frame-shapes)
   unit?
   (plan unit-plan)
@@ -353,7 +363,9 @@
   (constants unit-constants set-unit-constants!)
   (factories unit-factories set-unit-factories!)
   (emitted unit-emitted set-unit-emitted!)
-  (resume-points unit-resume-points set-unit-resume-points!)
+  ;; The number each fast form gave each of its suspension points, by the
+  ;; call or capture node, which the twin resumes it at (`note-fast-sites!`).
+  (sites unit-sites)
   (runtime unit-runtime set-unit-runtime!)
   (names unit-names)
   (ways-back? unit-ways-back?)
@@ -2713,8 +2725,12 @@
 ;;; reads and writes are read off them directly.
 ;;;
 ;;; Getting it wrong one way loses a value on resume; the other way saves a
-;;; name unnecessarily. So where a statement is only conditionally a write --
-;;; an assignment inside a guarded jump -- it counts as a read and not a write.
+;;; name unnecessarily. A guarded jump -- the statements a tail call to the
+;;; procedure's own global runs when the global still holds it, then a jump to
+;;; its head -- is a path of its own: what it assigns is dead above it only on
+;;; that path, and what it reads is live, and the path past it joins the
+;;; other. Counted as reads, its assignments made the copies a loop's jump
+;;; takes of its arguments live at every call before it.
 
 ;; ---------------------------------------------------------------------------
 ;; Sets of locals, as bits
@@ -2762,7 +2778,15 @@
   (let ((def (statement-def st)))
     (make-transfer (if def (bitwise-not (arithmetic-shift 1 (local-bit numbering def))) -1)
                    (set-of numbering (statement-reads st))
-                   (statement-spill st))))
+                   (statement-spill st)
+                   (and (eq? (car st) 'guarded)
+                        (reverse (map (lambda (inner) (statement-transfer inner numbering)) (caddr st))))
+                   (and (eq? (car st) 'guarded) (pair? (caddr st))
+                        (let ((last (list-ref (caddr st) (- (length (caddr st)) 1))))
+                          (case (car last)
+                            ((goto) (cadr last))
+                            ((return tail) 'ends)
+                            (else #f)))))))
 
 ;; ---------------------------------------------------------------------------
 ;; The analysis
@@ -2820,9 +2844,18 @@
 ;;  */
 (define (block-entry transfers exit live)
   (fold (lambda (transfer current)
-          (bitwise-ior (bitwise-and current (transfer-keeps transfer))
-                       (transfer-reads transfer)
-                       (let ((n (transfer-spill transfer))) (if n (vector-ref live n) 0))))
+          (if (transfer-inner transfer)
+              (let ((jump (transfer-jump transfer)))
+                (bitwise-ior current
+                             (transfer-reads transfer)
+                             (block-entry (transfer-inner transfer)
+                                          (cond ((eq? jump 'ends) 0)
+                                                (jump (vector-ref live jump))
+                                                (else current))
+                                          live)))
+              (bitwise-ior (bitwise-and current (transfer-keeps transfer))
+                           (transfer-reads transfer)
+                           (let ((n (transfer-spill transfer))) (if n (vector-ref live n) 0)))))
         exit
         transfers))
 
@@ -2873,22 +2906,10 @@
     ((eval return raw) (expr-locals (cadr st)))
     ((branch) (expr-locals (cadr st)))
     ((spill) (if (cadr st) (expr-locals (cadr st)) '()))
-    ;; Conditional, so a write inside it is not certain: everything it names
-    ;; counts as read.
-    ((guarded) (append (expr-locals (cadr st))
-                       (append-map statement-mentions (caddr st))))
+    ;; Its own statements are a path of their own (`statement-transfer`).
+    ((guarded) (expr-locals (cadr st)))
     ((tail) (append (expr-locals (cadr st)) (append-map expr-locals (caddr st))))
     (else '())))
-
-;; /**
-;;  * Every local a statement names, written or read.
-;;  * @param {list} st - A statement.
-;;  * @returns {list} The locals.
-;;  */
-(define (statement-mentions st)
-  (case (car st)
-    ((assign) (append (expr-locals (cadr st)) (expr-locals (caddr st))))
-    (else (statement-reads st))))
 
 ;; /**
 ;;  * The block a statement spills a frame for, whose live-in set it reads:
@@ -2900,30 +2921,185 @@
   (and (eq? (car st) 'spill) (caddr st)))
 
 ;; /**
-;;  * The blocks control can reach after a block: its jumps, and the next block
-;;  * if it may fall through -- which it may unless it ends in a return, a tail
-;;  * call, which returns whichever way it is made, or an unconditional jump.
+;;  * The blocks control goes on to from a block's end: where its last
+;;  * statement jumps, none if it returns -- a tail call returns whichever way
+;;  * it is made -- and otherwise the next block, which it falls through to. A
+;;  * guarded jump inside the block goes where it goes on its own path
+;;  * (`statement-transfer`), not from the block's end.
 ;;  * @param {list} stmts - The block's statements.
 ;;  * @param {integer} index - The block's own number.
 ;;  * @returns {list} Successor block numbers.
 ;;  */
 (define (block-successors stmts index)
-  (let ((jumps (append-map statement-jumps stmts))
-        (ends (and (pair? stmts)
-                   (memq (car (list-ref stmts (- (length stmts) 1))) '(return goto branch tail)))))
-    (delete-duplicates (if ends jumps (append jumps (list (+ index 1)))) eqv?)))
+  (let ((last (and (pair? stmts) (list-ref stmts (- (length stmts) 1)))))
+    (case (and last (car last))
+      ((goto) (list (cadr last)))
+      ((branch) (delete-duplicates (list (caddr last) (cadddr last)) eqv?))
+      ((return tail) '())
+      (else (list (+ index 1))))))
+
+;; ---------------------------------------------------------------------------
+;; What the fast form's frames save
+;; ---------------------------------------------------------------------------
+;;
+;; The fast form decides for itself what each of its frames saves, without the
+;; resumable form, so that the resumable form need not be generated before the
+;; procedure runs: the tier makes it only when one of the procedure's frames is
+;; first resumed (`late-twin` in emit.scm), and generating it was half of what
+;; compiling cost. A frame saved where the procedure suspends holds what is
+;; live just after the call it suspended at, but the value that call returns,
+;; which the resumable form takes from the resume: the code after the call is
+;; the same in both forms, so what it reads is the same.
+;;
+;; The fast form's statements are structured, not blocks: a JavaScript `if`
+;; with its arms, a `guarded` statement's conditional ones, and the loops and
+;; labelled blocks a `break` or `continue` leaves, each open and close a
+;; statement of its own in the list they are in (emit.scm). So the analysis
+;; follows the structure backwards: an `if` joins what its arms need, a
+;; `break` needs what is live after the block or loop it leaves, a `continue`
+;; what is live at its loop's head, which is found by going round the loop
+;; until nothing more is live there. A statement inside a `guarded` one kills
+;; only on its own path, which joins the path past it.
 
 ;; /**
-;;  * The blocks a statement can jump to.
-;;  * @param {list} st - A statement.
-;;  * @returns {list} Block numbers.
+;;  * The statements of a list with each loop and labelled block made one
+;;  * statement holding its own: `(loop label body)` and `(block label body)`,
+;;  * and so within the arms of an `if` and a `guarded` statement.
+;;  * @param {list} statements - Statements, with open and close statements.
+;;  * @returns {list} The statements, nested.
 ;;  */
-(define (statement-jumps st)
-  (case (car st)
-    ((goto) (list (cadr st)))
-    ((branch) (list (caddr st) (cadddr st)))
-    ((guarded) (append-map statement-jumps (caddr st)))
-    (else '())))
+(define (nested-statements statements)
+  (let-values (((nested rest) (nest-until-close statements)))
+    (if (pair? rest) (error "liveness: a close with nothing open" rest))
+    nested))
+
+;; /**
+;;  * Nested statements up to the close of what is open, and the statements
+;;  * after that close.
+;;  * @param {list} statements - Statements.
+;;  * @returns {list} Two values: the nested statements, and the rest, which
+;;  *   begins after the close, or is '() at the end of the list.
+;;  */
+(define (nest-until-close statements)
+  (let walk ((sts statements) (out '()))
+    (if (null? sts)
+        (values (reverse out) '())
+        (let ((st (car sts)))
+          (case (car st)
+            ((close) (values (reverse out) (cons st (cdr sts))))
+            ((open-loop open-block)
+             (let-values (((body rest) (nest-until-close (cdr sts))))
+               (if (null? rest) (error "liveness: a loop or block never closed" (cadr st)))
+               (walk (cdr rest)
+                     (cons (list (if (eq? (car st) 'open-loop) 'loop 'block) (cadr st) body) out))))
+            ((if) (walk (cdr sts) (cons (list 'if (cadr st) (nested-statements (caddr st))
+                                              (nested-statements (cadddr st)))
+                                        out)))
+            ((guarded) (walk (cdr sts) (cons (list 'guarded (cadr st) (nested-statements (caddr st))) out)))
+            (else (walk (cdr sts) (cons st out))))))))
+
+;; /**
+;;  * What each suspension point of a fast form saves.
+;;  * @param {list} statements - The fast form's statements, as it emitted
+;;  *   them, its suspension points `(suspend result site resumed)`.
+;;  * @param {boolean} loops? - Whether its body is a loop of its own, `$loop`,
+;;  *   which a tail call to itself continues.
+;;  * @param {list} slots - The locals a frame can hold, in their order.
+;;  * @param {list} aliases - Pairs (symbol . local): a symbol an expression
+;;  *   names that reads the local, as the rest parameter made a list where it
+;;  *   is first used is named (`rest-list` in emit.scm).
+;;  * @returns {list} Pairs (site . locals), the locals among `slots` live
+;;  *   just after the site but for the value it resumes with, in their order.
+;;  */
+(define (fast-frames statements loops? slots aliases)
+  (let* ((numbering (make-numbering (make-weak-table) 0 '()))
+         ;; What each site saves, by its number, or #f for a number not met.
+         (sites (make-vector (+ (last-site statements) 1) #f))
+         (reads (lambda (expr)
+                  (set-of numbering (map (lambda (s) (cond ((assq s aliases) => cdr) (else s)))
+                                         (expr-locals expr)))))
+         (body (nested-statements statements)))
+    (define (bit local) (arithmetic-shift 1 (local-bit numbering local)))
+    ;; What is live before statements, given what is live after them and the
+    ;; loops and blocks around them, each (label leave . head), `head` #f for
+    ;; a block.
+    (define (before statements after around)
+      (fold (lambda (st live) (transfer st live around)) after (reverse statements)))
+    (define (transfer st live around)
+      (case (car st)
+        ((assign)
+         (let ((target (cadr st)))
+           (if (and (null? (cdr target)) (symbol? (car target)))
+               (bitwise-ior (bitwise-and live (bitwise-not (bit (car target)))) (reads (caddr st)))
+               (bitwise-ior live (reads target) (reads (caddr st))))))
+        ((eval raw) (bitwise-ior live (reads (cadr st))))
+        ((return) (reads (cadr st)))
+        ((tail) (fold (lambda (arg set) (bitwise-ior set (reads arg))) (reads (cadr st)) (caddr st)))
+        ((break) (cadr (label-of (cadr st) around)))
+        ((continue) (cddr (label-of (cadr st) around)))
+        ((if) (bitwise-ior (reads (cadr st))
+                           (before (caddr st) live around)
+                           (before (cadddr st) live around)))
+        ((guarded) (bitwise-ior (reads (cadr st)) live (before (caddr st) live around)))
+        ((block) (before (caddr st) live (cons (cons* (cadr st) live #f) around)))
+        ((loop) (loop-head-of st live around))
+        ((suspend)
+         (let* ((resumed (cadddr st))
+                (frame (if resumed (bitwise-and live (bitwise-not (bit resumed))) live))
+                (site (caddr st)))
+           (vector-set! sites site (bitwise-ior frame (or (vector-ref sites site) 0)))
+           (if (cadr st) (bitwise-ior live (reads (cadr st))) frame)))
+        (else live)))
+    ;; What is live at a loop's head: what its body needs, going round again
+    ;; at its end and at each `continue`, found by going round until it grows
+    ;; no more. Every set only grows, so it ends.
+    (define (loop-head label statements after around start)
+      (let round ((head start))
+        (let ((next (before statements head (cons (cons* label after head) around))))
+          (if (= next head) head (round next)))))
+    ;; A loop statement's head. A loop inside another is met again at each
+    ;; round of the outer one: given what it was given last time, it answers
+    ;; as it did, and given more, it starts from its last head, which what is
+    ;; live there can only have grown past. Gone round afresh each time, a
+    ;; loop nested n deep would be gone round 2^n times or more.
+    (define (loop-head-of st after around)
+      (let* ((given (cons after (map cdr around)))
+             (last (weak-table-ref heads st)))
+        (if (and last (equal? (car last) given))
+            (cdr last)
+            (let ((head (loop-head (cadr st) (caddr st) after around (if last (cdr last) 0))))
+              (weak-table-set! heads st (cons given head))
+              head))))
+    (define heads (make-weak-table))
+    (define (label-of label around)
+      (or (assoc label around) (error "liveness: a jump to no loop or block around it" label)))
+    (if loops?
+        (loop-head "$loop" body 0 '() 0)
+        (before body 0 '()))
+    (filter-map (lambda (site)
+                  (let ((set (vector-ref sites site)))
+                    (and set
+                         (cons site (filter (lambda (local)
+                                              (let ((b (weak-table-ref (numbering-bits numbering) local)))
+                                                (and b (bit-set? b set))))
+                                            slots)))))
+                (iota (vector-length sites)))))
+
+;; /**
+;;  * The highest number of a suspension point among statements, in the arms
+;;  * of an `if` and a `guarded` statement too; 0 if there is none.
+;;  * @param {list} statements - Statements.
+;;  * @returns {integer}
+;;  */
+(define (last-site statements)
+  (fold (lambda (st n)
+          (case (car st)
+            ((suspend) (max n (caddr st)))
+            ((if) (max n (last-site (caddr st)) (last-site (cadddr st))))
+            ((guarded) (max n (last-site (caddr st))))
+            (else n)))
+        0
+        statements))
 
 ;;; ==========================================================================
 ;;; src/compiler/scopes.scm, but for its record types
@@ -3333,10 +3509,21 @@
 ;;;                            to resume at block n and return; with result #f,
 ;;;                            unconditionally
 ;;;   (guarded test stmts)     if (test) { stmts }, for a guarded loop jump
-;;;   (suspend result n slots) the fast form's spill, into its twin's block n
+;;;   (suspend result n resumed) the fast form's spill at its site n, into its
+;;;                            twin's block n, `resumed` the local the value it
+;;;                            resumes with goes into
 ;;;   (tail callee args entry) a tail call, made directly to the callee's raw
 ;;;                            entry, which `entry` holds, or returned to the
 ;;;                            trampoline; it returns either way
+;;;
+;;; and, in the fast form only, the loops and labelled blocks its statements
+;;; are in, which the analysis of what its frames save follows:
+;;;
+;;;   (open-loop label)        label: for (;;) {
+;;;   (open-block label)       label: {
+;;;   (close)                  }, closing the innermost of them
+;;;   (break label [prefix])   prefix break label;
+;;;   (continue label)         continue label;
 ;;;
 ;;; ## Nested procedures
 ;;;
@@ -3750,6 +3937,11 @@
       ((return) (string-append "return " (expr (cadr st)) ";"))
       ((raw) (expr (cadr st)))
       ((text) (cadr st))
+      ((open-loop) (string-append (cadr st) ": for (;;) {"))
+      ((open-block) (string-append (cadr st) ": {"))
+      ((close) "}")
+      ((break) (string-append (if (pair? (cddr st)) (caddr st) "") "break " (cadr st) ";"))
+      ((continue) (string-append "continue " (cadr st) ";"))
       ((goto) (goto-text (cadr st)))
       ((branch) (string-append "if (" (expr (cadr st)) " !== false) { "
                                (goto-text (caddr st)) " } " (goto-text (cadddr st))))
@@ -3765,7 +3957,7 @@
                                 " }"))
       ((suspend)
        (let ((spill (string-append "R.reify(" (form-name form) "$r, " (number->string (caddr st))
-                                   ", " (frame-object form (cadddr st)) "); return " (unwind) ";")))
+                                   ", " (frame-object form (form-frame form (caddr st))) "); return " (unwind) ";")))
          (if (cadr st)
              (string-append "if (" (expr (cadr st)) " === " (unwind) ") { " spill " }")
              spill)))
@@ -4282,7 +4474,7 @@
 ;;  * @returns {unspecified}
 ;;  */
 (define (emit! form st)
-  (let ((placing (and (not (eq? (car st) 'text)) (form-placing form))))
+  (let ((placing (and (not (memq (car st) '(text open-loop open-block close break continue))) (form-placing form))))
     (if placing (set-form-placing! form #f))
     (let ((span (or placing (form-span form))))
       (if span (weak-table-set! statement-spans st span) #f)))
@@ -5182,7 +5374,7 @@
                                result " = " (runtime form '$step) "(" result "); }")))
     (if (twin? form)
         (resume-after! form node result)
-        (emit! form (suspension form node (js result))))
+        (emit! form (suspension form node (js result) result)))
     (js result)))
 
 ;; /**
@@ -5197,37 +5389,35 @@
          (result (temp! form)))
     (emit! form (list 'eval (js "R.capture(" receiver ")")))
     (if (twin? form)
-        (let ((resume (new-block! form)))
+        (let ((resume (resume-block! form node)))
           (note-resume-site! form node resume)
           (emit! form (list 'spill #f resume))
           (emit! form (list 'return (js (runtime form '$UNWIND))))
           (switch-to! form resume)
           (emit! form (list 'assign (js result) (js "$r"))))
-        (emit! form (suspension form node #f)))
+        (emit! form (suspension form node #f result)))
     (js result)))
 
 ;; /**
 ;;  * The fast form's statement for when a callee reports a capture beneath this
-;;  * frame: save the locals the twin needs at the block it resumes at, and pass
-;;  * the report outward, so every frame between the capture and the
-;;  * interpreter records itself.
+;;  * frame: save the locals the twin needs where it resumes, and pass the
+;;  * report outward, so every frame between the capture and the interpreter
+;;  * records itself. The fast form numbers its suspension points from one, in
+;;  * the order it meets them, and a frame saved at one resumes at the twin's
+;;  * block of that number (`resume-block!`); what the frame saves is found
+;;  * once the fast form is whole (`fast-frames` in liveness.scm).
 ;;  * @param {form} form - The emission.
 ;;  * @param {list} node - The call or capture IR node.
 ;;  * @param {list|boolean} result - The call's result, or #f for a capture,
 ;;  *   which suspends unconditionally.
+;;  * @param {symbol} resumed - The temporary the value it resumes with goes
+;;  *   into, which the frame need not save.
 ;;  * @returns {list} The statement.
 ;;  */
-(define (suspension form node result)
-  (let ((point (assq node (unit-resume-points (form-unit form)))))
-    (if point
-        (list 'suspend result (cadr point) (cddr point))
-        ;; No resumable form to suspend into. Refusing is the point: carrying on
-        ;; with the sentinel as the call's value would assemble an answer from a
-        ;; continuation with a hole in it.
-        (list 'text (if result
-                        (string-append "if (" (expr->string result)
-                                       " === " (runtime form '$UNWIND) ") R.captureWithoutResume();")
-                        "R.captureWithoutResume();")))))
+(define (suspension form node result resumed)
+  (let ((site (+ (length (form-sites form)) 1)))
+    (set-form-sites! form (cons (cons node site) (form-sites form)))
+    (list 'suspend result site resumed)))
 
 ;; ---------------------------------------------------------------------------
 ;; Statements
@@ -5545,7 +5735,7 @@
           (lambda (param value)
             (list 'assign (js (js-local form param))
                   (if (and (twin? form) (boxed-local? form param)) (js "[" value "]") value)))
-          (if (twin? form) (list 'goto 0) (list 'text "continue $loop;"))))))
+          (if (twin? form) (list 'goto 0) (list 'continue "$loop"))))))
 
 ;; /**
 ;;  * The statements that make a tail call a jump: new values into the
@@ -5657,7 +5847,7 @@
             ;; then. The twin's head is a block, and its blocks already end in
             ;; jumps; the code after a loop whose value is wanted goes on in
             ;; the block its ways out jump to.
-            (if (not (twin? form)) (emit! form (list 'text "}")))
+            (if (not (twin? form)) (emit! form (list 'close)))
             (if join (switch-to! form join))))))))
 
 ;; /**
@@ -5684,9 +5874,9 @@
                   (and join (list 'goto join))))
         (let ((label (begin (set-form-labels! form (+ (form-labels form) 1))
                             (string-append "$loop" (number->string (form-labels form))))))
-          (emit! form (list 'text (string-append label ": for (;;) {")))
-          (values (make-loop-target name params #t #f plain (list 'text (string-append "continue " label ";")))
-                  (list 'text (string-append "break " label ";")))))))
+          (emit! form (list 'open-loop label))
+          (values (make-loop-target name params #t #f plain (list 'continue label))
+                  (list 'break label))))))
 
 ;; ---------------------------------------------------------------------------
 ;; Loops on raw doubles and small integers
@@ -6330,7 +6520,7 @@
                 form
                 (cons (make-loop-target name params #t #f
                                         (lambda (param value) (list 'assign (js (js-local form param)) value))
-                                        (list 'text (string-append "continue " label ";")))
+                                        (list 'continue label))
                       (form-loop-targets form)))
               (emit-statement! form body)
               (set-form-loop-targets! form (cdr (form-loop-targets form)))
@@ -6359,24 +6549,24 @@
                      (let ((v (js-local form param)))
                        (list 'assign (js v) (js v " | 0"))))
                    (filter (lambda (param) (memq param smalls)) params))
-              (if (pair? staying) (list (list 'text (string-append leave ": {"))) '())
-              (list (list 'text (string-append label ": for (;;) {")))
+              (if (pair? staying) (list (list 'open-block leave)) '())
+              (list (list 'open-loop label))
               ;; Placed where the body's first statement is, so that a
               ;; debugger stepping round the loop goes from the last step to
               ;; the test, as in the ordinary loop, and not back to the head.
               (if (pair? staying)
                   (let ((guard (list 'guarded (js "!(" (all-of staying) ")")
-                                     (list (list 'text (string-append "break " leave ";"))))))
+                                     (list (list 'break leave)))))
                     (list (if (pair? loop-statements) (with-span-of (car loop-statements) guard) guard)))
                   '())
               loop-statements
-              (list (list 'text "}"))
+              (list (list 'close))
               (exit-statements note returns)
               ;; Reached only by the break out of the block: every way out of
               ;; the loop returns, and every other path through it goes round
               ;; again.
               (if (pair? staying)
-                  (cons (list 'text "}")
+                  (cons (list 'close)
                         (map (lambda (param)
                                (list 'assign (js (js-local form param)) (js "R.inexactReal(" (js-local form param) ")")))
                              doubles))
@@ -6433,9 +6623,9 @@
           (case (car st)
             ((return)
              (walk (cdr sts)
-                   (cons (list 'text (string-append
-                                      (if note (string-append note " = " (number->string (length found)) "; ") "")
-                                      "break " label ";"))
+                   (cons (if note
+                             (list 'break label (string-append note " = " (number->string (length found)) "; "))
+                             (list 'break label))
                          out)
                    (cons st found)))
             ((if)
@@ -6519,6 +6709,20 @@
   (set-form-sites! form (cons (cons node block) (form-sites form))))
 
 ;; /**
+;;  * The twin's block a suspension point resumes at: the number the fast form
+;;  * gave the point, so that a frame either form saves there resumes at the
+;;  * same block, whichever form was generated first. The twin's other blocks
+;;  * are numbered after the fast form's points (`twin-form`). A point the fast
+;;  * form has none of -- there is none -- would take a block of its own.
+;;  * @param {form} form - The twin's emission.
+;;  * @param {list} node - The call or capture IR node.
+;;  * @returns {integer} The block.
+;;  */
+(define (resume-block! form node)
+  (or (weak-table-ref (unit-sites (form-unit form)) node)
+      (new-block! form)))
+
+;; /**
 ;;  * Ends a call in the twin: if the callee reported a capture, spill and
 ;;  * return; otherwise pass the value to the block after the call, which is
 ;;  * also where a resumed frame receives it.
@@ -6528,7 +6732,7 @@
 ;;  * @returns {unspecified}
 ;;  */
 (define (resume-after! form node result)
-  (let ((resume (new-block! form)))
+  (let ((resume (resume-block! form node)))
     (note-resume-site! form node resume)
     (emit! form (list 'spill (js result) resume))
     (emit! form (list 'assign (js "$r") (js result)))
@@ -6775,7 +6979,8 @@
   (let ((form (new-form name ir u 'fast path)))
     (emit-define-boxes! form (lambda-body ir))
     (emit-statement! form (lambda-body ir))
-    (check-temporaries! form)
+    (weak-table-set! temporaries-taken ir (form-counter form))
+    (note-fast-sites! form)
     (let* ((rest (lambda-rest ir))
            (params (map (lambda (p) (js-name form p)) (lambda-params ir)))
            (signature (string-join (append params
@@ -6811,17 +7016,63 @@
       (named-function form name shown (string-append "function (" signature ")") items))))
 
 ;; /**
-;;  * How many temporaries and nested procedures the resumable form of each
-;;  * procedure numbered, by its lambda IR node, for the fast form, generated
-;;  * after it, to check its own against (`check-temporaries!`).
+;;  * How many temporaries and nested procedures the fast form of each
+;;  * procedure numbered, by its lambda IR node, for the resumable form,
+;;  * generated after it, to check its own against (`check-temporaries!`).
 ;;  */
 (define temporaries-taken (make-weak-table))
 
 ;; /**
-;;  * Raises if the fast form of a procedure numbered as many temporaries as
-;;  * the resumable form did not; those it took for a loop on raw doubles,
-;;  * which the resumable form does not have, are named and numbered apart
-;;  * (`unshared-temp!`). The two must give the same value the same
+;;  * Notes, once a fast form is whole, what its suspension points are and what
+;;  * a frame saved at each holds, for its resumable form, made after it: each
+;;  * point's number by its node, how many points there are, and each one's
+;;  * frame (`fast-frames` in liveness.scm). Its own frames are what it renders.
+;;  * A frame can hold the locals the resumable form restores -- every local
+;;  * declared but the temporaries of the copy of a loop, which the resumable
+;;  * form has none of and no frame needs -- and the parameters.
+;;  * @param {form} form - The fast form's emission, after its body.
+;;  * @returns {unspecified}
+;;  */
+(define (note-fast-sites! form)
+  (let* ((ir (form-ir form))
+         (sites (unit-sites (form-unit form)))
+         (rest (lambda-rest ir))
+         (slots (delete-duplicates
+                  (append (remove unshared-temporary? (reverse (form-declared form)))
+                          (map (lambda (p) (js-local form p)) (lambda-params ir))
+                          (if rest (list (js-local form rest)) '()))
+                  eq?))
+         (aliases (if (form-lazy-rest form)
+                      (list (cons (car (rest-list form)) (js-local form (form-lazy-rest form))))
+                      '()))
+         (frames (fast-frames (reverse (form-out form)) (form-loops form) slots aliases)))
+    (for-each (lambda (site) (weak-table-set! sites (car site) (cdr site))) (form-sites form))
+    (set-form-frames! form frames)
+    (weak-table-set! site-counts ir (length (form-sites form)))
+    (weak-table-set! site-frames ir frames)))
+
+;; /**
+;;  * How many suspension points each procedure's fast form has, and what a
+;;  * frame saved at each holds, by its lambda IR node (`note-fast-sites!`).
+;;  */
+(define site-counts (make-weak-table))
+(define site-frames (make-weak-table))
+
+;; /**
+;;  * Whether a local is one of the temporaries only the fast form has, for the
+;;  * copy of a loop (`unshared-temp!`).
+;;  * @param {symbol} sym - The local.
+;;  * @returns {boolean}
+;;  */
+(define (unshared-temporary? sym)
+  (let ((s (symbol->string sym)))
+    (and (temporary? sym) (char=? (string-ref s 1) #\u))))
+
+;; /**
+;;  * Raises if the resumable form of a procedure numbered as many temporaries
+;;  * as the fast form did not; those the fast form took for a loop on raw
+;;  * doubles, which the resumable form does not have, are named and numbered
+;;  * apart (`unshared-temp!`). The two must give the same value the same
 ;;  * name, since a frame the fast form saves the resumable form restores by
 ;;  * name, so they take the same temporaries in the same order -- and a
 ;;  * difference, which would resume a frame with a value in the wrong place,
@@ -6829,7 +7080,7 @@
 ;;  * failing` in driver.scm) and which the test suites report. Equal counts
 ;;  * do not prove the same order, which a resumed frame tests
 ;;  * (`tests/tiers/double_loop_tests.scm`).
-;;  * @param {form} form - The fast form's emission, done.
+;;  * @param {form} form - The resumable form's emission, done.
 ;;  * @returns {unspecified}
 ;;  */
 (define (check-temporaries! form)
@@ -6948,11 +7199,12 @@
 ;;  * name.
 ;;  *
 ;;  * It takes no argument list: everything, a rest parameter included, arrives
-;;  * in the frame `$f`. Generating it records, in the unit, where each call site
-;;  * resumes and which locals a frame suspended there must save -- those live
-;;  * at the resume block, and no others -- and the fast form reads both.
-;;  * Restoring names every local; one that was not saved comes back undefined,
-;;  * which is safe because it is dead there.
+;;  * in the frame `$f`. Generated after the fast form, it resumes each of the
+;;  * fast form's suspension points at the block of the number the fast form
+;;  * gave it (`resume-block!`), its other blocks numbered after those, and
+;;  * checks that a frame the fast form saves there holds every local it reads
+;;  * (`check-frames!`). Restoring names every local; one that was not saved
+;;  * comes back undefined, which is safe because it is dead there.
 ;;  *
 ;;  * @param {string} name - The JavaScript name it is bound to.
 ;;  * @param {string} shown - The name it shows as, as a JavaScript string
@@ -6965,13 +7217,16 @@
 ;;  */
 (define (twin-form name shown ir u path)
   (let ((form (new-form name ir u 'twin path)))
+    (set-form-block-count! form (+ (or (weak-table-ref site-counts ir)
+                                       (error "emit: a resumable form made before its fast form" name))
+                                   1))
     ;; In block zero, so a fresh entry makes the boxes and a resume, which
     ;; always enters later, takes them from the frame.
     (emit-define-boxes! form (lambda-body ir))
     (emit-statement! form (lambda-body ir))
-    (weak-table-set! temporaries-taken ir (form-counter form))
+    (check-temporaries! form)
     (switch-to! form -1)
-    (let* ((blocks (map cdr (sort-blocks (filter (lambda (b) (>= (car b) 0)) (form-blocks form)))))
+    (let* ((blocks (map cdr (sort-blocks name (filter (lambda (b) (>= (car b) 0)) (form-blocks form)))))
            (rest (lambda-rest ir))
            (slots (delete-duplicates (append (reverse (form-declared form))
                                              (map (lambda (p) (js-local form p)) (lambda-params ir))
@@ -6983,13 +7238,7 @@
         (map (lambda (site)
                (cons (cdr site) (live-among live (cdr site) slots)))
              sites))
-      ;; The fast form spills into the frame this one restores, so each of its
-      ;; suspension points saves exactly what this one expects there.
-      (for-each (lambda (site)
-                  (set-unit-resume-points! u
-                    (cons (cons (car site) (cons (cdr site) (form-frame form (cdr site))))
-                          (unit-resume-points u))))
-                sites)
+      (check-frames! form)
       (let ((names (string-join (map symbol->string slots) ", "))
             (cases (let number ((blocks blocks) (i 0))
                      (if (null? blocks)
@@ -7019,14 +7268,42 @@
   (cond ((assv block (form-frames form)) => cdr) (else '())))
 
 ;; /**
-;;  * Blocks sorted by number.
+;;  * Raises unless each frame the fast form saves holds every local the
+;;  * resumable form reads where it resumes that frame: the frames are found
+;;  * apart, the fast form's over its own statements, and a local one missed
+;;  * would come back undefined where it is read. Saving more is only larger.
+;;  * Like `check-temporaries!`, a failure is the compiler's.
+;;  * @param {form} form - The resumable form's emission, after liveness.
+;;  * @returns {unspecified}
+;;  */
+(define (check-frames! form)
+  (for-each (lambda (site)
+              (let ((missing (remove (lambda (local) (memq local (cdr site)))
+                                     (form-frame form (car site)))))
+                (if (pair? missing)
+                    (error (string-append "emit: a frame the fast form of " (form-name form)
+                                          " saves at its suspension point "
+                                          (number->string (car site)) " lacks "
+                                          (string-join (map symbol->string missing) ", "))))))
+            (or (weak-table-ref site-frames (form-ir form)) '())))
+
+;; /**
+;;  * Blocks sorted by number, which run from zero with none missing: each of
+;;  * the fast form's suspension points must have the block of its number.
+;;  * @param {string} name - The resumable form's name, for the error.
 ;;  * @param {list} blocks - (number . statements) pairs.
 ;;  * @returns {list} The same pairs, in order.
 ;;  */
-(define (sort-blocks blocks)
+(define (sort-blocks name blocks)
   (let ((table (make-vector (length blocks) #f)))
-    (for-each (lambda (b) (vector-set! table (car b) b)) blocks)
-    (vector->list table)))
+    (for-each (lambda (b)
+                (if (>= (car b) (vector-length table))
+                    (error "emit: a resumable form with a block missing" name))
+                (vector-set! table (car b) b))
+              blocks)
+    (let ((sorted (vector->list table)))
+      (if (memq #f sorted) (error "emit: a resumable form with a block missing" name))
+      sorted)))
 
 ;; ---------------------------------------------------------------------------
 ;; Nested procedures and the unit
@@ -7074,8 +7351,10 @@
          ;; A procedure made by a named `let` or an internal definition shows
          ;; as its name; any other, as `anonymous`, as the expander names it.
          (shown (js-string (or (lambda-name lam) "anonymous")))
-         (twin (twin-form (string-append proc "$r") shown lam u path))
+         ;; The fast form first: it numbers the points it suspends at, which
+         ;; the twin resumes at.
          (fast (fast-form proc shown lam u path))
+         (twin (twin-form (string-append proc "$r") shown lam u path))
          (value (string-append proc "$js"))
          (items (append
                   (if (null? own) '() (list (string-append "let " (string-join own ", ") ";")))
@@ -7178,15 +7457,14 @@
                     (cadddr options)
                     '()))
          (u (make-unit (plan-lifting ir) globals library-globals (global-indices globals) guarded fixed
-                       '() '() '() '() '() (make-weak-table) ways-back?
+                       '() '() '() (make-weak-table) '() (make-weak-table) ways-back?
                        (and scopes? (original-scopes ir globals library-globals))
                        records #f '()))
-         ;; The twin first: generating it decides where each call site resumes
-         ;; and what a frame saves there, which the fast form needs in order to
-         ;; suspend itself.
+         ;; The fast form first: it numbers the points it suspends at and
+         ;; finds what a frame saves at each, and the twin resumes them.
          (key (js-string name))
-         (twin (twin-form "$proc$r" key ir u ""))
          (fast (fast-form "$proc" key ir u ""))
+         (twin (twin-form "$proc$r" key ir u ""))
          (accessors
            (append-map
              (lambda (g)
@@ -7278,7 +7556,9 @@
   (set! constant-origins (make-weak-table))
   (set! statement-spans (make-weak-table))
   (set! statement-scopes (make-weak-table))
-  (set! temporaries-taken (make-weak-table)))
+  (set! temporaries-taken (make-weak-table))
+  (set! site-counts (make-weak-table))
+  (set! site-frames (make-weak-table)))
 
 ;; The globals with an inline expansion (inline.scm), as the compiler's driver
 ;; finds them once (`expandable-globals` in src/compiler/driver.scm).

@@ -382,6 +382,13 @@ both columns from now on. Left from it, in 88: a loop on raw doubles comparing w
 flonum given to it. Next by the order of 2026-11-25: 137, the user's choice; then 88, 150, 59, 41,
 119-122, 125, 62 and 32.
 
+**2026-11-26, the user's choices.** **143:** design A, as proposed in the note above: sites numbered
+in the IR, what each saves from liveness over the fast form's own statements, the twin generated at
+the first resume of one of its frames, under the tier only. **142:** built after 143, as designed,
+its twin made as 143 makes one. **137:** library instances shared by design -- which libraries are
+the process's, and what the compiler and a program share of record types, parameters and ports --
+written up for the user before any of it is built. Order: 143, 142, then 137's design.
+
 | # | Task | Depends on | Why here | Evidence |
 |---|---|---|---|---|
 | 143 | **Resumable forms generated when first needed, under the tier** | — | Found by 140 (R167): run once, a program spends 41-64% of its time in the tier's hooks, and half of that generates resumable forms, which run only when a frame is saved. Generating none (unsound) made `run_tier.js`'s sets 1.44x (canonical), 1.26x (test files), 1.11x (corpus) and 1.14x (pages) faster on the programs that neither capture nor recurse past the stack, compiling 1.6-2.0 times faster. Prebuilt tables and builds keep them, compiled ahead. What has to be designed: the fast form saves, at each call, the locals the twin's liveness chooses and the block the twin resumes at, both decided by generating the twin -- they would have to come from the fast form's own statements or be a superset; and a twin generated later is not in the scope of the procedure's free variables, so it would take them as arguments, handed over when the frame is saved. | R167, `benchmarks/results/interpreted-share-2026-10-18/` |
