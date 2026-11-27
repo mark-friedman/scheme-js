@@ -2889,12 +2889,33 @@
 ;;  * @returns {list} The live ones.
 ;;  */
 (define (live-among liveness block locals)
-  (let ((set (vector-ref (liveness-live liveness) block))
-        (bits (numbering-bits (liveness-numbering liveness))))
-    (filter (lambda (local)
-              (let ((bit (weak-table-ref bits local)))
-                (and bit (bit-set? bit set))))
-            locals)))
+  (members (numbered-locals (liveness-numbering liveness) locals)
+           (vector-ref (liveness-live liveness) block)))
+
+;; /**
+;;  * Some locals with their bits, for asking of many sets which of those
+;;  * locals each holds (`members`): each local's bit is looked up once, not
+;;  * once for every set, which for a frame at each of a procedure's call sites
+;;  * was a lookup for every pair of a call site and a local.
+;;  * @param {numbering} numbering - The analysis's numbering.
+;;  * @param {list} locals - The locals.
+;;  * @returns {list} Pairs (local . bit), in the locals' order, of those
+;;  *   numbered: a local never numbered is in no set.
+;;  */
+(define (numbered-locals numbering locals)
+  (filter-map (lambda (local)
+                (let ((bit (weak-table-ref (numbering-bits numbering) local)))
+                  (and bit (cons local bit))))
+              locals))
+
+;; /**
+;;  * Those of some numbered locals that a set holds, in their order.
+;;  * @param {list} numbered - Pairs (local . bit), from `numbered-locals`.
+;;  * @param {integer} set - The set.
+;;  * @returns {list} The locals.
+;;  */
+(define (members numbered set)
+  (filter-map (lambda (entry) (and (bit-set? (cdr entry) set) (car entry))) numbered))
 
 ;; /**
 ;;  * Every local live on entry to a block, in the order they were numbered.
@@ -3098,14 +3119,11 @@
     (if loops?
         (loop-head "$loop" body 0 '() 0)
         (before body 0 '()))
-    (filter-map (lambda (site)
-                  (let ((set (vector-ref sites site)))
-                    (and set
-                         (cons site (filter (lambda (local)
-                                              (let ((b (weak-table-ref (numbering-bits numbering) local)))
-                                                (and b (bit-set? b set))))
-                                            slots)))))
-                (iota (vector-length sites)))))
+    (let ((numbered (numbered-locals numbering slots)))
+      (filter-map (lambda (site)
+                    (let ((set (vector-ref sites site)))
+                      (and set (cons site (members numbered set)))))
+                  (iota (vector-length sites))))))
 
 ;; /**
 ;;  * The highest number of a suspension point among statements, in the arms
@@ -4341,10 +4359,19 @@
 ;;  * @returns {string} The name, as text.
 ;;  */
 (define (runtime form name)
-  (let ((u (form-unit form)))
-    (if (not (memq name (unit-runtime u)))
-        (set-unit-runtime! u (cons name (unit-runtime u))))
-    (symbol->string name)))
+  (unit-runtime-name (form-unit form) name))
+
+;; /**
+;;  * The local naming a runtime value, for code a unit generates outside its
+;;  * forms (`runtime`).
+;;  * @param {unit} u - The unit.
+;;  * @param {symbol} name - The local, from `runtime-constants`.
+;;  * @returns {string} The local's name.
+;;  */
+(define (unit-runtime-name u name)
+  (if (not (memq name (unit-runtime u)))
+      (set-unit-runtime! u (cons name (unit-runtime u))))
+  (symbol->string name))
 
 ;; /**
 ;;  * The globals the lowering itself introduces, which are the runtime's
@@ -7258,10 +7285,11 @@
                                              (if rest (list (js-local form rest)) '()))
                                      eq?))
            (live (live-in blocks))
+           (numbered (numbered-locals (liveness-numbering live) slots))
            (sites (reverse (form-sites form))))
       (set-form-frames! form
         (map (lambda (site)
-               (cons (cdr site) (live-among live (cdr site) slots)))
+               (cons (cdr site) (members numbered (vector-ref (liveness-live live) (cdr site)))))
              sites))
       (check-frames! form)
       (let ((names (string-join (map symbol->string slots) ", "))
@@ -7586,6 +7614,13 @@
 ;;  * resumable form the first time it is called and calls it with what it
 ;;  * needs from around the stub. `$T` and the procedure's number keep it,
 ;;  * once made, for every closure of the procedure.
+;;  *
+;;  * Of the procedure's own functions the stub names only the one facing
+;;  * JavaScript, and reads the stub itself and the fast form from it (its
+;;  * `$resume` and raw entry): each function a closure's stub names, the
+;;  * factory has to keep in the context its closures share, not in a
+;;  * register, and naming all three made a closure 1.25 times as dear to make
+;;  * (`closures` in benchmarks/run_codegen.js).
 ;;  * @param {unit} u - The unit.
 ;;  * @param {string} proc - The procedure's fast form's name.
 ;;  * @param {string} shown - The name it shows as, a JavaScript string literal.
@@ -7599,7 +7634,10 @@
   (let* ((late (unit-late u))
          (index (length (late-unit-procedures late)))
          (cache (string-append "$T" (number->string index)))
-         (given (append (list (string-append proc "$r") (string-append proc "$js") proc) captured)))
+         (value (string-append proc "$js"))
+         (given (append (list (string-append value ".$resume") value
+                              (string-append value "[" (unit-runtime-name u '$RAW) "]"))
+                        captured)))
     (set-late-unit-procedures! late (cons (list lam proc shown path captured) (late-unit-procedures late)))
     (list (string-append "const " proc "$r = { " shown ": function ($pc, $f, $r) { return (" cache " ?? ("
                          cache " = R.lateTwin($L, " (number->string index) ", E, $F)))($pc, $f, $r, "

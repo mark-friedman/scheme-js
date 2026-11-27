@@ -928,7 +928,7 @@
   (define nested '(define (f x y) (lambda (z) (set! y (+ y 1)) (list x y (g z)))))
   (test "the unit has a stub in each resumable form's place, and no resumable form" '(#t #t #f)
         (let ((text (car (late-unit-of nested))))
-          (list (has? text "$fn0$r = { \"anonymous\": function ($pc, $f, $r) { return ($T0 ?? ($T0 = R.lateTwin($L, 0, E, $F)))($pc, $f, $r, $fn0$r, $fn0$js, $fn0, y, x); } }")
+          (list (has? text "$fn0$r = { \"anonymous\": function ($pc, $f, $r) { return ($T0 ?? ($T0 = R.lateTwin($L, 0, E, $F)))($pc, $f, $r, $fn0$js.$resume, $fn0$js, $fn0$js[$RAW], y, x); } }")
                 (has? text "const $F = { $mk$fn0 };")
                 (has? text "switch ($pc)"))))
   ;; The first point is the call of `+`, which is not inlined here.

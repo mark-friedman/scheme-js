@@ -212,3 +212,16 @@
                      (assign ($t1) ("g(" a ")")) (suspend ($t1) 2 $t1)
                      (return ($t1 " + " b)))
                    #f all-slots)))
+
+(test-group "which locals a set holds"
+  (let ((numbering (make-numbering (make-weak-table) 0 '())))
+    (let ((set (set-of numbering '(b a))))
+      (set-of numbering '(c))
+      (test "each local numbered, with its bit, in the order given" '((a . 1) (c . 2) (b . 0))
+            (numbered-locals numbering '(a c b never)))
+      (test "those a set holds, in the order given" '(a b)
+            (members (numbered-locals numbering '(a c b never)) set))
+      (test "and of another set, from the same lookups" '(c)
+            (members (numbered-locals numbering '(a c b never)) (set-of numbering '(c))))
+      (test "a local never numbered is in no set" '()
+            (members (numbered-locals numbering '(never)) -1)))))
