@@ -4103,11 +4103,13 @@
 ;;  * fast form, and the procedure is that: its fast form alone, given its
 ;;  * lambda's descriptor, the unit's, which marks it a function taking Scheme
 ;;  * values and says what JavaScript needs of it (`CompiledLambda` in
-;;  * src/core/interpreter/values.js). A closure is made as often as the code
-;;  * making it runs, and a procedure facing JavaScript over the fast form, as
-;;  * the unit's own procedure has, was a second function made with each and
-;;  * six properties set on it: what faces JavaScript is made the first time
-;;  * the procedure crosses into JavaScript (`facingFunction`). A `letrec`
+;;  * src/core/interpreter/values.js), and itself as its raw entry, as a
+;;  * primitive is, since a call site looks for the raw entry first and a
+;;  * lookup that misses costs every call. A closure is made as often as the
+;;  * code making it runs, and a procedure facing JavaScript over the fast
+;;  * form, as the unit's own procedure has, was a second function made with
+;;  * each and six properties set on it: what faces JavaScript is made the
+;;  * first time the procedure crosses into JavaScript (`facingFunction`). A `letrec`
 ;;  * name the procedure refers to only itself by is declared here and
 ;;  * assigned before returning, so the recursive call resolves lexically -- a
 ;;  * named `let` is this shape, and usually a hot loop.
@@ -4143,7 +4145,8 @@
          (items (append
                   (if (null? own) '() (list (string-append "let " (string-join own ", ") ";")))
                   (list (vector "" fast)
-                        (string-append proc "[" (unit-runtime-name u '$PRIM) "] = " descriptor ";"))
+                        (string-append proc "[" (unit-runtime-name u '$RAW) "] = " proc "; "
+                                       proc "[" (unit-runtime-name u '$PRIM) "] = " descriptor ";"))
                   (map (lambda (self) (string-append self " = " proc ";")) own)
                   (list (string-append "return " proc ";")))))
     (set-unit-factories! u (cons (append (list (string-append "const " descriptor " = R.compiledLambda("

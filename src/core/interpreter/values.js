@@ -415,8 +415,10 @@ export function compiledProcedureText() {
  * src/compiler/emit.scm).
  *
  * Such a procedure is its fast form alone, the function compiled code calls,
- * with this under `SCHEME_PRIMITIVE`: one property set as each closure is
- * made, where a procedure facing JavaScript over the fast form (as
+ * with this under `SCHEME_PRIMITIVE` and itself as its raw entry
+ * (`SCHEME_RAW_CALL`), as a primitive has, since compiled code looks for the
+ * raw entry first: two properties set as each closure is made, where a
+ * procedure facing JavaScript over the fast form (as
  * `createCompiledProcedure` makes for a unit's own procedure) was a second
  * function made with each, with six properties, which a closure made at every
  * turn of a loop paid every turn. What faces JavaScript is made the first time

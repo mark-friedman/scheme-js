@@ -225,8 +225,11 @@ What it cost, compiled, measured in `run_codegen.js` (best of five, alternated w
 code making it runs, and the two functions, the second with six properties, were most of what making
 one cost. So a procedure compiled code makes nested in another is its fast form, marked as a
 primitive is, as taking Scheme values, with its lambda's descriptor in place of `true`
-(`SCHEME_PRIMITIVE`, `CompiledLambda` in `values.js`): one property set as each closure is made, the
-descriptor made once with the unit (`render-factory` in `emit.scm`). Compiled code calls it as it
+(`SCHEME_PRIMITIVE`, `CompiledLambda` in `values.js`), and its own raw entry, as a primitive is: two
+properties set as each closure is made, the descriptor made once with the unit (`render-factory` in
+`emit.scm`). The raw entry is not optional: a call site loads it first, and as first built, with
+none, `nboyer`, `sboyer` and `gcbench` ran 7-9% slower for the lookup that missed at each call,
+which the store as each closure is made gives back. Compiled code calls it as it
 calls a primitive, and so does the interpreter, which counts it compiled (`isCompiledProcedure` in
 `values.js`, which knows both representations). What faces JavaScript for
 it is made the first time the procedure crosses into JavaScript, as a value is converted for

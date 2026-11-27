@@ -1012,9 +1012,10 @@
     (let ((start (string-contains text "function $mk$fn0")))
       (substring text start (+ (string-contains text "\n}" start) 2))))
   (define nested '(define (f x) (lambda (y . z) (g x y z))))
-  (test "the factory marks the fast form with its lambda's descriptor, and returns it" '(#t #t #f)
+  (test "the factory makes the fast form its own raw entry, marks it with its lambda's descriptor, and returns it"
+        '(#t #t #f)
         (let ((factory (factory-of (unit-of nested))))
-          (list (has? factory "$fn0[$PRIM] = $fn0$i;")
+          (list (has? factory "$fn0[$RAW] = $fn0; $fn0[$PRIM] = $fn0$i;")
                 (has? factory "return $fn0;")
                 (has? factory "markProcedure"))))
   (test "the descriptor is the unit's, made once" #t

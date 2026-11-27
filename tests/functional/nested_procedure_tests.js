@@ -49,8 +49,8 @@ export async function runNestedProcedureTests(logger) {
   const add2 = run('(adder 2)');
   const gather = run('(lister)');
 
-  assert(logger, 'it is its fast form, marked with its lambda, and nothing more',
-    [compiledLambdaOf(add2) !== undefined, add2[SCHEME_RAW_CALL], add2.$compiled], [true, undefined, undefined]);
+  assert(logger, 'it is its fast form, marked with its lambda, its own raw entry as a primitive is, and nothing more',
+    [compiledLambdaOf(add2) !== undefined, add2[SCHEME_RAW_CALL] === add2, add2.$compiled], [true, true, undefined]);
   assert(logger, 'every closure of it carries the one lambda',
     compiledLambdaOf(run('(adder 3)')) === compiledLambdaOf(add2), true);
   assert(logger, 'callSchemeProcedure calls it with Scheme values', callSchemeProcedure(add2, [3]), 5);
