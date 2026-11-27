@@ -616,7 +616,21 @@
                    "$doubles"))
   (test "but not an exact bound it only compares with" #f
         (contains? (source-of '(define (f n) (let loop ((x 0.) (i 0)) (if (= i n) x (loop (+ x 1.) (+ i 1))))))
-                   "'number' ? n :")))
+                   "'number' ? n :"))
+  ;; A bound the loop compares a double with is held in a double of the copy's
+  ;; own, made as it is entered, so the comparison is JavaScript's: the local
+  ;; itself, held raw, would fail the entry test whenever it is exact, and
+  ;; boxed again after the loop would come back inexact.
+  (test "a bound given to it, compared with a double, is held in a double of the copy's own, exact or not"
+        '(#t #t #f #t)
+        (let ((source (source-of '(define (f c limit)
+                                    (let loop ((z 0.) (k 0))
+                                      (if (= k 64) k (if (> z limit) k (loop (+ (* z z) c) (+ k 1)))))))))
+          (map (lambda (part) (contains? source part))
+               '("(typeof limit === 'number' || limit instanceof R.Flonum)"
+                 "= typeof limit === 'number' ? limit : limit.value;"
+                 "limit = typeof limit === 'number'"
+                 "(z > $u")))))
 
 ;; The same copy of a loop holds its small integers, those in 32 bits: tested
 ;; as it is entered and at the head of each iteration, and added, subtracted

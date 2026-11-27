@@ -32,7 +32,7 @@ export const LIBRARIES = {
     declaration: "[\"l\",\"define-library\",[\"l\",\"scheme-js\",\"debugger\"],[\"l\",\"import\",[\"l\",\"scheme\",\"primitives\"],[\"l\",\"scheme\",\"core\"],[\"l\",\"scheme\",\"control\"]],[\"l\",\"export\",\"make-debugger-host\",\"make-debugger\",\"debugger?\",\"debugger-enabled?\",\"set-debugger-enabled!\",\"debugger-debugging?\",\"debugger-interpretation\",\"debugger-changed!\",\"reset-debugger!\",\"add-breakpoint!\",\"remove-breakpoint!\",\"clear-breakpoints!\",\"debugger-breakpoints\",\"breakpoint-at\",\"breakpoint-id\",\"breakpoint-filename\",\"breakpoint-line\",\"breakpoint-column\",\"enter-activation!\",\"replace-activation!\",\"exit-activation!\",\"debugger-activations\",\"debugger-depth\",\"activation-name\",\"activation-source\",\"activation-env\",\"activation-tail-calls\",\"debugger-mode\",\"debugger-paused?\",\"debugger-aborted?\",\"debugger-target-depth\",\"debugger-pause-reason\",\"debugger-pause-data\",\"step-into!\",\"step-over!\",\"step-out!\",\"resume!\",\"abort!\",\"pause!\",\"step-stops?\",\"should-pause?\",\"pause-at!\",\"pause-on-exception!\",\"request-pause!\",\"run-ended!\",\"breaks-on-exception?\",\"debugger-breaks-on-caught?\",\"set-debugger-breaks-on-caught!\",\"debugger-breaks-on-uncaught?\",\"set-debugger-breaks-on-uncaught!\",\"span-contains?\",\"innermost-holding\",\"compiled-procedure-at\",\"transformer-at\",\"breakpoints->js\",\"activations->js\",\"pause-state->js\",\"debugger-command?\",\"debugger-command\",\"debugger-input\",\"reset-frame-selection!\",\"resume-message\",\"eval-answer\",\"eval-failure\",\"pause-message\"],[\"l\",\"include\",[\"s\",\"debugger.scm\"]]]",
     procedures: {
       "first-that": {
-        params: ["found?_$1991","items_$1992"],
+        params: ["found?_$6607","items_$6608"],
         rest: null,
         constants: [],
         span: {"filename":"debugger.scm","line":36,"column":1,"endLine":39,"endColumn":49},
@@ -116,7 +116,7 @@ export const LIBRARIES = {
         }
       },
       "without-first": {
-        params: ["found?_$1993","items_$1994"],
+        params: ["found?_$6609","items_$6610"],
         rest: null,
         constants: [],
         span: {"filename":"debugger.scm","line":47,"column":1,"endLine":50,"endColumn":71},
@@ -218,7 +218,7 @@ export const LIBRARIES = {
         }
       },
       "words": {
-        params: ["text_$1995"],
+        params: ["text_$6611"],
         rest: null,
         constants: [],
         span: {"filename":"debugger.scm","line":57,"column":1,"endLine":62,"endColumn":72},
@@ -406,7 +406,7 @@ export const LIBRARIES = {
         }
       },
       "trimmed": {
-        params: ["text_$2001"],
+        params: ["text_$6617"],
         rest: null,
         constants: [],
         span: {"filename":"debugger.scm","line":69,"column":1,"endLine":74,"endColumn":61},
@@ -629,7 +629,7 @@ export const LIBRARIES = {
         }
       },
       "after-first-word": {
-        params: ["text_$2007"],
+        params: ["text_$6623"],
         rest: null,
         constants: [],
         span: {"filename":"debugger.scm","line":82,"column":1,"endLine":86,"endColumn":39},
@@ -758,7 +758,7 @@ export const LIBRARIES = {
         }
       },
       "joined": {
-        params: ["strings_$2010","separator_$2011"],
+        params: ["strings_$6626","separator_$6627"],
         rest: null,
         constants: [],
         span: {"filename":"debugger.scm","line":94,"column":1,"endLine":99,"endColumn":77},
@@ -848,7 +848,7 @@ export const LIBRARIES = {
         }
       },
       "written": {
-        params: ["value_$2013"],
+        params: ["value_$6629"],
         rest: null,
         constants: [],
         span: {"filename":"debugger.scm","line":106,"column":1,"endLine":109,"endColumn":31},
@@ -924,7 +924,7 @@ export const LIBRARIES = {
         }
       },
       "location?": {
-        params: ["value_$2015"],
+        params: ["value_$6631"],
         rest: null,
         constants: [],
         span: {"filename":"debugger.scm","line":121,"column":1,"endLine":122,"endColumn":62},
@@ -1011,7 +1011,7 @@ export const LIBRARIES = {
         }
       },
       "position": {
-        params: ["value_$2018"],
+        params: ["value_$6634"],
         rest: null,
         constants: [],
         span: {"filename":"debugger.scm","line":131,"column":1,"endLine":132,"endColumn":45},
@@ -1093,7 +1093,7 @@ export const LIBRARIES = {
         }
       },
       "location-filename": {
-        params: ["location_$2019"],
+        params: ["location_$6635"],
         rest: null,
         constants: [],
         span: {"filename":"debugger.scm","line":137,"column":1,"endLine":139,"endColumn":40},
@@ -1155,7 +1155,7 @@ export const LIBRARIES = {
         }
       },
       "location-line": {
-        params: ["location_$2021"],
+        params: ["location_$6637"],
         rest: null,
         constants: [],
         span: {"filename":"debugger.scm","line":145,"column":1,"endLine":145,"endColumn":70},
@@ -1209,7 +1209,7 @@ export const LIBRARIES = {
         }
       },
       "location-column": {
-        params: ["location_$2022"],
+        params: ["location_$6638"],
         rest: null,
         constants: [],
         span: {"filename":"debugger.scm","line":146,"column":1,"endLine":146,"endColumn":74},
@@ -1263,7 +1263,7 @@ export const LIBRARIES = {
         }
       },
       "location-end-line": {
-        params: ["location_$2023"],
+        params: ["location_$6639"],
         rest: null,
         constants: [],
         span: {"filename":"debugger.scm","line":147,"column":1,"endLine":147,"endColumn":77},
@@ -1317,7 +1317,7 @@ export const LIBRARIES = {
         }
       },
       "location-end-column": {
-        params: ["location_$2024"],
+        params: ["location_$6640"],
         rest: null,
         constants: [],
         span: {"filename":"debugger.scm","line":148,"column":1,"endLine":148,"endColumn":81},
@@ -1371,7 +1371,7 @@ export const LIBRARIES = {
         }
       },
       "location-text": {
-        params: ["location_$2025"],
+        params: ["location_$6641"],
         rest: null,
         constants: [],
         span: {"filename":"debugger.scm","line":155,"column":1,"endLine":158,"endColumn":27},
@@ -1559,7 +1559,7 @@ export const LIBRARIES = {
         }
       },
       "span-contains?": {
-        params: ["span_$2026","filename_$2027","line_$2028","column_$2029"],
+        params: ["span_$6642","filename_$6643","line_$6644","column_$6645"],
         rest: null,
         constants: [],
         span: {"filename":"debugger.scm","line":170,"column":1,"endLine":181,"endColumn":98},
@@ -1894,7 +1894,7 @@ export const LIBRARIES = {
         }
       },
       "span-lines": {
-        params: ["span_$2040"],
+        params: ["span_$6656"],
         rest: null,
         constants: [],
         span: {"filename":"debugger.scm","line":186,"column":1,"endLine":187,"endColumn":85},
@@ -2002,7 +2002,7 @@ export const LIBRARIES = {
         }
       },
       "innermost-holding": {
-        params: ["named_$2042","filename_$2043","line_$2044","column_$2045"],
+        params: ["named_$6658","filename_$6659","line_$6660","column_$6661"],
         rest: null,
         constants: [],
         span: {"filename":"debugger.scm","line":198,"column":1,"endLine":204,"endColumn":44},
@@ -2211,7 +2211,7 @@ export const LIBRARIES = {
         }
       },
       "make-debugger": {
-        params: ["host_$2050"],
+        params: ["host_$6666"],
         rest: null,
         constants: [intern("running"), intern("running")],
         span: {"filename":"debugger.scm","line":321,"column":1,"endLine":322,"endColumn":73},
@@ -2242,7 +2242,7 @@ export const LIBRARIES = {
         }
       },
       "debugger-debugging?": {
-        params: ["dbg_$2051"],
+        params: ["dbg_$6667"],
         rest: null,
         constants: [intern("running"), intern("running")],
         span: {"filename":"debugger.scm","line":332,"column":1,"endLine":335,"endColumn":55},
@@ -2310,7 +2310,7 @@ export const LIBRARIES = {
         }
       },
       "debugger-interpretation": {
-        params: ["dbg_$2053"],
+        params: ["dbg_$6669"],
         rest: null,
         constants: [intern("running"), intern("running")],
         span: {"filename":"debugger.scm","line":351,"column":1,"endLine":356,"endColumn":20},
@@ -2435,7 +2435,7 @@ export const LIBRARIES = {
         }
       },
       "holds-breakpoint?": {
-        params: ["dbg_$2055","span_$2056"],
+        params: ["dbg_$6671","span_$6672"],
         rest: null,
         constants: [],
         span: {"filename":"debugger.scm","line":364,"column":1,"endLine":369,"endColumn":12},
@@ -2552,7 +2552,7 @@ export const LIBRARIES = {
         }
       },
       "debugger-changed!": {
-        params: ["dbg_$2058"],
+        params: ["dbg_$6674"],
         rest: null,
         constants: [intern("pausing"), intern("pausing")],
         span: {"filename":"debugger.scm","line":375,"column":1,"endLine":378,"endColumn":70},
@@ -2671,7 +2671,7 @@ export const LIBRARIES = {
         }
       },
       "set-debugger-enabled!": {
-        params: ["dbg_$2059","enabled?_$2060"],
+        params: ["dbg_$6675","enabled?_$6676"],
         rest: null,
         constants: [],
         span: {"filename":"debugger.scm","line":383,"column":1,"endLine":385,"endColumn":27},
@@ -2708,7 +2708,7 @@ export const LIBRARIES = {
         }
       },
       "reset-debugger!": {
-        params: ["dbg_$2061"],
+        params: ["dbg_$6677"],
         rest: null,
         constants: [],
         span: {"filename":"debugger.scm","line":391,"column":1,"endLine":401,"endColumn":27},
@@ -2841,7 +2841,7 @@ export const LIBRARIES = {
         }
       },
       "add-breakpoint!": {
-        params: ["dbg_$2062","filename_$2063","line_$2064","column_$2065"],
+        params: ["dbg_$6678","filename_$6679","line_$6680","column_$6681"],
         rest: null,
         constants: [],
         span: {"filename":"debugger.scm","line":415,"column":1,"endLine":423,"endColumn":9},
@@ -3055,7 +3055,7 @@ export const LIBRARIES = {
         }
       },
       "breakpoint-with-id": {
-        params: ["dbg_$2068","id_$2069"],
+        params: ["dbg_$6684","id_$6685"],
         rest: null,
         constants: [],
         span: {"filename":"debugger.scm","line":428,"column":1,"endLine":430,"endColumn":96},
@@ -3122,7 +3122,7 @@ export const LIBRARIES = {
         }
       },
       "remove-breakpoint!": {
-        params: ["dbg_$2071","id_$2072"],
+        params: ["dbg_$6687","id_$6688"],
         rest: null,
         constants: [],
         span: {"filename":"debugger.scm","line":438,"column":1,"endLine":445,"endColumn":18},
@@ -3251,7 +3251,7 @@ export const LIBRARIES = {
         }
       },
       "clear-breakpoints!": {
-        params: ["dbg_$2075"],
+        params: ["dbg_$6691"],
         rest: null,
         constants: [],
         span: {"filename":"debugger.scm","line":450,"column":1,"endLine":452,"endColumn":27},
@@ -3288,7 +3288,7 @@ export const LIBRARIES = {
         }
       },
       "breakpoint-hit": {
-        params: ["dbg_$2076","filename_$2077","line_$2078","column_$2079"],
+        params: ["dbg_$6692","filename_$6693","line_$6694","column_$6695"],
         rest: null,
         constants: [],
         span: {"filename":"debugger.scm","line":464,"column":1,"endLine":470,"endColumn":43},
@@ -3452,7 +3452,7 @@ export const LIBRARIES = {
         }
       },
       "breakpoint-at": {
-        params: ["dbg_$2082","location_$2083"],
+        params: ["dbg_$6698","location_$6699"],
         rest: null,
         constants: [],
         span: {"filename":"debugger.scm","line":478,"column":1,"endLine":483,"endColumn":53},
@@ -3626,7 +3626,7 @@ export const LIBRARIES = {
         }
       },
       "enter-activation!": {
-        params: ["dbg_$2084","name_$2085","source_$2086","env_$2087"],
+        params: ["dbg_$6700","name_$6701","source_$6702","env_$6703"],
         rest: null,
         constants: [],
         span: {"filename":"debugger.scm","line":501,"column":1,"endLine":503,"endColumn":56},
@@ -3685,7 +3685,7 @@ export const LIBRARIES = {
         }
       },
       "replace-activation!": {
-        params: ["dbg_$2088","name_$2089","source_$2090","env_$2091"],
+        params: ["dbg_$6704","name_$6705","source_$6706","env_$6707"],
         rest: null,
         constants: [],
         span: {"filename":"debugger.scm","line":508,"column":1,"endLine":514,"endColumn":42},
@@ -3760,7 +3760,7 @@ export const LIBRARIES = {
         }
       },
       "exit-activation!": {
-        params: ["dbg_$2093"],
+        params: ["dbg_$6709"],
         rest: null,
         constants: [],
         span: {"filename":"debugger.scm","line":519,"column":1,"endLine":524,"endColumn":67},
@@ -3827,7 +3827,7 @@ export const LIBRARIES = {
         }
       },
       "debugger-paused?": {
-        params: ["dbg_$2095"],
+        params: ["dbg_$6711"],
         rest: null,
         constants: [intern("paused"), intern("paused")],
         span: {"filename":"debugger.scm","line":533,"column":1,"endLine":534,"endColumn":37},
@@ -3861,7 +3861,7 @@ export const LIBRARIES = {
         }
       },
       "enter-mode!": {
-        params: ["dbg_$2096","mode_$2097"],
+        params: ["dbg_$6712","mode_$6713"],
         rest: null,
         constants: [],
         span: {"filename":"debugger.scm","line":539,"column":1,"endLine":544,"endColumn":35},
@@ -3920,7 +3920,7 @@ export const LIBRARIES = {
         }
       },
       "run!": {
-        params: ["dbg_$2098"],
+        params: ["dbg_$6714"],
         rest: null,
         constants: [intern("running"), intern("running")],
         span: {"filename":"debugger.scm","line":549,"column":1,"endLine":550,"endColumn":30},
@@ -3950,7 +3950,7 @@ export const LIBRARIES = {
         }
       },
       "resumed!": {
-        params: ["dbg_$2099","how_$2100"],
+        params: ["dbg_$6715","how_$6716"],
         rest: null,
         constants: [],
         span: {"filename":"debugger.scm","line":558,"column":1,"endLine":561,"endColumn":44},
@@ -4042,7 +4042,7 @@ export const LIBRARIES = {
         }
       },
       "step!": {
-        params: ["dbg_$2101","mode_$2102","how_$2103"],
+        params: ["dbg_$6717","mode_$6718","how_$6719"],
         rest: null,
         constants: [intern("into"), intern("into")],
         span: {"filename":"debugger.scm","line":567,"column":1,"endLine":570,"endColumn":22},
@@ -4127,7 +4127,7 @@ export const LIBRARIES = {
         }
       },
       "step-into!": {
-        params: ["dbg_$2104"],
+        params: ["dbg_$6720"],
         rest: null,
         constants: [intern("into"), intern("into")],
         span: {"filename":"debugger.scm","line":572,"column":1,"endLine":572,"endColumn":55},
@@ -4157,7 +4157,7 @@ export const LIBRARIES = {
         }
       },
       "step-over!": {
-        params: ["dbg_$2105"],
+        params: ["dbg_$6721"],
         rest: null,
         constants: [intern("over"), intern("over")],
         span: {"filename":"debugger.scm","line":573,"column":1,"endLine":573,"endColumn":55},
@@ -4187,7 +4187,7 @@ export const LIBRARIES = {
         }
       },
       "step-out!": {
-        params: ["dbg_$2106"],
+        params: ["dbg_$6722"],
         rest: null,
         constants: [intern("out"), intern("out")],
         span: {"filename":"debugger.scm","line":574,"column":1,"endLine":574,"endColumn":52},
@@ -4217,7 +4217,7 @@ export const LIBRARIES = {
         }
       },
       "resume!": {
-        params: ["dbg_$2107"],
+        params: ["dbg_$6723"],
         rest: null,
         constants: [],
         span: {"filename":"debugger.scm","line":579,"column":1,"endLine":581,"endColumn":27},
@@ -4271,7 +4271,7 @@ export const LIBRARIES = {
         }
       },
       "abort!": {
-        params: ["dbg_$2108"],
+        params: ["dbg_$6724"],
         rest: null,
         constants: [],
         span: {"filename":"debugger.scm","line":588,"column":1,"endLine":591,"endColumn":26},
@@ -4332,7 +4332,7 @@ export const LIBRARIES = {
         }
       },
       "pause!": {
-        params: ["dbg_$2109","reason_$2110","data_$2111"],
+        params: ["dbg_$6725","reason_$6726","data_$6727"],
         rest: null,
         constants: [intern("paused"), intern("paused")],
         span: {"filename":"debugger.scm","line":601,"column":1,"endLine":605,"endColumn":39},
@@ -4402,7 +4402,7 @@ export const LIBRARIES = {
         }
       },
       "step-stops?": {
-        params: ["dbg_$2112"],
+        params: ["dbg_$6728"],
         rest: null,
         constants: [intern("into"), intern("pausing"), intern("over"), intern("out"), intern("into"), intern("pausing"), intern("over"), intern("out"), {library: ["scheme","control"]}],
         span: {"filename":"debugger.scm","line":613,"column":1,"endLine":618,"endColumn":16},
@@ -4505,7 +4505,7 @@ export const LIBRARIES = {
         }
       },
       "should-pause?": {
-        params: ["dbg_$2114","filename_$2115","line_$2116","column_$2117"],
+        params: ["dbg_$6730","filename_$6731","line_$6732","column_$6733"],
         rest: null,
         constants: [],
         span: {"filename":"debugger.scm","line":630,"column":1,"endLine":635,"endColumn":32},
@@ -4632,7 +4632,7 @@ export const LIBRARIES = {
         }
       },
       "pause-info": {
-        params: ["dbg_$2119","reason_$2120","breakpoint_$2121","location_$2122","env_$2123","exception_$2124","continuable?_$2125"],
+        params: ["dbg_$6735","reason_$6736","breakpoint_$6737","location_$6738","env_$6739","exception_$6740","continuable?_$6741"],
         rest: null,
         constants: [],
         span: {"filename":"debugger.scm","line":641,"column":1,"endLine":648,"endColumn":39},
@@ -4759,7 +4759,7 @@ export const LIBRARIES = {
         }
       },
       "pause-at!": {
-        params: ["dbg_$2128","location_$2129","env_$2130","reason_$2131"],
+        params: ["dbg_$6744","location_$6745","env_$6746","reason_$6747"],
         rest: null,
         constants: [intern("pausing"), new Cons(intern("into"), new Cons(intern("over"), new Cons(intern("out"), null))), intern("pausing"), new Cons(intern("into"), new Cons(intern("over"), new Cons(intern("out"), null)))],
         span: {"filename":"debugger.scm","line":660,"column":1,"endLine":672,"endColumn":95},
@@ -5091,7 +5091,7 @@ export const LIBRARIES = {
         }
       },
       "request-pause!": {
-        params: ["dbg_$2138","reason_$2139","place_$2140"],
+        params: ["dbg_$6754","reason_$6755","place_$6756"],
         rest: null,
         constants: [intern("pausing"), intern("pausing")],
         span: {"filename":"debugger.scm","line":689,"column":1,"endLine":694,"endColumn":30},
@@ -5207,7 +5207,7 @@ export const LIBRARIES = {
         }
       },
       "run-ended!": {
-        params: ["dbg_$2141"],
+        params: ["dbg_$6757"],
         rest: null,
         constants: [new Cons(intern("into"), new Cons(intern("over"), new Cons(intern("out"), new Cons(intern("pausing"), null)))), new Cons(intern("into"), new Cons(intern("over"), new Cons(intern("out"), new Cons(intern("pausing"), null))))],
         span: {"filename":"debugger.scm","line":704,"column":1,"endLine":711,"endColumn":33},
@@ -5343,7 +5343,7 @@ export const LIBRARIES = {
         }
       },
       "pause-on-exception!": {
-        params: ["dbg_$2142","location_$2143","env_$2144","exception_$2145","continuable?_$2146"],
+        params: ["dbg_$6758","location_$6759","env_$6760","exception_$6761","continuable?_$6762"],
         rest: null,
         constants: [],
         span: {"filename":"debugger.scm","line":722,"column":1,"endLine":726,"endColumn":6},
@@ -5466,7 +5466,7 @@ export const LIBRARIES = {
         }
       },
       "breaks-on-exception?": {
-        params: ["dbg_$2147","caught?_$2148"],
+        params: ["dbg_$6763","caught?_$6764"],
         rest: null,
         constants: [],
         span: {"filename":"debugger.scm","line":740,"column":1,"endLine":742,"endColumn":90},
@@ -5523,7 +5523,7 @@ export const LIBRARIES = {
         }
       },
       "set-debugger-breaks-on-caught!": {
-        params: ["dbg_$2149","breaks?_$2150"],
+        params: ["dbg_$6765","breaks?_$6766"],
         rest: null,
         constants: [],
         span: {"filename":"debugger.scm","line":744,"column":1,"endLine":745,"endColumn":49},
@@ -5554,7 +5554,7 @@ export const LIBRARIES = {
         }
       },
       "set-debugger-breaks-on-uncaught!": {
-        params: ["dbg_$2151","breaks?_$2152"],
+        params: ["dbg_$6767","breaks?_$6768"],
         rest: null,
         constants: [],
         span: {"filename":"debugger.scm","line":747,"column":1,"endLine":748,"endColumn":51},
@@ -5585,7 +5585,7 @@ export const LIBRARIES = {
         }
       },
       "compiled-procedure-at": {
-        params: ["dbg_$2153","filename_$2154","line_$2155","column_$2156"],
+        params: ["dbg_$6769","filename_$6770","line_$6771","column_$6772"],
         rest: null,
         constants: [],
         span: {"filename":"debugger.scm","line":770,"column":1,"endLine":772,"endColumn":83},
@@ -5709,7 +5709,7 @@ export const LIBRARIES = {
         }
       },
       "transformer-at": {
-        params: ["dbg_$2157","filename_$2158","line_$2159","column_$2160"],
+        params: ["dbg_$6773","filename_$6774","line_$6775","column_$6776"],
         rest: null,
         constants: [],
         span: {"filename":"debugger.scm","line":778,"column":1,"endLine":780,"endColumn":83},
@@ -5833,7 +5833,7 @@ export const LIBRARIES = {
         }
       },
       "named-span->js": {
-        params: ["named_$2161"],
+        params: ["named_$6777"],
         rest: null,
         constants: [],
         span: {"filename":"debugger.scm","line":785,"column":1,"endLine":786,"endColumn":67},
@@ -5883,7 +5883,7 @@ export const LIBRARIES = {
         }
       },
       "unfireable": {
-        params: ["dbg_$2162","filename_$2163","line_$2164","column_$2165"],
+        params: ["dbg_$6778","filename_$6779","line_$6780","column_$6781"],
         rest: null,
         constants: [intern("procedure"), intern("transformer"), intern("procedure"), intern("transformer")],
         span: {"filename":"debugger.scm","line":797,"column":1,"endLine":803,"endColumn":70},
@@ -6042,7 +6042,7 @@ export const LIBRARIES = {
         }
       },
       "breakpoints->js": {
-        params: ["dbg_$2168"],
+        params: ["dbg_$6784"],
         rest: null,
         constants: [],
         span: {"filename":"debugger.scm","line":813,"column":1,"endLine":820,"endColumn":38},
@@ -6220,7 +6220,7 @@ export const LIBRARIES = {
         }
       },
       "activations->js": {
-        params: ["dbg_$2170"],
+        params: ["dbg_$6786"],
         rest: null,
         constants: [],
         span: {"filename":"debugger.scm","line":826,"column":1,"endLine":833,"endColumn":48},
@@ -6421,7 +6421,7 @@ export const LIBRARIES = {
         }
       },
       "pause-state->js": {
-        params: ["dbg_$2172"],
+        params: ["dbg_$6788"],
         rest: null,
         constants: [intern("running"), intern("paused"), intern("running"), intern("paused"), {library: ["scheme","control"]}],
         span: {"filename":"debugger.scm","line":839,"column":1,"endLine":845,"endColumn":54},
@@ -6537,7 +6537,7 @@ export const LIBRARIES = {
         }
       },
       "debugger-command?": {
-        params: ["line_$2176"],
+        params: ["line_$6792"],
         rest: null,
         constants: [new Char(58), new Char(58)],
         span: {"filename":"debugger.scm","line":862,"column":1,"endLine":864,"endColumn":72},
@@ -6641,7 +6641,7 @@ export const LIBRARIES = {
         }
       },
       "selected-frame": {
-        params: ["dbg_$2178"],
+        params: ["dbg_$6794"],
         rest: null,
         constants: [],
         span: {"filename":"debugger.scm","line":869,"column":1,"endLine":873,"endColumn":65},
@@ -6711,7 +6711,7 @@ export const LIBRARIES = {
         }
       },
       "activation-numbered": {
-        params: ["dbg_$2181","n_$2182"],
+        params: ["dbg_$6797","n_$6798"],
         rest: null,
         constants: [],
         span: {"filename":"debugger.scm","line":878,"column":1,"endLine":879,"endColumn":70},
@@ -6777,7 +6777,7 @@ export const LIBRARIES = {
         }
       },
       "reset-frame-selection!": {
-        params: ["dbg_$2183"],
+        params: ["dbg_$6799"],
         rest: null,
         constants: [],
         span: {"filename":"debugger.scm","line":884,"column":1,"endLine":885,"endColumn":41},
@@ -6808,7 +6808,7 @@ export const LIBRARIES = {
         }
       },
       "resume-message": {
-        params: ["how_$2184"],
+        params: ["how_$6800"],
         rest: null,
         constants: [],
         span: {"filename":"debugger.scm","line":894,"column":1,"endLine":900,"endColumn":30},
@@ -6970,7 +6970,7 @@ export const LIBRARIES = {
         }
       },
       "eval-answer": {
-        params: ["text_$2185"],
+        params: ["text_$6801"],
         rest: null,
         constants: [],
         span: {"filename":"debugger.scm","line":907,"column":1,"endLine":907,"endColumn":63},
@@ -7000,7 +7000,7 @@ export const LIBRARIES = {
         }
       },
       "eval-failure": {
-        params: ["message_$2186"],
+        params: ["message_$6802"],
         rest: null,
         constants: [],
         span: {"filename":"debugger.scm","line":908,"column":1,"endLine":908,"endColumn":81},
@@ -7030,7 +7030,7 @@ export const LIBRARIES = {
         }
       },
       "debugger-command": {
-        params: ["dbg_$2187","line_$2188"],
+        params: ["dbg_$6803","line_$6804"],
         rest: null,
         constants: [],
         span: {"filename":"debugger.scm","line":917,"column":1,"endLine":925,"endColumn":99},
@@ -7290,7 +7290,7 @@ export const LIBRARIES = {
         }
       },
       "debugger-input": {
-        params: ["dbg_$2196","line_$2197"],
+        params: ["dbg_$6812","line_$6813"],
         rest: null,
         constants: [],
         span: {"filename":"debugger.scm","line":935,"column":1,"endLine":936,"endColumn":91},
@@ -7377,7 +7377,7 @@ export const LIBRARIES = {
         }
       },
       "when-paused": {
-        params: ["run_$2198"],
+        params: ["run_$6814"],
         rest: null,
         constants: [],
         span: {"filename":"debugger.scm","line":943,"column":1,"endLine":945,"endColumn":70},
@@ -7457,7 +7457,7 @@ export const LIBRARIES = {
         }
       },
       "debug-command": {
-        params: ["dbg_$2202","args_$2203","rest_$2204"],
+        params: ["dbg_$6818","args_$6819","rest_$6820"],
         rest: null,
         constants: [intern("browser"), intern("browser")],
         span: {"filename":"debugger.scm","line":947,"column":1,"endLine":960,"endColumn":43},
@@ -7720,7 +7720,7 @@ export const LIBRARIES = {
         }
       },
       "abort-command": {
-        params: ["dbg_$2205","args_$2206","rest_$2207"],
+        params: ["dbg_$6821","args_$6822","rest_$6823"],
         rest: null,
         constants: [],
         span: {"filename":"debugger.scm","line":967,"column":1,"endLine":969,"endColumn":6},
@@ -7771,7 +7771,7 @@ export const LIBRARIES = {
         }
       },
       "place-text": {
-        params: ["filename_$2208","line_$2209","column_$2210"],
+        params: ["filename_$6824","line_$6825","column_$6826"],
         rest: null,
         constants: [],
         span: {"filename":"debugger.scm","line":974,"column":1,"endLine":976,"endColumn":78},
@@ -7882,7 +7882,7 @@ export const LIBRARIES = {
         }
       },
       "break-command": {
-        params: ["dbg_$2211","args_$2212","rest_$2213"],
+        params: ["dbg_$6827","args_$6828","rest_$6829"],
         rest: null,
         constants: [intern("procedure"), intern("procedure")],
         span: {"filename":"debugger.scm","line":978,"column":1,"endLine":996,"endColumn":129},
@@ -8265,7 +8265,7 @@ export const LIBRARIES = {
         }
       },
       "unbreak-command": {
-        params: ["dbg_$2221","args_$2222","rest_$2223"],
+        params: ["dbg_$6837","args_$6838","rest_$6839"],
         rest: null,
         constants: [],
         span: {"filename":"debugger.scm","line":998,"column":1,"endLine":1001,"endColumn":74},
@@ -8355,7 +8355,7 @@ export const LIBRARIES = {
         }
       },
       "breakpoints-command": {
-        params: ["dbg_$2224","args_$2225","rest_$2226"],
+        params: ["dbg_$6840","args_$6841","rest_$6842"],
         rest: null,
         constants: [intern("procedure"), intern("procedure")],
         span: {"filename":"debugger.scm","line":1003,"column":1,"endLine":1023,"endColumn":17},
@@ -8642,7 +8642,7 @@ export const LIBRARIES = {
         }
       },
       "step-command": {
-        params: ["step_$2232"],
+        params: ["step_$6848"],
         rest: null,
         constants: [],
         span: {"filename":"debugger.scm","line":1028,"column":1,"endLine":1029,"endColumn":56},
@@ -8717,7 +8717,7 @@ export const LIBRARIES = {
         }
       },
       "backtrace-command": {
-        params: ["dbg_$2236","args_$2237","rest_$2238"],
+        params: ["dbg_$6852","args_$6853","rest_$6854"],
         rest: null,
         constants: [],
         span: {"filename":"debugger.scm","line":1031,"column":1,"endLine":1047,"endColumn":20},
@@ -9027,7 +9027,7 @@ export const LIBRARIES = {
         }
       },
       "named-bindings": {
-        params: ["bindings_$2245"],
+        params: ["bindings_$6861"],
         rest: null,
         constants: [],
         span: {"filename":"debugger.scm","line":1055,"column":1,"endLine":1058,"endColumn":49},
@@ -9139,7 +9139,7 @@ export const LIBRARIES = {
         }
       },
       "locals-command": {
-        params: ["dbg_$2246","args_$2247","rest_$2248"],
+        params: ["dbg_$6862","args_$6863","rest_$6864"],
         rest: null,
         constants: [],
         span: {"filename":"debugger.scm","line":1060,"column":1,"endLine":1073,"endColumn":35},
@@ -9446,7 +9446,7 @@ export const LIBRARIES = {
         }
       },
       "eval-command": {
-        params: ["dbg_$2252","args_$2253","rest_$2254"],
+        params: ["dbg_$6868","args_$6869","rest_$6870"],
         rest: null,
         constants: [],
         span: {"filename":"debugger.scm","line":1075,"column":1,"endLine":1079,"endColumn":98},
@@ -9570,7 +9570,7 @@ export const LIBRARIES = {
         }
       },
       "up-command": {
-        params: ["dbg_$2256","args_$2257","rest_$2258"],
+        params: ["dbg_$6872","args_$6873","rest_$6874"],
         rest: null,
         constants: [],
         span: {"filename":"debugger.scm","line":1081,"column":1,"endLine":1087,"endColumn":40},
@@ -9686,7 +9686,7 @@ export const LIBRARIES = {
         }
       },
       "down-command": {
-        params: ["dbg_$2260","args_$2261","rest_$2262"],
+        params: ["dbg_$6876","args_$6877","rest_$6878"],
         rest: null,
         constants: [],
         span: {"filename":"debugger.scm","line":1089,"column":1,"endLine":1095,"endColumn":40},
@@ -9810,7 +9810,7 @@ export const LIBRARIES = {
         }
       },
       "help-command": {
-        params: ["dbg_$2264","args_$2265","rest_$2266"],
+        params: ["dbg_$6880","args_$6881","rest_$6882"],
         rest: null,
         constants: [new Cons(";; Debug Commands:", new Cons(";;   :debug on|off     - Enable/disable debugging", new Cons(";;   :break <file> <l> [c] - Set breakpoint", new Cons(";;   :unbreak <id>     - Remove breakpoint", new Cons(";;   :breakpoints      - List all breakpoints", new Cons(";;   :step / :s        - Step into", new Cons(";;   :next / :n        - Step over", new Cons(";;   :finish / :fin    - Step out", new Cons(";;   :continue / :c    - Resume execution", new Cons(";;   :bt / :backtrace  - Show backtrace", new Cons(";;   :locals           - Show local variables", new Cons(";;   :eval <expr>      - Evaluate in selected frame's scope", new Cons(";;   :abort / :a       - Abort current evaluation and return to prompt", new Cons(";;   :up / :u          - Move up the stack", new Cons(";;   :down / :d        - Move down the stack", new Cons(";;   :help / :h / :?   - Show this help", null)))))))))))))))), new Cons(";; Debug Commands:", new Cons(";;   :debug on|off     - Enable/disable debugging", new Cons(";;   :break <file> <l> [c] - Set breakpoint", new Cons(";;   :unbreak <id>     - Remove breakpoint", new Cons(";;   :breakpoints      - List all breakpoints", new Cons(";;   :step / :s        - Step into", new Cons(";;   :next / :n        - Step over", new Cons(";;   :finish / :fin    - Step out", new Cons(";;   :continue / :c    - Resume execution", new Cons(";;   :bt / :backtrace  - Show backtrace", new Cons(";;   :locals           - Show local variables", new Cons(";;   :eval <expr>      - Evaluate in selected frame's scope", new Cons(";;   :abort / :a       - Abort current evaluation and return to prompt", new Cons(";;   :up / :u          - Move up the stack", new Cons(";;   :down / :d        - Move down the stack", new Cons(";;   :help / :h / :?   - Show this help", null))))))))))))))))],
         span: {"filename":"debugger.scm","line":1097,"column":1,"endLine":1115,"endColumn":10},
@@ -9840,7 +9840,7 @@ export const LIBRARIES = {
         }
       },
       "pause-message": {
-        params: ["info_$2267"],
+        params: ["info_$6883"],
         rest: null,
         constants: [],
         span: {"filename":"debugger.scm","line":1148,"column":1,"endLine":1156,"endColumn":86},
@@ -10205,7 +10205,7 @@ export const LIBRARIES = {
         }
       },
       "set-devtools-display!": {
-        params: ["mode_$2271"],
+        params: ["mode_$6887"],
         rest: null,
         constants: [new Cons(intern("auto"), new Cons(intern("scheme"), new Cons(intern("javascript"), null))), new Cons(intern("auto"), new Cons(intern("scheme"), new Cons(intern("javascript"), null)))],
         span: {"filename":"devtools.scm","line":42,"column":1,"endLine":46,"endColumn":8},
@@ -10293,7 +10293,7 @@ export const LIBRARIES = {
         }
       },
       "paused-in-scheme?": {
-        params: ["paused-in_$2272"],
+        params: ["paused-in_$6888"],
         rest: null,
         constants: [],
         span: {"filename":"devtools.scm","line":54,"column":1,"endLine":55,"endColumn":89},
@@ -10378,7 +10378,7 @@ export const LIBRARIES = {
         }
       },
       "schemes-own?": {
-        params: ["value_$2273"],
+        params: ["value_$6889"],
         rest: null,
         constants: [],
         span: {"filename":"devtools.scm","line":62,"column":1,"endLine":64,"endColumn":92},
@@ -10575,7 +10575,7 @@ export const LIBRARIES = {
         }
       },
       "shared?": {
-        params: ["value_$2281"],
+        params: ["value_$6897"],
         rest: null,
         constants: [],
         span: {"filename":"devtools.scm","line":71,"column":1,"endLine":71,"endColumn":66},
@@ -10618,7 +10618,7 @@ export const LIBRARIES = {
         }
       },
       "drawn-as-scheme?": {
-        params: ["value_$2283","paused-in_$2284"],
+        params: ["value_$6899","paused-in_$6900"],
         rest: null,
         constants: [intern("javascript"), intern("scheme"), intern("javascript"), intern("scheme"), {library: ["scheme","control"]}],
         span: {"filename":"devtools.scm","line":79,"column":1,"endLine":83,"endColumn":91},
@@ -10763,7 +10763,7 @@ export const LIBRARIES = {
         }
       },
       "devtools-header": {
-        params: ["value_$2288","paused-in_$2289"],
+        params: ["value_$6904","paused-in_$6905"],
         rest: null,
         constants: [intern("span"), intern("span")],
         span: {"filename":"devtools.scm","line":107,"column":1,"endLine":109,"endColumn":71},
@@ -10868,7 +10868,7 @@ export const LIBRARIES = {
         }
       },
       "cut-short": {
-        params: ["text_$2290","length_$2291"],
+        params: ["text_$6906","length_$6907"],
         rest: null,
         constants: [],
         span: {"filename":"devtools.scm","line":117,"column":1,"endLine":120,"endColumn":62},
@@ -10958,7 +10958,7 @@ export const LIBRARIES = {
         }
       },
       "header-text": {
-        params: ["value_$2292"],
+        params: ["value_$6908"],
         rest: null,
         constants: [],
         span: {"filename":"devtools.scm","line":127,"column":1,"endLine":130,"endColumn":30},
@@ -11034,7 +11034,7 @@ export const LIBRARIES = {
         }
       },
       "write-shortened": {
-        params: ["value_$2294","depth_$2295","out_$2296"],
+        params: ["value_$6910","depth_$6911","out_$6912"],
         rest: null,
         constants: [new Char(40), new Char(41), new Char(41), new Char(41), new Char(32), new Char(32), new Char(62), new Char(40), new Char(41), new Char(41), new Char(41), new Char(62)],
         span: {"filename":"devtools.scm","line":141,"column":1,"endLine":172,"endColumn":35},
@@ -11666,7 +11666,7 @@ export const LIBRARIES = {
         }
       },
       "write-elements": {
-        params: ["elements_$2300","depth_$2301","out_$2302"],
+        params: ["elements_$6916","depth_$6917","out_$6918"],
         rest: null,
         constants: [new Char(32), new Char(32)],
         span: {"filename":"devtools.scm","line":181,"column":1,"endLine":191,"endColumn":54},
@@ -11847,7 +11847,7 @@ export const LIBRARIES = {
         }
       },
       "bytevector-prefix": {
-        params: ["bytes_$2307","count_$2308"],
+        params: ["bytes_$6923","count_$6924"],
         rest: null,
         constants: [],
         span: {"filename":"devtools.scm","line":199,"column":1,"endLine":201,"endColumn":83},
@@ -11969,7 +11969,7 @@ export const LIBRARIES = {
         }
       },
       "devtools-has-body?": {
-        params: ["value_$2312","paused-in_$2313"],
+        params: ["value_$6928","paused-in_$6929"],
         rest: null,
         constants: [],
         span: {"filename":"devtools.scm","line":219,"column":1,"endLine":220,"endColumn":38},
@@ -11999,7 +11999,7 @@ export const LIBRARIES = {
         }
       },
       "devtools-body": {
-        params: ["value_$2314","paused-in_$2315"],
+        params: ["value_$6930","paused-in_$6931"],
         rest: null,
         constants: [intern("ol"), intern("li"), intern("object"), intern("ol"), intern("li"), intern("object")],
         span: {"filename":"devtools.scm","line":230,"column":1,"endLine":234,"endColumn":86},
@@ -12169,7 +12169,7 @@ export const LIBRARIES = {
         }
       },
       "part-rows": {
-        params: ["value_$2316"],
+        params: ["value_$6932"],
         rest: null,
         constants: [intern("li"), intern("object"), intern("li"), intern("object"), intern("li"), intern("li")],
         span: {"filename":"devtools.scm","line":241,"column":1,"endLine":256,"endColumn":21},
@@ -12705,8 +12705,8 @@ export const LIBRARIES = {
         }
       },
       "cons*": {
-        params: ["first_$2327"],
-        rest: "rest_$2328",
+        params: ["first_$6943"],
+        rest: "rest_$6944",
         constants: [],
         span: {"filename":"devtools.scm","line":263,"column":1,"endLine":264,"endColumn":59},
         make: (R, E, K) => {
@@ -12836,7 +12836,7 @@ export const LIBRARIES = {
     declaration: "[\"l\",\"define-library\",[\"l\",\"scheme-js\",\"expander\"],[\"l\",\"import\",[\"l\",\"scheme\",\"primitives\"],[\"l\",\"scheme\",\"core\"],[\"l\",\"scheme\",\"control\"]],[\"l\",\"export\",\"expand\",\"expand-in-environment\"],[\"l\",\"include\",[\"s\",\"expander.scm\"],[\"s\",\"syntax_rules.scm\"],[\"s\",\"explicit_renaming.scm\"]]]",
     procedures: {
       "identifier?": {
-        params: ["x_$2330"],
+        params: ["x_$6946"],
         rest: null,
         constants: [],
         span: {"filename":"expander.scm","line":30,"column":1,"endLine":31,"endColumn":39},
@@ -12879,7 +12879,7 @@ export const LIBRARIES = {
         }
       },
       "identifier-name": {
-        params: ["id_$2332"],
+        params: ["id_$6948"],
         rest: null,
         constants: [],
         span: {"filename":"expander.scm","line":38,"column":1,"endLine":39,"endColumn":46},
@@ -12920,7 +12920,7 @@ export const LIBRARIES = {
         }
       },
       "named?": {
-        params: ["x_$2333","name_$2334"],
+        params: ["x_$6949","name_$6950"],
         rest: null,
         constants: [],
         span: {"filename":"expander.scm","line":47,"column":1,"endLine":48,"endColumn":56},
@@ -13000,7 +13000,7 @@ export const LIBRARIES = {
         }
       },
       "bound-identifier=?": {
-        params: ["a_$2335","b_$2336"],
+        params: ["a_$6951","b_$6952"],
         rest: null,
         constants: [],
         span: {"filename":"expander.scm","line":58,"column":1,"endLine":61,"endColumn":40},
@@ -13072,7 +13072,7 @@ export const LIBRARIES = {
         }
       },
       "library-scope-of": {
-        params: ["id_$2338"],
+        params: ["id_$6954"],
         rest: null,
         constants: [],
         span: {"filename":"expander.scm","line":68,"column":1,"endLine":69,"endColumn":60},
@@ -13132,7 +13132,7 @@ export const LIBRARIES = {
         }
       },
       "rename": {
-        params: ["name_$2339"],
+        params: ["name_$6955"],
         rest: null,
         constants: [],
         span: {"filename":"expander.scm","line":77,"column":1,"endLine":78,"endColumn":99},
@@ -13252,7 +13252,7 @@ export const LIBRARIES = {
         }
       },
       "top-level-env": {
-        params: ["runtime_$2340"],
+        params: ["runtime_$6956"],
         rest: null,
         constants: [],
         span: {"filename":"expander.scm","line":126,"column":1,"endLine":127,"endColumn":45},
@@ -13283,7 +13283,7 @@ export const LIBRARIES = {
         }
       },
       "runtime-environment": {
-        params: ["env_$2341"],
+        params: ["env_$6957"],
         rest: null,
         constants: [],
         span: {"filename":"expander.scm","line":135,"column":1,"endLine":138,"endColumn":35},
@@ -13352,7 +13352,7 @@ export const LIBRARIES = {
         }
       },
       "env-child": {
-        params: ["env_$2342"],
+        params: ["env_$6958"],
         rest: null,
         constants: [],
         span: {"filename":"expander.scm","line":146,"column":1,"endLine":147,"endColumn":55},
@@ -13388,7 +13388,7 @@ export const LIBRARIES = {
         }
       },
       "env-extend": {
-        params: ["env_$2343","id_$2344","name_$2345"],
+        params: ["env_$6959","id_$6960","name_$6961"],
         rest: null,
         constants: [],
         span: {"filename":"expander.scm","line":156,"column":1,"endLine":157,"endColumn":73},
@@ -13452,7 +13452,7 @@ export const LIBRARIES = {
         }
       },
       "env-extend-all": {
-        params: ["env_$2346","ids_$2347","names_$2348"],
+        params: ["env_$6962","ids_$6963","names_$6964"],
         rest: null,
         constants: [],
         span: {"filename":"expander.scm","line":166,"column":1,"endLine":169,"endColumn":86},
@@ -13533,7 +13533,7 @@ export const LIBRARIES = {
         }
       },
       "env-with-macros": {
-        params: ["env_$2349"],
+        params: ["env_$6965"],
         rest: null,
         constants: [],
         span: {"filename":"expander.scm","line":177,"column":1,"endLine":178,"endColumn":96},
@@ -13579,7 +13579,7 @@ export const LIBRARIES = {
         }
       },
       "env-lookup": {
-        params: ["env_$2350","id_$2351"],
+        params: ["env_$6966","id_$6967"],
         rest: null,
         constants: [],
         span: {"filename":"expander.scm","line":189,"column":1,"endLine":203,"endColumn":58},
@@ -13764,7 +13764,7 @@ export const LIBRARIES = {
         }
       },
       "local-macro": {
-        params: ["env_$2360","name_$2361"],
+        params: ["env_$6976","name_$6977"],
         rest: null,
         constants: [],
         span: {"filename":"expander.scm","line":211,"column":1,"endLine":215,"endColumn":72},
@@ -13872,7 +13872,7 @@ export const LIBRARIES = {
         }
       },
       "innermost-macros": {
-        params: ["env_$2365"],
+        params: ["env_$6981"],
         rest: null,
         constants: [],
         span: {"filename":"expander.scm","line":223,"column":1,"endLine":224,"endColumn":30},
@@ -13911,7 +13911,7 @@ export const LIBRARIES = {
         }
       },
       "table-define!": {
-        params: ["table_$2366","name_$2367","transformer_$2368"],
+        params: ["table_$6982","name_$6983","transformer_$6984"],
         rest: null,
         constants: [],
         span: {"filename":"expander.scm","line":232,"column":1,"endLine":233,"endColumn":95},
@@ -14014,7 +14014,7 @@ export const LIBRARIES = {
         }
       },
       "defining-environment": {
-        params: ["env_$2370"],
+        params: ["env_$6986"],
         rest: null,
         constants: [],
         span: {"filename":"expander.scm","line":264,"column":1,"endLine":266,"endColumn":34},
@@ -14110,7 +14110,7 @@ export const LIBRARIES = {
         }
       },
       "scope-of-use": {
-        params: ["id_$2373","scope_$2374"],
+        params: ["id_$6989","scope_$6990"],
         rest: null,
         constants: [],
         span: {"filename":"expander.scm","line":277,"column":1,"endLine":278,"endColumn":54},
@@ -14209,7 +14209,7 @@ export const LIBRARIES = {
         }
       },
       "strict-scope?": {
-        params: ["scope_$2378"],
+        params: ["scope_$6994"],
         rest: null,
         constants: [],
         span: {"filename":"expander.scm","line":286,"column":1,"endLine":288,"endColumn":43},
@@ -14271,7 +14271,7 @@ export const LIBRARIES = {
         }
       },
       "keyword-name": {
-        params: ["id_$2380","scope_$2381"],
+        params: ["id_$6996","scope_$6997"],
         rest: null,
         constants: [],
         span: {"filename":"expander.scm","line":301,"column":1,"endLine":303,"endColumn":56},
@@ -14392,7 +14392,7 @@ export const LIBRARIES = {
         }
       },
       "operator-keyword": {
-        params: ["id_$2384","env_$2385"],
+        params: ["id_$7000","env_$7001"],
         rest: null,
         constants: [],
         span: {"filename":"expander.scm","line":319,"column":1,"endLine":328,"endColumn":58},
@@ -14578,7 +14578,7 @@ export const LIBRARIES = {
         }
       },
       "form-keyword": {
-        params: ["form_$2390","env_$2391"],
+        params: ["form_$7006","env_$7007"],
         rest: null,
         constants: [],
         span: {"filename":"expander.scm","line":338,"column":1,"endLine":342,"endColumn":49},
@@ -14711,7 +14711,7 @@ export const LIBRARIES = {
         }
       },
       "define-macro!": {
-        params: ["env_$2392","name_$2393","transformer_$2394"],
+        params: ["env_$7008","name_$7009","transformer_$7010"],
         rest: null,
         constants: [],
         span: {"filename":"expander.scm","line":354,"column":1,"endLine":362,"endColumn":45},
@@ -14830,7 +14830,7 @@ export const LIBRARIES = {
         }
       },
       "bind-defined-variable!": {
-        params: ["name_$2397"],
+        params: ["name_$7013"],
         rest: null,
         constants: [],
         span: {"filename":"expander.scm","line":372,"column":1,"endLine":378,"endColumn":45},
@@ -15020,7 +15020,7 @@ export const LIBRARIES = {
         }
       },
       "library-binding-env": {
-        params: ["id_$2402","scope_$2403"],
+        params: ["id_$7018","scope_$7019"],
         rest: null,
         constants: [],
         span: {"filename":"expander.scm","line":396,"column":1,"endLine":400,"endColumn":24},
@@ -15174,7 +15174,7 @@ export const LIBRARIES = {
         }
       },
       "with-source": {
-        params: ["core_$2408","form_$2409"],
+        params: ["core_$7024","form_$7025"],
         rest: null,
         constants: [],
         span: {"filename":"expander.scm","line":421,"column":1,"endLine":425,"endColumn":11},
@@ -15316,7 +15316,7 @@ export const LIBRARIES = {
         }
       },
       "with-use-span": {
-        params: ["expansion_$2412","use_$2413"],
+        params: ["expansion_$7028","use_$7029"],
         rest: null,
         constants: [],
         span: {"filename":"expander.scm","line":439,"column":1,"endLine":444,"endColumn":18},
@@ -15448,8 +15448,8 @@ export const LIBRARIES = {
         }
       },
       "expand": {
-        params: ["form_$2416"],
-        rest: "runtime-env_$2417",
+        params: ["form_$7032"],
+        rest: "runtime-env_$7033",
         constants: [],
         span: {"filename":"expander.scm","line":459,"column":1,"endLine":460,"endColumn":82},
         make: (R, E, K) => {
@@ -15524,7 +15524,7 @@ export const LIBRARIES = {
         }
       },
       "expand-in-environment": {
-        params: ["form_$2418","runtime-env_$2419"],
+        params: ["form_$7034","runtime-env_$7035"],
         rest: null,
         constants: [{library: ["scheme","core"]}, {library: ["scheme","core"]}],
         span: {"filename":"expander.scm","line":471,"column":1,"endLine":476,"endColumn":107},
@@ -15695,7 +15695,7 @@ export const LIBRARIES = {
         }
       },
       "expand-form": {
-        params: ["form_$2423","env_$2424"],
+        params: ["form_$7039","env_$7040"],
         rest: null,
         constants: [intern("analyze"), intern("node"), intern("lit"), intern("lit"), intern("analyze"), intern("analyze"), intern("node"), intern("lit"), intern("lit"), intern("analyze")],
         span: {"filename":"expander.scm","line":484,"column":1,"endLine":492,"endColumn":78},
@@ -15913,7 +15913,7 @@ export const LIBRARIES = {
         }
       },
       "expand-each": {
-        params: ["forms_$2425","env_$2426"],
+        params: ["forms_$7041","env_$7042"],
         rest: null,
         constants: [intern("analyze"), intern("analyze")],
         span: {"filename":"expander.scm","line":501,"column":1,"endLine":506,"endColumn":83},
@@ -16022,7 +16022,7 @@ export const LIBRARIES = {
         }
       },
       "holds-syntax?": {
-        params: ["datum_$2428"],
+        params: ["datum_$7044"],
         rest: null,
         constants: [intern("eq"), intern("eq")],
         span: {"filename":"expander.scm","line":514,"column":1,"endLine":526,"endColumn":80},
@@ -16316,7 +16316,7 @@ export const LIBRARIES = {
         }
       },
       "expand-variable": {
-        params: ["id_$2437","env_$2438"],
+        params: ["id_$7053","env_$7054"],
         rest: null,
         constants: [intern("var"), intern("var"), intern("library-var"), intern("var"), intern("scoped-var"), intern("var"), intern("var"), intern("var"), intern("library-var"), intern("var"), intern("scoped-var"), intern("var")],
         span: {"filename":"expander.scm","line":536,"column":1,"endLine":550,"endColumn":49},
@@ -16550,7 +16550,7 @@ export const LIBRARIES = {
         }
       },
       "expand-pair": {
-        params: ["form_$2443","env_$2444"],
+        params: ["form_$7059","env_$7060"],
         rest: null,
         constants: [],
         span: {"filename":"expander.scm","line":560,"column":1,"endLine":572,"endColumn":60},
@@ -16894,7 +16894,7 @@ export const LIBRARIES = {
         }
       },
       "call-transformer": {
-        params: ["transformer_$2456","form_$2457","env_$2458"],
+        params: ["transformer_$7072","form_$7073","env_$7074"],
         rest: null,
         constants: [],
         span: {"filename":"expander.scm","line":600,"column":1,"endLine":603,"endColumn":39},
@@ -16976,7 +16976,7 @@ export const LIBRARIES = {
         }
       },
       "realize!": {
-        params: ["pending_$2460"],
+        params: ["pending_$7076"],
         rest: null,
         constants: [intern("analyze"), intern("analyze"), {library: ["scheme","core"]}, {library: ["scheme","core"]}],
         span: {"filename":"expander.scm","line":618,"column":1,"endLine":627,"endColumn":19},
@@ -17280,7 +17280,7 @@ export const LIBRARIES = {
         }
       },
       "expand-application": {
-        params: ["form_$2465","env_$2466"],
+        params: ["form_$7081","env_$7082"],
         rest: null,
         constants: [intern("js-ref"), intern("super"), intern("app"), intern("var"), intern("class-super-call"), intern("var"), intern("this"), intern("lit"), intern("app"), intern("var"), intern("js-invoke"), intern("lit"), intern("app"), intern("js-ref"), intern("super"), intern("app"), intern("var"), intern("class-super-call"), intern("var"), intern("this"), intern("lit"), intern("app"), intern("var"), intern("js-invoke"), intern("lit"), intern("app")],
         span: {"filename":"expander.scm","line":637,"column":1,"endLine":652,"endColumn":46},
@@ -17681,7 +17681,7 @@ export const LIBRARIES = {
         }
       },
       "special-form": {
-        params: ["keyword_$2476"],
+        params: ["keyword_$7092"],
         rest: null,
         constants: [intern("quote"), intern("if"), intern("lambda"), intern("let"), intern("letrec"), intern("set!"), intern("define"), intern("begin"), intern("quasiquote"), intern("define-syntax"), intern("define-macro"), intern("let-syntax"), intern("letrec-syntax"), intern("import"), intern("define-library"), intern("cond-expand"), intern("quote"), intern("if"), intern("lambda"), intern("let"), intern("letrec"), intern("set!"), intern("define"), intern("begin"), intern("quasiquote"), intern("define-syntax"), intern("define-macro"), intern("let-syntax"), intern("letrec-syntax"), intern("import"), intern("define-library"), intern("cond-expand"), {library: ["scheme","control"]}],
         span: {"filename":"expander.scm","line":663,"column":1,"endLine":681,"endColumn":16},
@@ -17885,7 +17885,7 @@ export const LIBRARIES = {
         }
       },
       "operand-bounds": {
-        params: ["keyword_$2478","form_$2479"],
+        params: ["keyword_$7094","form_$7095"],
         rest: null,
         constants: [intern("quote"), intern("quasiquote"), new Cons(1, 1), intern("if"), new Cons(2, 3), intern("set!"), intern("define-syntax"), new Cons(2, 2), intern("define"), new Cons(2, false), new Cons(1, 2), intern("lambda"), intern("let"), intern("letrec"), intern("let-syntax"), intern("letrec-syntax"), intern("define-macro"), new Cons(2, false), intern("quote"), intern("quasiquote"), new Cons(1, 1), intern("if"), new Cons(2, 3), intern("set!"), intern("define-syntax"), new Cons(2, 2), intern("define"), new Cons(2, false), new Cons(1, 2), intern("lambda"), intern("let"), intern("letrec"), intern("let-syntax"), intern("letrec-syntax"), intern("define-macro"), new Cons(2, false), {library: ["scheme","control"]}],
         span: {"filename":"expander.scm","line":692,"column":1,"endLine":699,"endColumn":16},
@@ -18121,7 +18121,7 @@ export const LIBRARIES = {
         }
       },
       "check-operands": {
-        params: ["keyword_$2481","form_$2482"],
+        params: ["keyword_$7097","form_$7098"],
         rest: null,
         constants: [],
         span: {"filename":"expander.scm","line":707,"column":1,"endLine":715,"endColumn":90},
@@ -18301,7 +18301,7 @@ export const LIBRARIES = {
         }
       },
       "operand-count-message": {
-        params: ["bounds_$2488","n_$2489"],
+        params: ["bounds_$7104","n_$7105"],
         rest: null,
         constants: [],
         span: {"filename":"expander.scm","line":723,"column":1,"endLine":731,"endColumn":50},
@@ -18570,7 +18570,7 @@ export const LIBRARIES = {
         }
       },
       "expand-quote": {
-        params: ["form_$2492","env_$2493"],
+        params: ["form_$7108","env_$7109"],
         rest: null,
         constants: [intern("lit"), intern("lit")],
         span: {"filename":"expander.scm","line":736,"column":1,"endLine":737,"endColumn":43},
@@ -18646,7 +18646,7 @@ export const LIBRARIES = {
         }
       },
       "expand-if": {
-        params: ["form_$2494","env_$2495"],
+        params: ["form_$7110","env_$7111"],
         rest: null,
         constants: [intern("lit"), intern("if"), intern("lit"), intern("if")],
         span: {"filename":"expander.scm","line":743,"column":1,"endLine":749,"endColumn":45},
@@ -18863,7 +18863,7 @@ export const LIBRARIES = {
         }
       },
       "make-lambda": {
-        params: ["params_$2499","rest_$2500","name_$2501","body_$2502","originals_$2503","original-rest_$2504"],
+        params: ["params_$7115","rest_$7116","name_$7117","body_$7118","originals_$7119","original-rest_$7120"],
         rest: null,
         constants: [intern("lambda"), intern("lambda")],
         span: {"filename":"expander.scm","line":761,"column":1,"endLine":762,"endColumn":64},
@@ -18893,7 +18893,7 @@ export const LIBRARIES = {
         }
       },
       "lambda-form?": {
-        params: ["core_$2505"],
+        params: ["core_$7121"],
         rest: null,
         constants: [intern("lambda"), intern("lambda")],
         span: {"filename":"expander.scm","line":767,"column":1,"endLine":768,"endColumn":28},
@@ -18924,7 +18924,7 @@ export const LIBRARIES = {
         }
       },
       "name-lambda!": {
-        params: ["core_$2506","name_$2507"],
+        params: ["core_$7122","name_$7123"],
         rest: null,
         constants: [],
         span: {"filename":"expander.scm","line":776,"column":1,"endLine":778,"endColumn":8},
@@ -19017,7 +19017,7 @@ export const LIBRARIES = {
         }
       },
       "expand-lambda": {
-        params: ["form_$2508","env_$2509"],
+        params: ["form_$7124","env_$7125"],
         rest: null,
         constants: [intern("lambda"), intern("lambda"), intern("lambda"), intern("lambda")],
         span: {"filename":"expander.scm","line":785,"column":1,"endLine":810,"endColumn":60},
@@ -19721,7 +19721,7 @@ export const LIBRARIES = {
         }
       },
       "expand-body": {
-        params: ["body_$2521","env_$2522"],
+        params: ["body_$7137","env_$7138"],
         rest: null,
         constants: [intern("seq"), intern("seq")],
         span: {"filename":"expander.scm","line":821,"column":1,"endLine":825,"endColumn":29},
@@ -19830,7 +19830,7 @@ export const LIBRARIES = {
         }
       },
       "hoist-definitions": {
-        params: ["body_$2524","env_$2525"],
+        params: ["body_$7140","env_$7141"],
         rest: null,
         constants: [],
         span: {"filename":"expander.scm","line":834,"column":1,"endLine":844,"endColumn":17},
@@ -20005,7 +20005,7 @@ export const LIBRARIES = {
         }
       },
       "defined-identifier": {
-        params: ["form_$2531","env_$2532"],
+        params: ["form_$7147","env_$7148"],
         rest: null,
         constants: [intern("define"), intern("define")],
         span: {"filename":"expander.scm","line":853,"column":1,"endLine":859,"endColumn":29},
@@ -20142,7 +20142,7 @@ export const LIBRARIES = {
         }
       },
       "expand-scoped-body": {
-        params: ["body_$2534","env_$2535"],
+        params: ["body_$7150","env_$7151"],
         rest: null,
         constants: [],
         span: {"filename":"expander.scm","line":865,"column":1,"endLine":866,"endColumn":44},
@@ -20196,7 +20196,7 @@ export const LIBRARIES = {
         }
       },
       "expand-begin": {
-        params: ["form_$2536","env_$2537"],
+        params: ["form_$7152","env_$7153"],
         rest: null,
         constants: [],
         span: {"filename":"expander.scm","line":871,"column":1,"endLine":872,"endColumn":32},
@@ -20231,7 +20231,7 @@ export const LIBRARIES = {
         }
       },
       "checked-binding": {
-        params: ["binding_$2538","keyword_$2539","form_$2540"],
+        params: ["binding_$7154","keyword_$7155","form_$7156"],
         rest: null,
         constants: [],
         span: {"filename":"expander.scm","line":881,"column":1,"endLine":884,"endColumn":79},
@@ -20328,7 +20328,7 @@ export const LIBRARIES = {
         }
       },
       "expand-let": {
-        params: ["form_$2541","env_$2542"],
+        params: ["form_$7157","env_$7158"],
         rest: null,
         constants: [intern("let"), intern("app"), intern("let"), intern("app")],
         span: {"filename":"expander.scm","line":890,"column":1,"endLine":906,"endColumn":42},
@@ -20765,7 +20765,7 @@ export const LIBRARIES = {
         }
       },
       "expand-named-let": {
-        params: ["form_$2555","env_$2556"],
+        params: ["form_$7171","env_$7172"],
         rest: null,
         constants: [intern("let"), intern("let"), intern("lambda"), intern("letrec"), intern("app"), intern("lambda"), intern("letrec"), intern("app")],
         span: {"filename":"expander.scm","line":917,"column":1,"endLine":927,"endColumn":29},
@@ -21125,7 +21125,7 @@ export const LIBRARIES = {
         }
       },
       "expand-letrec": {
-        params: ["form_$2565","env_$2566"],
+        params: ["form_$7181","env_$7182"],
         rest: null,
         constants: [intern("letrec"), intern("letrec"), intern("letrec"), intern("letrec")],
         span: {"filename":"expander.scm","line":942,"column":1,"endLine":957,"endColumn":69},
@@ -21497,7 +21497,7 @@ export const LIBRARIES = {
         }
       },
       "every-lambda?": {
-        params: ["cores_$2581"],
+        params: ["cores_$7197"],
         rest: null,
         constants: [],
         span: {"filename":"expander.scm","line":962,"column":1,"endLine":964,"endColumn":69},
@@ -21584,7 +21584,7 @@ export const LIBRARIES = {
         }
       },
       "letrec-by-assignment": {
-        params: ["names_$2583","originals_$2584","inits_$2585","body_$2586"],
+        params: ["names_$7199","originals_$7200","inits_$7201","body_$7202"],
         rest: null,
         constants: [intern("app"), intern("app"), intern("seq"), intern("set"), intern("var"), intern("set"), intern("var"), intern("lit"), intern("app"), intern("app"), intern("seq")],
         span: {"filename":"expander.scm","line":975,"column":1,"endLine":993,"endColumn":66},
@@ -22027,7 +22027,7 @@ export const LIBRARIES = {
         }
       },
       "expand-set": {
-        params: ["form_$2594","env_$2595"],
+        params: ["form_$7210","env_$7211"],
         rest: null,
         constants: [intern("js-ref"), intern("app"), intern("var"), intern("js-set!"), intern("lit"), intern("set"), intern("library-set"), intern("set!"), intern("set"), intern("set"), intern("js-ref"), intern("app"), intern("var"), intern("js-set!"), intern("lit"), intern("set"), intern("library-set"), intern("set!"), intern("set"), intern("set")],
         span: {"filename":"expander.scm","line":1000,"column":1,"endLine":1026,"endColumn":59},
@@ -22552,7 +22552,7 @@ export const LIBRARIES = {
         }
       },
       "closed-unit-importing": {
-        params: ["name_$2605"],
+        params: ["name_$7221"],
         rest: null,
         constants: [],
         span: {"filename":"expander.scm","line":1042,"column":1,"endLine":1047,"endColumn":59},
@@ -22688,7 +22688,7 @@ export const LIBRARIES = {
         }
       },
       "expand-define": {
-        params: ["form_$2608","env_$2609"],
+        params: ["form_$7224","env_$7225"],
         rest: null,
         constants: [intern("lambda"), intern("define"), intern("define"), intern("lambda"), intern("define"), intern("define")],
         span: {"filename":"expander.scm","line":1062,"column":1,"endLine":1073,"endColumn":95},
@@ -23074,7 +23074,7 @@ export const LIBRARIES = {
         }
       },
       "expand-quasiquote": {
-        params: ["form_$2615","env_$2616"],
+        params: ["form_$7231","env_$7232"],
         rest: null,
         constants: [],
         span: {"filename":"expander.scm","line":1084,"column":1,"endLine":1085,"endColumn":29},
@@ -23128,7 +23128,7 @@ export const LIBRARIES = {
         }
       },
       "tagged?": {
-        params: ["x_$2617","name_$2618"],
+        params: ["x_$7233","name_$7234"],
         rest: null,
         constants: [],
         span: {"filename":"expander.scm","line":1090,"column":1,"endLine":1091,"endColumn":41},
@@ -23174,7 +23174,7 @@ export const LIBRARIES = {
         }
       },
       "call-of": {
-        params: ["name_$2619","arguments_$2620"],
+        params: ["name_$7235","arguments_$7236"],
         rest: null,
         constants: [intern("app"), intern("var"), intern("app"), intern("var")],
         span: {"filename":"expander.scm","line":1096,"column":1,"endLine":1097,"endColumn":42},
@@ -23227,7 +23227,7 @@ export const LIBRARIES = {
         }
       },
       "quasi": {
-        params: ["template_$2621","env_$2622","depth_$2623"],
+        params: ["template_$7237","env_$7238","depth_$7239"],
         rest: null,
         constants: [intern("quasiquote"), intern("list"), intern("lit"), intern("quasiquote"), intern("unquote"), intern("list"), intern("lit"), intern("unquote"), intern("unquote-splicing"), intern("quasiquote"), intern("list"), intern("lit"), intern("unquote-splicing"), intern("unquote-splicing"), intern("append"), intern("cons"), intern("list->vector"), intern("vector"), intern("lit"), intern("quasiquote"), intern("list"), intern("lit"), intern("quasiquote"), intern("unquote"), intern("list"), intern("lit"), intern("unquote"), intern("unquote-splicing"), intern("quasiquote"), intern("list"), intern("lit"), intern("unquote-splicing"), intern("unquote-splicing"), intern("append"), intern("cons"), intern("list->vector"), intern("vector"), intern("lit")],
         span: {"filename":"expander.scm","line":1107,"column":1,"endLine":1135,"endColumn":54},
@@ -24126,7 +24126,7 @@ export const LIBRARIES = {
         }
       },
       "spliced-in?": {
-        params: ["items_$2632"],
+        params: ["items_$7248"],
         rest: null,
         constants: [intern("unquote-splicing"), intern("unquote-splicing")],
         span: {"filename":"expander.scm","line":1140,"column":1,"endLine":1142,"endColumn":80},
@@ -24213,7 +24213,7 @@ export const LIBRARIES = {
         }
       },
       "list-items": {
-        params: ["x_$2634"],
+        params: ["x_$7250"],
         rest: null,
         constants: [],
         span: {"filename":"expander.scm","line":1151,"column":1,"endLine":1152,"endColumn":58},
@@ -24284,7 +24284,7 @@ export const LIBRARIES = {
         }
       },
       "clause-pairs": {
-        params: ["clauses_$2635"],
+        params: ["clauses_$7251"],
         rest: null,
         constants: [],
         span: {"filename":"expander.scm","line":1157,"column":1,"endLine":1158,"endColumn":82},
@@ -24447,7 +24447,7 @@ export const LIBRARIES = {
         }
       },
       "expand-define-syntax": {
-        params: ["form_$2638","env_$2639"],
+        params: ["form_$7254","env_$7255"],
         rest: null,
         constants: [intern("syntax-rules"), intern("..."), intern("er-macro-transformer"), intern("define-syntax"), intern("lit"), intern("syntax-rules"), intern("..."), intern("er-macro-transformer"), intern("define-syntax"), intern("lit")],
         span: {"filename":"expander.scm","line":1173,"column":1,"endLine":1187,"endColumn":19},
@@ -24880,7 +24880,7 @@ export const LIBRARIES = {
         }
       },
       "transformer-of?": {
-        params: ["spec_$2645","keyword_$2646","env_$2647"],
+        params: ["spec_$7261","keyword_$7262","env_$7263"],
         rest: null,
         constants: [],
         span: {"filename":"expander.scm","line":1198,"column":1,"endLine":1199,"endColumn":41},
@@ -24932,7 +24932,7 @@ export const LIBRARIES = {
         }
       },
       "er-macro-definition": {
-        params: ["spec_$2648","name_$2649","env_$2650"],
+        params: ["spec_$7264","name_$7265","env_$7266"],
         rest: null,
         constants: [intern("er-macro-transformer"), intern("er-macro-transformer"), intern("er-macro-transformer"), intern("er-macro-transformer")],
         span: {"filename":"expander.scm","line":1210,"column":1,"endLine":1214,"endColumn":77},
@@ -25153,7 +25153,7 @@ export const LIBRARIES = {
         }
       },
       "reflecting": {
-        params: ["transformer_$2652","procedure_$2653"],
+        params: ["transformer_$7268","procedure_$7269"],
         rest: null,
         constants: [],
         span: {"filename":"expander.scm","line":1223,"column":1,"endLine":1225,"endColumn":15},
@@ -25204,7 +25204,7 @@ export const LIBRARIES = {
         }
       },
       "define-syntax-rules!": {
-        params: ["env_$2654","name_$2655","ellipsis_$2656","literals_$2657","clauses_$2658"],
+        params: ["env_$7270","name_$7271","ellipsis_$7272","literals_$7273","clauses_$7274"],
         rest: null,
         constants: [],
         span: {"filename":"expander.scm","line":1235,"column":1,"endLine":1237,"endColumn":108},
@@ -25320,7 +25320,7 @@ export const LIBRARIES = {
         }
       },
       "expand-define-macro": {
-        params: ["form_$2659","env_$2660"],
+        params: ["form_$7275","env_$7276"],
         rest: null,
         constants: [intern("lambda"), intern("define-macro"), intern("lambda"), intern("define-macro"), intern("define-macro"), intern("lit"), intern("define-macro"), intern("lit")],
         span: {"filename":"expander.scm","line":1252,"column":1,"endLine":1267,"endColumn":28},
@@ -25802,7 +25802,7 @@ export const LIBRARIES = {
         }
       },
       "binding-transformer": {
-        params: ["spec_$2682","name_$2683","env_$2684"],
+        params: ["spec_$7298","name_$7299","env_$7300"],
         rest: null,
         constants: [intern("syntax-rules"), intern("..."), intern("er-macro-transformer"), intern("syntax-rules"), intern("syntax-rules"), intern("..."), intern("er-macro-transformer"), intern("syntax-rules")],
         span: {"filename":"expander.scm","line":1307,"column":1,"endLine":1312,"endColumn":57},
@@ -26000,7 +26000,7 @@ export const LIBRARIES = {
         }
       },
       "define-bindings!": {
-        params: ["bindings_$2685","env_$2686","table_$2687"],
+        params: ["bindings_$7301","env_$7302","table_$7303"],
         rest: null,
         constants: [],
         span: {"filename":"expander.scm","line":1320,"column":1,"endLine":1324,"endColumn":36},
@@ -26152,7 +26152,7 @@ export const LIBRARIES = {
         }
       },
       "expand-with-macros": {
-        params: ["form_$2690","env_$2691"],
+        params: ["form_$7306","env_$7307"],
         rest: null,
         constants: [],
         span: {"filename":"expander.scm","line":1330,"column":1,"endLine":1335,"endColumn":34},
@@ -26303,7 +26303,7 @@ export const LIBRARIES = {
         }
       },
       "expand-let-syntax": {
-        params: ["form_$2693","env_$2694"],
+        params: ["form_$7309","env_$7310"],
         rest: null,
         constants: [intern("let-syntax"), intern("let"), intern("let-syntax"), intern("let")],
         span: {"filename":"expander.scm","line":1341,"column":1,"endLine":1345,"endColumn":68},
@@ -26488,7 +26488,7 @@ export const LIBRARIES = {
         }
       },
       "expand-letrec-syntax": {
-        params: ["form_$2696","env_$2697"],
+        params: ["form_$7312","env_$7313"],
         rest: null,
         constants: [intern("letrec-syntax"), intern("seq"), intern("letrec-syntax"), intern("seq")],
         span: {"filename":"expander.scm","line":1352,"column":1,"endLine":1361,"endColumn":64},
@@ -26792,7 +26792,7 @@ export const LIBRARIES = {
         }
       },
       "expand-import": {
-        params: ["form_$2703","env_$2704"],
+        params: ["form_$7319","env_$7320"],
         rest: null,
         constants: [intern("import"), intern("import")],
         span: {"filename":"expander.scm","line":1370,"column":1,"endLine":1371,"endColumn":29},
@@ -26827,7 +26827,7 @@ export const LIBRARIES = {
         }
       },
       "expand-define-library": {
-        params: ["form_$2705","env_$2706"],
+        params: ["form_$7321","env_$7322"],
         rest: null,
         constants: [intern("define-library"), intern("define-library")],
         span: {"filename":"expander.scm","line":1376,"column":1,"endLine":1377,"endColumn":31},
@@ -26857,7 +26857,7 @@ export const LIBRARIES = {
         }
       },
       "expand-cond-expand": {
-        params: ["form_$2707","env_$2708"],
+        params: ["form_$7323","env_$7324"],
         rest: null,
         constants: [],
         span: {"filename":"expander.scm","line":1383,"column":1,"endLine":1384,"endColumn":47},
@@ -26911,7 +26911,7 @@ export const LIBRARIES = {
         }
       },
       "cond-expand-choice": {
-        params: ["form_$2709"],
+        params: ["form_$7325"],
         rest: null,
         constants: [intern("cond-expand"), intern("else"), intern("begin"), intern("begin"), intern("cond-expand"), intern("else"), intern("begin"), intern("begin")],
         span: {"filename":"expander.scm","line":1391,"column":1,"endLine":1400,"endColumn":41},
@@ -27122,7 +27122,7 @@ export const LIBRARIES = {
         }
       },
       "syntax-rules-transformer": {
-        params: ["literals_$2714","clauses_$2715","defining-scope_$2716","ellipsis_$2717","definition-env_$2718"],
+        params: ["literals_$7330","clauses_$7331","defining-scope_$7332","ellipsis_$7333","definition-env_$7334"],
         rest: null,
         constants: [],
         span: {"filename":"syntax_rules.scm","line":71,"column":1,"endLine":95,"endColumn":48},
@@ -27478,7 +27478,7 @@ export const LIBRARIES = {
         }
       },
       "no-matching-clause": {
-        params: ["form_$2729"],
+        params: ["form_$7345"],
         rest: null,
         constants: [],
         span: {"filename":"syntax_rules.scm","line":101,"column":1,"endLine":105,"endColumn":95},
@@ -27633,7 +27633,7 @@ export const LIBRARIES = {
         }
       },
       "libraries-named-in": {
-        params: ["datum_$2731","libraries_$2732"],
+        params: ["datum_$7347","libraries_$7348"],
         rest: null,
         constants: [intern("eq"), intern("eq")],
         span: {"filename":"syntax_rules.scm","line":114,"column":1,"endLine":133,"endColumn":41},
@@ -28036,7 +28036,7 @@ export const LIBRARIES = {
         }
       },
       "literal?": {
-        params: ["id_$2745","literals_$2746"],
+        params: ["id_$7361","literals_$7362"],
         rest: null,
         constants: [],
         span: {"filename":"syntax_rules.scm","line":141,"column":1,"endLine":143,"endColumn":82},
@@ -28123,7 +28123,7 @@ export const LIBRARIES = {
         }
       },
       "bound-at-use?": {
-        params: ["use-env_$2748","id_$2749"],
+        params: ["use-env_$7364","id_$7365"],
         rest: null,
         constants: [],
         span: {"filename":"syntax_rules.scm","line":152,"column":1,"endLine":153,"endColumn":25},
@@ -28179,7 +28179,7 @@ export const LIBRARIES = {
         }
       },
       "match": {
-        params: ["pattern_$2750","input_$2751","x_$2752"],
+        params: ["pattern_$7366","input_$7367","x_$7368"],
         rest: null,
         constants: [],
         span: {"filename":"syntax_rules.scm","line":167,"column":1,"endLine":174,"endColumn":20},
@@ -28381,7 +28381,7 @@ export const LIBRARIES = {
         }
       },
       "match-identifier": {
-        params: ["pattern_$2753","input_$2754","x_$2755"],
+        params: ["pattern_$7369","input_$7370","x_$7371"],
         rest: null,
         constants: [intern("_"), intern("_")],
         span: {"filename":"syntax_rules.scm","line":184,"column":1,"endLine":191,"endColumn":45},
@@ -28604,7 +28604,7 @@ export const LIBRARIES = {
         }
       },
       "ellipsis-follows?": {
-        params: ["pattern_$2756","ellipsis_$2757"],
+        params: ["pattern_$7372","ellipsis_$7373"],
         rest: null,
         constants: [],
         span: {"filename":"syntax_rules.scm","line":199,"column":1,"endLine":200,"endColumn":64},
@@ -28672,7 +28672,7 @@ export const LIBRARIES = {
         }
       },
       "pair-count": {
-        params: ["x_$2758"],
+        params: ["x_$7374"],
         rest: null,
         constants: [],
         span: {"filename":"syntax_rules.scm","line":205,"column":1,"endLine":206,"endColumn":47},
@@ -28740,7 +28740,7 @@ export const LIBRARIES = {
         }
       },
       "drop-pairs": {
-        params: ["x_$2759","n_$2760"],
+        params: ["x_$7375","n_$7376"],
         rest: null,
         constants: [],
         span: {"filename":"syntax_rules.scm","line":211,"column":1,"endLine":212,"endColumn":47},
@@ -28793,7 +28793,7 @@ export const LIBRARIES = {
         }
       },
       "match-list": {
-        params: ["pattern_$2761","input_$2762","x_$2763"],
+        params: ["pattern_$7377","input_$7378","x_$7379"],
         rest: null,
         constants: [],
         span: {"filename":"syntax_rules.scm","line":219,"column":1,"endLine":237,"endColumn":57},
@@ -29225,7 +29225,7 @@ export const LIBRARIES = {
         }
       },
       "match-each": {
-        params: ["item_$2774","input_$2775","count_$2776","x_$2777"],
+        params: ["item_$7390","input_$7391","count_$7392","x_$7393"],
         rest: null,
         constants: [],
         span: {"filename":"syntax_rules.scm","line":243,"column":1,"endLine":248,"endColumn":82},
@@ -29328,7 +29328,7 @@ export const LIBRARIES = {
         }
       },
       "sequences": {
-        params: ["variables_$2783","matches_$2784"],
+        params: ["variables_$7399","matches_$7400"],
         rest: null,
         constants: [],
         span: {"filename":"syntax_rules.scm","line":257,"column":1,"endLine":260,"endColumn":19},
@@ -29456,7 +29456,7 @@ export const LIBRARIES = {
         }
       },
       "merge": {
-        params: ["matched_$2787","bindings_$2788"],
+        params: ["matched_$7403","bindings_$7404"],
         rest: null,
         constants: [intern("syntax-rules"), intern("syntax-rules")],
         span: {"filename":"syntax_rules.scm","line":266,"column":1,"endLine":274,"endColumn":68},
@@ -29635,7 +29635,7 @@ export const LIBRARIES = {
         }
       },
       "pattern-variables": {
-        params: ["pattern_$2790","x_$2791"],
+        params: ["pattern_$7406","x_$7407"],
         rest: null,
         constants: [intern("_"), intern("_")],
         span: {"filename":"syntax_rules.scm","line":283,"column":1,"endLine":293,"endColumn":30},
@@ -29929,7 +29929,7 @@ export const LIBRARIES = {
         }
       },
       "matched-datum": {
-        params: ["value_$2799"],
+        params: ["value_$7415"],
         rest: null,
         constants: [],
         span: {"filename":"syntax_rules.scm","line":303,"column":1,"endLine":306,"endColumn":14},
@@ -30006,7 +30006,7 @@ export const LIBRARIES = {
         }
       },
       "transcribe": {
-        params: ["template_$2800","bindings_$2801","x_$2802"],
+        params: ["template_$7416","bindings_$7417","x_$7418"],
         rest: null,
         constants: [],
         span: {"filename":"syntax_rules.scm","line":315,"column":1,"endLine":320,"endColumn":26},
@@ -30149,7 +30149,7 @@ export const LIBRARIES = {
         }
       },
       "transcribe-identifier": {
-        params: ["id_$2803","bindings_$2804","x_$2805"],
+        params: ["id_$7419","bindings_$7420","x_$7421"],
         rest: null,
         constants: [],
         span: {"filename":"syntax_rules.scm","line":336,"column":1,"endLine":344,"endColumn":80},
@@ -30361,7 +30361,7 @@ export const LIBRARIES = {
         }
       },
       "local-where-defined": {
-        params: ["id_$2808","x_$2809"],
+        params: ["id_$7424","x_$7425"],
         rest: null,
         constants: [],
         span: {"filename":"syntax_rules.scm","line":351,"column":1,"endLine":356,"endColumn":57},
@@ -30495,7 +30495,7 @@ export const LIBRARIES = {
         }
       },
       "mark-introduced": {
-        params: ["id_$2811","x_$2812"],
+        params: ["id_$7427","x_$7428"],
         rest: null,
         constants: [],
         span: {"filename":"syntax_rules.scm","line":364,"column":1,"endLine":372,"endColumn":65},
@@ -30708,7 +30708,7 @@ export const LIBRARIES = {
         }
       },
       "transcribe-pair": {
-        params: ["template_$2815","bindings_$2816","x_$2817"],
+        params: ["template_$7431","bindings_$7432","x_$7433"],
         rest: null,
         constants: [],
         span: {"filename":"syntax_rules.scm","line":379,"column":1,"endLine":387,"endColumn":100},
@@ -31020,7 +31020,7 @@ export const LIBRARIES = {
         }
       },
       "template-variables": {
-        params: ["template_$2819","bindings_$2820"],
+        params: ["template_$7435","bindings_$7436"],
         rest: null,
         constants: [],
         span: {"filename":"syntax_rules.scm","line":393,"column":1,"endLine":400,"endColumn":32},
@@ -31270,7 +31270,7 @@ export const LIBRARIES = {
         }
       },
       "transcribe-repeated": {
-        params: ["item_$2824","rest_$2825","bindings_$2826","x_$2827"],
+        params: ["item_$7440","rest_$7441","bindings_$7442","x_$7443"],
         rest: null,
         constants: [intern("syntax-rules"), intern("syntax-rules"), intern("syntax-rules"), intern("syntax-rules")],
         span: {"filename":"syntax_rules.scm","line":406,"column":1,"endLine":428,"endColumn":40},
@@ -31783,7 +31783,7 @@ export const LIBRARIES = {
         }
       },
       "same-lengths?": {
-        params: ["lists_$2839"],
+        params: ["lists_$7455"],
         rest: null,
         constants: [],
         span: {"filename":"syntax_rules.scm","line":433,"column":1,"endLine":437,"endColumn":66},
@@ -31899,7 +31899,7 @@ export const LIBRARIES = {
         }
       },
       "transcribe-escaped": {
-        params: ["template_$2844","bindings_$2845","x_$2846"],
+        params: ["template_$7460","bindings_$7461","x_$7462"],
         rest: null,
         constants: [intern("..."), intern("...")],
         span: {"filename":"syntax_rules.scm","line":444,"column":1,"endLine":454,"endColumn":26},
@@ -32188,7 +32188,7 @@ export const LIBRARIES = {
         }
       },
       "er-transformer": {
-        params: ["procedure_$2849","defining-scope_$2850","definition-env_$2851"],
+        params: ["procedure_$7465","defining-scope_$7466","definition-env_$7467"],
         rest: null,
         constants: [intern("..."), intern("...")],
         span: {"filename":"explicit_renaming.scm","line":28,"column":1,"endLine":39,"endColumn":61},
@@ -32372,7 +32372,7 @@ export const LIBRARIES = {
         }
       },
       "renamed": {
-        params: ["id_$2860","x_$2861"],
+        params: ["id_$7476","x_$7477"],
         rest: null,
         constants: [intern("er-macro-transformer"), intern("er-macro-transformer")],
         span: {"filename":"explicit_renaming.scm","line":47,"column":1,"endLine":50,"endColumn":82},
@@ -32435,7 +32435,7 @@ export const LIBRARIES = {
         }
       },
       "same-binding?": {
-        params: ["a_$2862","b_$2863","x_$2864"],
+        params: ["a_$7478","b_$7479","x_$7480"],
         rest: null,
         constants: [],
         span: {"filename":"explicit_renaming.scm","line":63,"column":1,"endLine":65,"endColumn":49},
@@ -32560,7 +32560,7 @@ export const LIBRARIES = {
         }
       },
       "binding-of": {
-        params: ["id_$2865","x_$2866"],
+        params: ["id_$7481","x_$7482"],
         rest: null,
         constants: [],
         span: {"filename":"explicit_renaming.scm","line":75,"column":1,"endLine":79,"endColumn":61},
@@ -32755,7 +32755,7 @@ export const LIBRARIES = {
       {procedure: "define-macro!"},
       {procedure: "bind-defined-variable!"},
       {procedure: "library-binding-env"},
-      {core: "[\"l\",\"define\",\"raise-syntax-error\",[\"l\",\"lambda\",[\"l\",\"message_$2405\",\"form_$2406\",\"keyword_$2407\"],false,[\"s\",\"raise-syntax-error\"],[\"l\",\"app\",[\"l\",\"var\",\"raise\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"%make-syntax-error\"],[\"l\",[\"l\",\"var\",\"message_$2405\"],[\"l\",\"var\",\"form_$2406\"],[\"l\",\"var\",\"keyword_$2407\"]]]]],[\"l\",\"message\",\"form\",\"keyword\"],false]]"},
+      {core: "[\"l\",\"define\",\"raise-syntax-error\",[\"l\",\"lambda\",[\"l\",\"message_$7021\",\"form_$7022\",\"keyword_$7023\"],false,[\"s\",\"raise-syntax-error\"],[\"l\",\"app\",[\"l\",\"var\",\"raise\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"%make-syntax-error\"],[\"l\",[\"l\",\"var\",\"message_$7021\"],[\"l\",\"var\",\"form_$7022\"],[\"l\",\"var\",\"keyword_$7023\"]]]]],[\"l\",\"message\",\"form\",\"keyword\"],false]]"},
       {procedure: "with-source"},
       {procedure: "with-use-span"},
       {procedure: "expand"},
@@ -32765,7 +32765,7 @@ export const LIBRARIES = {
       {procedure: "holds-syntax?"},
       {procedure: "expand-variable"},
       {procedure: "expand-pair"},
-      {core: "[\"l\",\"define\",\"transform\",[\"l\",\"lambda\",[\"l\",\"transformer_$2449\",\"form_$2450\",\"env_$2451\",\"keyword_$2452\"],false,[\"s\",\"transform\"],[\"l\",\"app\",[\"l\",\"library-var\",\"call/cc\",[\"e\",\"scheme\",\"control\"]],[\"l\",[\"l\",\"lambda\",[\"l\",\"guard-exit_$2453\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"library-var\",\"with-exception-handler\",[\"e\",\"scheme\",\"control\"]],[\"l\",[\"l\",\"lambda\",[\"l\",\"condition_$2454\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"e_$2455\"],false,[\"s\",\"let\"],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"%syntax-error?\"],[\"l\",[\"l\",\"var\",\"e_$2455\"]]],[\"l\",\"app\",[\"l\",\"var\",\"guard-exit_$2453\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"raise\"],[\"l\",[\"l\",\"var\",\"e_$2455\"]]]]],[\"l\",\"app\",[\"l\",\"var\",\"guard-exit_$2453\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"raise-syntax-error\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"string-append\"],[\"l\",[\"l\",\"lit\",[\"s\",\"Error expanding macro: \"]],[\"l\",\"app\",[\"l\",\"var\",\"%error-message\"],[\"l\",[\"l\",\"var\",\"e_$2455\"]]]]],[\"l\",\"var\",\"form_$2450\"],[\"l\",\"var\",\"keyword_$2452\"]]]]]],[\"l\",\"e\"],false],[\"l\",[\"l\",\"var\",\"condition_$2454\"]]],[\"l\",\"condition\"],false],[\"l\",\"lambda\",null,false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"call-transformer\"],[\"l\",[\"l\",\"var\",\"transformer_$2449\"],[\"l\",\"var\",\"form_$2450\"],[\"l\",\"var\",\"env_$2451\"]]],null,false]]],[\"l\",\"guard-exit\"],false]]],[\"l\",\"transformer\",\"form\",\"env\",\"keyword\"],false]]"},
+      {core: "[\"l\",\"define\",\"transform\",[\"l\",\"lambda\",[\"l\",\"transformer_$7065\",\"form_$7066\",\"env_$7067\",\"keyword_$7068\"],false,[\"s\",\"transform\"],[\"l\",\"app\",[\"l\",\"library-var\",\"call/cc\",[\"e\",\"scheme\",\"control\"]],[\"l\",[\"l\",\"lambda\",[\"l\",\"guard-exit_$7069\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"library-var\",\"with-exception-handler\",[\"e\",\"scheme\",\"control\"]],[\"l\",[\"l\",\"lambda\",[\"l\",\"condition_$7070\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"e_$7071\"],false,[\"s\",\"let\"],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"%syntax-error?\"],[\"l\",[\"l\",\"var\",\"e_$7071\"]]],[\"l\",\"app\",[\"l\",\"var\",\"guard-exit_$7069\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"raise\"],[\"l\",[\"l\",\"var\",\"e_$7071\"]]]]],[\"l\",\"app\",[\"l\",\"var\",\"guard-exit_$7069\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"raise-syntax-error\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"string-append\"],[\"l\",[\"l\",\"lit\",[\"s\",\"Error expanding macro: \"]],[\"l\",\"app\",[\"l\",\"var\",\"%error-message\"],[\"l\",[\"l\",\"var\",\"e_$7071\"]]]]],[\"l\",\"var\",\"form_$7066\"],[\"l\",\"var\",\"keyword_$7068\"]]]]]],[\"l\",\"e\"],false],[\"l\",[\"l\",\"var\",\"condition_$7070\"]]],[\"l\",\"condition\"],false],[\"l\",\"lambda\",null,false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"call-transformer\"],[\"l\",[\"l\",\"var\",\"transformer_$7065\"],[\"l\",\"var\",\"form_$7066\"],[\"l\",\"var\",\"env_$7067\"]]],null,false]]],[\"l\",\"guard-exit\"],false]]],[\"l\",\"transformer\",\"form\",\"env\",\"keyword\"],false]]"},
       {procedure: "call-transformer"},
       {procedure: "realize!"},
       {procedure: "expand-application"},
@@ -32808,8 +32808,8 @@ export const LIBRARIES = {
       {procedure: "reflecting"},
       {procedure: "define-syntax-rules!"},
       {procedure: "expand-define-macro"},
-      {core: "[\"l\",\"define\",\"transformer-procedure\",[\"l\",\"lambda\",[\"l\",\"made_$2668\",\"name_$2669\",\"form_$2670\",\"keyword_$2671\",\"env_$2672\"],false,[\"s\",\"transformer-procedure\"],[\"l\",\"app\",[\"l\",\"library-var\",\"call/cc\",[\"e\",\"scheme\",\"control\"]],[\"l\",[\"l\",\"lambda\",[\"l\",\"guard-exit_$2673\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"library-var\",\"with-exception-handler\",[\"e\",\"scheme\",\"control\"]],[\"l\",[\"l\",\"lambda\",[\"l\",\"condition_$2674\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"e_$2675\"],false,[\"s\",\"let\"],[\"l\",\"if\",[\"l\",\"lit\",true],[\"l\",\"app\",[\"l\",\"var\",\"guard-exit_$2673\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"raise-syntax-error\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"string-append\"],[\"l\",[\"l\",\"lit\",[\"s\",\"Error evaluating macro transformer for '\"]],[\"l\",\"app\",[\"l\",\"var\",\"symbol->string\"],[\"l\",[\"l\",\"var\",\"name_$2669\"]]],[\"l\",\"lit\",[\"s\",\"': \"]],[\"l\",\"app\",[\"l\",\"var\",\"%error-message\"],[\"l\",[\"l\",\"var\",\"e_$2675\"]]]]],[\"l\",\"var\",\"form_$2670\"],[\"l\",\"var\",\"keyword_$2671\"]]]]],[\"l\",\"app\",[\"l\",\"library-var\",\"raise\",[\"e\",\"scheme\",\"control\"]],[\"l\",[\"l\",\"var\",\"e_$2675\"]]]],[\"l\",\"e\"],false],[\"l\",[\"l\",\"var\",\"condition_$2674\"]]],[\"l\",\"condition\"],false],[\"l\",\"lambda\",null,false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"%evaluate-transformer\"],[\"l\",[\"l\",\"var\",\"made_$2668\"],[\"l\",\"app\",[\"l\",\"var\",\"defining-environment\"],[\"l\",[\"l\",\"var\",\"env_$2672\"]]]]],null,false]]],[\"l\",\"guard-exit\"],false]]],[\"l\",\"made\",\"name\",\"form\",\"keyword\",\"env\"],false]]"},
-      {core: "[\"l\",\"define\",\"apply-transformer\",[\"l\",\"lambda\",[\"l\",\"procedure_$2676\",\"name_$2677\",\"use_$2678\"],false,[\"s\",\"apply-transformer\"],[\"l\",\"app\",[\"l\",\"library-var\",\"call/cc\",[\"e\",\"scheme\",\"control\"]],[\"l\",[\"l\",\"lambda\",[\"l\",\"guard-exit_$2679\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"library-var\",\"with-exception-handler\",[\"e\",\"scheme\",\"control\"]],[\"l\",[\"l\",\"lambda\",[\"l\",\"condition_$2680\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"e_$2681\"],false,[\"s\",\"let\"],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"%syntax-error?\"],[\"l\",[\"l\",\"var\",\"e_$2681\"]]],[\"l\",\"app\",[\"l\",\"var\",\"guard-exit_$2679\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"raise\"],[\"l\",[\"l\",\"var\",\"e_$2681\"]]]]],[\"l\",\"app\",[\"l\",\"var\",\"guard-exit_$2679\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"raise-syntax-error\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"string-append\"],[\"l\",[\"l\",\"lit\",[\"s\",\"Error expanding macro '\"]],[\"l\",\"app\",[\"l\",\"var\",\"symbol->string\"],[\"l\",[\"l\",\"var\",\"name_$2677\"]]],[\"l\",\"lit\",[\"s\",\"': \"]],[\"l\",\"app\",[\"l\",\"var\",\"%error-message\"],[\"l\",[\"l\",\"var\",\"e_$2681\"]]]]],[\"l\",\"var\",\"use_$2678\"],[\"l\",\"var\",\"name_$2677\"]]]]]],[\"l\",\"e\"],false],[\"l\",[\"l\",\"var\",\"condition_$2680\"]]],[\"l\",\"condition\"],false],[\"l\",\"lambda\",null,false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"apply\"],[\"l\",[\"l\",\"var\",\"procedure_$2676\"],[\"l\",\"app\",[\"l\",\"var\",\"cdr\"],[\"l\",[\"l\",\"var\",\"use_$2678\"]]]]],null,false]]],[\"l\",\"guard-exit\"],false]]],[\"l\",\"procedure\",\"name\",\"use\"],false]]"},
+      {core: "[\"l\",\"define\",\"transformer-procedure\",[\"l\",\"lambda\",[\"l\",\"made_$7284\",\"name_$7285\",\"form_$7286\",\"keyword_$7287\",\"env_$7288\"],false,[\"s\",\"transformer-procedure\"],[\"l\",\"app\",[\"l\",\"library-var\",\"call/cc\",[\"e\",\"scheme\",\"control\"]],[\"l\",[\"l\",\"lambda\",[\"l\",\"guard-exit_$7289\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"library-var\",\"with-exception-handler\",[\"e\",\"scheme\",\"control\"]],[\"l\",[\"l\",\"lambda\",[\"l\",\"condition_$7290\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"e_$7291\"],false,[\"s\",\"let\"],[\"l\",\"if\",[\"l\",\"lit\",true],[\"l\",\"app\",[\"l\",\"var\",\"guard-exit_$7289\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"raise-syntax-error\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"string-append\"],[\"l\",[\"l\",\"lit\",[\"s\",\"Error evaluating macro transformer for '\"]],[\"l\",\"app\",[\"l\",\"var\",\"symbol->string\"],[\"l\",[\"l\",\"var\",\"name_$7285\"]]],[\"l\",\"lit\",[\"s\",\"': \"]],[\"l\",\"app\",[\"l\",\"var\",\"%error-message\"],[\"l\",[\"l\",\"var\",\"e_$7291\"]]]]],[\"l\",\"var\",\"form_$7286\"],[\"l\",\"var\",\"keyword_$7287\"]]]]],[\"l\",\"app\",[\"l\",\"library-var\",\"raise\",[\"e\",\"scheme\",\"control\"]],[\"l\",[\"l\",\"var\",\"e_$7291\"]]]],[\"l\",\"e\"],false],[\"l\",[\"l\",\"var\",\"condition_$7290\"]]],[\"l\",\"condition\"],false],[\"l\",\"lambda\",null,false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"%evaluate-transformer\"],[\"l\",[\"l\",\"var\",\"made_$7284\"],[\"l\",\"app\",[\"l\",\"var\",\"defining-environment\"],[\"l\",[\"l\",\"var\",\"env_$7288\"]]]]],null,false]]],[\"l\",\"guard-exit\"],false]]],[\"l\",\"made\",\"name\",\"form\",\"keyword\",\"env\"],false]]"},
+      {core: "[\"l\",\"define\",\"apply-transformer\",[\"l\",\"lambda\",[\"l\",\"procedure_$7292\",\"name_$7293\",\"use_$7294\"],false,[\"s\",\"apply-transformer\"],[\"l\",\"app\",[\"l\",\"library-var\",\"call/cc\",[\"e\",\"scheme\",\"control\"]],[\"l\",[\"l\",\"lambda\",[\"l\",\"guard-exit_$7295\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"library-var\",\"with-exception-handler\",[\"e\",\"scheme\",\"control\"]],[\"l\",[\"l\",\"lambda\",[\"l\",\"condition_$7296\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"e_$7297\"],false,[\"s\",\"let\"],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"%syntax-error?\"],[\"l\",[\"l\",\"var\",\"e_$7297\"]]],[\"l\",\"app\",[\"l\",\"var\",\"guard-exit_$7295\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"raise\"],[\"l\",[\"l\",\"var\",\"e_$7297\"]]]]],[\"l\",\"app\",[\"l\",\"var\",\"guard-exit_$7295\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"raise-syntax-error\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"string-append\"],[\"l\",[\"l\",\"lit\",[\"s\",\"Error expanding macro '\"]],[\"l\",\"app\",[\"l\",\"var\",\"symbol->string\"],[\"l\",[\"l\",\"var\",\"name_$7293\"]]],[\"l\",\"lit\",[\"s\",\"': \"]],[\"l\",\"app\",[\"l\",\"var\",\"%error-message\"],[\"l\",[\"l\",\"var\",\"e_$7297\"]]]]],[\"l\",\"var\",\"use_$7294\"],[\"l\",\"var\",\"name_$7293\"]]]]]],[\"l\",\"e\"],false],[\"l\",[\"l\",\"var\",\"condition_$7296\"]]],[\"l\",\"condition\"],false],[\"l\",\"lambda\",null,false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"apply\"],[\"l\",[\"l\",\"var\",\"procedure_$7292\"],[\"l\",\"app\",[\"l\",\"var\",\"cdr\"],[\"l\",[\"l\",\"var\",\"use_$7294\"]]]]],null,false]]],[\"l\",\"guard-exit\"],false]]],[\"l\",\"procedure\",\"name\",\"use\"],false]]"},
       {procedure: "binding-transformer"},
       {procedure: "define-bindings!"},
       {procedure: "expand-with-macros"},
@@ -32860,7 +32860,7 @@ export const LIBRARIES = {
     declaration: "[\"l\",\"define-library\",[\"l\",\"scheme-js\",\"handlers\"],[\"l\",\"import\",[\"l\",\"scheme\",\"primitives\"],[\"l\",\"scheme\",\"core\"],[\"l\",\"scheme-js\",\"winds\"]],[\"l\",\"export\",\"with-exception-handler\",\"raise\",\"raise-continuable\"],[\"l\",\"include\",[\"s\",\"handlers.scm\"]]]",
     procedures: {
       "raise": {
-        params: ["obj_$2876"],
+        params: ["obj_$7492"],
         rest: null,
         constants: [],
         span: {"filename":"handlers.scm","line":47,"column":1,"endLine":54,"endColumn":68},
@@ -33012,7 +33012,7 @@ export const LIBRARIES = {
         }
       },
       "leave-extents": {
-        params: ["winds_$2880"],
+        params: ["winds_$7496"],
         rest: null,
         constants: [],
         span: {"filename":"handlers.scm","line":75,"column":1,"endLine":81,"endColumn":36},
@@ -33151,9 +33151,9 @@ export const LIBRARIES = {
       }
     },
     restore: [
-      {core: "[\"l\",\"define\",\"with-exception-handler\",[\"l\",\"lambda\",[\"l\",\"handler_$2873\",\"thunk_$2874\"],false,[\"s\",\"with-exception-handler\"],[\"l\",\"seq\",[\"l\",[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"not\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"procedure?\"],[\"l\",[\"l\",\"var\",\"handler_$2873\"]]]]],[\"l\",\"app\",[\"l\",\"var\",\"error\"],[\"l\",[\"l\",\"lit\",[\"s\",\"with-exception-handler: expected procedure\"]],[\"l\",\"var\",\"handler_$2873\"]]],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"not\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"procedure?\"],[\"l\",[\"l\",\"var\",\"thunk_$2874\"]]]]],[\"l\",\"app\",[\"l\",\"var\",\"error\"],[\"l\",[\"l\",\"lit\",[\"s\",\"with-exception-handler: expected procedure\"]],[\"l\",\"var\",\"thunk_$2874\"]]],[\"l\",\"lit\",[\"u\"]]]],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"outer_$2875\"],false,[\"s\",\"let\"],[\"l\",\"app\",[\"l\",\"var\",\"dynamic-wind\"],[\"l\",[\"l\",\"lambda\",null,false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"%set-handlers!\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"cons\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"cons\"],[\"l\",[\"l\",\"var\",\"handler_$2873\"],[\"l\",\"app\",[\"l\",\"var\",\"%winds\"],null]]],[\"l\",\"var\",\"outer_$2875\"]]]]],null,false],[\"l\",\"var\",\"thunk_$2874\"],[\"l\",\"lambda\",null,false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"%set-handlers!\"],[\"l\",[\"l\",\"var\",\"outer_$2875\"]]],null,false]]],[\"l\",\"outer\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"%handlers\"],null]]]]],[\"l\",\"handler\",\"thunk\"],false]]"},
+      {core: "[\"l\",\"define\",\"with-exception-handler\",[\"l\",\"lambda\",[\"l\",\"handler_$7489\",\"thunk_$7490\"],false,[\"s\",\"with-exception-handler\"],[\"l\",\"seq\",[\"l\",[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"not\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"procedure?\"],[\"l\",[\"l\",\"var\",\"handler_$7489\"]]]]],[\"l\",\"app\",[\"l\",\"var\",\"error\"],[\"l\",[\"l\",\"lit\",[\"s\",\"with-exception-handler: expected procedure\"]],[\"l\",\"var\",\"handler_$7489\"]]],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"not\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"procedure?\"],[\"l\",[\"l\",\"var\",\"thunk_$7490\"]]]]],[\"l\",\"app\",[\"l\",\"var\",\"error\"],[\"l\",[\"l\",\"lit\",[\"s\",\"with-exception-handler: expected procedure\"]],[\"l\",\"var\",\"thunk_$7490\"]]],[\"l\",\"lit\",[\"u\"]]]],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"outer_$7491\"],false,[\"s\",\"let\"],[\"l\",\"app\",[\"l\",\"var\",\"dynamic-wind\"],[\"l\",[\"l\",\"lambda\",null,false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"%set-handlers!\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"cons\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"cons\"],[\"l\",[\"l\",\"var\",\"handler_$7489\"],[\"l\",\"app\",[\"l\",\"var\",\"%winds\"],null]]],[\"l\",\"var\",\"outer_$7491\"]]]]],null,false],[\"l\",\"var\",\"thunk_$7490\"],[\"l\",\"lambda\",null,false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"%set-handlers!\"],[\"l\",[\"l\",\"var\",\"outer_$7491\"]]],null,false]]],[\"l\",\"outer\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"%handlers\"],null]]]]],[\"l\",\"handler\",\"thunk\"],false]]"},
       {procedure: "raise"},
-      {core: "[\"l\",\"define\",\"raise-continuable\",[\"l\",\"lambda\",[\"l\",\"obj_$2878\"],false,[\"s\",\"raise-continuable\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"handlers_$2879\"],false,[\"s\",\"let\"],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"null?\"],[\"l\",[\"l\",\"var\",\"handlers_$2879\"]]],[\"l\",\"app\",[\"l\",\"var\",\"%raise-unhandled\"],[\"l\",[\"l\",\"var\",\"obj_$2878\"]]],[\"l\",\"app\",[\"l\",\"var\",\"dynamic-wind\"],[\"l\",[\"l\",\"lambda\",null,false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"%set-handlers!\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"cdr\"],[\"l\",[\"l\",\"var\",\"handlers_$2879\"]]]]],null,false],[\"l\",\"lambda\",null,false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"app\",[\"l\",\"var\",\"caar\"],[\"l\",[\"l\",\"var\",\"handlers_$2879\"]]],[\"l\",[\"l\",\"var\",\"obj_$2878\"]]],null,false],[\"l\",\"lambda\",null,false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"%set-handlers!\"],[\"l\",[\"l\",\"var\",\"handlers_$2879\"]]],null,false]]]],[\"l\",\"handlers\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"%handlers\"],null]]],[\"l\",\"obj\"],false]]"},
+      {core: "[\"l\",\"define\",\"raise-continuable\",[\"l\",\"lambda\",[\"l\",\"obj_$7494\"],false,[\"s\",\"raise-continuable\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"handlers_$7495\"],false,[\"s\",\"let\"],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"null?\"],[\"l\",[\"l\",\"var\",\"handlers_$7495\"]]],[\"l\",\"app\",[\"l\",\"var\",\"%raise-unhandled\"],[\"l\",[\"l\",\"var\",\"obj_$7494\"]]],[\"l\",\"app\",[\"l\",\"var\",\"dynamic-wind\"],[\"l\",[\"l\",\"lambda\",null,false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"%set-handlers!\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"cdr\"],[\"l\",[\"l\",\"var\",\"handlers_$7495\"]]]]],null,false],[\"l\",\"lambda\",null,false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"app\",[\"l\",\"var\",\"caar\"],[\"l\",[\"l\",\"var\",\"handlers_$7495\"]]],[\"l\",[\"l\",\"var\",\"obj_$7494\"]]],null,false],[\"l\",\"lambda\",null,false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"%set-handlers!\"],[\"l\",[\"l\",\"var\",\"handlers_$7495\"]]],null,false]]]],[\"l\",\"handlers\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"%handlers\"],null]]],[\"l\",\"obj\"],false]]"},
       {procedure: "leave-extents"},
       {core: "[\"l\",\"app\",[\"l\",\"var\",\"%set-error-raiser!\"],[\"l\",[\"l\",\"var\",\"raise\"]]]"}
     ]
@@ -33221,7 +33221,7 @@ export const LIBRARIES = {
     declaration: "[\"l\",\"define-library\",[\"l\",\"scheme-js\",\"library-system\"],[\"l\",\"import\",[\"l\",\"scheme\",\"primitives\"],[\"l\",\"scheme\",\"core\"],[\"l\",\"scheme\",\"control\"]],[\"l\",\"export\",\"parse-define-library\",\"library-definition?\",\"library-definition-name\",\"library-definition-exports\",\"library-definition-imports\",\"library-definition-body\",\"library-definition-includes\",\"library-definition-includes-ci\",\"library-definition-declaration-files\",\"parse-import-set\",\"import-set?\",\"import-set-library-name\",\"import-set-steps\",\"imported-name\",\"requirement-met?\",\"standard-features\",\"registry-requirement-met?\",\"library-key\",\"make-library-registry\",\"library-registry?\",\"add-feature!\",\"registry-features\",\"registry-feature-list\",\"registry-resolver\",\"set-registry-resolver!\",\"registry-load-hook\",\"set-registry-load-hook!\",\"registry-restorer\",\"set-registry-restorer!\",\"registered-exports\",\"registered-environment\",\"register-exports!\",\"registered-keys\",\"clear-registry!\",\"make-loader\",\"registry-loader\",\"loader-registry\",\"load-library\",\"define-library!\",\"import-sets!\",\"import-into!\",\"syntactic-keyword?\",\"program-parts\",\"make-process-libraries\",\"process-libraries?\",\"enter-process-library!\",\"registry-process\",\"set-registry-process!\",\"make-debugged-programs\",\"record-compiled-over!\",\"compiled-over?\",\"interpret-compiled-over!\",\"switch-back-to-closure!\",\"files-wanted\",\"definition-files-wanted\",\"define-library-parts\"],[\"l\",\"include\",[\"s\",\"library_system.scm\"]]]",
     procedures: {
       "append-each": {
-        params: ["f_$2887","xs_$2888"],
+        params: ["f_$7503","xs_$7504"],
         rest: null,
         constants: [],
         span: {"filename":"library_system.scm","line":40,"column":1,"endLine":44,"endColumn":53},
@@ -33340,7 +33340,7 @@ export const LIBRARIES = {
         }
       },
       "all?": {
-        params: ["ok?_$2892","xs_$2893"],
+        params: ["ok?_$7508","xs_$7509"],
         rest: null,
         constants: [],
         span: {"filename":"library_system.scm","line":53,"column":1,"endLine":54,"endColumn":60},
@@ -33424,7 +33424,7 @@ export const LIBRARIES = {
         }
       },
       "some?": {
-        params: ["ok?_$2895","xs_$2896"],
+        params: ["ok?_$7511","xs_$7512"],
         rest: null,
         constants: [],
         span: {"filename":"library_system.scm","line":63,"column":1,"endLine":64,"endColumn":70},
@@ -33521,7 +33521,7 @@ export const LIBRARIES = {
         }
       },
       "fold": {
-        params: ["kons_$2898","knil_$2899","xs_$2900"],
+        params: ["kons_$7514","knil_$7515","xs_$7516"],
         rest: null,
         constants: [],
         span: {"filename":"library_system.scm","line":75,"column":1,"endLine":76,"endColumn":66},
@@ -33595,7 +33595,7 @@ export const LIBRARIES = {
         }
       },
       "requirement-met?": {
-        params: ["requirement_$2901","features_$2902","library-available?_$2903"],
+        params: ["requirement_$7517","features_$7518","library-available?_$7519"],
         rest: null,
         constants: [intern("and"), intern("or"), intern("not"), intern("library"), intern("and"), intern("or"), intern("not"), intern("library"), {library: ["scheme","control"]}],
         span: {"filename":"library_system.scm","line":92,"column":1,"endLine":108,"endColumn":25},
@@ -33957,7 +33957,7 @@ export const LIBRARIES = {
         }
       },
       "parse-import-set": {
-        params: ["spec_$2906"],
+        params: ["spec_$7522"],
         rest: null,
         constants: [new Cons(intern("only"), new Cons(intern("except"), new Cons(intern("prefix"), new Cons(intern("rename"), null)))), new Cons(intern("only"), new Cons(intern("except"), new Cons(intern("prefix"), new Cons(intern("rename"), null))))],
         span: {"filename":"library_system.scm","line":137,"column":1,"endLine":145,"endColumn":35},
@@ -34236,7 +34236,7 @@ export const LIBRARIES = {
         }
       },
       "import-filter": {
-        params: ["kind_$2908","args_$2909"],
+        params: ["kind_$7524","args_$7525"],
         rest: null,
         constants: [intern("only"), intern("except"), intern("prefix"), intern("prefix"), intern("rename"), intern("rename"), intern("only"), intern("except"), intern("prefix"), intern("prefix"), intern("rename"), intern("rename"), {library: ["scheme","control"]}],
         span: {"filename":"library_system.scm","line":153,"column":1,"endLine":157,"endColumn":101},
@@ -34391,7 +34391,7 @@ export const LIBRARIES = {
         }
       },
       "imported-name": {
-        params: ["name_$2912","steps_$2913"],
+        params: ["name_$7528","steps_$7529"],
         rest: null,
         constants: [],
         span: {"filename":"library_system.scm","line":166,"column":1,"endLine":169,"endColumn":78},
@@ -34479,7 +34479,7 @@ export const LIBRARIES = {
         }
       },
       "filtered-name": {
-        params: ["step_$2914","name_$2915"],
+        params: ["step_$7530","name_$7531"],
         rest: null,
         constants: [intern("only"), intern("except"), intern("prefix"), intern("rename"), intern("only"), intern("except"), intern("prefix"), intern("rename"), {library: ["scheme","control"]}],
         span: {"filename":"library_system.scm","line":177,"column":1,"endLine":182,"endColumn":93},
@@ -34725,7 +34725,7 @@ export const LIBRARIES = {
         }
       },
       "parse-define-library": {
-        params: ["form_$2918","met?_$2919"],
+        params: ["form_$7534","met?_$7535"],
         rest: null,
         constants: [intern("define-library"), intern("define-library")],
         span: {"filename":"library_system.scm","line":220,"column":1,"endLine":225,"endColumn":53},
@@ -34899,7 +34899,7 @@ export const LIBRARIES = {
         }
       },
       "parse-declarations": {
-        params: ["name_$2920","declarations_$2921","met?_$2922"],
+        params: ["name_$7536","declarations_$7537","met?_$7538"],
         rest: null,
         constants: [intern("export"), intern("import"), intern("begin"), intern("include"), intern("include-ci"), intern("include-library-declarations"), intern("export"), intern("import"), intern("begin"), intern("include"), intern("include-ci"), intern("include-library-declarations")],
         span: {"filename":"library_system.scm","line":236,"column":1,"endLine":247,"endColumn":50},
@@ -35159,7 +35159,7 @@ export const LIBRARIES = {
         }
       },
       "filter-kind": {
-        params: ["kind_$2926","declarations_$2927"],
+        params: ["kind_$7542","declarations_$7543"],
         rest: null,
         constants: [],
         span: {"filename":"library_system.scm","line":255,"column":1,"endLine":256,"endColumn":80},
@@ -35212,7 +35212,7 @@ export const LIBRARIES = {
         }
       },
       "decided-declarations": {
-        params: ["declarations_$2929","met?_$2930"],
+        params: ["declarations_$7545","met?_$7546"],
         rest: null,
         constants: [intern("cond-expand"), new Cons(intern("export"), new Cons(intern("import"), new Cons(intern("begin"), new Cons(intern("include"), new Cons(intern("include-ci"), new Cons(intern("include-library-declarations"), null)))))), intern("cond-expand"), new Cons(intern("export"), new Cons(intern("import"), new Cons(intern("begin"), new Cons(intern("include"), new Cons(intern("include-ci"), new Cons(intern("include-library-declarations"), null))))))],
         span: {"filename":"library_system.scm","line":267,"column":1,"endLine":276,"endColumn":19},
@@ -35399,7 +35399,7 @@ export const LIBRARIES = {
         }
       },
       "chosen-clause": {
-        params: ["clauses_$2932","met?_$2933"],
+        params: ["clauses_$7548","met?_$7549"],
         rest: null,
         constants: [intern("else"), intern("else")],
         span: {"filename":"library_system.scm","line":285,"column":1,"endLine":288,"endColumn":52},
@@ -35536,7 +35536,7 @@ export const LIBRARIES = {
         }
       },
       "export-specs": {
-        params: ["declaration_$2935"],
+        params: ["declaration_$7551"],
         rest: null,
         constants: [intern("rename"), intern("rename")],
         span: {"filename":"library_system.scm","line":296,"column":1,"endLine":303,"endColumn":27},
@@ -35785,7 +35785,7 @@ export const LIBRARIES = {
         }
       },
       "name-strings": {
-        params: ["name_$2937"],
+        params: ["name_$7553"],
         rest: null,
         constants: [],
         span: {"filename":"library_system.scm","line":315,"column":1,"endLine":322,"endColumn":14},
@@ -35983,7 +35983,7 @@ export const LIBRARIES = {
         }
       },
       "library-key": {
-        params: ["name_$2939"],
+        params: ["name_$7555"],
         rest: null,
         constants: [],
         span: {"filename":"library_system.scm","line":332,"column":1,"endLine":333,"endColumn":36},
@@ -36037,7 +36037,7 @@ export const LIBRARIES = {
         }
       },
       "library-path": {
-        params: ["name_$2940"],
+        params: ["name_$7556"],
         rest: null,
         constants: [],
         span: {"filename":"library_system.scm","line":341,"column":1,"endLine":342,"endColumn":36},
@@ -36091,7 +36091,7 @@ export const LIBRARIES = {
         }
       },
       "include-path": {
-        params: ["name_$2941","file_$2942"],
+        params: ["name_$7557","file_$7558"],
         rest: null,
         constants: [],
         span: {"filename":"library_system.scm","line":354,"column":1,"endLine":358,"endColumn":49},
@@ -36214,7 +36214,7 @@ export const LIBRARIES = {
         }
       },
       "joined": {
-        params: ["strings_$2945","separator_$2946"],
+        params: ["strings_$7561","separator_$7562"],
         rest: null,
         constants: [],
         span: {"filename":"library_system.scm","line":366,"column":1,"endLine":369,"endColumn":81},
@@ -36291,7 +36291,7 @@ export const LIBRARIES = {
         }
       },
       "make-library-registry": {
-        params: ["resolver_$2947","load-hook_$2948","features_$2949"],
+        params: ["resolver_$7563","load-hook_$7564","features_$7565"],
         rest: null,
         constants: [intern("eq"), intern("eq")],
         span: {"filename":"library_system.scm","line":442,"column":1,"endLine":443,"endColumn":80},
@@ -36345,7 +36345,7 @@ export const LIBRARIES = {
         }
       },
       "standard-features": {
-        params: ["host_$2950"],
+        params: ["host_$7566"],
         rest: null,
         constants: [intern("r7rs"), intern("scheme-js"), intern("exact-closed"), intern("ratios"), intern("ieee-float"), intern("full-unicode"), intern("r7rs"), intern("scheme-js"), intern("exact-closed"), intern("ratios"), intern("ieee-float"), intern("full-unicode")],
         span: {"filename":"library_system.scm","line":451,"column":1,"endLine":452,"endColumn":80},
@@ -36375,7 +36375,7 @@ export const LIBRARIES = {
         }
       },
       "registry-feature-list": {
-        params: ["registry_$2951"],
+        params: ["registry_$7567"],
         rest: null,
         constants: [],
         span: {"filename":"library_system.scm","line":461,"column":1,"endLine":462,"endColumn":44},
@@ -36412,7 +36412,7 @@ export const LIBRARIES = {
         }
       },
       "add-feature!": {
-        params: ["registry_$2952","feature_$2953"],
+        params: ["registry_$7568","feature_$7569"],
         rest: null,
         constants: [],
         span: {"filename":"library_system.scm","line":469,"column":1,"endLine":471,"endColumn":95},
@@ -36530,7 +36530,7 @@ export const LIBRARIES = {
         }
       },
       "registered-library": {
-        params: ["registry_$2954","key_$2955"],
+        params: ["registry_$7570","key_$7571"],
         rest: null,
         constants: [],
         span: {"filename":"library_system.scm","line":479,"column":1,"endLine":481,"endColumn":30},
@@ -36599,7 +36599,7 @@ export const LIBRARIES = {
         }
       },
       "registered-exports": {
-        params: ["registry_$2957","key_$2958"],
+        params: ["registry_$7573","key_$7574"],
         rest: null,
         constants: [],
         span: {"filename":"library_system.scm","line":489,"column":1,"endLine":491,"endColumn":46},
@@ -36663,7 +36663,7 @@ export const LIBRARIES = {
         }
       },
       "registered-environment": {
-        params: ["registry_$2960","key_$2961"],
+        params: ["registry_$7576","key_$7577"],
         rest: null,
         constants: [],
         span: {"filename":"library_system.scm","line":499,"column":1,"endLine":501,"endColumn":50},
@@ -36727,7 +36727,7 @@ export const LIBRARIES = {
         }
       },
       "register-library!": {
-        params: ["registry_$2963","key_$2964","library_$2965"],
+        params: ["registry_$7579","key_$7580","library_$7581"],
         rest: null,
         constants: [],
         span: {"filename":"library_system.scm","line":509,"column":1,"endLine":513,"endColumn":102},
@@ -36810,7 +36810,7 @@ export const LIBRARIES = {
         }
       },
       "register-exports!": {
-        params: ["registry_$2967","key_$2968","exports_$2969","environment_$2970"],
+        params: ["registry_$7583","key_$7584","exports_$7585","environment_$7586"],
         rest: null,
         constants: [],
         span: {"filename":"library_system.scm","line":522,"column":1,"endLine":523,"endColumn":71},
@@ -36847,7 +36847,7 @@ export const LIBRARIES = {
         }
       },
       "registered-keys": {
-        params: ["registry_$2971"],
+        params: ["registry_$7587"],
         rest: null,
         constants: [],
         span: {"filename":"library_system.scm","line":530,"column":1,"endLine":531,"endColumn":53},
@@ -36911,7 +36911,7 @@ export const LIBRARIES = {
         }
       },
       "clear-registry!": {
-        params: ["registry_$2972"],
+        params: ["registry_$7588"],
         rest: null,
         constants: [],
         span: {"filename":"library_system.scm","line":537,"column":1,"endLine":538,"endColumn":42},
@@ -36942,7 +36942,7 @@ export const LIBRARIES = {
         }
       },
       "registry-loader": {
-        params: ["registry_$2973","base-environment_$2974","evaluate_$2975"],
+        params: ["registry_$7589","base-environment_$7590","evaluate_$7591"],
         rest: null,
         constants: [],
         span: {"filename":"library_system.scm","line":573,"column":1,"endLine":580,"endColumn":26},
@@ -37071,7 +37071,7 @@ export const LIBRARIES = {
         }
       },
       "feature-test": {
-        params: ["loader_$2981"],
+        params: ["loader_$7597"],
         rest: null,
         constants: [],
         span: {"filename":"library_system.scm","line":588,"column":1,"endLine":592,"endColumn":74},
@@ -37133,7 +37133,7 @@ export const LIBRARIES = {
         }
       },
       "registry-requirement-met?": {
-        params: ["registry_$2984","requirement_$2985"],
+        params: ["registry_$7600","requirement_$7601"],
         rest: null,
         constants: [],
         span: {"filename":"library_system.scm","line":601,"column":1,"endLine":602,"endColumn":65},
@@ -37206,7 +37206,7 @@ export const LIBRARIES = {
         }
       },
       "first-define-library": {
-        params: ["forms_$2995"],
+        params: ["forms_$7611"],
         rest: null,
         constants: [intern("define-library"), intern("define-library")],
         span: {"filename":"library_system.scm","line":631,"column":1,"endLine":634,"endColumn":52},
@@ -37310,7 +37310,7 @@ export const LIBRARIES = {
         }
       },
       "resolve-included": {
-        params: ["loader_$2996","name_$2997","file_$2998"],
+        params: ["loader_$7612","name_$7613","file_$7614"],
         rest: null,
         constants: [],
         span: {"filename":"library_system.scm","line":651,"column":1,"endLine":652,"endColumn":74},
@@ -37386,7 +37386,7 @@ export const LIBRARIES = {
         }
       },
       "read-library-file": {
-        params: ["loader_$2999","path_$3000","filename_$3001","fold-case?_$3002"],
+        params: ["loader_$7615","path_$7616","filename_$7617","fold-case?_$7618"],
         rest: null,
         constants: [],
         span: {"filename":"library_system.scm","line":662,"column":1,"endLine":663,"endColumn":75},
@@ -37444,7 +37444,7 @@ export const LIBRARIES = {
         }
       },
       "read-included-file": {
-        params: ["loader_$3003","name_$3004","file_$3005","fold-case?_$3006"],
+        params: ["loader_$7619","name_$7620","file_$7621","fold-case?_$7622"],
         rest: null,
         constants: [],
         span: {"filename":"library_system.scm","line":673,"column":1,"endLine":674,"endColumn":96},
@@ -37518,7 +37518,7 @@ export const LIBRARIES = {
         }
       },
       "read-resolved": {
-        params: ["source_$3007","path_$3008","filename_$3009","fold-case?_$3010"],
+        params: ["source_$7623","path_$7624","filename_$7625","fold-case?_$7626"],
         rest: null,
         constants: [],
         span: {"filename":"library_system.scm","line":685,"column":1,"endLine":688,"endColumn":44},
@@ -37615,7 +37615,7 @@ export const LIBRARIES = {
         }
       },
       "load-library": {
-        params: ["loader_$3011","name_$3012"],
+        params: ["loader_$7627","name_$7628"],
         rest: null,
         constants: [],
         span: {"filename":"library_system.scm","line":701,"column":1,"endLine":720,"endColumn":44},
@@ -38158,7 +38158,7 @@ export const LIBRARIES = {
         }
       },
       "restoring": {
-        params: ["loader_$3023","name_$3024","path_$3025"],
+        params: ["loader_$7639","name_$7640","path_$7641"],
         rest: null,
         constants: [],
         span: {"filename":"library_system.scm","line":737,"column":1,"endLine":744,"endColumn":109},
@@ -38346,7 +38346,7 @@ export const LIBRARIES = {
         }
       },
       "define-library!": {
-        params: ["loader_$3029","form_$3030"],
+        params: ["loader_$7645","form_$7646"],
         rest: null,
         constants: [],
         span: {"filename":"library_system.scm","line":754,"column":1,"endLine":755,"endColumn":104},
@@ -38444,7 +38444,7 @@ export const LIBRARIES = {
         }
       },
       "evaluate-definition!": {
-        params: ["loader_$3031","definition_$3032","restoring_$3033"],
+        params: ["loader_$7647","definition_$7648","restoring_$7649"],
         rest: null,
         constants: [intern("procedure"), intern("procedure")],
         span: {"filename":"library_system.scm","line":774,"column":1,"endLine":790,"endColumn":17},
@@ -38885,7 +38885,7 @@ export const LIBRARIES = {
         }
       },
       "definitions-exports": {
-        params: ["env_$3043","definitions_$3044"],
+        params: ["env_$7659","definitions_$7660"],
         rest: null,
         constants: [],
         span: {"filename":"library_system.scm","line":799,"column":1,"endLine":801,"endColumn":62},
@@ -38995,7 +38995,7 @@ export const LIBRARIES = {
         }
       },
       "declared-definitions": {
-        params: ["loader_$3046","name_$3047","definition_$3048"],
+        params: ["loader_$7662","name_$7663","definition_$7664"],
         rest: null,
         constants: [],
         span: {"filename":"library_system.scm","line":812,"column":1,"endLine":818,"endColumn":56},
@@ -39143,7 +39143,7 @@ export const LIBRARIES = {
         }
       },
       "body-forms": {
-        params: ["loader_$3051","name_$3052","definition_$3053"],
+        params: ["loader_$7667","name_$7668","definition_$7669"],
         rest: null,
         constants: [],
         span: {"filename":"library_system.scm","line":828,"column":1,"endLine":833,"endColumn":84},
@@ -39303,7 +39303,7 @@ export const LIBRARIES = {
         }
       },
       "export-value": {
-        params: ["env_$3056","internal_$3057"],
+        params: ["env_$7672","internal_$7673"],
         rest: null,
         constants: [],
         span: {"filename":"library_system.scm","line":845,"column":1,"endLine":853,"endColumn":52},
@@ -39541,7 +39541,7 @@ export const LIBRARIES = {
         }
       },
       "import!": {
-        params: ["loader_$3062","env_$3063","spec_$3064"],
+        params: ["loader_$7678","env_$7679","spec_$7680"],
         rest: null,
         constants: [],
         span: {"filename":"library_system.scm","line":866,"column":1,"endLine":867,"endColumn":99},
@@ -39607,7 +39607,7 @@ export const LIBRARIES = {
         }
       },
       "import-sets!": {
-        params: ["loader_$3065","env_$3066","specs_$3067"],
+        params: ["loader_$7681","env_$7682","specs_$7683"],
         rest: null,
         constants: [],
         span: {"filename":"library_system.scm","line":875,"column":1,"endLine":876,"endColumn":81},
@@ -39686,7 +39686,7 @@ export const LIBRARIES = {
         }
       },
       "program-parts": {
-        params: ["forms_$3069"],
+        params: ["forms_$7685"],
         rest: null,
         constants: [intern("import"), intern("import")],
         span: {"filename":"library_system.scm","line":886,"column":1,"endLine":890,"endColumn":25},
@@ -39857,7 +39857,7 @@ export const LIBRARIES = {
         }
       },
       "import-into!": {
-        params: ["env_$3071","exports_$3072","steps_$3073"],
+        params: ["env_$7687","exports_$7688","steps_$7689"],
         rest: null,
         constants: [],
         span: {"filename":"library_system.scm","line":904,"column":1,"endLine":916,"endColumn":25},
@@ -40033,7 +40033,7 @@ export const LIBRARIES = {
         }
       },
       "shadow-macro!": {
-        params: ["scope_$3079","name_$3080"],
+        params: ["scope_$7695","name_$7696"],
         rest: null,
         constants: [],
         span: {"filename":"library_system.scm","line":927,"column":1,"endLine":930,"endColumn":45},
@@ -40130,7 +40130,7 @@ export const LIBRARIES = {
         }
       },
       "make-process-libraries": {
-        params: ["base-environment_$3082","evaluate_$3083","tables_$3084","primitives_$3085"],
+        params: ["base-environment_$7698","evaluate_$7699","tables_$7700","primitives_$7701"],
         rest: null,
         constants: [intern("eq"), intern("eq")],
         span: {"filename":"library_system.scm","line":995,"column":1,"endLine":1000,"endColumn":62},
@@ -40268,7 +40268,7 @@ export const LIBRARIES = {
         }
       },
       "enter-process-library!": {
-        params: ["process_$3089","form_$3090","env_$3091"],
+        params: ["process_$7705","form_$7706","env_$7707"],
         rest: null,
         constants: [],
         span: {"filename":"library_system.scm","line":1012,"column":1,"endLine":1017,"endColumn":107},
@@ -40449,7 +40449,7 @@ export const LIBRARIES = {
         }
       },
       "process-library": {
-        params: ["loader_$3096","definition_$3097","table_$3098","restoring_$3099"],
+        params: ["loader_$7712","definition_$7713","table_$7714","restoring_$7715"],
         rest: null,
         constants: [],
         span: {"filename":"library_system.scm","line":1032,"column":1,"endLine":1049,"endColumn":32},
@@ -40832,7 +40832,7 @@ export const LIBRARIES = {
         }
       },
       "process-loader": {
-        params: ["process_$3109","loader_$3110"],
+        params: ["process_$7725","loader_$7726"],
         rest: null,
         constants: [],
         span: {"filename":"library_system.scm","line":1059,"column":1,"endLine":1061,"endColumn":79},
@@ -40883,7 +40883,7 @@ export const LIBRARIES = {
         }
       },
       "process-import?": {
-        params: ["process_$3111","registry_$3112","spec_$3113"],
+        params: ["process_$7727","registry_$7728","spec_$7729"],
         rest: null,
         constants: [],
         span: {"filename":"library_system.scm","line":1072,"column":1,"endLine":1077,"endColumn":94},
@@ -41052,7 +41052,7 @@ export const LIBRARIES = {
         }
       },
       "chooses-interpreter-primitive?": {
-        params: ["spec_$3116"],
+        params: ["spec_$7732"],
         rest: null,
         constants: [],
         span: {"filename":"library_system.scm","line":1098,"column":1,"endLine":1101,"endColumn":86},
@@ -41146,7 +41146,7 @@ export const LIBRARIES = {
         }
       },
       "record-compiled-over!": {
-        params: ["registry_$3119","debugged_$3120","compiled_$3121","env_$3122"],
+        params: ["registry_$7735","debugged_$7736","compiled_$7737","env_$7738"],
         rest: null,
         constants: [],
         span: {"filename":"library_system.scm","line":1155,"column":1,"endLine":1162,"endColumn":31},
@@ -41323,7 +41323,7 @@ export const LIBRARIES = {
         }
       },
       "chosen?": {
-        params: ["which_$3127","closure_$3128"],
+        params: ["which_$7743","closure_$7744"],
         rest: null,
         constants: [],
         span: {"filename":"library_system.scm","line":1168,"column":1,"endLine":1169,"endColumn":67},
@@ -41403,7 +41403,7 @@ export const LIBRARIES = {
         }
       },
       "compiled-over?": {
-        params: ["registry_$3130","procedure_$3131"],
+        params: ["registry_$7746","procedure_$7747"],
         rest: null,
         constants: [],
         span: {"filename":"library_system.scm","line":1177,"column":1,"endLine":1178,"endColumn":71},
@@ -41440,7 +41440,7 @@ export const LIBRARIES = {
         }
       },
       "interpret-compiled-over!": {
-        params: ["registry_$3132","debugged_$3133","which_$3134","program_$3135"],
+        params: ["registry_$7748","debugged_$7749","which_$7750","program_$7751"],
         rest: null,
         constants: [],
         span: {"filename":"library_system.scm","line":1200,"column":1,"endLine":1219,"endColumn":72},
@@ -41901,7 +41901,7 @@ export const LIBRARIES = {
         }
       },
       "switch-back-to-closure!": {
-        params: ["registry_$3145","debugged_$3146","twin_$3147"],
+        params: ["registry_$7761","debugged_$7762","twin_$7763"],
         rest: null,
         constants: [],
         span: {"filename":"library_system.scm","line":1235,"column":1,"endLine":1246,"endColumn":18},
@@ -42102,7 +42102,7 @@ export const LIBRARIES = {
         }
       },
       "files-wanted": {
-        params: ["loader_$3152","name_$3153"],
+        params: ["loader_$7768","name_$7769"],
         rest: null,
         constants: [],
         span: {"filename":"library_system.scm","line":1280,"column":1,"endLine":1281,"endColumn":76},
@@ -42168,7 +42168,7 @@ export const LIBRARIES = {
         }
       },
       "definition-files-wanted": {
-        params: ["loader_$3154","form_$3155"],
+        params: ["loader_$7770","form_$7771"],
         rest: null,
         constants: [],
         span: {"filename":"library_system.scm","line":1290,"column":1,"endLine":1293,"endColumn":70},
@@ -42283,7 +42283,7 @@ export const LIBRARIES = {
         }
       },
       "library-wants": {
-        params: ["loader_$3157","name_$3158","found_$3159"],
+        params: ["loader_$7773","name_$7774","found_$7775"],
         rest: null,
         constants: [intern("define-library"), intern("define-library")],
         span: {"filename":"library_system.scm","line":1302,"column":1,"endLine":1313,"endColumn":29},
@@ -42641,7 +42641,7 @@ export const LIBRARIES = {
         }
       },
       "definition-wants": {
-        params: ["loader_$3165","name_$3166","definition_$3167","found_$3168"],
+        params: ["loader_$7781","name_$7782","definition_$7783","found_$7784"],
         rest: null,
         constants: [],
         span: {"filename":"library_system.scm","line":1325,"column":1,"endLine":1341,"endColumn":87},
@@ -43060,7 +43060,7 @@ export const LIBRARIES = {
         }
       },
       "at-hand?": {
-        params: ["loader_$3178","path_$3179"],
+        params: ["loader_$7794","path_$7795"],
         rest: null,
         constants: [],
         span: {"filename":"library_system.scm","line":1349,"column":1,"endLine":1350,"endColumn":44},
@@ -43116,7 +43116,7 @@ export const LIBRARIES = {
         }
       },
       "want": {
-        params: ["path_$3180","found_$3181"],
+        params: ["path_$7796","found_$7797"],
         rest: null,
         constants: [],
         span: {"filename":"library_system.scm","line":1358,"column":1,"endLine":1361,"endColumn":72},
@@ -43197,7 +43197,7 @@ export const LIBRARIES = {
         }
       },
       "define-library-parts": {
-        params: ["registry_$3182","form_$3183"],
+        params: ["registry_$7798","form_$7799"],
         rest: null,
         constants: [],
         span: {"filename":"library_system.scm","line":1373,"column":1,"endLine":1381,"endColumn":63},
@@ -43398,7 +43398,7 @@ export const LIBRARIES = {
       {procedure: "registry-loader"},
       {procedure: "feature-test"},
       {procedure: "registry-requirement-met?"},
-      {core: "[\"l\",\"define\",\"library-available?\",[\"l\",\"lambda\",[\"l\",\"loader_$2986\",\"name_$2987\"],false,[\"s\",\"library-available?\"],[\"l\",\"app\",[\"l\",\"library-var\",\"call/cc\",[\"e\",\"scheme\",\"control\"]],[\"l\",[\"l\",\"lambda\",[\"l\",\"guard-exit_$2988\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"library-var\",\"with-exception-handler\",[\"e\",\"scheme\",\"control\"]],[\"l\",[\"l\",\"lambda\",[\"l\",\"condition_$2989\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"condition_$2990\"],false,[\"s\",\"let\"],[\"l\",\"app\",[\"l\",\"var\",\"guard-exit_$2988\"],[\"l\",[\"l\",\"lit\",false]]],[\"l\",\"condition\"],false],[\"l\",[\"l\",\"var\",\"condition_$2989\"]]],[\"l\",\"condition\"],false],[\"l\",\"lambda\",null,false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"key_$2991\"],false,[\"s\",\"let\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"x_$2992\"],false,[\"s\",\"let\"],[\"l\",\"if\",[\"l\",\"var\",\"x_$2992\"],[\"l\",\"var\",\"x_$2992\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"source_$2993\"],false,[\"s\",\"let\"],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"string?\"],[\"l\",[\"l\",\"var\",\"source_$2993\"]]],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"form_$2994\"],false,[\"s\",\"let\"],[\"l\",\"if\",[\"l\",\"var\",\"form_$2994\"],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"pair?\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"cdr\"],[\"l\",[\"l\",\"var\",\"form_$2994\"]]]]],[\"l\",\"app\",[\"l\",\"var\",\"equal?\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"library-key\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"cadr\"],[\"l\",[\"l\",\"var\",\"form_$2994\"]]]]],[\"l\",\"var\",\"key_$2991\"]]],[\"l\",\"lit\",false]],[\"l\",\"lit\",false]],[\"l\",\"form\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"first-define-library\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"%read-forms\"],[\"l\",[\"l\",\"var\",\"source_$2993\"],[\"l\",\"lit\",false],[\"l\",\"lit\",false]]]]]]],[\"l\",\"lit\",false]],[\"l\",\"source\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"app\",[\"l\",\"var\",\"loader-resolve\"],[\"l\",[\"l\",\"var\",\"loader_$2986\"]]],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"name-strings\"],[\"l\",[\"l\",\"var\",\"name_$2987\"]]]]]]]],[\"l\",\"x\"],false],[\"l\",[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"registered-library\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"loader-registry\"],[\"l\",[\"l\",\"var\",\"loader_$2986\"]]],[\"l\",\"var\",\"key_$2991\"]]],[\"l\",\"lit\",true],[\"l\",\"lit\",false]]]],[\"l\",\"key\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"library-key\"],[\"l\",[\"l\",\"var\",\"name_$2987\"]]]]],null,false]]],[\"l\",\"guard-exit\"],false]]],[\"l\",\"loader\",\"name\"],false]]"},
+      {core: "[\"l\",\"define\",\"library-available?\",[\"l\",\"lambda\",[\"l\",\"loader_$7602\",\"name_$7603\"],false,[\"s\",\"library-available?\"],[\"l\",\"app\",[\"l\",\"library-var\",\"call/cc\",[\"e\",\"scheme\",\"control\"]],[\"l\",[\"l\",\"lambda\",[\"l\",\"guard-exit_$7604\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"library-var\",\"with-exception-handler\",[\"e\",\"scheme\",\"control\"]],[\"l\",[\"l\",\"lambda\",[\"l\",\"condition_$7605\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"condition_$7606\"],false,[\"s\",\"let\"],[\"l\",\"app\",[\"l\",\"var\",\"guard-exit_$7604\"],[\"l\",[\"l\",\"lit\",false]]],[\"l\",\"condition\"],false],[\"l\",[\"l\",\"var\",\"condition_$7605\"]]],[\"l\",\"condition\"],false],[\"l\",\"lambda\",null,false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"key_$7607\"],false,[\"s\",\"let\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"x_$7608\"],false,[\"s\",\"let\"],[\"l\",\"if\",[\"l\",\"var\",\"x_$7608\"],[\"l\",\"var\",\"x_$7608\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"source_$7609\"],false,[\"s\",\"let\"],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"string?\"],[\"l\",[\"l\",\"var\",\"source_$7609\"]]],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"form_$7610\"],false,[\"s\",\"let\"],[\"l\",\"if\",[\"l\",\"var\",\"form_$7610\"],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"pair?\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"cdr\"],[\"l\",[\"l\",\"var\",\"form_$7610\"]]]]],[\"l\",\"app\",[\"l\",\"var\",\"equal?\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"library-key\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"cadr\"],[\"l\",[\"l\",\"var\",\"form_$7610\"]]]]],[\"l\",\"var\",\"key_$7607\"]]],[\"l\",\"lit\",false]],[\"l\",\"lit\",false]],[\"l\",\"form\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"first-define-library\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"%read-forms\"],[\"l\",[\"l\",\"var\",\"source_$7609\"],[\"l\",\"lit\",false],[\"l\",\"lit\",false]]]]]]],[\"l\",\"lit\",false]],[\"l\",\"source\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"app\",[\"l\",\"var\",\"loader-resolve\"],[\"l\",[\"l\",\"var\",\"loader_$7602\"]]],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"name-strings\"],[\"l\",[\"l\",\"var\",\"name_$7603\"]]]]]]]],[\"l\",\"x\"],false],[\"l\",[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"registered-library\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"loader-registry\"],[\"l\",[\"l\",\"var\",\"loader_$7602\"]]],[\"l\",\"var\",\"key_$7607\"]]],[\"l\",\"lit\",true],[\"l\",\"lit\",false]]]],[\"l\",\"key\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"library-key\"],[\"l\",[\"l\",\"var\",\"name_$7603\"]]]]],null,false]]],[\"l\",\"guard-exit\"],false]]],[\"l\",\"loader\",\"name\"],false]]"},
       {procedure: "first-define-library"},
       {procedure: "resolve-included"},
       {procedure: "read-library-file"},
@@ -43461,7 +43461,7 @@ export const LIBRARIES = {
     declaration: "[\"l\",\"define-library\",[\"l\",\"scheme-js\",\"promise\"],[\"l\",\"import\",[\"l\",\"scheme\",\"base\"],[\"l\",\"only\",[\"l\",\"scheme\",\"primitives\"],\"js-promise?\",\"make-js-promise\",\"js-promise-resolve\",\"js-promise-reject\",\"js-promise-then\",\"js-promise-catch\",\"js-promise-finally\",\"js-promise-all\",\"js-promise-race\",\"js-promise-all-settled\"]],[\"l\",\"export\",\"js-promise?\",\"make-js-promise\",\"js-promise-resolve\",\"js-promise-reject\",\"js-promise-then\",\"js-promise-catch\",\"js-promise-finally\",\"js-promise-all\",\"js-promise-race\",\"js-promise-all-settled\",\"js-promise-map\",\"js-promise-chain\",\"async-lambda\"],[\"l\",\"include\",[\"s\",\"promise.scm\"]]]",
     procedures: {
       "js-promise-map": {
-        params: ["f_$3191","p_$3192"],
+        params: ["f_$7807","p_$7808"],
         rest: null,
         constants: [],
         span: {"filename":"promise.scm","line":80,"column":1,"endLine":81,"endColumn":25},
@@ -43491,8 +43491,8 @@ export const LIBRARIES = {
         }
       },
       "js-promise-chain": {
-        params: ["p_$3193"],
-        rest: "fs_$3194",
+        params: ["p_$7809"],
+        rest: "fs_$7810",
         constants: [],
         span: {"filename":"promise.scm","line":89,"column":1,"endLine":94,"endColumn":25},
         make: (R, E, K) => {
@@ -43582,7 +43582,7 @@ export const LIBRARIES = {
     declaration: "[\"l\",\"define-library\",[\"l\",\"scheme-js\",\"reader\"],[\"l\",\"import\",[\"l\",\"scheme\",\"primitives\"],[\"l\",\"scheme\",\"core\"],[\"l\",\"scheme\",\"control\"]],[\"l\",\"export\",\"read-source\",\"read-source-continuing\",\"read-from-port\",\"complete-text?\",\"delimiter-parens\",\"matching-delimiter\"],[\"l\",\"include\",[\"s\",\"reader.scm\"]]]",
     procedures: {
       "read-string": {
-        params: ["r_$3421"],
+        params: ["r_$8037"],
         rest: null,
         constants: [new Char(34), new Char(34)],
         span: {"filename":"reader.scm","line":770,"column":1,"endLine":771,"endColumn":89},
@@ -43637,7 +43637,7 @@ export const LIBRARIES = {
         }
       },
       "blank?": {
-        params: ["c_$3197"],
+        params: ["c_$7813"],
         rest: null,
         constants: [new Char(32), new Char(9), new Char(10), new Char(13), new Char(12), new Char(32), new Char(9), new Char(10), new Char(13), new Char(12), {library: ["scheme","control"]}],
         span: {"filename":"reader.scm","line":56,"column":1,"endLine":57,"endColumn":67},
@@ -43735,7 +43735,7 @@ export const LIBRARIES = {
         }
       },
       "delimiter?": {
-        params: ["c_$3199"],
+        params: ["c_$7815"],
         rest: null,
         constants: [new Char(40), new Char(41), new Char(123), new Char(125), new Char(91), new Char(93), new Char(59), new Char(34), new Char(124), new Char(40), new Char(41), new Char(123), new Char(125), new Char(91), new Char(93), new Char(59), new Char(34), new Char(124), {library: ["scheme","control"]}],
         span: {"filename":"reader.scm","line":63,"column":1,"endLine":65,"endColumn":70},
@@ -43927,7 +43927,7 @@ export const LIBRARIES = {
         }
       },
       "ascii-letter?": {
-        params: ["c_$3202"],
+        params: ["c_$7818"],
         rest: null,
         constants: [new Char(97), new Char(122), new Char(65), new Char(90), new Char(97), new Char(122), new Char(65), new Char(90)],
         span: {"filename":"reader.scm","line":70,"column":1,"endLine":71,"endColumn":48},
@@ -43967,7 +43967,7 @@ export const LIBRARIES = {
         }
       },
       "digit?": {
-        params: ["c_$3204"],
+        params: ["c_$7820"],
         rest: null,
         constants: [new Char(48), new Char(57), new Char(48), new Char(57)],
         span: {"filename":"reader.scm","line":76,"column":1,"endLine":77,"endColumn":23},
@@ -43995,7 +43995,7 @@ export const LIBRARIES = {
         }
       },
       "make-reader": {
-        params: ["text_$3205","filename_$3206","fold-case?_$3207","dot-notation?_$3208"],
+        params: ["text_$7821","filename_$7822","fold-case?_$7823","dot-notation?_$7824"],
         rest: null,
         constants: [],
         span: {"filename":"reader.scm","line":120,"column":1,"endLine":122,"endColumn":25},
@@ -44069,7 +44069,7 @@ export const LIBRARIES = {
         }
       },
       "make-port-reader": {
-        params: ["port_$3209","fold-case?_$3210","dot-notation?_$3211"],
+        params: ["port_$7825","fold-case?_$7826","dot-notation?_$7827"],
         rest: null,
         constants: [],
         span: {"filename":"reader.scm","line":127,"column":1,"endLine":128,"endColumn":71},
@@ -44100,7 +44100,7 @@ export const LIBRARIES = {
         }
       },
       "peek": {
-        params: ["r_$3212"],
+        params: ["r_$7828"],
         rest: null,
         constants: [],
         span: {"filename":"reader.scm","line":133,"column":1,"endLine":141,"endColumn":84},
@@ -44235,7 +44235,7 @@ export const LIBRARIES = {
         }
       },
       "peek-at": {
-        params: ["r_$3217","ahead_$3218"],
+        params: ["r_$7833","ahead_$7834"],
         rest: null,
         constants: [],
         span: {"filename":"reader.scm","line":147,"column":1,"endLine":159,"endColumn":84},
@@ -44453,7 +44453,7 @@ export const LIBRARIES = {
         }
       },
       "looking-at?": {
-        params: ["r_$3224","prefix_$3225"],
+        params: ["r_$7840","prefix_$7841"],
         rest: null,
         constants: [],
         span: {"filename":"reader.scm","line":164,"column":1,"endLine":172,"endColumn":73},
@@ -44690,7 +44690,7 @@ export const LIBRARIES = {
         }
       },
       "advance!": {
-        params: ["r_$3231"],
+        params: ["r_$7847"],
         rest: null,
         constants: [],
         span: {"filename":"reader.scm","line":178,"column":1,"endLine":187,"endColumn":106},
@@ -44828,7 +44828,7 @@ export const LIBRARIES = {
         }
       },
       "advance-by!": {
-        params: ["r_$3235","count_$3236"],
+        params: ["r_$7851","count_$7852"],
         rest: null,
         constants: [],
         span: {"filename":"reader.scm","line":193,"column":1,"endLine":196,"endColumn":63},
@@ -44927,7 +44927,7 @@ export const LIBRARIES = {
         }
       },
       "take-while!": {
-        params: ["r_$3239","ok?_$3240"],
+        params: ["r_$7855","ok?_$7856"],
         rest: null,
         constants: [],
         span: {"filename":"reader.scm","line":202,"column":1,"endLine":208,"endColumn":41},
@@ -45089,7 +45089,7 @@ export const LIBRARIES = {
         }
       },
       "line-and-column": {
-        params: ["r_$3244","position_$3245"],
+        params: ["r_$7860","position_$7861"],
         rest: null,
         constants: [],
         span: {"filename":"reader.scm","line":219,"column":1,"endLine":222,"endColumn":42},
@@ -45135,7 +45135,7 @@ export const LIBRARIES = {
         }
       },
       "text-line-and-column": {
-        params: ["r_$3246","position_$3247"],
+        params: ["r_$7862","position_$7863"],
         rest: null,
         constants: [],
         span: {"filename":"reader.scm","line":227,"column":1,"endLine":244,"endColumn":32},
@@ -45337,7 +45337,7 @@ export const LIBRARIES = {
         }
       },
       "span-from": {
-        params: ["r_$3258","from_$3259"],
+        params: ["r_$7874","from_$7875"],
         rest: null,
         constants: [],
         span: {"filename":"reader.scm","line":251,"column":1,"endLine":258,"endColumn":52},
@@ -45526,7 +45526,7 @@ export const LIBRARIES = {
         }
       },
       "with-span!": {
-        params: ["datum_$3261","span_$3262"],
+        params: ["datum_$7877","span_$7878"],
         rest: null,
         constants: [],
         span: {"filename":"reader.scm","line":263,"column":1,"endLine":265,"endColumn":9},
@@ -45590,7 +45590,7 @@ export const LIBRARIES = {
         }
       },
       "read-error": {
-        params: ["r_$3263","message_$3264","context_$3265"],
+        params: ["r_$7879","message_$7880","context_$7881"],
         rest: null,
         constants: [],
         span: {"filename":"reader.scm","line":277,"column":1,"endLine":279,"endColumn":66},
@@ -45659,7 +45659,7 @@ export const LIBRARIES = {
         }
       },
       "end-of-text": {
-        params: ["r_$3267","message_$3268","context_$3269","start_$3270"],
+        params: ["r_$7883","message_$7884","context_$7885","start_$7886"],
         rest: null,
         constants: [],
         span: {"filename":"reader.scm","line":290,"column":1,"endLine":293,"endColumn":50},
@@ -45746,7 +45746,7 @@ export const LIBRARIES = {
         }
       },
       "here": {
-        params: ["r_$3271"],
+        params: ["r_$7887"],
         rest: null,
         constants: [],
         span: {"filename":"reader.scm","line":298,"column":1,"endLine":299,"endColumn":70},
@@ -45809,7 +45809,7 @@ export const LIBRARIES = {
         }
       },
       "at-block-comment?": {
-        params: ["r_$3272"],
+        params: ["r_$7888"],
         rest: null,
         constants: [new Char(35), new Char(124), new Char(35), new Char(124)],
         span: {"filename":"reader.scm","line":308,"column":1,"endLine":309,"endColumn":54},
@@ -45891,7 +45891,7 @@ export const LIBRARIES = {
         }
       },
       "skip-atmosphere!": {
-        params: ["r_$3273"],
+        params: ["r_$7889"],
         rest: null,
         constants: [],
         span: {"filename":"reader.scm","line":317,"column":1,"endLine":318,"endColumn":76},
@@ -45937,7 +45937,7 @@ export const LIBRARIES = {
         }
       },
       "skip-port-atmosphere!": {
-        params: ["r_$3274"],
+        params: ["r_$7890"],
         rest: null,
         constants: [new Char(59), new Char(10), new Char(13), new Char(59), {library: ["scheme","control"]}],
         span: {"filename":"reader.scm","line":323,"column":1,"endLine":332,"endColumn":31},
@@ -46166,7 +46166,7 @@ export const LIBRARIES = {
         }
       },
       "skip-text-atmosphere!": {
-        params: ["r_$3280"],
+        params: ["r_$7896"],
         rest: null,
         constants: [new Char(59), new Char(59)],
         span: {"filename":"reader.scm","line":337,"column":1,"endLine":349,"endColumn":34},
@@ -46396,7 +46396,7 @@ export const LIBRARIES = {
         }
       },
       "skip-block-comment!": {
-        params: ["r_$3288"],
+        params: ["r_$7904"],
         rest: null,
         constants: [new Char(35), new Char(124), new Char(124), new Char(35), new Char(124), new Char(35), {library: ["scheme","control"]}],
         span: {"filename":"reader.scm","line":355,"column":1,"endLine":367,"endColumn":62},
@@ -46783,7 +46783,7 @@ export const LIBRARIES = {
         }
       },
       "skip-script-header!": {
-        params: ["r_$3294"],
+        params: ["r_$7910"],
         rest: null,
         constants: [],
         span: {"filename":"reader.scm","line":374,"column":1,"endLine":376,"endColumn":101},
@@ -46934,7 +46934,7 @@ export const LIBRARIES = {
         }
       },
       "marker?": {
-        params: ["item_$3296"],
+        params: ["item_$7912"],
         rest: null,
         constants: [],
         span: {"filename":"reader.scm","line":394,"column":1,"endLine":395,"endColumn":98},
@@ -47010,7 +47010,7 @@ export const LIBRARIES = {
         }
       },
       "read-item": {
-        params: ["r_$3300"],
+        params: ["r_$7916"],
         rest: null,
         constants: [new Char(35), new Char(35)],
         span: {"filename":"reader.scm","line":404,"column":1,"endLine":409,"endColumn":48},
@@ -47133,7 +47133,7 @@ export const LIBRARIES = {
         }
       },
       "read-required": {
-        params: ["r_$3302","context_$3303"],
+        params: ["r_$7918","context_$7919"],
         rest: null,
         constants: [],
         span: {"filename":"reader.scm","line":417,"column":1,"endLine":423,"endColumn":25},
@@ -47247,7 +47247,7 @@ export const LIBRARIES = {
         }
       },
       "read-plain": {
-        params: ["r_$3305","c_$3306"],
+        params: ["r_$7921","c_$7922"],
         rest: null,
         constants: [new Char(40), new Char(41), new Char(125), new Char(91), new Char(93), new Char(91), new Char(39), new Char(96), new Char(44), new Char(39), intern("quote"), new Char(96), intern("quasiquote"), new Char(64), intern("unquote-splicing"), intern("unquote"), new Char(34), new Char(124), new Char(123), new Char(40), new Char(41), new Char(125), new Char(91), new Char(93), new Char(91), new Char(39), new Char(96), new Char(44), new Char(39), intern("quote"), new Char(96), intern("quasiquote"), new Char(64), intern("unquote-splicing"), intern("unquote"), new Char(34), new Char(124), new Char(123), {library: ["scheme","control"]}],
         span: {"filename":"reader.scm","line":428,"column":1,"endLine":450,"endColumn":44},
@@ -47824,7 +47824,7 @@ export const LIBRARIES = {
         }
       },
       "read-hash": {
-        params: ["r_$3311"],
+        params: ["r_$7927"],
         rest: null,
         constants: [new Char(40), new Char(123), new Char(59), new Char(92), new Char(40), new Char(123), new Char(59), new Char(92)],
         span: {"filename":"reader.scm","line":455,"column":1,"endLine":470,"endColumn":59},
@@ -48353,7 +48353,7 @@ export const LIBRARIES = {
         }
       },
       "directive": {
-        params: ["r_$3318"],
+        params: ["r_$7934"],
         rest: null,
         constants: [],
         span: {"filename":"reader.scm","line":476,"column":1,"endLine":485,"endColumn":44},
@@ -48664,7 +48664,7 @@ export const LIBRARIES = {
         }
       },
       "dotted": {
-        params: ["r_$3328","datum_$3329"],
+        params: ["r_$7944","datum_$7945"],
         rest: null,
         constants: [new Char(46), intern("js-ref"), new Char(46)],
         span: {"filename":"reader.scm","line":494,"column":1,"endLine":502,"endColumn":14},
@@ -48937,7 +48937,7 @@ export const LIBRARIES = {
         }
       },
       "read-list-rest": {
-        params: ["r_$3334","start_$3335"],
+        params: ["r_$7950","start_$7951"],
         rest: null,
         constants: [],
         span: {"filename":"reader.scm","line":511,"column":1,"endLine":530,"endColumn":48},
@@ -49254,7 +49254,7 @@ export const LIBRARIES = {
         }
       },
       "finish-list": {
-        params: ["r_$3341","items_$3342","tail_$3343","start_$3344"],
+        params: ["r_$7957","items_$7958","tail_$7959","start_$7960"],
         rest: null,
         constants: [],
         span: {"filename":"reader.scm","line":536,"column":1,"endLine":538,"endColumn":67},
@@ -49341,7 +49341,7 @@ export const LIBRARIES = {
         }
       },
       "read-vector-rest": {
-        params: ["r_$3346","start_$3347"],
+        params: ["r_$7962","start_$7963"],
         rest: null,
         constants: [],
         span: {"filename":"reader.scm","line":543,"column":1,"endLine":549,"endColumn":48},
@@ -49531,7 +49531,7 @@ export const LIBRARIES = {
         }
       },
       "read-bytevector-rest": {
-        params: ["r_$3351"],
+        params: ["r_$7967"],
         rest: null,
         constants: [],
         span: {"filename":"reader.scm","line":555,"column":1,"endLine":561,"endColumn":72},
@@ -49714,7 +49714,7 @@ export const LIBRARIES = {
         }
       },
       "read-object-literal": {
-        params: ["r_$3355"],
+        params: ["r_$7971"],
         rest: null,
         constants: [new Char(125), new Char(40), new Char(125), new Char(40)],
         span: {"filename":"reader.scm","line":568,"column":1,"endLine":583,"endColumn":89},
@@ -50033,7 +50033,7 @@ export const LIBRARIES = {
         }
       },
       "object-entry": {
-        params: ["r_$3362","items_$3363"],
+        params: ["r_$7978","items_$7979"],
         rest: null,
         constants: [intern("..."), intern("...")],
         span: {"filename":"reader.scm","line":595,"column":1,"endLine":601,"endColumn":99},
@@ -50205,7 +50205,7 @@ export const LIBRARIES = {
         }
       },
       "object-form": {
-        params: ["entries_$3364"],
+        params: ["entries_$7980"],
         rest: null,
         constants: [intern("quote"), intern("quote"), intern("js-obj"), intern("js-obj"), intern("js-obj"), intern("js-obj-merge"), intern("js-obj"), intern("js-obj-merge")],
         span: {"filename":"reader.scm","line":606,"column":1,"endLine":619,"endColumn":77},
@@ -50643,7 +50643,7 @@ export const LIBRARIES = {
         }
       },
       "read-atom-text": {
-        params: ["r_$3372"],
+        params: ["r_$7988"],
         rest: null,
         constants: [new Char(35), new Char(35)],
         span: {"filename":"reader.scm","line":629,"column":1,"endLine":642,"endColumn":49},
@@ -50858,7 +50858,7 @@ export const LIBRARIES = {
         }
       },
       "atom": {
-        params: ["text_$3379","r_$3380"],
+        params: ["text_$7995","r_$7996"],
         rest: null,
         constants: [new Char(35), new Cons("#t", new Cons("#true", null)), new Cons("#f", new Cons("#false", null)), new Char(35), new Cons("#t", new Cons("#true", null)), new Cons("#f", new Cons("#false", null))],
         span: {"filename":"reader.scm","line":649,"column":1,"endLine":656,"endColumn":43},
@@ -51086,7 +51086,7 @@ export const LIBRARIES = {
         }
       },
       "number-start?": {
-        params: ["c_$3382"],
+        params: ["c_$7998"],
         rest: null,
         constants: [new Char(43), new Char(45), new Char(46), new Char(35), new Char(43), new Char(45), new Char(46), new Char(35), {library: ["scheme","control"]}],
         span: {"filename":"reader.scm","line":663,"column":1,"endLine":664,"endColumn":61},
@@ -51203,7 +51203,7 @@ export const LIBRARIES = {
         }
       },
       "symbol-or-access": {
-        params: ["text_$3385","r_$3386"],
+        params: ["text_$8001","r_$8002"],
         rest: null,
         constants: [intern("js-ref")],
         span: {"filename":"reader.scm","line":670,"column":1,"endLine":676,"endColumn":33},
@@ -51390,7 +51390,7 @@ export const LIBRARIES = {
         }
       },
       "property-access?": {
-        params: ["name_$3391"],
+        params: ["name_$8007"],
         rest: null,
         constants: [],
         span: {"filename":"reader.scm","line":681,"column":1,"endLine":683,"endColumn":56},
@@ -51477,7 +51477,7 @@ export const LIBRARIES = {
         }
       },
       "dot-parts": {
-        params: ["name_$3393"],
+        params: ["name_$8009"],
         rest: null,
         constants: [new Char(46), new Char(46)],
         span: {"filename":"reader.scm","line":688,"column":1,"endLine":693,"endColumn":69},
@@ -51714,7 +51714,7 @@ export const LIBRARIES = {
         }
       },
       "read-character": {
-        params: ["r_$3398"],
+        params: ["r_$8014"],
         rest: null,
         constants: [],
         span: {"filename":"reader.scm","line":699,"column":1,"endLine":700,"endColumn":43},
@@ -51768,7 +51768,7 @@ export const LIBRARIES = {
         }
       },
       "character-name!": {
-        params: ["r_$3399"],
+        params: ["r_$8015"],
         rest: null,
         constants: [new Cons(new Char(120), new Cons(new Char(88), null)), new Cons(new Char(120), new Cons(new Char(88), null))],
         span: {"filename":"reader.scm","line":706,"column":1,"endLine":715,"endColumn":48},
@@ -52116,7 +52116,7 @@ export const LIBRARIES = {
         }
       },
       "named-character": {
-        params: ["r_$3402","name_$3403"],
+        params: ["r_$8018","name_$8019"],
         rest: null,
         constants: [new Char(120), new Char(120)],
         span: {"filename":"reader.scm","line":720,"column":1,"endLine":729,"endColumn":95},
@@ -52486,7 +52486,7 @@ export const LIBRARIES = {
         }
       },
       "read-delimited": {
-        params: ["r_$3406","close_$3407","escape_$3408","message_$3409","context_$3410"],
+        params: ["r_$8022","close_$8023","escape_$8024","message_$8025","context_$8026"],
         rest: null,
         constants: [new Char(92), new Char(92), new Char(92)],
         span: {"filename":"reader.scm","line":747,"column":1,"endLine":765,"endColumn":53},
@@ -52918,7 +52918,7 @@ export const LIBRARIES = {
         }
       },
       "read-bar-symbol": {
-        params: ["r_$3422"],
+        params: ["r_$8038"],
         rest: null,
         constants: [new Char(124), new Char(124)],
         span: {"filename":"reader.scm","line":777,"column":1,"endLine":778,"endColumn":90},
@@ -52973,7 +52973,7 @@ export const LIBRARIES = {
         }
       },
       "string-escape": {
-        params: ["r_$3423"],
+        params: ["r_$8039"],
         rest: null,
         constants: [new Cons(new Cons(new Char(97), 7), new Cons(new Cons(new Char(98), 8), new Cons(new Cons(new Char(116), 9), new Cons(new Cons(new Char(110), 10), new Cons(new Cons(new Char(114), 13), null))))), new Char(120), new Cons(new Cons(new Char(97), 7), new Cons(new Cons(new Char(98), 8), new Cons(new Cons(new Char(116), 9), new Cons(new Cons(new Char(110), 10), new Cons(new Cons(new Char(114), 13), null))))), new Char(120)],
         span: {"filename":"reader.scm","line":786,"column":1,"endLine":792,"endColumn":44},
@@ -53194,7 +53194,7 @@ export const LIBRARIES = {
         }
       },
       "symbol-escape": {
-        params: ["r_$3427"],
+        params: ["r_$8043"],
         rest: null,
         constants: [new Char(120), new Char(120)],
         span: {"filename":"reader.scm","line":798,"column":1,"endLine":801,"endColumn":53},
@@ -53302,7 +53302,7 @@ export const LIBRARIES = {
         }
       },
       "hex-escape": {
-        params: ["r_$3429"],
+        params: ["r_$8045"],
         rest: null,
         constants: [new Char(59), new Char(59), new Char(59), new Char(59)],
         span: {"filename":"reader.scm","line":808,"column":1,"endLine":815,"endColumn":28},
@@ -53609,7 +53609,7 @@ export const LIBRARIES = {
         }
       },
       "skip-line-continuation!": {
-        params: ["r_$3436"],
+        params: ["r_$8052"],
         rest: null,
         constants: [new Cons(new Char(32), new Cons(new Char(9), null)), new Char(13), new Char(10), new Char(10), new Char(13), new Char(10), new Char(10)],
         span: {"filename":"reader.scm","line":822,"column":1,"endLine":832,"endColumn":21},
@@ -53918,7 +53918,7 @@ export const LIBRARIES = {
         }
       },
       "label-end": {
-        params: ["r_$3438"],
+        params: ["r_$8054"],
         rest: null,
         constants: [new Cons(new Char(61), new Cons(new Char(35), null)), new Cons(new Char(61), new Cons(new Char(35), null))],
         span: {"filename":"reader.scm","line":853,"column":1,"endLine":858,"endColumn":26},
@@ -54049,7 +54049,7 @@ export const LIBRARIES = {
         }
       },
       "read-label": {
-        params: ["r_$3442","end_$3443"],
+        params: ["r_$8058","end_$8059"],
         rest: null,
         constants: [new Char(61), new Char(61)],
         span: {"filename":"reader.scm","line":863,"column":1,"endLine":878,"endColumn":37},
@@ -54448,7 +54448,7 @@ export const LIBRARIES = {
         }
       },
       "fix-up": {
-        params: ["datum_$3450"],
+        params: ["datum_$8066"],
         rest: null,
         constants: [intern("eq"), intern("eq")],
         span: {"filename":"reader.scm","line":885,"column":1,"endLine":906,"endColumn":77},
@@ -54991,7 +54991,7 @@ export const LIBRARIES = {
         }
       },
       "read-source": {
-        params: ["text_$3458","filename_$3459","fold-case?_$3460","dot-notation?_$3461"],
+        params: ["text_$8074","filename_$8075","fold-case?_$8076","dot-notation?_$8077"],
         rest: null,
         constants: [],
         span: {"filename":"reader.scm","line":921,"column":1,"endLine":922,"endColumn":67},
@@ -55045,7 +55045,7 @@ export const LIBRARIES = {
         }
       },
       "read-source-continuing": {
-        params: ["text_$3462","filename_$3463","fold-case?_$3464","dot-notation?_$3465"],
+        params: ["text_$8078","filename_$8079","fold-case?_$8080","dot-notation?_$8081"],
         rest: null,
         constants: [],
         span: {"filename":"reader.scm","line":930,"column":1,"endLine":933,"endColumn":65},
@@ -55133,7 +55133,7 @@ export const LIBRARIES = {
         }
       },
       "read-from-port": {
-        params: ["port_$3468"],
+        params: ["port_$8084"],
         rest: null,
         constants: [],
         span: {"filename":"reader.scm","line":945,"column":1,"endLine":959,"endColumn":34},
@@ -55505,7 +55505,7 @@ export const LIBRARIES = {
         }
       },
       "read-all": {
-        params: ["r_$3473"],
+        params: ["r_$8089"],
         rest: null,
         constants: [],
         span: {"filename":"reader.scm","line":964,"column":1,"endLine":973,"endColumn":56},
@@ -55691,7 +55691,7 @@ export const LIBRARIES = {
         }
       },
       "incomplete-error?": {
-        params: ["e_$3477"],
+        params: ["e_$8093"],
         rest: null,
         constants: [],
         span: {"filename":"reader.scm","line":987,"column":1,"endLine":988,"endColumn":60},
@@ -55771,7 +55771,7 @@ export const LIBRARIES = {
         }
       },
       "matching-delimiter": {
-        params: ["text_$3493","position_$3494"],
+        params: ["text_$8109","position_$8110"],
         rest: null,
         constants: [],
         span: {"filename":"reader.scm","line":1046,"column":1,"endLine":1060,"endColumn":44},
@@ -56033,7 +56033,7 @@ export const LIBRARIES = {
         }
       },
       "fold-left": {
-        params: ["combine_$3504","initial_$3505","items_$3506"],
+        params: ["combine_$8120","initial_$8121","items_$8122"],
         rest: null,
         constants: [],
         span: {"filename":"reader.scm","line":1075,"column":1,"endLine":1076,"endColumn":92},
@@ -56107,7 +56107,7 @@ export const LIBRARIES = {
         }
       },
       "append-map": {
-        params: ["make_$3507","items_$3508"],
+        params: ["make_$8123","items_$8124"],
         rest: null,
         constants: [],
         span: {"filename":"reader.scm","line":1082,"column":1,"endLine":1083,"endColumn":84},
@@ -56199,7 +56199,7 @@ export const LIBRARIES = {
         }
       },
       "iota": {
-        params: ["count_$3509","start_$3510"],
+        params: ["count_$8125","start_$8126"],
         rest: null,
         constants: [],
         span: {"filename":"reader.scm","line":1088,"column":1,"endLine":1089,"endColumn":68},
@@ -56270,7 +56270,7 @@ export const LIBRARIES = {
         }
       },
       "any?": {
-        params: ["ok?_$3511","items_$3512"],
+        params: ["ok?_$8127","items_$8128"],
         rest: null,
         constants: [],
         span: {"filename":"reader.scm","line":1094,"column":1,"endLine":1095,"endColumn":78},
@@ -56442,8 +56442,8 @@ export const LIBRARIES = {
       {procedure: "read-from-port"},
       {procedure: "read-all"},
       {procedure: "incomplete-error?"},
-      {core: "[\"l\",\"define\",\"complete-text?\",[\"l\",\"lambda\",[\"l\",\"text_$3478\"],false,[\"s\",\"complete-text?\"],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"<\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"%string-skip-any\"],[\"l\",[\"l\",\"var\",\"text_$3478\"],[\"l\",\"var\",\"blanks\"],[\"l\",\"lit\",0]]],[\"l\",\"app\",[\"l\",\"var\",\"string-length\"],[\"l\",[\"l\",\"var\",\"text_$3478\"]]]]],[\"l\",\"app\",[\"l\",\"library-var\",\"call/cc\",[\"e\",\"scheme\",\"control\"]],[\"l\",[\"l\",\"lambda\",[\"l\",\"guard-exit_$3479\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"library-var\",\"with-exception-handler\",[\"e\",\"scheme\",\"control\"]],[\"l\",[\"l\",\"lambda\",[\"l\",\"condition_$3480\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"e_$3481\"],false,[\"s\",\"let\"],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"incomplete-error?\"],[\"l\",[\"l\",\"var\",\"e_$3481\"]]],[\"l\",\"app\",[\"l\",\"var\",\"guard-exit_$3479\"],[\"l\",[\"l\",\"lit\",false]]],[\"l\",\"if\",[\"l\",\"lit\",true],[\"l\",\"app\",[\"l\",\"var\",\"guard-exit_$3479\"],[\"l\",[\"l\",\"lit\",true]]],[\"l\",\"app\",[\"l\",\"library-var\",\"raise\",[\"e\",\"scheme\",\"control\"]],[\"l\",[\"l\",\"var\",\"e_$3481\"]]]]],[\"l\",\"e\"],false],[\"l\",[\"l\",\"var\",\"condition_$3480\"]]],[\"l\",\"condition\"],false],[\"l\",\"lambda\",null,false,[\"s\",\"anonymous\"],[\"l\",\"seq\",[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"read-source\"],[\"l\",[\"l\",\"var\",\"text_$3478\"],[\"l\",\"lit\",[\"s\",\"<unknown>\"]],[\"l\",\"lit\",false],[\"l\",\"lit\",true]]],[\"l\",\"lit\",true]]],null,false]]],[\"l\",\"guard-exit\"],false]]],[\"l\",\"lit\",false]],[\"l\",\"text\"],false]]"},
-      {core: "[\"l\",\"define\",\"delimiter-parens\",[\"l\",\"lambda\",[\"l\",\"text_$3482\"],false,[\"s\",\"delimiter-parens\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"r_$3483\",\"parens_$3484\"],false,[\"s\",\"let\"],[\"l\",\"seq\",[\"l\",[\"l\",\"define\",\"note!\",[\"l\",\"lambda\",[\"l\",\"position_$3485\",\"opens?_$3486\"],false,[\"s\",\"note!\"],[\"l\",\"set\",\"parens_$3484\",[\"l\",\"app\",[\"l\",\"var\",\"cons\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"cons\"],[\"l\",[\"l\",\"var\",\"position_$3485\"],[\"l\",\"var\",\"opens?_$3486\"]]],[\"l\",\"var\",\"parens_$3484\"]]]],[\"l\",\"position\",\"opens?\"],false]],[\"l\",\"app\",[\"l\",\"library-var\",\"call/cc\",[\"e\",\"scheme\",\"control\"]],[\"l\",[\"l\",\"lambda\",[\"l\",\"guard-exit_$3487\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"library-var\",\"with-exception-handler\",[\"e\",\"scheme\",\"control\"]],[\"l\",[\"l\",\"lambda\",[\"l\",\"condition_$3488\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"e_$3489\"],false,[\"s\",\"let\"],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"incomplete-error?\"],[\"l\",[\"l\",\"var\",\"e_$3489\"]]],[\"l\",\"app\",[\"l\",\"var\",\"guard-exit_$3487\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"reverse\"],[\"l\",[\"l\",\"var\",\"parens_$3484\"]]]]],[\"l\",\"app\",[\"l\",\"library-var\",\"raise\",[\"e\",\"scheme\",\"control\"]],[\"l\",[\"l\",\"var\",\"e_$3489\"]]]],[\"l\",\"e\"],false],[\"l\",[\"l\",\"var\",\"condition_$3488\"]]],[\"l\",\"condition\"],false],[\"l\",\"lambda\",null,false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"letrec\",[\"l\",\"loop_$3490\"],[\"l\",[\"l\",\"lambda\",null,false,[\"s\",\"anonymous\"],[\"l\",\"seq\",[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"skip-atmosphere!\"],[\"l\",[\"l\",\"var\",\"r_$3483\"]]],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"c_$3491\",\"at_$3492\"],false,[\"s\",\"let\"],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"not\"],[\"l\",[\"l\",\"var\",\"c_$3491\"]]],[\"l\",\"app\",[\"l\",\"var\",\"reverse\"],[\"l\",[\"l\",\"var\",\"parens_$3484\"]]],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"char=?\"],[\"l\",[\"l\",\"var\",\"c_$3491\"],[\"l\",\"lit\",[\"c\",40]]]],[\"l\",\"seq\",[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"note!\"],[\"l\",[\"l\",\"var\",\"at_$3492\"],[\"l\",\"lit\",true]]],[\"l\",\"app\",[\"l\",\"var\",\"advance!\"],[\"l\",[\"l\",\"var\",\"r_$3483\"]]],[\"l\",\"app\",[\"l\",\"var\",\"loop_$3490\"],null]]],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"char=?\"],[\"l\",[\"l\",\"var\",\"c_$3491\"],[\"l\",\"lit\",[\"c\",41]]]],[\"l\",\"seq\",[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"note!\"],[\"l\",[\"l\",\"var\",\"at_$3492\"],[\"l\",\"lit\",false]]],[\"l\",\"app\",[\"l\",\"var\",\"advance!\"],[\"l\",[\"l\",\"var\",\"r_$3483\"]]],[\"l\",\"app\",[\"l\",\"var\",\"loop_$3490\"],null]]],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"char=?\"],[\"l\",[\"l\",\"var\",\"c_$3491\"],[\"l\",\"lit\",[\"c\",34]]]],[\"l\",\"seq\",[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"read-string\"],[\"l\",[\"l\",\"var\",\"r_$3483\"]]],[\"l\",\"app\",[\"l\",\"var\",\"loop_$3490\"],null]]],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"char=?\"],[\"l\",[\"l\",\"var\",\"c_$3491\"],[\"l\",\"lit\",[\"c\",124]]]],[\"l\",\"seq\",[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"read-bar-symbol\"],[\"l\",[\"l\",\"var\",\"r_$3483\"]]],[\"l\",\"app\",[\"l\",\"var\",\"loop_$3490\"],null]]],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"char=?\"],[\"l\",[\"l\",\"var\",\"c_$3491\"],[\"l\",\"lit\",[\"c\",35]]]],[\"l\",\"seq\",[\"l\",[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"eqv?\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"peek-at\"],[\"l\",[\"l\",\"var\",\"r_$3483\"],[\"l\",\"lit\",1]]],[\"l\",\"lit\",[\"c\",40]]]],[\"l\",\"seq\",[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"note!\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"+\"],[\"l\",[\"l\",\"var\",\"at_$3492\"],[\"l\",\"lit\",1]]],[\"l\",\"lit\",true]]],[\"l\",\"app\",[\"l\",\"var\",\"advance-by!\"],[\"l\",[\"l\",\"var\",\"r_$3483\"],[\"l\",\"lit\",2]]]]],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"looking-at?\"],[\"l\",[\"l\",\"var\",\"r_$3483\"],[\"l\",\"lit\",[\"s\",\"#u8(\"]]]],[\"l\",\"seq\",[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"note!\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"+\"],[\"l\",[\"l\",\"var\",\"at_$3492\"],[\"l\",\"lit\",3]]],[\"l\",\"lit\",true]]],[\"l\",\"app\",[\"l\",\"var\",\"advance-by!\"],[\"l\",[\"l\",\"var\",\"r_$3483\"],[\"l\",\"lit\",4]]]]],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"eqv?\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"peek-at\"],[\"l\",[\"l\",\"var\",\"r_$3483\"],[\"l\",\"lit\",1]]],[\"l\",\"lit\",[\"c\",92]]]],[\"l\",\"app\",[\"l\",\"var\",\"character-name!\"],[\"l\",[\"l\",\"var\",\"r_$3483\"]]],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"memv\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"peek-at\"],[\"l\",[\"l\",\"var\",\"r_$3483\"],[\"l\",\"lit\",1]]],[\"l\",\"lit\",[\"l\",[\"c\",59],[\"c\",123]]]]],[\"l\",\"app\",[\"l\",\"var\",\"advance-by!\"],[\"l\",[\"l\",\"var\",\"r_$3483\"],[\"l\",\"lit\",2]]],[\"l\",\"app\",[\"l\",\"var\",\"read-atom-text\"],[\"l\",[\"l\",\"var\",\"r_$3483\"]]]]]]],[\"l\",\"app\",[\"l\",\"var\",\"loop_$3490\"],null]]],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"memv\"],[\"l\",[\"l\",\"var\",\"c_$3491\"],[\"l\",\"lit\",[\"l\",[\"c\",39],[\"c\",96],[\"c\",44],[\"c\",64],[\"c\",91],[\"c\",93],[\"c\",123],[\"c\",125]]]]],[\"l\",\"seq\",[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"advance!\"],[\"l\",[\"l\",\"var\",\"r_$3483\"]]],[\"l\",\"app\",[\"l\",\"var\",\"loop_$3490\"],null]]],[\"l\",\"seq\",[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"read-atom-text\"],[\"l\",[\"l\",\"var\",\"r_$3483\"]]],[\"l\",\"app\",[\"l\",\"var\",\"loop_$3490\"],null]]]]]]]]]],[\"l\",\"c\",\"at\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"peek\"],[\"l\",[\"l\",\"var\",\"r_$3483\"]]],[\"l\",\"app\",[\"l\",\"var\",\"reader-position\"],[\"l\",[\"l\",\"var\",\"r_$3483\"]]]]]]],null,false]],[\"l\",\"var\",\"loop_$3490\"],[\"l\",\"loop\"]],null],null,false]]],[\"l\",\"guard-exit\"],false]]]]],[\"l\",\"r\",\"parens\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"make-reader\"],[\"l\",[\"l\",\"var\",\"text_$3482\"],[\"l\",\"lit\",[\"s\",\"<unknown>\"]],[\"l\",\"lit\",false],[\"l\",\"lit\",false]]],[\"l\",\"lit\",null]]],[\"l\",\"text\"],false]]"},
+      {core: "[\"l\",\"define\",\"complete-text?\",[\"l\",\"lambda\",[\"l\",\"text_$8094\"],false,[\"s\",\"complete-text?\"],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"<\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"%string-skip-any\"],[\"l\",[\"l\",\"var\",\"text_$8094\"],[\"l\",\"var\",\"blanks\"],[\"l\",\"lit\",0]]],[\"l\",\"app\",[\"l\",\"var\",\"string-length\"],[\"l\",[\"l\",\"var\",\"text_$8094\"]]]]],[\"l\",\"app\",[\"l\",\"library-var\",\"call/cc\",[\"e\",\"scheme\",\"control\"]],[\"l\",[\"l\",\"lambda\",[\"l\",\"guard-exit_$8095\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"library-var\",\"with-exception-handler\",[\"e\",\"scheme\",\"control\"]],[\"l\",[\"l\",\"lambda\",[\"l\",\"condition_$8096\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"e_$8097\"],false,[\"s\",\"let\"],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"incomplete-error?\"],[\"l\",[\"l\",\"var\",\"e_$8097\"]]],[\"l\",\"app\",[\"l\",\"var\",\"guard-exit_$8095\"],[\"l\",[\"l\",\"lit\",false]]],[\"l\",\"if\",[\"l\",\"lit\",true],[\"l\",\"app\",[\"l\",\"var\",\"guard-exit_$8095\"],[\"l\",[\"l\",\"lit\",true]]],[\"l\",\"app\",[\"l\",\"library-var\",\"raise\",[\"e\",\"scheme\",\"control\"]],[\"l\",[\"l\",\"var\",\"e_$8097\"]]]]],[\"l\",\"e\"],false],[\"l\",[\"l\",\"var\",\"condition_$8096\"]]],[\"l\",\"condition\"],false],[\"l\",\"lambda\",null,false,[\"s\",\"anonymous\"],[\"l\",\"seq\",[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"read-source\"],[\"l\",[\"l\",\"var\",\"text_$8094\"],[\"l\",\"lit\",[\"s\",\"<unknown>\"]],[\"l\",\"lit\",false],[\"l\",\"lit\",true]]],[\"l\",\"lit\",true]]],null,false]]],[\"l\",\"guard-exit\"],false]]],[\"l\",\"lit\",false]],[\"l\",\"text\"],false]]"},
+      {core: "[\"l\",\"define\",\"delimiter-parens\",[\"l\",\"lambda\",[\"l\",\"text_$8098\"],false,[\"s\",\"delimiter-parens\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"r_$8099\",\"parens_$8100\"],false,[\"s\",\"let\"],[\"l\",\"seq\",[\"l\",[\"l\",\"define\",\"note!\",[\"l\",\"lambda\",[\"l\",\"position_$8101\",\"opens?_$8102\"],false,[\"s\",\"note!\"],[\"l\",\"set\",\"parens_$8100\",[\"l\",\"app\",[\"l\",\"var\",\"cons\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"cons\"],[\"l\",[\"l\",\"var\",\"position_$8101\"],[\"l\",\"var\",\"opens?_$8102\"]]],[\"l\",\"var\",\"parens_$8100\"]]]],[\"l\",\"position\",\"opens?\"],false]],[\"l\",\"app\",[\"l\",\"library-var\",\"call/cc\",[\"e\",\"scheme\",\"control\"]],[\"l\",[\"l\",\"lambda\",[\"l\",\"guard-exit_$8103\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"library-var\",\"with-exception-handler\",[\"e\",\"scheme\",\"control\"]],[\"l\",[\"l\",\"lambda\",[\"l\",\"condition_$8104\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"e_$8105\"],false,[\"s\",\"let\"],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"incomplete-error?\"],[\"l\",[\"l\",\"var\",\"e_$8105\"]]],[\"l\",\"app\",[\"l\",\"var\",\"guard-exit_$8103\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"reverse\"],[\"l\",[\"l\",\"var\",\"parens_$8100\"]]]]],[\"l\",\"app\",[\"l\",\"library-var\",\"raise\",[\"e\",\"scheme\",\"control\"]],[\"l\",[\"l\",\"var\",\"e_$8105\"]]]],[\"l\",\"e\"],false],[\"l\",[\"l\",\"var\",\"condition_$8104\"]]],[\"l\",\"condition\"],false],[\"l\",\"lambda\",null,false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"letrec\",[\"l\",\"loop_$8106\"],[\"l\",[\"l\",\"lambda\",null,false,[\"s\",\"anonymous\"],[\"l\",\"seq\",[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"skip-atmosphere!\"],[\"l\",[\"l\",\"var\",\"r_$8099\"]]],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"c_$8107\",\"at_$8108\"],false,[\"s\",\"let\"],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"not\"],[\"l\",[\"l\",\"var\",\"c_$8107\"]]],[\"l\",\"app\",[\"l\",\"var\",\"reverse\"],[\"l\",[\"l\",\"var\",\"parens_$8100\"]]],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"char=?\"],[\"l\",[\"l\",\"var\",\"c_$8107\"],[\"l\",\"lit\",[\"c\",40]]]],[\"l\",\"seq\",[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"note!\"],[\"l\",[\"l\",\"var\",\"at_$8108\"],[\"l\",\"lit\",true]]],[\"l\",\"app\",[\"l\",\"var\",\"advance!\"],[\"l\",[\"l\",\"var\",\"r_$8099\"]]],[\"l\",\"app\",[\"l\",\"var\",\"loop_$8106\"],null]]],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"char=?\"],[\"l\",[\"l\",\"var\",\"c_$8107\"],[\"l\",\"lit\",[\"c\",41]]]],[\"l\",\"seq\",[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"note!\"],[\"l\",[\"l\",\"var\",\"at_$8108\"],[\"l\",\"lit\",false]]],[\"l\",\"app\",[\"l\",\"var\",\"advance!\"],[\"l\",[\"l\",\"var\",\"r_$8099\"]]],[\"l\",\"app\",[\"l\",\"var\",\"loop_$8106\"],null]]],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"char=?\"],[\"l\",[\"l\",\"var\",\"c_$8107\"],[\"l\",\"lit\",[\"c\",34]]]],[\"l\",\"seq\",[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"read-string\"],[\"l\",[\"l\",\"var\",\"r_$8099\"]]],[\"l\",\"app\",[\"l\",\"var\",\"loop_$8106\"],null]]],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"char=?\"],[\"l\",[\"l\",\"var\",\"c_$8107\"],[\"l\",\"lit\",[\"c\",124]]]],[\"l\",\"seq\",[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"read-bar-symbol\"],[\"l\",[\"l\",\"var\",\"r_$8099\"]]],[\"l\",\"app\",[\"l\",\"var\",\"loop_$8106\"],null]]],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"char=?\"],[\"l\",[\"l\",\"var\",\"c_$8107\"],[\"l\",\"lit\",[\"c\",35]]]],[\"l\",\"seq\",[\"l\",[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"eqv?\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"peek-at\"],[\"l\",[\"l\",\"var\",\"r_$8099\"],[\"l\",\"lit\",1]]],[\"l\",\"lit\",[\"c\",40]]]],[\"l\",\"seq\",[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"note!\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"+\"],[\"l\",[\"l\",\"var\",\"at_$8108\"],[\"l\",\"lit\",1]]],[\"l\",\"lit\",true]]],[\"l\",\"app\",[\"l\",\"var\",\"advance-by!\"],[\"l\",[\"l\",\"var\",\"r_$8099\"],[\"l\",\"lit\",2]]]]],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"looking-at?\"],[\"l\",[\"l\",\"var\",\"r_$8099\"],[\"l\",\"lit\",[\"s\",\"#u8(\"]]]],[\"l\",\"seq\",[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"note!\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"+\"],[\"l\",[\"l\",\"var\",\"at_$8108\"],[\"l\",\"lit\",3]]],[\"l\",\"lit\",true]]],[\"l\",\"app\",[\"l\",\"var\",\"advance-by!\"],[\"l\",[\"l\",\"var\",\"r_$8099\"],[\"l\",\"lit\",4]]]]],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"eqv?\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"peek-at\"],[\"l\",[\"l\",\"var\",\"r_$8099\"],[\"l\",\"lit\",1]]],[\"l\",\"lit\",[\"c\",92]]]],[\"l\",\"app\",[\"l\",\"var\",\"character-name!\"],[\"l\",[\"l\",\"var\",\"r_$8099\"]]],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"memv\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"peek-at\"],[\"l\",[\"l\",\"var\",\"r_$8099\"],[\"l\",\"lit\",1]]],[\"l\",\"lit\",[\"l\",[\"c\",59],[\"c\",123]]]]],[\"l\",\"app\",[\"l\",\"var\",\"advance-by!\"],[\"l\",[\"l\",\"var\",\"r_$8099\"],[\"l\",\"lit\",2]]],[\"l\",\"app\",[\"l\",\"var\",\"read-atom-text\"],[\"l\",[\"l\",\"var\",\"r_$8099\"]]]]]]],[\"l\",\"app\",[\"l\",\"var\",\"loop_$8106\"],null]]],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"memv\"],[\"l\",[\"l\",\"var\",\"c_$8107\"],[\"l\",\"lit\",[\"l\",[\"c\",39],[\"c\",96],[\"c\",44],[\"c\",64],[\"c\",91],[\"c\",93],[\"c\",123],[\"c\",125]]]]],[\"l\",\"seq\",[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"advance!\"],[\"l\",[\"l\",\"var\",\"r_$8099\"]]],[\"l\",\"app\",[\"l\",\"var\",\"loop_$8106\"],null]]],[\"l\",\"seq\",[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"read-atom-text\"],[\"l\",[\"l\",\"var\",\"r_$8099\"]]],[\"l\",\"app\",[\"l\",\"var\",\"loop_$8106\"],null]]]]]]]]]],[\"l\",\"c\",\"at\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"peek\"],[\"l\",[\"l\",\"var\",\"r_$8099\"]]],[\"l\",\"app\",[\"l\",\"var\",\"reader-position\"],[\"l\",[\"l\",\"var\",\"r_$8099\"]]]]]]],null,false]],[\"l\",\"var\",\"loop_$8106\"],[\"l\",\"loop\"]],null],null,false]]],[\"l\",\"guard-exit\"],false]]]]],[\"l\",\"r\",\"parens\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"make-reader\"],[\"l\",[\"l\",\"var\",\"text_$8098\"],[\"l\",\"lit\",[\"s\",\"<unknown>\"]],[\"l\",\"lit\",false],[\"l\",\"lit\",false]]],[\"l\",\"lit\",null]]],[\"l\",\"text\"],false]]"},
       {procedure: "matching-delimiter"},
       {procedure: "fold-left"},
       {procedure: "append-map"},
@@ -56470,7 +56470,7 @@ export const LIBRARIES = {
     declaration: "[\"l\",\"define-library\",[\"l\",\"scheme-js\",\"winds\"],[\"l\",\"import\",[\"l\",\"scheme\",\"primitives\"],[\"l\",\"scheme\",\"core\"]],[\"l\",\"export\",\"dynamic-wind\"],[\"l\",\"include\",[\"s\",\"winds.scm\"]]]",
     procedures: {
       "dynamic-wind": {
-        params: ["before_$2868","thunk_$2869","after_$2870"],
+        params: ["before_$7484","thunk_$7485","after_$7486"],
         rest: null,
         constants: [],
         span: {"filename":"winds.scm","line":20,"column":1,"endLine":31,"endColumn":35},
@@ -56876,7 +56876,7 @@ export const LIBRARIES = {
     declaration: "[\"l\",\"define-library\",[\"l\",\"scheme\",\"core\"],[\"l\",\"import\",[\"l\",\"scheme\",\"primitives\"],[\"l\",\"scheme-js\",\"special-forms\"]],[\"l\",\"include\",[\"s\",\"macros.scm\"]],[\"l\",\"include\",[\"s\",\"equality.scm\"]],[\"l\",\"include\",[\"s\",\"cxr.scm\"]],[\"l\",\"include\",[\"s\",\"numbers.scm\"]],[\"l\",\"include\",[\"s\",\"list.scm\"]],[\"l\",\"include\",[\"s\",\"parameter.scm\"]],[\"l\",\"include\",[\"s\",\"ports.scm\"]],[\"l\",\"include\",[\"s\",\"printer.scm\"]],[\"l\",\"export\",\"define\",\"set!\",\"lambda\",\"if\",\"begin\",\"quote\",\"quasiquote\",\"unquote\",\"unquote-splicing\",\"define-syntax\",\"let-syntax\",\"letrec-syntax\",\"syntax-rules\",\"er-macro-transformer\",\"define-macro\",\"...\",\"_\",\"=>\",\"else\",\"cond-expand\",\"import\",\"define-library\",\"and\",\"or\",\"let\",\"let*\",\"letrec\",\"cond\",\"syntax-error\",\"include\",\"include-ci\",\"define-record-type\",\"define-record-field\",\"define-class\",\"define-class-field\",\"define-class-method\",\"equal?\",\"map\",\"for-each\",\"string-map\",\"string-for-each\",\"vector-map\",\"vector-for-each\",\"call-with-port\",\"call-with-input-file\",\"call-with-output-file\",\"with-input-from-file\",\"with-output-to-file\",\"current-input-port\",\"current-output-port\",\"current-error-port\",\"read-char\",\"peek-char\",\"char-ready?\",\"read-line\",\"read-string\",\"read-u8\",\"peek-u8\",\"u8-ready?\",\"read-bytevector\",\"read-bytevector!\",\"read\",\"write-char\",\"write-string\",\"write-u8\",\"write-bytevector\",\"newline\",\"display\",\"write\",\"write-simple\",\"write-shared\",\"flush-output-port\",\"datum->string\",\"repl-text\",\"memq\",\"memv\",\"member\",\"assq\",\"assv\",\"assoc\",\"length\",\"list-ref\",\"list-tail\",\"reverse\",\"list-copy\",\"make-list\",\"list-set!\",\"caar\",\"cadr\",\"cdar\",\"cddr\",\"caaar\",\"caadr\",\"cadar\",\"caddr\",\"cdaar\",\"cdadr\",\"cddar\",\"cdddr\",\"caaaar\",\"caaadr\",\"caadar\",\"caaddr\",\"cadaar\",\"cadadr\",\"caddar\",\"cadddr\",\"cdaaar\",\"cdaadr\",\"cdadar\",\"cdaddr\",\"cddaar\",\"cddadr\",\"cdddar\",\"cddddr\",\"=\",\"<\",\">\",\"<=\",\">=\",\"zero?\",\"positive?\",\"negative?\",\"odd?\",\"even?\",\"max\",\"min\",\"gcd\",\"lcm\",\"rationalize\",\"round\",\"inexact->exact\",\"make-parameter\",\"parameterize\",\"native-report-test-result\"]]",
     procedures: {
       "included-forms": {
-        params: ["keyword_$265","files_$266","fold-case?_$267"],
+        params: ["keyword_$4881","files_$4882","fold-case?_$4883"],
         rest: null,
         constants: [],
         span: {"filename":"macros.scm","line":173,"column":1,"endLine":179,"endColumn":68},
@@ -57063,7 +57063,7 @@ export const LIBRARIES = {
         }
       },
       "equal?": {
-        params: ["a_$271","b_$272"],
+        params: ["a_$4887","b_$4888"],
         rest: null,
         constants: [intern("eq"), intern("eq")],
         span: {"filename":"equality.scm","line":55,"column":1,"endLine":59,"endColumn":23},
@@ -57186,7 +57186,7 @@ export const LIBRARIES = {
         }
       },
       "equal-compare-shallow": {
-        params: ["a_$274","b_$275"],
+        params: ["a_$4890","b_$4891"],
         rest: null,
         constants: [intern("same"), intern("pair"), intern("vector"), intern("differ"), intern("same"), intern("differ"), intern("same"), intern("differ"), intern("differ"), intern("same"), intern("pair"), intern("vector"), intern("differ"), intern("same"), intern("differ"), intern("same"), intern("differ"), intern("differ")],
         span: {"filename":"equality.scm","line":72,"column":1,"endLine":81,"endColumn":25},
@@ -57450,7 +57450,7 @@ export const LIBRARIES = {
         }
       },
       "equal-bytevectors?": {
-        params: ["a_$276","b_$277"],
+        params: ["a_$4892","b_$4893"],
         rest: null,
         constants: [],
         span: {"filename":"equality.scm","line":89,"column":1,"endLine":95,"endColumn":41},
@@ -57603,7 +57603,7 @@ export const LIBRARIES = {
         }
       },
       "equal-class-root": {
-        params: ["class_$282"],
+        params: ["class_$4898"],
         rest: null,
         constants: [],
         span: {"filename":"equality.scm","line":118,"column":1,"endLine":124,"endColumn":17},
@@ -57676,7 +57676,7 @@ export const LIBRARIES = {
         }
       },
       "equal-class-merge!": {
-        params: ["rx_$285","ry_$286"],
+        params: ["rx_$4901","ry_$4902"],
         rest: null,
         constants: [],
         span: {"filename":"equality.scm","line":131,"column":1,"endLine":135,"endColumn":83},
@@ -57757,7 +57757,7 @@ export const LIBRARIES = {
         }
       },
       "equal-assumed!": {
-        params: ["classes_$288","x_$289","y_$290"],
+        params: ["classes_$4904","x_$4905","y_$4906"],
         rest: null,
         constants: [],
         span: {"filename":"equality.scm","line":146,"column":1,"endLine":160,"endColumn":21},
@@ -58075,7 +58075,7 @@ export const LIBRARIES = {
         }
       },
       "equal-walk": {
-        params: ["classes_$297","a_$298","b_$299","k_$300","pending_$301"],
+        params: ["classes_$4913","a_$4914","b_$4915","k_$4916","pending_$4917"],
         rest: null,
         constants: [intern("same"), intern("vector"), intern("same"), intern("vector")],
         span: {"filename":"equality.scm","line":194,"column":1,"endLine":222,"endColumn":114},
@@ -58793,7 +58793,7 @@ export const LIBRARIES = {
         }
       },
       "caar": {
-        params: ["x_$313"],
+        params: ["x_$4929"],
         rest: null,
         constants: [],
         span: {"filename":"cxr.scm","line":5,"column":1,"endLine":5,"endColumn":32},
@@ -58823,7 +58823,7 @@ export const LIBRARIES = {
         }
       },
       "cadr": {
-        params: ["x_$314"],
+        params: ["x_$4930"],
         rest: null,
         constants: [],
         span: {"filename":"cxr.scm","line":6,"column":1,"endLine":6,"endColumn":32},
@@ -58854,7 +58854,7 @@ export const LIBRARIES = {
         }
       },
       "cdar": {
-        params: ["x_$315"],
+        params: ["x_$4931"],
         rest: null,
         constants: [],
         span: {"filename":"cxr.scm","line":7,"column":1,"endLine":7,"endColumn":32},
@@ -58885,7 +58885,7 @@ export const LIBRARIES = {
         }
       },
       "cddr": {
-        params: ["x_$316"],
+        params: ["x_$4932"],
         rest: null,
         constants: [],
         span: {"filename":"cxr.scm","line":8,"column":1,"endLine":8,"endColumn":32},
@@ -58915,7 +58915,7 @@ export const LIBRARIES = {
         }
       },
       "caaar": {
-        params: ["x_$317"],
+        params: ["x_$4933"],
         rest: null,
         constants: [],
         span: {"filename":"cxr.scm","line":11,"column":1,"endLine":11,"endColumn":39},
@@ -58947,7 +58947,7 @@ export const LIBRARIES = {
         }
       },
       "caadr": {
-        params: ["x_$318"],
+        params: ["x_$4934"],
         rest: null,
         constants: [],
         span: {"filename":"cxr.scm","line":12,"column":1,"endLine":12,"endColumn":39},
@@ -58980,7 +58980,7 @@ export const LIBRARIES = {
         }
       },
       "cadar": {
-        params: ["x_$319"],
+        params: ["x_$4935"],
         rest: null,
         constants: [],
         span: {"filename":"cxr.scm","line":13,"column":1,"endLine":13,"endColumn":39},
@@ -59013,7 +59013,7 @@ export const LIBRARIES = {
         }
       },
       "caddr": {
-        params: ["x_$320"],
+        params: ["x_$4936"],
         rest: null,
         constants: [],
         span: {"filename":"cxr.scm","line":14,"column":1,"endLine":14,"endColumn":39},
@@ -59046,7 +59046,7 @@ export const LIBRARIES = {
         }
       },
       "cdaar": {
-        params: ["x_$321"],
+        params: ["x_$4937"],
         rest: null,
         constants: [],
         span: {"filename":"cxr.scm","line":15,"column":1,"endLine":15,"endColumn":39},
@@ -59079,7 +59079,7 @@ export const LIBRARIES = {
         }
       },
       "cdadr": {
-        params: ["x_$322"],
+        params: ["x_$4938"],
         rest: null,
         constants: [],
         span: {"filename":"cxr.scm","line":16,"column":1,"endLine":16,"endColumn":39},
@@ -59112,7 +59112,7 @@ export const LIBRARIES = {
         }
       },
       "cddar": {
-        params: ["x_$323"],
+        params: ["x_$4939"],
         rest: null,
         constants: [],
         span: {"filename":"cxr.scm","line":17,"column":1,"endLine":17,"endColumn":39},
@@ -59145,7 +59145,7 @@ export const LIBRARIES = {
         }
       },
       "cdddr": {
-        params: ["x_$324"],
+        params: ["x_$4940"],
         rest: null,
         constants: [],
         span: {"filename":"cxr.scm","line":18,"column":1,"endLine":18,"endColumn":39},
@@ -59177,7 +59177,7 @@ export const LIBRARIES = {
         }
       },
       "caaaar": {
-        params: ["x_$325"],
+        params: ["x_$4941"],
         rest: null,
         constants: [],
         span: {"filename":"cxr.scm","line":21,"column":1,"endLine":21,"endColumn":46},
@@ -59211,7 +59211,7 @@ export const LIBRARIES = {
         }
       },
       "caaadr": {
-        params: ["x_$326"],
+        params: ["x_$4942"],
         rest: null,
         constants: [],
         span: {"filename":"cxr.scm","line":22,"column":1,"endLine":22,"endColumn":46},
@@ -59246,7 +59246,7 @@ export const LIBRARIES = {
         }
       },
       "caadar": {
-        params: ["x_$327"],
+        params: ["x_$4943"],
         rest: null,
         constants: [],
         span: {"filename":"cxr.scm","line":23,"column":1,"endLine":23,"endColumn":46},
@@ -59281,7 +59281,7 @@ export const LIBRARIES = {
         }
       },
       "caaddr": {
-        params: ["x_$328"],
+        params: ["x_$4944"],
         rest: null,
         constants: [],
         span: {"filename":"cxr.scm","line":24,"column":1,"endLine":24,"endColumn":46},
@@ -59316,7 +59316,7 @@ export const LIBRARIES = {
         }
       },
       "cadaar": {
-        params: ["x_$329"],
+        params: ["x_$4945"],
         rest: null,
         constants: [],
         span: {"filename":"cxr.scm","line":25,"column":1,"endLine":25,"endColumn":46},
@@ -59351,7 +59351,7 @@ export const LIBRARIES = {
         }
       },
       "cadadr": {
-        params: ["x_$330"],
+        params: ["x_$4946"],
         rest: null,
         constants: [],
         span: {"filename":"cxr.scm","line":26,"column":1,"endLine":26,"endColumn":46},
@@ -59386,7 +59386,7 @@ export const LIBRARIES = {
         }
       },
       "caddar": {
-        params: ["x_$331"],
+        params: ["x_$4947"],
         rest: null,
         constants: [],
         span: {"filename":"cxr.scm","line":27,"column":1,"endLine":27,"endColumn":46},
@@ -59421,7 +59421,7 @@ export const LIBRARIES = {
         }
       },
       "cadddr": {
-        params: ["x_$332"],
+        params: ["x_$4948"],
         rest: null,
         constants: [],
         span: {"filename":"cxr.scm","line":28,"column":1,"endLine":28,"endColumn":46},
@@ -59456,7 +59456,7 @@ export const LIBRARIES = {
         }
       },
       "cdaaar": {
-        params: ["x_$333"],
+        params: ["x_$4949"],
         rest: null,
         constants: [],
         span: {"filename":"cxr.scm","line":29,"column":1,"endLine":29,"endColumn":46},
@@ -59491,7 +59491,7 @@ export const LIBRARIES = {
         }
       },
       "cdaadr": {
-        params: ["x_$334"],
+        params: ["x_$4950"],
         rest: null,
         constants: [],
         span: {"filename":"cxr.scm","line":30,"column":1,"endLine":30,"endColumn":46},
@@ -59526,7 +59526,7 @@ export const LIBRARIES = {
         }
       },
       "cdadar": {
-        params: ["x_$335"],
+        params: ["x_$4951"],
         rest: null,
         constants: [],
         span: {"filename":"cxr.scm","line":31,"column":1,"endLine":31,"endColumn":46},
@@ -59561,7 +59561,7 @@ export const LIBRARIES = {
         }
       },
       "cdaddr": {
-        params: ["x_$336"],
+        params: ["x_$4952"],
         rest: null,
         constants: [],
         span: {"filename":"cxr.scm","line":32,"column":1,"endLine":32,"endColumn":46},
@@ -59596,7 +59596,7 @@ export const LIBRARIES = {
         }
       },
       "cddaar": {
-        params: ["x_$337"],
+        params: ["x_$4953"],
         rest: null,
         constants: [],
         span: {"filename":"cxr.scm","line":33,"column":1,"endLine":33,"endColumn":46},
@@ -59631,7 +59631,7 @@ export const LIBRARIES = {
         }
       },
       "cddadr": {
-        params: ["x_$338"],
+        params: ["x_$4954"],
         rest: null,
         constants: [],
         span: {"filename":"cxr.scm","line":34,"column":1,"endLine":34,"endColumn":46},
@@ -59666,7 +59666,7 @@ export const LIBRARIES = {
         }
       },
       "cdddar": {
-        params: ["x_$339"],
+        params: ["x_$4955"],
         rest: null,
         constants: [],
         span: {"filename":"cxr.scm","line":35,"column":1,"endLine":35,"endColumn":46},
@@ -59701,7 +59701,7 @@ export const LIBRARIES = {
         }
       },
       "cddddr": {
-        params: ["x_$340"],
+        params: ["x_$4956"],
         rest: null,
         constants: [],
         span: {"filename":"cxr.scm","line":36,"column":1,"endLine":36,"endColumn":46},
@@ -59735,7 +59735,7 @@ export const LIBRARIES = {
         }
       },
       "zero?": {
-        params: ["x_$341"],
+        params: ["x_$4957"],
         rest: null,
         constants: [],
         span: {"filename":"numbers.scm","line":31,"column":1,"endLine":34,"endColumn":11},
@@ -59824,7 +59824,7 @@ export const LIBRARIES = {
         }
       },
       "positive?": {
-        params: ["x_$342"],
+        params: ["x_$4958"],
         rest: null,
         constants: [],
         span: {"filename":"numbers.scm","line":42,"column":1,"endLine":45,"endColumn":11},
@@ -59913,7 +59913,7 @@ export const LIBRARIES = {
         }
       },
       "negative?": {
-        params: ["x_$343"],
+        params: ["x_$4959"],
         rest: null,
         constants: [],
         span: {"filename":"numbers.scm","line":53,"column":1,"endLine":56,"endColumn":11},
@@ -60002,7 +60002,7 @@ export const LIBRARIES = {
         }
       },
       "odd?": {
-        params: ["x_$344"],
+        params: ["x_$4960"],
         rest: null,
         constants: [],
         span: {"filename":"numbers.scm","line":64,"column":1,"endLine":67,"endColumn":28},
@@ -60096,7 +60096,7 @@ export const LIBRARIES = {
         }
       },
       "even?": {
-        params: ["x_$345"],
+        params: ["x_$4961"],
         rest: null,
         constants: [],
         span: {"filename":"numbers.scm","line":75,"column":1,"endLine":78,"endColumn":22},
@@ -60188,8 +60188,8 @@ export const LIBRARIES = {
         }
       },
       "m-max": {
-        params: ["x_$346"],
-        rest: "rest_$347",
+        params: ["x_$4962"],
+        rest: "rest_$4963",
         constants: [],
         span: {"filename":"numbers.scm","line":91,"column":1,"endLine":99,"endColumn":21},
         make: (R, E, K) => {
@@ -60335,8 +60335,8 @@ export const LIBRARIES = {
         }
       },
       "max": {
-        params: ["x_$351"],
-        rest: "rest_$352",
+        params: ["x_$4967"],
+        rest: "rest_$4968",
         constants: [],
         span: {"filename":"numbers.scm","line":101,"column":1,"endLine":104,"endColumn":24},
         make: (R, E, K) => {
@@ -60426,8 +60426,8 @@ export const LIBRARIES = {
         }
       },
       "m-min": {
-        params: ["x_$353"],
-        rest: "rest_$354",
+        params: ["x_$4969"],
+        rest: "rest_$4970",
         constants: [],
         span: {"filename":"numbers.scm","line":113,"column":1,"endLine":121,"endColumn":21},
         make: (R, E, K) => {
@@ -60573,8 +60573,8 @@ export const LIBRARIES = {
         }
       },
       "min": {
-        params: ["x_$358"],
-        rest: "rest_$359",
+        params: ["x_$4974"],
+        rest: "rest_$4975",
         constants: [],
         span: {"filename":"numbers.scm","line":123,"column":1,"endLine":126,"endColumn":24},
         make: (R, E, K) => {
@@ -60664,7 +60664,7 @@ export const LIBRARIES = {
         }
       },
       "%gcd2": {
-        params: ["a_$360","b_$361"],
+        params: ["a_$4976","b_$4977"],
         rest: null,
         constants: [],
         span: {"filename":"numbers.scm","line":139,"column":1,"endLine":144,"endColumn":37},
@@ -60760,7 +60760,7 @@ export const LIBRARIES = {
       },
       "gcd": {
         params: [],
-        rest: "args_$364",
+        rest: "args_$4980",
         constants: [],
         span: {"filename":"numbers.scm","line":152,"column":1,"endLine":163,"endColumn":60},
         make: (R, E, K) => {
@@ -60955,7 +60955,7 @@ export const LIBRARIES = {
       },
       "lcm": {
         params: [],
-        rest: "args_$369",
+        rest: "args_$4985",
         constants: [],
         span: {"filename":"numbers.scm","line":171,"column":1,"endLine":186,"endColumn":42},
         make: (R, E, K) => {
@@ -61204,7 +61204,7 @@ export const LIBRARIES = {
         }
       },
       "%simplest-positive": {
-        params: ["lo_$376","hi_$377"],
+        params: ["lo_$4992","hi_$4993"],
         rest: null,
         constants: [],
         span: {"filename":"numbers.scm","line":198,"column":1,"endLine":202,"endColumn":89},
@@ -61392,7 +61392,7 @@ export const LIBRARIES = {
         }
       },
       "%simplest": {
-        params: ["lo_$379","hi_$380"],
+        params: ["lo_$4995","hi_$4996"],
         rest: null,
         constants: [],
         span: {"filename":"numbers.scm","line":212,"column":1,"endLine":215,"endColumn":19},
@@ -61543,7 +61543,7 @@ export const LIBRARIES = {
         }
       },
       "rationalize": {
-        params: ["x_$381","y_$382"],
+        params: ["x_$4997","y_$4998"],
         rest: null,
         constants: [new Flonum(0.0), new Flonum(0.0)],
         span: {"filename":"numbers.scm","line":227,"column":1,"endLine":237,"endColumn":77},
@@ -61979,7 +61979,7 @@ export const LIBRARIES = {
       },
       "native-report-test-result": {
         params: [],
-        rest: "args_$387",
+        rest: "args_$5003",
         constants: [],
         span: {"filename":"list.scm","line":12,"column":1,"endLine":12,"endColumn":47},
         make: (R, E, K) => {
@@ -62002,8 +62002,8 @@ export const LIBRARIES = {
         }
       },
       "map": {
-        params: ["proc_$388","lst_$389"],
-        rest: "lsts_$390",
+        params: ["proc_$5004","lst_$5005"],
+        rest: "lsts_$5006",
         constants: [],
         span: {"filename":"list.scm","line":25,"column":1,"endLine":65,"endColumn":30},
         make: (R, E, K) => {
@@ -62633,8 +62633,8 @@ export const LIBRARIES = {
         }
       },
       "for-each": {
-        params: ["proc_$405","lst_$406"],
-        rest: "lsts_$407",
+        params: ["proc_$5021","lst_$5022"],
+        rest: "lsts_$5023",
         constants: [],
         span: {"filename":"list.scm","line":77,"column":1,"endLine":110,"endColumn":27},
         make: (R, E, K) => {
@@ -63165,8 +63165,8 @@ export const LIBRARIES = {
         }
       },
       "string-map": {
-        params: ["proc_$421","str_$422"],
-        rest: "strs_$423",
+        params: ["proc_$5037","str_$5038"],
+        rest: "strs_$5039",
         constants: [],
         span: {"filename":"list.scm","line":122,"column":1,"endLine":151,"endColumn":37},
         make: (R, E, K) => {
@@ -63621,8 +63621,8 @@ export const LIBRARIES = {
         }
       },
       "string-for-each": {
-        params: ["proc_$436","str_$437"],
-        rest: "strs_$438",
+        params: ["proc_$5052","str_$5053"],
+        rest: "strs_$5054",
         constants: [],
         span: {"filename":"list.scm","line":161,"column":1,"endLine":188,"endColumn":23},
         make: (R, E, K) => {
@@ -64041,8 +64041,8 @@ export const LIBRARIES = {
         }
       },
       "vector-map": {
-        params: ["proc_$447","vec_$448"],
-        rest: "vecs_$449",
+        params: ["proc_$5063","vec_$5064"],
+        rest: "vecs_$5065",
         constants: [],
         span: {"filename":"list.scm","line":200,"column":1,"endLine":232,"endColumn":21},
         make: (R, E, K) => {
@@ -64459,8 +64459,8 @@ export const LIBRARIES = {
         }
       },
       "vector-for-each": {
-        params: ["proc_$462","vec_$463"],
-        rest: "vecs_$464",
+        params: ["proc_$5078","vec_$5079"],
+        rest: "vecs_$5080",
         constants: [],
         span: {"filename":"list.scm","line":242,"column":1,"endLine":269,"endColumn":23},
         make: (R, E, K) => {
@@ -64813,7 +64813,7 @@ export const LIBRARIES = {
         }
       },
       "not-a-list": {
-        params: ["who_$473","obj_$474"],
+        params: ["who_$5089","obj_$5090"],
         rest: null,
         constants: [],
         span: {"filename":"list.scm","line":294,"column":1,"endLine":295,"endColumn":53},
@@ -64867,7 +64867,7 @@ export const LIBRARIES = {
         }
       },
       "not-an-entry": {
-        params: ["who_$475","entry_$476"],
+        params: ["who_$5091","entry_$5092"],
         rest: null,
         constants: [],
         span: {"filename":"list.scm","line":303,"column":1,"endLine":304,"endColumn":64},
@@ -64921,7 +64921,7 @@ export const LIBRARIES = {
         }
       },
       "memq": {
-        params: ["obj_$477","lst_$478"],
+        params: ["obj_$5093","lst_$5094"],
         rest: null,
         constants: [],
         span: {"filename":"list.scm","line":354,"column":1,"endLine":355,"endColumn":52},
@@ -65084,7 +65084,7 @@ export const LIBRARIES = {
         }
       },
       "memv": {
-        params: ["obj_$485","lst_$486"],
+        params: ["obj_$5101","lst_$5102"],
         rest: null,
         constants: [],
         span: {"filename":"list.scm","line":365,"column":1,"endLine":366,"endColumn":53},
@@ -65285,8 +65285,8 @@ export const LIBRARIES = {
         }
       },
       "member": {
-        params: ["obj_$493","lst_$494"],
-        rest: "compare_$495",
+        params: ["obj_$5109","lst_$5110"],
+        rest: "compare_$5111",
         constants: [],
         span: {"filename":"list.scm","line":378,"column":1,"endLine":380,"endColumn":59},
         make: (R, E, K) => {
@@ -65502,7 +65502,7 @@ export const LIBRARIES = {
         }
       },
       "assq": {
-        params: ["obj_$503","alist_$504"],
+        params: ["obj_$5119","alist_$5120"],
         rest: null,
         constants: [],
         span: {"filename":"list.scm","line":394,"column":1,"endLine":395,"endColumn":87},
@@ -65746,7 +65746,7 @@ export const LIBRARIES = {
         }
       },
       "assv": {
-        params: ["obj_$513","alist_$514"],
+        params: ["obj_$5129","alist_$5130"],
         rest: null,
         constants: [],
         span: {"filename":"list.scm","line":405,"column":1,"endLine":406,"endColumn":88},
@@ -66028,8 +66028,8 @@ export const LIBRARIES = {
         }
       },
       "assoc": {
-        params: ["obj_$523","alist_$524"],
-        rest: "compare_$525",
+        params: ["obj_$5139","alist_$5140"],
+        rest: "compare_$5141",
         constants: [],
         span: {"filename":"list.scm","line":417,"column":1,"endLine":419,"endColumn":94},
         make: (R, E, K) => {
@@ -66324,7 +66324,7 @@ export const LIBRARIES = {
         }
       },
       "length": {
-        params: ["lst_$535"],
+        params: ["lst_$5151"],
         rest: null,
         constants: [],
         span: {"filename":"list.scm","line":431,"column":1,"endLine":439,"endColumn":35},
@@ -66458,7 +66458,7 @@ export const LIBRARIES = {
         }
       },
       "list-ref": {
-        params: ["lst_$539","k_$540"],
+        params: ["lst_$5155","k_$5156"],
         rest: null,
         constants: [],
         span: {"filename":"list.scm","line":448,"column":1,"endLine":461,"endColumn":19},
@@ -66677,7 +66677,7 @@ export const LIBRARIES = {
         }
       },
       "list-tail": {
-        params: ["lst_$544","k_$545"],
+        params: ["lst_$5160","k_$5161"],
         rest: null,
         constants: [],
         span: {"filename":"list.scm","line":470,"column":1,"endLine":481,"endColumn":19},
@@ -66856,7 +66856,7 @@ export const LIBRARIES = {
         }
       },
       "reverse": {
-        params: ["lst_$549"],
+        params: ["lst_$5165"],
         rest: null,
         constants: [],
         span: {"filename":"list.scm","line":489,"column":1,"endLine":496,"endColumn":48},
@@ -66974,7 +66974,7 @@ export const LIBRARIES = {
         }
       },
       "list-copy": {
-        params: ["obj_$553"],
+        params: ["obj_$5169"],
         rest: null,
         constants: [],
         span: {"filename":"list.scm","line":504,"column":1,"endLine":507,"endColumn":47},
@@ -67048,8 +67048,8 @@ export const LIBRARIES = {
         }
       },
       "make-list": {
-        params: ["k_$554"],
-        rest: "rest_$555",
+        params: ["k_$5170"],
+        rest: "rest_$5171",
         constants: [],
         span: {"filename":"list.scm","line":516,"column":1,"endLine":526,"endColumn":18},
         make: (R, E, K) => {
@@ -67258,7 +67258,7 @@ export const LIBRARIES = {
         }
       },
       "list-set!": {
-        params: ["lst_$559","k_$560","obj_$561"],
+        params: ["lst_$5175","k_$5176","obj_$5177"],
         rest: null,
         constants: [],
         span: {"filename":"list.scm","line":537,"column":1,"endLine":550,"endColumn":43},
@@ -67441,7 +67441,7 @@ export const LIBRARIES = {
         }
       },
       "param-dynamic-lookup": {
-        params: ["global-cell_$565"],
+        params: ["global-cell_$5181"],
         rest: null,
         constants: [],
         span: {"filename":"parameter.scm","line":27,"column":1,"endLine":31,"endColumn":37},
@@ -67532,7 +67532,7 @@ export const LIBRARIES = {
         }
       },
       "parameter-dispatch": {
-        params: ["global-cell_$568","args_$569"],
+        params: ["global-cell_$5184","args_$5185"],
         rest: null,
         constants: [],
         span: {"filename":"parameter.scm","line":50,"column":1,"endLine":54,"endColumn":67},
@@ -67681,7 +67681,7 @@ export const LIBRARIES = {
         }
       },
       "parameter-cell": {
-        params: ["converter_$570","init_$571"],
+        params: ["converter_$5186","init_$5187"],
         rest: null,
         constants: [],
         span: {"filename":"parameter.scm","line":63,"column":1,"endLine":64,"endColumn":37},
@@ -67732,8 +67732,8 @@ export const LIBRARIES = {
         }
       },
       "make-parameter": {
-        params: ["init_$572"],
-        rest: "conv_$573",
+        params: ["init_$5188"],
+        rest: "conv_$5189",
         constants: [],
         span: {"filename":"parameter.scm","line":78,"column":1,"endLine":80,"endColumn":58},
         make: (R, E, K) => {
@@ -67831,7 +67831,7 @@ export const LIBRARIES = {
         }
       },
       "call-with-port": {
-        params: ["port_$587","proc_$588"],
+        params: ["port_$5203","proc_$5204"],
         rest: null,
         constants: [],
         span: {"filename":"ports.scm","line":22,"column":1,"endLine":31,"endColumn":32},
@@ -68065,7 +68065,7 @@ export const LIBRARIES = {
         }
       },
       "call-with-input-file": {
-        params: ["filename_$590","proc_$591"],
+        params: ["filename_$5206","proc_$5207"],
         rest: null,
         constants: [],
         span: {"filename":"ports.scm","line":44,"column":1,"endLine":47,"endColumn":52},
@@ -68160,7 +68160,7 @@ export const LIBRARIES = {
         }
       },
       "call-with-output-file": {
-        params: ["filename_$592","proc_$593"],
+        params: ["filename_$5208","proc_$5209"],
         rest: null,
         constants: [],
         span: {"filename":"ports.scm","line":56,"column":1,"endLine":59,"endColumn":53},
@@ -68255,7 +68255,7 @@ export const LIBRARIES = {
         }
       },
       "as-current-input-port": {
-        params: ["port_$594"],
+        params: ["port_$5210"],
         rest: null,
         constants: [],
         span: {"filename":"ports.scm","line":81,"column":1,"endLine":82,"endColumn":87},
@@ -68315,7 +68315,7 @@ export const LIBRARIES = {
         }
       },
       "as-current-output-port": {
-        params: ["port_$595"],
+        params: ["port_$5211"],
         rest: null,
         constants: [],
         span: {"filename":"ports.scm","line":83,"column":1,"endLine":84,"endColumn":90},
@@ -68375,7 +68375,7 @@ export const LIBRARIES = {
         }
       },
       "as-current-error-port": {
-        params: ["port_$596"],
+        params: ["port_$5212"],
         rest: null,
         constants: [],
         span: {"filename":"ports.scm","line":85,"column":1,"endLine":86,"endColumn":89},
@@ -68436,7 +68436,7 @@ export const LIBRARIES = {
       },
       "current-input-port": {
         params: [],
-        rest: "args_$597",
+        rest: "args_$5213",
         constants: [],
         span: {"filename":"ports.scm","line":92,"column":1,"endLine":92,"endColumn":87},
         make: (R, E, K) => {
@@ -68467,7 +68467,7 @@ export const LIBRARIES = {
       },
       "current-output-port": {
         params: [],
-        rest: "args_$598",
+        rest: "args_$5214",
         constants: [],
         span: {"filename":"ports.scm","line":93,"column":1,"endLine":93,"endColumn":89},
         make: (R, E, K) => {
@@ -68498,7 +68498,7 @@ export const LIBRARIES = {
       },
       "current-error-port": {
         params: [],
-        rest: "args_$599",
+        rest: "args_$5215",
         constants: [],
         span: {"filename":"ports.scm","line":94,"column":1,"endLine":94,"endColumn":87},
         make: (R, E, K) => {
@@ -68634,7 +68634,7 @@ export const LIBRARIES = {
         }
       },
       "textual-output-port": {
-        params: ["who_$600","port_$601"],
+        params: ["who_$5216","port_$5217"],
         rest: null,
         constants: [],
         span: {"filename":"ports.scm","line":113,"column":1,"endLine":118,"endColumn":22},
@@ -68804,7 +68804,7 @@ export const LIBRARIES = {
       },
       "read-char": {
         params: [],
-        rest: "port_$602",
+        rest: "port_$5218",
         constants: [],
         span: {"filename":"ports.scm","line":143,"column":1,"endLine":144,"endColumn":74},
         make: (R, E, K) => {
@@ -68935,7 +68935,7 @@ export const LIBRARIES = {
       },
       "peek-char": {
         params: [],
-        rest: "port_$603",
+        rest: "port_$5219",
         constants: [],
         span: {"filename":"ports.scm","line":145,"column":1,"endLine":146,"endColumn":74},
         make: (R, E, K) => {
@@ -69066,7 +69066,7 @@ export const LIBRARIES = {
       },
       "char-ready?": {
         params: [],
-        rest: "port_$604",
+        rest: "port_$5220",
         constants: [],
         span: {"filename":"ports.scm","line":147,"column":1,"endLine":148,"endColumn":78},
         make: (R, E, K) => {
@@ -69197,7 +69197,7 @@ export const LIBRARIES = {
       },
       "read-line": {
         params: [],
-        rest: "port_$605",
+        rest: "port_$5221",
         constants: [],
         span: {"filename":"ports.scm","line":149,"column":1,"endLine":150,"endColumn":74},
         make: (R, E, K) => {
@@ -69327,8 +69327,8 @@ export const LIBRARIES = {
         }
       },
       "read-string": {
-        params: ["k_$606"],
-        rest: "port_$607",
+        params: ["k_$5222"],
+        rest: "port_$5223",
         constants: [],
         span: {"filename":"ports.scm","line":151,"column":1,"endLine":152,"endColumn":80},
         make: (R, E, K) => {
@@ -69460,7 +69460,7 @@ export const LIBRARIES = {
       },
       "read-u8": {
         params: [],
-        rest: "port_$608",
+        rest: "port_$5224",
         constants: [],
         span: {"filename":"ports.scm","line":153,"column":1,"endLine":154,"endColumn":70},
         make: (R, E, K) => {
@@ -69591,7 +69591,7 @@ export const LIBRARIES = {
       },
       "peek-u8": {
         params: [],
-        rest: "port_$609",
+        rest: "port_$5225",
         constants: [],
         span: {"filename":"ports.scm","line":155,"column":1,"endLine":156,"endColumn":70},
         make: (R, E, K) => {
@@ -69722,7 +69722,7 @@ export const LIBRARIES = {
       },
       "u8-ready?": {
         params: [],
-        rest: "port_$610",
+        rest: "port_$5226",
         constants: [],
         span: {"filename":"ports.scm","line":157,"column":1,"endLine":158,"endColumn":74},
         make: (R, E, K) => {
@@ -69852,8 +69852,8 @@ export const LIBRARIES = {
         }
       },
       "read-bytevector": {
-        params: ["k_$611"],
-        rest: "port_$612",
+        params: ["k_$5227"],
+        rest: "port_$5228",
         constants: [],
         span: {"filename":"ports.scm","line":159,"column":1,"endLine":160,"endColumn":88},
         make: (R, E, K) => {
@@ -69984,8 +69984,8 @@ export const LIBRARIES = {
         }
       },
       "read-bytevector!": {
-        params: ["target_$613"],
-        rest: "options_$614",
+        params: ["target_$5229"],
+        rest: "options_$5230",
         constants: [],
         span: {"filename":"ports.scm","line":173,"column":1,"endLine":188,"endColumn":49},
         make: (R, E, K) => {
@@ -70564,7 +70564,7 @@ export const LIBRARIES = {
       },
       "read": {
         params: [],
-        rest: "port_$620",
+        rest: "port_$5236",
         constants: [],
         span: {"filename":"ports.scm","line":189,"column":1,"endLine":190,"endColumn":64},
         make: (R, E, K) => {
@@ -70694,8 +70694,8 @@ export const LIBRARIES = {
         }
       },
       "write-char": {
-        params: ["char_$621"],
-        rest: "port_$622",
+        params: ["char_$5237"],
+        rest: "port_$5238",
         constants: [],
         span: {"filename":"ports.scm","line":192,"column":1,"endLine":193,"endColumn":82},
         make: (R, E, K) => {
@@ -70826,8 +70826,8 @@ export const LIBRARIES = {
         }
       },
       "write-u8": {
-        params: ["byte_$623"],
-        rest: "port_$624",
+        params: ["byte_$5239"],
+        rest: "port_$5240",
         constants: [],
         span: {"filename":"ports.scm","line":194,"column":1,"endLine":195,"endColumn":78},
         make: (R, E, K) => {
@@ -70959,7 +70959,7 @@ export const LIBRARIES = {
       },
       "newline": {
         params: [],
-        rest: "port_$625",
+        rest: "port_$5241",
         constants: [],
         span: {"filename":"ports.scm","line":196,"column":1,"endLine":197,"endColumn":71},
         make: (R, E, K) => {
@@ -71089,8 +71089,8 @@ export const LIBRARIES = {
         }
       },
       "display": {
-        params: ["obj_$626"],
-        rest: "port_$627",
+        params: ["obj_$5242"],
+        rest: "port_$5243",
         constants: [intern("cycles"), intern("cycles")],
         span: {"filename":"ports.scm","line":202,"column":1,"endLine":204,"endColumn":28},
         make: (R, E, K) => {
@@ -71245,8 +71245,8 @@ export const LIBRARIES = {
         }
       },
       "write": {
-        params: ["obj_$628"],
-        rest: "port_$629",
+        params: ["obj_$5244"],
+        rest: "port_$5245",
         constants: [intern("cycles"), intern("cycles")],
         span: {"filename":"ports.scm","line":205,"column":1,"endLine":207,"endColumn":28},
         make: (R, E, K) => {
@@ -71401,8 +71401,8 @@ export const LIBRARIES = {
         }
       },
       "write-simple": {
-        params: ["obj_$630"],
-        rest: "port_$631",
+        params: ["obj_$5246"],
+        rest: "port_$5247",
         constants: [intern("none"), intern("none")],
         span: {"filename":"ports.scm","line":208,"column":1,"endLine":210,"endColumn":26},
         make: (R, E, K) => {
@@ -71557,8 +71557,8 @@ export const LIBRARIES = {
         }
       },
       "write-shared": {
-        params: ["obj_$632"],
-        rest: "port_$633",
+        params: ["obj_$5248"],
+        rest: "port_$5249",
         constants: [intern("shared"), intern("shared")],
         span: {"filename":"ports.scm","line":211,"column":1,"endLine":213,"endColumn":28},
         make: (R, E, K) => {
@@ -71714,7 +71714,7 @@ export const LIBRARIES = {
       },
       "flush-output-port": {
         params: [],
-        rest: "port_$634",
+        rest: "port_$5250",
         constants: [],
         span: {"filename":"ports.scm","line":214,"column":1,"endLine":215,"endColumn":91},
         make: (R, E, K) => {
@@ -71844,7 +71844,7 @@ export const LIBRARIES = {
         }
       },
       "write-part": {
-        params: ["who_$635","writer_$636","sequence_$637","rest_$638"],
+        params: ["who_$5251","writer_$5252","sequence_$5253","rest_$5254"],
         rest: null,
         constants: [],
         span: {"filename":"ports.scm","line":228,"column":1,"endLine":234,"endColumn":42},
@@ -72085,8 +72085,8 @@ export const LIBRARIES = {
         }
       },
       "write-string": {
-        params: ["string_$642"],
-        rest: "rest_$643",
+        params: ["string_$5258"],
+        rest: "rest_$5259",
         constants: [],
         span: {"filename":"ports.scm","line":236,"column":1,"endLine":236,"endColumn":92},
         make: (R, E, K) => {
@@ -72117,8 +72117,8 @@ export const LIBRARIES = {
         }
       },
       "write-bytevector": {
-        params: ["bytevector_$644"],
-        rest: "rest_$645",
+        params: ["bytevector_$5260"],
+        rest: "rest_$5261",
         constants: [],
         span: {"filename":"ports.scm","line":237,"column":1,"endLine":237,"endColumn":112},
         make: (R, E, K) => {
@@ -72149,7 +72149,7 @@ export const LIBRARIES = {
         }
       },
       "with-input-from-file": {
-        params: ["filename_$646","thunk_$647"],
+        params: ["filename_$5262","thunk_$5263"],
         rest: null,
         constants: [],
         span: {"filename":"ports.scm","line":252,"column":1,"endLine":260,"endColumn":35},
@@ -72420,7 +72420,7 @@ export const LIBRARIES = {
         }
       },
       "with-output-to-file": {
-        params: ["filename_$650","thunk_$651"],
+        params: ["filename_$5266","thunk_$5267"],
         rest: null,
         constants: [],
         span: {"filename":"ports.scm","line":270,"column":1,"endLine":278,"endColumn":35},
@@ -72691,7 +72691,7 @@ export const LIBRARIES = {
         }
       },
       "compound?": {
-        params: ["x_$654"],
+        params: ["x_$5270"],
         rest: null,
         constants: [],
         span: {"filename":"printer.scm","line":36,"column":1,"endLine":39,"endColumn":52},
@@ -72756,7 +72756,7 @@ export const LIBRARIES = {
         }
       },
       "tree-budget-left": {
-        params: ["x_$656","k_$657"],
+        params: ["x_$5272","k_$5273"],
         rest: null,
         constants: [],
         span: {"filename":"printer.scm","line":61,"column":1,"endLine":79,"endColumn":19},
@@ -73087,7 +73087,7 @@ export const LIBRARIES = {
         }
       },
       "labelled-objects": {
-        params: ["root_$669","labelling_$670"],
+        params: ["root_$5285","labelling_$5286"],
         rest: null,
         constants: [intern("cycles"), intern("cycles")],
         span: {"filename":"printer.scm","line":96,"column":1,"endLine":99,"endColumn":43},
@@ -73167,7 +73167,7 @@ export const LIBRARIES = {
         }
       },
       "labelled-in-graph": {
-        params: ["root_$671","labelling_$672"],
+        params: ["root_$5287","labelling_$5288"],
         rest: null,
         constants: [intern("eq"), intern("eq"), intern("walking"), intern("shared"), intern("walking"), intern("walked"), intern("walking"), intern("shared"), intern("walking"), intern("walked"), intern("walking"), intern("walked"), intern("walking"), intern("walked"), intern("eq"), intern("eq")],
         span: {"filename":"printer.scm","line":108,"column":1,"endLine":140,"endColumn":57},
@@ -73747,7 +73747,7 @@ export const LIBRARIES = {
         }
       },
       "print-datum": {
-        params: ["x_$686","port_$687","display?_$688","labelling_$689"],
+        params: ["x_$5302","port_$5303","display?_$5304","labelling_$5305"],
         rest: null,
         constants: [intern("none"), intern("none")],
         span: {"filename":"printer.scm","line":154,"column":1,"endLine":158,"endColumn":37},
@@ -73848,7 +73848,7 @@ export const LIBRARIES = {
         }
       },
       "print-compound": {
-        params: ["root_$690","port_$691","display?_$692","labelled_$693"],
+        params: ["root_$5306","port_$5307","display?_$5308","labelled_$5309"],
         rest: null,
         constants: [intern("eq"), intern("eq")],
         span: {"filename":"printer.scm","line":168,"column":1,"endLine":217,"endColumn":18},
@@ -74895,7 +74895,7 @@ export const LIBRARIES = {
         }
       },
       "print-atom": {
-        params: ["x_$709","port_$710","display?_$711"],
+        params: ["x_$5325","port_$5326","display?_$5327"],
         rest: null,
         constants: [],
         span: {"filename":"printer.scm","line":226,"column":1,"endLine":238,"endColumn":53},
@@ -75292,7 +75292,7 @@ export const LIBRARIES = {
         }
       },
       "char-text": {
-        params: ["c_$712"],
+        params: ["c_$5328"],
         rest: null,
         constants: [],
         span: {"filename":"printer.scm","line":257,"column":1,"endLine":262,"endColumn":53},
@@ -75430,7 +75430,7 @@ export const LIBRARIES = {
         }
       },
       "string-escape": {
-        params: ["c_$718"],
+        params: ["c_$5334"],
         rest: null,
         constants: [new Char(34), new Char(92), new Char(34), new Char(92)],
         span: {"filename":"printer.scm","line":280,"column":1,"endLine":289,"endColumn":71},
@@ -75563,7 +75563,7 @@ export const LIBRARIES = {
         }
       },
       "print-string-literal": {
-        params: ["s_$720","port_$721"],
+        params: ["s_$5336","port_$5337"],
         rest: null,
         constants: [],
         span: {"filename":"printer.scm","line":299,"column":1,"endLine":309,"endColumn":32},
@@ -75790,7 +75790,7 @@ export const LIBRARIES = {
         }
       },
       "string-literal": {
-        params: ["s_$726"],
+        params: ["s_$5342"],
         rest: null,
         constants: [],
         span: {"filename":"printer.scm","line":316,"column":1,"endLine":319,"endColumn":31},
@@ -75866,7 +75866,7 @@ export const LIBRARIES = {
         }
       },
       "symbol-needs-bars?": {
-        params: ["name_$728"],
+        params: ["name_$5344"],
         rest: null,
         constants: [],
         span: {"filename":"printer.scm","line":343,"column":1,"endLine":350,"endColumn":53},
@@ -76030,7 +76030,7 @@ export const LIBRARIES = {
         }
       },
       "looks-like-number?": {
-        params: ["name_$735","n_$736","first_$737"],
+        params: ["name_$5351","n_$5352","first_$5353"],
         rest: null,
         constants: [],
         span: {"filename":"printer.scm","line":362,"column":1,"endLine":373,"endColumn":79},
@@ -76467,7 +76467,7 @@ export const LIBRARIES = {
         }
       },
       "ascii-digit?": {
-        params: ["code_$750"],
+        params: ["code_$5366"],
         rest: null,
         constants: [],
         span: {"filename":"printer.scm","line":381,"column":1,"endLine":382,"endColumn":35},
@@ -76507,7 +76507,7 @@ export const LIBRARIES = {
         }
       },
       "symbol-text": {
-        params: ["name_$751"],
+        params: ["name_$5367"],
         rest: null,
         constants: [new Char(124), new Char(124), new Cons(new Char(124), new Cons(new Char(92), null)), new Char(92), new Char(124), new Char(124), new Cons(new Char(124), new Cons(new Char(92), null)), new Char(92)],
         span: {"filename":"printer.scm","line":390,"column":1,"endLine":396,"endColumn":13},
@@ -76691,7 +76691,7 @@ export const LIBRARIES = {
         }
       },
       "object-key-text": {
-        params: ["key_$755"],
+        params: ["key_$5371"],
         rest: null,
         constants: [],
         span: {"filename":"printer.scm","line":404,"column":1,"endLine":405,"endColumn":58},
@@ -76751,7 +76751,7 @@ export const LIBRARIES = {
         }
       },
       "print-bytevector": {
-        params: ["bv_$756","port_$757"],
+        params: ["bv_$5372","port_$5373"],
         rest: null,
         constants: [],
         span: {"filename":"printer.scm","line":413,"column":1,"endLine":421,"endColumn":28},
@@ -76953,7 +76953,7 @@ export const LIBRARIES = {
         }
       },
       "procedure-text": {
-        params: ["p_$760"],
+        params: ["p_$5376"],
         rest: null,
         constants: [],
         span: {"filename":"printer.scm","line":429,"column":1,"endLine":433,"endColumn":76},
@@ -77043,7 +77043,7 @@ export const LIBRARIES = {
         }
       },
       "datum->string": {
-        params: ["x_$762","display?_$763","labelling_$764"],
+        params: ["x_$5378","display?_$5379","labelling_$5380"],
         rest: null,
         constants: [],
         span: {"filename":"printer.scm","line":446,"column":1,"endLine":449,"endColumn":31},
@@ -77119,7 +77119,7 @@ export const LIBRARIES = {
         }
       },
       "repl-text": {
-        params: ["x_$766"],
+        params: ["x_$5382"],
         rest: null,
         constants: [intern("cycles"), intern("cycles"), intern("cycles"), intern("cycles")],
         span: {"filename":"printer.scm","line":457,"column":1,"endLine":468,"endColumn":31},
@@ -77423,7 +77423,7 @@ export const LIBRARIES = {
       {procedure: "parameter-dispatch"},
       {procedure: "parameter-cell"},
       {procedure: "make-parameter"},
-      {core: "[\"l\",\"define\",\"param-dynamic-bind\",[\"l\",\"lambda\",[\"l\",\"params_$577\",\"values_$578\",\"body_$579\"],false,[\"s\",\"param-dynamic-bind\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"old-env_$580\"],false,[\"s\",\"let\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"new-env_$581\"],false,[\"s\",\"let\"],[\"l\",\"app\",[\"l\",\"lambda\",null,false,[\"s\",\"let\"],[\"l\",\"app\",[\"l\",\"var\",\"dynamic-wind\"],[\"l\",[\"l\",\"lambda\",null,false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"set-car!\"],[\"l\",[\"l\",\"var\",\"*param-dynamic-env-box*\"],[\"l\",\"var\",\"new-env_$581\"]]],null,false],[\"l\",\"var\",\"body_$579\"],[\"l\",\"lambda\",null,false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"set-car!\"],[\"l\",[\"l\",\"var\",\"*param-dynamic-env-box*\"],[\"l\",\"var\",\"old-env_$580\"]]],null,false]]],null,false],null],[\"l\",\"new-env\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"letrec\",[\"l\",\"loop_$582\"],[\"l\",[\"l\",\"lambda\",[\"l\",\"ps_$583\",\"vs_$584\",\"bound_$585\"],false,[\"s\",\"anonymous\"],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"null?\"],[\"l\",[\"l\",\"var\",\"ps_$583\"]]],[\"l\",\"app\",[\"l\",\"var\",\"append\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"reverse\"],[\"l\",[\"l\",\"var\",\"bound_$585\"]]],[\"l\",\"var\",\"old-env_$580\"]]],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"answer_$586\"],false,[\"s\",\"let\"],[\"l\",\"app\",[\"l\",\"var\",\"loop_$582\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"cdr\"],[\"l\",[\"l\",\"var\",\"ps_$583\"]]],[\"l\",\"app\",[\"l\",\"var\",\"cdr\"],[\"l\",[\"l\",\"var\",\"vs_$584\"]]],[\"l\",\"app\",[\"l\",\"var\",\"cons\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"cons\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"answer_$586\"]]],[\"l\",\"app\",[\"l\",\"var\",\"cons\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"caar\"],[\"l\",[\"l\",\"var\",\"answer_$586\"]]],[\"l\",\"app\",[\"l\",\"var\",\"cdr\"],[\"l\",[\"l\",\"var\",\"answer_$586\"]]]]]]],[\"l\",\"var\",\"bound_$585\"]]]]],[\"l\",\"answer\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ps_$583\"]]],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"vs_$584\"]]],[\"l\",\"lit\",false]]]]]],[\"l\",\"ps\",\"vs\",\"bound\"],false]],[\"l\",\"var\",\"loop_$582\"],[\"l\",\"loop\"]],[\"l\",[\"l\",\"var\",\"params_$577\"],[\"l\",\"var\",\"values_$578\"],[\"l\",\"lit\",null]]]]],[\"l\",\"old-env\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"*param-dynamic-env-box*\"]]]]],[\"l\",\"params\",\"values\",\"body\"],false]]"},
+      {core: "[\"l\",\"define\",\"param-dynamic-bind\",[\"l\",\"lambda\",[\"l\",\"params_$5193\",\"values_$5194\",\"body_$5195\"],false,[\"s\",\"param-dynamic-bind\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"old-env_$5196\"],false,[\"s\",\"let\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"new-env_$5197\"],false,[\"s\",\"let\"],[\"l\",\"app\",[\"l\",\"lambda\",null,false,[\"s\",\"let\"],[\"l\",\"app\",[\"l\",\"var\",\"dynamic-wind\"],[\"l\",[\"l\",\"lambda\",null,false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"set-car!\"],[\"l\",[\"l\",\"var\",\"*param-dynamic-env-box*\"],[\"l\",\"var\",\"new-env_$5197\"]]],null,false],[\"l\",\"var\",\"body_$5195\"],[\"l\",\"lambda\",null,false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"set-car!\"],[\"l\",[\"l\",\"var\",\"*param-dynamic-env-box*\"],[\"l\",\"var\",\"old-env_$5196\"]]],null,false]]],null,false],null],[\"l\",\"new-env\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"letrec\",[\"l\",\"loop_$5198\"],[\"l\",[\"l\",\"lambda\",[\"l\",\"ps_$5199\",\"vs_$5200\",\"bound_$5201\"],false,[\"s\",\"anonymous\"],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"null?\"],[\"l\",[\"l\",\"var\",\"ps_$5199\"]]],[\"l\",\"app\",[\"l\",\"var\",\"append\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"reverse\"],[\"l\",[\"l\",\"var\",\"bound_$5201\"]]],[\"l\",\"var\",\"old-env_$5196\"]]],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"answer_$5202\"],false,[\"s\",\"let\"],[\"l\",\"app\",[\"l\",\"var\",\"loop_$5198\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"cdr\"],[\"l\",[\"l\",\"var\",\"ps_$5199\"]]],[\"l\",\"app\",[\"l\",\"var\",\"cdr\"],[\"l\",[\"l\",\"var\",\"vs_$5200\"]]],[\"l\",\"app\",[\"l\",\"var\",\"cons\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"cons\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"answer_$5202\"]]],[\"l\",\"app\",[\"l\",\"var\",\"cons\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"caar\"],[\"l\",[\"l\",\"var\",\"answer_$5202\"]]],[\"l\",\"app\",[\"l\",\"var\",\"cdr\"],[\"l\",[\"l\",\"var\",\"answer_$5202\"]]]]]]],[\"l\",\"var\",\"bound_$5201\"]]]]],[\"l\",\"answer\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ps_$5199\"]]],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"vs_$5200\"]]],[\"l\",\"lit\",false]]]]]],[\"l\",\"ps\",\"vs\",\"bound\"],false]],[\"l\",\"var\",\"loop_$5198\"],[\"l\",\"loop\"]],[\"l\",[\"l\",\"var\",\"params_$5193\"],[\"l\",\"var\",\"values_$5194\"],[\"l\",\"lit\",null]]]]],[\"l\",\"old-env\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"*param-dynamic-env-box*\"]]]]],[\"l\",\"params\",\"values\",\"body\"],false]]"},
       {core: "[\"l\",\"define-syntax\",\"parameterize\",[\"l\",\"define-syntax\",\"parameterize\",[\"l\",\"syntax-rules\",null,[\"l\",[\"l\",\"parameterize\",null,\"body\",\"...\"],[\"l\",\"begin\",\"body\",\"...\"]],[\"l\",[\"l\",\"parameterize\",[\"l\",[\"l\",\"param\",\"val\"],\"...\"],\"body\",\"...\"],[\"l\",\"param-dynamic-bind\",[\"l\",\"list\",\"param\",\"...\"],[\"l\",\"list\",\"val\",\"...\"],[\"l\",\"lambda\",null,\"body\",\"...\"]]]]]]"},
       {procedure: "call-with-port"},
       {procedure: "call-with-input-file"},
@@ -77475,7 +77475,7 @@ export const LIBRARIES = {
       {procedure: "print-atom"},
       {core: "[\"l\",\"define\",\"character-names\",[\"l\",\"lit\",[\"l\",[\"d\",[\"s\",\"null\"],0],[\"d\",[\"s\",\"alarm\"],7],[\"d\",[\"s\",\"backspace\"],8],[\"d\",[\"s\",\"tab\"],9],[\"d\",[\"s\",\"newline\"],10],[\"d\",[\"s\",\"return\"],13],[\"d\",[\"s\",\"escape\"],27],[\"d\",[\"s\",\"space\"],32],[\"d\",[\"s\",\"delete\"],127]]]]"},
       {procedure: "char-text"},
-      {core: "[\"l\",\"define\",\"string-escaped-characters\",[\"l\",\"app\",[\"l\",\"letrec\",[\"l\",\"loop_$715\"],[\"l\",[\"l\",\"lambda\",[\"l\",\"code_$716\",\"chars_$717\"],false,[\"s\",\"anonymous\"],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"<\"],[\"l\",[\"l\",\"var\",\"code_$716\"],[\"l\",\"lit\",0]]],[\"l\",\"app\",[\"l\",\"var\",\"list->string\"],[\"l\",[\"l\",\"var\",\"chars_$717\"]]],[\"l\",\"app\",[\"l\",\"var\",\"loop_$715\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"-\"],[\"l\",[\"l\",\"var\",\"code_$716\"],[\"l\",\"lit\",1]]],[\"l\",\"app\",[\"l\",\"var\",\"cons\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"integer->char\"],[\"l\",[\"l\",\"var\",\"code_$716\"]]],[\"l\",\"var\",\"chars_$717\"]]]]]],[\"l\",\"code\",\"chars\"],false]],[\"l\",\"var\",\"loop_$715\"],[\"l\",\"loop\"]],[\"l\",[\"l\",\"lit\",31],[\"l\",\"app\",[\"l\",\"var\",\"list\"],[\"l\",[\"l\",\"lit\",[\"c\",34]],[\"l\",\"lit\",[\"c\",92]],[\"l\",\"app\",[\"l\",\"var\",\"integer->char\"],[\"l\",[\"l\",\"lit\",127]]]]]]]]"},
+      {core: "[\"l\",\"define\",\"string-escaped-characters\",[\"l\",\"app\",[\"l\",\"letrec\",[\"l\",\"loop_$5331\"],[\"l\",[\"l\",\"lambda\",[\"l\",\"code_$5332\",\"chars_$5333\"],false,[\"s\",\"anonymous\"],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"<\"],[\"l\",[\"l\",\"var\",\"code_$5332\"],[\"l\",\"lit\",0]]],[\"l\",\"app\",[\"l\",\"var\",\"list->string\"],[\"l\",[\"l\",\"var\",\"chars_$5333\"]]],[\"l\",\"app\",[\"l\",\"var\",\"loop_$5331\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"-\"],[\"l\",[\"l\",\"var\",\"code_$5332\"],[\"l\",\"lit\",1]]],[\"l\",\"app\",[\"l\",\"var\",\"cons\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"integer->char\"],[\"l\",[\"l\",\"var\",\"code_$5332\"]]],[\"l\",\"var\",\"chars_$5333\"]]]]]],[\"l\",\"code\",\"chars\"],false]],[\"l\",\"var\",\"loop_$5331\"],[\"l\",\"loop\"]],[\"l\",[\"l\",\"lit\",31],[\"l\",\"app\",[\"l\",\"var\",\"list\"],[\"l\",[\"l\",\"lit\",[\"c\",34]],[\"l\",\"lit\",[\"c\",92]],[\"l\",\"app\",[\"l\",\"var\",\"integer->char\"],[\"l\",[\"l\",\"lit\",127]]]]]]]]"},
       {procedure: "string-escape"},
       {procedure: "print-string-literal"},
       {procedure: "string-literal"},
@@ -77511,7 +77511,7 @@ export const LIBRARIES = {
     procedures: {
       "environment": {
         params: [],
-        rest: "sets_$2329",
+        rest: "sets_$6945",
         constants: [],
         span: {"filename":"scheme/eval","line":15,"column":5,"endLine":16,"endColumn":34},
         make: (R, E, K) => {
@@ -77575,7 +77575,7 @@ export const LIBRARIES = {
     declaration: "[\"l\",\"define-library\",[\"l\",\"scheme\",\"lazy\"],[\"l\",\"import\",[\"l\",\"scheme\",\"base\"]],[\"l\",\"export\",\"delay\",\"force\",\"make-promise\",\"promise?\",\"delay-force\"],[\"l\",\"include\",[\"s\",\"lazy.scm\"]],[\"l\",\"begin\",[\"l\",\"define-syntax\",\"delay\",[\"l\",\"syntax-rules\",null,[\"l\",[\"l\",\"delay\",\"expr\"],[\"l\",\"cons\",[\"l\",\"cons\",[\"l\",\"quote\",\"promise-tag\"],false],[\"l\",\"lambda\",null,\"expr\"]]]]],[\"l\",\"define-syntax\",\"delay-force\",[\"l\",\"syntax-rules\",null,[\"l\",[\"l\",\"delay-force\",\"expr\"],[\"l\",\"cons\",[\"l\",\"cons\",[\"l\",\"quote\",\"promise-tag\"],false],[\"l\",\"lambda\",null,[\"l\",\"force\",\"expr\"]]]]]]]]",
     procedures: {
       "promise?": {
-        params: ["obj_$2882"],
+        params: ["obj_$7498"],
         rest: null,
         constants: [intern("promise-tag"), intern("promise-tag")],
         span: {"filename":"lazy.scm","line":14,"column":1,"endLine":17,"endColumn":39},
@@ -77651,7 +77651,7 @@ export const LIBRARIES = {
         }
       },
       "make-promise-internal": {
-        params: ["thunk_$2883"],
+        params: ["thunk_$7499"],
         rest: null,
         constants: [intern("promise-tag"), intern("promise-tag")],
         span: {"filename":"lazy.scm","line":20,"column":1,"endLine":21,"endColumn":39},
@@ -77681,7 +77681,7 @@ export const LIBRARIES = {
         }
       },
       "make-promise": {
-        params: ["obj_$2884"],
+        params: ["obj_$7500"],
         rest: null,
         constants: [intern("promise-tag"), intern("promise-tag")],
         span: {"filename":"lazy.scm","line":28,"column":1,"endLine":31,"endColumn":42},
@@ -77743,7 +77743,7 @@ export const LIBRARIES = {
         }
       },
       "force": {
-        params: ["promise_$2885"],
+        params: ["promise_$7501"],
         rest: null,
         constants: [],
         span: {"filename":"lazy.scm","line":38,"column":1,"endLine":49,"endColumn":26},
@@ -77975,7 +77975,7 @@ export const LIBRARIES = {
 
     },
     restore: [
-      {core: "[\"l\",\"define\",\"load\",[\"l\",\"lambda\",[\"l\",\"filename_$3185\"],\"environment_$3186\",[\"s\",\"load\"],[\"l\",\"seq\",[\"l\",[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"not\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"string?\"],[\"l\",[\"l\",\"var\",\"filename_$3185\"]]]]],[\"l\",\"app\",[\"l\",\"var\",\"error\"],[\"l\",[\"l\",\"lit\",[\"s\",\"load: expected string\"]],[\"l\",\"var\",\"filename_$3185\"]]],[\"l\",\"lit\",[\"u\"]]],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"env_$3187\"],false,[\"s\",\"let\"],[\"l\",\"app\",[\"l\",\"var\",\"call-with-input-file\"],[\"l\",[\"l\",\"var\",\"filename_$3185\"],[\"l\",\"lambda\",[\"l\",\"port_$3188\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"letrec\",[\"l\",\"loop_$3189\"],[\"l\",[\"l\",\"lambda\",[\"l\",\"form_$3190\"],false,[\"s\",\"anonymous\"],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"not\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"eof-object?\"],[\"l\",[\"l\",\"var\",\"form_$3190\"]]]]],[\"l\",\"seq\",[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"eval\"],[\"l\",[\"l\",\"var\",\"form_$3190\"],[\"l\",\"var\",\"env_$3187\"]]],[\"l\",\"app\",[\"l\",\"var\",\"loop_$3189\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"read\"],[\"l\",[\"l\",\"var\",\"port_$3188\"]]]]]]],[\"l\",\"lit\",[\"u\"]]],[\"l\",\"form\"],false]],[\"l\",\"var\",\"loop_$3189\"],[\"l\",\"loop\"]],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"read\"],[\"l\",[\"l\",\"var\",\"port_$3188\"]]]]],[\"l\",\"port\"],false]]],[\"l\",\"env\"],false],[\"l\",[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"pair?\"],[\"l\",[\"l\",\"var\",\"environment_$3186\"]]],[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"environment_$3186\"]]],[\"l\",\"app\",[\"l\",\"var\",\"interaction-environment\"],null]]]]]],[\"l\",\"filename\"],\"environment\"]]"}
+      {core: "[\"l\",\"define\",\"load\",[\"l\",\"lambda\",[\"l\",\"filename_$7801\"],\"environment_$7802\",[\"s\",\"load\"],[\"l\",\"seq\",[\"l\",[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"not\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"string?\"],[\"l\",[\"l\",\"var\",\"filename_$7801\"]]]]],[\"l\",\"app\",[\"l\",\"var\",\"error\"],[\"l\",[\"l\",\"lit\",[\"s\",\"load: expected string\"]],[\"l\",\"var\",\"filename_$7801\"]]],[\"l\",\"lit\",[\"u\"]]],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"env_$7803\"],false,[\"s\",\"let\"],[\"l\",\"app\",[\"l\",\"var\",\"call-with-input-file\"],[\"l\",[\"l\",\"var\",\"filename_$7801\"],[\"l\",\"lambda\",[\"l\",\"port_$7804\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"letrec\",[\"l\",\"loop_$7805\"],[\"l\",[\"l\",\"lambda\",[\"l\",\"form_$7806\"],false,[\"s\",\"anonymous\"],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"not\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"eof-object?\"],[\"l\",[\"l\",\"var\",\"form_$7806\"]]]]],[\"l\",\"seq\",[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"eval\"],[\"l\",[\"l\",\"var\",\"form_$7806\"],[\"l\",\"var\",\"env_$7803\"]]],[\"l\",\"app\",[\"l\",\"var\",\"loop_$7805\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"read\"],[\"l\",[\"l\",\"var\",\"port_$7804\"]]]]]]],[\"l\",\"lit\",[\"u\"]]],[\"l\",\"form\"],false]],[\"l\",\"var\",\"loop_$7805\"],[\"l\",\"loop\"]],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"read\"],[\"l\",[\"l\",\"var\",\"port_$7804\"]]]]],[\"l\",\"port\"],false]]],[\"l\",\"env\"],false],[\"l\",[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"pair?\"],[\"l\",[\"l\",\"var\",\"environment_$7802\"]]],[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"environment_$7802\"]]],[\"l\",\"app\",[\"l\",\"var\",\"interaction-environment\"],null]]]]]],[\"l\",\"filename\"],\"environment\"]]"}
     ]
   },
   "scheme.process-context": {
@@ -77997,7 +77997,7 @@ export const LIBRARIES = {
     declaration: "[\"l\",\"define-library\",[\"l\",\"scheme\",\"r5rs\"],[\"l\",\"import\",[\"l\",\"except\",[\"l\",\"scheme\",\"base\"],\"exact\",\"inexact\"],[\"l\",\"rename\",[\"l\",\"only\",[\"l\",\"scheme\",\"base\"],\"exact\",\"inexact\"],[\"l\",\"exact\",\"inexact->exact\"],[\"l\",\"inexact\",\"exact->inexact\"]],[\"l\",\"scheme\",\"char\"],[\"l\",\"scheme\",\"complex\"],[\"l\",\"scheme\",\"cxr\"],[\"l\",\"scheme\",\"eval\"],[\"l\",\"scheme\",\"file\"],[\"l\",\"scheme\",\"inexact\"],[\"l\",\"scheme\",\"lazy\"],[\"l\",\"scheme\",\"load\"],[\"l\",\"scheme\",\"read\"],[\"l\",\"scheme\",\"repl\"],[\"l\",\"scheme\",\"write\"]],[\"l\",\"export\",\"*\",\"+\",\"-\",\"/\",\"<\",\"<=\",\"=\",\">\",\">=\",\"abs\",\"acos\",\"and\",\"angle\",\"append\",\"apply\",\"asin\",\"assoc\",\"assq\",\"assv\",\"atan\",\"begin\",\"boolean?\",\"caaaar\",\"caaadr\",\"caaar\",\"caadar\",\"caaddr\",\"caadr\",\"caar\",\"cadaar\",\"cadadr\",\"cadar\",\"caddar\",\"cadddr\",\"caddr\",\"cadr\",\"call-with-current-continuation\",\"call-with-input-file\",\"call-with-output-file\",\"call-with-values\",\"car\",\"case\",\"cdaaar\",\"cdaadr\",\"cdaar\",\"cdadar\",\"cdaddr\",\"cdadr\",\"cdar\",\"cddaar\",\"cddadr\",\"cddar\",\"cdddar\",\"cddddr\",\"cdddr\",\"cddr\",\"cdr\",\"ceiling\",\"char->integer\",\"char-alphabetic?\",\"char-ci<=?\",\"char-ci<?\",\"char-ci=?\",\"char-ci>=?\",\"char-ci>?\",\"char-downcase\",\"char-lower-case?\",\"char-numeric?\",\"char-ready?\",\"char-upcase\",\"char-upper-case?\",\"char-whitespace?\",\"char<=?\",\"char<?\",\"char=?\",\"char>=?\",\"char>?\",\"char?\",\"close-input-port\",\"close-output-port\",\"complex?\",\"cond\",\"cons\",\"cos\",\"current-input-port\",\"current-output-port\",\"define\",\"define-syntax\",\"delay\",\"denominator\",\"display\",\"do\",\"dynamic-wind\",\"else\",\"eof-object?\",\"eq?\",\"equal?\",\"eqv?\",\"eval\",\"even?\",\"exact->inexact\",\"exact?\",\"exp\",\"expt\",\"floor\",\"for-each\",\"force\",\"gcd\",\"if\",\"imag-part\",\"inexact->exact\",\"inexact?\",\"input-port?\",\"integer->char\",\"integer?\",\"interaction-environment\",\"lambda\",\"lcm\",\"length\",\"let\",\"let*\",\"let-syntax\",\"letrec\",\"letrec-syntax\",\"list\",\"list->string\",\"list->vector\",\"list-ref\",\"list-tail\",\"list?\",\"load\",\"log\",\"magnitude\",\"make-polar\",\"make-rectangular\",\"make-string\",\"make-vector\",\"map\",\"max\",\"member\",\"memq\",\"memv\",\"min\",\"modulo\",\"negative?\",\"newline\",\"not\",\"null-environment\",\"null?\",\"number->string\",\"number?\",\"numerator\",\"odd?\",\"open-input-file\",\"open-output-file\",\"or\",\"output-port?\",\"pair?\",\"peek-char\",\"positive?\",\"procedure?\",\"quasiquote\",\"quote\",\"quotient\",\"rational?\",\"rationalize\",\"read\",\"read-char\",\"real-part\",\"real?\",\"remainder\",\"reverse\",\"round\",\"scheme-report-environment\",\"set!\",\"set-car!\",\"set-cdr!\",\"sin\",\"sqrt\",\"string\",\"string->list\",\"string->number\",\"string->symbol\",\"string-append\",\"string-ci<=?\",\"string-ci<?\",\"string-ci=?\",\"string-ci>=?\",\"string-ci>?\",\"string-copy\",\"string-fill!\",\"string-length\",\"string-ref\",\"string-set!\",\"string<=?\",\"string<?\",\"string=?\",\"string>=?\",\"string>?\",\"string?\",\"substring\",\"symbol->string\",\"symbol?\",\"syntax-rules\",\"tan\",\"truncate\",\"values\",\"vector\",\"vector->list\",\"vector-fill!\",\"vector-length\",\"vector-ref\",\"vector-set!\",\"vector?\",\"with-input-from-file\",\"with-output-to-file\",\"write\",\"write-char\",\"zero?\",\"=>\",\"...\"],[\"l\",\"include\",[\"s\",\"r5rs.scm\"]]]",
     procedures: {
       "scheme-report-environment": {
-        params: ["version_$3195"],
+        params: ["version_$7811"],
         rest: null,
         constants: [new Cons(intern("scheme"), new Cons(intern("r5rs"), null)), new Cons(intern("scheme"), new Cons(intern("r5rs"), null))],
         span: {"filename":"r5rs.scm","line":8,"column":1,"endLine":10,"endColumn":32},
@@ -78087,7 +78087,7 @@ export const LIBRARIES = {
         }
       },
       "null-environment": {
-        params: ["version_$3196"],
+        params: ["version_$7812"],
         rest: null,
         constants: [[intern("only"), new Cons(intern("scheme"), new Cons(intern("r5rs"), null)), intern("and"), intern("begin"), intern("case"), intern("cond"), intern("define"), intern("define-syntax"), intern("delay"), intern("do"), intern("else"), intern("if"), intern("lambda"), intern("let"), intern("let*"), intern("let-syntax"), intern("letrec"), intern("letrec-syntax"), intern("or"), intern("quasiquote"), intern("quote"), intern("set!"), intern("syntax-rules"), intern("=>"), intern("...")].reduceRight((rest, x) => new Cons(x, rest), null), [intern("only"), new Cons(intern("scheme"), new Cons(intern("r5rs"), null)), intern("and"), intern("begin"), intern("case"), intern("cond"), intern("define"), intern("define-syntax"), intern("delay"), intern("do"), intern("else"), intern("if"), intern("lambda"), intern("let"), intern("let*"), intern("let-syntax"), intern("letrec"), intern("letrec-syntax"), intern("or"), intern("quasiquote"), intern("quote"), intern("set!"), intern("syntax-rules"), intern("=>"), intern("...")].reduceRight((rest, x) => new Cons(x, rest), null)],
         span: {"filename":"r5rs.scm","line":18,"column":1,"endLine":23,"endColumn":45},
@@ -78237,7 +78237,7 @@ export const LIBRARIES = {
     declaration: "[\"l\",\"define-library\",[\"l\",\"srfi\",1],[\"l\",\"import\",[\"l\",\"scheme\",\"base\"],[\"l\",\"scheme\",\"cxr\"]],[\"l\",\"export\",\"cons\",\"list\",\"xcons\",\"cons*\",\"make-list\",\"list-tabulate\",\"list-copy\",\"circular-list\",\"iota\",\"pair?\",\"null?\",\"proper-list?\",\"circular-list?\",\"dotted-list?\",\"not-pair?\",\"null-list?\",\"list=\",\"car\",\"cdr\",\"caar\",\"cadr\",\"cdar\",\"cddr\",\"caaar\",\"caadr\",\"cadar\",\"caddr\",\"cdaar\",\"cdadr\",\"cddar\",\"cdddr\",\"caaaar\",\"caaadr\",\"caadar\",\"caaddr\",\"cadaar\",\"cadadr\",\"caddar\",\"cadddr\",\"cdaaar\",\"cdaadr\",\"cdadar\",\"cdaddr\",\"cddaar\",\"cddadr\",\"cdddar\",\"cddddr\",\"list-ref\",\"first\",\"second\",\"third\",\"fourth\",\"fifth\",\"sixth\",\"seventh\",\"eighth\",\"ninth\",\"tenth\",\"car+cdr\",\"take\",\"drop\",\"take-right\",\"drop-right\",\"take!\",\"drop-right!\",\"split-at\",\"split-at!\",\"last\",\"last-pair\",\"length\",\"length+\",\"append\",\"concatenate\",\"reverse\",\"append!\",\"concatenate!\",\"reverse!\",\"append-reverse\",\"append-reverse!\",\"zip\",\"unzip1\",\"unzip2\",\"unzip3\",\"unzip4\",\"unzip5\",\"count\",\"fold\",\"unfold\",\"pair-fold\",\"reduce\",\"fold-right\",\"unfold-right\",\"pair-fold-right\",\"reduce-right\",\"append-map\",\"append-map!\",\"pair-for-each\",\"filter-map\",\"map-in-order\",\"map\",\"for-each\",\"map!\",\"filter\",\"partition\",\"remove\",\"filter!\",\"partition!\",\"remove!\",\"member\",\"memq\",\"memv\",\"find\",\"find-tail\",\"any\",\"every\",\"list-index\",\"take-while\",\"drop-while\",\"take-while!\",\"span\",\"break\",\"span!\",\"break!\",\"delete\",\"delete-duplicates\",\"delete!\",\"delete-duplicates!\",\"assoc\",\"assq\",\"assv\",\"alist-cons\",\"alist-copy\",\"alist-delete\",\"alist-delete!\",\"lset<=\",\"lset=\",\"lset-adjoin\",\"lset-union\",\"lset-union!\",\"lset-intersection\",\"lset-intersection!\",\"lset-difference\",\"lset-difference!\",\"lset-xor\",\"lset-xor!\",\"lset-diff+intersection\",\"lset-diff+intersection!\",\"set-car!\",\"set-cdr!\"],[\"l\",\"include\",[\"s\",\"list_lib.scm\"]]]",
     procedures: {
       "check-procedure": {
-        params: ["who_$772","f_$773"],
+        params: ["who_$5388","f_$5389"],
         rest: null,
         constants: [],
         span: {"filename":"list_lib.scm","line":29,"column":1,"endLine":31,"endColumn":63},
@@ -78305,7 +78305,7 @@ export const LIBRARIES = {
         }
       },
       "check-count": {
-        params: ["who_$774","k_$775"],
+        params: ["who_$5390","k_$5391"],
         rest: null,
         constants: [],
         span: {"filename":"list_lib.scm","line":39,"column":1,"endLine":41,"endColumn":80},
@@ -78406,7 +78406,7 @@ export const LIBRARIES = {
         }
       },
       "cars-of": {
-        params: ["lists_$776"],
+        params: ["lists_$5392"],
         rest: null,
         constants: [],
         span: {"filename":"list_lib.scm","line":52,"column":1,"endLine":56,"endColumn":23},
@@ -78483,7 +78483,7 @@ export const LIBRARIES = {
         }
       },
       "cdrs-of": {
-        params: ["lists_$780"],
+        params: ["lists_$5396"],
         rest: null,
         constants: [],
         span: {"filename":"list_lib.scm","line":63,"column":1,"endLine":63,"endColumn":41},
@@ -78514,7 +78514,7 @@ export const LIBRARIES = {
         }
       },
       "xcons": {
-        params: ["d_$781","a_$782"],
+        params: ["d_$5397","a_$5398"],
         rest: null,
         constants: [],
         span: {"filename":"list_lib.scm","line":75,"column":1,"endLine":75,"endColumn":32},
@@ -78542,8 +78542,8 @@ export const LIBRARIES = {
         }
       },
       "cons*": {
-        params: ["first_$783"],
-        rest: "rest_$784",
+        params: ["first_$5399"],
+        rest: "rest_$5400",
         constants: [],
         span: {"filename":"list_lib.scm","line":83,"column":1,"endLine":87,"endColumn":55},
         make: (R, E, K) => {
@@ -78623,7 +78623,7 @@ export const LIBRARIES = {
         }
       },
       "list-tabulate": {
-        params: ["n_$786","init_$787"],
+        params: ["n_$5402","init_$5403"],
         rest: null,
         constants: [],
         span: {"filename":"list_lib.scm","line":95,"column":1,"endLine":99,"endColumn":58},
@@ -78745,8 +78745,8 @@ export const LIBRARIES = {
         }
       },
       "circular-list": {
-        params: ["first_$791"],
-        rest: "rest_$792",
+        params: ["first_$5407"],
+        rest: "rest_$5408",
         constants: [],
         span: {"filename":"list_lib.scm","line":107,"column":1,"endLine":110,"endColumn":8},
         make: (R, E, K) => {
@@ -78824,8 +78824,8 @@ export const LIBRARIES = {
         }
       },
       "iota": {
-        params: ["count_$794"],
-        rest: "options_$795",
+        params: ["count_$5410"],
+        rest: "options_$5411",
         constants: [],
         span: {"filename":"list_lib.scm","line":119,"column":1,"endLine":124,"endColumn":73},
         make: (R, E, K) => {
@@ -78988,7 +78988,7 @@ export const LIBRARIES = {
         }
       },
       "proper-list?": {
-        params: ["x_$801"],
+        params: ["x_$5417"],
         rest: null,
         constants: [],
         span: {"filename":"list_lib.scm","line":135,"column":1,"endLine":135,"endColumn":36},
@@ -79018,7 +79018,7 @@ export const LIBRARIES = {
         }
       },
       "circular-list?": {
-        params: ["x_$802"],
+        params: ["x_$5418"],
         rest: null,
         constants: [],
         span: {"filename":"list_lib.scm","line":143,"column":1,"endLine":149,"endColumn":62},
@@ -79106,7 +79106,7 @@ export const LIBRARIES = {
         }
       },
       "dotted-list?": {
-        params: ["x_$810"],
+        params: ["x_$5426"],
         rest: null,
         constants: [],
         span: {"filename":"list_lib.scm","line":157,"column":1,"endLine":162,"endColumn":68},
@@ -79230,7 +79230,7 @@ export const LIBRARIES = {
         }
       },
       "not-pair?": {
-        params: ["x_$816"],
+        params: ["x_$5432"],
         rest: null,
         constants: [],
         span: {"filename":"list_lib.scm","line":168,"column":1,"endLine":168,"endColumn":39},
@@ -79261,7 +79261,7 @@ export const LIBRARIES = {
         }
       },
       "null-list?": {
-        params: ["l_$817"],
+        params: ["l_$5433"],
         rest: null,
         constants: [],
         span: {"filename":"list_lib.scm","line":176,"column":1,"endLine":179,"endColumn":57},
@@ -79313,8 +79313,8 @@ export const LIBRARIES = {
         }
       },
       "list=": {
-        params: ["elt=_$818"],
-        rest: "lists_$819",
+        params: ["elt=_$5434"],
+        rest: "lists_$5435",
         constants: [],
         span: {"filename":"list_lib.scm","line":188,"column":1,"endLine":199,"endColumn":78},
         make: (R, E, K) => {
@@ -79563,7 +79563,7 @@ export const LIBRARIES = {
         }
       },
       "first": {
-        params: ["x_$831"],
+        params: ["x_$5447"],
         rest: null,
         constants: [],
         span: {"filename":"list_lib.scm","line":205,"column":1,"endLine":205,"endColumn":27},
@@ -79591,7 +79591,7 @@ export const LIBRARIES = {
         }
       },
       "second": {
-        params: ["x_$832"],
+        params: ["x_$5448"],
         rest: null,
         constants: [],
         span: {"filename":"list_lib.scm","line":206,"column":1,"endLine":206,"endColumn":29},
@@ -79621,7 +79621,7 @@ export const LIBRARIES = {
         }
       },
       "third": {
-        params: ["x_$833"],
+        params: ["x_$5449"],
         rest: null,
         constants: [],
         span: {"filename":"list_lib.scm","line":207,"column":1,"endLine":207,"endColumn":29},
@@ -79651,7 +79651,7 @@ export const LIBRARIES = {
         }
       },
       "fourth": {
-        params: ["x_$834"],
+        params: ["x_$5450"],
         rest: null,
         constants: [],
         span: {"filename":"list_lib.scm","line":208,"column":1,"endLine":208,"endColumn":31},
@@ -79681,7 +79681,7 @@ export const LIBRARIES = {
         }
       },
       "fifth": {
-        params: ["x_$835"],
+        params: ["x_$5451"],
         rest: null,
         constants: [],
         span: {"filename":"list_lib.scm","line":209,"column":1,"endLine":209,"endColumn":34},
@@ -79711,7 +79711,7 @@ export const LIBRARIES = {
         }
       },
       "sixth": {
-        params: ["x_$836"],
+        params: ["x_$5452"],
         rest: null,
         constants: [],
         span: {"filename":"list_lib.scm","line":210,"column":1,"endLine":210,"endColumn":34},
@@ -79741,7 +79741,7 @@ export const LIBRARIES = {
         }
       },
       "seventh": {
-        params: ["x_$837"],
+        params: ["x_$5453"],
         rest: null,
         constants: [],
         span: {"filename":"list_lib.scm","line":211,"column":1,"endLine":211,"endColumn":36},
@@ -79771,7 +79771,7 @@ export const LIBRARIES = {
         }
       },
       "eighth": {
-        params: ["x_$838"],
+        params: ["x_$5454"],
         rest: null,
         constants: [],
         span: {"filename":"list_lib.scm","line":212,"column":1,"endLine":212,"endColumn":35},
@@ -79801,7 +79801,7 @@ export const LIBRARIES = {
         }
       },
       "ninth": {
-        params: ["x_$839"],
+        params: ["x_$5455"],
         rest: null,
         constants: [],
         span: {"filename":"list_lib.scm","line":213,"column":1,"endLine":213,"endColumn":34},
@@ -79831,7 +79831,7 @@ export const LIBRARIES = {
         }
       },
       "tenth": {
-        params: ["x_$840"],
+        params: ["x_$5456"],
         rest: null,
         constants: [],
         span: {"filename":"list_lib.scm","line":214,"column":1,"endLine":214,"endColumn":34},
@@ -79861,7 +79861,7 @@ export const LIBRARIES = {
         }
       },
       "car+cdr": {
-        params: ["p_$841"],
+        params: ["p_$5457"],
         rest: null,
         constants: [],
         span: {"filename":"list_lib.scm","line":221,"column":1,"endLine":221,"endColumn":46},
@@ -79899,7 +79899,7 @@ export const LIBRARIES = {
         }
       },
       "take": {
-        params: ["l_$842","k_$843"],
+        params: ["l_$5458","k_$5459"],
         rest: null,
         constants: [],
         span: {"filename":"list_lib.scm","line":229,"column":1,"endLine":234,"endColumn":77},
@@ -80006,7 +80006,7 @@ export const LIBRARIES = {
         }
       },
       "drop": {
-        params: ["l_$848","k_$849"],
+        params: ["l_$5464","k_$5465"],
         rest: null,
         constants: [],
         span: {"filename":"list_lib.scm","line":242,"column":1,"endLine":247,"endColumn":77},
@@ -80100,7 +80100,7 @@ export const LIBRARIES = {
         }
       },
       "take-right": {
-        params: ["l_$853","k_$854"],
+        params: ["l_$5469","k_$5470"],
         rest: null,
         constants: [],
         span: {"filename":"list_lib.scm","line":256,"column":1,"endLine":258,"endColumn":56},
@@ -80177,7 +80177,7 @@ export const LIBRARIES = {
         }
       },
       "drop-right": {
-        params: ["l_$858","k_$859"],
+        params: ["l_$5474","k_$5475"],
         rest: null,
         constants: [],
         span: {"filename":"list_lib.scm","line":266,"column":1,"endLine":270,"endColumn":25},
@@ -80267,7 +80267,7 @@ export const LIBRARIES = {
         }
       },
       "take!": {
-        params: ["l_$864","k_$865"],
+        params: ["l_$5480","k_$5481"],
         rest: null,
         constants: [],
         span: {"filename":"list_lib.scm","line":272,"column":1,"endLine":272,"endColumn":32},
@@ -80297,7 +80297,7 @@ export const LIBRARIES = {
         }
       },
       "drop-right!": {
-        params: ["l_$866","k_$867"],
+        params: ["l_$5482","k_$5483"],
         rest: null,
         constants: [],
         span: {"filename":"list_lib.scm","line":273,"column":1,"endLine":273,"endColumn":44},
@@ -80327,7 +80327,7 @@ export const LIBRARIES = {
         }
       },
       "split-at": {
-        params: ["l_$868","k_$869"],
+        params: ["l_$5484","k_$5485"],
         rest: null,
         constants: [],
         span: {"filename":"list_lib.scm","line":281,"column":1,"endLine":281,"endColumn":55},
@@ -80401,7 +80401,7 @@ export const LIBRARIES = {
         }
       },
       "split-at!": {
-        params: ["l_$870","k_$871"],
+        params: ["l_$5486","k_$5487"],
         rest: null,
         constants: [],
         span: {"filename":"list_lib.scm","line":282,"column":1,"endLine":282,"endColumn":40},
@@ -80431,7 +80431,7 @@ export const LIBRARIES = {
         }
       },
       "last-pair": {
-        params: ["l_$872"],
+        params: ["l_$5488"],
         rest: null,
         constants: [],
         span: {"filename":"list_lib.scm","line":289,"column":1,"endLine":292,"endColumn":44},
@@ -80524,7 +80524,7 @@ export const LIBRARIES = {
         }
       },
       "last": {
-        params: ["l_$875"],
+        params: ["l_$5491"],
         rest: null,
         constants: [],
         span: {"filename":"list_lib.scm","line":299,"column":1,"endLine":301,"endColumn":23},
@@ -80617,7 +80617,7 @@ export const LIBRARIES = {
         }
       },
       "length+": {
-        params: ["x_$876"],
+        params: ["x_$5492"],
         rest: null,
         constants: [],
         span: {"filename":"list_lib.scm","line":312,"column":1,"endLine":320,"endColumn":65},
@@ -80724,7 +80724,7 @@ export const LIBRARIES = {
         }
       },
       "concatenate": {
-        params: ["lists_$886"],
+        params: ["lists_$5502"],
         rest: null,
         constants: [],
         span: {"filename":"list_lib.scm","line":327,"column":1,"endLine":327,"endColumn":61},
@@ -80755,7 +80755,7 @@ export const LIBRARIES = {
         }
       },
       "concatenate!": {
-        params: ["lists_$887"],
+        params: ["lists_$5503"],
         rest: null,
         constants: [],
         span: {"filename":"list_lib.scm","line":328,"column":1,"endLine":328,"endColumn":50},
@@ -80786,7 +80786,7 @@ export const LIBRARIES = {
       },
       "append!": {
         params: [],
-        rest: "lists_$888",
+        rest: "lists_$5504",
         constants: [],
         span: {"filename":"list_lib.scm","line":329,"column":1,"endLine":329,"endColumn":47},
         make: (R, E, K) => {
@@ -80815,7 +80815,7 @@ export const LIBRARIES = {
         }
       },
       "reverse!": {
-        params: ["l_$889"],
+        params: ["l_$5505"],
         rest: null,
         constants: [],
         span: {"filename":"list_lib.scm","line":330,"column":1,"endLine":330,"endColumn":34},
@@ -80845,7 +80845,7 @@ export const LIBRARIES = {
         }
       },
       "append-reverse": {
-        params: ["rev-head_$890","tail_$891"],
+        params: ["rev-head_$5506","tail_$5507"],
         rest: null,
         constants: [],
         span: {"filename":"list_lib.scm","line":338,"column":1,"endLine":338,"endColumn":66},
@@ -80876,7 +80876,7 @@ export const LIBRARIES = {
         }
       },
       "append-reverse!": {
-        params: ["rev-head_$892","tail_$893"],
+        params: ["rev-head_$5508","tail_$5509"],
         rest: null,
         constants: [],
         span: {"filename":"list_lib.scm","line":339,"column":1,"endLine":339,"endColumn":72},
@@ -80906,8 +80906,8 @@ export const LIBRARIES = {
         }
       },
       "zip": {
-        params: ["l_$894"],
-        rest: "lists_$895",
+        params: ["l_$5510"],
+        rest: "lists_$5511",
         constants: [],
         span: {"filename":"list_lib.scm","line":347,"column":1,"endLine":347,"endColumn":50},
         make: (R, E, K) => {
@@ -80939,7 +80939,7 @@ export const LIBRARIES = {
         }
       },
       "unzip1": {
-        params: ["l_$896"],
+        params: ["l_$5512"],
         rest: null,
         constants: [],
         span: {"filename":"list_lib.scm","line":349,"column":1,"endLine":349,"endColumn":32},
@@ -80970,7 +80970,7 @@ export const LIBRARIES = {
         }
       },
       "unzip2": {
-        params: ["l_$897"],
+        params: ["l_$5513"],
         rest: null,
         constants: [],
         span: {"filename":"list_lib.scm","line":350,"column":1,"endLine":350,"endColumn":54},
@@ -81045,7 +81045,7 @@ export const LIBRARIES = {
         }
       },
       "unzip3": {
-        params: ["l_$898"],
+        params: ["l_$5514"],
         rest: null,
         constants: [],
         span: {"filename":"list_lib.scm","line":351,"column":1,"endLine":351,"endColumn":68},
@@ -81140,7 +81140,7 @@ export const LIBRARIES = {
         }
       },
       "unzip4": {
-        params: ["l_$899"],
+        params: ["l_$5515"],
         rest: null,
         constants: [],
         span: {"filename":"list_lib.scm","line":352,"column":1,"endLine":352,"endColumn":83},
@@ -81255,7 +81255,7 @@ export const LIBRARIES = {
         }
       },
       "unzip5": {
-        params: ["l_$900"],
+        params: ["l_$5516"],
         rest: null,
         constants: [],
         span: {"filename":"list_lib.scm","line":353,"column":1,"endLine":353,"endColumn":97},
@@ -81390,8 +81390,8 @@ export const LIBRARIES = {
         }
       },
       "count": {
-        params: ["pred_$901","l_$902"],
-        rest: "lists_$903",
+        params: ["pred_$5517","l_$5518"],
+        rest: "lists_$5519",
         constants: [],
         span: {"filename":"list_lib.scm","line":363,"column":1,"endLine":368,"endColumn":21},
         make: (R, E, K) => {
@@ -81544,8 +81544,8 @@ export const LIBRARIES = {
         }
       },
       "fold": {
-        params: ["kons_$906","knil_$907","l_$908"],
-        rest: "lists_$909",
+        params: ["kons_$5522","knil_$5523","l_$5524"],
+        rest: "lists_$5525",
         constants: [],
         span: {"filename":"list_lib.scm","line":383,"column":1,"endLine":392,"endColumn":23},
         make: (R, E, K) => {
@@ -81784,8 +81784,8 @@ export const LIBRARIES = {
         }
       },
       "fold-right": {
-        params: ["kons_$917","knil_$918","l_$919"],
-        rest: "lists_$920",
+        params: ["kons_$5533","knil_$5534","l_$5535"],
+        rest: "lists_$5536",
         constants: [],
         span: {"filename":"list_lib.scm","line":403,"column":1,"endLine":409,"endColumn":50},
         make: (R, E, K) => {
@@ -81988,8 +81988,8 @@ export const LIBRARIES = {
         }
       },
       "pair-fold": {
-        params: ["kons_$923","knil_$924","l_$925"],
-        rest: "lists_$926",
+        params: ["kons_$5539","knil_$5540","l_$5541"],
+        rest: "lists_$5542",
         constants: [],
         span: {"filename":"list_lib.scm","line":420,"column":1,"endLine":426,"endColumn":15},
         make: (R, E, K) => {
@@ -82170,8 +82170,8 @@ export const LIBRARIES = {
         }
       },
       "pair-fold-right": {
-        params: ["kons_$931","knil_$932","l_$933"],
-        rest: "lists_$934",
+        params: ["kons_$5547","knil_$5548","l_$5549"],
+        rest: "lists_$5550",
         constants: [],
         span: {"filename":"list_lib.scm","line":436,"column":1,"endLine":441,"endColumn":89},
         make: (R, E, K) => {
@@ -82360,7 +82360,7 @@ export const LIBRARIES = {
         }
       },
       "reduce": {
-        params: ["f_$940","ridentity_$941","l_$942"],
+        params: ["f_$5556","ridentity_$5557","l_$5558"],
         rest: null,
         constants: [],
         span: {"filename":"list_lib.scm","line":451,"column":1,"endLine":453,"endColumn":53},
@@ -82433,7 +82433,7 @@ export const LIBRARIES = {
         }
       },
       "reduce-right": {
-        params: ["f_$943","ridentity_$944","l_$945"],
+        params: ["f_$5559","ridentity_$5560","l_$5561"],
         rest: null,
         constants: [],
         span: {"filename":"list_lib.scm","line":462,"column":1,"endLine":467,"endColumn":18},
@@ -82528,8 +82528,8 @@ export const LIBRARIES = {
         }
       },
       "unfold": {
-        params: ["p_$947","f_$948","g_$949","seed_$950"],
-        rest: "tail-gen_$951",
+        params: ["p_$5563","f_$5564","g_$5565","seed_$5566"],
+        rest: "tail-gen_$5567",
         constants: [],
         span: {"filename":"list_lib.scm","line":479,"column":1,"endLine":483,"endColumn":47},
         make: (R, E, K) => {
@@ -82680,8 +82680,8 @@ export const LIBRARIES = {
         }
       },
       "unfold-right": {
-        params: ["p_$955","f_$956","g_$957","seed_$958"],
-        rest: "tail_$959",
+        params: ["p_$5571","f_$5572","g_$5573","seed_$5574"],
+        rest: "tail_$5575",
         constants: [],
         span: {"filename":"list_lib.scm","line":495,"column":1,"endLine":497,"endColumn":60},
         make: (R, E, K) => {
@@ -82808,8 +82808,8 @@ export const LIBRARIES = {
         }
       },
       "append-map": {
-        params: ["f_$963","l_$964"],
-        rest: "lists_$965",
+        params: ["f_$5579","l_$5580"],
+        rest: "lists_$5581",
         constants: [],
         span: {"filename":"list_lib.scm","line":506,"column":1,"endLine":508,"endColumn":48},
         make: (R, E, K) => {
@@ -82886,8 +82886,8 @@ export const LIBRARIES = {
         }
       },
       "append-map!": {
-        params: ["f_$966","l_$967"],
-        rest: "lists_$968",
+        params: ["f_$5582","l_$5583"],
+        rest: "lists_$5584",
         constants: [],
         span: {"filename":"list_lib.scm","line":509,"column":1,"endLine":509,"endColumn":64},
         make: (R, E, K) => {
@@ -82918,8 +82918,8 @@ export const LIBRARIES = {
         }
       },
       "pair-for-each": {
-        params: ["f_$969","l_$970"],
-        rest: "lists_$971",
+        params: ["f_$5585","l_$5586"],
+        rest: "lists_$5587",
         constants: [],
         span: {"filename":"list_lib.scm","line":519,"column":1,"endLine":525,"endColumn":26},
         make: (R, E, K) => {
@@ -83054,8 +83054,8 @@ export const LIBRARIES = {
         }
       },
       "filter-map": {
-        params: ["f_$975","l_$976"],
-        rest: "lists_$977",
+        params: ["f_$5591","l_$5592"],
+        rest: "lists_$5593",
         constants: [],
         span: {"filename":"list_lib.scm","line":534,"column":1,"endLine":536,"endColumn":58},
         make: (R, E, K) => {
@@ -83143,8 +83143,8 @@ export const LIBRARIES = {
         }
       },
       "map-in-order": {
-        params: ["f_$979","l_$980"],
-        rest: "lists_$981",
+        params: ["f_$5595","l_$5596"],
+        rest: "lists_$5597",
         constants: [],
         span: {"filename":"list_lib.scm","line":547,"column":1,"endLine":558,"endColumn":33},
         make: (R, E, K) => {
@@ -83351,8 +83351,8 @@ export const LIBRARIES = {
         }
       },
       "map!": {
-        params: ["f_$991","l_$992"],
-        rest: "lists_$993",
+        params: ["f_$5607","l_$5608"],
+        rest: "lists_$5609",
         constants: [],
         span: {"filename":"list_lib.scm","line":560,"column":1,"endLine":560,"endColumn":50},
         make: (R, E, K) => {
@@ -83383,7 +83383,7 @@ export const LIBRARIES = {
         }
       },
       "filter": {
-        params: ["pred_$994","l_$995"],
+        params: ["pred_$5610","l_$5611"],
         rest: null,
         constants: [],
         span: {"filename":"list_lib.scm","line":572,"column":1,"endLine":577,"endColumn":39},
@@ -83505,7 +83505,7 @@ export const LIBRARIES = {
         }
       },
       "remove": {
-        params: ["pred_$999","l_$1000"],
+        params: ["pred_$5615","l_$5616"],
         rest: null,
         constants: [],
         span: {"filename":"list_lib.scm","line":585,"column":1,"endLine":587,"endColumn":42},
@@ -83605,7 +83605,7 @@ export const LIBRARIES = {
         }
       },
       "partition": {
-        params: ["pred_$1002","l_$1003"],
+        params: ["pred_$5618","l_$5619"],
         rest: null,
         constants: [],
         span: {"filename":"list_lib.scm","line":595,"column":1,"endLine":600,"endColumn":57},
@@ -83776,7 +83776,7 @@ export const LIBRARIES = {
         }
       },
       "filter!": {
-        params: ["pred_$1008","l_$1009"],
+        params: ["pred_$5624","l_$5625"],
         rest: null,
         constants: [],
         span: {"filename":"list_lib.scm","line":602,"column":1,"endLine":602,"endColumn":42},
@@ -83806,7 +83806,7 @@ export const LIBRARIES = {
         }
       },
       "remove!": {
-        params: ["pred_$1010","l_$1011"],
+        params: ["pred_$5626","l_$5627"],
         rest: null,
         constants: [],
         span: {"filename":"list_lib.scm","line":603,"column":1,"endLine":603,"endColumn":42},
@@ -83836,7 +83836,7 @@ export const LIBRARIES = {
         }
       },
       "partition!": {
-        params: ["pred_$1012","l_$1013"],
+        params: ["pred_$5628","l_$5629"],
         rest: null,
         constants: [],
         span: {"filename":"list_lib.scm","line":604,"column":1,"endLine":604,"endColumn":48},
@@ -83866,7 +83866,7 @@ export const LIBRARIES = {
         }
       },
       "find-tail": {
-        params: ["pred_$1014","l_$1015"],
+        params: ["pred_$5630","l_$5631"],
         rest: null,
         constants: [],
         span: {"filename":"list_lib.scm","line":616,"column":1,"endLine":620,"endColumn":49},
@@ -83969,7 +83969,7 @@ export const LIBRARIES = {
         }
       },
       "find": {
-        params: ["pred_$1018","l_$1019"],
+        params: ["pred_$5634","l_$5635"],
         rest: null,
         constants: [],
         span: {"filename":"list_lib.scm","line":628,"column":1,"endLine":630,"endColumn":28},
@@ -84031,8 +84031,8 @@ export const LIBRARIES = {
         }
       },
       "any": {
-        params: ["pred_$1021","l_$1022"],
-        rest: "lists_$1023",
+        params: ["pred_$5637","l_$5638"],
+        rest: "lists_$5639",
         constants: [],
         span: {"filename":"list_lib.scm","line":640,"column":1,"endLine":654,"endColumn":46},
         make: (R, E, K) => {
@@ -84288,8 +84288,8 @@ export const LIBRARIES = {
         }
       },
       "every": {
-        params: ["pred_$1032","l_$1033"],
-        rest: "lists_$1034",
+        params: ["pred_$5648","l_$5649"],
+        rest: "lists_$5650",
         constants: [],
         span: {"filename":"list_lib.scm","line":665,"column":1,"endLine":679,"endColumn":45},
         make: (R, E, K) => {
@@ -84550,8 +84550,8 @@ export const LIBRARIES = {
         }
       },
       "list-index": {
-        params: ["pred_$1043","l_$1044"],
-        rest: "lists_$1045",
+        params: ["pred_$5659","l_$5660"],
+        rest: "lists_$5661",
         constants: [],
         span: {"filename":"list_lib.scm","line":689,"column":1,"endLine":694,"endColumn":68},
         make: (R, E, K) => {
@@ -84697,7 +84697,7 @@ export const LIBRARIES = {
         }
       },
       "take-while": {
-        params: ["pred_$1050","l_$1051"],
+        params: ["pred_$5666","l_$5667"],
         rest: null,
         constants: [],
         span: {"filename":"list_lib.scm","line":702,"column":1,"endLine":707,"endColumn":25},
@@ -84817,7 +84817,7 @@ export const LIBRARIES = {
         }
       },
       "drop-while": {
-        params: ["pred_$1055","l_$1056"],
+        params: ["pred_$5671","l_$5672"],
         rest: null,
         constants: [],
         span: {"filename":"list_lib.scm","line":715,"column":1,"endLine":718,"endColumn":59},
@@ -84925,7 +84925,7 @@ export const LIBRARIES = {
         }
       },
       "take-while!": {
-        params: ["pred_$1059","l_$1060"],
+        params: ["pred_$5675","l_$5676"],
         rest: null,
         constants: [],
         span: {"filename":"list_lib.scm","line":720,"column":1,"endLine":720,"endColumn":50},
@@ -84955,7 +84955,7 @@ export const LIBRARIES = {
         }
       },
       "span": {
-        params: ["pred_$1061","l_$1062"],
+        params: ["pred_$5677","l_$5678"],
         rest: null,
         constants: [],
         span: {"filename":"list_lib.scm","line":728,"column":1,"endLine":728,"endColumn":72},
@@ -85029,7 +85029,7 @@ export const LIBRARIES = {
         }
       },
       "break": {
-        params: ["pred_$1063","l_$1064"],
+        params: ["pred_$5679","l_$5680"],
         rest: null,
         constants: [],
         span: {"filename":"list_lib.scm","line":736,"column":1,"endLine":738,"endColumn":40},
@@ -85129,7 +85129,7 @@ export const LIBRARIES = {
         }
       },
       "span!": {
-        params: ["pred_$1066","l_$1067"],
+        params: ["pred_$5682","l_$5683"],
         rest: null,
         constants: [],
         span: {"filename":"list_lib.scm","line":740,"column":1,"endLine":740,"endColumn":38},
@@ -85159,7 +85159,7 @@ export const LIBRARIES = {
         }
       },
       "break!": {
-        params: ["pred_$1068","l_$1069"],
+        params: ["pred_$5684","l_$5685"],
         rest: null,
         constants: [],
         span: {"filename":"list_lib.scm","line":741,"column":1,"endLine":741,"endColumn":40},
@@ -85189,8 +85189,8 @@ export const LIBRARIES = {
         }
       },
       "delete": {
-        params: ["x_$1070","l_$1071"],
-        rest: "maybe=_$1072",
+        params: ["x_$5686","l_$5687"],
+        rest: "maybe=_$5688",
         constants: [],
         span: {"filename":"list_lib.scm","line":754,"column":1,"endLine":756,"endColumn":48},
         make: (R, E, K) => {
@@ -85288,8 +85288,8 @@ export const LIBRARIES = {
         }
       },
       "delete!": {
-        params: ["x_$1075","l_$1076"],
-        rest: "maybe=_$1077",
+        params: ["x_$5691","l_$5692"],
+        rest: "maybe=_$5693",
         constants: [],
         span: {"filename":"list_lib.scm","line":757,"column":1,"endLine":757,"endColumn":58},
         make: (R, E, K) => {
@@ -85320,8 +85320,8 @@ export const LIBRARIES = {
         }
       },
       "delete-duplicates": {
-        params: ["l_$1078"],
-        rest: "maybe=_$1079",
+        params: ["l_$5694"],
+        rest: "maybe=_$5695",
         constants: [],
         span: {"filename":"list_lib.scm","line":766,"column":1,"endLine":771,"endColumn":58},
         make: (R, E, K) => {
@@ -85455,8 +85455,8 @@ export const LIBRARIES = {
         }
       },
       "delete-duplicates!": {
-        params: ["l_$1085"],
-        rest: "maybe=_$1086",
+        params: ["l_$5701"],
+        rest: "maybe=_$5702",
         constants: [],
         span: {"filename":"list_lib.scm","line":772,"column":1,"endLine":772,"endColumn":76},
         make: (R, E, K) => {
@@ -85487,7 +85487,7 @@ export const LIBRARIES = {
         }
       },
       "alist-cons": {
-        params: ["key_$1087","value_$1088","alist_$1089"],
+        params: ["key_$5703","value_$5704","alist_$5705"],
         rest: null,
         constants: [],
         span: {"filename":"list_lib.scm","line":785,"column":1,"endLine":785,"endColumn":68},
@@ -85517,7 +85517,7 @@ export const LIBRARIES = {
         }
       },
       "alist-copy": {
-        params: ["alist_$1090"],
+        params: ["alist_$5706"],
         rest: null,
         constants: [],
         span: {"filename":"list_lib.scm","line":792,"column":1,"endLine":792,"endColumn":76},
@@ -85565,8 +85565,8 @@ export const LIBRARIES = {
         }
       },
       "alist-delete": {
-        params: ["key_$1092","alist_$1093"],
-        rest: "maybe=_$1094",
+        params: ["key_$5708","alist_$5709"],
+        rest: "maybe=_$5710",
         constants: [],
         span: {"filename":"list_lib.scm","line":802,"column":1,"endLine":804,"endColumn":54},
         make: (R, E, K) => {
@@ -85633,8 +85633,8 @@ export const LIBRARIES = {
         }
       },
       "alist-delete!": {
-        params: ["key_$1097","alist_$1098"],
-        rest: "maybe=_$1099",
+        params: ["key_$5713","alist_$5714"],
+        rest: "maybe=_$5715",
         constants: [],
         span: {"filename":"list_lib.scm","line":805,"column":1,"endLine":805,"endColumn":82},
         make: (R, E, K) => {
@@ -85665,8 +85665,8 @@ export const LIBRARIES = {
         }
       },
       "lset<=": {
-        params: ["=_$1100"],
-        rest: "lists_$1101",
+        params: ["=_$5716"],
+        rest: "lists_$5717",
         constants: [],
         span: {"filename":"list_lib.scm","line":821,"column":1,"endLine":828,"endColumn":51},
         make: (R, E, K) => {
@@ -85829,8 +85829,8 @@ export const LIBRARIES = {
         }
       },
       "lset=": {
-        params: ["=_$1109"],
-        rest: "lists_$1110",
+        params: ["=_$5725"],
+        rest: "lists_$5726",
         constants: [],
         span: {"filename":"list_lib.scm","line":836,"column":1,"endLine":843,"endColumn":51},
         make: (R, E, K) => {
@@ -86016,8 +86016,8 @@ export const LIBRARIES = {
         }
       },
       "lset-adjoin": {
-        params: ["=_$1117","l_$1118"],
-        rest: "elts_$1119",
+        params: ["=_$5733","l_$5734"],
+        rest: "elts_$5735",
         constants: [],
         span: {"filename":"list_lib.scm","line":852,"column":1,"endLine":854,"endColumn":79},
         make: (R, E, K) => {
@@ -86126,8 +86126,8 @@ export const LIBRARIES = {
         }
       },
       "lset-union": {
-        params: ["=_$1122"],
-        rest: "lists_$1123",
+        params: ["=_$5738"],
+        rest: "lists_$5739",
         constants: [],
         span: {"filename":"list_lib.scm","line":863,"column":1,"endLine":873,"endColumn":18},
         make: (R, E, K) => {
@@ -86281,8 +86281,8 @@ export const LIBRARIES = {
         }
       },
       "lset-intersection": {
-        params: ["=_$1129","l_$1130"],
-        rest: "lists_$1131",
+        params: ["=_$5745","l_$5746"],
+        rest: "lists_$5747",
         constants: [],
         span: {"filename":"list_lib.scm","line":883,"column":1,"endLine":888,"endColumn":86},
         make: (R, E, K) => {
@@ -86430,8 +86430,8 @@ export const LIBRARIES = {
         }
       },
       "lset-difference": {
-        params: ["=_$1136","l_$1137"],
-        rest: "lists_$1138",
+        params: ["=_$5752","l_$5753"],
+        rest: "lists_$5754",
         constants: [],
         span: {"filename":"list_lib.scm","line":898,"column":1,"endLine":903,"endColumn":92},
         make: (R, E, K) => {
@@ -86610,8 +86610,8 @@ export const LIBRARIES = {
         }
       },
       "lset-xor": {
-        params: ["=_$1143"],
-        rest: "lists_$1144",
+        params: ["=_$5759"],
+        rest: "lists_$5760",
         constants: [],
         span: {"filename":"list_lib.scm","line":911,"column":1,"endLine":922,"endColumn":18},
         make: (R, E, K) => {
@@ -86834,8 +86834,8 @@ export const LIBRARIES = {
         }
       },
       "lset-diff+intersection": {
-        params: ["=_$1151","l_$1152"],
-        rest: "lists_$1153",
+        params: ["=_$5767","l_$5768"],
+        rest: "lists_$5769",
         constants: [],
         span: {"filename":"list_lib.scm","line":932,"column":1,"endLine":936,"endColumn":40},
         make: (R, E, K) => {
@@ -86990,8 +86990,8 @@ export const LIBRARIES = {
         }
       },
       "lset-union!": {
-        params: ["=_$1158"],
-        rest: "lists_$1159",
+        params: ["=_$5774"],
+        rest: "lists_$5775",
         constants: [],
         span: {"filename":"list_lib.scm","line":938,"column":1,"endLine":938,"endColumn":60},
         make: (R, E, K) => {
@@ -87022,8 +87022,8 @@ export const LIBRARIES = {
         }
       },
       "lset-intersection!": {
-        params: ["=_$1160","l_$1161"],
-        rest: "lists_$1162",
+        params: ["=_$5776","l_$5777"],
+        rest: "lists_$5778",
         constants: [],
         span: {"filename":"list_lib.scm","line":939,"column":1,"endLine":939,"endColumn":78},
         make: (R, E, K) => {
@@ -87054,8 +87054,8 @@ export const LIBRARIES = {
         }
       },
       "lset-difference!": {
-        params: ["=_$1163","l_$1164"],
-        rest: "lists_$1165",
+        params: ["=_$5779","l_$5780"],
+        rest: "lists_$5781",
         constants: [],
         span: {"filename":"list_lib.scm","line":940,"column":1,"endLine":940,"endColumn":74},
         make: (R, E, K) => {
@@ -87086,8 +87086,8 @@ export const LIBRARIES = {
         }
       },
       "lset-xor!": {
-        params: ["=_$1166"],
-        rest: "lists_$1167",
+        params: ["=_$5782"],
+        rest: "lists_$5783",
         constants: [],
         span: {"filename":"list_lib.scm","line":941,"column":1,"endLine":941,"endColumn":56},
         make: (R, E, K) => {
@@ -87118,8 +87118,8 @@ export const LIBRARIES = {
         }
       },
       "lset-diff+intersection!": {
-        params: ["=_$1168","l_$1169"],
-        rest: "lists_$1170",
+        params: ["=_$5784","l_$5785"],
+        rest: "lists_$5786",
         constants: [],
         span: {"filename":"list_lib.scm","line":942,"column":1,"endLine":942,"endColumn":88},
         make: (R, E, K) => {
@@ -87263,7 +87263,7 @@ export const LIBRARIES = {
     declaration: "[\"l\",\"define-library\",[\"l\",\"srfi\",125],[\"l\",\"import\",[\"l\",\"scheme\",\"base\"],[\"l\",\"scheme\",\"case-lambda\"],[\"l\",\"only\",[\"l\",\"scheme\",\"char\"],\"string-ci=?\"],[\"l\",\"only\",[\"l\",\"scheme\",\"primitives\"],\"%make-hash-store\",\"%hash-store-ref\",\"%hash-store-set!\",\"%hash-store-delete!\",\"%hash-store-contains?\",\"%hash-store-size\",\"%hash-store-keys\",\"%hash-store-values\",\"%hash-store-clear!\",\"%hash-store-copy\",\"%hash-store-some-key\"],[\"l\",\"srfi\",128]],[\"l\",\"export\",\"make-hash-table\",\"hash-table\",\"hash-table-unfold\",\"alist->hash-table\",\"hash-table?\",\"hash-table-contains?\",\"hash-table-exists?\",\"hash-table-empty?\",\"hash-table=?\",\"hash-table-mutable?\",\"hash-table-ref\",\"hash-table-ref/default\",\"hash-table-set!\",\"hash-table-delete!\",\"hash-table-intern!\",\"hash-table-update!\",\"hash-table-update!/default\",\"hash-table-pop!\",\"hash-table-clear!\",\"hash-table-size\",\"hash-table-keys\",\"hash-table-values\",\"hash-table-entries\",\"hash-table-find\",\"hash-table-count\",\"hash-table-map\",\"hash-table-for-each\",\"hash-table-walk\",\"hash-table-map!\",\"hash-table-map->list\",\"hash-table-fold\",\"hash-table-prune!\",\"hash-table-copy\",\"hash-table-empty-copy\",\"hash-table->alist\",\"hash-table-union!\",\"hash-table-merge!\",\"hash-table-intersection!\",\"hash-table-difference!\",\"hash-table-xor!\",\"hash\",\"string-hash\",\"string-ci-hash\",\"hash-by-identity\",\"hash-table-equivalence-function\",\"hash-table-hash-function\"],[\"l\",\"include\",[\"s\",\"hash_table.scm\"]]]",
     procedures: {
       "native-kind": {
-        params: ["equality_$1361"],
+        params: ["equality_$5977"],
         rest: null,
         constants: [intern("eq"), intern("eqv"), intern("string"), intern("string-ci"), intern("eq"), intern("eqv"), intern("eq"), intern("eqv"), intern("string"), intern("string-ci"), intern("eq"), intern("eqv")],
         span: {"filename":"hash_table.scm","line":51,"column":1,"endLine":58,"endColumn":20},
@@ -87366,7 +87366,7 @@ export const LIBRARIES = {
         }
       },
       "standard-hash": {
-        params: ["kind_$1362"],
+        params: ["kind_$5978"],
         rest: null,
         constants: [intern("string"), intern("string-ci"), intern("string"), intern("string-ci"), {library: ["scheme","control"]}],
         span: {"filename":"hash_table.scm","line":65,"column":1,"endLine":69,"endColumn":16},
@@ -87416,7 +87416,7 @@ export const LIBRARIES = {
         }
       },
       "make-table": {
-        params: ["who_$1364","equality_$1365","hash_$1366","comparator_$1367"],
+        params: ["who_$5980","equality_$5981","hash_$5982","comparator_$5983"],
         rest: null,
         constants: [intern("eqv"), intern("eqv")],
         span: {"filename":"hash_table.scm","line":79,"column":1,"endLine":91,"endColumn":32},
@@ -87687,7 +87687,7 @@ export const LIBRARIES = {
         }
       },
       "table-from": {
-        params: ["who_$1373","spec_$1374","args_$1375"],
+        params: ["who_$5989","spec_$5990","args_$5991"],
         rest: null,
         constants: [],
         span: {"filename":"hash_table.scm","line":103,"column":1,"endLine":111,"endColumn":24},
@@ -87801,7 +87801,7 @@ export const LIBRARIES = {
         }
       },
       "check-table": {
-        params: ["who_$1376","ht_$1377"],
+        params: ["who_$5992","ht_$5993"],
         rest: null,
         constants: [],
         span: {"filename":"hash_table.scm","line":118,"column":1,"endLine":120,"endColumn":58},
@@ -87868,7 +87868,7 @@ export const LIBRARIES = {
         }
       },
       "check-mutable": {
-        params: ["who_$1378","ht_$1379"],
+        params: ["who_$5994","ht_$5995"],
         rest: null,
         constants: [],
         span: {"filename":"hash_table.scm","line":127,"column":1,"endLine":130,"endColumn":65},
@@ -87957,7 +87957,7 @@ export const LIBRARIES = {
         }
       },
       "general-entry": {
-        params: ["ht_$1380","key_$1381"],
+        params: ["ht_$5996","key_$5997"],
         rest: null,
         constants: [],
         span: {"filename":"hash_table.scm","line":142,"column":1,"endLine":147,"endColumn":43},
@@ -88115,7 +88115,7 @@ export const LIBRARIES = {
         }
       },
       "lookup": {
-        params: ["ht_$1385","key_$1386"],
+        params: ["ht_$6001","key_$6002"],
         rest: null,
         constants: [],
         span: {"filename":"hash_table.scm","line":155,"column":1,"endLine":159,"endColumn":42},
@@ -88201,7 +88201,7 @@ export const LIBRARIES = {
         }
       },
       "put!": {
-        params: ["ht_$1388","key_$1389","value_$1390"],
+        params: ["ht_$6004","key_$6005","value_$6006"],
         rest: null,
         constants: [],
         span: {"filename":"hash_table.scm","line":168,"column":1,"endLine":180,"endColumn":43},
@@ -88431,7 +88431,7 @@ export const LIBRARIES = {
         }
       },
       "remove!": {
-        params: ["ht_$1397","key_$1398"],
+        params: ["ht_$6013","key_$6014"],
         rest: null,
         constants: [],
         span: {"filename":"hash_table.scm","line":189,"column":1,"endLine":204,"endColumn":63},
@@ -88716,7 +88716,7 @@ export const LIBRARIES = {
         }
       },
       "append-reverse": {
-        params: ["reversed_$1406","tail_$1407"],
+        params: ["reversed_$6022","tail_$6023"],
         rest: null,
         constants: [],
         span: {"filename":"hash_table.scm","line":212,"column":1,"endLine":215,"endColumn":67},
@@ -88772,7 +88772,7 @@ export const LIBRARIES = {
         }
       },
       "entries": {
-        params: ["ht_$1408"],
+        params: ["ht_$6024"],
         rest: null,
         constants: [],
         span: {"filename":"hash_table.scm","line":227,"column":1,"endLine":238,"endColumn":91},
@@ -88990,8 +88990,8 @@ export const LIBRARIES = {
         }
       },
       "make-hash-table": {
-        params: ["spec_$1416"],
-        rest: "args_$1417",
+        params: ["spec_$6032"],
+        rest: "args_$6033",
         constants: [],
         span: {"filename":"hash_table.scm","line":250,"column":1,"endLine":251,"endColumn":44},
         make: (R, E, K) => {
@@ -89021,8 +89021,8 @@ export const LIBRARIES = {
         }
       },
       "hash-table": {
-        params: ["comparator_$1418"],
-        rest: "args_$1419",
+        params: ["comparator_$6034"],
+        rest: "args_$6035",
         constants: [],
         span: {"filename":"hash_table.scm","line":259,"column":1,"endLine":266,"endColumn":9},
         make: (R, E, K) => {
@@ -89213,8 +89213,8 @@ export const LIBRARIES = {
         }
       },
       "hash-table-unfold": {
-        params: ["stop?_$1423","mapper_$1424","successor_$1425","seed_$1426","comparator_$1427"],
-        rest: "args_$1428",
+        params: ["stop?_$6039","mapper_$6040","successor_$6041","seed_$6042","comparator_$6043"],
+        rest: "args_$6044",
         constants: [],
         span: {"filename":"hash_table.scm","line":277,"column":1,"endLine":285,"endColumn":44},
         make: (R, E, K) => {
@@ -89449,8 +89449,8 @@ export const LIBRARIES = {
         }
       },
       "alist->hash-table": {
-        params: ["alist_$1434","spec_$1435"],
-        rest: "args_$1436",
+        params: ["alist_$6050","spec_$6051"],
+        rest: "args_$6052",
         constants: [],
         span: {"filename":"hash_table.scm","line":294,"column":1,"endLine":300,"endColumn":9},
         make: (R, E, K) => {
@@ -89596,7 +89596,7 @@ export const LIBRARIES = {
         }
       },
       "hash-table-contains?": {
-        params: ["ht_$1439","key_$1440"],
+        params: ["ht_$6055","key_$6056"],
         rest: null,
         constants: [],
         span: {"filename":"hash_table.scm","line":312,"column":1,"endLine":316,"endColumn":42},
@@ -89698,7 +89698,7 @@ export const LIBRARIES = {
         }
       },
       "hash-table-exists?": {
-        params: ["ht_$1439","key_$1440"],
+        params: ["ht_$6055","key_$6056"],
         rest: null,
         constants: [],
         make: (R, E, K) => {
@@ -89799,7 +89799,7 @@ export const LIBRARIES = {
         }
       },
       "hash-table-empty?": {
-        params: ["ht_$1441"],
+        params: ["ht_$6057"],
         rest: null,
         constants: [],
         span: {"filename":"hash_table.scm","line":325,"column":1,"endLine":326,"endColumn":30},
@@ -89851,7 +89851,7 @@ export const LIBRARIES = {
         }
       },
       "hash-table=?": {
-        params: ["value-comparator_$1442","ht1_$1443","ht2_$1444"],
+        params: ["value-comparator_$6058","ht1_$6059","ht2_$6060"],
         rest: null,
         constants: [],
         span: {"filename":"hash_table.scm","line":336,"column":1,"endLine":346,"endColumn":45},
@@ -90130,7 +90130,7 @@ export const LIBRARIES = {
         }
       },
       "hash-table-mutable?": {
-        params: ["ht_$1450"],
+        params: ["ht_$6066"],
         rest: null,
         constants: [],
         span: {"filename":"hash_table.scm","line":353,"column":1,"endLine":355,"endColumn":23},
@@ -90187,7 +90187,7 @@ export const LIBRARIES = {
       },
       "hash-table-ref": {
         params: [],
-        rest: "args_$1451",
+        rest: "args_$6067",
         constants: [{library: ["scheme","case-lambda"]}, {library: ["scheme","case-lambda"]}, {library: ["scheme","case-lambda"]}, {library: ["scheme","case-lambda"]}, {library: ["scheme","case-lambda"]}, {library: ["scheme","case-lambda"]}],
         span: {"filename":"hash_table.scm","line":373,"column":3,"endLine":387,"endColumn":61},
         make: (R, E, K) => {
@@ -90651,7 +90651,7 @@ export const LIBRARIES = {
         }
       },
       "hash-table-ref/default": {
-        params: ["ht_$1464","key_$1465","default_$1466"],
+        params: ["ht_$6080","key_$6081","default_$6082"],
         rest: null,
         constants: [],
         span: {"filename":"hash_table.scm","line":396,"column":1,"endLine":401,"endColumn":42},
@@ -90759,7 +90759,7 @@ export const LIBRARIES = {
       },
       "hash-table-set!": {
         params: [],
-        rest: "args_$1468",
+        rest: "args_$6084",
         constants: [{library: ["scheme","case-lambda"]}, {library: ["scheme","case-lambda"]}, {library: ["scheme","case-lambda"]}, {library: ["scheme","case-lambda"]}, {library: ["scheme","case-lambda"]}, {library: ["scheme","case-lambda"]}],
         span: {"filename":"hash_table.scm","line":413,"column":3,"endLine":422,"endColumn":76},
         make: (R, E, K) => {
@@ -91065,8 +91065,8 @@ export const LIBRARIES = {
         }
       },
       "hash-table-delete!": {
-        params: ["ht_$1476"],
-        rest: "keys_$1477",
+        params: ["ht_$6092"],
+        rest: "keys_$6093",
         constants: [],
         span: {"filename":"hash_table.scm","line":430,"column":1,"endLine":435,"endColumn":68},
         make: (R, E, K) => {
@@ -91184,7 +91184,7 @@ export const LIBRARIES = {
         }
       },
       "hash-table-intern!": {
-        params: ["ht_$1481","key_$1482","failure_$1483"],
+        params: ["ht_$6097","key_$6098","failure_$6099"],
         rest: null,
         constants: [],
         span: {"filename":"hash_table.scm","line":444,"column":1,"endLine":451,"endColumn":17},
@@ -91314,7 +91314,7 @@ export const LIBRARIES = {
       },
       "hash-table-update!": {
         params: [],
-        rest: "args_$1486",
+        rest: "args_$6102",
         constants: [new Cons(intern("ht"), new Cons(intern("key"), new Cons(intern("updater"), new Cons(intern("failure"), new Cons(intern("success"), null))))), new Cons(intern("ht"), new Cons(intern("key"), new Cons(intern("updater"), new Cons(intern("failure"), new Cons(intern("success"), null))))), {library: ["scheme","case-lambda"]}, {library: ["scheme","case-lambda"]}, {library: ["scheme","case-lambda"]}, {library: ["scheme","case-lambda"]}, {library: ["scheme","case-lambda"]}, {library: ["scheme","case-lambda"]}, {library: ["scheme","case-lambda"]}, {library: ["scheme","case-lambda"]}],
         span: {"filename":"hash_table.scm","line":463,"column":3,"endLine":472,"endColumn":71},
         make: (R, E, K) => {
@@ -91819,7 +91819,7 @@ export const LIBRARIES = {
         }
       },
       "hash-table-update!/default": {
-        params: ["ht_$1499","key_$1500","updater_$1501","default_$1502"],
+        params: ["ht_$6115","key_$6116","updater_$6117","default_$6118"],
         rest: null,
         constants: [],
         span: {"filename":"hash_table.scm","line":482,"column":1,"endLine":485,"endColumn":69},
@@ -91934,7 +91934,7 @@ export const LIBRARIES = {
         }
       },
       "hash-table-pop!": {
-        params: ["ht_$1504"],
+        params: ["ht_$6120"],
         rest: null,
         constants: [],
         span: {"filename":"hash_table.scm","line":492,"column":1,"endLine":506,"endColumn":51},
@@ -92149,7 +92149,7 @@ export const LIBRARIES = {
         }
       },
       "hash-table-clear!": {
-        params: ["ht_$1509"],
+        params: ["ht_$6125"],
         rest: null,
         constants: [],
         span: {"filename":"hash_table.scm","line":512,"column":1,"endLine":515,"endColumn":27},
@@ -92233,7 +92233,7 @@ export const LIBRARIES = {
         }
       },
       "hash-table-size": {
-        params: ["ht_$1510"],
+        params: ["ht_$6126"],
         rest: null,
         constants: [],
         span: {"filename":"hash_table.scm","line":526,"column":1,"endLine":530,"endColumn":25},
@@ -92312,7 +92312,7 @@ export const LIBRARIES = {
         }
       },
       "hash-table-keys": {
-        params: ["ht_$1511"],
+        params: ["ht_$6127"],
         rest: null,
         constants: [],
         span: {"filename":"hash_table.scm","line":537,"column":1,"endLine":541,"endColumn":31},
@@ -92414,7 +92414,7 @@ export const LIBRARIES = {
         }
       },
       "hash-table-values": {
-        params: ["ht_$1512"],
+        params: ["ht_$6128"],
         rest: null,
         constants: [],
         span: {"filename":"hash_table.scm","line":548,"column":1,"endLine":552,"endColumn":31},
@@ -92516,7 +92516,7 @@ export const LIBRARIES = {
         }
       },
       "hash-table-entries": {
-        params: ["ht_$1513"],
+        params: ["ht_$6129"],
         rest: null,
         constants: [],
         span: {"filename":"hash_table.scm","line":559,"column":1,"endLine":562,"endColumn":41},
@@ -92635,7 +92635,7 @@ export const LIBRARIES = {
         }
       },
       "hash-table-find": {
-        params: ["proc_$1515","ht_$1516","failure_$1517"],
+        params: ["proc_$6131","ht_$6132","failure_$6133"],
         rest: null,
         constants: [],
         span: {"filename":"hash_table.scm","line":572,"column":1,"endLine":578,"endColumn":32},
@@ -92798,7 +92798,7 @@ export const LIBRARIES = {
         }
       },
       "hash-table-count": {
-        params: ["pred_$1521","ht_$1522"],
+        params: ["pred_$6137","ht_$6138"],
         rest: null,
         constants: [],
         span: {"filename":"hash_table.scm","line":586,"column":1,"endLine":591,"endColumn":69},
@@ -92970,7 +92970,7 @@ export const LIBRARIES = {
         }
       },
       "hash-table-map": {
-        params: ["proc_$1526","comparator_$1527","ht_$1528"],
+        params: ["proc_$6142","comparator_$6143","ht_$6144"],
         rest: null,
         constants: [],
         span: {"filename":"hash_table.scm","line":605,"column":1,"endLine":609,"endColumn":13},
@@ -93141,7 +93141,7 @@ export const LIBRARIES = {
         }
       },
       "hash-table-for-each": {
-        params: ["proc_$1531","ht_$1532"],
+        params: ["proc_$6147","ht_$6148"],
         rest: null,
         constants: [],
         span: {"filename":"hash_table.scm","line":617,"column":1,"endLine":622,"endColumn":71},
@@ -93255,7 +93255,7 @@ export const LIBRARIES = {
         }
       },
       "hash-table-walk": {
-        params: ["ht_$1534","proc_$1535"],
+        params: ["ht_$6150","proc_$6151"],
         rest: null,
         constants: [],
         span: {"filename":"hash_table.scm","line":629,"column":1,"endLine":630,"endColumn":33},
@@ -93285,7 +93285,7 @@ export const LIBRARIES = {
         }
       },
       "hash-table-map!": {
-        params: ["proc_$1536","ht_$1537"],
+        params: ["proc_$6152","ht_$6153"],
         rest: null,
         constants: [],
         span: {"filename":"hash_table.scm","line":637,"column":1,"endLine":639,"endColumn":81},
@@ -93417,7 +93417,7 @@ export const LIBRARIES = {
         }
       },
       "hash-table-map->list": {
-        params: ["proc_$1539","ht_$1540"],
+        params: ["proc_$6155","ht_$6156"],
         rest: null,
         constants: [],
         span: {"filename":"hash_table.scm","line":647,"column":1,"endLine":649,"endColumn":58},
@@ -93511,7 +93511,7 @@ export const LIBRARIES = {
         }
       },
       "hash-table-fold": {
-        params: ["proc_$1542","seed_$1543","ht_$1544"],
+        params: ["proc_$6158","seed_$6159","ht_$6160"],
         rest: null,
         constants: [],
         span: {"filename":"hash_table.scm","line":660,"column":1,"endLine":668,"endColumn":66},
@@ -93687,7 +93687,7 @@ export const LIBRARIES = {
         }
       },
       "hash-table-prune!": {
-        params: ["proc_$1548","ht_$1549"],
+        params: ["proc_$6164","ht_$6165"],
         rest: null,
         constants: [],
         span: {"filename":"hash_table.scm","line":675,"column":1,"endLine":678,"endColumn":27},
@@ -93827,7 +93827,7 @@ export const LIBRARIES = {
         }
       },
       "copy-table": {
-        params: ["ht_$1551","mutable?_$1552"],
+        params: ["ht_$6167","mutable?_$6168"],
         rest: null,
         constants: [intern("eqv"), intern("eqv")],
         span: {"filename":"hash_table.scm","line":690,"column":1,"endLine":708,"endColumn":26},
@@ -94082,7 +94082,7 @@ export const LIBRARIES = {
       },
       "hash-table-copy": {
         params: [],
-        rest: "args_$1558",
+        rest: "args_$6174",
         constants: [{library: ["scheme","case-lambda"]}, {library: ["scheme","case-lambda"]}, {library: ["scheme","case-lambda"]}, {library: ["scheme","case-lambda"]}, {library: ["scheme","case-lambda"]}, {library: ["scheme","case-lambda"]}],
         span: {"filename":"hash_table.scm","line":717,"column":3,"endLine":721,"endColumn":43},
         make: (R, E, K) => {
@@ -94266,7 +94266,7 @@ export const LIBRARIES = {
         }
       },
       "hash-table-empty-copy": {
-        params: ["ht_$1562"],
+        params: ["ht_$6178"],
         rest: null,
         constants: [intern("eqv"), intern("eqv")],
         span: {"filename":"hash_table.scm","line":728,"column":1,"endLine":736,"endColumn":27},
@@ -94383,7 +94383,7 @@ export const LIBRARIES = {
         }
       },
       "hash-table->alist": {
-        params: ["ht_$1564"],
+        params: ["ht_$6180"],
         rest: null,
         constants: [],
         span: {"filename":"hash_table.scm","line":743,"column":1,"endLine":745,"endColumn":16},
@@ -94437,7 +94437,7 @@ export const LIBRARIES = {
         }
       },
       "hash-table-union!": {
-        params: ["ht1_$1565","ht2_$1566"],
+        params: ["ht1_$6181","ht2_$6182"],
         rest: null,
         constants: [],
         span: {"filename":"hash_table.scm","line":757,"column":1,"endLine":764,"endColumn":7},
@@ -94626,7 +94626,7 @@ export const LIBRARIES = {
         }
       },
       "hash-table-merge!": {
-        params: ["ht1_$1565","ht2_$1566"],
+        params: ["ht1_$6181","ht2_$6182"],
         rest: null,
         constants: [],
         make: (R, E, K) => {
@@ -94814,7 +94814,7 @@ export const LIBRARIES = {
         }
       },
       "hash-table-intersection!": {
-        params: ["ht1_$1568","ht2_$1569"],
+        params: ["ht1_$6184","ht2_$6185"],
         rest: null,
         constants: [],
         span: {"filename":"hash_table.scm","line":774,"column":1,"endLine":781,"endColumn":7},
@@ -95000,7 +95000,7 @@ export const LIBRARIES = {
         }
       },
       "hash-table-difference!": {
-        params: ["ht1_$1571","ht2_$1572"],
+        params: ["ht1_$6187","ht2_$6188"],
         rest: null,
         constants: [],
         span: {"filename":"hash_table.scm","line":789,"column":1,"endLine":796,"endColumn":7},
@@ -95186,7 +95186,7 @@ export const LIBRARIES = {
         }
       },
       "hash-table-xor!": {
-        params: ["ht1_$1574","ht2_$1575"],
+        params: ["ht1_$6190","ht2_$6191"],
         rest: null,
         constants: [],
         span: {"filename":"hash_table.scm","line":805,"column":1,"endLine":813,"endColumn":7},
@@ -95382,7 +95382,7 @@ export const LIBRARIES = {
         }
       },
       "hash-table-equivalence-function": {
-        params: ["ht_$1577"],
+        params: ["ht_$6193"],
         rest: null,
         constants: [],
         span: {"filename":"hash_table.scm","line":830,"column":1,"endLine":832,"endColumn":23},
@@ -95438,7 +95438,7 @@ export const LIBRARIES = {
         }
       },
       "hash-table-hash-function": {
-        params: ["ht_$1578"],
+        params: ["ht_$6194"],
         rest: null,
         constants: [],
         span: {"filename":"hash_table.scm","line":840,"column":1,"endLine":842,"endColumn":19},
@@ -95562,7 +95562,7 @@ export const LIBRARIES = {
     declaration: "[\"l\",\"define-library\",[\"l\",\"srfi\",128],[\"l\",\"import\",[\"l\",\"scheme\",\"base\"],[\"l\",\"scheme\",\"char\"],[\"l\",\"scheme\",\"complex\"],[\"l\",\"only\",[\"l\",\"scheme\",\"primitives\"],\"%hash-bound\",\"%hash-salt\",\"%identity-hash\",\"number-hash\",\"string-hash\",\"string-ci-hash\"]],[\"l\",\"export\",\"comparator?\",\"comparator-ordered?\",\"comparator-hashable?\",\"make-comparator\",\"make-pair-comparator\",\"make-list-comparator\",\"make-vector-comparator\",\"make-eq-comparator\",\"make-eqv-comparator\",\"make-equal-comparator\",\"boolean-hash\",\"char-hash\",\"char-ci-hash\",\"string-hash\",\"string-ci-hash\",\"symbol-hash\",\"number-hash\",\"hash-bound\",\"hash-salt\",\"make-default-comparator\",\"default-hash\",\"comparator-register-default!\",\"comparator-type-test-predicate\",\"comparator-equality-predicate\",\"comparator-ordering-predicate\",\"comparator-hash-function\",\"comparator-test-type\",\"comparator-check-type\",\"comparator-hash\",\"=?\",\"<?\",\">?\",\"<=?\",\">=?\",\"comparator-if<=>\"],[\"l\",\"include\",[\"s\",\"comparator.scm\"]]]",
     procedures: {
       "any?": {
-        params: ["x_$1171"],
+        params: ["x_$5787"],
         rest: null,
         constants: [],
         span: {"filename":"comparator.scm","line":27,"column":1,"endLine":27,"endColumn":21},
@@ -95586,7 +95586,7 @@ export const LIBRARIES = {
         }
       },
       "make-comparator": {
-        params: ["type-test_$1172","equality_$1173","ordering_$1174","hash_$1175"],
+        params: ["type-test_$5788","equality_$5789","ordering_$5790","hash_$5791"],
         rest: null,
         constants: [],
         span: {"filename":"comparator.scm","line":43,"column":1,"endLine":54,"endColumn":22},
@@ -95815,7 +95815,7 @@ export const LIBRARIES = {
         }
       },
       "comparator-test-type": {
-        params: ["comparator_$1185","obj_$1186"],
+        params: ["comparator_$5801","obj_$5802"],
         rest: null,
         constants: [],
         span: {"filename":"comparator.scm","line":66,"column":1,"endLine":67,"endColumn":53},
@@ -95849,7 +95849,7 @@ export const LIBRARIES = {
         }
       },
       "comparator-check-type": {
-        params: ["comparator_$1187","obj_$1188"],
+        params: ["comparator_$5803","obj_$5804"],
         rest: null,
         constants: [],
         span: {"filename":"comparator.scm","line":75,"column":1,"endLine":78,"endColumn":70},
@@ -95913,7 +95913,7 @@ export const LIBRARIES = {
         }
       },
       "comparator-hash": {
-        params: ["comparator_$1189","obj_$1190"],
+        params: ["comparator_$5805","obj_$5806"],
         rest: null,
         constants: [],
         span: {"filename":"comparator.scm","line":86,"column":1,"endLine":87,"endColumn":47},
@@ -95947,7 +95947,7 @@ export const LIBRARIES = {
         }
       },
       "chain": {
-        params: ["relation_$1191","a_$1192","b_$1193","rest_$1194"],
+        params: ["relation_$5807","a_$5808","b_$5809","rest_$5810"],
         rest: null,
         constants: [],
         span: {"filename":"comparator.scm","line":97,"column":1,"endLine":100,"endColumn":55},
@@ -96031,8 +96031,8 @@ export const LIBRARIES = {
         }
       },
       "=?": {
-        params: ["comparator_$1196","a_$1197","b_$1198"],
-        rest: "rest_$1199",
+        params: ["comparator_$5812","a_$5813","b_$5814"],
+        rest: "rest_$5815",
         constants: [],
         span: {"filename":"comparator.scm","line":107,"column":1,"endLine":108,"endColumn":63},
         make: (R, E, K) => {
@@ -96069,8 +96069,8 @@ export const LIBRARIES = {
         }
       },
       "<?": {
-        params: ["comparator_$1200","a_$1201","b_$1202"],
-        rest: "rest_$1203",
+        params: ["comparator_$5816","a_$5817","b_$5818"],
+        rest: "rest_$5819",
         constants: [],
         span: {"filename":"comparator.scm","line":115,"column":1,"endLine":116,"endColumn":63},
         make: (R, E, K) => {
@@ -96107,8 +96107,8 @@ export const LIBRARIES = {
         }
       },
       ">?": {
-        params: ["comparator_$1204","a_$1205","b_$1206"],
-        rest: "rest_$1207",
+        params: ["comparator_$5820","a_$5821","b_$5822"],
+        rest: "rest_$5823",
         constants: [],
         span: {"filename":"comparator.scm","line":123,"column":1,"endLine":125,"endColumn":50},
         make: (R, E, K) => {
@@ -96159,8 +96159,8 @@ export const LIBRARIES = {
         }
       },
       "<=?": {
-        params: ["comparator_$1211","a_$1212","b_$1213"],
-        rest: "rest_$1214",
+        params: ["comparator_$5827","a_$5828","b_$5829"],
+        rest: "rest_$5830",
         constants: [],
         span: {"filename":"comparator.scm","line":132,"column":1,"endLine":134,"endColumn":56},
         make: (R, E, K) => {
@@ -96243,8 +96243,8 @@ export const LIBRARIES = {
         }
       },
       ">=?": {
-        params: ["comparator_$1218","a_$1219","b_$1220"],
-        rest: "rest_$1221",
+        params: ["comparator_$5834","a_$5835","b_$5836"],
+        rest: "rest_$5837",
         constants: [],
         span: {"filename":"comparator.scm","line":141,"column":1,"endLine":143,"endColumn":56},
         make: (R, E, K) => {
@@ -96327,7 +96327,7 @@ export const LIBRARIES = {
         }
       },
       "combine": {
-        params: ["h_$1225","x_$1226"],
+        params: ["h_$5841","x_$5842"],
         rest: null,
         constants: [],
         span: {"filename":"comparator.scm","line":194,"column":1,"endLine":195,"endColumn":33},
@@ -96365,8 +96365,8 @@ export const LIBRARIES = {
         }
       },
       "boolean-hash": {
-        params: ["b_$1227"],
-        rest: "ignored_$1228",
+        params: ["b_$5843"],
+        rest: "ignored_$5844",
         constants: [],
         span: {"filename":"comparator.scm","line":202,"column":1,"endLine":205,"endColumn":48},
         make: (R, E, K) => {
@@ -96415,8 +96415,8 @@ export const LIBRARIES = {
         }
       },
       "char-hash": {
-        params: ["c_$1229"],
-        rest: "ignored_$1230",
+        params: ["c_$5845"],
+        rest: "ignored_$5846",
         constants: [],
         span: {"filename":"comparator.scm","line":212,"column":1,"endLine":213,"endColumn":21},
         make: (R, E, K) => {
@@ -96444,8 +96444,8 @@ export const LIBRARIES = {
         }
       },
       "char-ci-hash": {
-        params: ["c_$1231"],
-        rest: "ignored_$1232",
+        params: ["c_$5847"],
+        rest: "ignored_$5848",
         constants: [],
         span: {"filename":"comparator.scm","line":220,"column":1,"endLine":221,"endColumn":37},
         make: (R, E, K) => {
@@ -96497,8 +96497,8 @@ export const LIBRARIES = {
         }
       },
       "symbol-hash": {
-        params: ["s_$1233"],
-        rest: "ignored_$1234",
+        params: ["s_$5849"],
+        rest: "ignored_$5850",
         constants: [],
         span: {"filename":"comparator.scm","line":228,"column":1,"endLine":229,"endColumn":36},
         make: (R, E, K) => {
@@ -96552,7 +96552,7 @@ export const LIBRARIES = {
         }
       },
       "hash-sequence": {
-        params: ["element-hash_$1235","n_$1236","ref_$1237"],
+        params: ["element-hash_$5851","n_$5852","ref_$5853"],
         rest: null,
         constants: [],
         span: {"filename":"comparator.scm","line":238,"column":1,"endLine":242,"endColumn":61},
@@ -96666,8 +96666,8 @@ export const LIBRARIES = {
         }
       },
       "default-hash": {
-        params: ["obj_$1241"],
-        rest: "ignored_$1242",
+        params: ["obj_$5857"],
+        rest: "ignored_$5858",
         constants: [],
         span: {"filename":"comparator.scm","line":256,"column":1,"endLine":276,"endColumn":38},
         make: (R, E, K) => {
@@ -97049,7 +97049,7 @@ export const LIBRARIES = {
         }
       },
       "make-pair-comparator": {
-        params: ["car-comparator_$1251","cdr-comparator_$1252"],
+        params: ["car-comparator_$5867","cdr-comparator_$5868"],
         rest: null,
         constants: [],
         span: {"filename":"comparator.scm","line":288,"column":1,"endLine":306,"endColumn":91},
@@ -97438,7 +97438,7 @@ export const LIBRARIES = {
         }
       },
       "make-list-comparator": {
-        params: ["element-comparator_$1266","type-test_$1267","empty?_$1268","head_$1269","tail_$1270"],
+        params: ["element-comparator_$5882","type-test_$5883","empty?_$5884","head_$5885","tail_$5886"],
         rest: null,
         constants: [],
         span: {"filename":"comparator.scm","line":317,"column":1,"endLine":345,"endColumn":51},
@@ -98218,7 +98218,7 @@ export const LIBRARIES = {
         }
       },
       "make-vector-comparator": {
-        params: ["element-comparator_$1293","type-test_$1294","length_$1295","ref_$1296"],
+        params: ["element-comparator_$5909","type-test_$5910","length_$5911","ref_$5912"],
         rest: null,
         constants: [],
         span: {"filename":"comparator.scm","line":356,"column":1,"endLine":386,"endColumn":51},
@@ -98861,7 +98861,7 @@ export const LIBRARIES = {
         }
       },
       "registered-comparator": {
-        params: ["obj_$1320"],
+        params: ["obj_$5936"],
         rest: null,
         constants: [],
         span: {"filename":"comparator.scm","line":400,"column":1,"endLine":404,"endColumn":36},
@@ -98948,7 +98948,7 @@ export const LIBRARIES = {
         }
       },
       "comparator-register-default!": {
-        params: ["comparator_$1323"],
+        params: ["comparator_$5939"],
         rest: null,
         constants: [],
         span: {"filename":"comparator.scm","line":410,"column":1,"endLine":411,"endColumn":59},
@@ -99024,7 +99024,7 @@ export const LIBRARIES = {
         }
       },
       "type-rank": {
-        params: ["x_$1324"],
+        params: ["x_$5940"],
         rest: null,
         constants: [],
         span: {"filename":"comparator.scm","line":423,"column":1,"endLine":437,"endColumn":56},
@@ -99247,7 +99247,7 @@ export const LIBRARIES = {
         }
       },
       "compare-numbers": {
-        params: ["a_$1328","b_$1329"],
+        params: ["a_$5944","b_$5945"],
         rest: null,
         constants: [],
         span: {"filename":"comparator.scm","line":446,"column":1,"endLine":453,"endColumn":73},
@@ -99416,7 +99416,7 @@ export const LIBRARIES = {
         }
       },
       "compare-sequences": {
-        params: ["a_$1334","b_$1335","length_$1336","ref_$1337","compare_$1338"],
+        params: ["a_$5950","b_$5951","length_$5952","ref_$5953","compare_$5954"],
         rest: null,
         constants: [],
         span: {"filename":"comparator.scm","line":459,"column":1,"endLine":468,"endColumn":56},
@@ -99599,7 +99599,7 @@ export const LIBRARIES = {
         }
       },
       "default-compare": {
-        params: ["a_$1344","b_$1345"],
+        params: ["a_$5960","b_$5961"],
         rest: null,
         constants: [],
         span: {"filename":"comparator.scm","line":480,"column":1,"endLine":505,"endColumn":81},
@@ -100226,7 +100226,7 @@ export const LIBRARIES = {
         }
       },
       "default-equality": {
-        params: ["a_$1355","b_$1356"],
+        params: ["a_$5971","b_$5972"],
         rest: null,
         constants: [],
         span: {"filename":"comparator.scm","line":514,"column":1,"endLine":519,"endColumn":28},
@@ -100368,7 +100368,7 @@ export const LIBRARIES = {
         }
       },
       "default-ordering": {
-        params: ["a_$1359","b_$1360"],
+        params: ["a_$5975","b_$5976"],
         rest: null,
         constants: [],
         make: (R, E, K) => {
@@ -100523,7 +100523,7 @@ export const LIBRARIES = {
       {procedure: "compare-sequences"},
       {procedure: "default-compare"},
       {procedure: "default-equality"},
-      {core: "[\"l\",\"define\",\"default-comparator\",[\"l\",\"app\",[\"l\",\"var\",\"make-raw-comparator\"],[\"l\",[\"l\",\"var\",\"any?\"],[\"l\",\"var\",\"default-equality\"],[\"l\",\"lambda\",[\"l\",\"a_$1359\",\"b_$1360\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"<\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"default-compare\"],[\"l\",[\"l\",\"var\",\"a_$1359\"],[\"l\",\"var\",\"b_$1360\"]]],[\"l\",\"lit\",0]]],[\"l\",\"a\",\"b\"],false],[\"l\",\"var\",\"default-hash\"],[\"l\",\"lit\",true],[\"l\",\"lit\",true]]]]"},
+      {core: "[\"l\",\"define\",\"default-comparator\",[\"l\",\"app\",[\"l\",\"var\",\"make-raw-comparator\"],[\"l\",[\"l\",\"var\",\"any?\"],[\"l\",\"var\",\"default-equality\"],[\"l\",\"lambda\",[\"l\",\"a_$5975\",\"b_$5976\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"<\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"default-compare\"],[\"l\",[\"l\",\"var\",\"a_$5975\"],[\"l\",\"var\",\"b_$5976\"]]],[\"l\",\"lit\",0]]],[\"l\",\"a\",\"b\"],false],[\"l\",\"var\",\"default-hash\"],[\"l\",\"lit\",true],[\"l\",\"lit\",true]]]]"},
       {procedure: "make-default-comparator"},
       {core: "[\"l\",\"define\",\"default-ordering\",[\"l\",\"app\",[\"l\",\"var\",\"comparator-ordering-predicate\"],[\"l\",[\"l\",\"var\",\"default-comparator\"]]]]"},
       {core: "[\"l\",\"define\",\"eq-comparator\",[\"l\",\"app\",[\"l\",\"var\",\"make-raw-comparator\"],[\"l\",[\"l\",\"var\",\"any?\"],[\"l\",\"var\",\"eq?\"],[\"l\",\"var\",\"default-ordering\"],[\"l\",\"var\",\"default-hash\"],[\"l\",\"lit\",true],[\"l\",\"lit\",true]]]]"},
@@ -100541,7 +100541,7 @@ export const LIBRARIES = {
     declaration: "[\"l\",\"define-library\",[\"l\",\"srfi\",151],[\"l\",\"import\",[\"l\",\"scheme\",\"base\"],[\"l\",\"scheme\",\"case-lambda\"],[\"l\",\"only\",[\"l\",\"scheme\",\"primitives\"],\"%bitwise-and\",\"%bitwise-ior\",\"%bitwise-xor\",\"%arithmetic-shift\",\"%integer-length\",\"%bit-count\"]],[\"l\",\"export\",\"bitwise-not\",[\"l\",\"rename\",\"%bitwise-and\",\"bitwise-and\"],[\"l\",\"rename\",\"%bitwise-ior\",\"bitwise-ior\"],[\"l\",\"rename\",\"%bitwise-xor\",\"bitwise-xor\"],\"bitwise-eqv\",\"bitwise-nand\",\"bitwise-nor\",\"bitwise-andc1\",\"bitwise-andc2\",\"bitwise-orc1\",\"bitwise-orc2\",[\"l\",\"rename\",\"%arithmetic-shift\",\"arithmetic-shift\"],[\"l\",\"rename\",\"%bit-count\",\"bit-count\"],[\"l\",\"rename\",\"%integer-length\",\"integer-length\"],\"bitwise-if\",\"bit-set?\",\"copy-bit\",\"bit-swap\",\"any-bit-set?\",\"every-bit-set?\",\"first-set-bit\",\"bit-field\",\"bit-field-any?\",\"bit-field-every?\",\"bit-field-clear\",\"bit-field-set\",\"bit-field-replace\",\"bit-field-replace-same\",\"bit-field-rotate\",\"bit-field-reverse\",\"bits->list\",\"list->bits\",\"bits->vector\",\"vector->bits\",\"bits\",\"bitwise-fold\",\"bitwise-for-each\",\"bitwise-unfold\",\"make-bitwise-generator\"],[\"l\",\"include\",[\"s\",\"bitwise.scm\"]]]",
     procedures: {
       "check-integer": {
-        params: ["who_$1579","i_$1580"],
+        params: ["who_$6195","i_$6196"],
         rest: null,
         constants: [],
         span: {"filename":"bitwise.scm","line":25,"column":1,"endLine":27,"endColumn":68},
@@ -100626,7 +100626,7 @@ export const LIBRARIES = {
         }
       },
       "check-index": {
-        params: ["who_$1581","k_$1582"],
+        params: ["who_$6197","k_$6198"],
         rest: null,
         constants: [],
         span: {"filename":"bitwise.scm","line":36,"column":1,"endLine":38,"endColumn":80},
@@ -100727,7 +100727,7 @@ export const LIBRARIES = {
         }
       },
       "check-field": {
-        params: ["who_$1583","start_$1584","end_$1585"],
+        params: ["who_$6199","start_$6200","end_$6201"],
         rest: null,
         constants: [],
         span: {"filename":"bitwise.scm","line":48,"column":1,"endLine":52,"endColumn":84},
@@ -100834,7 +100834,7 @@ export const LIBRARIES = {
         }
       },
       "check-procedure": {
-        params: ["who_$1586","f_$1587"],
+        params: ["who_$6202","f_$6203"],
         rest: null,
         constants: [],
         span: {"filename":"bitwise.scm","line":60,"column":1,"endLine":62,"endColumn":63},
@@ -100902,7 +100902,7 @@ export const LIBRARIES = {
         }
       },
       "check-boolean": {
-        params: ["who_$1588","b_$1589"],
+        params: ["who_$6204","b_$6205"],
         rest: null,
         constants: [],
         span: {"filename":"bitwise.scm","line":70,"column":1,"endLine":72,"endColumn":61},
@@ -100970,7 +100970,7 @@ export const LIBRARIES = {
         }
       },
       "bitwise-not": {
-        params: ["i_$1590"],
+        params: ["i_$6206"],
         rest: null,
         constants: [],
         span: {"filename":"bitwise.scm","line":83,"column":1,"endLine":85,"endColumn":12},
@@ -101025,7 +101025,7 @@ export const LIBRARIES = {
       },
       "bitwise-eqv": {
         params: [],
-        rest: "is_$1591",
+        rest: "is_$6207",
         constants: [],
         span: {"filename":"bitwise.scm","line":94,"column":1,"endLine":100,"endColumn":65},
         make: (R, E, K) => {
@@ -101135,7 +101135,7 @@ export const LIBRARIES = {
         }
       },
       "bitwise-nand": {
-        params: ["i_$1595","j_$1596"],
+        params: ["i_$6211","j_$6212"],
         rest: null,
         constants: [],
         span: {"filename":"bitwise.scm","line":108,"column":1,"endLine":111,"endColumn":29},
@@ -101229,7 +101229,7 @@ export const LIBRARIES = {
         }
       },
       "bitwise-nor": {
-        params: ["i_$1597","j_$1598"],
+        params: ["i_$6213","j_$6214"],
         rest: null,
         constants: [],
         span: {"filename":"bitwise.scm","line":119,"column":1,"endLine":122,"endColumn":29},
@@ -101323,7 +101323,7 @@ export const LIBRARIES = {
         }
       },
       "bitwise-andc1": {
-        params: ["i_$1599","j_$1600"],
+        params: ["i_$6215","j_$6216"],
         rest: null,
         constants: [],
         span: {"filename":"bitwise.scm","line":130,"column":1,"endLine":133,"endColumn":29},
@@ -101402,7 +101402,7 @@ export const LIBRARIES = {
         }
       },
       "bitwise-andc2": {
-        params: ["i_$1601","j_$1602"],
+        params: ["i_$6217","j_$6218"],
         rest: null,
         constants: [],
         span: {"filename":"bitwise.scm","line":141,"column":1,"endLine":144,"endColumn":29},
@@ -101481,7 +101481,7 @@ export const LIBRARIES = {
         }
       },
       "bitwise-orc1": {
-        params: ["i_$1603","j_$1604"],
+        params: ["i_$6219","j_$6220"],
         rest: null,
         constants: [],
         span: {"filename":"bitwise.scm","line":152,"column":1,"endLine":155,"endColumn":29},
@@ -101560,7 +101560,7 @@ export const LIBRARIES = {
         }
       },
       "bitwise-orc2": {
-        params: ["i_$1605","j_$1606"],
+        params: ["i_$6221","j_$6222"],
         rest: null,
         constants: [],
         span: {"filename":"bitwise.scm","line":163,"column":1,"endLine":166,"endColumn":29},
@@ -101639,7 +101639,7 @@ export const LIBRARIES = {
         }
       },
       "bitwise-if": {
-        params: ["mask_$1607","i_$1608","j_$1609"],
+        params: ["mask_$6223","i_$6224","j_$6225"],
         rest: null,
         constants: [],
         span: {"filename":"bitwise.scm","line":179,"column":1,"endLine":183,"endColumn":69},
@@ -101779,7 +101779,7 @@ export const LIBRARIES = {
         }
       },
       "single-bit": {
-        params: ["index_$1610"],
+        params: ["index_$6226"],
         rest: null,
         constants: [],
         span: {"filename":"bitwise.scm","line":194,"column":1,"endLine":194,"endColumn":56},
@@ -101809,7 +101809,7 @@ export const LIBRARIES = {
         }
       },
       "bit-set?": {
-        params: ["index_$1611","i_$1612"],
+        params: ["index_$6227","i_$6228"],
         rest: null,
         constants: [],
         span: {"filename":"bitwise.scm","line":202,"column":1,"endLine":205,"endColumn":42},
@@ -101928,7 +101928,7 @@ export const LIBRARIES = {
         }
       },
       "copy-bit": {
-        params: ["index_$1613","i_$1614","set_$1615"],
+        params: ["index_$6229","i_$6230","set_$6231"],
         rest: null,
         constants: [],
         span: {"filename":"bitwise.scm","line":214,"column":1,"endLine":220,"endColumn":51},
@@ -102081,7 +102081,7 @@ export const LIBRARIES = {
         }
       },
       "bit-swap": {
-        params: ["index1_$1616","index2_$1617","i_$1618"],
+        params: ["index1_$6232","index2_$6233","i_$6234"],
         rest: null,
         constants: [],
         span: {"filename":"bitwise.scm","line":229,"column":1,"endLine":235,"endColumn":57},
@@ -102239,7 +102239,7 @@ export const LIBRARIES = {
         }
       },
       "any-bit-set?": {
-        params: ["test-bits_$1621","i_$1622"],
+        params: ["test-bits_$6237","i_$6238"],
         rest: null,
         constants: [],
         span: {"filename":"bitwise.scm","line":243,"column":1,"endLine":246,"endColumn":44},
@@ -102355,7 +102355,7 @@ export const LIBRARIES = {
         }
       },
       "every-bit-set?": {
-        params: ["test-bits_$1623","i_$1624"],
+        params: ["test-bits_$6239","i_$6240"],
         rest: null,
         constants: [],
         span: {"filename":"bitwise.scm","line":254,"column":1,"endLine":257,"endColumn":44},
@@ -102449,7 +102449,7 @@ export const LIBRARIES = {
         }
       },
       "first-set-bit": {
-        params: ["i_$1625"],
+        params: ["i_$6241"],
         rest: null,
         constants: [],
         span: {"filename":"bitwise.scm","line":266,"column":1,"endLine":268,"endColumn":50},
@@ -102566,7 +102566,7 @@ export const LIBRARIES = {
         }
       },
       "low-bits": {
-        params: ["width_$1626"],
+        params: ["width_$6242"],
         rest: null,
         constants: [],
         span: {"filename":"bitwise.scm","line":279,"column":1,"endLine":279,"endColumn":51},
@@ -102618,7 +102618,7 @@ export const LIBRARIES = {
         }
       },
       "field-mask": {
-        params: ["start_$1627","end_$1628"],
+        params: ["start_$6243","end_$6244"],
         rest: null,
         constants: [],
         span: {"filename":"bitwise.scm","line":287,"column":1,"endLine":287,"endColumn":83},
@@ -102677,7 +102677,7 @@ export const LIBRARIES = {
         }
       },
       "bit-field": {
-        params: ["i_$1629","start_$1630","end_$1631"],
+        params: ["i_$6245","start_$6246","end_$6247"],
         rest: null,
         constants: [],
         span: {"filename":"bitwise.scm","line":296,"column":1,"endLine":299,"endColumn":75},
@@ -102820,7 +102820,7 @@ export const LIBRARIES = {
         }
       },
       "bit-field-any?": {
-        params: ["i_$1632","start_$1633","end_$1634"],
+        params: ["i_$6248","start_$6249","end_$6250"],
         rest: null,
         constants: [],
         span: {"filename":"bitwise.scm","line":308,"column":1,"endLine":311,"endColumn":57},
@@ -102959,7 +102959,7 @@ export const LIBRARIES = {
         }
       },
       "bit-field-every?": {
-        params: ["i_$1635","start_$1636","end_$1637"],
+        params: ["i_$6251","start_$6252","end_$6253"],
         rest: null,
         constants: [],
         span: {"filename":"bitwise.scm","line":320,"column":1,"endLine":324,"endColumn":37},
@@ -103076,7 +103076,7 @@ export const LIBRARIES = {
         }
       },
       "bit-field-clear": {
-        params: ["i_$1639","start_$1640","end_$1641"],
+        params: ["i_$6255","start_$6256","end_$6257"],
         rest: null,
         constants: [],
         span: {"filename":"bitwise.scm","line":333,"column":1,"endLine":336,"endColumn":50},
@@ -103176,7 +103176,7 @@ export const LIBRARIES = {
         }
       },
       "bit-field-set": {
-        params: ["i_$1642","start_$1643","end_$1644"],
+        params: ["i_$6258","start_$6259","end_$6260"],
         rest: null,
         constants: [],
         span: {"filename":"bitwise.scm","line":345,"column":1,"endLine":348,"endColumn":43},
@@ -103273,7 +103273,7 @@ export const LIBRARIES = {
         }
       },
       "bit-field-replace": {
-        params: ["dest_$1645","source_$1646","start_$1647","end_$1648"],
+        params: ["dest_$6261","source_$6262","start_$6263","end_$6264"],
         rest: null,
         constants: [],
         span: {"filename":"bitwise.scm","line":358,"column":1,"endLine":362,"endColumn":67},
@@ -103390,7 +103390,7 @@ export const LIBRARIES = {
         }
       },
       "bit-field-replace-same": {
-        params: ["dest_$1649","source_$1650","start_$1651","end_$1652"],
+        params: ["dest_$6265","source_$6266","start_$6267","end_$6268"],
         rest: null,
         constants: [],
         span: {"filename":"bitwise.scm","line":372,"column":1,"endLine":376,"endColumn":41},
@@ -103485,7 +103485,7 @@ export const LIBRARIES = {
         }
       },
       "replace-field": {
-        params: ["dest_$1653","bits_$1654","start_$1655","end_$1656"],
+        params: ["dest_$6269","bits_$6270","start_$6271","end_$6272"],
         rest: null,
         constants: [],
         span: {"filename":"bitwise.scm","line":386,"column":1,"endLine":388,"endColumn":78},
@@ -103585,7 +103585,7 @@ export const LIBRARIES = {
         }
       },
       "bit-field-rotate": {
-        params: ["i_$1658","count_$1659","start_$1660","end_$1661"],
+        params: ["i_$6274","count_$6275","start_$6276","end_$6277"],
         rest: null,
         constants: [],
         span: {"filename":"bitwise.scm","line":400,"column":1,"endLine":411,"endColumn":76},
@@ -103870,7 +103870,7 @@ export const LIBRARIES = {
         }
       },
       "bit-field-reverse": {
-        params: ["i_$1666","start_$1667","end_$1668"],
+        params: ["i_$6282","start_$6283","end_$6284"],
         rest: null,
         constants: [],
         span: {"filename":"bitwise.scm","line":420,"column":1,"endLine":428,"endColumn":87},
@@ -104117,7 +104117,7 @@ export const LIBRARIES = {
       },
       "bits->list": {
         params: [],
-        rest: "args_$1673",
+        rest: "args_$6289",
         constants: [{library: ["scheme","case-lambda"]}, {library: ["scheme","case-lambda"]}, {library: ["scheme","case-lambda"]}, {library: ["scheme","case-lambda"]}, {library: ["scheme","case-lambda"]}, {library: ["scheme","case-lambda"]}],
         span: {"filename":"bitwise.scm","line":441,"column":3,"endLine":443,"endColumn":98},
         make: (R, E, K) => {
@@ -104348,7 +104348,7 @@ export const LIBRARIES = {
         }
       },
       "low-bits->list": {
-        params: ["i_$1677","len_$1678"],
+        params: ["i_$6293","len_$6294"],
         rest: null,
         constants: [],
         span: {"filename":"bitwise.scm","line":452,"column":1,"endLine":456,"endColumn":77},
@@ -104454,7 +104454,7 @@ export const LIBRARIES = {
       },
       "bits->vector": {
         params: [],
-        rest: "args_$1683",
+        rest: "args_$6299",
         constants: [{library: ["scheme","case-lambda"]}, {library: ["scheme","case-lambda"]}, {library: ["scheme","case-lambda"]}, {library: ["scheme","case-lambda"]}, {library: ["scheme","case-lambda"]}, {library: ["scheme","case-lambda"]}],
         span: {"filename":"bitwise.scm","line":466,"column":3,"endLine":469,"endColumn":53},
         make: (R, E, K) => {
@@ -104728,7 +104728,7 @@ export const LIBRARIES = {
         }
       },
       "list->bits": {
-        params: ["list_$1687"],
+        params: ["list_$6303"],
         rest: null,
         constants: [],
         span: {"filename":"bitwise.scm","line":477,"column":1,"endLine":478,"endColumn":38},
@@ -104758,7 +104758,7 @@ export const LIBRARIES = {
         }
       },
       "vector->bits": {
-        params: ["vector_$1688"],
+        params: ["vector_$6304"],
         rest: null,
         constants: [],
         span: {"filename":"bitwise.scm","line":486,"column":1,"endLine":489,"endColumn":57},
@@ -104856,7 +104856,7 @@ export const LIBRARIES = {
       },
       "bits": {
         params: [],
-        rest: "booleans_$1689",
+        rest: "booleans_$6305",
         constants: [],
         span: {"filename":"bitwise.scm","line":496,"column":1,"endLine":497,"endColumn":36},
         make: (R, E, K) => {
@@ -104885,7 +104885,7 @@ export const LIBRARIES = {
         }
       },
       "booleans->bits": {
-        params: ["who_$1690","booleans_$1691"],
+        params: ["who_$6306","booleans_$6307"],
         rest: null,
         constants: [],
         span: {"filename":"bitwise.scm","line":507,"column":1,"endLine":515,"endColumn":89},
@@ -105123,7 +105123,7 @@ export const LIBRARIES = {
         }
       },
       "bitwise-fold": {
-        params: ["proc_$1695","seed_$1696","i_$1697"],
+        params: ["proc_$6311","seed_$6312","i_$6313"],
         rest: null,
         constants: [],
         span: {"filename":"bitwise.scm","line":529,"column":1,"endLine":535,"endColumn":77},
@@ -105320,7 +105320,7 @@ export const LIBRARIES = {
         }
       },
       "bitwise-for-each": {
-        params: ["proc_$1702","i_$1703"],
+        params: ["proc_$6318","i_$6319"],
         rest: null,
         constants: [],
         span: {"filename":"bitwise.scm","line":544,"column":1,"endLine":551,"endColumn":57},
@@ -105497,7 +105497,7 @@ export const LIBRARIES = {
         }
       },
       "bitwise-unfold": {
-        params: ["stop?_$1707","mapper_$1708","successor_$1709","seed_$1710"],
+        params: ["stop?_$6323","mapper_$6324","successor_$6325","seed_$6326"],
         rest: null,
         constants: [],
         span: {"filename":"bitwise.scm","line":563,"column":1,"endLine":572,"endColumn":76},
@@ -105726,7 +105726,7 @@ export const LIBRARIES = {
         }
       },
       "make-bitwise-generator": {
-        params: ["i_$1715"],
+        params: ["i_$6331"],
         rest: null,
         constants: [],
         span: {"filename":"bitwise.scm","line":581,"column":1,"endLine":587,"endColumn":16},
@@ -105903,7 +105903,7 @@ export const LIBRARIES = {
     declaration: "[\"l\",\"define-library\",[\"l\",\"srfi\",152],[\"l\",\"import\",[\"l\",\"scheme\",\"base\"],[\"l\",\"scheme\",\"char\"]],[\"l\",\"export\",\"string?\",\"string-null?\",\"string-every\",\"string-any\",\"make-string\",\"string\",\"string-tabulate\",\"string-unfold\",\"string-unfold-right\",\"string->vector\",\"string->list\",\"vector->string\",\"list->string\",\"reverse-list->string\",\"string-length\",\"string-ref\",\"substring\",\"string-copy\",\"string-take\",\"string-take-right\",\"string-drop\",\"string-drop-right\",\"string-pad\",\"string-pad-right\",\"string-trim\",\"string-trim-right\",\"string-trim-both\",\"string-replace\",\"string=?\",\"string<?\",\"string>?\",\"string<=?\",\"string>=?\",\"string-ci=?\",\"string-ci<?\",\"string-ci>?\",\"string-ci<=?\",\"string-ci>=?\",\"string-prefix-length\",\"string-suffix-length\",\"string-prefix?\",\"string-suffix?\",\"string-index\",\"string-index-right\",\"string-skip\",\"string-skip-right\",\"string-contains\",\"string-contains-right\",\"string-append\",\"string-concatenate\",\"string-concatenate-reverse\",\"string-join\",\"string-fold\",\"string-fold-right\",\"string-map\",\"string-for-each\",\"string-count\",\"string-filter\",\"string-remove\",\"string-replicate\",\"string-split\",\"read-string\",\"write-string\",\"string-set!\",\"string-fill!\"],[\"l\",\"include\",[\"s\",\"string_lib.scm\"]]]",
     procedures: {
       "string-check-procedure": {
-        params: ["who_$1718","f_$1719"],
+        params: ["who_$6334","f_$6335"],
         rest: null,
         constants: [],
         span: {"filename":"string_lib.scm","line":21,"column":1,"endLine":23,"endColumn":63},
@@ -105971,7 +105971,7 @@ export const LIBRARIES = {
         }
       },
       "string-range": {
-        params: ["who_$1720","s_$1721","range_$1722"],
+        params: ["who_$6336","s_$6337","range_$6338"],
         rest: null,
         constants: [],
         span: {"filename":"string_lib.scm","line":33,"column":1,"endLine":40,"endColumn":23},
@@ -106305,7 +106305,7 @@ export const LIBRARIES = {
         }
       },
       "index-where": {
-        params: ["s_$1726","pred_$1727","start_$1728","end_$1729"],
+        params: ["s_$6342","pred_$6343","start_$6344","end_$6345"],
         rest: null,
         constants: [],
         span: {"filename":"string_lib.scm","line":51,"column":1,"endLine":55,"endColumn":35},
@@ -106402,7 +106402,7 @@ export const LIBRARIES = {
         }
       },
       "index-where-right": {
-        params: ["s_$1732","pred_$1733","start_$1734","end_$1735"],
+        params: ["s_$6348","pred_$6349","start_$6350","end_$6351"],
         rest: null,
         constants: [],
         span: {"filename":"string_lib.scm","line":65,"column":1,"endLine":69,"endColumn":35},
@@ -106501,7 +106501,7 @@ export const LIBRARIES = {
         }
       },
       "string-null?": {
-        params: ["s_$1738"],
+        params: ["s_$6354"],
         rest: null,
         constants: [],
         span: {"filename":"string_lib.scm","line":75,"column":1,"endLine":75,"endColumn":50},
@@ -106553,8 +106553,8 @@ export const LIBRARIES = {
         }
       },
       "string-every": {
-        params: ["pred_$1739","s_$1740"],
-        rest: "range_$1741",
+        params: ["pred_$6355","s_$6356"],
+        rest: "range_$6357",
         constants: [],
         span: {"filename":"string_lib.scm","line":86,"column":1,"endLine":93,"endColumn":42},
         make: (R, E, K) => {
@@ -106711,8 +106711,8 @@ export const LIBRARIES = {
         }
       },
       "string-any": {
-        params: ["pred_$1748","s_$1749"],
-        rest: "range_$1750",
+        params: ["pred_$6364","s_$6365"],
+        rest: "range_$6366",
         constants: [],
         span: {"filename":"string_lib.scm","line":103,"column":1,"endLine":108,"endColumn":59},
         make: (R, E, K) => {
@@ -106863,7 +106863,7 @@ export const LIBRARIES = {
         }
       },
       "string-tabulate": {
-        params: ["proc_$1756","len_$1757"],
+        params: ["proc_$6372","len_$6373"],
         rest: null,
         constants: [],
         span: {"filename":"string_lib.scm","line":120,"column":1,"endLine":125,"endColumn":77},
@@ -107039,7 +107039,7 @@ export const LIBRARIES = {
         }
       },
       "string-piece": {
-        params: ["x_$1761"],
+        params: ["x_$6377"],
         rest: null,
         constants: [],
         span: {"filename":"string_lib.scm","line":133,"column":1,"endLine":133,"endColumn":54},
@@ -107080,8 +107080,8 @@ export const LIBRARIES = {
         }
       },
       "string-unfold": {
-        params: ["stop?_$1762","mapper_$1763","successor_$1764","seed_$1765"],
-        rest: "options_$1766",
+        params: ["stop?_$6378","mapper_$6379","successor_$6380","seed_$6381"],
+        rest: "options_$6382",
         constants: [],
         span: {"filename":"string_lib.scm","line":147,"column":1,"endLine":153,"endColumn":81},
         make: (R, E, K) => {
@@ -107364,8 +107364,8 @@ export const LIBRARIES = {
         }
       },
       "string-unfold-right": {
-        params: ["stop?_$1773","mapper_$1774","successor_$1775","seed_$1776"],
-        rest: "options_$1777",
+        params: ["stop?_$6389","mapper_$6390","successor_$6391","seed_$6392"],
+        rest: "options_$6393",
         constants: [],
         span: {"filename":"string_lib.scm","line":166,"column":1,"endLine":172,"endColumn":81},
         make: (R, E, K) => {
@@ -107648,7 +107648,7 @@ export const LIBRARIES = {
         }
       },
       "reverse-list->string": {
-        params: ["chars_$1784"],
+        params: ["chars_$6400"],
         rest: null,
         constants: [],
         span: {"filename":"string_lib.scm","line":178,"column":1,"endLine":178,"endColumn":69},
@@ -107702,7 +107702,7 @@ export const LIBRARIES = {
         }
       },
       "check-count-within": {
-        params: ["who_$1785","s_$1786","n_$1787"],
+        params: ["who_$6401","s_$6402","n_$6403"],
         rest: null,
         constants: [],
         span: {"filename":"string_lib.scm","line":191,"column":1,"endLine":193,"endColumn":61},
@@ -107842,7 +107842,7 @@ export const LIBRARIES = {
         }
       },
       "string-take": {
-        params: ["s_$1788","n_$1789"],
+        params: ["s_$6404","n_$6405"],
         rest: null,
         constants: [],
         span: {"filename":"string_lib.scm","line":195,"column":1,"endLine":195,"endColumn":84},
@@ -107896,7 +107896,7 @@ export const LIBRARIES = {
         }
       },
       "string-drop": {
-        params: ["s_$1790","n_$1791"],
+        params: ["s_$6406","n_$6407"],
         rest: null,
         constants: [],
         span: {"filename":"string_lib.scm","line":196,"column":1,"endLine":196,"endColumn":100},
@@ -107972,7 +107972,7 @@ export const LIBRARIES = {
         }
       },
       "string-take-right": {
-        params: ["s_$1792","n_$1793"],
+        params: ["s_$6408","n_$6409"],
         rest: null,
         constants: [],
         span: {"filename":"string_lib.scm","line":197,"column":1,"endLine":199,"endColumn":59},
@@ -108070,7 +108070,7 @@ export const LIBRARIES = {
         }
       },
       "string-drop-right": {
-        params: ["s_$1794","n_$1795"],
+        params: ["s_$6410","n_$6411"],
         rest: null,
         constants: [],
         span: {"filename":"string_lib.scm","line":200,"column":1,"endLine":202,"endColumn":43},
@@ -108149,8 +108149,8 @@ export const LIBRARIES = {
         }
       },
       "string-pad": {
-        params: ["s_$1796","len_$1797"],
-        rest: "options_$1798",
+        params: ["s_$6412","len_$6413"],
+        rest: "options_$6414",
         constants: [new Char(32), new Char(32)],
         span: {"filename":"string_lib.scm","line":214,"column":1,"endLine":220,"endColumn":80},
         make: (R, E, K) => {
@@ -108323,8 +108323,8 @@ export const LIBRARIES = {
         }
       },
       "string-pad-right": {
-        params: ["s_$1804","len_$1805"],
-        rest: "options_$1806",
+        params: ["s_$6420","len_$6421"],
+        rest: "options_$6422",
         constants: [new Char(32), new Char(32)],
         span: {"filename":"string_lib.scm","line":232,"column":1,"endLine":238,"endColumn":80},
         make: (R, E, K) => {
@@ -108498,8 +108498,8 @@ export const LIBRARIES = {
         }
       },
       "string-trim": {
-        params: ["s_$1812"],
-        rest: "options_$1813",
+        params: ["s_$6428"],
+        rest: "options_$6429",
         constants: [],
         span: {"filename":"string_lib.scm","line":249,"column":1,"endLine":253,"endColumn":46},
         make: (R, E, K) => {
@@ -108683,8 +108683,8 @@ export const LIBRARIES = {
         }
       },
       "string-trim-right": {
-        params: ["s_$1818"],
-        rest: "options_$1819",
+        params: ["s_$6434"],
+        rest: "options_$6435",
         constants: [],
         span: {"filename":"string_lib.scm","line":264,"column":1,"endLine":268,"endColumn":48},
         make: (R, E, K) => {
@@ -108871,8 +108871,8 @@ export const LIBRARIES = {
         }
       },
       "string-trim-both": {
-        params: ["s_$1824"],
-        rest: "options_$1825",
+        params: ["s_$6440"],
+        rest: "options_$6441",
         constants: [],
         span: {"filename":"string_lib.scm","line":278,"column":1,"endLine":280,"endColumn":97},
         make: (R, E, K) => {
@@ -108971,8 +108971,8 @@ export const LIBRARIES = {
         }
       },
       "string-replace": {
-        params: ["s1_$1827","s2_$1828","start1_$1829","end1_$1830"],
-        rest: "range2_$1831",
+        params: ["s1_$6443","s2_$6444","start1_$6445","end1_$6446"],
+        rest: "range2_$6447",
         constants: [],
         span: {"filename":"string_lib.scm","line":296,"column":1,"endLine":301,"endColumn":61},
         make: (R, E, K) => {
@@ -109161,7 +109161,7 @@ export const LIBRARIES = {
         }
       },
       "two-ranges": {
-        params: ["who_$1834","s1_$1835","s2_$1836","range_$1837"],
+        params: ["who_$6450","s1_$6451","s2_$6452","range_$6453"],
         rest: null,
         constants: [],
         span: {"filename":"string_lib.scm","line":316,"column":1,"endLine":319,"endColumn":49},
@@ -109320,8 +109320,8 @@ export const LIBRARIES = {
         }
       },
       "string-prefix-length": {
-        params: ["s1_$1840","s2_$1841"],
-        rest: "range_$1842",
+        params: ["s1_$6456","s2_$6457"],
+        rest: "range_$6458",
         constants: [],
         span: {"filename":"string_lib.scm","line":328,"column":1,"endLine":335,"endColumn":16},
         make: (R, E, K) => {
@@ -109547,8 +109547,8 @@ export const LIBRARIES = {
         }
       },
       "string-suffix-length": {
-        params: ["s1_$1850","s2_$1851"],
-        rest: "range_$1852",
+        params: ["s1_$6466","s2_$6467"],
+        rest: "range_$6468",
         constants: [],
         span: {"filename":"string_lib.scm","line":344,"column":1,"endLine":351,"endColumn":16},
         make: (R, E, K) => {
@@ -109809,8 +109809,8 @@ export const LIBRARIES = {
         }
       },
       "string-prefix?": {
-        params: ["s1_$1860","s2_$1861"],
-        rest: "range_$1862",
+        params: ["s1_$6476","s2_$6477"],
+        rest: "range_$6478",
         constants: [],
         span: {"filename":"string_lib.scm","line":360,"column":1,"endLine":362,"endColumn":68},
         make: (R, E, K) => {
@@ -109911,8 +109911,8 @@ export const LIBRARIES = {
         }
       },
       "string-suffix?": {
-        params: ["s1_$1864","s2_$1865"],
-        rest: "range_$1866",
+        params: ["s1_$6480","s2_$6481"],
+        rest: "range_$6482",
         constants: [],
         span: {"filename":"string_lib.scm","line":371,"column":1,"endLine":373,"endColumn":68},
         make: (R, E, K) => {
@@ -110013,8 +110013,8 @@ export const LIBRARIES = {
         }
       },
       "string-index": {
-        params: ["s_$1868","pred_$1869"],
-        rest: "range_$1870",
+        params: ["s_$6484","pred_$6485"],
+        rest: "range_$6486",
         constants: [],
         span: {"filename":"string_lib.scm","line":387,"column":1,"endLine":390,"endColumn":43},
         make: (R, E, K) => {
@@ -110098,8 +110098,8 @@ export const LIBRARIES = {
         }
       },
       "string-index-right": {
-        params: ["s_$1872","pred_$1873"],
-        rest: "range_$1874",
+        params: ["s_$6488","pred_$6489"],
+        rest: "range_$6490",
         constants: [],
         span: {"filename":"string_lib.scm","line":392,"column":1,"endLine":395,"endColumn":49},
         make: (R, E, K) => {
@@ -110183,8 +110183,8 @@ export const LIBRARIES = {
         }
       },
       "string-skip": {
-        params: ["s_$1876","pred_$1877"],
-        rest: "range_$1878",
+        params: ["s_$6492","pred_$6493"],
+        rest: "range_$6494",
         constants: [],
         span: {"filename":"string_lib.scm","line":405,"column":1,"endLine":407,"endColumn":60},
         make: (R, E, K) => {
@@ -110285,8 +110285,8 @@ export const LIBRARIES = {
         }
       },
       "string-skip-right": {
-        params: ["s_$1880","pred_$1881"],
-        rest: "range_$1882",
+        params: ["s_$6496","pred_$6497"],
+        rest: "range_$6498",
         constants: [],
         span: {"filename":"string_lib.scm","line":409,"column":1,"endLine":411,"endColumn":66},
         make: (R, E, K) => {
@@ -110387,7 +110387,7 @@ export const LIBRARIES = {
         }
       },
       "occurs-at?": {
-        params: ["s1_$1884","i_$1885","s2_$1886","start2_$1887","end2_$1888"],
+        params: ["s1_$6500","i_$6501","s2_$6502","start2_$6503","end2_$6504"],
         rest: null,
         constants: [],
         span: {"filename":"string_lib.scm","line":422,"column":1,"endLine":426,"endColumn":32},
@@ -110500,8 +110500,8 @@ export const LIBRARIES = {
         }
       },
       "string-contains": {
-        params: ["s1_$1892","s2_$1893"],
-        rest: "range_$1894",
+        params: ["s1_$6508","s2_$6509"],
+        rest: "range_$6510",
         constants: [],
         span: {"filename":"string_lib.scm","line":435,"column":1,"endLine":442,"endColumn":38},
         make: (R, E, K) => {
@@ -110680,8 +110680,8 @@ export const LIBRARIES = {
         }
       },
       "string-contains-right": {
-        params: ["s1_$1903","s2_$1904"],
-        rest: "range_$1905",
+        params: ["s1_$6519","s2_$6520"],
+        rest: "range_$6521",
         constants: [],
         span: {"filename":"string_lib.scm","line":451,"column":1,"endLine":457,"endColumn":38},
         make: (R, E, K) => {
@@ -110857,7 +110857,7 @@ export const LIBRARIES = {
         }
       },
       "string-concatenate": {
-        params: ["strings_$1913"],
+        params: ["strings_$6529"],
         rest: null,
         constants: [],
         span: {"filename":"string_lib.scm","line":470,"column":1,"endLine":472,"endColumn":86},
@@ -110937,8 +110937,8 @@ export const LIBRARIES = {
         }
       },
       "string-concatenate-reverse": {
-        params: ["strings_$1917"],
-        rest: "options_$1918",
+        params: ["strings_$6533"],
+        rest: "options_$6534",
         constants: [],
         span: {"filename":"string_lib.scm","line":482,"column":1,"endLine":485,"endColumn":85},
         make: (R, E, K) => {
@@ -111128,8 +111128,8 @@ export const LIBRARIES = {
         }
       },
       "string-join": {
-        params: ["strings_$1921"],
-        rest: "options_$1922",
+        params: ["strings_$6537"],
+        rest: "options_$6538",
         constants: [intern("infix"), intern("strict-infix"), intern("prefix"), intern("suffix"), new Cons(intern("infix"), new Cons(intern("strict-infix"), null)), intern("infix"), intern("strict-infix"), intern("prefix"), intern("suffix"), new Cons(intern("infix"), new Cons(intern("strict-infix"), null))],
         span: {"filename":"string_lib.scm","line":496,"column":1,"endLine":509,"endColumn":67},
         make: (R, E, K) => {
@@ -111446,7 +111446,7 @@ export const LIBRARIES = {
         }
       },
       "append-map-strings": {
-        params: ["f_$1928","l_$1929"],
+        params: ["f_$6544","l_$6545"],
         rest: null,
         constants: [],
         span: {"filename":"string_lib.scm","line":518,"column":1,"endLine":520,"endColumn":85},
@@ -111569,8 +111569,8 @@ export const LIBRARIES = {
         }
       },
       "string-fold": {
-        params: ["kons_$1933","knil_$1934","s_$1935"],
-        rest: "range_$1936",
+        params: ["kons_$6549","knil_$6550","s_$6551"],
+        rest: "range_$6552",
         constants: [],
         span: {"filename":"string_lib.scm","line":536,"column":1,"endLine":540,"endColumn":72},
         make: (R, E, K) => {
@@ -111716,8 +111716,8 @@ export const LIBRARIES = {
         }
       },
       "string-fold-right": {
-        params: ["kons_$1942","knil_$1943","s_$1944"],
-        rest: "range_$1945",
+        params: ["kons_$6558","knil_$6559","s_$6560"],
+        rest: "range_$6561",
         constants: [],
         span: {"filename":"string_lib.scm","line":551,"column":1,"endLine":555,"endColumn":73},
         make: (R, E, K) => {
@@ -111865,8 +111865,8 @@ export const LIBRARIES = {
         }
       },
       "string-count": {
-        params: ["s_$1951","pred_$1952"],
-        rest: "range_$1953",
+        params: ["s_$6567","pred_$6568"],
+        rest: "range_$6569",
         constants: [],
         span: {"filename":"string_lib.scm","line":565,"column":1,"endLine":567,"endColumn":72},
         make: (R, E, K) => {
@@ -111975,8 +111975,8 @@ export const LIBRARIES = {
         }
       },
       "string-filter": {
-        params: ["pred_$1956","s_$1957"],
-        rest: "range_$1958",
+        params: ["pred_$6572","s_$6573"],
+        rest: "range_$6574",
         constants: [],
         span: {"filename":"string_lib.scm","line":577,"column":1,"endLine":580,"endColumn":89},
         make: (R, E, K) => {
@@ -112107,8 +112107,8 @@ export const LIBRARIES = {
         }
       },
       "string-remove": {
-        params: ["pred_$1961","s_$1962"],
-        rest: "range_$1963",
+        params: ["pred_$6577","s_$6578"],
+        rest: "range_$6579",
         constants: [],
         span: {"filename":"string_lib.scm","line":590,"column":1,"endLine":592,"endColumn":61},
         make: (R, E, K) => {
@@ -112209,8 +112209,8 @@ export const LIBRARIES = {
         }
       },
       "string-replicate": {
-        params: ["s_$1965","from_$1966","to_$1967"],
-        rest: "range_$1968",
+        params: ["s_$6581","from_$6582","to_$6583"],
+        rest: "range_$6584",
         constants: [],
         span: {"filename":"string_lib.scm","line":608,"column":1,"endLine":616,"endColumn":50},
         make: (R, E, K) => {
@@ -112406,8 +112406,8 @@ export const LIBRARIES = {
         }
       },
       "string-split": {
-        params: ["s_$1973","delimiter_$1974"],
-        rest: "options_$1975",
+        params: ["s_$6589","delimiter_$6590"],
+        rest: "options_$6591",
         constants: [intern("infix"), new Cons(intern("infix"), new Cons(intern("strict-infix"), new Cons(intern("prefix"), new Cons(intern("suffix"), null)))), intern("strict-infix"), intern("prefix"), intern("suffix"), intern("infix"), new Cons(intern("infix"), new Cons(intern("strict-infix"), new Cons(intern("prefix"), new Cons(intern("suffix"), null)))), intern("strict-infix"), intern("prefix"), intern("suffix")],
         span: {"filename":"string_lib.scm","line":631,"column":1,"endLine":654,"endColumn":72},
         make: (R, E, K) => {

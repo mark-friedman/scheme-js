@@ -1080,7 +1080,7 @@
 (define-record-type form
   (make-form name ir unit mode path counter labels loops loop-targets declared
              out blocks block-count current sites frames depth span placing scope lazy-rest unshared doubles
-             smalls exit)
+             smalls reals exit)
   form?
   (name form-name)
   (ir form-ir)
@@ -1106,6 +1106,7 @@
   (unshared form-unshared set-form-unshared!)
   (doubles form-doubles set-form-doubles!)
   (smalls form-smalls set-form-smalls!)
+  (reals form-reals set-form-reals!)
   (exit form-exit set-form-exit!))
 
 ;; /**
@@ -1119,7 +1120,7 @@
 ;;  */
 (define (new-form name ir u mode path)
   (make-form name ir u mode path 0 0 #f '() '() '() '() 1 0 '() '() #f #f #f #f
-             (and (eq? mode 'fast) (lazy-rest ir (unit-plan u))) 0 '() '() #f))
+             (and (eq? mode 'fast) (lazy-rest ir (unit-plan u))) 0 '() '() '() #f))
 
 (define (twin? form) (eq? (form-mode form) 'twin))
 
@@ -2541,9 +2542,10 @@
                    (doubles (if (any inexact-constant? (cons body entries))
                                 (double-loop-variables form params entries body)
                                 '()))
-                   (smalls (small-loop-variables form params entries body doubles)))
+                   (smalls (small-loop-variables form params entries body doubles))
+                   (reals (if (pair? doubles) (double-partners form params body doubles smalls) '())))
               (if (or (pair? doubles) (pair? smalls))
-                  (emit-loop-copy! form name params doubles smalls body))))
+                  (emit-loop-copy! form name params doubles smalls reals body))))
         (let* ((join (and result (twin? form) (new-block! form)))
                (outer-exit (form-exit form)))
           (let-values (((target leave) (enter-inline-loop! form name params join)))
@@ -2696,8 +2698,9 @@
 
 ;; /**
 ;;  * Whether a node can be an operand of arithmetic on raw doubles: one
-;;  * `double-node?` accepts, or an exact integer constant, which R7RS converts
-;;  * to inexact there.
+;;  * `double-node?` accepts, an exact integer constant, which R7RS converts to
+;;  * inexact there, or a local the copy of a loop holds a double of
+;;  * (`form-reals`), which arrived a number held as a double, exact or not.
 ;;  * @param {form} form - The emission.
 ;;  * @param {list} node - An IR node.
 ;;  * @param {list} doubles - The locals held as raw doubles.
@@ -2705,7 +2708,8 @@
 ;;  */
 (define (real-operand? form node doubles)
   (or (double-node? form node doubles)
-      (and (eq? (car node) 'const) (exact-integer? (cadr node)))))
+      (and (eq? (car node) 'const) (exact-integer? (cadr node)))
+      (and (eq? (car node) 'local) (assq (cadr node) (form-reals form)) #t)))
 
 ;; /**
 ;;  * The JavaScript expression of a node's raw double, for a node
@@ -2718,7 +2722,8 @@
 (define (emit-double form node)
   (case (car node)
     ((const) (js "(" (js-number (inexact (cadr node))) ")"))
-    ((local) (js (js-local form (cadr node))))
+    ((local) (let ((real (assq (cadr node) (form-reals form))))
+               (js (if real (cdr real) (js-local form (cadr node))))))
     (else
      (let ((args (caddr node)))
        (js "(" (emit-double form (car args)) " " (operator-text (inlined-operator form node)) " "
@@ -3132,6 +3137,54 @@
         (else '())))))
 
 ;; /**
+;;  * The locals bound outside a loop that its copy on raw doubles holds a
+;;  * double of, beside the locals it holds raw: those the body takes as an
+;;  * operand of arithmetic or a comparison beside an inexact real held raw, and
+;;  * that the copy does not hold raw itself -- a bound it compares a double
+;;  * with, say, which the loop's variables do not need raw
+;;  * (`double-loop-variables`), and which, held raw, would fail the test as
+;;  * the copy is entered whenever it is exact, and boxed again after it would
+;;  * come back inexact. Its double, in a variable of the copy's own, made as
+;;  * the copy is entered if the local is a number held as a double, exact or
+;;  * not, makes the operation JavaScript's (`real-operand?`), and the local is
+;;  * left as it was. Not one the copy holds as a small integer, nor a boxed
+;;  * one.
+;;  * @param {form} form - The emission.
+;;  * @param {list} params - The loop's variables.
+;;  * @param {list} body - The loop's body.
+;;  * @param {list} doubles - The locals held as raw doubles.
+;;  * @param {list} smalls - The locals held as small integers.
+;;  * @returns {list} The locals, each once.
+;;  */
+(define (double-partners form params body doubles smalls)
+  (delete-duplicates
+    (let walk ((node body) (bound params) (doubles doubles))
+      (case (car node)
+        ((if) (append-map (lambda (n) (walk n bound doubles)) (list (cadr node) (caddr node) (cadddr node))))
+        ((seq) (append-map (lambda (n) (walk n bound doubles)) (cadr node)))
+        ((let) (append (walk (caddr node) bound doubles)
+                       (walk (cadddr node) (cons (cadr node) bound)
+                             (if (double-node? form (caddr node) doubles) (cons (cadr node) doubles) doubles))))
+        ((call)
+         (let* ((args (caddr node))
+                (op (and (not (call-loop node)) (inlined-operator form node)))
+                ;; The local an operand names, if the other operand is a raw
+                ;; double and the local is one to hold a double of.
+                (partner (lambda (arg other)
+                           (and (eq? (car arg) 'local)
+                                (let ((name (cadr arg)))
+                                  (and (not (memq name bound)) (not (memq name doubles))
+                                       (not (memq name smalls)) (not (boxed-local? form name))
+                                       (double-node? form other doubles)
+                                       name))))))
+           (append (if (and op (assq op double-operators) (= (length args) 2))
+                       (filter (lambda (name) name)
+                               (list (partner (car args) (cadr args)) (partner (cadr args) (car args))))
+                       '())
+                   (append-map (lambda (n) (walk n bound doubles)) args))))
+        (else '())))))
+
+;; /**
 ;;  * The variables of `candidates` some looping call in a body does not pass a
 ;;  * raw double, where the candidates, and the `let`s holding raw doubles, are
 ;;  * raw; all of the loop's variables for a looping call of another arity.
@@ -3206,16 +3259,24 @@
 ;;  * @param {list} params - The loop's variables.
 ;;  * @param {list} doubles - The locals held as raw doubles.
 ;;  * @param {list} smalls - The locals held as small integers.
+;;  * @param {list} reals - The locals bound outside the loop it holds a double
+;;  *   of, beside them (`double-partners`).
 ;;  * @param {list} body - The loop's body.
 ;;  * @returns {unspecified}
 ;;  */
-(define (emit-loop-copy! form name params doubles smalls body)
+(define (emit-loop-copy! form name params doubles smalls reals body)
   (let* ((intact (map (lambda (index) (js "W" index ".intact"))
                       (delete-duplicates (operator-indices form body))))
          (inexact-test (lambda (local)
                          (let ((v (js-local form local)))
                            (js "((typeof " v " === 'number' && !Number.isInteger(" v ")) || " v
                                " instanceof R.Flonum)"))))
+         ;; A number held as a double, exact or not, whose double is exactly
+         ;; its value: neither a rational nor an integer past 2^53.
+         (real-test (lambda (local)
+                      (let ((v (js-local form local)))
+                        (js "(typeof " v " === 'number' || " v " instanceof R.Flonum)"))))
+         (real-doubles (map (lambda (local) (cons local (symbol->string (unshared-temp! form)))) reals))
          (small-test (lambda (local)
                        (let ((v (js-local form local)))
                          (js "(typeof " v " === 'number' && (" v " | 0) === " v ")"))))
@@ -3231,6 +3292,7 @@
             (lambda ()
               (set-form-doubles! form doubles)
               (set-form-smalls! form smalls)
+              (set-form-reals! form real-doubles)
               (set-form-loop-targets!
                 form
                 (cons (make-loop-target name params #t #f
@@ -3240,7 +3302,8 @@
               (emit-statement! form body)
               (set-form-loop-targets! form (cdr (form-loop-targets form)))
               (set-form-doubles! form '())
-              (set-form-smalls! form '()))))
+              (set-form-smalls! form '())
+              (set-form-reals! form '()))))
          ;; A copy on raw doubles makes what it returns after the loop, so as
          ;; to box nothing in it; one on small integers alone boxes nothing,
          ;; and returns where the ordinary loop does.
@@ -3254,6 +3317,12 @@
                      (let ((v (js-local form param)))
                        (list 'assign (js v) (js "typeof " v " === 'number' ? " v " : " v ".value"))))
                    doubles)
+              ;; The double of a local the copy holds one of, in a variable of
+              ;; its own: the local, exact or not, is left as it was.
+              (map (lambda (real)
+                     (let ((v (js-local form (car real))))
+                       (list 'assign (js (cdr real)) (js "typeof " v " === 'number' ? " v " : " v ".value"))))
+                   real-doubles)
               ;; The same value, as the entry test found, but V8 then knows
               ;; the variable for a 32-bit integer at the head of the loop
               ;; and drops the guard's test of it there. Not knowing what
@@ -3286,7 +3355,8 @@
                                (list 'assign (js (js-local form param)) (js "R.inexactReal(" (js-local form param) ")")))
                              doubles))
                   '()))))
-        (emit! form (list 'if (all-of (append (map inexact-test doubles) (map small-test smalls) intact))
+        (emit! form (list 'if (all-of (append (map inexact-test doubles) (map small-test smalls)
+                                              (map real-test reals) intact))
                           statements '()))))))
 
 ;; /**

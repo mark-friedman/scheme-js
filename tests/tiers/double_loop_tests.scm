@@ -61,7 +61,31 @@
               (list zr zi c)
               (loop (+ (- zr2 zi2) cr) (+ (* 2. (* zr zi)) ci) (+ c 1)))))))
 
+;; /**
+;;  * How many steps of z*z + c, from 0, z takes to pass a limit given to the
+;;  * loop, at most 64. The loop compares its double with the limit, bound
+;;  * outside it, which may be exact.
+;;  * @param {number} c - The constant.
+;;  * @param {real} limit - The limit.
+;;  * @returns {integer}
+;;  */
+(define (escape-past c limit)
+  (let loop ((z 0.) (k 0))
+    (if (= k 64) k (if (> z limit) k (loop (+ (* z z) c) (+ k 1))))))
+
+;; /**
+;;  * x, from 0. by halves, until it passes a bound given to the loop: the value
+;;  * reached, the bound as it was given, and the steps taken.
+;;  * @param {real} bound - The bound.
+;;  * @returns {list}
+;;  */
+(define (halves-past bound)
+  (let loop ((x 0.) (i 0))
+    (if (> x bound) (list x bound i) (loop (+ x .5) (+ i 1)))))
+
 (define (warm thunk) (thunk) (thunk))
+(warm (lambda () (escape-past .25 4.)))
+(warm (lambda () (halves-past 1.)))
 (warm (lambda () (sum-down 3.)))
 (warm (lambda () (sum-down-from 3)))
 (warm (lambda () (double-up 1. 2)))
@@ -111,7 +135,8 @@
 (test-group "loops over inexact reals"
   (test "the tier compiled them, and only in the run with it attached"
         *tier-attached*
-        (and (compiled? sum-down) (compiled? double-up) (compiled? iterate) (compiled? doubles-or-kept)))
+        (and (compiled? sum-down) (compiled? double-up) (compiled? iterate) (compiled? doubles-or-kept)
+             (compiled? escape-past) (compiled? halves-past)))
   (test "a sum of integral doubles" 55. (sum-down 10.))
   (test "is inexact, though every value it passes through is an integer" #f (exact? (sum-down 10.)))
   (test "entered with a box, an inexact integer, or with a fraction"
@@ -132,6 +157,15 @@
   (test "and exact locals bound outside it, which the inexact constant makes inexact"
         '(0. 0. 10)
         (iterate 0 0))
+  (test "a limit given to the loop, compared with its double: exact, an inexact integer, a rational"
+        '(13 13 13 64)
+        (list (escape-past .3 4) (escape-past .3 4.) (escape-past .3 9/2) (escape-past .2 4)))
+  (test "an exact bound the loop compares with stays exact after it" '((3.5 3 7) #t)
+        (let ((r (halves-past 3))) (list r (exact? (cadr r)))))
+  (test "an inexact integer bound stays inexact" '((3.5 3. 7) #f)
+        (let ((r (halves-past 3.))) (list r (exact? (cadr r)))))
+  (test "a rational bound, which no double holds exactly" '(4. 7/2 8) (halves-past 7/2))
+  (test "a bignum bound" (list 0. (- (expt 10 30)) 0) (halves-past (- (expt 10 30))))
   (test "the loop in one arm, and in the other a frame saved and resumed" '(55. (101 110 120))
         (let ((sum (doubles-or-kept #t 0))
               (results '()))

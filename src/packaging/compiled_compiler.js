@@ -26,13 +26,13 @@ import { Flonum } from '../core/interpreter/number_representation.js';
 /** @type {Object<string, {fingerprint: string, runtime: string, files: string[], procedures: Object<string, {params: string[], rest: (string|null), constants: Array<*>, span?: Object, make: Function}>, declaration?: string, restore?: Array<{procedure: string}|{core: string}|{form: string}>}>} */
 export const LIBRARIES = {
   "scheme-js.compiler": {
-    fingerprint: "ae1951ec",
+    fingerprint: "12556995",
     runtime: "3915cd25",
     files: ["compiler.sld","ir.scm","lift.scm","inline.scm","liveness.scm","scopes.scm","emit.scm","sourcemap.scm","driver.scm","safety.scm","tier.scm"],
     declaration: "[\"l\",\"define-library\",[\"l\",\"scheme-js\",\"compiler\"],[\"l\",\"import\",[\"l\",\"scheme\",\"base\"],[\"l\",\"only\",[\"l\",\"scheme\",\"primitives\"],\"emergency-exit\",\"eval\",\"exit\",\"%record-procedure-kind\",\"%environment-strict?\",\"%environment-imported?\",\"%environment-assume-fixed!\",\"%fallen-back?\"],[\"l\",\"scheme\",\"char\"],[\"l\",\"scheme\",\"cxr\"],[\"l\",\"srfi\",1],[\"l\",\"srfi\",151],[\"l\",\"srfi\",152],[\"l\",\"scheme-js\",\"interop\"],[\"l\",\"scheme-js\",\"compiler\",\"host\"]],[\"l\",\"export\",\"lower-lambda\",\"control-globals\",\"generate-unit\",\"inline-expansion-names\",\"make-local-names\",\"local-name\",\"source-map\",\"compile-definition\",\"compile-expression\",\"compile-closure\",\"generate-environment\",\"compile-environment\",\"compile-program\",\"generate-lambda\",\"expression-thunk\",\"generating-ahead?\",\"program-unsafe-definitions\",\"generated?\",\"generated-name\",\"generated-closure\",\"generated-source\",\"generated-constants\",\"generated-globals\",\"generated-spans\",\"generated-env\",\"generated-library-globals\",\"compiled?\",\"compiled-name\",\"compiled-procedure\",\"compiled-source\",\"declined?\",\"declined-name\",\"declined-reason\",\"program-run-compiled\",\"program-run-declined\",\"program-run-unsafe\",\"program-run-expressions\",\"program-run-value\",\"take-compiler-failures!\",\"make-tier\",\"tier-bound!\",\"tier-due!\",\"tier-top-level-procedure\",\"tier-compile-eagerly!\",\"note-resume\",\"first-resume-to-ask\",\"make-late-twin\",\"check-resumable-frames!\"],[\"l\",\"include\",[\"s\",\"ir.scm\"],[\"s\",\"lift.scm\"],[\"s\",\"inline.scm\"],[\"s\",\"liveness.scm\"],[\"s\",\"scopes.scm\"],[\"s\",\"emit.scm\"],[\"s\",\"sourcemap.scm\"],[\"s\",\"driver.scm\"],[\"s\",\"safety.scm\"],[\"s\",\"tier.scm\"]]]",
     procedures: {
       "make-scope": {
-        params: ["parent_$1591"],
+        params: ["parent_$6207"],
         rest: null,
         constants: [],
         span: {"filename":"ir.scm","line":140,"column":1,"endLine":141,"endColumn":30},
@@ -84,7 +84,7 @@ export const LIBRARIES = {
         }
       },
       "scope-declare!": {
-        params: ["scope_$1592","name_$1593","callable_$1594"],
+        params: ["scope_$6208","name_$6209","callable_$6210"],
         rest: null,
         constants: [],
         span: {"filename":"ir.scm","line":153,"column":1,"endLine":155,"endColumn":77},
@@ -126,7 +126,7 @@ export const LIBRARIES = {
         }
       },
       "scope-lookup": {
-        params: ["scope_$1596","name_$1597"],
+        params: ["scope_$6212","name_$6213"],
         rest: null,
         constants: [],
         span: {"filename":"ir.scm","line":163,"column":1,"endLine":167,"endColumn":56},
@@ -216,7 +216,7 @@ export const LIBRARIES = {
         }
       },
       "scope-has?": {
-        params: ["scope_$1599","name_$1600"],
+        params: ["scope_$6215","name_$6216"],
         rest: null,
         constants: [],
         span: {"filename":"ir.scm","line":174,"column":1,"endLine":175,"endColumn":40},
@@ -273,7 +273,7 @@ export const LIBRARIES = {
         }
       },
       "assigned-names": {
-        params: ["form_$1604","found_$1605"],
+        params: ["form_$6220","found_$6221"],
         rest: null,
         constants: [intern("set"), intern("library-set"), intern("define"), intern("if"), intern("seq"), intern("app"), intern("lambda"), intern("letrec"), intern("set"), intern("library-set"), intern("define"), intern("if"), intern("seq"), intern("app"), intern("lambda"), intern("letrec"), {library: ["scheme","control"]}],
         span: {"filename":"ir.scm","line":201,"column":1,"endLine":211,"endColumn":19},
@@ -676,7 +676,7 @@ export const LIBRARIES = {
         }
       },
       "assigned-names-in": {
-        params: ["forms_$1607","found_$1608"],
+        params: ["forms_$6223","found_$6224"],
         rest: null,
         constants: [],
         span: {"filename":"ir.scm","line":219,"column":1,"endLine":220,"endColumn":37},
@@ -707,7 +707,7 @@ export const LIBRARIES = {
         }
       },
       "constant-binding": {
-        params: ["name_$1609","init_$1610","st_$1611"],
+        params: ["name_$6225","init_$6226","st_$6227"],
         rest: null,
         constants: [intern("lambda"), intern("const"), intern("const"), intern("lambda"), intern("const"), intern("const")],
         span: {"filename":"ir.scm","line":234,"column":1,"endLine":238,"endColumn":20},
@@ -858,7 +858,7 @@ export const LIBRARIES = {
         }
       },
       "state-globals": {
-        params: ["st_$1612"],
+        params: ["st_$6228"],
         rest: null,
         constants: [],
         span: {"filename":"ir.scm","line":283,"column":1,"endLine":283,"endColumn":46},
@@ -887,7 +887,7 @@ export const LIBRARIES = {
         }
       },
       "state-calls-unknown?": {
-        params: ["st_$1613"],
+        params: ["st_$6229"],
         rest: null,
         constants: [],
         span: {"filename":"ir.scm","line":284,"column":1,"endLine":284,"endColumn":53},
@@ -916,7 +916,7 @@ export const LIBRARIES = {
         }
       },
       "state-captures?": {
-        params: ["st_$1614"],
+        params: ["st_$6230"],
         rest: null,
         constants: [],
         span: {"filename":"ir.scm","line":285,"column":1,"endLine":285,"endColumn":48},
@@ -945,7 +945,7 @@ export const LIBRARIES = {
         }
       },
       "state-add-global!": {
-        params: ["st_$1615","name_$1616"],
+        params: ["st_$6231","name_$6232"],
         rest: null,
         constants: [],
         span: {"filename":"ir.scm","line":293,"column":1,"endLine":296,"endColumn":57},
@@ -1015,7 +1015,7 @@ export const LIBRARIES = {
         }
       },
       "library-global-key": {
-        params: ["st_$1617","name_$1618","env_$1619"],
+        params: ["st_$6233","name_$6234","env_$6235"],
         rest: null,
         constants: [],
         span: {"filename":"ir.scm","line":311,"column":1,"endLine":319,"endColumn":18},
@@ -1260,7 +1260,7 @@ export const LIBRARIES = {
         }
       },
       "library-key-of": {
-        params: ["env_$1623"],
+        params: ["env_$6239"],
         rest: null,
         constants: [],
         span: {"filename":"ir.scm","line":327,"column":1,"endLine":332,"endColumn":21},
@@ -1419,7 +1419,7 @@ export const LIBRARIES = {
         }
       },
       "state-calls-unknown!": {
-        params: ["st_$1628"],
+        params: ["st_$6244"],
         rest: null,
         constants: [],
         span: {"filename":"ir.scm","line":339,"column":1,"endLine":339,"endColumn":57},
@@ -1448,7 +1448,7 @@ export const LIBRARIES = {
         }
       },
       "state-captures!": {
-        params: ["st_$1629"],
+        params: ["st_$6245"],
         rest: null,
         constants: [],
         span: {"filename":"ir.scm","line":346,"column":1,"endLine":346,"endColumn":52},
@@ -1477,7 +1477,7 @@ export const LIBRARIES = {
         }
       },
       "state-suspends!": {
-        params: ["st_$1630"],
+        params: ["st_$6246"],
         rest: null,
         constants: [],
         span: {"filename":"ir.scm","line":354,"column":1,"endLine":354,"endColumn":52},
@@ -1506,7 +1506,7 @@ export const LIBRARIES = {
         }
       },
       "state-called-local!": {
-        params: ["st_$1631","name_$1632"],
+        params: ["st_$6247","name_$6248"],
         rest: null,
         constants: [],
         span: {"filename":"ir.scm","line":362,"column":1,"endLine":365,"endColumn":57},
@@ -1576,7 +1576,7 @@ export const LIBRARIES = {
         }
       },
       "state-assigned-local!": {
-        params: ["st_$1633","name_$1634"],
+        params: ["st_$6249","name_$6250"],
         rest: null,
         constants: [],
         span: {"filename":"ir.scm","line":373,"column":1,"endLine":376,"endColumn":57},
@@ -1646,7 +1646,7 @@ export const LIBRARIES = {
         }
       },
       "fail!": {
-        params: ["st_$1635","reason_$1636"],
+        params: ["st_$6251","reason_$6252"],
         rest: null,
         constants: [],
         span: {"filename":"ir.scm","line":386,"column":1,"endLine":387,"endColumn":54},
@@ -1683,7 +1683,7 @@ export const LIBRARIES = {
         }
       },
       "state-pending-self!": {
-        params: ["st_$1637","kind_$1638","name_$1639"],
+        params: ["st_$6253","kind_$6254","name_$6255"],
         rest: null,
         constants: [],
         span: {"filename":"ir.scm","line":435,"column":1,"endLine":436,"endColumn":39},
@@ -1715,7 +1715,7 @@ export const LIBRARIES = {
         }
       },
       "take-self!": {
-        params: ["st_$1640","node_$1641"],
+        params: ["st_$6256","node_$6257"],
         rest: null,
         constants: [],
         span: {"filename":"ir.scm","line":445,"column":1,"endLine":450,"endColumn":14},
@@ -1851,7 +1851,7 @@ export const LIBRARIES = {
         }
       },
       "loop-kind": {
-        params: ["fn_$1643","args_$1644","tail_$1645","st_$1646"],
+        params: ["fn_$6259","args_$6260","tail_$6261","st_$6262"],
         rest: null,
         constants: [],
         span: {"filename":"ir.scm","line":460,"column":1,"endLine":464,"endColumn":14},
@@ -1942,7 +1942,7 @@ export const LIBRARIES = {
         }
       },
       "calls-loop?": {
-        params: ["fn_$1648","args_$1649","self_$1650"],
+        params: ["fn_$6264","args_$6265","self_$6266"],
         rest: null,
         constants: [],
         span: {"filename":"ir.scm","line":474,"column":1,"endLine":477,"endColumn":40},
@@ -2080,7 +2080,7 @@ export const LIBRARIES = {
         }
       },
       "enclosing-loop": {
-        params: ["fn_$1651","args_$1652","tail_$1653","st_$1654"],
+        params: ["fn_$6267","args_$6268","tail_$6269","st_$6270"],
         rest: null,
         constants: [],
         span: {"filename":"ir.scm","line":489,"column":1,"endLine":490,"endColumn":83},
@@ -2138,7 +2138,7 @@ export const LIBRARIES = {
         }
       },
       "settle-enclosing-jumps!": {
-        params: ["st_$1656","calls_$1657","inline_$1658"],
+        params: ["st_$6272","calls_$6273","inline_$6274"],
         rest: null,
         constants: [intern("local"), intern("local")],
         span: {"filename":"ir.scm","line":506,"column":1,"endLine":518,"endColumn":22},
@@ -2373,7 +2373,7 @@ export const LIBRARIES = {
         }
       },
       "inline-loop?": {
-        params: ["names_$1664","inits_$1665","body_$1666","tail_$1667","st_$1668"],
+        params: ["names_$6280","inits_$6281","body_$6282","tail_$6283","st_$6284"],
         rest: null,
         constants: [intern("call"), intern("local"), intern("value"), intern("call"), intern("local"), intern("value")],
         span: {"filename":"ir.scm","line":549,"column":1,"endLine":564,"endColumn":29},
@@ -2868,7 +2868,7 @@ export const LIBRARIES = {
         }
       },
       "mentions": {
-        params: ["name_$1672","node_$1673","counts_$1674"],
+        params: ["name_$6288","node_$6289","counts_$6290"],
         rest: null,
         constants: [intern("const"), intern("global"), intern("local"), intern("call"), intern("local"), intern("if"), intern("seq"), intern("lambda"), intern("let"), intern("letrec"), intern("set"), intern("define"), intern("capture"), intern("const"), intern("global"), intern("local"), intern("call"), intern("local"), intern("if"), intern("seq"), intern("lambda"), intern("let"), intern("letrec"), intern("set"), intern("define"), intern("capture")],
         span: {"filename":"ir.scm","line":575,"column":1,"endLine":600,"endColumn":59},
@@ -3603,7 +3603,7 @@ export const LIBRARIES = {
         }
       },
       "mentions-all": {
-        params: ["name_$1677","nodes_$1678","counts_$1679"],
+        params: ["name_$6293","nodes_$6294","counts_$6295"],
         rest: null,
         constants: [],
         span: {"filename":"ir.scm","line":609,"column":1,"endLine":612,"endColumn":75},
@@ -3680,7 +3680,7 @@ export const LIBRARIES = {
         }
       },
       "looping-calls": {
-        params: ["name_$1680","lam_$1681"],
+        params: ["name_$6296","lam_$6297"],
         rest: null,
         constants: [intern("call"), intern("local"), intern("if"), intern("seq"), intern("let"), intern("letrec"), intern("call"), intern("local"), intern("if"), intern("seq"), intern("let"), intern("letrec")],
         span: {"filename":"ir.scm","line":623,"column":1,"endLine":641,"endColumn":25},
@@ -4229,7 +4229,7 @@ export const LIBRARIES = {
         }
       },
       "state-defined!": {
-        params: ["st_$1686","name_$1687"],
+        params: ["st_$6302","name_$6303"],
         rest: null,
         constants: [],
         span: {"filename":"ir.scm","line":650,"column":1,"endLine":651,"endColumn":54},
@@ -4264,7 +4264,7 @@ export const LIBRARIES = {
         }
       },
       "confirm-local-loops!": {
-        params: ["st_$1688"],
+        params: ["st_$6304"],
         rest: null,
         constants: [],
         span: {"filename":"ir.scm","line":660,"column":1,"endLine":675,"endColumn":28},
@@ -4628,7 +4628,7 @@ export const LIBRARIES = {
         }
       },
       "ast-tag": {
-        params: ["node_$1696"],
+        params: ["node_$6312"],
         rest: null,
         constants: [],
         span: {"filename":"ir.scm","line":681,"column":1,"endLine":681,"endColumn":35},
@@ -4656,7 +4656,7 @@ export const LIBRARIES = {
         }
       },
       "ast-1": {
-        params: ["node_$1697"],
+        params: ["node_$6313"],
         rest: null,
         constants: [],
         span: {"filename":"ir.scm","line":682,"column":1,"endLine":682,"endColumn":34},
@@ -4686,7 +4686,7 @@ export const LIBRARIES = {
         }
       },
       "ast-2": {
-        params: ["node_$1698"],
+        params: ["node_$6314"],
         rest: null,
         constants: [],
         span: {"filename":"ir.scm","line":683,"column":1,"endLine":683,"endColumn":35},
@@ -4716,7 +4716,7 @@ export const LIBRARIES = {
         }
       },
       "ast-3": {
-        params: ["node_$1699"],
+        params: ["node_$6315"],
         rest: null,
         constants: [],
         span: {"filename":"ir.scm","line":684,"column":1,"endLine":684,"endColumn":36},
@@ -4746,7 +4746,7 @@ export const LIBRARIES = {
         }
       },
       "ast-4": {
-        params: ["node_$1700"],
+        params: ["node_$6316"],
         rest: null,
         constants: [],
         span: {"filename":"ir.scm","line":685,"column":1,"endLine":685,"endColumn":42},
@@ -4798,7 +4798,7 @@ export const LIBRARIES = {
         }
       },
       "core-span": {
-        params: ["node_$1701"],
+        params: ["node_$6317"],
         rest: null,
         constants: [],
         span: {"filename":"ir.scm","line":693,"column":1,"endLine":695,"endColumn":61},
@@ -4911,7 +4911,7 @@ export const LIBRARIES = {
         }
       },
       "node-span": {
-        params: ["node_$1704"],
+        params: ["node_$6320"],
         rest: null,
         constants: [],
         span: {"filename":"ir.scm","line":710,"column":1,"endLine":710,"endColumn":59},
@@ -4942,7 +4942,7 @@ export const LIBRARIES = {
         }
       },
       "lambda-core": {
-        params: ["lam_$1705"],
+        params: ["lam_$6321"],
         rest: null,
         constants: [],
         span: {"filename":"ir.scm","line":727,"column":1,"endLine":727,"endColumn":61},
@@ -4973,7 +4973,7 @@ export const LIBRARIES = {
         }
       },
       "constant-origin": {
-        params: ["node_$1706"],
+        params: ["node_$6322"],
         rest: null,
         constants: [],
         span: {"filename":"ir.scm","line":735,"column":1,"endLine":735,"endColumn":71},
@@ -5004,7 +5004,7 @@ export const LIBRARIES = {
         }
       },
       "ir-callable?": {
-        params: ["node_$1707"],
+        params: ["node_$6323"],
         rest: null,
         constants: [intern("local"), intern("global"), intern("lambda"), intern("if"), intern("seq"), intern("let"), intern("letrec"), intern("local"), intern("global"), intern("lambda"), intern("if"), intern("seq"), intern("let"), intern("letrec")],
         span: {"filename":"ir.scm","line":749,"column":1,"endLine":758,"endColumn":23},
@@ -5217,7 +5217,7 @@ export const LIBRARIES = {
         }
       },
       "lower-node": {
-        params: ["node_$1709","scope_$1710","tail_$1711","st_$1712"],
+        params: ["node_$6325","scope_$6326","tail_$6327","st_$6328"],
         rest: null,
         constants: [intern("call"), intern("lambda"), intern("lambda"), intern("call"), intern("lambda"), intern("lambda")],
         span: {"filename":"ir.scm","line":774,"column":1,"endLine":783,"endColumn":9},
@@ -5455,7 +5455,7 @@ export const LIBRARIES = {
         }
       },
       "lower-core-form": {
-        params: ["node_$1715","scope_$1716","tail_$1717","st_$1718"],
+        params: ["node_$6331","scope_$6332","tail_$6333","st_$6334"],
         rest: null,
         constants: [intern("lit"), intern("const"), intern("var"), intern("this"), intern("global"), intern("const"), intern("local"), intern("if"), intern("if"), intern("seq"), intern("seq"), intern("lambda"), intern("lambda"), intern("let"), intern("let"), intern("letrec"), intern("letrec"), intern("library-var"), intern("global"), intern("library-set"), intern("set"), intern("set"), intern("set"), intern("define"), intern("lambda"), intern("local"), intern("lambda"), intern("define"), intern("app"), intern("not-this-shape"), intern("not-this-shape"), intern("not-this-shape"), intern("lit"), intern("const"), intern("var"), intern("this"), intern("global"), intern("const"), intern("local"), intern("if"), intern("if"), intern("seq"), intern("seq"), intern("lambda"), intern("lambda"), intern("let"), intern("let"), intern("letrec"), intern("letrec"), intern("library-var"), intern("global"), intern("library-set"), intern("set"), intern("set"), intern("set"), intern("define"), intern("lambda"), intern("local"), intern("lambda"), intern("define"), intern("app"), intern("not-this-shape"), intern("not-this-shape"), intern("not-this-shape")],
         span: {"filename":"ir.scm","line":793,"column":1,"endLine":935,"endColumn":58},
@@ -7999,7 +7999,7 @@ export const LIBRARIES = {
         }
       },
       "unsupported-form-reason": {
-        params: ["node_$1753"],
+        params: ["node_$6369"],
         rest: null,
         constants: [intern("other"), intern("scoped-var"), intern("other"), intern("scoped-var"), {library: ["scheme","control"]}],
         span: {"filename":"ir.scm","line":942,"column":1,"endLine":946,"endColumn":82},
@@ -8122,7 +8122,7 @@ export const LIBRARIES = {
         }
       },
       "lower-call-cc": {
-        params: ["node_$1755","scope_$1756","tail_$1757","st_$1758"],
+        params: ["node_$6371","scope_$6372","tail_$6373","st_$6374"],
         rest: null,
         constants: [new Cons(intern("var"), new Cons(intern("library-var"), null)), intern("not-this-shape"), intern("call/cc"), intern("call-with-current-continuation"), intern("not-this-shape"), intern("var"), intern("not-this-shape"), intern("not-this-shape"), intern("capture"), new Cons(intern("var"), new Cons(intern("library-var"), null)), intern("not-this-shape"), intern("call/cc"), intern("call-with-current-continuation"), intern("not-this-shape"), intern("var"), intern("not-this-shape"), intern("not-this-shape"), intern("capture")],
         span: {"filename":"ir.scm","line":964,"column":1,"endLine":985,"endColumn":59},
@@ -8539,7 +8539,7 @@ export const LIBRARIES = {
         }
       },
       "lower-call-with-values": {
-        params: ["node_$1761","scope_$1762","tail_$1763","st_$1764"],
+        params: ["node_$6377","scope_$6378","tail_$6379","st_$6380"],
         rest: null,
         constants: [new Cons(intern("var"), new Cons(intern("library-var"), null)), intern("call-with-values"), intern("var"), intern("not-this-shape"), intern("let"), intern("call"), intern("global"), intern("%apply"), intern("call"), intern("global"), intern("%values->list"), intern("call"), intern("local"), new Cons(intern("var"), new Cons(intern("library-var"), null)), intern("call-with-values"), intern("var"), intern("not-this-shape"), intern("let"), intern("call"), intern("global"), intern("%apply"), intern("call"), intern("global"), intern("%values->list"), intern("call"), intern("local")],
         span: {"filename":"ir.scm","line":1012,"column":1,"endLine":1039,"endColumn":32},
@@ -9142,7 +9142,7 @@ export const LIBRARIES = {
         }
       },
       "synthesized-name!": {
-        params: ["st_$1769"],
+        params: ["st_$6385"],
         rest: null,
         constants: [],
         span: {"filename":"ir.scm","line":1046,"column":1,"endLine":1049,"endColumn":65},
@@ -9233,7 +9233,7 @@ export const LIBRARIES = {
         }
       },
       "mentions-this?": {
-        params: ["form_$1771"],
+        params: ["form_$6387"],
         rest: null,
         constants: [intern("var"), intern("this"), intern("library-set"), intern("var"), intern("this"), intern("library-set"), {library: ["scheme","control"]}],
         span: {"filename":"ir.scm","line":1073,"column":1,"endLine":1077,"endColumn":50},
@@ -9384,7 +9384,7 @@ export const LIBRARIES = {
         }
       },
       "receiver-name!": {
-        params: ["st_$1773"],
+        params: ["st_$6389"],
         rest: null,
         constants: [],
         span: {"filename":"ir.scm","line":1084,"column":1,"endLine":1087,"endColumn":66},
@@ -9475,7 +9475,7 @@ export const LIBRARIES = {
         }
       },
       "receiver-binding": {
-        params: ["receiver_$1775","outer_$1776","body_$1777"],
+        params: ["receiver_$6391","outer_$6392","body_$6393"],
         rest: null,
         constants: [intern("let"), intern("call"), intern("global"), intern("%this-at"), intern("local"), intern("let"), intern("call"), intern("global"), intern("%this-at"), intern("local")],
         span: {"filename":"ir.scm","line":1099,"column":1,"endLine":1102,"endColumn":49},
@@ -9635,7 +9635,7 @@ export const LIBRARIES = {
         }
       },
       "receiver-read": {
-        params: ["receiver_$1778","tail_$1779","st_$1780"],
+        params: ["receiver_$6394","tail_$6395","st_$6396"],
         rest: null,
         constants: [intern("let"), intern("call"), intern("global"), intern("%this-of"), intern("local"), intern("local"), intern("let"), intern("call"), intern("global"), intern("%this-of"), intern("local"), intern("local")],
         span: {"filename":"ir.scm","line":1112,"column":1,"endLine":1115,"endColumn":46},
@@ -9790,7 +9790,7 @@ export const LIBRARIES = {
         }
       },
       "lower-direct-application": {
-        params: ["node_$1782","scope_$1783","tail_$1784","st_$1785"],
+        params: ["node_$6398","scope_$6399","tail_$6400","st_$6401"],
         rest: null,
         constants: [intern("lambda"), intern("not-this-shape"), intern("not-this-shape"), intern("not-this-shape"), intern("lambda"), intern("not-this-shape"), intern("not-this-shape"), intern("not-this-shape")],
         span: {"filename":"ir.scm","line":1137,"column":1,"endLine":1152,"endColumn":102},
@@ -10107,7 +10107,7 @@ export const LIBRARIES = {
         }
       },
       "declare-bindings!": {
-        params: ["scope_$1791","params_$1792","inits_$1793","st_$1794"],
+        params: ["scope_$6407","params_$6408","inits_$6409","st_$6410"],
         rest: null,
         constants: [],
         span: {"filename":"ir.scm","line":1163,"column":1,"endLine":1168,"endColumn":65},
@@ -10214,7 +10214,7 @@ export const LIBRARIES = {
         }
       },
       "wrap-bindings": {
-        params: ["params_$1795","inits_$1796","body_$1797","tail_$1798"],
+        params: ["params_$6411","inits_$6412","body_$6413","tail_$6414"],
         rest: null,
         constants: [intern("let"), intern("let")],
         span: {"filename":"ir.scm","line":1178,"column":1,"endLine":1183,"endColumn":50},
@@ -10326,7 +10326,7 @@ export const LIBRARIES = {
         }
       },
       "lower-ordinary-application": {
-        params: ["node_$1800","scope_$1801","tail_$1802","st_$1803"],
+        params: ["node_$6416","scope_$6417","tail_$6418","st_$6419"],
         rest: null,
         constants: [intern("local"), intern("call"), intern("outer"), intern("local"), intern("local"), intern("call"), intern("outer"), intern("local")],
         span: {"filename":"ir.scm","line":1194,"column":1,"endLine":1211,"endColumn":22},
@@ -10806,7 +10806,7 @@ export const LIBRARIES = {
         }
       },
       "named-let-operator?": {
-        params: ["fn_$1809"],
+        params: ["fn_$6425"],
         rest: null,
         constants: [intern("letrec"), intern("local"), intern("letrec"), intern("local")],
         span: {"filename":"ir.scm","line":1219,"column":1,"endLine":1223,"endColumn":50},
@@ -10976,7 +10976,7 @@ export const LIBRARIES = {
         }
       },
       "lower-named-let-call": {
-        params: ["fn_$1810","args_$1811","tail_$1812","span_$1813","st_$1814"],
+        params: ["fn_$6426","args_$6427","tail_$6428","span_$6429","st_$6430"],
         rest: null,
         constants: [intern("call"), intern("letrec"), intern("call"), intern("letrec")],
         span: {"filename":"ir.scm","line":1243,"column":1,"endLine":1255,"endColumn":56},
@@ -11285,7 +11285,7 @@ export const LIBRARIES = {
         }
       },
       "declare-all!": {
-        params: ["scope_$1821","names_$1822"],
+        params: ["scope_$6437","names_$6438"],
         rest: null,
         constants: [],
         span: {"filename":"ir.scm","line":1263,"column":1,"endLine":1267,"endColumn":49},
@@ -11364,7 +11364,7 @@ export const LIBRARIES = {
         }
       },
       "declare-all-callable!": {
-        params: ["scope_$1823","names_$1824"],
+        params: ["scope_$6439","names_$6440"],
         rest: null,
         constants: [],
         span: {"filename":"ir.scm","line":1275,"column":1,"endLine":1279,"endColumn":58},
@@ -11443,7 +11443,7 @@ export const LIBRARIES = {
         }
       },
       "last-of": {
-        params: ["lst_$1825"],
+        params: ["lst_$6441"],
         rest: null,
         constants: [],
         span: {"filename":"ir.scm","line":1285,"column":1,"endLine":1286,"endColumn":56},
@@ -11498,7 +11498,7 @@ export const LIBRARIES = {
         }
       },
       "lower-each": {
-        params: ["nodes_$1826","scope_$1827","st_$1828"],
+        params: ["nodes_$6442","scope_$6443","st_$6444"],
         rest: null,
         constants: [],
         span: {"filename":"ir.scm","line":1295,"column":1,"endLine":1299,"endColumn":57},
@@ -11593,7 +11593,7 @@ export const LIBRARIES = {
         }
       },
       "lower-letrec-inits": {
-        params: ["names_$1830","inits_$1831","scope_$1832","st_$1833"],
+        params: ["names_$6446","inits_$6447","scope_$6448","st_$6449"],
         rest: null,
         constants: [intern("local"), intern("local")],
         span: {"filename":"ir.scm","line":1310,"column":1,"endLine":1316,"endColumn":80},
@@ -11715,7 +11715,7 @@ export const LIBRARIES = {
         }
       },
       "lower-sequence": {
-        params: ["nodes_$1835","scope_$1836","tail_$1837","st_$1838"],
+        params: ["nodes_$6451","scope_$6452","tail_$6453","st_$6454"],
         rest: null,
         constants: [],
         span: {"filename":"ir.scm","line":1326,"column":1,"endLine":1331,"endColumn":66},
@@ -11829,7 +11829,7 @@ export const LIBRARIES = {
         }
       },
       "lower-body": {
-        params: ["node_$1841","scope_$1842","st_$1843"],
+        params: ["node_$6457","scope_$6458","st_$6459"],
         rest: null,
         constants: [],
         span: {"filename":"ir.scm","line":1346,"column":1,"endLine":1347,"endColumn":36},
@@ -11859,7 +11859,7 @@ export const LIBRARIES = {
         }
       },
       "lower-body-in": {
-        params: ["node_$1844","scope_$1845","st_$1846","tail_$1847"],
+        params: ["node_$6460","scope_$6461","st_$6462","tail_$6463"],
         rest: null,
         constants: [intern("seq"), intern("define"), intern("lambda"), intern("seq"), intern("define"), intern("lambda")],
         span: {"filename":"ir.scm","line":1361,"column":1,"endLine":1367,"endColumn":38},
@@ -12052,7 +12052,7 @@ export const LIBRARIES = {
         }
       },
       "predeclare-definitions!": {
-        params: ["exprs_$1849","scope_$1850"],
+        params: ["exprs_$6465","scope_$6466"],
         rest: null,
         constants: [intern("define"), intern("lambda"), intern("seq"), intern("define"), intern("lambda"), intern("seq"), {library: ["scheme","control"]}],
         span: {"filename":"ir.scm","line":1378,"column":1,"endLine":1383,"endColumn":20},
@@ -12224,7 +12224,7 @@ export const LIBRARIES = {
         }
       },
       "global-written-name": {
-        params: ["library-globals_$1853","global_$1854"],
+        params: ["library-globals_$6469","global_$6470"],
         rest: null,
         constants: [],
         span: {"filename":"ir.scm","line":1413,"column":1,"endLine":1415,"endColumn":37},
@@ -12286,7 +12286,7 @@ export const LIBRARIES = {
         }
       },
       "lower-lambda": {
-        params: ["node_$1856"],
+        params: ["node_$6472"],
         rest: null,
         constants: [intern("global"), intern("global")],
         span: {"filename":"ir.scm","line":1437,"column":1,"endLine":1445,"endColumn":33},
@@ -12464,7 +12464,7 @@ export const LIBRARIES = {
         }
       },
       "lower-top-lambda": {
-        params: ["node_$1858","st_$1859"],
+        params: ["node_$6474","st_$6475"],
         rest: null,
         constants: [],
         span: {"filename":"ir.scm","line":1453,"column":1,"endLine":1465,"endColumn":55},
@@ -12721,7 +12721,7 @@ export const LIBRARIES = {
         }
       },
       "any-assigned?": {
-        params: ["called_$1862","assigned_$1863"],
+        params: ["called_$6478","assigned_$6479"],
         rest: null,
         constants: [],
         span: {"filename":"ir.scm","line":1473,"column":1,"endLine":1478,"endColumn":51},
@@ -12806,7 +12806,7 @@ export const LIBRARIES = {
         }
       },
       "plan-free-of": {
-        params: ["plan_$1864","lam_$1865"],
+        params: ["plan_$6480","lam_$6481"],
         rest: null,
         constants: [],
         span: {"filename":"lift.scm","line":74,"column":1,"endLine":75,"endColumn":58},
@@ -12875,7 +12875,7 @@ export const LIBRARIES = {
         }
       },
       "plan-self-of": {
-        params: ["plan_$1867","lam_$1868"],
+        params: ["plan_$6483","lam_$6484"],
         rest: null,
         constants: [],
         span: {"filename":"lift.scm","line":83,"column":1,"endLine":84,"endColumn":58},
@@ -12944,7 +12944,7 @@ export const LIBRARIES = {
         }
       },
       "boxed?": {
-        params: ["plan_$1870","name_$1871"],
+        params: ["plan_$6486","name_$6487"],
         rest: null,
         constants: [],
         span: {"filename":"lift.scm","line":92,"column":1,"endLine":92,"endColumn":58},
@@ -12981,7 +12981,7 @@ export const LIBRARIES = {
         }
       },
       "ir-children": {
-        params: ["node_$1872"],
+        params: ["node_$6488"],
         rest: null,
         constants: [intern("if"), intern("seq"), intern("lambda"), intern("let"), intern("letrec"), intern("set"), intern("define"), intern("call"), intern("capture"), intern("if"), intern("seq"), intern("lambda"), intern("let"), intern("letrec"), intern("set"), intern("define"), intern("call"), intern("capture"), {library: ["scheme","control"]}],
         span: {"filename":"lift.scm","line":108,"column":1,"endLine":119,"endColumn":17},
@@ -13413,7 +13413,7 @@ export const LIBRARIES = {
         }
       },
       "lambda-params": {
-        params: ["lam_$1874"],
+        params: ["lam_$6490"],
         rest: null,
         constants: [],
         span: {"filename":"lift.scm","line":121,"column":1,"endLine":121,"endColumn":40},
@@ -13443,7 +13443,7 @@ export const LIBRARIES = {
         }
       },
       "lambda-rest": {
-        params: ["lam_$1875"],
+        params: ["lam_$6491"],
         rest: null,
         constants: [],
         span: {"filename":"lift.scm","line":122,"column":1,"endLine":122,"endColumn":39},
@@ -13473,7 +13473,7 @@ export const LIBRARIES = {
         }
       },
       "lambda-name": {
-        params: ["lam_$1876"],
+        params: ["lam_$6492"],
         rest: null,
         constants: [],
         span: {"filename":"lift.scm","line":123,"column":1,"endLine":123,"endColumn":40},
@@ -13503,7 +13503,7 @@ export const LIBRARIES = {
         }
       },
       "lambda-body": {
-        params: ["lam_$1877"],
+        params: ["lam_$6493"],
         rest: null,
         constants: [],
         span: {"filename":"lift.scm","line":124,"column":1,"endLine":124,"endColumn":46},
@@ -13555,7 +13555,7 @@ export const LIBRARIES = {
         }
       },
       "lambda-bound": {
-        params: ["lam_$1878"],
+        params: ["lam_$6494"],
         rest: null,
         constants: [],
         span: {"filename":"lift.scm","line":131,"column":1,"endLine":134,"endColumn":28},
@@ -13655,7 +13655,7 @@ export const LIBRARIES = {
         }
       },
       "ir-find": {
-        params: ["keep?_$1879","node_$1880"],
+        params: ["keep?_$6495","node_$6496"],
         rest: null,
         constants: [],
         span: {"filename":"lift.scm","line":142,"column":1,"endLine":144,"endColumn":48},
@@ -13773,7 +13773,7 @@ export const LIBRARIES = {
         }
       },
       "outermost-lambdas": {
-        params: ["node_$1883"],
+        params: ["node_$6499"],
         rest: null,
         constants: [intern("lambda"), intern("lambda")],
         span: {"filename":"lift.scm","line":152,"column":1,"endLine":155,"endColumn":58},
@@ -13847,7 +13847,7 @@ export const LIBRARIES = {
         }
       },
       "tagged?": {
-        params: ["tag_$1884"],
+        params: ["tag_$6500"],
         rest: null,
         constants: [],
         span: {"filename":"lift.scm","line":157,"column":1,"endLine":157,"endColumn":60},
@@ -13889,7 +13889,7 @@ export const LIBRARIES = {
         }
       },
       "mentions?": {
-        params: ["node_$1886","name_$1887"],
+        params: ["node_$6502","name_$6503"],
         rest: null,
         constants: [intern("local"), intern("set"), intern("local"), intern("set"), {library: ["scheme","control"]}],
         span: {"filename":"lift.scm","line":167,"column":1,"endLine":172,"endColumn":78},
@@ -14098,7 +14098,7 @@ export const LIBRARIES = {
         }
       },
       "free-variables": {
-        params: ["lam_$1891"],
+        params: ["lam_$6507"],
         rest: null,
         constants: [],
         span: {"filename":"lift.scm","line":184,"column":1,"endLine":185,"endColumn":64},
@@ -14194,7 +14194,7 @@ export const LIBRARIES = {
         }
       },
       "free-in": {
-        params: ["node_$1892","bound_$1893","found_$1894"],
+        params: ["node_$6508","bound_$6509","found_$6510"],
         rest: null,
         constants: [intern("local"), intern("set"), intern("lambda"), intern("let"), intern("letrec"), intern("seq"), intern("local"), intern("set"), intern("lambda"), intern("let"), intern("letrec"), intern("seq"), {library: ["scheme","control"]}],
         span: {"filename":"lift.scm","line":202,"column":1,"endLine":217,"endColumn":55},
@@ -14858,7 +14858,7 @@ export const LIBRARIES = {
         }
       },
       "sequence-definitions": {
-        params: ["nodes_$1905"],
+        params: ["nodes_$6521"],
         rest: null,
         constants: [intern("define"), intern("seq"), intern("define"), intern("seq"), {library: ["scheme","control"]}],
         span: {"filename":"lift.scm","line":228,"column":1,"endLine":234,"endColumn":22},
@@ -14987,7 +14987,7 @@ export const LIBRARIES = {
         }
       },
       "plan-lifting": {
-        params: ["ir_$1908"],
+        params: ["ir_$6524"],
         rest: null,
         constants: [intern("letrec"), intern("letrec")],
         span: {"filename":"lift.scm","line":250,"column":1,"endLine":257,"endColumn":63},
@@ -15214,7 +15214,7 @@ export const LIBRARIES = {
         }
       },
       "assigned-locals": {
-        params: ["ir_$1912"],
+        params: ["ir_$6528"],
         rest: null,
         constants: [intern("set"), intern("set")],
         span: {"filename":"lift.scm","line":271,"column":1,"endLine":272,"endColumn":57},
@@ -15318,7 +15318,7 @@ export const LIBRARIES = {
         }
       },
       "sibling-references": {
-        params: ["groups_$1913"],
+        params: ["groups_$6529"],
         rest: null,
         constants: [],
         span: {"filename":"lift.scm","line":280,"column":1,"endLine":288,"endColumn":13},
@@ -15456,7 +15456,7 @@ export const LIBRARIES = {
         }
       },
       "defined-and-captured": {
-        params: ["ir_$1920"],
+        params: ["ir_$6536"],
         rest: null,
         constants: [intern("lambda"), intern("define"), intern("lambda"), intern("define")],
         span: {"filename":"lift.scm","line":301,"column":1,"endLine":304,"endColumn":57},
@@ -15648,7 +15648,7 @@ export const LIBRARIES = {
         }
       },
       "self-bindings": {
-        params: ["groups_$1924","boxed_$1925"],
+        params: ["groups_$6540","boxed_$6541"],
         rest: null,
         constants: [intern("lambda"), intern("lambda")],
         span: {"filename":"lift.scm","line":314,"column":1,"endLine":320,"endColumn":13},
@@ -15808,7 +15808,7 @@ export const LIBRARIES = {
         }
       },
       "filter-pairs": {
-        params: ["keep?_$1929","names_$1930","inits_$1931"],
+        params: ["keep?_$6545","names_$6546","inits_$6547"],
         rest: null,
         constants: [],
         span: {"filename":"lift.scm","line":329,"column":1,"endLine":334,"endColumn":62},
@@ -15950,7 +15950,7 @@ export const LIBRARIES = {
         }
       },
       "factory-parameters": {
-        params: ["lam_$1932","self_$1933"],
+        params: ["lam_$6548","self_$6549"],
         rest: null,
         constants: [],
         span: {"filename":"lift.scm","line":343,"column":1,"endLine":349,"endColumn":44},
@@ -16171,7 +16171,7 @@ export const LIBRARIES = {
         }
       },
       "all-of": {
-        params: ["exprs_$1940"],
+        params: ["exprs_$6556"],
         rest: null,
         constants: [],
         span: {"filename":"inline.scm","line":55,"column":1,"endLine":58,"endColumn":74},
@@ -16237,7 +16237,7 @@ export const LIBRARIES = {
         }
       },
       "property-object": {
-        params: ["op_$2046"],
+        params: ["op_$6662"],
         rest: null,
         constants: [new Char(45), new Char(45)],
         span: {"filename":"inline.scm","line":360,"column":1,"endLine":367,"endColumn":14},
@@ -16410,7 +16410,7 @@ export const LIBRARIES = {
         }
       },
       "inline-expansion": {
-        params: ["name_$2073","args_$2074"],
+        params: ["name_$6689","args_$6690"],
         rest: null,
         constants: [],
         span: {"filename":"inline.scm","line":444,"column":1,"endLine":450,"endColumn":28},
@@ -16626,7 +16626,7 @@ export const LIBRARIES = {
         }
       },
       "local-bit": {
-        params: ["numbering_$2078","local_$2079"],
+        params: ["numbering_$6694","local_$6695"],
         rest: null,
         constants: [],
         span: {"filename":"liveness.scm","line":55,"column":1,"endLine":61,"endColumn":13},
@@ -16752,7 +16752,7 @@ export const LIBRARIES = {
         }
       },
       "set-of": {
-        params: ["numbering_$2082","locals_$2083"],
+        params: ["numbering_$6698","locals_$6699"],
         rest: null,
         constants: [],
         span: {"filename":"liveness.scm","line":69,"column":1,"endLine":71,"endColumn":19},
@@ -16853,7 +16853,7 @@ export const LIBRARIES = {
         }
       },
       "statement-transfer": {
-        params: ["st_$2086","numbering_$2087"],
+        params: ["st_$6702","numbering_$6703"],
         rest: null,
         constants: [intern("guarded"), intern("guarded"), intern("goto"), intern("return"), intern("tail"), intern("ends"), intern("guarded"), intern("guarded"), intern("goto"), intern("return"), intern("tail"), intern("ends"), {library: ["scheme","control"]}],
         span: {"filename":"liveness.scm","line":105,"column":1,"endLine":117,"endColumn":44},
@@ -17354,7 +17354,7 @@ export const LIBRARIES = {
         }
       },
       "live-in": {
-        params: ["blocks_$2092"],
+        params: ["blocks_$6708"],
         rest: null,
         constants: [],
         span: {"filename":"liveness.scm","line":146,"column":1,"endLine":174,"endColumn":64},
@@ -17861,7 +17861,7 @@ export const LIBRARIES = {
         }
       },
       "block-entry": {
-        params: ["transfers_$2110","exit_$2111","live_$2112"],
+        params: ["transfers_$6726","exit_$6727","live_$6728"],
         rest: null,
         constants: [intern("ends"), intern("ends")],
         span: {"filename":"liveness.scm","line":183,"column":1,"endLine":198,"endColumn":20},
@@ -18060,7 +18060,7 @@ export const LIBRARIES = {
         }
       },
       "numbered-locals": {
-        params: ["numbering_$2120","locals_$2121"],
+        params: ["numbering_$6736","locals_$6737"],
         rest: null,
         constants: [],
         span: {"filename":"liveness.scm","line":221,"column":1,"endLine":225,"endColumn":23},
@@ -18154,7 +18154,7 @@ export const LIBRARIES = {
         }
       },
       "members": {
-        params: ["numbered_$2124","set_$2125"],
+        params: ["numbered_$6740","set_$6741"],
         rest: null,
         constants: [],
         span: {"filename":"liveness.scm","line":233,"column":1,"endLine":234,"endColumn":87},
@@ -18244,7 +18244,7 @@ export const LIBRARIES = {
         }
       },
       "statement-def": {
-        params: ["st_$2129"],
+        params: ["st_$6745"],
         rest: null,
         constants: [intern("assign"), intern("assign")],
         span: {"filename":"liveness.scm","line":251,"column":1,"endLine":254,"endColumn":75},
@@ -18338,7 +18338,7 @@ export const LIBRARIES = {
         }
       },
       "statement-reads": {
-        params: ["st_$2131"],
+        params: ["st_$6747"],
         rest: null,
         constants: [intern("assign"), intern("eval"), intern("return"), intern("raw"), intern("branch"), intern("spill"), intern("guarded"), intern("tail"), intern("assign"), intern("eval"), intern("return"), intern("raw"), intern("branch"), intern("spill"), intern("guarded"), intern("tail"), {library: ["scheme","control"]}],
         span: {"filename":"liveness.scm","line":261,"column":1,"endLine":271,"endColumn":17},
@@ -18789,7 +18789,7 @@ export const LIBRARIES = {
         }
       },
       "statement-spill": {
-        params: ["st_$2133"],
+        params: ["st_$6749"],
         rest: null,
         constants: [intern("spill"), intern("spill")],
         span: {"filename":"liveness.scm","line":279,"column":1,"endLine":280,"endColumn":42},
@@ -18833,7 +18833,7 @@ export const LIBRARIES = {
         }
       },
       "block-successors": {
-        params: ["stmts_$2134","index_$2135"],
+        params: ["stmts_$6750","index_$6751"],
         rest: null,
         constants: [intern("goto"), intern("branch"), intern("return"), intern("tail"), intern("goto"), intern("branch"), intern("return"), intern("tail"), {library: ["scheme","control"]}],
         span: {"filename":"liveness.scm","line":292,"column":1,"endLine":298,"endColumn":35},
@@ -19088,7 +19088,7 @@ export const LIBRARIES = {
         }
       },
       "nested-statements": {
-        params: ["statements_$2138"],
+        params: ["statements_$6754"],
         rest: null,
         constants: [],
         span: {"filename":"liveness.scm","line":330,"column":1,"endLine":333,"endColumn":13},
@@ -19240,7 +19240,7 @@ export const LIBRARIES = {
         }
       },
       "nest-until-close": {
-        params: ["statements_$2141"],
+        params: ["statements_$6757"],
         rest: null,
         constants: [intern("close"), intern("open-loop"), intern("open-block"), intern("open-loop"), intern("loop"), intern("block"), intern("open-loop"), intern("loop"), intern("block"), intern("if"), intern("if"), intern("guarded"), intern("guarded"), intern("close"), intern("open-loop"), intern("open-block"), intern("if"), intern("if"), intern("guarded"), intern("guarded"), {library: ["scheme","control"]}],
         span: {"filename":"liveness.scm","line":342,"column":1,"endLine":358,"endColumn":55},
@@ -19869,7 +19869,7 @@ export const LIBRARIES = {
         }
       },
       "fast-frames": {
-        params: ["statements_$2149","loops?_$2150","slots_$2151","aliases_$2152"],
+        params: ["statements_$6765","loops?_$6766","slots_$6767","aliases_$6768"],
         rest: null,
         constants: [intern("assign"), intern("eval"), intern("raw"), intern("return"), intern("tail"), intern("break"), intern("continue"), intern("if"), intern("guarded"), intern("block"), intern("loop"), intern("suspend"), intern("assign"), intern("eval"), intern("raw"), intern("return"), intern("tail"), intern("break"), intern("continue"), intern("if"), intern("guarded"), intern("block"), intern("loop"), intern("suspend"), {library: ["scheme","control"]}],
         span: {"filename":"liveness.scm","line":373,"column":1,"endLine":442,"endColumn":51},
@@ -21970,7 +21970,7 @@ export const LIBRARIES = {
         }
       },
       "last-site": {
-        params: ["statements_$2197"],
+        params: ["statements_$6813"],
         rest: null,
         constants: [intern("suspend"), intern("if"), intern("guarded"), intern("suspend"), intern("if"), intern("guarded"), {library: ["scheme","control"]}],
         span: {"filename":"liveness.scm","line":450,"column":1,"endLine":458,"endColumn":21},
@@ -22215,7 +22215,7 @@ export const LIBRARIES = {
         }
       },
       "make-original-scope": {
-        params: ["kind_$2201","name_$2202","start_$2203","end_$2204","parent_$2205"],
+        params: ["kind_$6817","name_$6818","start_$6819","end_$6820","parent_$6821"],
         rest: null,
         constants: [],
         span: {"filename":"scopes.scm","line":69,"column":1,"endLine":70,"endColumn":65},
@@ -22246,7 +22246,7 @@ export const LIBRARIES = {
         }
       },
       "original-scope-stack-frame?": {
-        params: ["s_$2206"],
+        params: ["s_$6822"],
         rest: null,
         constants: [],
         span: {"filename":"scopes.scm","line":77,"column":1,"endLine":77,"endColumn":87},
@@ -22283,7 +22283,7 @@ export const LIBRARIES = {
         }
       },
       "original-scopes": {
-        params: ["lam_$2207","globals_$2208","library-globals_$2209"],
+        params: ["lam_$6823","globals_$6824","library-globals_$6825"],
         rest: null,
         constants: [new Cons(0, 0), new Cons(0, 0)],
         span: {"filename":"scopes.scm","line":104,"column":1,"endLine":115,"endColumn":68},
@@ -22568,7 +22568,7 @@ export const LIBRARIES = {
         }
       },
       "global-shown": {
-        params: ["g_$2216","library-globals_$2217"],
+        params: ["g_$6832","library-globals_$6833"],
         rest: null,
         constants: [],
         span: {"filename":"scopes.scm","line":124,"column":1,"endLine":126,"endColumn":53},
@@ -22657,7 +22657,7 @@ export const LIBRARIES = {
         }
       },
       "span-start": {
-        params: ["span_$2219"],
+        params: ["span_$6835"],
         rest: null,
         constants: [new Cons(0, 0), new Cons(0, 0)],
         span: {"filename":"scopes.scm","line":134,"column":1,"endLine":135,"endColumn":85},
@@ -22741,7 +22741,7 @@ export const LIBRARIES = {
         }
       },
       "span-end": {
-        params: ["span_$2220"],
+        params: ["span_$6836"],
         rest: null,
         constants: [],
         span: {"filename":"scopes.scm","line":143,"column":1,"endLine":146,"endColumn":26},
@@ -22884,7 +22884,7 @@ export const LIBRARIES = {
         }
       },
       "new-scope!": {
-        params: ["kind_$2221","name_$2222","span_$2223","parent_$2224","table_$2225","node_$2226"],
+        params: ["kind_$6837","name_$6838","span_$6839","parent_$6840","table_$6841","node_$6842"],
         rest: null,
         constants: [],
         span: {"filename":"scopes.scm","line":159,"column":1,"endLine":163,"endColumn":8},
@@ -23027,7 +23027,7 @@ export const LIBRARIES = {
         }
       },
       "add-local!": {
-        params: ["scope_$2228","local_$2229"],
+        params: ["scope_$6844","local_$6845"],
         rest: null,
         constants: [],
         span: {"filename":"scopes.scm","line":171,"column":1,"endLine":173,"endColumn":86},
@@ -23100,7 +23100,7 @@ export const LIBRARIES = {
         }
       },
       "system-name?": {
-        params: ["local_$2230"],
+        params: ["local_$6846"],
         rest: null,
         constants: [new Char(37), new Char(37)],
         span: {"filename":"scopes.scm","line":181,"column":1,"endLine":182,"endColumn":54},
@@ -23174,7 +23174,7 @@ export const LIBRARIES = {
         }
       },
       "finish-scope!": {
-        params: ["scope_$2231"],
+        params: ["scope_$6847"],
         rest: null,
         constants: [],
         span: {"filename":"scopes.scm","line":190,"column":1,"endLine":195,"endColumn":63},
@@ -23360,7 +23360,7 @@ export const LIBRARIES = {
         }
       },
       "scopes-within!": {
-        params: ["node_$2234","scope_$2235","table_$2236"],
+        params: ["node_$6850","scope_$6851","table_$6852"],
         rest: null,
         constants: [intern("lambda"), intern("let"), intern("letrec"), intern("define"), intern("lambda"), intern("let"), intern("letrec"), intern("define"), {library: ["scheme","control"]}],
         span: {"filename":"scopes.scm","line":204,"column":1,"endLine":211,"endColumn":95},
@@ -23556,8 +23556,8 @@ export const LIBRARIES = {
         }
       },
       "procedure-scope!": {
-        params: ["lam_$2239","parent_$2240","table_$2241"],
-        rest: "variable_$2242",
+        params: ["lam_$6855","parent_$6856","table_$6857"],
+        rest: "variable_$6858",
         constants: [],
         span: {"filename":"scopes.scm","line":222,"column":1,"endLine":225,"endColumn":53},
         make: (R, E, K) => {
@@ -23736,7 +23736,7 @@ export const LIBRARIES = {
         }
       },
       "shown-procedure-name": {
-        params: ["lam_$2245","variable_$2246"],
+        params: ["lam_$6861","variable_$6862"],
         rest: null,
         constants: [],
         span: {"filename":"scopes.scm","line":236,"column":1,"endLine":240,"endColumn":23},
@@ -23875,7 +23875,7 @@ export const LIBRARIES = {
         }
       },
       "value-scopes!": {
-        params: ["init_$2248","variable_$2249","scope_$2250","table_$2251"],
+        params: ["init_$6864","variable_$6865","scope_$6866","table_$6867"],
         rest: null,
         constants: [intern("lambda"), intern("lambda")],
         span: {"filename":"scopes.scm","line":251,"column":1,"endLine":254,"endColumn":42},
@@ -23922,7 +23922,7 @@ export const LIBRARIES = {
         }
       },
       "let-group": {
-        params: ["node_$2252"],
+        params: ["node_$6868"],
         rest: null,
         constants: [intern("let"), intern("let")],
         span: {"filename":"scopes.scm","line":264,"column":1,"endLine":269,"endColumn":22},
@@ -24110,7 +24110,7 @@ export const LIBRARIES = {
         }
       },
       "let-scope!": {
-        params: ["node_$2255","scope_$2256","table_$2257"],
+        params: ["node_$6871","scope_$6872","table_$6873"],
         rest: null,
         constants: [],
         span: {"filename":"scopes.scm","line":280,"column":1,"endLine":289,"endColumn":60},
@@ -24525,7 +24525,7 @@ export const LIBRARIES = {
         }
       },
       "letrec-scope!": {
-        params: ["node_$2263","scope_$2264","table_$2265"],
+        params: ["node_$6879","scope_$6880","table_$6881"],
         rest: null,
         constants: [],
         span: {"filename":"scopes.scm","line":301,"column":1,"endLine":308,"endColumn":54},
@@ -24886,7 +24886,7 @@ export const LIBRARIES = {
         }
       },
       "scope-of-node": {
-        params: ["scopes_$2272","node_$2273"],
+        params: ["scopes_$6888","node_$6889"],
         rest: null,
         constants: [],
         span: {"filename":"scopes.scm","line":316,"column":1,"endLine":317,"endColumn":69},
@@ -24931,7 +24931,7 @@ export const LIBRARIES = {
         }
       },
       "enclosing-scopes": {
-        params: ["scope_$2274"],
+        params: ["scope_$6890"],
         rest: null,
         constants: [],
         span: {"filename":"scopes.scm","line":324,"column":1,"endLine":328,"endColumn":57},
@@ -25013,7 +25013,7 @@ export const LIBRARIES = {
         }
       },
       "finished-range": {
-        params: ["open_$2279","line_$2280"],
+        params: ["open_$6895","line_$6896"],
         rest: null,
         constants: [],
         span: {"filename":"scopes.scm","line":426,"column":1,"endLine":431,"endColumn":66},
@@ -25126,7 +25126,7 @@ export const LIBRARIES = {
         }
       },
       "open-range-adding": {
-        params: ["open_$2282","child_$2283"],
+        params: ["open_$6898","child_$6899"],
         rest: null,
         constants: [],
         span: {"filename":"scopes.scm","line":439,"column":1,"endLine":442,"endColumn":61},
@@ -25190,7 +25190,7 @@ export const LIBRARIES = {
         }
       },
       "blocks-between": {
-        params: ["scope_$2284","function-scope_$2285"],
+        params: ["scope_$6900","function-scope_$6901"],
         rest: null,
         constants: [],
         span: {"filename":"scopes.scm","line":452,"column":1,"endLine":456,"endColumn":67},
@@ -25331,7 +25331,7 @@ export const LIBRARIES = {
         }
       },
       "local-name": {
-        params: ["names_$2289","local_$2290"],
+        params: ["names_$6905","local_$6906"],
         rest: null,
         constants: [],
         span: {"filename":"emit.scm","line":138,"column":1,"endLine":143,"endColumn":16},
@@ -25516,7 +25516,7 @@ export const LIBRARIES = {
         }
       },
       "untaken-name": {
-        params: ["names_$2293","wanted_$2294"],
+        params: ["names_$6909","wanted_$6910"],
         rest: null,
         constants: [],
         span: {"filename":"emit.scm","line":152,"column":1,"endLine":157,"endColumn":19},
@@ -25673,7 +25673,7 @@ export const LIBRARIES = {
         }
       },
       "readable-name": {
-        params: ["local_$2298"],
+        params: ["local_$6914"],
         rest: null,
         constants: [],
         span: {"filename":"emit.scm","line":167,"column":1,"endLine":174,"endColumn":16},
@@ -25943,7 +25943,7 @@ export const LIBRARIES = {
         }
       },
       "written-name": {
-        params: ["s_$2303"],
+        params: ["s_$6919"],
         rest: null,
         constants: [],
         span: {"filename":"emit.scm","line":182,"column":1,"endLine":188,"endColumn":13},
@@ -26110,7 +26110,7 @@ export const LIBRARIES = {
         }
       },
       "spell-identifier": {
-        params: ["s_$2305"],
+        params: ["s_$6921"],
         rest: null,
         constants: [new Char(45), new Char(62), new Char(45), new Char(62)],
         span: {"filename":"emit.scm","line":197,"column":1,"endLine":202,"endColumn":84},
@@ -26310,7 +26310,7 @@ export const LIBRARIES = {
         }
       },
       "spell-character": {
-        params: ["c_$2309"],
+        params: ["c_$6925"],
         rest: null,
         constants: [new Char(95), new Char(95)],
         span: {"filename":"emit.scm","line":218,"column":1,"endLine":223,"endColumn":75},
@@ -26505,7 +26505,7 @@ export const LIBRARIES = {
         }
       },
       "emitter-name?": {
-        params: ["name_$2313"],
+        params: ["name_$6929"],
         rest: null,
         constants: [],
         span: {"filename":"emit.scm","line":251,"column":1,"endLine":254,"endColumn":45},
@@ -26620,7 +26620,7 @@ export const LIBRARIES = {
         }
       },
       "function-names": {
-        params: ["u_$2314","lam_$2315"],
+        params: ["u_$6930","lam_$6931"],
         rest: null,
         constants: [],
         span: {"filename":"emit.scm","line":264,"column":1,"endLine":268,"endColumn":17},
@@ -26735,7 +26735,7 @@ export const LIBRARIES = {
         }
       },
       "local-names-for": {
-        params: ["u_$2318","lam_$2319"],
+        params: ["u_$6934","lam_$6935"],
         rest: null,
         constants: [],
         span: {"filename":"emit.scm","line":280,"column":1,"endLine":288,"endColumn":12},
@@ -26956,7 +26956,7 @@ export const LIBRARIES = {
         }
       },
       "parameters-in-order": {
-        params: ["lam_$2323"],
+        params: ["lam_$6939"],
         rest: null,
         constants: [],
         span: {"filename":"emit.scm","line":295,"column":1,"endLine":298,"endColumn":28},
@@ -27081,7 +27081,7 @@ export const LIBRARIES = {
         }
       },
       "bound-in-order": {
-        params: ["node_$2324"],
+        params: ["node_$6940"],
         rest: null,
         constants: [intern("lambda"), intern("let"), intern("define"), intern("letrec"), intern("lambda"), intern("let"), intern("define"), intern("letrec"), {library: ["scheme","control"]}],
         span: {"filename":"emit.scm","line":308,"column":1,"endLine":320,"endColumn":27},
@@ -27461,7 +27461,7 @@ export const LIBRARIES = {
         }
       },
       "js-name": {
-        params: ["form_$2328","name_$2329"],
+        params: ["form_$6944","name_$6945"],
         rest: null,
         constants: [],
         span: {"filename":"emit.scm","line":328,"column":1,"endLine":329,"endColumn":70},
@@ -27527,7 +27527,7 @@ export const LIBRARIES = {
         }
       },
       "js-local": {
-        params: ["form_$2330","name_$2331"],
+        params: ["form_$6946","name_$6947"],
         rest: null,
         constants: [],
         span: {"filename":"emit.scm","line":337,"column":1,"endLine":337,"endColumn":67},
@@ -27581,7 +27581,7 @@ export const LIBRARIES = {
         }
       },
       "js-string": {
-        params: ["s_$2332"],
+        params: ["s_$6948"],
         rest: null,
         constants: [new Char(34), new Char(34), new Char(92), new Char(48), new Char(34), new Char(92), new Char(48), new Char(34), new Char(34), new Char(34)],
         span: {"filename":"emit.scm","line":353,"column":1,"endLine":376,"endColumn":30},
@@ -28001,7 +28001,7 @@ export const LIBRARIES = {
         }
       },
       "js-number": {
-        params: ["x_$2336"],
+        params: ["x_$6952"],
         rest: null,
         constants: [new Flonum(1.0), new Flonum(-1.0), new Flonum(1.0), new Flonum(-1.0)],
         span: {"filename":"emit.scm","line":385,"column":1,"endLine":393,"endColumn":27},
@@ -28224,7 +28224,7 @@ export const LIBRARIES = {
       },
       "js": {
         params: [],
-        rest: "parts_$2339",
+        rest: "parts_$6955",
         constants: [],
         span: {"filename":"emit.scm","line":405,"column":1,"endLine":410,"endColumn":22},
         make: (R, E, K) => {
@@ -28361,7 +28361,7 @@ export const LIBRARIES = {
         }
       },
       "expr->string": {
-        params: ["expr_$2342"],
+        params: ["expr_$6958"],
         rest: null,
         constants: [],
         span: {"filename":"emit.scm","line":417,"column":1,"endLine":419,"endColumn":85},
@@ -28439,7 +28439,7 @@ export const LIBRARIES = {
         }
       },
       "expr-locals": {
-        params: ["expr_$2344"],
+        params: ["expr_$6960"],
         rest: null,
         constants: [],
         span: {"filename":"emit.scm","line":426,"column":1,"endLine":426,"endColumn":50},
@@ -28470,7 +28470,7 @@ export const LIBRARIES = {
         }
       },
       "repeatable?": {
-        params: ["expr_$2345"],
+        params: ["expr_$6961"],
         rest: null,
         constants: [],
         span: {"filename":"emit.scm","line":434,"column":1,"endLine":437,"endColumn":62},
@@ -28545,7 +28545,7 @@ export const LIBRARIES = {
         }
       },
       "settled?": {
-        params: ["expr_$2347"],
+        params: ["expr_$6963"],
         rest: null,
         constants: [],
         span: {"filename":"emit.scm","line":446,"column":1,"endLine":451,"endColumn":80},
@@ -28661,7 +28661,7 @@ export const LIBRARIES = {
         }
       },
       "temporary?": {
-        params: ["sym_$2349"],
+        params: ["sym_$6965"],
         rest: null,
         constants: [new Cons("$t", new Cons("$u", null)), new Cons("$t", new Cons("$u", null))],
         span: {"filename":"emit.scm","line":459,"column":1,"endLine":463,"endColumn":75},
@@ -28840,7 +28840,7 @@ export const LIBRARIES = {
         }
       },
       "literal-text?": {
-        params: ["s_$2351"],
+        params: ["s_$6967"],
         rest: null,
         constants: [new Cons("null", new Cons("true", new Cons("false", null))), new Char(45), new Char(110), new Char(93), new Cons("null", new Cons("true", new Cons("false", null))), new Char(45), new Char(110), new Char(93)],
         span: {"filename":"emit.scm","line":471,"column":1,"endLine":483,"endColumn":51},
@@ -29327,7 +29327,7 @@ export const LIBRARIES = {
         }
       },
       "render-statement": {
-        params: ["form_$2359","st_$2360"],
+        params: ["form_$6975","st_$6976"],
         rest: null,
         constants: [intern("$UNWIND"), intern("assign"), intern("eval"), intern("return"), intern("raw"), intern("text"), intern("open-loop"), intern("open-block"), intern("close"), intern("break"), intern("continue"), intern("goto"), intern("branch"), intern("spill"), intern("guarded"), intern("suspend"), intern("tail"), intern("$tailCall"), intern("$RAW"), intern("$PRIM"), intern("$stack"), intern("assign"), intern("eval"), intern("return"), intern("raw"), intern("text"), intern("open-loop"), intern("open-block"), intern("close"), intern("break"), intern("continue"), intern("goto"), intern("branch"), intern("spill"), intern("guarded"), intern("suspend"), intern("tail"), intern("$tailCall"), intern("$RAW"), intern("$PRIM"), intern("$stack"), {library: ["scheme","control"]}],
         span: {"filename":"emit.scm","line":493,"column":1,"endLine":540,"endColumn":53},
@@ -30964,7 +30964,7 @@ export const LIBRARIES = {
         }
       },
       "frame-size": {
-        params: ["form_$2372"],
+        params: ["form_$6988"],
         rest: null,
         constants: [],
         span: {"filename":"emit.scm","line":552,"column":1,"endLine":557,"endColumn":12},
@@ -31106,7 +31106,7 @@ export const LIBRARIES = {
         }
       },
       "depth-entry": {
-        params: ["form_$2374","args_$2375"],
+        params: ["form_$6990","args_$6991"],
         rest: null,
         constants: [intern("$stack"), intern("$stack"), intern("call"), intern("$stack"), intern("$flush"), intern("call"), intern("$stack"), intern("$flush")],
         span: {"filename":"emit.scm","line":597,"column":1,"endLine":614,"endColumn":35},
@@ -31577,7 +31577,7 @@ export const LIBRARIES = {
         }
       },
       "goto-text": {
-        params: ["n_$2380"],
+        params: ["n_$6996"],
         rest: null,
         constants: [],
         span: {"filename":"emit.scm","line":616,"column":1,"endLine":616,"endColumn":81},
@@ -31633,7 +31633,7 @@ export const LIBRARIES = {
         }
       },
       "frame-object": {
-        params: ["form_$2381","slots_$2382"],
+        params: ["form_$6997","slots_$6998"],
         rest: null,
         constants: [],
         span: {"filename":"emit.scm","line":635,"column":1,"endLine":646,"endColumn":26},
@@ -31849,7 +31849,7 @@ export const LIBRARIES = {
         }
       },
       "frame-constructor": {
-        params: ["u_$2385","slots_$2386"],
+        params: ["u_$7001","slots_$7002"],
         rest: null,
         constants: [],
         span: {"filename":"emit.scm","line":656,"column":1,"endLine":661,"endColumn":60},
@@ -32000,7 +32000,7 @@ export const LIBRARIES = {
         }
       },
       "frame-constructors": {
-        params: ["u_$2390"],
+        params: ["u_$7006"],
         rest: null,
         constants: [],
         span: {"filename":"emit.scm","line":674,"column":1,"endLine":683,"endColumn":42},
@@ -32257,7 +32257,7 @@ export const LIBRARIES = {
         }
       },
       "statement-lines": {
-        params: ["form_$2396","st_$2397"],
+        params: ["form_$7012","st_$7013"],
         rest: null,
         constants: [intern("if"), intern("if")],
         span: {"filename":"emit.scm","line":711,"column":1,"endLine":721,"endColumn":62},
@@ -32717,7 +32717,7 @@ export const LIBRARIES = {
         }
       },
       "spanned": {
-        params: ["text_$2402","span_$2403"],
+        params: ["text_$7018","span_$7019"],
         rest: null,
         constants: [],
         span: {"filename":"emit.scm","line":729,"column":1,"endLine":729,"endColumn":61},
@@ -32753,7 +32753,7 @@ export const LIBRARIES = {
         }
       },
       "render-items": {
-        params: ["items_$2404"],
+        params: ["items_$7020"],
         rest: null,
         constants: [],
         span: {"filename":"emit.scm","line":767,"column":1,"endLine":782,"endColumn":55},
@@ -33092,7 +33092,7 @@ export const LIBRARIES = {
         }
       },
       "render-items-with-ranges": {
-        params: ["items_$2416"],
+        params: ["items_$7032"],
         rest: null,
         constants: [intern("unknown"), intern("unknown")],
         span: {"filename":"emit.scm","line":789,"column":1,"endLine":812,"endColumn":101},
@@ -33695,7 +33695,7 @@ export const LIBRARIES = {
         }
       },
       "open-blocks": {
-        params: ["r_$2433"],
+        params: ["r_$7049"],
         rest: null,
         constants: [],
         span: {"filename":"emit.scm","line":819,"column":1,"endLine":820,"endColumn":62},
@@ -33759,7 +33759,7 @@ export const LIBRARIES = {
         }
       },
       "open-ranged": {
-        params: ["r_$2434","item_$2435","start_$2436"],
+        params: ["r_$7050","item_$7051","start_$7052"],
         rest: null,
         constants: [],
         span: {"filename":"emit.scm","line":830,"column":1,"endLine":836,"endColumn":91},
@@ -33871,7 +33871,7 @@ export const LIBRARIES = {
         }
       },
       "opening": {
-        params: ["r_$2440","scope_$2441","binder_$2442","frame?_$2443","block?_$2444","start_$2445"],
+        params: ["r_$7056","scope_$7057","binder_$7058","frame?_$7059","block?_$7060","start_$7061"],
         rest: null,
         constants: [intern("unknown"), intern("unknown")],
         span: {"filename":"emit.scm","line":848,"column":1,"endLine":851,"endColumn":50},
@@ -33935,7 +33935,7 @@ export const LIBRARIES = {
         }
       },
       "close-ranges": {
-        params: ["r_$2446","n_$2447"],
+        params: ["r_$7062","n_$7063"],
         rest: null,
         constants: [intern("unknown"), intern("unknown")],
         span: {"filename":"emit.scm","line":859,"column":1,"endLine":869,"endColumn":22},
@@ -34139,7 +34139,7 @@ export const LIBRARIES = {
         }
       },
       "enter-scope": {
-        params: ["r_$2450","scope_$2451"],
+        params: ["r_$7066","scope_$7067"],
         rest: null,
         constants: [],
         span: {"filename":"emit.scm","line":880,"column":1,"endLine":891,"endColumn":32},
@@ -34476,7 +34476,7 @@ export const LIBRARIES = {
         }
       },
       "runtime": {
-        params: ["form_$2464","name_$2465"],
+        params: ["form_$7080","name_$7081"],
         rest: null,
         constants: [],
         span: {"filename":"emit.scm","line":954,"column":1,"endLine":955,"endColumn":45},
@@ -34513,7 +34513,7 @@ export const LIBRARIES = {
         }
       },
       "unit-runtime-name": {
-        params: ["u_$2466","name_$2467"],
+        params: ["u_$7082","name_$7083"],
         rest: null,
         constants: [],
         span: {"filename":"emit.scm","line":964,"column":1,"endLine":967,"endColumn":25},
@@ -34602,7 +34602,7 @@ export const LIBRARIES = {
         }
       },
       "global-read": {
-        params: ["u_$2468","name_$2469"],
+        params: ["u_$7084","name_$7085"],
         rest: null,
         constants: [],
         span: {"filename":"emit.scm","line":989,"column":1,"endLine":992,"endColumn":61},
@@ -34690,7 +34690,7 @@ export const LIBRARIES = {
         }
       },
       "global-index": {
-        params: ["u_$2472","name_$2473"],
+        params: ["u_$7088","name_$7089"],
         rest: null,
         constants: [],
         span: {"filename":"emit.scm","line":1000,"column":1,"endLine":1002,"endColumn":55},
@@ -34759,7 +34759,7 @@ export const LIBRARIES = {
         }
       },
       "global-indices": {
-        params: ["globals_$2475"],
+        params: ["globals_$7091"],
         rest: null,
         constants: [],
         span: {"filename":"emit.scm","line":1011,"column":1,"endLine":1015,"endColumn":12},
@@ -34925,7 +34925,7 @@ export const LIBRARIES = {
         }
       },
       "constant": {
-        params: ["u_$2479","v_$2480"],
+        params: ["u_$7095","v_$7096"],
         rest: null,
         constants: [],
         span: {"filename":"emit.scm","line":1028,"column":1,"endLine":1046,"endColumn":63},
@@ -35277,10 +35277,10 @@ export const LIBRARIES = {
         }
       },
       "new-form": {
-        params: ["name_$2482","ir_$2483","u_$2484","mode_$2485","path_$2486"],
+        params: ["name_$7098","ir_$7099","u_$7100","mode_$7101","path_$7102"],
         rest: null,
         constants: [intern("fast"), intern("fast")],
-        span: {"filename":"emit.scm","line":1120,"column":1,"endLine":1122,"endColumn":80},
+        span: {"filename":"emit.scm","line":1121,"column":1,"endLine":1123,"endColumn":84},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $MAKES = R.RECORD_MAKES, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "make-form")).v;
@@ -35310,7 +35310,7 @@ export const LIBRARIES = {
           } else {
             $t2 = false;
           }
-          $t10 = $t0?.[$MAKES] === "[[\"name\",\"ir\",\"unit\",\"mode\",\"path\",\"counter\",\"labels\",\"loops\",\"loop-targets\",\"declared\",\"out\",\"blocks\",\"block-count\",\"current\",\"sites\",\"frames\",\"depth\",\"span\",\"placing\",\"scope\",\"lazy-rest\",\"unshared\",\"doubles\",\"smalls\",\"exit\"],[\"name\",\"ir\",\"unit\",\"mode\",\"path\",\"counter\",\"labels\",\"loops\",\"loop-targets\",\"declared\",\"out\",\"blocks\",\"block-count\",\"current\",\"sites\",\"frames\",\"depth\",\"span\",\"placing\",\"scope\",\"lazy-rest\",\"unshared\",\"doubles\",\"smalls\",\"exit\"]]" ? ($t11 = new ($t0[$RTYPE])(), $t11["name"] = name, $t11["ir"] = ir, $t11["unit"] = u, $t11["mode"] = mode, $t11["path"] = path, $t11["counter"] = 0, $t11["labels"] = 0, $t11["loops"] = false, $t11["loop-targets"] = null, $t11["declared"] = null, $t11["out"] = null, $t11["blocks"] = null, $t11["block-count"] = 1, $t11["current"] = 0, $t11["sites"] = null, $t11["frames"] = null, $t11["depth"] = false, $t11["span"] = false, $t11["placing"] = false, $t11["scope"] = false, $t11["lazy-rest"] = $t2, $t11["unshared"] = 0, $t11["doubles"] = null, $t11["smalls"] = null, $t11["exit"] = false, name instanceof R.Flonum && R.noteSchemeStore($t11, "name", name), ir instanceof R.Flonum && R.noteSchemeStore($t11, "ir", ir), u instanceof R.Flonum && R.noteSchemeStore($t11, "unit", u), mode instanceof R.Flonum && R.noteSchemeStore($t11, "mode", mode), path instanceof R.Flonum && R.noteSchemeStore($t11, "path", path), 0 instanceof R.Flonum && R.noteSchemeStore($t11, "counter", 0), 0 instanceof R.Flonum && R.noteSchemeStore($t11, "labels", 0), false instanceof R.Flonum && R.noteSchemeStore($t11, "loops", false), null instanceof R.Flonum && R.noteSchemeStore($t11, "loop-targets", null), null instanceof R.Flonum && R.noteSchemeStore($t11, "declared", null), null instanceof R.Flonum && R.noteSchemeStore($t11, "out", null), null instanceof R.Flonum && R.noteSchemeStore($t11, "blocks", null), 1 instanceof R.Flonum && R.noteSchemeStore($t11, "block-count", 1), 0 instanceof R.Flonum && R.noteSchemeStore($t11, "current", 0), null instanceof R.Flonum && R.noteSchemeStore($t11, "sites", null), null instanceof R.Flonum && R.noteSchemeStore($t11, "frames", null), false instanceof R.Flonum && R.noteSchemeStore($t11, "depth", false), false instanceof R.Flonum && R.noteSchemeStore($t11, "span", false), false instanceof R.Flonum && R.noteSchemeStore($t11, "placing", false), false instanceof R.Flonum && R.noteSchemeStore($t11, "scope", false), $t2 instanceof R.Flonum && R.noteSchemeStore($t11, "lazy-rest", $t2), 0 instanceof R.Flonum && R.noteSchemeStore($t11, "unshared", 0), null instanceof R.Flonum && R.noteSchemeStore($t11, "doubles", null), null instanceof R.Flonum && R.noteSchemeStore($t11, "smalls", null), false instanceof R.Flonum && R.noteSchemeStore($t11, "exit", false), $t11) : R.callBinding($t0, [name, ir, u, mode, path, 0, 0, false, null, null, null, null, 1, 0, null, null, false, false, false, false, $t2, 0, null, null, false]);
+          $t10 = $t0?.[$MAKES] === "[[\"name\",\"ir\",\"unit\",\"mode\",\"path\",\"counter\",\"labels\",\"loops\",\"loop-targets\",\"declared\",\"out\",\"blocks\",\"block-count\",\"current\",\"sites\",\"frames\",\"depth\",\"span\",\"placing\",\"scope\",\"lazy-rest\",\"unshared\",\"doubles\",\"smalls\",\"reals\",\"exit\"],[\"name\",\"ir\",\"unit\",\"mode\",\"path\",\"counter\",\"labels\",\"loops\",\"loop-targets\",\"declared\",\"out\",\"blocks\",\"block-count\",\"current\",\"sites\",\"frames\",\"depth\",\"span\",\"placing\",\"scope\",\"lazy-rest\",\"unshared\",\"doubles\",\"smalls\",\"reals\",\"exit\"]]" ? ($t11 = new ($t0[$RTYPE])(), $t11["name"] = name, $t11["ir"] = ir, $t11["unit"] = u, $t11["mode"] = mode, $t11["path"] = path, $t11["counter"] = 0, $t11["labels"] = 0, $t11["loops"] = false, $t11["loop-targets"] = null, $t11["declared"] = null, $t11["out"] = null, $t11["blocks"] = null, $t11["block-count"] = 1, $t11["current"] = 0, $t11["sites"] = null, $t11["frames"] = null, $t11["depth"] = false, $t11["span"] = false, $t11["placing"] = false, $t11["scope"] = false, $t11["lazy-rest"] = $t2, $t11["unshared"] = 0, $t11["doubles"] = null, $t11["smalls"] = null, $t11["reals"] = null, $t11["exit"] = false, name instanceof R.Flonum && R.noteSchemeStore($t11, "name", name), ir instanceof R.Flonum && R.noteSchemeStore($t11, "ir", ir), u instanceof R.Flonum && R.noteSchemeStore($t11, "unit", u), mode instanceof R.Flonum && R.noteSchemeStore($t11, "mode", mode), path instanceof R.Flonum && R.noteSchemeStore($t11, "path", path), 0 instanceof R.Flonum && R.noteSchemeStore($t11, "counter", 0), 0 instanceof R.Flonum && R.noteSchemeStore($t11, "labels", 0), false instanceof R.Flonum && R.noteSchemeStore($t11, "loops", false), null instanceof R.Flonum && R.noteSchemeStore($t11, "loop-targets", null), null instanceof R.Flonum && R.noteSchemeStore($t11, "declared", null), null instanceof R.Flonum && R.noteSchemeStore($t11, "out", null), null instanceof R.Flonum && R.noteSchemeStore($t11, "blocks", null), 1 instanceof R.Flonum && R.noteSchemeStore($t11, "block-count", 1), 0 instanceof R.Flonum && R.noteSchemeStore($t11, "current", 0), null instanceof R.Flonum && R.noteSchemeStore($t11, "sites", null), null instanceof R.Flonum && R.noteSchemeStore($t11, "frames", null), false instanceof R.Flonum && R.noteSchemeStore($t11, "depth", false), false instanceof R.Flonum && R.noteSchemeStore($t11, "span", false), false instanceof R.Flonum && R.noteSchemeStore($t11, "placing", false), false instanceof R.Flonum && R.noteSchemeStore($t11, "scope", false), $t2 instanceof R.Flonum && R.noteSchemeStore($t11, "lazy-rest", $t2), 0 instanceof R.Flonum && R.noteSchemeStore($t11, "unshared", 0), null instanceof R.Flonum && R.noteSchemeStore($t11, "doubles", null), null instanceof R.Flonum && R.noteSchemeStore($t11, "smalls", null), null instanceof R.Flonum && R.noteSchemeStore($t11, "reals", null), false instanceof R.Flonum && R.noteSchemeStore($t11, "exit", false), $t11) : R.callBinding($t0, [name, ir, u, mode, path, 0, 0, false, null, null, null, null, 1, 0, null, null, false, false, false, false, $t2, 0, null, null, null, false]);
           return $t10;
         } }["new-form"];
         const $proc$r = { "new-form": function ($pc, $f, $r) {
@@ -35343,7 +35343,7 @@ export const LIBRARIES = {
                 $t2 = false;
                 $pc = 4; continue;
               case 4:
-                $t10 = $t0?.[$MAKES] === "[[\"name\",\"ir\",\"unit\",\"mode\",\"path\",\"counter\",\"labels\",\"loops\",\"loop-targets\",\"declared\",\"out\",\"blocks\",\"block-count\",\"current\",\"sites\",\"frames\",\"depth\",\"span\",\"placing\",\"scope\",\"lazy-rest\",\"unshared\",\"doubles\",\"smalls\",\"exit\"],[\"name\",\"ir\",\"unit\",\"mode\",\"path\",\"counter\",\"labels\",\"loops\",\"loop-targets\",\"declared\",\"out\",\"blocks\",\"block-count\",\"current\",\"sites\",\"frames\",\"depth\",\"span\",\"placing\",\"scope\",\"lazy-rest\",\"unshared\",\"doubles\",\"smalls\",\"exit\"]]" ? ($t11 = new ($t0[$RTYPE])(), $t11["name"] = name, $t11["ir"] = ir, $t11["unit"] = u, $t11["mode"] = mode, $t11["path"] = path, $t11["counter"] = 0, $t11["labels"] = 0, $t11["loops"] = false, $t11["loop-targets"] = null, $t11["declared"] = null, $t11["out"] = null, $t11["blocks"] = null, $t11["block-count"] = 1, $t11["current"] = 0, $t11["sites"] = null, $t11["frames"] = null, $t11["depth"] = false, $t11["span"] = false, $t11["placing"] = false, $t11["scope"] = false, $t11["lazy-rest"] = $t2, $t11["unshared"] = 0, $t11["doubles"] = null, $t11["smalls"] = null, $t11["exit"] = false, name instanceof R.Flonum && R.noteSchemeStore($t11, "name", name), ir instanceof R.Flonum && R.noteSchemeStore($t11, "ir", ir), u instanceof R.Flonum && R.noteSchemeStore($t11, "unit", u), mode instanceof R.Flonum && R.noteSchemeStore($t11, "mode", mode), path instanceof R.Flonum && R.noteSchemeStore($t11, "path", path), 0 instanceof R.Flonum && R.noteSchemeStore($t11, "counter", 0), 0 instanceof R.Flonum && R.noteSchemeStore($t11, "labels", 0), false instanceof R.Flonum && R.noteSchemeStore($t11, "loops", false), null instanceof R.Flonum && R.noteSchemeStore($t11, "loop-targets", null), null instanceof R.Flonum && R.noteSchemeStore($t11, "declared", null), null instanceof R.Flonum && R.noteSchemeStore($t11, "out", null), null instanceof R.Flonum && R.noteSchemeStore($t11, "blocks", null), 1 instanceof R.Flonum && R.noteSchemeStore($t11, "block-count", 1), 0 instanceof R.Flonum && R.noteSchemeStore($t11, "current", 0), null instanceof R.Flonum && R.noteSchemeStore($t11, "sites", null), null instanceof R.Flonum && R.noteSchemeStore($t11, "frames", null), false instanceof R.Flonum && R.noteSchemeStore($t11, "depth", false), false instanceof R.Flonum && R.noteSchemeStore($t11, "span", false), false instanceof R.Flonum && R.noteSchemeStore($t11, "placing", false), false instanceof R.Flonum && R.noteSchemeStore($t11, "scope", false), $t2 instanceof R.Flonum && R.noteSchemeStore($t11, "lazy-rest", $t2), 0 instanceof R.Flonum && R.noteSchemeStore($t11, "unshared", 0), null instanceof R.Flonum && R.noteSchemeStore($t11, "doubles", null), null instanceof R.Flonum && R.noteSchemeStore($t11, "smalls", null), false instanceof R.Flonum && R.noteSchemeStore($t11, "exit", false), $t11) : R.callBinding($t0, [name, ir, u, mode, path, 0, 0, false, null, null, null, null, 1, 0, null, null, false, false, false, false, $t2, 0, null, null, false]);
+                $t10 = $t0?.[$MAKES] === "[[\"name\",\"ir\",\"unit\",\"mode\",\"path\",\"counter\",\"labels\",\"loops\",\"loop-targets\",\"declared\",\"out\",\"blocks\",\"block-count\",\"current\",\"sites\",\"frames\",\"depth\",\"span\",\"placing\",\"scope\",\"lazy-rest\",\"unshared\",\"doubles\",\"smalls\",\"reals\",\"exit\"],[\"name\",\"ir\",\"unit\",\"mode\",\"path\",\"counter\",\"labels\",\"loops\",\"loop-targets\",\"declared\",\"out\",\"blocks\",\"block-count\",\"current\",\"sites\",\"frames\",\"depth\",\"span\",\"placing\",\"scope\",\"lazy-rest\",\"unshared\",\"doubles\",\"smalls\",\"reals\",\"exit\"]]" ? ($t11 = new ($t0[$RTYPE])(), $t11["name"] = name, $t11["ir"] = ir, $t11["unit"] = u, $t11["mode"] = mode, $t11["path"] = path, $t11["counter"] = 0, $t11["labels"] = 0, $t11["loops"] = false, $t11["loop-targets"] = null, $t11["declared"] = null, $t11["out"] = null, $t11["blocks"] = null, $t11["block-count"] = 1, $t11["current"] = 0, $t11["sites"] = null, $t11["frames"] = null, $t11["depth"] = false, $t11["span"] = false, $t11["placing"] = false, $t11["scope"] = false, $t11["lazy-rest"] = $t2, $t11["unshared"] = 0, $t11["doubles"] = null, $t11["smalls"] = null, $t11["reals"] = null, $t11["exit"] = false, name instanceof R.Flonum && R.noteSchemeStore($t11, "name", name), ir instanceof R.Flonum && R.noteSchemeStore($t11, "ir", ir), u instanceof R.Flonum && R.noteSchemeStore($t11, "unit", u), mode instanceof R.Flonum && R.noteSchemeStore($t11, "mode", mode), path instanceof R.Flonum && R.noteSchemeStore($t11, "path", path), 0 instanceof R.Flonum && R.noteSchemeStore($t11, "counter", 0), 0 instanceof R.Flonum && R.noteSchemeStore($t11, "labels", 0), false instanceof R.Flonum && R.noteSchemeStore($t11, "loops", false), null instanceof R.Flonum && R.noteSchemeStore($t11, "loop-targets", null), null instanceof R.Flonum && R.noteSchemeStore($t11, "declared", null), null instanceof R.Flonum && R.noteSchemeStore($t11, "out", null), null instanceof R.Flonum && R.noteSchemeStore($t11, "blocks", null), 1 instanceof R.Flonum && R.noteSchemeStore($t11, "block-count", 1), 0 instanceof R.Flonum && R.noteSchemeStore($t11, "current", 0), null instanceof R.Flonum && R.noteSchemeStore($t11, "sites", null), null instanceof R.Flonum && R.noteSchemeStore($t11, "frames", null), false instanceof R.Flonum && R.noteSchemeStore($t11, "depth", false), false instanceof R.Flonum && R.noteSchemeStore($t11, "span", false), false instanceof R.Flonum && R.noteSchemeStore($t11, "placing", false), false instanceof R.Flonum && R.noteSchemeStore($t11, "scope", false), $t2 instanceof R.Flonum && R.noteSchemeStore($t11, "lazy-rest", $t2), 0 instanceof R.Flonum && R.noteSchemeStore($t11, "unshared", 0), null instanceof R.Flonum && R.noteSchemeStore($t11, "doubles", null), null instanceof R.Flonum && R.noteSchemeStore($t11, "smalls", null), null instanceof R.Flonum && R.noteSchemeStore($t11, "reals", null), false instanceof R.Flonum && R.noteSchemeStore($t11, "exit", false), $t11) : R.callBinding($t0, [name, ir, u, mode, path, 0, 0, false, null, null, null, null, 1, 0, null, null, false, false, false, false, $t2, 0, null, null, null, false]);
                 return $t10;
               default: throw new Error('$proc$r: bad resume point ' + $pc);
           }
@@ -35354,10 +35354,10 @@ export const LIBRARIES = {
         }
       },
       "twin?": {
-        params: ["form_$2487"],
+        params: ["form_$7103"],
         rest: null,
         constants: [intern("twin"), intern("twin")],
-        span: {"filename":"emit.scm","line":1124,"column":1,"endLine":1124,"endColumn":51},
+        span: {"filename":"emit.scm","line":1125,"column":1,"endLine":1125,"endColumn":51},
         make: (R, E, K) => {
         const $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "eq?")).v;
@@ -35388,10 +35388,10 @@ export const LIBRARIES = {
         }
       },
       "in-loop-copy?": {
-        params: ["form_$2488"],
+        params: ["form_$7104"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":1132,"column":1,"endLine":1133,"endColumn":63},
+        span: {"filename":"emit.scm","line":1133,"column":1,"endLine":1134,"endColumn":63},
         make: (R, E, K) => {
         const $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "pair?")).v;
@@ -35439,10 +35439,10 @@ export const LIBRARIES = {
         }
       },
       "plan-of": {
-        params: ["form_$2490"],
+        params: ["form_$7106"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":1134,"column":1,"endLine":1134,"endColumn":53},
+        span: {"filename":"emit.scm","line":1135,"column":1,"endLine":1135,"endColumn":53},
         make: (R, E, K) => {
         const $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "unit-plan")).v;
@@ -35475,10 +35475,10 @@ export const LIBRARIES = {
         }
       },
       "statement-span": {
-        params: ["st_$2491"],
+        params: ["st_$7107"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":1151,"column":1,"endLine":1151,"endColumn":65},
+        span: {"filename":"emit.scm","line":1152,"column":1,"endLine":1152,"endColumn":65},
         make: (R, E, K) => {
         const $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "weak-table-ref")).v;
@@ -35506,10 +35506,10 @@ export const LIBRARIES = {
         }
       },
       "statement-scope": {
-        params: ["st_$2492"],
+        params: ["st_$7108"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":1165,"column":1,"endLine":1165,"endColumn":67},
+        span: {"filename":"emit.scm","line":1166,"column":1,"endLine":1166,"endColumn":67},
         make: (R, E, K) => {
         const $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "weak-table-ref")).v;
@@ -35537,10 +35537,10 @@ export const LIBRARIES = {
         }
       },
       "emit!": {
-        params: ["form_$2493","st_$2494"],
+        params: ["form_$7109","st_$7110"],
         rest: null,
         constants: [new Cons(intern("text"), new Cons(intern("open-loop"), new Cons(intern("open-block"), new Cons(intern("close"), new Cons(intern("break"), new Cons(intern("continue"), null)))))), new Cons(intern("text"), new Cons(intern("open-loop"), new Cons(intern("open-block"), new Cons(intern("close"), new Cons(intern("break"), new Cons(intern("continue"), null))))))],
-        span: {"filename":"emit.scm","line":1176,"column":1,"endLine":1182,"endColumn":50},
+        span: {"filename":"emit.scm","line":1177,"column":1,"endLine":1183,"endColumn":50},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $WRITES = R.RECORD_WRITES, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "not")).v;
@@ -35749,10 +35749,10 @@ export const LIBRARIES = {
         }
       },
       "with-node-placed": {
-        params: ["form_$2498","node_$2499","emit_$2500"],
+        params: ["form_$7114","node_$7115","emit_$7116"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":1197,"column":1,"endLine":1205,"endColumn":24},
+        span: {"filename":"emit.scm","line":1198,"column":1,"endLine":1206,"endColumn":24},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $WRITES = R.RECORD_WRITES, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "node-span")).v;
@@ -35874,10 +35874,10 @@ export const LIBRARIES = {
         }
       },
       "with-call-span": {
-        params: ["form_$2504","node_$2505","emit_$2506"],
+        params: ["form_$7120","node_$7121","emit_$7122"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":1217,"column":1,"endLine":1227,"endColumn":24},
+        span: {"filename":"emit.scm","line":1218,"column":1,"endLine":1228,"endColumn":24},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $WRITES = R.RECORD_WRITES, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "call-span")).v;
@@ -35986,10 +35986,10 @@ export const LIBRARIES = {
         }
       },
       "with-scope-of": {
-        params: ["form_$2510","node_$2511","emit_$2512"],
+        params: ["form_$7126","node_$7127","emit_$7128"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":1237,"column":1,"endLine":1245,"endColumn":24},
+        span: {"filename":"emit.scm","line":1238,"column":1,"endLine":1246,"endColumn":24},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $WRITES = R.RECORD_WRITES, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "scope-of-node")).v;
@@ -36103,10 +36103,10 @@ export const LIBRARIES = {
         }
       },
       "declare!": {
-        params: ["form_$2516","sym_$2517"],
+        params: ["form_$7132","sym_$7133"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":1253,"column":1,"endLine":1255,"endColumn":66},
+        span: {"filename":"emit.scm","line":1254,"column":1,"endLine":1256,"endColumn":66},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $WRITES = R.RECORD_WRITES, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "not")).v;
@@ -36182,10 +36182,10 @@ export const LIBRARIES = {
         }
       },
       "next-number!": {
-        params: ["form_$2518"],
+        params: ["form_$7134"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":1263,"column":1,"endLine":1266,"endColumn":8},
+        span: {"filename":"emit.scm","line":1264,"column":1,"endLine":1267,"endColumn":8},
         make: (R, E, K) => {
         const $add = R.add, $READS = R.RECORD_READS, $WRITES = R.RECORD_WRITES, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "form-counter")).v;
@@ -36225,10 +36225,10 @@ export const LIBRARIES = {
         }
       },
       "temp!": {
-        params: ["form_$2520"],
+        params: ["form_$7136"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":1277,"column":1,"endLine":1282,"endColumn":15},
+        span: {"filename":"emit.scm","line":1278,"column":1,"endLine":1283,"endColumn":15},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $WRITES = R.RECORD_WRITES, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "in-loop-copy?")).v;
@@ -36389,10 +36389,10 @@ export const LIBRARIES = {
         }
       },
       "unshared-temp!": {
-        params: ["form_$2522"],
+        params: ["form_$7138"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":1295,"column":1,"endLine":1299,"endColumn":10},
+        span: {"filename":"emit.scm","line":1296,"column":1,"endLine":1300,"endColumn":10},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $add = R.add, $stack = R.stack, $flush = R.flush, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $WRITES = R.RECORD_WRITES, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "string->symbol")).v;
@@ -36522,10 +36522,10 @@ export const LIBRARIES = {
         }
       },
       "scratch!": {
-        params: ["form_$2524"],
+        params: ["form_$7140"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":1310,"column":1,"endLine":1310,"endColumn":55},
+        span: {"filename":"emit.scm","line":1311,"column":1,"endLine":1311,"endColumn":55},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "symbol->string")).v;
@@ -36576,10 +36576,10 @@ export const LIBRARIES = {
         }
       },
       "nested-name!": {
-        params: ["form_$2525"],
+        params: ["form_$7141"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":1321,"column":1,"endLine":1325,"endColumn":45},
+        span: {"filename":"emit.scm","line":1322,"column":1,"endLine":1326,"endColumn":45},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "number->string")).v;
@@ -36739,10 +36739,10 @@ export const LIBRARIES = {
         }
       },
       "collect-statements": {
-        params: ["form_$2528","thunk_$2529"],
+        params: ["form_$7144","thunk_$7145"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":1335,"column":1,"endLine":1346,"endColumn":19},
+        span: {"filename":"emit.scm","line":1336,"column":1,"endLine":1347,"endColumn":19},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $WRITES = R.RECORD_WRITES, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "form-out")).v;
@@ -36856,10 +36856,10 @@ export const LIBRARIES = {
         }
       },
       "boxed-local?": {
-        params: ["form_$2533","name_$2534"],
+        params: ["form_$7149","name_$7150"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":1350,"column":1,"endLine":1350,"endColumn":63},
+        span: {"filename":"emit.scm","line":1351,"column":1,"endLine":1351,"endColumn":63},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "boxed?")).v;
@@ -36910,10 +36910,10 @@ export const LIBRARIES = {
         }
       },
       "read-local": {
-        params: ["form_$2535","name_$2536"],
+        params: ["form_$7151","name_$7152"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":1359,"column":1,"endLine":1362,"endColumn":43},
+        span: {"filename":"emit.scm","line":1360,"column":1,"endLine":1363,"endColumn":43},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "boxed-local?")).v;
@@ -37034,10 +37034,10 @@ export const LIBRARIES = {
         }
       },
       "bind-local": {
-        params: ["form_$2537","name_$2538","value_$2539"],
+        params: ["form_$7153","name_$7154","value_$7155"],
         rest: null,
         constants: [intern("assign"), intern("assign")],
-        span: {"filename":"emit.scm","line":1372,"column":1,"endLine":1375,"endColumn":65},
+        span: {"filename":"emit.scm","line":1373,"column":1,"endLine":1376,"endColumn":65},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "declare!")).v;
@@ -37205,10 +37205,10 @@ export const LIBRARIES = {
         }
       },
       "emit-define-boxes!": {
-        params: ["form_$2540","body_$2541"],
+        params: ["form_$7156","body_$7157"],
         rest: null,
         constants: [intern("assign"), intern("assign")],
-        span: {"filename":"emit.scm","line":1388,"column":1,"endLine":1394,"endColumn":36},
+        span: {"filename":"emit.scm","line":1389,"column":1,"endLine":1395,"endColumn":36},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "for-each")).v;
@@ -37463,10 +37463,10 @@ export const LIBRARIES = {
         }
       },
       "definitions-in": {
-        params: ["node_$2544"],
+        params: ["node_$7160"],
         rest: null,
         constants: [intern("lambda"), intern("define"), intern("lambda"), intern("define"), {library: ["scheme","control"]}],
-        span: {"filename":"emit.scm","line":1402,"column":1,"endLine":1406,"endColumn":60},
+        span: {"filename":"emit.scm","line":1403,"column":1,"endLine":1407,"endColumn":60},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "car")).v;
@@ -37590,10 +37590,10 @@ export const LIBRARIES = {
         }
       },
       "emit-value!": {
-        params: ["form_$2546","node_$2547"],
+        params: ["form_$7162","node_$7163"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":1419,"column":1,"endLine":1420,"endColumn":71},
+        span: {"filename":"emit.scm","line":1420,"column":1,"endLine":1421,"endColumn":71},
         make: (R, E, K) => {
         const $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "with-node-placed")).v;
@@ -37635,10 +37635,10 @@ export const LIBRARIES = {
         }
       },
       "emit-value-of!": {
-        params: ["form_$2548","node_$2549"],
+        params: ["form_$7164","node_$7165"],
         rest: null,
         constants: [intern("const"), intern("local"), intern("global"), intern("lambda"), intern("set"), intern("define"), intern("seq"), intern("if"), intern("let"), intern("letrec"), intern("capture"), intern("call"), intern("const"), intern("local"), intern("global"), intern("lambda"), intern("set"), intern("define"), intern("seq"), intern("if"), intern("let"), intern("letrec"), intern("capture"), intern("call"), {library: ["scheme","control"]}],
-        span: {"filename":"emit.scm","line":1428,"column":1,"endLine":1463,"endColumn":60},
+        span: {"filename":"emit.scm","line":1429,"column":1,"endLine":1464,"endColumn":60},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "car")).v;
@@ -38678,10 +38678,10 @@ export const LIBRARIES = {
         }
       },
       "emit-operands!": {
-        params: ["form_$2556","nodes_$2557"],
+        params: ["form_$7172","nodes_$7173"],
         rest: null,
         constants: [intern("assign"), intern("assign")],
-        span: {"filename":"emit.scm","line":1486,"column":1,"endLine":1497,"endColumn":32},
+        span: {"filename":"emit.scm","line":1487,"column":1,"endLine":1498,"endColumn":32},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "null?")).v;
@@ -38946,10 +38946,10 @@ export const LIBRARIES = {
         }
       },
       "effectful?": {
-        params: ["node_$2563"],
+        params: ["node_$7179"],
         rest: null,
         constants: [new Cons(intern("const"), new Cons(intern("local"), new Cons(intern("global"), new Cons(intern("lambda"), null)))), new Cons(intern("const"), new Cons(intern("local"), new Cons(intern("global"), new Cons(intern("lambda"), null))))],
-        span: {"filename":"emit.scm","line":1505,"column":1,"endLine":1506,"endColumn":56},
+        span: {"filename":"emit.scm","line":1506,"column":1,"endLine":1507,"endColumn":56},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "not")).v;
@@ -39003,10 +39003,10 @@ export const LIBRARIES = {
         }
       },
       "emit-closure!": {
-        params: ["form_$2564","lam_$2565"],
+        params: ["form_$7180","lam_$7181"],
         rest: null,
         constants: [intern("assign"), intern("assign")],
-        span: {"filename":"emit.scm","line":1514,"column":1,"endLine":1521,"endColumn":18},
+        span: {"filename":"emit.scm","line":1515,"column":1,"endLine":1522,"endColumn":18},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "nested-name!")).v;
@@ -39323,10 +39323,10 @@ export const LIBRARIES = {
         }
       },
       "join-exprs": {
-        params: ["exprs_$2571","separator_$2572"],
+        params: ["exprs_$7187","separator_$7188"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":1529,"column":1,"endLine":1532,"endColumn":77},
+        span: {"filename":"emit.scm","line":1530,"column":1,"endLine":1533,"endColumn":77},
         make: (R, E, K) => {
         const $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "null?")).v;
@@ -39387,10 +39387,10 @@ export const LIBRARIES = {
         }
       },
       "emit-assignment!": {
-        params: ["form_$2575","node_$2576"],
+        params: ["form_$7191","node_$7192"],
         rest: null,
         constants: [intern("assign"), intern("eval"), intern("eval"), intern("assign"), intern("eval"), intern("eval")],
-        span: {"filename":"emit.scm","line":1540,"column":1,"endLine":1550,"endColumn":23},
+        span: {"filename":"emit.scm","line":1541,"column":1,"endLine":1551,"endColumn":23},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "emit-value!")).v;
@@ -39864,10 +39864,10 @@ export const LIBRARIES = {
         }
       },
       "emit-definition!": {
-        params: ["form_$2581","node_$2582"],
+        params: ["form_$7197","node_$7198"],
         rest: null,
         constants: [intern("assign"), intern("assign")],
-        span: {"filename":"emit.scm","line":1560,"column":1,"endLine":1569,"endColumn":23},
+        span: {"filename":"emit.scm","line":1561,"column":1,"endLine":1570,"endColumn":23},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "cadr")).v;
@@ -40203,10 +40203,10 @@ export const LIBRARIES = {
         }
       },
       "emit-letrec-bindings!": {
-        params: ["form_$2586","node_$2587"],
+        params: ["form_$7202","node_$7203"],
         rest: null,
         constants: [intern("assign"), intern("assign"), intern("assign"), intern("assign")],
-        span: {"filename":"emit.scm","line":1583,"column":1,"endLine":1597,"endColumn":36},
+        span: {"filename":"emit.scm","line":1584,"column":1,"endLine":1598,"endColumn":36},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "cadr")).v;
@@ -40688,10 +40688,10 @@ export const LIBRARIES = {
         }
       },
       "emit-value-if!": {
-        params: ["form_$2594","node_$2595"],
+        params: ["form_$7210","node_$7211"],
         rest: null,
         constants: [intern("assign"), intern("assign"), intern("if"), intern("if")],
-        span: {"filename":"emit.scm","line":1606,"column":1,"endLine":1617,"endColumn":18},
+        span: {"filename":"emit.scm","line":1607,"column":1,"endLine":1618,"endColumn":18},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "emit-value!")).v;
@@ -41016,10 +41016,10 @@ export const LIBRARIES = {
         }
       },
       "emit-inline!": {
-        params: ["form_$2603","node_$2604"],
+        params: ["form_$7219","node_$7220"],
         rest: null,
         constants: [intern("assign"), intern("assign")],
-        span: {"filename":"emit.scm","line":1635,"column":1,"endLine":1648,"endColumn":40},
+        span: {"filename":"emit.scm","line":1636,"column":1,"endLine":1649,"endColumn":40},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "pair?")).v;
@@ -41332,10 +41332,10 @@ export const LIBRARIES = {
         }
       },
       "emit-guarded-inline!": {
-        params: ["form_$2612","node_$2613"],
+        params: ["form_$7228","node_$7229"],
         rest: null,
         constants: [intern("global"), intern("assign"), intern("global"), intern("assign")],
-        span: {"filename":"emit.scm","line":1657,"column":1,"endLine":1686,"endColumn":27},
+        span: {"filename":"emit.scm","line":1658,"column":1,"endLine":1687,"endColumn":27},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "cadr")).v;
@@ -42230,10 +42230,10 @@ export const LIBRARIES = {
         }
       },
       "primitive-guard": {
-        params: ["u_$2627","g_$2628"],
+        params: ["u_$7243","g_$7244"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":1697,"column":1,"endLine":1700,"endColumn":71},
+        span: {"filename":"emit.scm","line":1698,"column":1,"endLine":1701,"endColumn":71},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "not")).v;
@@ -42347,10 +42347,10 @@ export const LIBRARIES = {
         }
       },
       "emit-repeatable!": {
-        params: ["form_$2630","node_$2631"],
+        params: ["form_$7246","node_$7247"],
         rest: null,
         constants: [intern("assign"), intern("assign")],
-        span: {"filename":"emit.scm","line":1709,"column":1,"endLine":1715,"endColumn":21},
+        span: {"filename":"emit.scm","line":1710,"column":1,"endLine":1716,"endColumn":21},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "emit-value!")).v;
@@ -42515,10 +42515,10 @@ export const LIBRARIES = {
         }
       },
       "emit-record-access!": {
-        params: ["form_$2634","node_$2635"],
+        params: ["form_$7250","node_$7251"],
         rest: null,
         constants: [intern("global"), intern("assign"), intern("assign"), intern("accessor"), intern("modifier"), intern("predicate"), intern("global"), intern("assign"), intern("assign"), intern("accessor"), intern("modifier"), intern("predicate"), {library: ["scheme","control"]}],
-        span: {"filename":"emit.scm","line":1759,"column":1,"endLine":1778,"endColumn":30},
+        span: {"filename":"emit.scm","line":1760,"column":1,"endLine":1779,"endColumn":30},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $numEq = R.numEq, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "cadr")).v;
@@ -43278,10 +43278,10 @@ export const LIBRARIES = {
         }
       },
       "record-arity": {
-        params: ["kind_$2646"],
+        params: ["kind_$7262"],
         rest: null,
         constants: [intern("accessor"), intern("predicate"), intern("modifier"), intern("accessor"), intern("predicate"), intern("modifier"), {library: ["scheme","control"]}],
-        span: {"filename":"emit.scm","line":1785,"column":1,"endLine":1789,"endColumn":52},
+        span: {"filename":"emit.scm","line":1786,"column":1,"endLine":1790,"endColumn":52},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "car")).v;
@@ -43378,10 +43378,10 @@ export const LIBRARIES = {
         }
       },
       "field-key": {
-        params: ["field_$2648"],
+        params: ["field_$7264"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":1802,"column":1,"endLine":1802,"endColumn":62},
+        span: {"filename":"emit.scm","line":1803,"column":1,"endLine":1803,"endColumn":62},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "js-string")).v;
@@ -43432,10 +43432,10 @@ export const LIBRARIES = {
         }
       },
       "record-read": {
-        params: ["form_$2649","callee_$2650","record_$2651","key_$2652"],
+        params: ["form_$7265","callee_$7266","record_$7267","key_$7268"],
         rest: null,
         constants: [intern("$READS"), intern("$RTYPE"), intern("$READS"), intern("$RTYPE")],
-        span: {"filename":"emit.scm","line":1812,"column":1,"endLine":1818,"endColumn":56},
+        span: {"filename":"emit.scm","line":1813,"column":1,"endLine":1819,"endColumn":56},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "scratch!")).v;
@@ -43563,10 +43563,10 @@ export const LIBRARIES = {
         }
       },
       "record-write": {
-        params: ["form_$2654","callee_$2655","record_$2656","value_$2657","key_$2658"],
+        params: ["form_$7270","callee_$7271","record_$7272","value_$7273","key_$7274"],
         rest: null,
         constants: [intern("$WRITES"), intern("$RTYPE"), intern("$WRITES"), intern("$RTYPE")],
-        span: {"filename":"emit.scm","line":1829,"column":1,"endLine":1835,"endColumn":64},
+        span: {"filename":"emit.scm","line":1830,"column":1,"endLine":1836,"endColumn":64},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "js")).v;
@@ -43670,10 +43670,10 @@ export const LIBRARIES = {
         }
       },
       "record-test": {
-        params: ["form_$2659","callee_$2660","value_$2661"],
+        params: ["form_$7275","callee_$7276","value_$7277"],
         rest: null,
         constants: [intern("$TESTS"), intern("$RTYPE"), intern("$TESTS"), intern("$RTYPE")],
-        span: {"filename":"emit.scm","line":1844,"column":1,"endLine":1847,"endColumn":52},
+        span: {"filename":"emit.scm","line":1845,"column":1,"endLine":1848,"endColumn":52},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "js")).v;
@@ -43753,10 +43753,10 @@ export const LIBRARIES = {
         }
       },
       "record-make": {
-        params: ["form_$2662","callee_$2663","operands_$2664","made_$2665"],
+        params: ["form_$7278","callee_$7279","operands_$7280","made_$7281"],
         rest: null,
         constants: [intern("$MAKES"), intern("$RTYPE"), intern("$MAKES"), intern("$RTYPE")],
-        span: {"filename":"emit.scm","line":1862,"column":1,"endLine":1879,"endColumn":76},
+        span: {"filename":"emit.scm","line":1863,"column":1,"endLine":1880,"endColumn":76},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "scratch!")).v;
@@ -44183,10 +44183,10 @@ export const LIBRARIES = {
         }
       },
       "lazy-rest": {
-        params: ["lam_$2675","plan_$2676"],
+        params: ["lam_$7291","plan_$7292"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":1910,"column":1,"endLine":1916,"endColumn":17},
+        span: {"filename":"emit.scm","line":1911,"column":1,"endLine":1917,"endColumn":17},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "lambda-rest")).v;
@@ -44413,10 +44413,10 @@ export const LIBRARIES = {
         }
       },
       "rest-list": {
-        params: ["form_$2679"],
+        params: ["form_$7295"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":1929,"column":1,"endLine":1931,"endColumn":86},
+        span: {"filename":"emit.scm","line":1930,"column":1,"endLine":1932,"endColumn":86},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "symbol->string")).v;
@@ -44540,10 +44540,10 @@ export const LIBRARIES = {
         }
       },
       "guarded-primitive": {
-        params: ["u_$2681","fn_$2682"],
+        params: ["u_$7297","fn_$7298"],
         rest: null,
         constants: [intern("global"), intern("global")],
-        span: {"filename":"emit.scm","line":1940,"column":1,"endLine":1943,"endColumn":66},
+        span: {"filename":"emit.scm","line":1941,"column":1,"endLine":1944,"endColumn":66},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "eq?")).v;
@@ -44667,10 +44667,10 @@ export const LIBRARIES = {
         }
       },
       "rest-tail": {
-        params: ["u_$2683","node_$2684","rest_$2685"],
+        params: ["u_$7299","node_$7300","rest_$7301"],
         rest: null,
         constants: [intern("local"), intern("call"), intern("cdr"), intern("local"), intern("call"), intern("cdr"), {library: ["scheme","control"]}],
-        span: {"filename":"emit.scm","line":1954,"column":1,"endLine":1961,"endColumn":16},
+        span: {"filename":"emit.scm","line":1955,"column":1,"endLine":1962,"endColumn":16},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $numEq = R.numEq, $stack = R.stack, $flush = R.flush, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "car")).v;
@@ -44952,10 +44952,10 @@ export const LIBRARIES = {
         }
       },
       "emit-rest-view!": {
-        params: ["form_$2688","node_$2689"],
+        params: ["form_$7304","node_$7305"],
         rest: null,
         constants: [new Cons(intern("null?"), new Cons(intern("pair?"), new Cons(intern("car"), null))), intern("assign"), new Cons(intern("null?"), new Cons(intern("pair?"), new Cons(intern("car"), null))), intern("assign")],
-        span: {"filename":"emit.scm","line":1971,"column":1,"endLine":1987,"endColumn":48},
+        span: {"filename":"emit.scm","line":1972,"column":1,"endLine":1988,"endColumn":48},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $numEq = R.numEq, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "form-lazy-rest")).v;
@@ -45368,10 +45368,10 @@ export const LIBRARIES = {
         }
       },
       "rest-view": {
-        params: ["form_$2696","op_$2697","op-global_$2698","cdrs_$2699"],
+        params: ["form_$7312","op_$7313","op-global_$7314","cdrs_$7315"],
         rest: null,
         constants: [intern("null?"), intern("pair?"), intern("null?"), intern("pair?"), {library: ["scheme","control"]}],
-        span: {"filename":"emit.scm","line":1998,"column":1,"endLine":2016,"endColumn":73},
+        span: {"filename":"emit.scm","line":1999,"column":1,"endLine":2017,"endColumn":73},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "form-unit")).v;
@@ -46014,10 +46014,10 @@ export const LIBRARIES = {
         }
       },
       "emit-call!": {
-        params: ["form_$2712","node_$2713"],
+        params: ["form_$7328","node_$7329"],
         rest: null,
         constants: [intern("assign"), intern("raw"), intern("$notProc"), intern("assign"), intern("$RAW"), intern("call"), intern("text"), intern("$stack"), intern("assign"), intern("$PRIM"), intern("$foreign"), intern("raw"), intern("$TailCall"), intern("$stack"), intern("$step"), intern("assign"), intern("raw"), intern("$notProc"), intern("assign"), intern("$RAW"), intern("call"), intern("text"), intern("$stack"), intern("assign"), intern("$PRIM"), intern("$foreign"), intern("raw"), intern("$TailCall"), intern("$stack"), intern("$step")],
-        span: {"filename":"emit.scm","line":2051,"column":1,"endLine":2079,"endColumn":18},
+        span: {"filename":"emit.scm","line":2052,"column":1,"endLine":2080,"endColumn":18},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $WRITES = R.RECORD_WRITES, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "emit-operands!")).v;
@@ -46935,10 +46935,10 @@ export const LIBRARIES = {
         }
       },
       "emit-capture!": {
-        params: ["form_$2721","node_$2722"],
+        params: ["form_$7337","node_$7338"],
         rest: null,
         constants: [intern("eval"), intern("spill"), intern("return"), intern("$UNWIND"), intern("assign"), intern("eval"), intern("spill"), intern("return"), intern("$UNWIND"), intern("assign")],
-        span: {"filename":"emit.scm","line":2088,"column":1,"endLine":2100,"endColumn":18},
+        span: {"filename":"emit.scm","line":2089,"column":1,"endLine":2101,"endColumn":18},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "emit-value!")).v;
@@ -47434,10 +47434,10 @@ export const LIBRARIES = {
         }
       },
       "suspension": {
-        params: ["form_$2726","node_$2727","result_$2728","resumed_$2729"],
+        params: ["form_$7342","node_$7343","result_$7344","resumed_$7345"],
         rest: null,
         constants: [intern("suspend"), intern("suspend")],
-        span: {"filename":"emit.scm","line":2118,"column":1,"endLine":2121,"endColumn":42},
+        span: {"filename":"emit.scm","line":2119,"column":1,"endLine":2122,"endColumn":42},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $add = R.add, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $WRITES = R.RECORD_WRITES, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "+")).v;
@@ -47514,10 +47514,10 @@ export const LIBRARIES = {
         }
       },
       "emit-statement!": {
-        params: ["form_$2731","node_$2732"],
+        params: ["form_$7347","node_$7348"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":2135,"column":1,"endLine":2136,"endColumn":75},
+        span: {"filename":"emit.scm","line":2136,"column":1,"endLine":2137,"endColumn":75},
         make: (R, E, K) => {
         const $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "with-node-placed")).v;
@@ -47559,10 +47559,10 @@ export const LIBRARIES = {
         }
       },
       "emit-statement-of!": {
-        params: ["form_$2733","node_$2734"],
+        params: ["form_$7349","node_$7350"],
         rest: null,
         constants: [intern("eval"), intern("if"), intern("seq"), intern("let"), intern("letrec"), intern("call"), intern("eval"), intern("if"), intern("seq"), intern("let"), intern("letrec"), intern("call"), {library: ["scheme","control"]}],
-        span: {"filename":"emit.scm","line":2144,"column":1,"endLine":2169,"endColumn":62},
+        span: {"filename":"emit.scm","line":2145,"column":1,"endLine":2170,"endColumn":62},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "not")).v;
@@ -48339,10 +48339,10 @@ export const LIBRARIES = {
         }
       },
       "emit-return!": {
-        params: ["form_$2738","value_$2739"],
+        params: ["form_$7354","value_$7355"],
         rest: null,
         constants: [intern("assign"), intern("return"), intern("assign"), intern("return")],
-        span: {"filename":"emit.scm","line":2179,"column":1,"endLine":2184,"endColumn":45},
+        span: {"filename":"emit.scm","line":2180,"column":1,"endLine":2185,"endColumn":45},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "form-exit")).v;
@@ -48484,10 +48484,10 @@ export const LIBRARIES = {
         }
       },
       "node-tail?": {
-        params: ["node_$2741"],
+        params: ["node_$7357"],
         rest: null,
         constants: [intern("const"), intern("local"), intern("global"), intern("capture"), intern("call"), intern("set"), intern("define"), intern("if"), intern("seq"), intern("lambda"), intern("let"), intern("letrec"), intern("const"), intern("local"), intern("global"), intern("capture"), intern("call"), intern("set"), intern("define"), intern("if"), intern("seq"), intern("lambda"), intern("let"), intern("letrec"), {library: ["scheme","control"]}],
-        span: {"filename":"emit.scm","line":2192,"column":1,"endLine":2202,"endColumn":16},
+        span: {"filename":"emit.scm","line":2193,"column":1,"endLine":2203,"endColumn":16},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "car")).v;
@@ -48755,10 +48755,10 @@ export const LIBRARIES = {
         }
       },
       "letrec-inline?": {
-        params: ["node_$2743"],
+        params: ["node_$7359"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":2210,"column":1,"endLine":2210,"endColumn":58},
+        span: {"filename":"emit.scm","line":2211,"column":1,"endLine":2211,"endColumn":58},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "eq?")).v;
@@ -48807,10 +48807,10 @@ export const LIBRARIES = {
         }
       },
       "letrec-placed?": {
-        params: ["node_$2744"],
+        params: ["node_$7360"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":2219,"column":1,"endLine":2219,"endColumn":58},
+        span: {"filename":"emit.scm","line":2220,"column":1,"endLine":2220,"endColumn":58},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "list-ref")).v;
@@ -48864,10 +48864,10 @@ export const LIBRARIES = {
         }
       },
       "emit-tail-if!": {
-        params: ["form_$2745","node_$2746"],
+        params: ["form_$7361","node_$7362"],
         rest: null,
         constants: [intern("if"), intern("if")],
-        span: {"filename":"emit.scm","line":2228,"column":1,"endLine":2232,"endColumn":46},
+        span: {"filename":"emit.scm","line":2229,"column":1,"endLine":2233,"endColumn":46},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "emit-value!")).v;
@@ -49101,10 +49101,10 @@ export const LIBRARIES = {
         }
       },
       "emit-tail-call!": {
-        params: ["form_$2750","node_$2751"],
+        params: ["form_$7366","node_$7367"],
         rest: null,
         constants: [intern("local"), intern("local"), intern("guarded"), intern("local"), intern("local"), intern("guarded")],
-        span: {"filename":"emit.scm","line":2249,"column":1,"endLine":2282,"endColumn":55},
+        span: {"filename":"emit.scm","line":2250,"column":1,"endLine":2283,"endColumn":55},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $numEq = R.numEq, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $WRITES = R.RECORD_WRITES, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "emit-inline!")).v;
@@ -49774,10 +49774,10 @@ export const LIBRARIES = {
         }
       },
       "emit-transfer!": {
-        params: ["form_$2762","fn_$2763","args_$2764"],
+        params: ["form_$7378","fn_$7379","args_$7380"],
         rest: null,
         constants: [intern("tail"), intern("assign"), intern("tail"), intern("tail"), intern("assign"), intern("tail")],
-        span: {"filename":"emit.scm","line":2322,"column":1,"endLine":2327,"endColumn":60},
+        span: {"filename":"emit.scm","line":2323,"column":1,"endLine":2328,"endColumn":60},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $WRITES = R.RECORD_WRITES, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "not")).v;
@@ -50037,10 +50037,10 @@ export const LIBRARIES = {
         }
       },
       "procedure-name": {
-        params: ["form_$2767"],
+        params: ["form_$7383"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":2334,"column":1,"endLine":2338,"endColumn":16},
+        span: {"filename":"emit.scm","line":2335,"column":1,"endLine":2339,"endColumn":16},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $sub = R.sub, $gt = R.gt, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "form-name")).v;
@@ -50204,10 +50204,10 @@ export const LIBRARIES = {
         }
       },
       "procedure-value-name": {
-        params: ["form_$2770"],
+        params: ["form_$7386"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":2351,"column":1,"endLine":2354,"endColumn":30},
+        span: {"filename":"emit.scm","line":2352,"column":1,"endLine":2355,"endColumn":30},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "string=?")).v;
@@ -50295,10 +50295,10 @@ export const LIBRARIES = {
         }
       },
       "self-loop-test": {
-        params: ["form_$2771","fn_$2772"],
+        params: ["form_$7387","fn_$7388"],
         rest: null,
         constants: [intern("$RAW"), intern("$RAW")],
-        span: {"filename":"emit.scm","line":2378,"column":1,"endLine":2386,"endColumn":16},
+        span: {"filename":"emit.scm","line":2379,"column":1,"endLine":2387,"endColumn":16},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "entry-way-back-cell")).v;
@@ -50516,10 +50516,10 @@ export const LIBRARIES = {
         }
       },
       "entry-way-back-cell": {
-        params: ["form_$2775"],
+        params: ["form_$7391"],
         rest: null,
         constants: [intern("fallback"), intern("$fb"), intern("$dbg"), intern("fallback"), intern("$fb"), intern("$dbg")],
-        span: {"filename":"emit.scm","line":2397,"column":1,"endLine":2401,"endColumn":23},
+        span: {"filename":"emit.scm","line":2398,"column":1,"endLine":2402,"endColumn":23},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "unit-ways-back?")).v;
@@ -50619,10 +50619,10 @@ export const LIBRARIES = {
         }
       },
       "loop-target": {
-        params: ["form_$2777","node_$2778"],
+        params: ["form_$7393","node_$7394"],
         rest: null,
         constants: [intern("local"), intern("assign"), intern("assign"), intern("goto"), intern("continue"), intern("local"), intern("goto"), intern("continue")],
-        span: {"filename":"emit.scm","line":2436,"column":1,"endLine":2453,"endColumn":72},
+        span: {"filename":"emit.scm","line":2437,"column":1,"endLine":2454,"endColumn":72},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $MAKES = R.RECORD_MAKES, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "eq?")).v;
@@ -51058,10 +51058,10 @@ export const LIBRARIES = {
         }
       },
       "loop-back!": {
-        params: ["form_$2785","args_$2786","target_$2787"],
+        params: ["form_$7401","args_$7402","target_$7403"],
         rest: null,
         constants: [intern("assign"), intern("assign")],
-        span: {"filename":"emit.scm","line":2467,"column":1,"endLine":2481,"endColumn":84},
+        span: {"filename":"emit.scm","line":2468,"column":1,"endLine":2482,"endColumn":84},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "null?")).v;
@@ -51494,10 +51494,10 @@ export const LIBRARIES = {
         }
       },
       "call-loop": {
-        params: ["node_$2796"],
+        params: ["node_$7412"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":2489,"column":1,"endLine":2491,"endColumn":36},
+        span: {"filename":"emit.scm","line":2490,"column":1,"endLine":2492,"endColumn":36},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "cddddr")).v;
@@ -51559,10 +51559,10 @@ export const LIBRARIES = {
         }
       },
       "call-span": {
-        params: ["node_$2798"],
+        params: ["node_$7414"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":2499,"column":1,"endLine":2501,"endColumn":56},
+        span: {"filename":"emit.scm","line":2500,"column":1,"endLine":2502,"endColumn":56},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "cddddr")).v;
@@ -51637,10 +51637,10 @@ export const LIBRARIES = {
         }
       },
       "emit-inline-loop!": {
-        params: ["form_$2800","node_$2801","result_$2802"],
+        params: ["form_$7416","node_$7417","result_$7418"],
         rest: null,
         constants: [intern("assign"), intern("assign"), intern("assign"), intern("assign"), intern("close"), intern("close")],
-        span: {"filename":"emit.scm","line":2525,"column":1,"endLine":2566,"endColumn":51},
+        span: {"filename":"emit.scm","line":2526,"column":1,"endLine":2568,"endColumn":51},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $WRITES = R.RECORD_WRITES, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "car")).v;
@@ -51668,17 +51668,18 @@ export const LIBRARIES = {
         let C22 = R.UNRESOLVED; const G22 = () => (C22 = R.globalCell(E, "double-loop-variables")).v;
         let C23 = R.UNRESOLVED; const G23 = () => (C23 = R.globalCell(E, "small-loop-variables")).v;
         let C24 = R.UNRESOLVED; const G24 = () => (C24 = R.globalCell(E, "pair?")).v;
-        let C25 = R.UNRESOLVED; const G25 = () => (C25 = R.globalCell(E, "emit-loop-copy!")).v;
-        let C26 = R.UNRESOLVED; const G26 = () => (C26 = R.globalCell(E, "new-block!")).v;
-        let C27 = R.UNRESOLVED; const G27 = () => (C27 = R.globalCell(E, "enter-inline-loop!")).v;
-        let C28 = R.UNRESOLVED; const G28 = () => (C28 = R.globalCell(E, "boxed-local?")).v;
-        let C29 = R.UNRESOLVED; const G29 = () => (C29 = R.globalCell(E, "emit-define-boxes!")).v;
-        let C30 = R.UNRESOLVED; const G30 = () => (C30 = R.globalCell(E, "set-form-exit!")).v;
-        let C31 = R.UNRESOLVED; const G31 = () => (C31 = R.globalCell(E, "set-form-loop-targets!")).v;
-        let C32 = R.UNRESOLVED; const G32 = () => (C32 = R.globalCell(E, "form-loop-targets")).v;
-        let C33 = R.UNRESOLVED; const G33 = () => (C33 = R.globalCell(E, "emit-statement!")).v;
-        let C34 = R.UNRESOLVED; const G34 = () => (C34 = R.globalCell(E, "cdr")).v;
-        let C35 = R.UNRESOLVED; const G35 = () => (C35 = R.globalCell(E, "switch-to!")).v;
+        let C25 = R.UNRESOLVED; const G25 = () => (C25 = R.globalCell(E, "double-partners")).v;
+        let C26 = R.UNRESOLVED; const G26 = () => (C26 = R.globalCell(E, "emit-loop-copy!")).v;
+        let C27 = R.UNRESOLVED; const G27 = () => (C27 = R.globalCell(E, "new-block!")).v;
+        let C28 = R.UNRESOLVED; const G28 = () => (C28 = R.globalCell(E, "enter-inline-loop!")).v;
+        let C29 = R.UNRESOLVED; const G29 = () => (C29 = R.globalCell(E, "boxed-local?")).v;
+        let C30 = R.UNRESOLVED; const G30 = () => (C30 = R.globalCell(E, "emit-define-boxes!")).v;
+        let C31 = R.UNRESOLVED; const G31 = () => (C31 = R.globalCell(E, "set-form-exit!")).v;
+        let C32 = R.UNRESOLVED; const G32 = () => (C32 = R.globalCell(E, "set-form-loop-targets!")).v;
+        let C33 = R.UNRESOLVED; const G33 = () => (C33 = R.globalCell(E, "form-loop-targets")).v;
+        let C34 = R.UNRESOLVED; const G34 = () => (C34 = R.globalCell(E, "emit-statement!")).v;
+        let C35 = R.UNRESOLVED; const G35 = () => (C35 = R.globalCell(E, "cdr")).v;
+        let C36 = R.UNRESOLVED; const G36 = () => (C36 = R.globalCell(E, "switch-to!")).v;
         function $S0($t0, param, value, form) { this.$t0 = $t0; this.param = param; this.value = value; this.form = form; }
         function $S1(param, value, form) { this.param = param; this.value = value; this.form = form; }
         function $S2($t7, $t8, $t9, value, form) { this.$t7 = $t7; this.$t8 = $t8; this.$t9 = $t9; this.value = value; this.form = form; }
@@ -51700,15 +51701,16 @@ export const LIBRARIES = {
         function $S18($t17, form, result, lam, name, entries, params) { this.$t17 = $t17; this.form = form; this.result = result; this.lam = lam; this.name = name; this.entries = entries; this.params = params; }
         function $S19(body, form, result, lam, name, entries, params) { this.body = body; this.form = form; this.result = result; this.lam = lam; this.name = name; this.entries = entries; this.params = params; }
         function $S20(body, doubles, form, result, lam, name, params) { this.body = body; this.doubles = doubles; this.form = form; this.result = result; this.lam = lam; this.name = name; this.params = params; }
-        function $S21(form, result, lam, name, params) { this.form = form; this.result = result; this.lam = lam; this.name = name; this.params = params; }
-        function $S22($t61, $t63, $t64) { this.$t61 = $t61; this.$t63 = $t63; this.$t64 = $t64; }
-        function $S23($t61, $t63) { this.$t61 = $t61; this.$t63 = $t63; }
-        function $S24(form, node, result) { this.form = form; this.node = node; this.result = result; }
-        function $S25(lam, form, node, result) { this.lam = lam; this.form = form; this.node = node; this.result = result; }
-        function $S26(lam, name, form, node, result) { this.lam = lam; this.name = name; this.form = form; this.node = node; this.result = result; }
-        function $S27(lam, name, params, $t11, form, result) { this.lam = lam; this.name = name; this.params = params; this.$t11 = $t11; this.form = form; this.result = result; }
-        function $S28(lam, name, params, form, result) { this.lam = lam; this.name = name; this.params = params; this.form = form; this.result = result; }
-        function $S29(lam, name, params, entries, form, result) { this.lam = lam; this.name = name; this.params = params; this.entries = entries; this.form = form; this.result = result; }
+        function $S21(body, doubles, smalls, form, result, lam, name, params) { this.body = body; this.doubles = doubles; this.smalls = smalls; this.form = form; this.result = result; this.lam = lam; this.name = name; this.params = params; }
+        function $S22(form, result, lam, name, params) { this.form = form; this.result = result; this.lam = lam; this.name = name; this.params = params; }
+        function $S23($t66, $t68, $t69) { this.$t66 = $t66; this.$t68 = $t68; this.$t69 = $t69; }
+        function $S24($t66, $t68) { this.$t66 = $t66; this.$t68 = $t68; }
+        function $S25(form, node, result) { this.form = form; this.node = node; this.result = result; }
+        function $S26(lam, form, node, result) { this.lam = lam; this.form = form; this.node = node; this.result = result; }
+        function $S27(lam, name, form, node, result) { this.lam = lam; this.name = name; this.form = form; this.node = node; this.result = result; }
+        function $S28(lam, name, params, $t11, form, result) { this.lam = lam; this.name = name; this.params = params; this.$t11 = $t11; this.form = form; this.result = result; }
+        function $S29(lam, name, params, form, result) { this.lam = lam; this.name = name; this.params = params; this.form = form; this.result = result; }
+        function $S30(lam, name, params, entries, form, result) { this.lam = lam; this.name = name; this.params = params; this.entries = entries; this.form = form; this.result = result; }
         const $fn21$i = R.compiledLambda("anonymous", E);
         const $fn21$r = { "anonymous": function ($pc, $f, $r) {
           let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, param, value, form, $fn21;
@@ -51833,32 +51835,32 @@ export const LIBRARIES = {
           $fn21[$RAW] = $fn21; $fn21[$PRIM] = $fn21$i;
           return $fn21;
         }
-        const $fn26_59$i = R.compiledLambda("anonymous", E);
-        function $mk$fn26_59(form, name, params, join) {
-          const $fn26_59 = { "anonymous": function () {
+        const $fn26_64$i = R.compiledLambda("anonymous", E);
+        function $mk$fn26_64(form, name, params, join) {
+          const $fn26_64 = { "anonymous": function () {
             let $t0, $t1;
             if (arguments.length !== 0) R.wrongArity("anonymous", 0, false, arguments.length);
             const $d = $stack.room - 10;
-            $t0 = (C27.v ?? G27());
+            $t0 = (C28.v ?? G28());
             if ($d > 0 && ($t1 = $t0?.[$RAW] ?? $t0)?.[$PRIM]) { $stack.room = $d; return $t1(form, name, params, join); } return $tailCall($t0, [form, name, params, join]);
           } }["anonymous"];
-          $fn26_59[$RAW] = $fn26_59; $fn26_59[$PRIM] = $fn26_59$i;
-          return $fn26_59;
+          $fn26_64[$RAW] = $fn26_64; $fn26_64[$PRIM] = $fn26_64$i;
+          return $fn26_64;
         }
-        const $fn26_62_0$i = R.compiledLambda("anonymous", E);
-        const $fn26_62_0$r = { "anonymous": function ($pc, $f, $r) {
-          let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, param, form, $fn26_62_0;
-          ({ $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, param, form, $fn26_62_0 } = $f);
+        const $fn26_67_0$i = R.compiledLambda("anonymous", E);
+        const $fn26_67_0$r = { "anonymous": function ($pc, $f, $r) {
+          let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, param, form, $fn26_67_0;
+          ({ $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, param, form, $fn26_67_0 } = $f);
           const $d = $stack.room - 34;
           for (;;) switch ($pc) {
               case 0:
-                $t0 = (C28.v ?? G28());
+                $t0 = (C29.v ?? G29());
                 if (typeof $t0 !== 'function') $notProc($t0);
                 $t1 = $t0[$RAW];
                 $stack.room = $d;
                 $t2 = $t1 === undefined ? ($t0[$PRIM] ? $t0(form, param) : $foreign($t0, [form, param])) : $t1(form, param);
                 while ($t2 instanceof $TailCall) { $stack.room = $d; $t2 = $step($t2); }
-                if ($t2 === $UNWIND) { R.reify($fn26_62_0$r, 1, new $S5(param, form)); return $UNWIND; }
+                if ($t2 === $UNWIND) { R.reify($fn26_67_0$r, 1, new $S5(param, form)); return $UNWIND; }
                 $r = $t2;
                 $pc = 1; continue;
               case 1:
@@ -51872,7 +51874,7 @@ export const LIBRARIES = {
                 $stack.room = $d;
                 $t11 = $t10 === undefined ? ($t9[$PRIM] ? $t9($t8) : $foreign($t9, [$t8])) : $t10($t8);
                 while ($t11 instanceof $TailCall) { $stack.room = $d; $t11 = $step($t11); }
-                if ($t11 === $UNWIND) { R.reify($fn26_62_0$r, 3, new $S7($t3, $t4, param, form)); return $UNWIND; }
+                if ($t11 === $UNWIND) { R.reify($fn26_67_0$r, 3, new $S7($t3, $t4, param, form)); return $UNWIND; }
                 $r = $t11;
                 $pc = 3; continue;
               case 3:
@@ -51885,7 +51887,7 @@ export const LIBRARIES = {
                 $stack.room = $d;
                 $t16 = $t15 === undefined ? ($t14[$PRIM] ? $t14(form, param) : $foreign($t14, [form, param])) : $t15(form, param);
                 while ($t16 instanceof $TailCall) { $stack.room = $d; $t16 = $step($t16); }
-                if ($t16 === $UNWIND) { R.reify($fn26_62_0$r, 4, new $S8($t3, $t4, $t11, $t12, $t13, form)); return $UNWIND; }
+                if ($t16 === $UNWIND) { R.reify($fn26_67_0$r, 4, new $S8($t3, $t4, $t11, $t12, $t13, form)); return $UNWIND; }
                 $r = $t16;
                 $pc = 4; continue;
               case 4:
@@ -51896,7 +51898,7 @@ export const LIBRARIES = {
                 $stack.room = $d;
                 $t19 = $t18 === undefined ? ($t17[$PRIM] ? $t17($t13, $t16, "]") : $foreign($t17, [$t13, $t16, "]"])) : $t18($t13, $t16, "]");
                 while ($t19 instanceof $TailCall) { $stack.room = $d; $t19 = $step($t19); }
-                if ($t19 === $UNWIND) { R.reify($fn26_62_0$r, 5, new $S9($t3, $t4, $t11, form)); return $UNWIND; }
+                if ($t19 === $UNWIND) { R.reify($fn26_67_0$r, 5, new $S9($t3, $t4, $t11, form)); return $UNWIND; }
                 $r = $t19;
                 $pc = 5; continue;
               case 5:
@@ -51907,7 +51909,7 @@ export const LIBRARIES = {
                 $stack.room = $d;
                 $t22 = $t21 === undefined ? ($t20[$PRIM] ? $t20(K[3], $t11, $t19) : $foreign($t20, [K[3], $t11, $t19])) : $t21(K[3], $t11, $t19);
                 while ($t22 instanceof $TailCall) { $stack.room = $d; $t22 = $step($t22); }
-                if ($t22 === $UNWIND) { R.reify($fn26_62_0$r, 6, new $S10($t3, form)); return $UNWIND; }
+                if ($t22 === $UNWIND) { R.reify($fn26_67_0$r, 6, new $S10($t3, form)); return $UNWIND; }
                 $r = $t22;
                 $pc = 6; continue;
               case 6:
@@ -51924,27 +51926,27 @@ export const LIBRARIES = {
                 $stack.room = $d;
                 $t8 = $t7 === undefined ? ($t6[$PRIM] ? $t6(form, param) : $foreign($t6, [form, param])) : $t7(form, param);
                 while ($t8 instanceof $TailCall) { $stack.room = $d; $t8 = $step($t8); }
-                if ($t8 === $UNWIND) { R.reify($fn26_62_0$r, 2, new $S6($t3, $t4, $t5, param, form)); return $UNWIND; }
+                if ($t8 === $UNWIND) { R.reify($fn26_67_0$r, 2, new $S6($t3, $t4, $t5, param, form)); return $UNWIND; }
                 $r = $t8;
                 $pc = 2; continue;
               case 8:
                 return undefined;
-              default: throw new Error('$fn26_62_0$r: bad resume point ' + $pc);
+              default: throw new Error('$fn26_67_0$r: bad resume point ' + $pc);
           }
         } }["anonymous"];
-        function $mk$fn26_62_0(form) {
-          const $fn26_62_0 = { "anonymous": function (param) {
+        function $mk$fn26_67_0(form) {
+          const $fn26_67_0 = { "anonymous": function (param) {
             let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24;
             if (arguments.length !== 1) R.wrongArity("anonymous", 1, false, arguments.length);
             const $d = $stack.room - 34;
-            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn26_62_0, [param]);
-            $t0 = (C28.v ?? G28());
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn26_67_0, [param]);
+            $t0 = (C29.v ?? G29());
             if (typeof $t0 !== 'function') $notProc($t0);
             $t1 = $t0[$RAW];
             $stack.room = $d;
             $t2 = $t1 === undefined ? ($t0[$PRIM] ? $t0(form, param) : $foreign($t0, [form, param])) : $t1(form, param);
             while ($t2 instanceof $TailCall) { $stack.room = $d; $t2 = $step($t2); }
-            if ($t2 === $UNWIND) { R.reify($fn26_62_0$r, 1, new $S5(param, form)); return $UNWIND; }
+            if ($t2 === $UNWIND) { R.reify($fn26_67_0$r, 1, new $S5(param, form)); return $UNWIND; }
             if ($t2 !== false) {
               $t3 = (C9.v ?? G9());
               $t4 = (C10.v ?? G10());
@@ -51955,14 +51957,14 @@ export const LIBRARIES = {
               $stack.room = $d;
               $t8 = $t7 === undefined ? ($t6[$PRIM] ? $t6(form, param) : $foreign($t6, [form, param])) : $t7(form, param);
               while ($t8 instanceof $TailCall) { $stack.room = $d; $t8 = $step($t8); }
-              if ($t8 === $UNWIND) { R.reify($fn26_62_0$r, 2, new $S6($t3, $t4, $t5, param, form)); return $UNWIND; }
+              if ($t8 === $UNWIND) { R.reify($fn26_67_0$r, 2, new $S6($t3, $t4, $t5, param, form)); return $UNWIND; }
               $t9 = $t5;
               if (typeof $t9 !== 'function') $notProc($t9);
               $t10 = $t9[$RAW];
               $stack.room = $d;
               $t11 = $t10 === undefined ? ($t9[$PRIM] ? $t9($t8) : $foreign($t9, [$t8])) : $t10($t8);
               while ($t11 instanceof $TailCall) { $stack.room = $d; $t11 = $step($t11); }
-              if ($t11 === $UNWIND) { R.reify($fn26_62_0$r, 3, new $S7($t3, $t4, param, form)); return $UNWIND; }
+              if ($t11 === $UNWIND) { R.reify($fn26_67_0$r, 3, new $S7($t3, $t4, param, form)); return $UNWIND; }
               $t12 = (C11.v ?? G11());
               $t13 = "[";
               $t14 = (C8.v ?? G8());
@@ -51971,58 +51973,58 @@ export const LIBRARIES = {
               $stack.room = $d;
               $t16 = $t15 === undefined ? ($t14[$PRIM] ? $t14(form, param) : $foreign($t14, [form, param])) : $t15(form, param);
               while ($t16 instanceof $TailCall) { $stack.room = $d; $t16 = $step($t16); }
-              if ($t16 === $UNWIND) { R.reify($fn26_62_0$r, 4, new $S8($t3, $t4, $t11, $t12, $t13, form)); return $UNWIND; }
+              if ($t16 === $UNWIND) { R.reify($fn26_67_0$r, 4, new $S8($t3, $t4, $t11, $t12, $t13, form)); return $UNWIND; }
               $t17 = $t12;
               if (typeof $t17 !== 'function') $notProc($t17);
               $t18 = $t17[$RAW];
               $stack.room = $d;
               $t19 = $t18 === undefined ? ($t17[$PRIM] ? $t17($t13, $t16, "]") : $foreign($t17, [$t13, $t16, "]"])) : $t18($t13, $t16, "]");
               while ($t19 instanceof $TailCall) { $stack.room = $d; $t19 = $step($t19); }
-              if ($t19 === $UNWIND) { R.reify($fn26_62_0$r, 5, new $S9($t3, $t4, $t11, form)); return $UNWIND; }
+              if ($t19 === $UNWIND) { R.reify($fn26_67_0$r, 5, new $S9($t3, $t4, $t11, form)); return $UNWIND; }
               $t20 = $t4;
               if (typeof $t20 !== 'function') $notProc($t20);
               $t21 = $t20[$RAW];
               $stack.room = $d;
               $t22 = $t21 === undefined ? ($t20[$PRIM] ? $t20(K[2], $t11, $t19) : $foreign($t20, [K[2], $t11, $t19])) : $t21(K[2], $t11, $t19);
               while ($t22 instanceof $TailCall) { $stack.room = $d; $t22 = $step($t22); }
-              if ($t22 === $UNWIND) { R.reify($fn26_62_0$r, 6, new $S10($t3, form)); return $UNWIND; }
+              if ($t22 === $UNWIND) { R.reify($fn26_67_0$r, 6, new $S10($t3, form)); return $UNWIND; }
               $t23 = $t3;
               if ($d > 0 && ($t24 = $t23?.[$RAW] ?? $t23)?.[$PRIM]) { $stack.room = $d; return $t24(form, $t22); } return $tailCall($t23, [form, $t22]);
             } else {
               return undefined;
             }
           } }["anonymous"];
-          $fn26_62_0[$RAW] = $fn26_62_0; $fn26_62_0[$PRIM] = $fn26_62_0$i;
-          return $fn26_62_0;
+          $fn26_67_0[$RAW] = $fn26_67_0; $fn26_67_0[$PRIM] = $fn26_67_0$i;
+          return $fn26_67_0;
         }
-        const $fn26_62$i = R.compiledLambda("anonymous", E);
-        const $fn26_62$r = { "anonymous": function ($pc, $f, $r) {
-          let $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25, $t26, $t27, $t28, $t29, $t30, $t31, $t32, $t33, $t34, $t35, $t36, $t37, $t38, $t39, $t40, $t41, $t42, $t43, $t44, $t45, $t46, $t47, $t48, $t49, $t50, target, leave, form, params, lam, result, outer_exit, join, $fn26_62;
-          ({ $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25, $t26, $t27, $t28, $t29, $t30, $t31, $t32, $t33, $t34, $t35, $t36, $t37, $t38, $t39, $t40, $t41, $t42, $t43, $t44, $t45, $t46, $t47, $t48, $t49, $t50, target, leave, form, params, lam, result, outer_exit, join, $fn26_62 } = $f);
+        const $fn26_67$i = R.compiledLambda("anonymous", E);
+        const $fn26_67$r = { "anonymous": function ($pc, $f, $r) {
+          let $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25, $t26, $t27, $t28, $t29, $t30, $t31, $t32, $t33, $t34, $t35, $t36, $t37, $t38, $t39, $t40, $t41, $t42, $t43, $t44, $t45, $t46, $t47, $t48, $t49, $t50, target, leave, form, params, lam, result, outer_exit, join, $fn26_67;
+          ({ $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25, $t26, $t27, $t28, $t29, $t30, $t31, $t32, $t33, $t34, $t35, $t36, $t37, $t38, $t39, $t40, $t41, $t42, $t43, $t44, $t45, $t46, $t47, $t48, $t49, $t50, target, leave, form, params, lam, result, outer_exit, join, $fn26_67 } = $f);
           const $d = $stack.room - 60;
           for (;;) switch ($pc) {
               case 0:
-                $t1 = $mk$fn26_62_0(form);
+                $t1 = $mk$fn26_67_0(form);
                 $t2 = (C6.v ?? G6());
                 if (typeof $t2 !== 'function') $notProc($t2);
                 $t3 = $t2[$RAW];
                 $stack.room = $d;
                 $t4 = $t3 === undefined ? ($t2[$PRIM] ? $t2($t1, params) : $foreign($t2, [$t1, params])) : $t3($t1, params);
                 while ($t4 instanceof $TailCall) { $stack.room = $d; $t4 = $step($t4); }
-                if ($t4 === $UNWIND) { R.reify($fn26_62$r, 1, new $S11(target, leave, form, lam, result, outer_exit, join)); return $UNWIND; }
+                if ($t4 === $UNWIND) { R.reify($fn26_67$r, 1, new $S11(target, leave, form, lam, result, outer_exit, join)); return $UNWIND; }
                 $r = $t4;
                 $pc = 1; continue;
               case 1:
                 $t4 = $r;
                 $t4;
-                $t5 = (C29.v ?? G29());
+                $t5 = (C30.v ?? G30());
                 $t6 = (C18.v ?? G18());
                 if (typeof $t6 !== 'function') $notProc($t6);
                 $t7 = $t6[$RAW];
                 $stack.room = $d;
                 $t8 = $t7 === undefined ? ($t6[$PRIM] ? $t6(lam) : $foreign($t6, [lam])) : $t7(lam);
                 while ($t8 instanceof $TailCall) { $stack.room = $d; $t8 = $step($t8); }
-                if ($t8 === $UNWIND) { R.reify($fn26_62$r, 2, new $S12($t5, target, leave, form, lam, result, outer_exit, join)); return $UNWIND; }
+                if ($t8 === $UNWIND) { R.reify($fn26_67$r, 2, new $S12($t5, target, leave, form, lam, result, outer_exit, join)); return $UNWIND; }
                 $r = $t8;
                 $pc = 2; continue;
               case 2:
@@ -52033,7 +52035,7 @@ export const LIBRARIES = {
                 $stack.room = $d;
                 $t11 = $t10 === undefined ? ($t9[$PRIM] ? $t9(form, $t8) : $foreign($t9, [form, $t8])) : $t10(form, $t8);
                 while ($t11 instanceof $TailCall) { $stack.room = $d; $t11 = $step($t11); }
-                if ($t11 === $UNWIND) { R.reify($fn26_62$r, 3, new $S11(target, leave, form, lam, result, outer_exit, join)); return $UNWIND; }
+                if ($t11 === $UNWIND) { R.reify($fn26_67$r, 3, new $S11(target, leave, form, lam, result, outer_exit, join)); return $UNWIND; }
                 $r = $t11;
                 $pc = 3; continue;
               case 3:
@@ -52048,19 +52050,19 @@ export const LIBRARIES = {
                 $stack.room = $d;
                 $t28 = $t27 === undefined ? ($t26[$PRIM] ? $t26(form, $t25) : $foreign($t26, [form, $t25])) : $t27(form, $t25);
                 while ($t28 instanceof $TailCall) { $stack.room = $d; $t28 = $step($t28); }
-                if ($t28 === $UNWIND) { R.reify($fn26_62$r, 5, new $S14(form, outer_exit, join)); return $UNWIND; }
+                if ($t28 === $UNWIND) { R.reify($fn26_67$r, 5, new $S14(form, outer_exit, join)); return $UNWIND; }
                 $r = $t28;
                 $pc = 5; continue;
               case 5:
                 $t28 = $r;
                 $t28;
-                $t29 = (C31.v ?? G31());
-                $t30 = (C32.v ?? G32());
+                $t29 = (C32.v ?? G32());
+                $t30 = (C33.v ?? G33());
                 $t31 = $t30?.[$READS] === "loop-targets" && form instanceof $t30[$RTYPE] ? (($t32 = form["loop-targets"]), typeof $t32 === 'number' ? R.storedToScheme(form, "loop-targets", $t32) : $t32) : R.callBinding($t30, [form]);
-                $t33 = $t31 instanceof R.Cons ? ($t31.cdr) : R.callBinding((C34.v ?? G34()), [$t31]);
+                $t33 = $t31 instanceof R.Cons ? ($t31.cdr) : R.callBinding((C35.v ?? G35()), [$t31]);
                 $t34 = $t29?.[$WRITES] === "loop-targets" && form instanceof $t29[$RTYPE] ? (form["loop-targets"] = $t33, (typeof $t33 === 'number' || $t33 instanceof R.Flonum) && R.noteSchemeStore(form, "loop-targets", $t33), undefined) : R.callBinding($t29, [form, $t33]);
                 $t34;
-                $t35 = (C30.v ?? G30());
+                $t35 = (C31.v ?? G31());
                 $t36 = $t35?.[$WRITES] === "exit" && form instanceof $t35[$RTYPE] ? (form["exit"] = outer_exit, (typeof outer_exit === 'number' || outer_exit instanceof R.Flonum) && R.noteSchemeStore(form, "exit", outer_exit), undefined) : R.callBinding($t35, [form, outer_exit]);
                 $t36;
                 $t37 = (C14.v ?? G14());
@@ -52069,7 +52071,7 @@ export const LIBRARIES = {
                 $stack.room = $d;
                 $t39 = $t38 === undefined ? ($t37[$PRIM] ? $t37(form) : $foreign($t37, [form])) : $t38(form);
                 while ($t39 instanceof $TailCall) { $stack.room = $d; $t39 = $step($t39); }
-                if ($t39 === $UNWIND) { R.reify($fn26_62$r, 6, new $S15(form, join)); return $UNWIND; }
+                if ($t39 === $UNWIND) { R.reify($fn26_67$r, 6, new $S15(form, join)); return $UNWIND; }
                 $r = $t39;
                 $pc = 6; continue;
               case 6:
@@ -52084,7 +52086,7 @@ export const LIBRARIES = {
                 $stack.room = $d;
                 $t48 = $t47 === undefined ? ($t46[$PRIM] ? $t46(form, $t45) : $foreign($t46, [form, $t45])) : $t47(form, $t45);
                 while ($t48 instanceof $TailCall) { $stack.room = $d; $t48 = $step($t48); }
-                if ($t48 === $UNWIND) { R.reify($fn26_62$r, 8, new $S15(form, join)); return $UNWIND; }
+                if ($t48 === $UNWIND) { R.reify($fn26_67$r, 8, new $S15(form, join)); return $UNWIND; }
                 $r = $t48;
                 $pc = 8; continue;
               case 8:
@@ -52092,7 +52094,7 @@ export const LIBRARIES = {
                 $t41 = $t48;
                 $pc = 14; continue;
               case 9:
-                $t13 = (C30.v ?? G30());
+                $t13 = (C31.v ?? G31());
                 $t14 = (new R.Cons(result, leave));
                 $t15 = $t13?.[$WRITES] === "exit" && form instanceof $t13[$RTYPE] ? (form["exit"] = $t14, (typeof $t14 === 'number' || $t14 instanceof R.Flonum) && R.noteSchemeStore(form, "exit", $t14), undefined) : R.callBinding($t13, [form, $t14]);
                 $t12 = $t15;
@@ -52102,20 +52104,20 @@ export const LIBRARIES = {
                 $pc = 11; continue;
               case 11:
                 $t12;
-                $t16 = (C31.v ?? G31());
-                $t17 = (C32.v ?? G32());
+                $t16 = (C32.v ?? G32());
+                $t17 = (C33.v ?? G33());
                 $t18 = $t17?.[$READS] === "loop-targets" && form instanceof $t17[$RTYPE] ? (($t19 = form["loop-targets"]), typeof $t19 === 'number' ? R.storedToScheme(form, "loop-targets", $t19) : $t19) : R.callBinding($t17, [form]);
                 $t20 = (new R.Cons(target, $t18));
                 $t21 = $t16?.[$WRITES] === "loop-targets" && form instanceof $t16[$RTYPE] ? (form["loop-targets"] = $t20, (typeof $t20 === 'number' || $t20 instanceof R.Flonum) && R.noteSchemeStore(form, "loop-targets", $t20), undefined) : R.callBinding($t16, [form, $t20]);
                 $t21;
-                $t22 = (C33.v ?? G33());
+                $t22 = (C34.v ?? G34());
                 $t23 = (C18.v ?? G18());
                 if (typeof $t23 !== 'function') $notProc($t23);
                 $t24 = $t23[$RAW];
                 $stack.room = $d;
                 $t25 = $t24 === undefined ? ($t23[$PRIM] ? $t23(lam) : $foreign($t23, [lam])) : $t24(lam);
                 while ($t25 instanceof $TailCall) { $stack.room = $d; $t25 = $step($t25); }
-                if ($t25 === $UNWIND) { R.reify($fn26_62$r, 4, new $S13($t22, form, outer_exit, join)); return $UNWIND; }
+                if ($t25 === $UNWIND) { R.reify($fn26_67$r, 4, new $S13($t22, form, outer_exit, join)); return $UNWIND; }
                 $r = $t25;
                 $pc = 4; continue;
               case 12:
@@ -52126,7 +52128,7 @@ export const LIBRARIES = {
                 $stack.room = $d;
                 $t45 = $t44 === undefined ? ($t43[$PRIM] ? $t43(K[5]) : $foreign($t43, [K[5]])) : $t44(K[5]);
                 while ($t45 instanceof $TailCall) { $stack.room = $d; $t45 = $step($t45); }
-                if ($t45 === $UNWIND) { R.reify($fn26_62$r, 7, new $S16($t42, form, join)); return $UNWIND; }
+                if ($t45 === $UNWIND) { R.reify($fn26_67$r, 7, new $S16($t42, form, join)); return $UNWIND; }
                 $r = $t45;
                 $pc = 7; continue;
               case 13:
@@ -52136,46 +52138,46 @@ export const LIBRARIES = {
                 $t41;
                 if (join !== false) { $pc = 15; continue; } $pc = 16; continue;
               case 15:
-                $t49 = (C35.v ?? G35());
+                $t49 = (C36.v ?? G36());
                 return $tailCall($t49, [form, join]);
               case 16:
                 return undefined;
-              default: throw new Error('$fn26_62$r: bad resume point ' + $pc);
+              default: throw new Error('$fn26_67$r: bad resume point ' + $pc);
           }
         } }["anonymous"];
-        function $mk$fn26_62(form, params, lam, result, outer_exit, join) {
-          const $fn26_62 = { "anonymous": function (target, leave) {
+        function $mk$fn26_67(form, params, lam, result, outer_exit, join) {
+          const $fn26_67 = { "anonymous": function (target, leave) {
             let $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25, $t26, $t27, $t28, $t29, $t30, $t31, $t32, $t33, $t34, $t35, $t36, $t37, $t38, $t39, $t40, $t41, $t42, $t43, $t44, $t45, $t46, $t47, $t48, $t49, $t50;
             if (arguments.length !== 2) R.wrongArity("anonymous", 2, false, arguments.length);
             const $d = $stack.room - 60;
-            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn26_62, [target, leave]);
-            $t1 = $mk$fn26_62_0(form);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn26_67, [target, leave]);
+            $t1 = $mk$fn26_67_0(form);
             $t2 = (C6.v ?? G6());
             if (typeof $t2 !== 'function') $notProc($t2);
             $t3 = $t2[$RAW];
             $stack.room = $d;
             $t4 = $t3 === undefined ? ($t2[$PRIM] ? $t2($t1, params) : $foreign($t2, [$t1, params])) : $t3($t1, params);
             while ($t4 instanceof $TailCall) { $stack.room = $d; $t4 = $step($t4); }
-            if ($t4 === $UNWIND) { R.reify($fn26_62$r, 1, new $S11(target, leave, form, lam, result, outer_exit, join)); return $UNWIND; }
+            if ($t4 === $UNWIND) { R.reify($fn26_67$r, 1, new $S11(target, leave, form, lam, result, outer_exit, join)); return $UNWIND; }
             $t4;
-            $t5 = (C29.v ?? G29());
+            $t5 = (C30.v ?? G30());
             $t6 = (C18.v ?? G18());
             if (typeof $t6 !== 'function') $notProc($t6);
             $t7 = $t6[$RAW];
             $stack.room = $d;
             $t8 = $t7 === undefined ? ($t6[$PRIM] ? $t6(lam) : $foreign($t6, [lam])) : $t7(lam);
             while ($t8 instanceof $TailCall) { $stack.room = $d; $t8 = $step($t8); }
-            if ($t8 === $UNWIND) { R.reify($fn26_62$r, 2, new $S12($t5, target, leave, form, lam, result, outer_exit, join)); return $UNWIND; }
+            if ($t8 === $UNWIND) { R.reify($fn26_67$r, 2, new $S12($t5, target, leave, form, lam, result, outer_exit, join)); return $UNWIND; }
             $t9 = $t5;
             if (typeof $t9 !== 'function') $notProc($t9);
             $t10 = $t9[$RAW];
             $stack.room = $d;
             $t11 = $t10 === undefined ? ($t9[$PRIM] ? $t9(form, $t8) : $foreign($t9, [form, $t8])) : $t10(form, $t8);
             while ($t11 instanceof $TailCall) { $stack.room = $d; $t11 = $step($t11); }
-            if ($t11 === $UNWIND) { R.reify($fn26_62$r, 3, new $S11(target, leave, form, lam, result, outer_exit, join)); return $UNWIND; }
+            if ($t11 === $UNWIND) { R.reify($fn26_67$r, 3, new $S11(target, leave, form, lam, result, outer_exit, join)); return $UNWIND; }
             $t11;
             if (result !== false) {
-              $t13 = (C30.v ?? G30());
+              $t13 = (C31.v ?? G31());
               $t14 = (new R.Cons(result, leave));
               $t15 = $t13?.[$WRITES] === "exit" && form instanceof $t13[$RTYPE] ? (form["exit"] = $t14, (typeof $t14 === 'number' || $t14 instanceof R.Flonum) && R.noteSchemeStore(form, "exit", $t14), undefined) : R.callBinding($t13, [form, $t14]);
               $t12 = $t15;
@@ -52183,35 +52185,35 @@ export const LIBRARIES = {
               $t12 = undefined;
             }
             $t12;
-            $t16 = (C31.v ?? G31());
-            $t17 = (C32.v ?? G32());
+            $t16 = (C32.v ?? G32());
+            $t17 = (C33.v ?? G33());
             $t18 = $t17?.[$READS] === "loop-targets" && form instanceof $t17[$RTYPE] ? (($t19 = form["loop-targets"]), typeof $t19 === 'number' ? R.storedToScheme(form, "loop-targets", $t19) : $t19) : R.callBinding($t17, [form]);
             $t20 = (new R.Cons(target, $t18));
             $t21 = $t16?.[$WRITES] === "loop-targets" && form instanceof $t16[$RTYPE] ? (form["loop-targets"] = $t20, (typeof $t20 === 'number' || $t20 instanceof R.Flonum) && R.noteSchemeStore(form, "loop-targets", $t20), undefined) : R.callBinding($t16, [form, $t20]);
             $t21;
-            $t22 = (C33.v ?? G33());
+            $t22 = (C34.v ?? G34());
             $t23 = (C18.v ?? G18());
             if (typeof $t23 !== 'function') $notProc($t23);
             $t24 = $t23[$RAW];
             $stack.room = $d;
             $t25 = $t24 === undefined ? ($t23[$PRIM] ? $t23(lam) : $foreign($t23, [lam])) : $t24(lam);
             while ($t25 instanceof $TailCall) { $stack.room = $d; $t25 = $step($t25); }
-            if ($t25 === $UNWIND) { R.reify($fn26_62$r, 4, new $S13($t22, form, outer_exit, join)); return $UNWIND; }
+            if ($t25 === $UNWIND) { R.reify($fn26_67$r, 4, new $S13($t22, form, outer_exit, join)); return $UNWIND; }
             $t26 = $t22;
             if (typeof $t26 !== 'function') $notProc($t26);
             $t27 = $t26[$RAW];
             $stack.room = $d;
             $t28 = $t27 === undefined ? ($t26[$PRIM] ? $t26(form, $t25) : $foreign($t26, [form, $t25])) : $t27(form, $t25);
             while ($t28 instanceof $TailCall) { $stack.room = $d; $t28 = $step($t28); }
-            if ($t28 === $UNWIND) { R.reify($fn26_62$r, 5, new $S14(form, outer_exit, join)); return $UNWIND; }
+            if ($t28 === $UNWIND) { R.reify($fn26_67$r, 5, new $S14(form, outer_exit, join)); return $UNWIND; }
             $t28;
-            $t29 = (C31.v ?? G31());
-            $t30 = (C32.v ?? G32());
+            $t29 = (C32.v ?? G32());
+            $t30 = (C33.v ?? G33());
             $t31 = $t30?.[$READS] === "loop-targets" && form instanceof $t30[$RTYPE] ? (($t32 = form["loop-targets"]), typeof $t32 === 'number' ? R.storedToScheme(form, "loop-targets", $t32) : $t32) : R.callBinding($t30, [form]);
-            $t33 = $t31 instanceof R.Cons ? ($t31.cdr) : R.callBinding((C34.v ?? G34()), [$t31]);
+            $t33 = $t31 instanceof R.Cons ? ($t31.cdr) : R.callBinding((C35.v ?? G35()), [$t31]);
             $t34 = $t29?.[$WRITES] === "loop-targets" && form instanceof $t29[$RTYPE] ? (form["loop-targets"] = $t33, (typeof $t33 === 'number' || $t33 instanceof R.Flonum) && R.noteSchemeStore(form, "loop-targets", $t33), undefined) : R.callBinding($t29, [form, $t33]);
             $t34;
-            $t35 = (C30.v ?? G30());
+            $t35 = (C31.v ?? G31());
             $t36 = $t35?.[$WRITES] === "exit" && form instanceof $t35[$RTYPE] ? (form["exit"] = outer_exit, (typeof outer_exit === 'number' || outer_exit instanceof R.Flonum) && R.noteSchemeStore(form, "exit", outer_exit), undefined) : R.callBinding($t35, [form, outer_exit]);
             $t36;
             $t37 = (C14.v ?? G14());
@@ -52220,7 +52222,7 @@ export const LIBRARIES = {
             $stack.room = $d;
             $t39 = $t38 === undefined ? ($t37[$PRIM] ? $t37(form) : $foreign($t37, [form])) : $t38(form);
             while ($t39 instanceof $TailCall) { $stack.room = $d; $t39 = $step($t39); }
-            if ($t39 === $UNWIND) { R.reify($fn26_62$r, 6, new $S15(form, join)); return $UNWIND; }
+            if ($t39 === $UNWIND) { R.reify($fn26_67$r, 6, new $S15(form, join)); return $UNWIND; }
             $t40 = ($t39 === false);
             if ($t40 !== false) {
               $t42 = (C9.v ?? G9());
@@ -52230,34 +52232,34 @@ export const LIBRARIES = {
               $stack.room = $d;
               $t45 = $t44 === undefined ? ($t43[$PRIM] ? $t43(K[4]) : $foreign($t43, [K[4]])) : $t44(K[4]);
               while ($t45 instanceof $TailCall) { $stack.room = $d; $t45 = $step($t45); }
-              if ($t45 === $UNWIND) { R.reify($fn26_62$r, 7, new $S16($t42, form, join)); return $UNWIND; }
+              if ($t45 === $UNWIND) { R.reify($fn26_67$r, 7, new $S16($t42, form, join)); return $UNWIND; }
               $t46 = $t42;
               if (typeof $t46 !== 'function') $notProc($t46);
               $t47 = $t46[$RAW];
               $stack.room = $d;
               $t48 = $t47 === undefined ? ($t46[$PRIM] ? $t46(form, $t45) : $foreign($t46, [form, $t45])) : $t47(form, $t45);
               while ($t48 instanceof $TailCall) { $stack.room = $d; $t48 = $step($t48); }
-              if ($t48 === $UNWIND) { R.reify($fn26_62$r, 8, new $S15(form, join)); return $UNWIND; }
+              if ($t48 === $UNWIND) { R.reify($fn26_67$r, 8, new $S15(form, join)); return $UNWIND; }
               $t41 = $t48;
             } else {
               $t41 = undefined;
             }
             $t41;
             if (join !== false) {
-              $t49 = (C35.v ?? G35());
+              $t49 = (C36.v ?? G36());
               if ($d > 0 && ($t50 = $t49?.[$RAW] ?? $t49)?.[$PRIM]) { $stack.room = $d; return $t50(form, join); } return $tailCall($t49, [form, join]);
             } else {
               return undefined;
             }
           } }["anonymous"];
-          $fn26_62[$RAW] = $fn26_62; $fn26_62[$PRIM] = $fn26_62$i;
-          return $fn26_62;
+          $fn26_67[$RAW] = $fn26_67; $fn26_67[$PRIM] = $fn26_67$i;
+          return $fn26_67;
         }
         const $fn26$i = R.compiledLambda("anonymous", E);
         const $fn26$r = { "anonymous": function ($pc, $f, $r) {
-          let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, body, $t25, $t26, $t27, doubles, $t28, $t29, $t30, $t31, $t32, $t33, $t34, $t35, $t36, $t37, smalls, $t38, $t39, $t40, x, $t41, $t42, $t43, $t44, $t45, $t46, $t47, $t48, $t49, $t50, $t51, $t52, $t53, $t54, $t55, join, $t56, $t57, $t58, outer_exit, $t60, _cwv0, $t61, $t63, $t64, $t65, $t66, $t67, $t68, $t69, $t70, $t71, $t72, form, result, lam, name, entries, params, $fn26;
-          ({ $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, body, $t25, $t26, $t27, doubles, $t28, $t29, $t30, $t31, $t32, $t33, $t34, $t35, $t36, $t37, smalls, $t38, $t39, $t40, x, $t41, $t42, $t43, $t44, $t45, $t46, $t47, $t48, $t49, $t50, $t51, $t52, $t53, $t54, $t55, join, $t56, $t57, $t58, outer_exit, $t60, _cwv0, $t61, $t63, $t64, $t65, $t66, $t67, $t68, $t69, $t70, $t71, $t72, form, result, lam, name, entries, params, $fn26 } = $f);
-          const $d = $stack.room - 86;
+          let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, body, $t25, $t26, $t27, doubles, $t28, $t29, $t30, $t31, $t32, $t33, $t34, $t35, $t36, $t37, smalls, $t38, $t39, $t40, reals, $t41, $t42, $t43, $t44, $t45, x, $t46, $t47, $t48, $t49, $t50, $t51, $t52, $t53, $t54, $t55, $t56, $t57, $t58, $t59, $t60, join, $t61, $t62, $t63, outer_exit, $t65, _cwv0, $t66, $t68, $t69, $t70, $t71, $t72, $t73, $t74, $t75, $t76, $t77, form, result, lam, name, entries, params, $fn26;
+          ({ $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, body, $t25, $t26, $t27, doubles, $t28, $t29, $t30, $t31, $t32, $t33, $t34, $t35, $t36, $t37, smalls, $t38, $t39, $t40, reals, $t41, $t42, $t43, $t44, $t45, x, $t46, $t47, $t48, $t49, $t50, $t51, $t52, $t53, $t54, $t55, $t56, $t57, $t58, $t59, $t60, join, $t61, $t62, $t63, outer_exit, $t65, _cwv0, $t66, $t68, $t69, $t70, $t71, $t72, $t73, $t74, $t75, $t76, $t77, form, result, lam, name, entries, params, $fn26 } = $f);
+          const $d = $stack.room - 92;
           for (;;) switch ($pc) {
               case 0:
                 $t0 = (C14.v ?? G14());
@@ -52272,11 +52274,11 @@ export const LIBRARIES = {
               case 1:
                 $t2 = $r;
                 $t3 = ($t2 === false);
-                if ($t3 !== false) { $pc = 14; continue; } $pc = 15; continue;
+                if ($t3 !== false) { $pc = 15; continue; } $pc = 16; continue;
               case 2:
                 $t14 = $r;
                 $t15 = ($t14 === false);
-                if ($t15 !== false) { $pc = 23; continue; } $pc = 24; continue;
+                if ($t15 !== false) { $pc = 24; continue; } $pc = 25; continue;
               case 3:
                 $t20 = $r;
                 $t21 = $t17;
@@ -52291,7 +52293,7 @@ export const LIBRARIES = {
               case 4:
                 $t23 = $r;
                 $t16 = $t23;
-                $pc = 25; continue;
+                $pc = 26; continue;
               case 5:
                 $t27 = $r;
                 body = $t27;
@@ -52309,63 +52311,66 @@ export const LIBRARIES = {
                 $pc = 6; continue;
               case 6:
                 $t33 = $r;
-                if ($t33 !== false) { $pc = 29; continue; } $pc = 30; continue;
+                if ($t33 !== false) { $pc = 30; continue; } $pc = 31; continue;
               case 7:
                 $t37 = $r;
                 $t34 = $t37;
-                $pc = 31; continue;
+                $pc = 32; continue;
               case 8:
                 $t40 = $r;
                 smalls = $t40;
                 $t41 = (doubles instanceof R.Cons);
-                x = $t41;
-                if (x !== false) { $pc = 32; continue; } $pc = 33; continue;
+                if ($t41 !== false) { $pc = 33; continue; } $pc = 34; continue;
               case 9:
-                $t47 = $r;
-                $t44 = $t47;
-                $pc = 37; continue;
+                $t45 = $r;
+                $t42 = $t45;
+                $pc = 35; continue;
               case 10:
-                $t51 = $r;
-                if ($t51 !== false) { $pc = 41; continue; } $pc = 42; continue;
+                $t52 = $r;
+                $t49 = $t52;
+                $pc = 41; continue;
               case 11:
-                $t55 = $r;
-                $t52 = $t55;
-                $pc = 43; continue;
+                $t56 = $r;
+                if ($t56 !== false) { $pc = 45; continue; } $pc = 46; continue;
               case 12:
-                $t67 = $r;
-                $t68 = $t64;
-                if (typeof $t68 !== 'function') $notProc($t68);
-                $t69 = $t68[$RAW];
-                $stack.room = $d;
-                $t70 = $t69 === undefined ? ($t68[$PRIM] ? $t68($t67) : $foreign($t68, [$t67])) : $t69($t67);
-                while ($t70 instanceof $TailCall) { $stack.room = $d; $t70 = $step($t70); }
-                if ($t70 === $UNWIND) { R.reify($fn26$r, 13, new $S23($t61, $t63)); return $UNWIND; }
-                $r = $t70;
-                $pc = 13; continue;
+                $t60 = $r;
+                $t57 = $t60;
+                $pc = 47; continue;
               case 13:
-                $t70 = $r;
-                $t71 = $t61;
-                return $tailCall($t71, [$t63, $t70]);
+                $t72 = $r;
+                $t73 = $t69;
+                if (typeof $t73 !== 'function') $notProc($t73);
+                $t74 = $t73[$RAW];
+                $stack.room = $d;
+                $t75 = $t74 === undefined ? ($t73[$PRIM] ? $t73($t72) : $foreign($t73, [$t72])) : $t74($t72);
+                while ($t75 instanceof $TailCall) { $stack.room = $d; $t75 = $step($t75); }
+                if ($t75 === $UNWIND) { R.reify($fn26$r, 14, new $S24($t66, $t68)); return $UNWIND; }
+                $r = $t75;
+                $pc = 14; continue;
               case 14:
-                $t5 = (result === false);
-                if ($t5 !== false) { $pc = 17; continue; } $pc = 18; continue;
+                $t75 = $r;
+                $t76 = $t66;
+                return $tailCall($t76, [$t68, $t75]);
               case 15:
-                $t4 = false;
-                $pc = 16; continue;
+                $t5 = (result === false);
+                if ($t5 !== false) { $pc = 18; continue; } $pc = 19; continue;
               case 16:
-                if ($t4 !== false) { $pc = 26; continue; } $pc = 27; continue;
+                $t4 = false;
+                $pc = 17; continue;
               case 17:
+                if ($t4 !== false) { $pc = 27; continue; } $pc = 28; continue;
+              case 18:
                 $t7 = (C15.v ?? G15());
                 $t8 = $t7?.[$READS] === "exit" && form instanceof $t7[$RTYPE] ? (($t9 = form["exit"]), typeof $t9 === 'number' ? R.storedToScheme(form, "exit", $t9) : $t9) : R.callBinding($t7, [form]);
                 $t10 = ($t8 === false);
-                if ($t10 !== false) { $pc = 20; continue; } $pc = 21; continue;
-              case 18:
-                $t6 = false;
-                $pc = 19; continue;
+                if ($t10 !== false) { $pc = 21; continue; } $pc = 22; continue;
               case 19:
-                $t4 = $t6;
-                $pc = 16; continue;
+                $t6 = false;
+                $pc = 20; continue;
               case 20:
+                $t4 = $t6;
+                $pc = 17; continue;
+              case 21:
                 $t12 = (C16.v ?? G16());
                 if (typeof $t12 !== 'function') $notProc($t12);
                 $t13 = $t12[$RAW];
@@ -52375,13 +52380,13 @@ export const LIBRARIES = {
                 if ($t14 === $UNWIND) { R.reify($fn26$r, 2, new $S17(form, result, lam, name, entries, params)); return $UNWIND; }
                 $r = $t14;
                 $pc = 2; continue;
-              case 21:
-                $t11 = false;
-                $pc = 22; continue;
               case 22:
-                $t6 = $t11;
-                $pc = 19; continue;
+                $t11 = false;
+                $pc = 23; continue;
               case 23:
+                $t6 = $t11;
+                $pc = 20; continue;
+              case 24:
                 $t17 = (C17.v ?? G17());
                 $t18 = (C18.v ?? G18());
                 if (typeof $t18 !== 'function') $notProc($t18);
@@ -52392,13 +52397,13 @@ export const LIBRARIES = {
                 if ($t20 === $UNWIND) { R.reify($fn26$r, 3, new $S18($t17, form, result, lam, name, entries, params)); return $UNWIND; }
                 $r = $t20;
                 $pc = 3; continue;
-              case 24:
-                $t16 = false;
-                $pc = 25; continue;
               case 25:
-                $t11 = $t16;
-                $pc = 22; continue;
+                $t16 = false;
+                $pc = 26; continue;
               case 26:
+                $t11 = $t16;
+                $pc = 23; continue;
+              case 27:
                 $t25 = (C18.v ?? G18());
                 if (typeof $t25 !== 'function') $notProc($t25);
                 $t26 = $t25[$RAW];
@@ -52408,13 +52413,13 @@ export const LIBRARIES = {
                 if ($t27 === $UNWIND) { R.reify($fn26$r, 5, new $S17(form, result, lam, name, entries, params)); return $UNWIND; }
                 $r = $t27;
                 $pc = 5; continue;
-              case 27:
-                $t24 = undefined;
-                $pc = 28; continue;
               case 28:
-                $t24;
-                if (result !== false) { $pc = 38; continue; } $pc = 39; continue;
+                $t24 = undefined;
+                $pc = 29; continue;
               case 29:
+                $t24;
+                if (result !== false) { $pc = 42; continue; } $pc = 43; continue;
+              case 30:
                 $t35 = (C22.v ?? G22());
                 if (typeof $t35 !== 'function') $notProc($t35);
                 $t36 = $t35[$RAW];
@@ -52424,10 +52429,10 @@ export const LIBRARIES = {
                 if ($t37 === $UNWIND) { R.reify($fn26$r, 7, new $S19(body, form, result, lam, name, entries, params)); return $UNWIND; }
                 $r = $t37;
                 $pc = 7; continue;
-              case 30:
-                $t34 = null;
-                $pc = 31; continue;
               case 31:
+                $t34 = null;
+                $pc = 32; continue;
+              case 32:
                 doubles = $t34;
                 $t38 = (C23.v ?? G23());
                 if (typeof $t38 !== 'function') $notProc($t38);
@@ -52438,87 +52443,105 @@ export const LIBRARIES = {
                 if ($t40 === $UNWIND) { R.reify($fn26$r, 8, new $S20(body, doubles, form, result, lam, name, params)); return $UNWIND; }
                 $r = $t40;
                 $pc = 8; continue;
-              case 32:
-                $t42 = x;
-                $pc = 34; continue;
               case 33:
-                $t43 = (smalls instanceof R.Cons);
-                $t42 = $t43;
-                $pc = 34; continue;
-              case 34:
-                if ($t42 !== false) { $pc = 35; continue; } $pc = 36; continue;
-              case 35:
-                $t45 = (C25.v ?? G25());
-                if (typeof $t45 !== 'function') $notProc($t45);
-                $t46 = $t45[$RAW];
+                $t43 = (C25.v ?? G25());
+                if (typeof $t43 !== 'function') $notProc($t43);
+                $t44 = $t43[$RAW];
                 $stack.room = $d;
-                $t47 = $t46 === undefined ? ($t45[$PRIM] ? $t45(form, name, params, doubles, smalls, body) : $foreign($t45, [form, name, params, doubles, smalls, body])) : $t46(form, name, params, doubles, smalls, body);
-                while ($t47 instanceof $TailCall) { $stack.room = $d; $t47 = $step($t47); }
-                if ($t47 === $UNWIND) { R.reify($fn26$r, 9, new $S21(form, result, lam, name, params)); return $UNWIND; }
-                $r = $t47;
+                $t45 = $t44 === undefined ? ($t43[$PRIM] ? $t43(form, params, body, doubles, smalls) : $foreign($t43, [form, params, body, doubles, smalls])) : $t44(form, params, body, doubles, smalls);
+                while ($t45 instanceof $TailCall) { $stack.room = $d; $t45 = $step($t45); }
+                if ($t45 === $UNWIND) { R.reify($fn26$r, 9, new $S21(body, doubles, smalls, form, result, lam, name, params)); return $UNWIND; }
+                $r = $t45;
                 $pc = 9; continue;
+              case 34:
+                $t42 = null;
+                $pc = 35; continue;
+              case 35:
+                reals = $t42;
+                $t46 = (doubles instanceof R.Cons);
+                x = $t46;
+                if (x !== false) { $pc = 36; continue; } $pc = 37; continue;
               case 36:
-                $t44 = undefined;
-                $pc = 37; continue;
+                $t47 = x;
+                $pc = 38; continue;
               case 37:
-                $t24 = $t44;
-                $pc = 28; continue;
+                $t48 = (smalls instanceof R.Cons);
+                $t47 = $t48;
+                $pc = 38; continue;
               case 38:
-                $t49 = (C14.v ?? G14());
-                if (typeof $t49 !== 'function') $notProc($t49);
-                $t50 = $t49[$RAW];
-                $stack.room = $d;
-                $t51 = $t50 === undefined ? ($t49[$PRIM] ? $t49(form) : $foreign($t49, [form])) : $t50(form);
-                while ($t51 instanceof $TailCall) { $stack.room = $d; $t51 = $step($t51); }
-                if ($t51 === $UNWIND) { R.reify($fn26$r, 10, new $S21(form, result, lam, name, params)); return $UNWIND; }
-                $r = $t51;
-                $pc = 10; continue;
+                if ($t47 !== false) { $pc = 39; continue; } $pc = 40; continue;
               case 39:
-                $t48 = false;
-                $pc = 40; continue;
+                $t50 = (C26.v ?? G26());
+                if (typeof $t50 !== 'function') $notProc($t50);
+                $t51 = $t50[$RAW];
+                $stack.room = $d;
+                $t52 = $t51 === undefined ? ($t50[$PRIM] ? $t50(form, name, params, doubles, smalls, reals, body) : $foreign($t50, [form, name, params, doubles, smalls, reals, body])) : $t51(form, name, params, doubles, smalls, reals, body);
+                while ($t52 instanceof $TailCall) { $stack.room = $d; $t52 = $step($t52); }
+                if ($t52 === $UNWIND) { R.reify($fn26$r, 10, new $S22(form, result, lam, name, params)); return $UNWIND; }
+                $r = $t52;
+                $pc = 10; continue;
               case 40:
-                join = $t48;
-                $t56 = (C15.v ?? G15());
-                $t57 = $t56?.[$READS] === "exit" && form instanceof $t56[$RTYPE] ? (($t58 = form["exit"]), typeof $t58 === 'number' ? R.storedToScheme(form, "exit", $t58) : $t58) : R.callBinding($t56, [form]);
-                outer_exit = $t57;
-                $t60 = $mk$fn26_59(form, name, params, join);
-                _cwv0 = $t60;
-                $t61 = R.applyProcedure;
-                $t63 = $mk$fn26_62(form, params, lam, result, outer_exit, join);
-                $t64 = R.valuesToList;
-                $t65 = _cwv0;
-                if (typeof $t65 !== 'function') $notProc($t65);
-                $t66 = $t65[$RAW];
-                $stack.room = $d;
-                $t67 = $t66 === undefined ? ($t65[$PRIM] ? $t65() : $foreign($t65, [])) : $t66();
-                while ($t67 instanceof $TailCall) { $stack.room = $d; $t67 = $step($t67); }
-                if ($t67 === $UNWIND) { R.reify($fn26$r, 12, new $S22($t61, $t63, $t64)); return $UNWIND; }
-                $r = $t67;
-                $pc = 12; continue;
+                $t49 = undefined;
+                $pc = 41; continue;
               case 41:
-                $t53 = (C26.v ?? G26());
-                if (typeof $t53 !== 'function') $notProc($t53);
-                $t54 = $t53[$RAW];
-                $stack.room = $d;
-                $t55 = $t54 === undefined ? ($t53[$PRIM] ? $t53(form) : $foreign($t53, [form])) : $t54(form);
-                while ($t55 instanceof $TailCall) { $stack.room = $d; $t55 = $step($t55); }
-                if ($t55 === $UNWIND) { R.reify($fn26$r, 11, new $S21(form, result, lam, name, params)); return $UNWIND; }
-                $r = $t55;
-                $pc = 11; continue;
+                $t24 = $t49;
+                $pc = 29; continue;
               case 42:
-                $t52 = false;
-                $pc = 43; continue;
+                $t54 = (C14.v ?? G14());
+                if (typeof $t54 !== 'function') $notProc($t54);
+                $t55 = $t54[$RAW];
+                $stack.room = $d;
+                $t56 = $t55 === undefined ? ($t54[$PRIM] ? $t54(form) : $foreign($t54, [form])) : $t55(form);
+                while ($t56 instanceof $TailCall) { $stack.room = $d; $t56 = $step($t56); }
+                if ($t56 === $UNWIND) { R.reify($fn26$r, 11, new $S22(form, result, lam, name, params)); return $UNWIND; }
+                $r = $t56;
+                $pc = 11; continue;
               case 43:
-                $t48 = $t52;
-                $pc = 40; continue;
+                $t53 = false;
+                $pc = 44; continue;
+              case 44:
+                join = $t53;
+                $t61 = (C15.v ?? G15());
+                $t62 = $t61?.[$READS] === "exit" && form instanceof $t61[$RTYPE] ? (($t63 = form["exit"]), typeof $t63 === 'number' ? R.storedToScheme(form, "exit", $t63) : $t63) : R.callBinding($t61, [form]);
+                outer_exit = $t62;
+                $t65 = $mk$fn26_64(form, name, params, join);
+                _cwv0 = $t65;
+                $t66 = R.applyProcedure;
+                $t68 = $mk$fn26_67(form, params, lam, result, outer_exit, join);
+                $t69 = R.valuesToList;
+                $t70 = _cwv0;
+                if (typeof $t70 !== 'function') $notProc($t70);
+                $t71 = $t70[$RAW];
+                $stack.room = $d;
+                $t72 = $t71 === undefined ? ($t70[$PRIM] ? $t70() : $foreign($t70, [])) : $t71();
+                while ($t72 instanceof $TailCall) { $stack.room = $d; $t72 = $step($t72); }
+                if ($t72 === $UNWIND) { R.reify($fn26$r, 13, new $S23($t66, $t68, $t69)); return $UNWIND; }
+                $r = $t72;
+                $pc = 13; continue;
+              case 45:
+                $t58 = (C27.v ?? G27());
+                if (typeof $t58 !== 'function') $notProc($t58);
+                $t59 = $t58[$RAW];
+                $stack.room = $d;
+                $t60 = $t59 === undefined ? ($t58[$PRIM] ? $t58(form) : $foreign($t58, [form])) : $t59(form);
+                while ($t60 instanceof $TailCall) { $stack.room = $d; $t60 = $step($t60); }
+                if ($t60 === $UNWIND) { R.reify($fn26$r, 12, new $S22(form, result, lam, name, params)); return $UNWIND; }
+                $r = $t60;
+                $pc = 12; continue;
+              case 46:
+                $t57 = false;
+                $pc = 47; continue;
+              case 47:
+                $t53 = $t57;
+                $pc = 44; continue;
               default: throw new Error('$fn26$r: bad resume point ' + $pc);
           }
         } }["anonymous"];
         function $mk$fn26(form, result, lam, name, entries, params) {
           const $fn26 = { "anonymous": function () {
-            let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, body, $t25, $t26, $t27, doubles, $t28, $t29, $t30, $t31, $t32, $t33, $t34, $t35, $t36, $t37, smalls, $t38, $t39, $t40, x, $t41, $t42, $t43, $t44, $t45, $t46, $t47, $t48, $t49, $t50, $t51, $t52, $t53, $t54, $t55, join, $t56, $t57, $t58, outer_exit, $t60, _cwv0, $t61, $t63, $t64, $t65, $t66, $t67, $t68, $t69, $t70, $t71, $t72;
+            let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, body, $t25, $t26, $t27, doubles, $t28, $t29, $t30, $t31, $t32, $t33, $t34, $t35, $t36, $t37, smalls, $t38, $t39, $t40, reals, $t41, $t42, $t43, $t44, $t45, x, $t46, $t47, $t48, $t49, $t50, $t51, $t52, $t53, $t54, $t55, $t56, $t57, $t58, $t59, $t60, join, $t61, $t62, $t63, outer_exit, $t65, _cwv0, $t66, $t68, $t69, $t70, $t71, $t72, $t73, $t74, $t75, $t76, $t77;
             if (arguments.length !== 0) R.wrongArity("anonymous", 0, false, arguments.length);
-            const $d = $stack.room - 86;
+            const $d = $stack.room - 92;
             if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn26, []);
             $t0 = (C14.v ?? G14());
             if (typeof $t0 !== 'function') $notProc($t0);
@@ -52616,79 +52639,93 @@ export const LIBRARIES = {
               if ($t40 === $UNWIND) { R.reify($fn26$r, 8, new $S20(body, doubles, form, result, lam, name, params)); return $UNWIND; }
               smalls = $t40;
               $t41 = (doubles instanceof R.Cons);
-              x = $t41;
-              if (x !== false) {
-                $t42 = x;
-              } else {
-                $t43 = (smalls instanceof R.Cons);
-                $t42 = $t43;
-              }
-              if ($t42 !== false) {
-                $t45 = (C25.v ?? G25());
-                if (typeof $t45 !== 'function') $notProc($t45);
-                $t46 = $t45[$RAW];
+              if ($t41 !== false) {
+                $t43 = (C25.v ?? G25());
+                if (typeof $t43 !== 'function') $notProc($t43);
+                $t44 = $t43[$RAW];
                 $stack.room = $d;
-                $t47 = $t46 === undefined ? ($t45[$PRIM] ? $t45(form, name, params, doubles, smalls, body) : $foreign($t45, [form, name, params, doubles, smalls, body])) : $t46(form, name, params, doubles, smalls, body);
-                while ($t47 instanceof $TailCall) { $stack.room = $d; $t47 = $step($t47); }
-                if ($t47 === $UNWIND) { R.reify($fn26$r, 9, new $S21(form, result, lam, name, params)); return $UNWIND; }
-                $t44 = $t47;
+                $t45 = $t44 === undefined ? ($t43[$PRIM] ? $t43(form, params, body, doubles, smalls) : $foreign($t43, [form, params, body, doubles, smalls])) : $t44(form, params, body, doubles, smalls);
+                while ($t45 instanceof $TailCall) { $stack.room = $d; $t45 = $step($t45); }
+                if ($t45 === $UNWIND) { R.reify($fn26$r, 9, new $S21(body, doubles, smalls, form, result, lam, name, params)); return $UNWIND; }
+                $t42 = $t45;
               } else {
-                $t44 = undefined;
+                $t42 = null;
               }
-              $t24 = $t44;
+              reals = $t42;
+              $t46 = (doubles instanceof R.Cons);
+              x = $t46;
+              if (x !== false) {
+                $t47 = x;
+              } else {
+                $t48 = (smalls instanceof R.Cons);
+                $t47 = $t48;
+              }
+              if ($t47 !== false) {
+                $t50 = (C26.v ?? G26());
+                if (typeof $t50 !== 'function') $notProc($t50);
+                $t51 = $t50[$RAW];
+                $stack.room = $d;
+                $t52 = $t51 === undefined ? ($t50[$PRIM] ? $t50(form, name, params, doubles, smalls, reals, body) : $foreign($t50, [form, name, params, doubles, smalls, reals, body])) : $t51(form, name, params, doubles, smalls, reals, body);
+                while ($t52 instanceof $TailCall) { $stack.room = $d; $t52 = $step($t52); }
+                if ($t52 === $UNWIND) { R.reify($fn26$r, 10, new $S22(form, result, lam, name, params)); return $UNWIND; }
+                $t49 = $t52;
+              } else {
+                $t49 = undefined;
+              }
+              $t24 = $t49;
             } else {
               $t24 = undefined;
             }
             $t24;
             if (result !== false) {
-              $t49 = (C14.v ?? G14());
-              if (typeof $t49 !== 'function') $notProc($t49);
-              $t50 = $t49[$RAW];
+              $t54 = (C14.v ?? G14());
+              if (typeof $t54 !== 'function') $notProc($t54);
+              $t55 = $t54[$RAW];
               $stack.room = $d;
-              $t51 = $t50 === undefined ? ($t49[$PRIM] ? $t49(form) : $foreign($t49, [form])) : $t50(form);
-              while ($t51 instanceof $TailCall) { $stack.room = $d; $t51 = $step($t51); }
-              if ($t51 === $UNWIND) { R.reify($fn26$r, 10, new $S21(form, result, lam, name, params)); return $UNWIND; }
-              if ($t51 !== false) {
-                $t53 = (C26.v ?? G26());
-                if (typeof $t53 !== 'function') $notProc($t53);
-                $t54 = $t53[$RAW];
+              $t56 = $t55 === undefined ? ($t54[$PRIM] ? $t54(form) : $foreign($t54, [form])) : $t55(form);
+              while ($t56 instanceof $TailCall) { $stack.room = $d; $t56 = $step($t56); }
+              if ($t56 === $UNWIND) { R.reify($fn26$r, 11, new $S22(form, result, lam, name, params)); return $UNWIND; }
+              if ($t56 !== false) {
+                $t58 = (C27.v ?? G27());
+                if (typeof $t58 !== 'function') $notProc($t58);
+                $t59 = $t58[$RAW];
                 $stack.room = $d;
-                $t55 = $t54 === undefined ? ($t53[$PRIM] ? $t53(form) : $foreign($t53, [form])) : $t54(form);
-                while ($t55 instanceof $TailCall) { $stack.room = $d; $t55 = $step($t55); }
-                if ($t55 === $UNWIND) { R.reify($fn26$r, 11, new $S21(form, result, lam, name, params)); return $UNWIND; }
-                $t52 = $t55;
+                $t60 = $t59 === undefined ? ($t58[$PRIM] ? $t58(form) : $foreign($t58, [form])) : $t59(form);
+                while ($t60 instanceof $TailCall) { $stack.room = $d; $t60 = $step($t60); }
+                if ($t60 === $UNWIND) { R.reify($fn26$r, 12, new $S22(form, result, lam, name, params)); return $UNWIND; }
+                $t57 = $t60;
               } else {
-                $t52 = false;
+                $t57 = false;
               }
-              $t48 = $t52;
+              $t53 = $t57;
             } else {
-              $t48 = false;
+              $t53 = false;
             }
-            join = $t48;
-            $t56 = (C15.v ?? G15());
-            $t57 = $t56?.[$READS] === "exit" && form instanceof $t56[$RTYPE] ? (($t58 = form["exit"]), typeof $t58 === 'number' ? R.storedToScheme(form, "exit", $t58) : $t58) : R.callBinding($t56, [form]);
-            outer_exit = $t57;
-            $t60 = $mk$fn26_59(form, name, params, join);
-            _cwv0 = $t60;
-            $t61 = R.applyProcedure;
-            $t63 = $mk$fn26_62(form, params, lam, result, outer_exit, join);
-            $t64 = R.valuesToList;
-            $t65 = _cwv0;
-            if (typeof $t65 !== 'function') $notProc($t65);
-            $t66 = $t65[$RAW];
+            join = $t53;
+            $t61 = (C15.v ?? G15());
+            $t62 = $t61?.[$READS] === "exit" && form instanceof $t61[$RTYPE] ? (($t63 = form["exit"]), typeof $t63 === 'number' ? R.storedToScheme(form, "exit", $t63) : $t63) : R.callBinding($t61, [form]);
+            outer_exit = $t62;
+            $t65 = $mk$fn26_64(form, name, params, join);
+            _cwv0 = $t65;
+            $t66 = R.applyProcedure;
+            $t68 = $mk$fn26_67(form, params, lam, result, outer_exit, join);
+            $t69 = R.valuesToList;
+            $t70 = _cwv0;
+            if (typeof $t70 !== 'function') $notProc($t70);
+            $t71 = $t70[$RAW];
             $stack.room = $d;
-            $t67 = $t66 === undefined ? ($t65[$PRIM] ? $t65() : $foreign($t65, [])) : $t66();
-            while ($t67 instanceof $TailCall) { $stack.room = $d; $t67 = $step($t67); }
-            if ($t67 === $UNWIND) { R.reify($fn26$r, 12, new $S22($t61, $t63, $t64)); return $UNWIND; }
-            $t68 = $t64;
-            if (typeof $t68 !== 'function') $notProc($t68);
-            $t69 = $t68[$RAW];
+            $t72 = $t71 === undefined ? ($t70[$PRIM] ? $t70() : $foreign($t70, [])) : $t71();
+            while ($t72 instanceof $TailCall) { $stack.room = $d; $t72 = $step($t72); }
+            if ($t72 === $UNWIND) { R.reify($fn26$r, 13, new $S23($t66, $t68, $t69)); return $UNWIND; }
+            $t73 = $t69;
+            if (typeof $t73 !== 'function') $notProc($t73);
+            $t74 = $t73[$RAW];
             $stack.room = $d;
-            $t70 = $t69 === undefined ? ($t68[$PRIM] ? $t68($t67) : $foreign($t68, [$t67])) : $t69($t67);
-            while ($t70 instanceof $TailCall) { $stack.room = $d; $t70 = $step($t70); }
-            if ($t70 === $UNWIND) { R.reify($fn26$r, 13, new $S23($t61, $t63)); return $UNWIND; }
-            $t71 = $t61;
-            if ($d > 0 && ($t72 = $t71?.[$RAW] ?? $t71)?.[$PRIM]) { $stack.room = $d; return $t72($t63, $t70); } return $tailCall($t71, [$t63, $t70]);
+            $t75 = $t74 === undefined ? ($t73[$PRIM] ? $t73($t72) : $foreign($t73, [$t72])) : $t74($t72);
+            while ($t75 instanceof $TailCall) { $stack.room = $d; $t75 = $step($t75); }
+            if ($t75 === $UNWIND) { R.reify($fn26$r, 14, new $S24($t66, $t68)); return $UNWIND; }
+            $t76 = $t66;
+            if ($d > 0 && ($t77 = $t76?.[$RAW] ?? $t76)?.[$PRIM]) { $stack.room = $d; return $t77($t68, $t75); } return $tailCall($t76, [$t68, $t75]);
           } }["anonymous"];
           $fn26[$RAW] = $fn26; $fn26[$PRIM] = $fn26$i;
           return $fn26;
@@ -52704,7 +52741,7 @@ export const LIBRARIES = {
           $stack.room = $d;
           $t2 = $t1 === undefined ? ($t0[$PRIM] ? $t0(node) : $foreign($t0, [node])) : $t1(node);
           while ($t2 instanceof $TailCall) { $stack.room = $d; $t2 = $step($t2); }
-          if ($t2 === $UNWIND) { R.reify($proc$r, 1, new $S24(form, node, result)); return $UNWIND; }
+          if ($t2 === $UNWIND) { R.reify($proc$r, 1, new $S25(form, node, result)); return $UNWIND; }
           $t3 = $t2 instanceof R.Cons ? ($t2.car) : R.callBinding((C0.v ?? G0()), [$t2]);
           lam = $t3;
           $t4 = (C2.v ?? G2());
@@ -52713,7 +52750,7 @@ export const LIBRARIES = {
           $stack.room = $d;
           $t6 = $t5 === undefined ? ($t4[$PRIM] ? $t4(node) : $foreign($t4, [node])) : $t5(node);
           while ($t6 instanceof $TailCall) { $stack.room = $d; $t6 = $step($t6); }
-          if ($t6 === $UNWIND) { R.reify($proc$r, 2, new $S25(lam, form, node, result)); return $UNWIND; }
+          if ($t6 === $UNWIND) { R.reify($proc$r, 2, new $S26(lam, form, node, result)); return $UNWIND; }
           $t7 = $t6 instanceof R.Cons ? ($t6.car) : R.callBinding((C0.v ?? G0()), [$t6]);
           name = $t7;
           $t8 = (C3.v ?? G3());
@@ -52722,7 +52759,7 @@ export const LIBRARIES = {
           $stack.room = $d;
           $t10 = $t9 === undefined ? ($t8[$PRIM] ? $t8(lam) : $foreign($t8, [lam])) : $t9(lam);
           while ($t10 instanceof $TailCall) { $stack.room = $d; $t10 = $step($t10); }
-          if ($t10 === $UNWIND) { R.reify($proc$r, 3, new $S26(lam, name, form, node, result)); return $UNWIND; }
+          if ($t10 === $UNWIND) { R.reify($proc$r, 3, new $S27(lam, name, form, node, result)); return $UNWIND; }
           params = $t10;
           $t11 = (C1.v ?? G1());
           $t12 = (C4.v ?? G4());
@@ -52731,14 +52768,14 @@ export const LIBRARIES = {
           $stack.room = $d;
           $t14 = $t13 === undefined ? ($t12[$PRIM] ? $t12(node) : $foreign($t12, [node])) : $t13(node);
           while ($t14 instanceof $TailCall) { $stack.room = $d; $t14 = $step($t14); }
-          if ($t14 === $UNWIND) { R.reify($proc$r, 4, new $S27(lam, name, params, $t11, form, result)); return $UNWIND; }
+          if ($t14 === $UNWIND) { R.reify($proc$r, 4, new $S28(lam, name, params, $t11, form, result)); return $UNWIND; }
           $t15 = $t11;
           if (typeof $t15 !== 'function') $notProc($t15);
           $t16 = $t15[$RAW];
           $stack.room = $d;
           $t17 = $t16 === undefined ? ($t15[$PRIM] ? $t15($t14) : $foreign($t15, [$t14])) : $t16($t14);
           while ($t17 instanceof $TailCall) { $stack.room = $d; $t17 = $step($t17); }
-          if ($t17 === $UNWIND) { R.reify($proc$r, 5, new $S28(lam, name, params, form, result)); return $UNWIND; }
+          if ($t17 === $UNWIND) { R.reify($proc$r, 5, new $S29(lam, name, params, form, result)); return $UNWIND; }
           entries = $t17;
           $t18 = (C5.v ?? G5());
           if (typeof $t18 !== 'function') $notProc($t18);
@@ -52746,7 +52783,7 @@ export const LIBRARIES = {
           $stack.room = $d;
           $t20 = $t19 === undefined ? ($t18[$PRIM] ? $t18(form, entries) : $foreign($t18, [form, entries])) : $t19(form, entries);
           while ($t20 instanceof $TailCall) { $stack.room = $d; $t20 = $step($t20); }
-          if ($t20 === $UNWIND) { R.reify($proc$r, 6, new $S29(lam, name, params, entries, form, result)); return $UNWIND; }
+          if ($t20 === $UNWIND) { R.reify($proc$r, 6, new $S30(lam, name, params, entries, form, result)); return $UNWIND; }
           entry = $t20;
           $t22 = $mk$fn21(form);
           $t23 = (C6.v ?? G6());
@@ -52755,7 +52792,7 @@ export const LIBRARIES = {
           $stack.room = $d;
           $t25 = $t24 === undefined ? ($t23[$PRIM] ? $t23($t22, params, entry) : $foreign($t23, [$t22, params, entry])) : $t24($t22, params, entry);
           while ($t25 instanceof $TailCall) { $stack.room = $d; $t25 = $step($t25); }
-          if ($t25 === $UNWIND) { R.reify($proc$r, 7, new $S29(lam, name, params, entries, form, result)); return $UNWIND; }
+          if ($t25 === $UNWIND) { R.reify($proc$r, 7, new $S30(lam, name, params, entries, form, result)); return $UNWIND; }
           $t25;
           $t27 = $mk$fn26(form, result, lam, name, entries, params);
           $t28 = (C12.v ?? G12());
@@ -52773,7 +52810,7 @@ export const LIBRARIES = {
                 $stack.room = $d;
                 $t2 = $t1 === undefined ? ($t0[$PRIM] ? $t0(node) : $foreign($t0, [node])) : $t1(node);
                 while ($t2 instanceof $TailCall) { $stack.room = $d; $t2 = $step($t2); }
-                if ($t2 === $UNWIND) { R.reify($proc$r, 1, new $S24(form, node, result)); return $UNWIND; }
+                if ($t2 === $UNWIND) { R.reify($proc$r, 1, new $S25(form, node, result)); return $UNWIND; }
                 $r = $t2;
                 $pc = 1; continue;
               case 1:
@@ -52786,7 +52823,7 @@ export const LIBRARIES = {
                 $stack.room = $d;
                 $t6 = $t5 === undefined ? ($t4[$PRIM] ? $t4(node) : $foreign($t4, [node])) : $t5(node);
                 while ($t6 instanceof $TailCall) { $stack.room = $d; $t6 = $step($t6); }
-                if ($t6 === $UNWIND) { R.reify($proc$r, 2, new $S25(lam, form, node, result)); return $UNWIND; }
+                if ($t6 === $UNWIND) { R.reify($proc$r, 2, new $S26(lam, form, node, result)); return $UNWIND; }
                 $r = $t6;
                 $pc = 2; continue;
               case 2:
@@ -52799,7 +52836,7 @@ export const LIBRARIES = {
                 $stack.room = $d;
                 $t10 = $t9 === undefined ? ($t8[$PRIM] ? $t8(lam) : $foreign($t8, [lam])) : $t9(lam);
                 while ($t10 instanceof $TailCall) { $stack.room = $d; $t10 = $step($t10); }
-                if ($t10 === $UNWIND) { R.reify($proc$r, 3, new $S26(lam, name, form, node, result)); return $UNWIND; }
+                if ($t10 === $UNWIND) { R.reify($proc$r, 3, new $S27(lam, name, form, node, result)); return $UNWIND; }
                 $r = $t10;
                 $pc = 3; continue;
               case 3:
@@ -52812,7 +52849,7 @@ export const LIBRARIES = {
                 $stack.room = $d;
                 $t14 = $t13 === undefined ? ($t12[$PRIM] ? $t12(node) : $foreign($t12, [node])) : $t13(node);
                 while ($t14 instanceof $TailCall) { $stack.room = $d; $t14 = $step($t14); }
-                if ($t14 === $UNWIND) { R.reify($proc$r, 4, new $S27(lam, name, params, $t11, form, result)); return $UNWIND; }
+                if ($t14 === $UNWIND) { R.reify($proc$r, 4, new $S28(lam, name, params, $t11, form, result)); return $UNWIND; }
                 $r = $t14;
                 $pc = 4; continue;
               case 4:
@@ -52823,7 +52860,7 @@ export const LIBRARIES = {
                 $stack.room = $d;
                 $t17 = $t16 === undefined ? ($t15[$PRIM] ? $t15($t14) : $foreign($t15, [$t14])) : $t16($t14);
                 while ($t17 instanceof $TailCall) { $stack.room = $d; $t17 = $step($t17); }
-                if ($t17 === $UNWIND) { R.reify($proc$r, 5, new $S28(lam, name, params, form, result)); return $UNWIND; }
+                if ($t17 === $UNWIND) { R.reify($proc$r, 5, new $S29(lam, name, params, form, result)); return $UNWIND; }
                 $r = $t17;
                 $pc = 5; continue;
               case 5:
@@ -52835,7 +52872,7 @@ export const LIBRARIES = {
                 $stack.room = $d;
                 $t20 = $t19 === undefined ? ($t18[$PRIM] ? $t18(form, entries) : $foreign($t18, [form, entries])) : $t19(form, entries);
                 while ($t20 instanceof $TailCall) { $stack.room = $d; $t20 = $step($t20); }
-                if ($t20 === $UNWIND) { R.reify($proc$r, 6, new $S29(lam, name, params, entries, form, result)); return $UNWIND; }
+                if ($t20 === $UNWIND) { R.reify($proc$r, 6, new $S30(lam, name, params, entries, form, result)); return $UNWIND; }
                 $r = $t20;
                 $pc = 6; continue;
               case 6:
@@ -52848,7 +52885,7 @@ export const LIBRARIES = {
                 $stack.room = $d;
                 $t25 = $t24 === undefined ? ($t23[$PRIM] ? $t23($t22, params, entry) : $foreign($t23, [$t22, params, entry])) : $t24($t22, params, entry);
                 while ($t25 instanceof $TailCall) { $stack.room = $d; $t25 = $step($t25); }
-                if ($t25 === $UNWIND) { R.reify($proc$r, 7, new $S29(lam, name, params, entries, form, result)); return $UNWIND; }
+                if ($t25 === $UNWIND) { R.reify($proc$r, 7, new $S30(lam, name, params, entries, form, result)); return $UNWIND; }
                 $r = $t25;
                 $pc = 7; continue;
               case 7:
@@ -52866,10 +52903,10 @@ export const LIBRARIES = {
         }
       },
       "enter-inline-loop!": {
-        params: ["form_$2819","name_$2820","params_$2821","join_$2822"],
+        params: ["form_$7436","name_$7437","params_$7438","join_$7439"],
         rest: null,
         constants: [intern("assign"), intern("assign"), intern("goto"), intern("goto"), intern("goto"), intern("open-loop"), intern("continue"), intern("break"), intern("goto"), intern("goto"), intern("goto"), intern("open-loop"), intern("continue"), intern("break")],
-        span: {"filename":"emit.scm","line":2582,"column":1,"endLine":2594,"endColumn":43},
+        span: {"filename":"emit.scm","line":2584,"column":1,"endLine":2596,"endColumn":43},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $add = R.add, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $WRITES = R.RECORD_WRITES, $MAKES = R.RECORD_MAKES, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "list")).v;
@@ -53296,10 +53333,10 @@ export const LIBRARIES = {
         }
       },
       "double-arithmetic?": {
-        params: ["name_$2828"],
+        params: ["name_$7445"],
         rest: null,
         constants: [new Cons(intern("+"), new Cons(intern("-"), new Cons(intern("*"), null))), new Cons(intern("+"), new Cons(intern("-"), new Cons(intern("*"), null)))],
-        span: {"filename":"emit.scm","line":2648,"column":1,"endLine":2649,"endColumn":33},
+        span: {"filename":"emit.scm","line":2650,"column":1,"endLine":2651,"endColumn":33},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "memq")).v;
@@ -53353,10 +53390,10 @@ export const LIBRARIES = {
         }
       },
       "operator-text": {
-        params: ["name_$2829"],
+        params: ["name_$7446"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":2656,"column":1,"endLine":2657,"endColumn":38},
+        span: {"filename":"emit.scm","line":2658,"column":1,"endLine":2659,"endColumn":38},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "cdr")).v;
@@ -53406,10 +53443,10 @@ export const LIBRARIES = {
         }
       },
       "inlined-operator": {
-        params: ["form_$2830","node_$2831"],
+        params: ["form_$7447","node_$7448"],
         rest: null,
         constants: [intern("global"), intern("global")],
-        span: {"filename":"emit.scm","line":2667,"column":1,"endLine":2673,"endColumn":63},
+        span: {"filename":"emit.scm","line":2669,"column":1,"endLine":2675,"endColumn":63},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "cadr")).v;
@@ -53630,10 +53667,10 @@ export const LIBRARIES = {
         }
       },
       "double-node?": {
-        params: ["form_$2835","node_$2836","doubles_$2837"],
+        params: ["form_$7452","node_$7453","doubles_$7454"],
         rest: null,
         constants: [intern("const"), intern("local"), intern("call"), intern("const"), intern("local"), intern("call"), {library: ["scheme","control"]}],
-        span: {"filename":"emit.scm","line":2685,"column":1,"endLine":2695,"endColumn":16},
+        span: {"filename":"emit.scm","line":2687,"column":1,"endLine":2697,"endColumn":16},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $numEq = R.numEq, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "car")).v;
@@ -54084,23 +54121,27 @@ export const LIBRARIES = {
         }
       },
       "real-operand?": {
-        params: ["form_$2843","node_$2844","doubles_$2845"],
+        params: ["form_$7460","node_$7461","doubles_$7462"],
         rest: null,
-        constants: [intern("const"), intern("const")],
-        span: {"filename":"emit.scm","line":2706,"column":1,"endLine":2708,"endColumn":67},
+        constants: [intern("const"), intern("local"), intern("const"), intern("local")],
+        span: {"filename":"emit.scm","line":2709,"column":1,"endLine":2712,"endColumn":78},
         make: (R, E, K) => {
-        const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
+        const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "double-node?")).v;
         let C1 = R.UNRESOLVED; const G1 = () => (C1 = R.globalCell(E, "eq?")).v;
         let C2 = R.UNRESOLVED; const G2 = () => (C2 = R.globalCell(E, "car")).v;
         let C3 = R.UNRESOLVED; const G3 = () => (C3 = R.globalCell(E, "exact-integer?")).v;
         let C4 = R.UNRESOLVED; const G4 = () => (C4 = R.globalCell(E, "cadr")).v;
-        function $S0(node) { this.node = node; }
-        function $S1($t5) { this.$t5 = $t5; }
+        let C5 = R.UNRESOLVED; const G5 = () => (C5 = R.globalCell(E, "assq")).v;
+        let C6 = R.UNRESOLVED; const G6 = () => (C6 = R.globalCell(E, "form-reals")).v;
+        function $S0(form, node) { this.form = form; this.node = node; }
+        function $S1($t6, form, node) { this.$t6 = $t6; this.form = form; this.node = node; }
+        function $S2($t15, form) { this.$t15 = $t15; this.form = form; }
+        function $S3() { }
         const $proc = { "real-operand?": function (form, node, doubles) {
-          let $t0, $t1, $t2, x, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10;
+          let $t0, $t1, $t2, x, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, x_2, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24;
           if (arguments.length !== 3) R.wrongArity("real-operand?", 3, false, arguments.length);
-          const $d = $stack.room - 23;
+          const $d = $stack.room - 38;
           if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [form, node, doubles]);
           $t0 = (C0.v ?? G0());
           if (typeof $t0 !== 'function') $notProc($t0);
@@ -54108,7 +54149,7 @@ export const LIBRARIES = {
           $stack.room = $d;
           $t2 = $t1 === undefined ? ($t0[$PRIM] ? $t0(form, node, doubles) : $foreign($t0, [form, node, doubles])) : $t1(form, node, doubles);
           while ($t2 instanceof $TailCall) { $stack.room = $d; $t2 = $step($t2); }
-          if ($t2 === $UNWIND) { R.reify($proc$r, 1, new $S0(node)); return $UNWIND; }
+          if ($t2 === $UNWIND) { R.reify($proc$r, 1, new $S0(form, node)); return $UNWIND; }
           x = $t2;
           if (x !== false) {
             return x;
@@ -54116,25 +54157,64 @@ export const LIBRARIES = {
             $t3 = node instanceof R.Cons ? (node.car) : R.callBinding((C2.v ?? G2()), [node]);
             $t4 = ($t3 === K[0]);
             if ($t4 !== false) {
-              $t5 = (C3.v ?? G3());
-              $t6 = (C4.v ?? G4());
-              if (typeof $t6 !== 'function') $notProc($t6);
-              $t7 = $t6[$RAW];
+              $t6 = (C3.v ?? G3());
+              $t7 = (C4.v ?? G4());
+              if (typeof $t7 !== 'function') $notProc($t7);
+              $t8 = $t7[$RAW];
               $stack.room = $d;
-              $t8 = $t7 === undefined ? ($t6[$PRIM] ? $t6(node) : $foreign($t6, [node])) : $t7(node);
-              while ($t8 instanceof $TailCall) { $stack.room = $d; $t8 = $step($t8); }
-              if ($t8 === $UNWIND) { R.reify($proc$r, 2, new $S1($t5)); return $UNWIND; }
-              $t9 = $t5;
-              if ($d > 0 && ($t10 = $t9?.[$RAW] ?? $t9)?.[$PRIM]) { $stack.room = $d; return $t10($t8); } return $tailCall($t9, [$t8]);
+              $t9 = $t8 === undefined ? ($t7[$PRIM] ? $t7(node) : $foreign($t7, [node])) : $t8(node);
+              while ($t9 instanceof $TailCall) { $stack.room = $d; $t9 = $step($t9); }
+              if ($t9 === $UNWIND) { R.reify($proc$r, 2, new $S1($t6, form, node)); return $UNWIND; }
+              $t10 = $t6;
+              if (typeof $t10 !== 'function') $notProc($t10);
+              $t11 = $t10[$RAW];
+              $stack.room = $d;
+              $t12 = $t11 === undefined ? ($t10[$PRIM] ? $t10($t9) : $foreign($t10, [$t9])) : $t11($t9);
+              while ($t12 instanceof $TailCall) { $stack.room = $d; $t12 = $step($t12); }
+              if ($t12 === $UNWIND) { R.reify($proc$r, 3, new $S0(form, node)); return $UNWIND; }
+              $t5 = $t12;
             } else {
-              return false;
+              $t5 = false;
+            }
+            x_2 = $t5;
+            if (x_2 !== false) {
+              return x_2;
+            } else {
+              $t13 = node instanceof R.Cons ? (node.car) : R.callBinding((C2.v ?? G2()), [node]);
+              $t14 = ($t13 === K[1]);
+              if ($t14 !== false) {
+                $t15 = (C5.v ?? G5());
+                $t16 = (C4.v ?? G4());
+                if (typeof $t16 !== 'function') $notProc($t16);
+                $t17 = $t16[$RAW];
+                $stack.room = $d;
+                $t18 = $t17 === undefined ? ($t16[$PRIM] ? $t16(node) : $foreign($t16, [node])) : $t17(node);
+                while ($t18 instanceof $TailCall) { $stack.room = $d; $t18 = $step($t18); }
+                if ($t18 === $UNWIND) { R.reify($proc$r, 4, new $S2($t15, form)); return $UNWIND; }
+                $t19 = (C6.v ?? G6());
+                $t20 = $t19?.[$READS] === "reals" && form instanceof $t19[$RTYPE] ? (($t21 = form["reals"]), typeof $t21 === 'number' ? R.storedToScheme(form, "reals", $t21) : $t21) : R.callBinding($t19, [form]);
+                $t22 = $t15;
+                if (typeof $t22 !== 'function') $notProc($t22);
+                $t23 = $t22[$RAW];
+                $stack.room = $d;
+                $t24 = $t23 === undefined ? ($t22[$PRIM] ? $t22($t18, $t20) : $foreign($t22, [$t18, $t20])) : $t23($t18, $t20);
+                while ($t24 instanceof $TailCall) { $stack.room = $d; $t24 = $step($t24); }
+                if ($t24 === $UNWIND) { R.reify($proc$r, 5, new $S3()); return $UNWIND; }
+                if ($t24 !== false) {
+                  return true;
+                } else {
+                  return false;
+                }
+              } else {
+                return false;
+              }
             }
           }
         } }["real-operand?"];
         const $proc$r = { "real-operand?": function ($pc, $f, $r) {
-          let $t0, $t1, $t2, x, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, form, node, doubles;
-          ({ $t0, $t1, $t2, x, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, form, node, doubles } = $f);
-          const $d = $stack.room - 23;
+          let $t0, $t1, $t2, x, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, x_2, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, form, node, doubles;
+          ({ $t0, $t1, $t2, x, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, x_2, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, form, node, doubles } = $f);
+          const $d = $stack.room - 38;
           for (;;) switch ($pc) {
               case 0:
                 $t0 = (C0.v ?? G0());
@@ -54143,35 +54223,89 @@ export const LIBRARIES = {
                 $stack.room = $d;
                 $t2 = $t1 === undefined ? ($t0[$PRIM] ? $t0(form, node, doubles) : $foreign($t0, [form, node, doubles])) : $t1(form, node, doubles);
                 while ($t2 instanceof $TailCall) { $stack.room = $d; $t2 = $step($t2); }
-                if ($t2 === $UNWIND) { R.reify($proc$r, 1, new $S0(node)); return $UNWIND; }
+                if ($t2 === $UNWIND) { R.reify($proc$r, 1, new $S0(form, node)); return $UNWIND; }
                 $r = $t2;
                 $pc = 1; continue;
               case 1:
                 $t2 = $r;
                 x = $t2;
-                if (x !== false) { $pc = 3; continue; } $pc = 4; continue;
+                if (x !== false) { $pc = 6; continue; } $pc = 7; continue;
               case 2:
-                $t8 = $r;
-                $t9 = $t5;
-                return $tailCall($t9, [$t8]);
-              case 3:
-                return x;
-              case 4:
-                $t3 = node instanceof R.Cons ? (node.car) : R.callBinding((C2.v ?? G2()), [node]);
-                $t4 = ($t3 === K[1]);
-                if ($t4 !== false) { $pc = 5; continue; } $pc = 6; continue;
-              case 5:
-                $t5 = (C3.v ?? G3());
-                $t6 = (C4.v ?? G4());
-                if (typeof $t6 !== 'function') $notProc($t6);
-                $t7 = $t6[$RAW];
+                $t9 = $r;
+                $t10 = $t6;
+                if (typeof $t10 !== 'function') $notProc($t10);
+                $t11 = $t10[$RAW];
                 $stack.room = $d;
-                $t8 = $t7 === undefined ? ($t6[$PRIM] ? $t6(node) : $foreign($t6, [node])) : $t7(node);
-                while ($t8 instanceof $TailCall) { $stack.room = $d; $t8 = $step($t8); }
-                if ($t8 === $UNWIND) { R.reify($proc$r, 2, new $S1($t5)); return $UNWIND; }
-                $r = $t8;
-                $pc = 2; continue;
+                $t12 = $t11 === undefined ? ($t10[$PRIM] ? $t10($t9) : $foreign($t10, [$t9])) : $t11($t9);
+                while ($t12 instanceof $TailCall) { $stack.room = $d; $t12 = $step($t12); }
+                if ($t12 === $UNWIND) { R.reify($proc$r, 3, new $S0(form, node)); return $UNWIND; }
+                $r = $t12;
+                $pc = 3; continue;
+              case 3:
+                $t12 = $r;
+                $t5 = $t12;
+                $pc = 10; continue;
+              case 4:
+                $t18 = $r;
+                $t19 = (C6.v ?? G6());
+                $t20 = $t19?.[$READS] === "reals" && form instanceof $t19[$RTYPE] ? (($t21 = form["reals"]), typeof $t21 === 'number' ? R.storedToScheme(form, "reals", $t21) : $t21) : R.callBinding($t19, [form]);
+                $t22 = $t15;
+                if (typeof $t22 !== 'function') $notProc($t22);
+                $t23 = $t22[$RAW];
+                $stack.room = $d;
+                $t24 = $t23 === undefined ? ($t22[$PRIM] ? $t22($t18, $t20) : $foreign($t22, [$t18, $t20])) : $t23($t18, $t20);
+                while ($t24 instanceof $TailCall) { $stack.room = $d; $t24 = $step($t24); }
+                if ($t24 === $UNWIND) { R.reify($proc$r, 5, new $S3()); return $UNWIND; }
+                $r = $t24;
+                $pc = 5; continue;
+              case 5:
+                $t24 = $r;
+                if ($t24 !== false) { $pc = 15; continue; } $pc = 16; continue;
               case 6:
+                return x;
+              case 7:
+                $t3 = node instanceof R.Cons ? (node.car) : R.callBinding((C2.v ?? G2()), [node]);
+                $t4 = ($t3 === K[2]);
+                if ($t4 !== false) { $pc = 8; continue; } $pc = 9; continue;
+              case 8:
+                $t6 = (C3.v ?? G3());
+                $t7 = (C4.v ?? G4());
+                if (typeof $t7 !== 'function') $notProc($t7);
+                $t8 = $t7[$RAW];
+                $stack.room = $d;
+                $t9 = $t8 === undefined ? ($t7[$PRIM] ? $t7(node) : $foreign($t7, [node])) : $t8(node);
+                while ($t9 instanceof $TailCall) { $stack.room = $d; $t9 = $step($t9); }
+                if ($t9 === $UNWIND) { R.reify($proc$r, 2, new $S1($t6, form, node)); return $UNWIND; }
+                $r = $t9;
+                $pc = 2; continue;
+              case 9:
+                $t5 = false;
+                $pc = 10; continue;
+              case 10:
+                x_2 = $t5;
+                if (x_2 !== false) { $pc = 11; continue; } $pc = 12; continue;
+              case 11:
+                return x_2;
+              case 12:
+                $t13 = node instanceof R.Cons ? (node.car) : R.callBinding((C2.v ?? G2()), [node]);
+                $t14 = ($t13 === K[3]);
+                if ($t14 !== false) { $pc = 13; continue; } $pc = 14; continue;
+              case 13:
+                $t15 = (C5.v ?? G5());
+                $t16 = (C4.v ?? G4());
+                if (typeof $t16 !== 'function') $notProc($t16);
+                $t17 = $t16[$RAW];
+                $stack.room = $d;
+                $t18 = $t17 === undefined ? ($t16[$PRIM] ? $t16(node) : $foreign($t16, [node])) : $t17(node);
+                while ($t18 instanceof $TailCall) { $stack.room = $d; $t18 = $step($t18); }
+                if ($t18 === $UNWIND) { R.reify($proc$r, 4, new $S2($t15, form)); return $UNWIND; }
+                $r = $t18;
+                $pc = 4; continue;
+              case 14:
+                return false;
+              case 15:
+                return true;
+              case 16:
                 return false;
               default: throw new Error('$proc$r: bad resume point ' + $pc);
           }
@@ -54182,38 +54316,42 @@ export const LIBRARIES = {
         }
       },
       "emit-double": {
-        params: ["form_$2847","node_$2848"],
+        params: ["form_$7465","node_$7466"],
         rest: null,
         constants: [intern("const"), intern("local"), intern("const"), intern("local"), {library: ["scheme","control"]}],
-        span: {"filename":"emit.scm","line":2718,"column":1,"endLine":2725,"endColumn":51},
+        span: {"filename":"emit.scm","line":2722,"column":1,"endLine":2730,"endColumn":51},
         make: (R, E, K) => {
-        const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
+        const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "car")).v;
         let C1 = R.UNRESOLVED; const G1 = () => (C1 = R.globalCell(K[4], "eqv?")).v;
         let C2 = R.UNRESOLVED; const G2 = () => (C2 = R.globalCell(E, "js")).v;
         let C3 = R.UNRESOLVED; const G3 = () => (C3 = R.globalCell(E, "js-number")).v;
         let C4 = R.UNRESOLVED; const G4 = () => (C4 = R.globalCell(E, "inexact")).v;
         let C5 = R.UNRESOLVED; const G5 = () => (C5 = R.globalCell(E, "cadr")).v;
-        let C6 = R.UNRESOLVED; const G6 = () => (C6 = R.globalCell(E, "js-local")).v;
-        let C7 = R.UNRESOLVED; const G7 = () => (C7 = R.globalCell(E, "caddr")).v;
-        let C8 = R.UNRESOLVED; const G8 = () => (C8 = R.globalCell(E, "emit-double")).v;
-        let C9 = R.UNRESOLVED; const G9 = () => (C9 = R.globalCell(E, "operator-text")).v;
-        let C10 = R.UNRESOLVED; const G10 = () => (C10 = R.globalCell(E, "inlined-operator")).v;
+        let C6 = R.UNRESOLVED; const G6 = () => (C6 = R.globalCell(E, "assq")).v;
+        let C7 = R.UNRESOLVED; const G7 = () => (C7 = R.globalCell(E, "form-reals")).v;
+        let C8 = R.UNRESOLVED; const G8 = () => (C8 = R.globalCell(E, "cdr")).v;
+        let C9 = R.UNRESOLVED; const G9 = () => (C9 = R.globalCell(E, "js-local")).v;
+        let C10 = R.UNRESOLVED; const G10 = () => (C10 = R.globalCell(E, "caddr")).v;
+        let C11 = R.UNRESOLVED; const G11 = () => (C11 = R.globalCell(E, "emit-double")).v;
+        let C12 = R.UNRESOLVED; const G12 = () => (C12 = R.globalCell(E, "operator-text")).v;
+        let C13 = R.UNRESOLVED; const G13 = () => (C13 = R.globalCell(E, "inlined-operator")).v;
         function $S0($t2, $t3, $t4, $t5) { this.$t2 = $t2; this.$t3 = $t3; this.$t4 = $t4; this.$t5 = $t5; }
         function $S1($t2, $t3, $t4) { this.$t2 = $t2; this.$t3 = $t3; this.$t4 = $t4; }
         function $S2($t2, $t3) { this.$t2 = $t2; this.$t3 = $t3; }
-        function $S3($t18, $t19, form) { this.$t18 = $t18; this.$t19 = $t19; this.form = form; }
-        function $S4($t18) { this.$t18 = $t18; }
-        function $S5(form, node) { this.form = form; this.node = node; }
-        function $S6(args, $t31, $t32, form, node) { this.args = args; this.$t31 = $t31; this.$t32 = $t32; this.form = form; this.node = node; }
-        function $S7(args, $t31, $t32, $t37, $t38, $t39, form) { this.args = args; this.$t31 = $t31; this.$t32 = $t32; this.$t37 = $t37; this.$t38 = $t38; this.$t39 = $t39; this.form = form; }
-        function $S8(args, $t31, $t32, $t37, $t38, form) { this.args = args; this.$t31 = $t31; this.$t32 = $t32; this.$t37 = $t37; this.$t38 = $t38; this.form = form; }
-        function $S9($t31, $t32, $t37, $t38, $t45, $t46, $t47, form) { this.$t31 = $t31; this.$t32 = $t32; this.$t37 = $t37; this.$t38 = $t38; this.$t45 = $t45; this.$t46 = $t46; this.$t47 = $t47; this.form = form; }
-        function $S10($t31, $t32, $t37, $t38, $t45, $t46) { this.$t31 = $t31; this.$t32 = $t32; this.$t37 = $t37; this.$t38 = $t38; this.$t45 = $t45; this.$t46 = $t46; }
+        function $S3($t18, form, node) { this.$t18 = $t18; this.form = form; this.node = node; }
+        function $S4(form, node) { this.form = form; this.node = node; }
+        function $S5($t28, $t31, form) { this.$t28 = $t28; this.$t31 = $t31; this.form = form; }
+        function $S6($t28) { this.$t28 = $t28; }
+        function $S7(args, $t43, $t44, form, node) { this.args = args; this.$t43 = $t43; this.$t44 = $t44; this.form = form; this.node = node; }
+        function $S8(args, $t43, $t44, $t49, $t50, $t51, form) { this.args = args; this.$t43 = $t43; this.$t44 = $t44; this.$t49 = $t49; this.$t50 = $t50; this.$t51 = $t51; this.form = form; }
+        function $S9(args, $t43, $t44, $t49, $t50, form) { this.args = args; this.$t43 = $t43; this.$t44 = $t44; this.$t49 = $t49; this.$t50 = $t50; this.form = form; }
+        function $S10($t43, $t44, $t49, $t50, $t57, $t58, $t59, form) { this.$t43 = $t43; this.$t44 = $t44; this.$t49 = $t49; this.$t50 = $t50; this.$t57 = $t57; this.$t58 = $t58; this.$t59 = $t59; this.form = form; }
+        function $S11($t43, $t44, $t49, $t50, $t57, $t58) { this.$t43 = $t43; this.$t44 = $t44; this.$t49 = $t49; this.$t50 = $t50; this.$t57 = $t57; this.$t58 = $t58; }
         const $proc = { "emit-double": function (form, node) {
-          let $t0, atom_key, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25, $t26, $t27, $t28, $t29, $t30, args, $t31, $t32, $t33, $t34, $t35, $t36, $t37, $t38, $t39, $t40, $t41, $t42, $t43, $t44, $t45, $t46, $t47, $t48, $t49, $t50, $t51, $t52, $t53, $t54, $t55;
+          let $t0, atom_key, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25, $t26, $t27, real, $t28, $t29, $t30, $t31, $t32, $t33, $t34, $t35, $t36, $t37, $t38, $t39, $t40, $t41, $t42, args, $t43, $t44, $t45, $t46, $t47, $t48, $t49, $t50, $t51, $t52, $t53, $t54, $t55, $t56, $t57, $t58, $t59, $t60, $t61, $t62, $t63, $t64, $t65, $t66, $t67;
           if (arguments.length !== 2) R.wrongArity("emit-double", 2, false, arguments.length);
-          const $d = $stack.room - 68;
+          const $d = $stack.room - 81;
           if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [form, node]);
           $t0 = node instanceof R.Cons ? (node.car) : R.callBinding((C0.v ?? G0()), [node]);
           atom_key = $t0;
@@ -54249,91 +54387,115 @@ export const LIBRARIES = {
           } else {
             $t17 = (atom_key === K[1]);
             if ($t17 !== false) {
-              $t18 = (C2.v ?? G2());
-              $t19 = (C6.v ?? G6());
-              $t20 = (C5.v ?? G5());
-              if (typeof $t20 !== 'function') $notProc($t20);
-              $t21 = $t20[$RAW];
+              $t18 = (C6.v ?? G6());
+              $t19 = (C5.v ?? G5());
+              if (typeof $t19 !== 'function') $notProc($t19);
+              $t20 = $t19[$RAW];
               $stack.room = $d;
-              $t22 = $t21 === undefined ? ($t20[$PRIM] ? $t20(node) : $foreign($t20, [node])) : $t21(node);
-              while ($t22 instanceof $TailCall) { $stack.room = $d; $t22 = $step($t22); }
-              if ($t22 === $UNWIND) { R.reify($proc$r, 4, new $S3($t18, $t19, form)); return $UNWIND; }
-              $t23 = $t19;
-              if (typeof $t23 !== 'function') $notProc($t23);
-              $t24 = $t23[$RAW];
+              $t21 = $t20 === undefined ? ($t19[$PRIM] ? $t19(node) : $foreign($t19, [node])) : $t20(node);
+              while ($t21 instanceof $TailCall) { $stack.room = $d; $t21 = $step($t21); }
+              if ($t21 === $UNWIND) { R.reify($proc$r, 4, new $S3($t18, form, node)); return $UNWIND; }
+              $t22 = (C7.v ?? G7());
+              $t23 = $t22?.[$READS] === "reals" && form instanceof $t22[$RTYPE] ? (($t24 = form["reals"]), typeof $t24 === 'number' ? R.storedToScheme(form, "reals", $t24) : $t24) : R.callBinding($t22, [form]);
+              $t25 = $t18;
+              if (typeof $t25 !== 'function') $notProc($t25);
+              $t26 = $t25[$RAW];
               $stack.room = $d;
-              $t25 = $t24 === undefined ? ($t23[$PRIM] ? $t23(form, $t22) : $foreign($t23, [form, $t22])) : $t24(form, $t22);
-              while ($t25 instanceof $TailCall) { $stack.room = $d; $t25 = $step($t25); }
-              if ($t25 === $UNWIND) { R.reify($proc$r, 5, new $S4($t18)); return $UNWIND; }
-              $t26 = $t18;
-              if ($d > 0 && ($t27 = $t26?.[$RAW] ?? $t26)?.[$PRIM]) { $stack.room = $d; return $t27($t25); } return $tailCall($t26, [$t25]);
+              $t27 = $t26 === undefined ? ($t25[$PRIM] ? $t25($t21, $t23) : $foreign($t25, [$t21, $t23])) : $t26($t21, $t23);
+              while ($t27 instanceof $TailCall) { $stack.room = $d; $t27 = $step($t27); }
+              if ($t27 === $UNWIND) { R.reify($proc$r, 5, new $S4(form, node)); return $UNWIND; }
+              real = $t27;
+              $t28 = (C2.v ?? G2());
+              if (real !== false) {
+                $t30 = real instanceof R.Cons ? (real.cdr) : R.callBinding((C8.v ?? G8()), [real]);
+                $t29 = $t30;
+              } else {
+                $t31 = (C9.v ?? G9());
+                $t32 = (C5.v ?? G5());
+                if (typeof $t32 !== 'function') $notProc($t32);
+                $t33 = $t32[$RAW];
+                $stack.room = $d;
+                $t34 = $t33 === undefined ? ($t32[$PRIM] ? $t32(node) : $foreign($t32, [node])) : $t33(node);
+                while ($t34 instanceof $TailCall) { $stack.room = $d; $t34 = $step($t34); }
+                if ($t34 === $UNWIND) { R.reify($proc$r, 6, new $S5($t28, $t31, form)); return $UNWIND; }
+                $t35 = $t31;
+                if (typeof $t35 !== 'function') $notProc($t35);
+                $t36 = $t35[$RAW];
+                $stack.room = $d;
+                $t37 = $t36 === undefined ? ($t35[$PRIM] ? $t35(form, $t34) : $foreign($t35, [form, $t34])) : $t36(form, $t34);
+                while ($t37 instanceof $TailCall) { $stack.room = $d; $t37 = $step($t37); }
+                if ($t37 === $UNWIND) { R.reify($proc$r, 7, new $S6($t28)); return $UNWIND; }
+                $t29 = $t37;
+              }
+              $t38 = $t28;
+              if ($d > 0 && ($t39 = $t38?.[$RAW] ?? $t38)?.[$PRIM]) { $stack.room = $d; return $t39($t29); } return $tailCall($t38, [$t29]);
             } else {
-              $t28 = (C7.v ?? G7());
-              if (typeof $t28 !== 'function') $notProc($t28);
-              $t29 = $t28[$RAW];
-              $stack.room = $d;
-              $t30 = $t29 === undefined ? ($t28[$PRIM] ? $t28(node) : $foreign($t28, [node])) : $t29(node);
-              while ($t30 instanceof $TailCall) { $stack.room = $d; $t30 = $step($t30); }
-              if ($t30 === $UNWIND) { R.reify($proc$r, 6, new $S5(form, node)); return $UNWIND; }
-              args = $t30;
-              $t31 = (C2.v ?? G2());
-              $t32 = "(";
-              $t33 = (C8.v ?? G8());
-              $t34 = args instanceof R.Cons ? (args.car) : R.callBinding((C0.v ?? G0()), [args]);
-              $t35 = $t33;
-              if (typeof $t35 !== 'function') $notProc($t35);
-              $t36 = $t35[$RAW];
-              $stack.room = $d;
-              $t37 = $t36 === undefined ? ($t35[$PRIM] ? $t35(form, $t34) : $foreign($t35, [form, $t34])) : $t36(form, $t34);
-              while ($t37 instanceof $TailCall) { $stack.room = $d; $t37 = $step($t37); }
-              if ($t37 === $UNWIND) { R.reify($proc$r, 7, new $S6(args, $t31, $t32, form, node)); return $UNWIND; }
-              $t38 = " ";
-              $t39 = (C9.v ?? G9());
               $t40 = (C10.v ?? G10());
               if (typeof $t40 !== 'function') $notProc($t40);
               $t41 = $t40[$RAW];
               $stack.room = $d;
-              $t42 = $t41 === undefined ? ($t40[$PRIM] ? $t40(form, node) : $foreign($t40, [form, node])) : $t41(form, node);
+              $t42 = $t41 === undefined ? ($t40[$PRIM] ? $t40(node) : $foreign($t40, [node])) : $t41(node);
               while ($t42 instanceof $TailCall) { $stack.room = $d; $t42 = $step($t42); }
-              if ($t42 === $UNWIND) { R.reify($proc$r, 8, new $S7(args, $t31, $t32, $t37, $t38, $t39, form)); return $UNWIND; }
-              $t43 = $t39;
-              if (typeof $t43 !== 'function') $notProc($t43);
-              $t44 = $t43[$RAW];
+              if ($t42 === $UNWIND) { R.reify($proc$r, 8, new $S4(form, node)); return $UNWIND; }
+              args = $t42;
+              $t43 = (C2.v ?? G2());
+              $t44 = "(";
+              $t45 = (C11.v ?? G11());
+              $t46 = args instanceof R.Cons ? (args.car) : R.callBinding((C0.v ?? G0()), [args]);
+              $t47 = $t45;
+              if (typeof $t47 !== 'function') $notProc($t47);
+              $t48 = $t47[$RAW];
               $stack.room = $d;
-              $t45 = $t44 === undefined ? ($t43[$PRIM] ? $t43($t42) : $foreign($t43, [$t42])) : $t44($t42);
-              while ($t45 instanceof $TailCall) { $stack.room = $d; $t45 = $step($t45); }
-              if ($t45 === $UNWIND) { R.reify($proc$r, 9, new $S8(args, $t31, $t32, $t37, $t38, form)); return $UNWIND; }
-              $t46 = " ";
-              $t47 = (C8.v ?? G8());
-              $t48 = (C5.v ?? G5());
-              if (typeof $t48 !== 'function') $notProc($t48);
-              $t49 = $t48[$RAW];
+              $t49 = $t48 === undefined ? ($t47[$PRIM] ? $t47(form, $t46) : $foreign($t47, [form, $t46])) : $t48(form, $t46);
+              while ($t49 instanceof $TailCall) { $stack.room = $d; $t49 = $step($t49); }
+              if ($t49 === $UNWIND) { R.reify($proc$r, 9, new $S7(args, $t43, $t44, form, node)); return $UNWIND; }
+              $t50 = " ";
+              $t51 = (C12.v ?? G12());
+              $t52 = (C13.v ?? G13());
+              if (typeof $t52 !== 'function') $notProc($t52);
+              $t53 = $t52[$RAW];
               $stack.room = $d;
-              $t50 = $t49 === undefined ? ($t48[$PRIM] ? $t48(args) : $foreign($t48, [args])) : $t49(args);
-              while ($t50 instanceof $TailCall) { $stack.room = $d; $t50 = $step($t50); }
-              if ($t50 === $UNWIND) { R.reify($proc$r, 10, new $S9($t31, $t32, $t37, $t38, $t45, $t46, $t47, form)); return $UNWIND; }
-              $t51 = $t47;
-              if (typeof $t51 !== 'function') $notProc($t51);
-              $t52 = $t51[$RAW];
+              $t54 = $t53 === undefined ? ($t52[$PRIM] ? $t52(form, node) : $foreign($t52, [form, node])) : $t53(form, node);
+              while ($t54 instanceof $TailCall) { $stack.room = $d; $t54 = $step($t54); }
+              if ($t54 === $UNWIND) { R.reify($proc$r, 10, new $S8(args, $t43, $t44, $t49, $t50, $t51, form)); return $UNWIND; }
+              $t55 = $t51;
+              if (typeof $t55 !== 'function') $notProc($t55);
+              $t56 = $t55[$RAW];
               $stack.room = $d;
-              $t53 = $t52 === undefined ? ($t51[$PRIM] ? $t51(form, $t50) : $foreign($t51, [form, $t50])) : $t52(form, $t50);
-              while ($t53 instanceof $TailCall) { $stack.room = $d; $t53 = $step($t53); }
-              if ($t53 === $UNWIND) { R.reify($proc$r, 11, new $S10($t31, $t32, $t37, $t38, $t45, $t46)); return $UNWIND; }
-              $t54 = $t31;
-              if ($d > 0 && ($t55 = $t54?.[$RAW] ?? $t54)?.[$PRIM]) { $stack.room = $d; return $t55($t32, $t37, $t38, $t45, $t46, $t53, ")"); } return $tailCall($t54, [$t32, $t37, $t38, $t45, $t46, $t53, ")"]);
+              $t57 = $t56 === undefined ? ($t55[$PRIM] ? $t55($t54) : $foreign($t55, [$t54])) : $t56($t54);
+              while ($t57 instanceof $TailCall) { $stack.room = $d; $t57 = $step($t57); }
+              if ($t57 === $UNWIND) { R.reify($proc$r, 11, new $S9(args, $t43, $t44, $t49, $t50, form)); return $UNWIND; }
+              $t58 = " ";
+              $t59 = (C11.v ?? G11());
+              $t60 = (C5.v ?? G5());
+              if (typeof $t60 !== 'function') $notProc($t60);
+              $t61 = $t60[$RAW];
+              $stack.room = $d;
+              $t62 = $t61 === undefined ? ($t60[$PRIM] ? $t60(args) : $foreign($t60, [args])) : $t61(args);
+              while ($t62 instanceof $TailCall) { $stack.room = $d; $t62 = $step($t62); }
+              if ($t62 === $UNWIND) { R.reify($proc$r, 12, new $S10($t43, $t44, $t49, $t50, $t57, $t58, $t59, form)); return $UNWIND; }
+              $t63 = $t59;
+              if (typeof $t63 !== 'function') $notProc($t63);
+              $t64 = $t63[$RAW];
+              $stack.room = $d;
+              $t65 = $t64 === undefined ? ($t63[$PRIM] ? $t63(form, $t62) : $foreign($t63, [form, $t62])) : $t64(form, $t62);
+              while ($t65 instanceof $TailCall) { $stack.room = $d; $t65 = $step($t65); }
+              if ($t65 === $UNWIND) { R.reify($proc$r, 13, new $S11($t43, $t44, $t49, $t50, $t57, $t58)); return $UNWIND; }
+              $t66 = $t43;
+              if ($d > 0 && ($t67 = $t66?.[$RAW] ?? $t66)?.[$PRIM]) { $stack.room = $d; return $t67($t44, $t49, $t50, $t57, $t58, $t65, ")"); } return $tailCall($t66, [$t44, $t49, $t50, $t57, $t58, $t65, ")"]);
             }
           }
         } }["emit-double"];
         const $proc$r = { "emit-double": function ($pc, $f, $r) {
-          let $t0, atom_key, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25, $t26, $t27, $t28, $t29, $t30, args, $t31, $t32, $t33, $t34, $t35, $t36, $t37, $t38, $t39, $t40, $t41, $t42, $t43, $t44, $t45, $t46, $t47, $t48, $t49, $t50, $t51, $t52, $t53, $t54, $t55, form, node;
-          ({ $t0, atom_key, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25, $t26, $t27, $t28, $t29, $t30, args, $t31, $t32, $t33, $t34, $t35, $t36, $t37, $t38, $t39, $t40, $t41, $t42, $t43, $t44, $t45, $t46, $t47, $t48, $t49, $t50, $t51, $t52, $t53, $t54, $t55, form, node } = $f);
-          const $d = $stack.room - 68;
+          let $t0, atom_key, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25, $t26, $t27, real, $t28, $t29, $t30, $t31, $t32, $t33, $t34, $t35, $t36, $t37, $t38, $t39, $t40, $t41, $t42, args, $t43, $t44, $t45, $t46, $t47, $t48, $t49, $t50, $t51, $t52, $t53, $t54, $t55, $t56, $t57, $t58, $t59, $t60, $t61, $t62, $t63, $t64, $t65, $t66, $t67, form, node;
+          ({ $t0, atom_key, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25, $t26, $t27, real, $t28, $t29, $t30, $t31, $t32, $t33, $t34, $t35, $t36, $t37, $t38, $t39, $t40, $t41, $t42, args, $t43, $t44, $t45, $t46, $t47, $t48, $t49, $t50, $t51, $t52, $t53, $t54, $t55, $t56, $t57, $t58, $t59, $t60, $t61, $t62, $t63, $t64, $t65, $t66, $t67, form, node } = $f);
+          const $d = $stack.room - 81;
           for (;;) switch ($pc) {
               case 0:
                 $t0 = node instanceof R.Cons ? (node.car) : R.callBinding((C0.v ?? G0()), [node]);
                 atom_key = $t0;
                 $t1 = (atom_key === K[2]);
-                if ($t1 !== false) { $pc = 12; continue; } $pc = 13; continue;
+                if ($t1 !== false) { $pc = 14; continue; } $pc = 15; continue;
               case 1:
                 $t8 = $r;
                 $t9 = $t5;
@@ -54361,89 +54523,107 @@ export const LIBRARIES = {
                 $t15 = $t2;
                 return $tailCall($t15, [$t3, $t14, ")"]);
               case 4:
-                $t22 = $r;
-                $t23 = $t19;
-                if (typeof $t23 !== 'function') $notProc($t23);
-                $t24 = $t23[$RAW];
+                $t21 = $r;
+                $t22 = (C7.v ?? G7());
+                $t23 = $t22?.[$READS] === "reals" && form instanceof $t22[$RTYPE] ? (($t24 = form["reals"]), typeof $t24 === 'number' ? R.storedToScheme(form, "reals", $t24) : $t24) : R.callBinding($t22, [form]);
+                $t25 = $t18;
+                if (typeof $t25 !== 'function') $notProc($t25);
+                $t26 = $t25[$RAW];
                 $stack.room = $d;
-                $t25 = $t24 === undefined ? ($t23[$PRIM] ? $t23(form, $t22) : $foreign($t23, [form, $t22])) : $t24(form, $t22);
-                while ($t25 instanceof $TailCall) { $stack.room = $d; $t25 = $step($t25); }
-                if ($t25 === $UNWIND) { R.reify($proc$r, 5, new $S4($t18)); return $UNWIND; }
-                $r = $t25;
+                $t27 = $t26 === undefined ? ($t25[$PRIM] ? $t25($t21, $t23) : $foreign($t25, [$t21, $t23])) : $t26($t21, $t23);
+                while ($t27 instanceof $TailCall) { $stack.room = $d; $t27 = $step($t27); }
+                if ($t27 === $UNWIND) { R.reify($proc$r, 5, new $S4(form, node)); return $UNWIND; }
+                $r = $t27;
                 $pc = 5; continue;
               case 5:
-                $t25 = $r;
-                $t26 = $t18;
-                return $tailCall($t26, [$t25]);
+                $t27 = $r;
+                real = $t27;
+                $t28 = (C2.v ?? G2());
+                if (real !== false) { $pc = 18; continue; } $pc = 19; continue;
               case 6:
-                $t30 = $r;
-                args = $t30;
-                $t31 = (C2.v ?? G2());
-                $t32 = "(";
-                $t33 = (C8.v ?? G8());
-                $t34 = args instanceof R.Cons ? (args.car) : R.callBinding((C0.v ?? G0()), [args]);
-                $t35 = $t33;
+                $t34 = $r;
+                $t35 = $t31;
                 if (typeof $t35 !== 'function') $notProc($t35);
                 $t36 = $t35[$RAW];
                 $stack.room = $d;
                 $t37 = $t36 === undefined ? ($t35[$PRIM] ? $t35(form, $t34) : $foreign($t35, [form, $t34])) : $t36(form, $t34);
                 while ($t37 instanceof $TailCall) { $stack.room = $d; $t37 = $step($t37); }
-                if ($t37 === $UNWIND) { R.reify($proc$r, 7, new $S6(args, $t31, $t32, form, node)); return $UNWIND; }
+                if ($t37 === $UNWIND) { R.reify($proc$r, 7, new $S6($t28)); return $UNWIND; }
                 $r = $t37;
                 $pc = 7; continue;
               case 7:
                 $t37 = $r;
-                $t38 = " ";
-                $t39 = (C9.v ?? G9());
-                $t40 = (C10.v ?? G10());
-                if (typeof $t40 !== 'function') $notProc($t40);
-                $t41 = $t40[$RAW];
-                $stack.room = $d;
-                $t42 = $t41 === undefined ? ($t40[$PRIM] ? $t40(form, node) : $foreign($t40, [form, node])) : $t41(form, node);
-                while ($t42 instanceof $TailCall) { $stack.room = $d; $t42 = $step($t42); }
-                if ($t42 === $UNWIND) { R.reify($proc$r, 8, new $S7(args, $t31, $t32, $t37, $t38, $t39, form)); return $UNWIND; }
-                $r = $t42;
-                $pc = 8; continue;
+                $t29 = $t37;
+                $pc = 20; continue;
               case 8:
                 $t42 = $r;
-                $t43 = $t39;
-                if (typeof $t43 !== 'function') $notProc($t43);
-                $t44 = $t43[$RAW];
+                args = $t42;
+                $t43 = (C2.v ?? G2());
+                $t44 = "(";
+                $t45 = (C11.v ?? G11());
+                $t46 = args instanceof R.Cons ? (args.car) : R.callBinding((C0.v ?? G0()), [args]);
+                $t47 = $t45;
+                if (typeof $t47 !== 'function') $notProc($t47);
+                $t48 = $t47[$RAW];
                 $stack.room = $d;
-                $t45 = $t44 === undefined ? ($t43[$PRIM] ? $t43($t42) : $foreign($t43, [$t42])) : $t44($t42);
-                while ($t45 instanceof $TailCall) { $stack.room = $d; $t45 = $step($t45); }
-                if ($t45 === $UNWIND) { R.reify($proc$r, 9, new $S8(args, $t31, $t32, $t37, $t38, form)); return $UNWIND; }
-                $r = $t45;
+                $t49 = $t48 === undefined ? ($t47[$PRIM] ? $t47(form, $t46) : $foreign($t47, [form, $t46])) : $t48(form, $t46);
+                while ($t49 instanceof $TailCall) { $stack.room = $d; $t49 = $step($t49); }
+                if ($t49 === $UNWIND) { R.reify($proc$r, 9, new $S7(args, $t43, $t44, form, node)); return $UNWIND; }
+                $r = $t49;
                 $pc = 9; continue;
               case 9:
-                $t45 = $r;
-                $t46 = " ";
-                $t47 = (C8.v ?? G8());
-                $t48 = (C5.v ?? G5());
-                if (typeof $t48 !== 'function') $notProc($t48);
-                $t49 = $t48[$RAW];
+                $t49 = $r;
+                $t50 = " ";
+                $t51 = (C12.v ?? G12());
+                $t52 = (C13.v ?? G13());
+                if (typeof $t52 !== 'function') $notProc($t52);
+                $t53 = $t52[$RAW];
                 $stack.room = $d;
-                $t50 = $t49 === undefined ? ($t48[$PRIM] ? $t48(args) : $foreign($t48, [args])) : $t49(args);
-                while ($t50 instanceof $TailCall) { $stack.room = $d; $t50 = $step($t50); }
-                if ($t50 === $UNWIND) { R.reify($proc$r, 10, new $S9($t31, $t32, $t37, $t38, $t45, $t46, $t47, form)); return $UNWIND; }
-                $r = $t50;
+                $t54 = $t53 === undefined ? ($t52[$PRIM] ? $t52(form, node) : $foreign($t52, [form, node])) : $t53(form, node);
+                while ($t54 instanceof $TailCall) { $stack.room = $d; $t54 = $step($t54); }
+                if ($t54 === $UNWIND) { R.reify($proc$r, 10, new $S8(args, $t43, $t44, $t49, $t50, $t51, form)); return $UNWIND; }
+                $r = $t54;
                 $pc = 10; continue;
               case 10:
-                $t50 = $r;
-                $t51 = $t47;
-                if (typeof $t51 !== 'function') $notProc($t51);
-                $t52 = $t51[$RAW];
+                $t54 = $r;
+                $t55 = $t51;
+                if (typeof $t55 !== 'function') $notProc($t55);
+                $t56 = $t55[$RAW];
                 $stack.room = $d;
-                $t53 = $t52 === undefined ? ($t51[$PRIM] ? $t51(form, $t50) : $foreign($t51, [form, $t50])) : $t52(form, $t50);
-                while ($t53 instanceof $TailCall) { $stack.room = $d; $t53 = $step($t53); }
-                if ($t53 === $UNWIND) { R.reify($proc$r, 11, new $S10($t31, $t32, $t37, $t38, $t45, $t46)); return $UNWIND; }
-                $r = $t53;
+                $t57 = $t56 === undefined ? ($t55[$PRIM] ? $t55($t54) : $foreign($t55, [$t54])) : $t56($t54);
+                while ($t57 instanceof $TailCall) { $stack.room = $d; $t57 = $step($t57); }
+                if ($t57 === $UNWIND) { R.reify($proc$r, 11, new $S9(args, $t43, $t44, $t49, $t50, form)); return $UNWIND; }
+                $r = $t57;
                 $pc = 11; continue;
               case 11:
-                $t53 = $r;
-                $t54 = $t31;
-                return $tailCall($t54, [$t32, $t37, $t38, $t45, $t46, $t53, ")"]);
+                $t57 = $r;
+                $t58 = " ";
+                $t59 = (C11.v ?? G11());
+                $t60 = (C5.v ?? G5());
+                if (typeof $t60 !== 'function') $notProc($t60);
+                $t61 = $t60[$RAW];
+                $stack.room = $d;
+                $t62 = $t61 === undefined ? ($t60[$PRIM] ? $t60(args) : $foreign($t60, [args])) : $t61(args);
+                while ($t62 instanceof $TailCall) { $stack.room = $d; $t62 = $step($t62); }
+                if ($t62 === $UNWIND) { R.reify($proc$r, 12, new $S10($t43, $t44, $t49, $t50, $t57, $t58, $t59, form)); return $UNWIND; }
+                $r = $t62;
+                $pc = 12; continue;
               case 12:
+                $t62 = $r;
+                $t63 = $t59;
+                if (typeof $t63 !== 'function') $notProc($t63);
+                $t64 = $t63[$RAW];
+                $stack.room = $d;
+                $t65 = $t64 === undefined ? ($t63[$PRIM] ? $t63(form, $t62) : $foreign($t63, [form, $t62])) : $t64(form, $t62);
+                while ($t65 instanceof $TailCall) { $stack.room = $d; $t65 = $step($t65); }
+                if ($t65 === $UNWIND) { R.reify($proc$r, 13, new $S11($t43, $t44, $t49, $t50, $t57, $t58)); return $UNWIND; }
+                $r = $t65;
+                $pc = 13; continue;
+              case 13:
+                $t65 = $r;
+                $t66 = $t43;
+                return $tailCall($t66, [$t44, $t49, $t50, $t57, $t58, $t65, ")"]);
+              case 14:
                 $t2 = (C2.v ?? G2());
                 $t3 = "(";
                 $t4 = (C3.v ?? G3());
@@ -54457,31 +54637,48 @@ export const LIBRARIES = {
                 if ($t8 === $UNWIND) { R.reify($proc$r, 1, new $S0($t2, $t3, $t4, $t5)); return $UNWIND; }
                 $r = $t8;
                 $pc = 1; continue;
-              case 13:
-                $t17 = (atom_key === K[3]);
-                if ($t17 !== false) { $pc = 14; continue; } $pc = 15; continue;
-              case 14:
-                $t18 = (C2.v ?? G2());
-                $t19 = (C6.v ?? G6());
-                $t20 = (C5.v ?? G5());
-                if (typeof $t20 !== 'function') $notProc($t20);
-                $t21 = $t20[$RAW];
-                $stack.room = $d;
-                $t22 = $t21 === undefined ? ($t20[$PRIM] ? $t20(node) : $foreign($t20, [node])) : $t21(node);
-                while ($t22 instanceof $TailCall) { $stack.room = $d; $t22 = $step($t22); }
-                if ($t22 === $UNWIND) { R.reify($proc$r, 4, new $S3($t18, $t19, form)); return $UNWIND; }
-                $r = $t22;
-                $pc = 4; continue;
               case 15:
-                $t28 = (C7.v ?? G7());
-                if (typeof $t28 !== 'function') $notProc($t28);
-                $t29 = $t28[$RAW];
+                $t17 = (atom_key === K[3]);
+                if ($t17 !== false) { $pc = 16; continue; } $pc = 17; continue;
+              case 16:
+                $t18 = (C6.v ?? G6());
+                $t19 = (C5.v ?? G5());
+                if (typeof $t19 !== 'function') $notProc($t19);
+                $t20 = $t19[$RAW];
                 $stack.room = $d;
-                $t30 = $t29 === undefined ? ($t28[$PRIM] ? $t28(node) : $foreign($t28, [node])) : $t29(node);
-                while ($t30 instanceof $TailCall) { $stack.room = $d; $t30 = $step($t30); }
-                if ($t30 === $UNWIND) { R.reify($proc$r, 6, new $S5(form, node)); return $UNWIND; }
-                $r = $t30;
+                $t21 = $t20 === undefined ? ($t19[$PRIM] ? $t19(node) : $foreign($t19, [node])) : $t20(node);
+                while ($t21 instanceof $TailCall) { $stack.room = $d; $t21 = $step($t21); }
+                if ($t21 === $UNWIND) { R.reify($proc$r, 4, new $S3($t18, form, node)); return $UNWIND; }
+                $r = $t21;
+                $pc = 4; continue;
+              case 17:
+                $t40 = (C10.v ?? G10());
+                if (typeof $t40 !== 'function') $notProc($t40);
+                $t41 = $t40[$RAW];
+                $stack.room = $d;
+                $t42 = $t41 === undefined ? ($t40[$PRIM] ? $t40(node) : $foreign($t40, [node])) : $t41(node);
+                while ($t42 instanceof $TailCall) { $stack.room = $d; $t42 = $step($t42); }
+                if ($t42 === $UNWIND) { R.reify($proc$r, 8, new $S4(form, node)); return $UNWIND; }
+                $r = $t42;
+                $pc = 8; continue;
+              case 18:
+                $t30 = real instanceof R.Cons ? (real.cdr) : R.callBinding((C8.v ?? G8()), [real]);
+                $t29 = $t30;
+                $pc = 20; continue;
+              case 19:
+                $t31 = (C9.v ?? G9());
+                $t32 = (C5.v ?? G5());
+                if (typeof $t32 !== 'function') $notProc($t32);
+                $t33 = $t32[$RAW];
+                $stack.room = $d;
+                $t34 = $t33 === undefined ? ($t32[$PRIM] ? $t32(node) : $foreign($t32, [node])) : $t33(node);
+                while ($t34 instanceof $TailCall) { $stack.room = $d; $t34 = $step($t34); }
+                if ($t34 === $UNWIND) { R.reify($proc$r, 6, new $S5($t28, $t31, form)); return $UNWIND; }
+                $r = $t34;
                 $pc = 6; continue;
+              case 20:
+                $t38 = $t28;
+                return $tailCall($t38, [$t29]);
               default: throw new Error('$proc$r: bad resume point ' + $pc);
           }
         } }["emit-double"];
@@ -54491,10 +54688,10 @@ export const LIBRARIES = {
         }
       },
       "double-let?": {
-        params: ["form_$2851","node_$2852"],
+        params: ["form_$7470","node_$7471"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":2734,"column":1,"endLine":2736,"endColumn":62},
+        span: {"filename":"emit.scm","line":2739,"column":1,"endLine":2741,"endColumn":62},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "pair?")).v;
@@ -54565,10 +54762,10 @@ export const LIBRARIES = {
         }
       },
       "with-double": {
-        params: ["form_$2853","name_$2854","init_$2855","thunk_$2856"],
+        params: ["form_$7472","name_$7473","init_$7474","thunk_$7475"],
         rest: null,
         constants: [intern("assign"), intern("assign")],
-        span: {"filename":"emit.scm","line":2747,"column":1,"endLine":2753,"endColumn":16},
+        span: {"filename":"emit.scm","line":2752,"column":1,"endLine":2758,"endColumn":16},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $WRITES = R.RECORD_WRITES, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "emit!")).v;
@@ -54746,10 +54943,10 @@ export const LIBRARIES = {
         }
       },
       "emit-double-inline": {
-        params: ["form_$2859","node_$2860"],
+        params: ["form_$7478","node_$7479"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":2763,"column":1,"endLine":2776,"endColumn":23},
+        span: {"filename":"emit.scm","line":2768,"column":1,"endLine":2781,"endColumn":23},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $numEq = R.numEq, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "form-doubles")).v;
@@ -55317,10 +55514,10 @@ export const LIBRARIES = {
         }
       },
       "small-integer?": {
-        params: ["value_$2867"],
+        params: ["value_$7486"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":2792,"column":1,"endLine":2793,"endColumn":66},
+        span: {"filename":"emit.scm","line":2797,"column":1,"endLine":2798,"endColumn":66},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "exact-integer?")).v;
@@ -55377,10 +55574,10 @@ export const LIBRARIES = {
         }
       },
       "small-depth": {
-        params: ["form_$2868","node_$2869","smalls_$2870"],
+        params: ["form_$7487","node_$7488","smalls_$7489"],
         rest: null,
         constants: [intern("local"), intern("const"), intern("call"), new Cons(intern("+"), new Cons(intern("-"), null)), intern("local"), intern("const"), intern("call"), new Cons(intern("+"), new Cons(intern("-"), null)), {library: ["scheme","control"]}],
-        span: {"filename":"emit.scm","line":2805,"column":1,"endLine":2817,"endColumn":16},
+        span: {"filename":"emit.scm","line":2810,"column":1,"endLine":2822,"endColumn":16},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $add = R.add, $lt = R.lt, $numEq = R.numEq, $stack = R.stack, $flush = R.flush, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "car")).v;
@@ -55814,10 +56011,10 @@ export const LIBRARIES = {
         }
       },
       "emit-small": {
-        params: ["form_$2876","node_$2877"],
+        params: ["form_$7495","node_$7496"],
         rest: null,
         constants: [intern("const"), intern("local"), intern("const"), intern("local"), {library: ["scheme","control"]}],
-        span: {"filename":"emit.scm","line":2826,"column":1,"endLine":2833,"endColumn":50},
+        span: {"filename":"emit.scm","line":2831,"column":1,"endLine":2838,"endColumn":50},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "car")).v;
@@ -56101,10 +56298,10 @@ export const LIBRARIES = {
         }
       },
       "small-operation": {
-        params: ["form_$2880","node_$2881","smalls_$2882"],
+        params: ["form_$7499","node_$7500","smalls_$7501"],
         rest: null,
         constants: [intern("*"), new Cons(intern("+"), new Cons(intern("-"), null)), intern("*"), new Cons(intern("+"), new Cons(intern("-"), null))],
-        span: {"filename":"emit.scm","line":2844,"column":1,"endLine":2854,"endColumn":15},
+        span: {"filename":"emit.scm","line":2849,"column":1,"endLine":2859,"endColumn":15},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $numEq = R.numEq, $stack = R.stack, $flush = R.flush, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "caddr")).v;
@@ -56433,10 +56630,10 @@ export const LIBRARIES = {
         }
       },
       "emit-small-inline": {
-        params: ["form_$2886","node_$2887"],
+        params: ["form_$7505","node_$7506"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":2863,"column":1,"endLine":2867,"endColumn":114},
+        span: {"filename":"emit.scm","line":2868,"column":1,"endLine":2872,"endColumn":114},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "small-operation")).v;
@@ -56618,10 +56815,10 @@ export const LIBRARIES = {
         }
       },
       "small-loop-variables": {
-        params: ["form_$2890","params_$2891","entries_$2892","body_$2893","doubles_$2894"],
+        params: ["form_$7509","params_$7510","entries_$7511","body_$7512","doubles_$7513"],
         rest: null,
         constants: [intern("const"), intern("const")],
-        span: {"filename":"emit.scm","line":2889,"column":1,"endLine":2902,"endColumn":15},
+        span: {"filename":"emit.scm","line":2894,"column":1,"endLine":2907,"endColumn":15},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "not")).v;
@@ -57057,10 +57254,10 @@ export const LIBRARIES = {
         }
       },
       "other-arithmetic?": {
-        params: ["form_$2905","node_$2906","smalls_$2907"],
+        params: ["form_$7524","node_$7525","smalls_$7526"],
         rest: null,
         constants: [intern("if"), intern("seq"), intern("let"), intern("call"), intern("if"), intern("seq"), intern("let"), intern("call"), {library: ["scheme","control"]}],
-        span: {"filename":"emit.scm","line":2913,"column":1,"endLine":2922,"endColumn":19},
+        span: {"filename":"emit.scm","line":2918,"column":1,"endLine":2927,"endColumn":19},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "car")).v;
@@ -57510,10 +57707,10 @@ export const LIBRARIES = {
         }
       },
       "small-operand-locals": {
-        params: ["form_$2914","node_$2915","bound_$2916"],
+        params: ["form_$7533","node_$7534","bound_$7535"],
         rest: null,
         constants: [intern("if"), intern("seq"), intern("let"), intern("call"), intern("*"), intern("local"), intern("local"), intern("if"), intern("seq"), intern("let"), intern("call"), intern("*"), {library: ["scheme","control"]}],
-        span: {"filename":"emit.scm","line":2934,"column":1,"endLine":2950,"endColumn":23},
+        span: {"filename":"emit.scm","line":2939,"column":1,"endLine":2955,"endColumn":23},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "delete-duplicates")).v;
@@ -58167,10 +58364,10 @@ export const LIBRARIES = {
         }
       },
       "small-operands": {
-        params: ["form_$2927","node_$2928","smalls_$2929"],
+        params: ["form_$7546","node_$7547","smalls_$7548"],
         rest: null,
         constants: [intern("if"), intern("seq"), intern("let"), intern("call"), intern("local"), intern("if"), intern("seq"), intern("let"), intern("call"), {library: ["scheme","control"]}],
-        span: {"filename":"emit.scm","line":2960,"column":1,"endLine":2970,"endColumn":20},
+        span: {"filename":"emit.scm","line":2965,"column":1,"endLine":2975,"endColumn":20},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "car")).v;
@@ -58598,10 +58795,10 @@ export const LIBRARIES = {
         }
       },
       "small-fixed-point": {
-        params: ["form_$2934","params_$2935","body_$2936","candidates_$2937"],
+        params: ["form_$7553","params_$7554","body_$7555","candidates_$7556"],
         rest: null,
         constants: [intern("if"), intern("seq"), intern("let"), intern("call"), intern("if"), intern("seq"), intern("let"), intern("call"), {library: ["scheme","control"]}],
-        span: {"filename":"emit.scm","line":2987,"column":1,"endLine":3011,"endColumn":22},
+        span: {"filename":"emit.scm","line":2992,"column":1,"endLine":3016,"endColumn":22},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $numEq = R.numEq, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "small-operands")).v;
@@ -59405,10 +59602,10 @@ export const LIBRARIES = {
         }
       },
       "inexact-constant?": {
-        params: ["node_$2950"],
+        params: ["node_$7569"],
         rest: null,
         constants: [intern("const"), intern("if"), intern("seq"), intern("let"), intern("call"), intern("const"), intern("if"), intern("seq"), intern("let"), intern("call"), {library: ["scheme","control"]}],
-        span: {"filename":"emit.scm","line":3021,"column":1,"endLine":3028,"endColumn":16},
+        span: {"filename":"emit.scm","line":3026,"column":1,"endLine":3033,"endColumn":16},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "car")).v;
@@ -59759,10 +59956,10 @@ export const LIBRARIES = {
         }
       },
       "pure-loop-body?": {
-        params: ["form_$2954","node_$2955","name_$2956"],
+        params: ["form_$7573","node_$7574","name_$7575"],
         rest: null,
         constants: [intern("const"), intern("local"), intern("global"), intern("if"), intern("seq"), intern("let"), intern("call"), intern("local"), intern("const"), intern("local"), intern("global"), intern("if"), intern("seq"), intern("let"), intern("call"), intern("local"), {library: ["scheme","control"]}],
-        span: {"filename":"emit.scm","line":3038,"column":1,"endLine":3051,"endColumn":16},
+        span: {"filename":"emit.scm","line":3043,"column":1,"endLine":3056,"endColumn":16},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "pure-loop-body?")).v;
@@ -60244,10 +60441,10 @@ export const LIBRARIES = {
         }
       },
       "double-loop-variables": {
-        params: ["form_$2959","params_$2960","entries_$2961","body_$2962"],
+        params: ["form_$7578","params_$7579","entries_$7580","body_$7581"],
         rest: null,
         constants: [intern("const"), intern("const")],
-        span: {"filename":"emit.scm","line":3067,"column":1,"endLine":3089,"endColumn":28},
+        span: {"filename":"emit.scm","line":3072,"column":1,"endLine":3094,"endColumn":28},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "filter")).v;
@@ -60784,10 +60981,10 @@ export const LIBRARIES = {
         }
       },
       "double-fixed-point": {
-        params: ["form_$2976","params_$2977","body_$2978","candidates_$2979"],
+        params: ["form_$7595","params_$7596","body_$7597","candidates_$7598"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":3101,"column":1,"endLine":3106,"endColumn":94},
+        span: {"filename":"emit.scm","line":3106,"column":1,"endLine":3111,"endColumn":94},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "loop-back-failures")).v;
@@ -60922,10 +61119,10 @@ export const LIBRARIES = {
         }
       },
       "operand-locals": {
-        params: ["form_$2982","node_$2983","bound_$2984"],
+        params: ["form_$7601","node_$7602","bound_$7603"],
         rest: null,
         constants: [intern("if"), intern("seq"), intern("let"), intern("call"), intern("local"), intern("local"), intern("if"), intern("seq"), intern("let"), intern("call"), {library: ["scheme","control"]}],
-        span: {"filename":"emit.scm","line":3116,"column":1,"endLine":3132,"endColumn":23},
+        span: {"filename":"emit.scm","line":3121,"column":1,"endLine":3137,"endColumn":23},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "delete-duplicates")).v;
@@ -61560,11 +61757,988 @@ export const LIBRARIES = {
         return $proc$js;
         }
       },
+      "double-partners": {
+        params: ["form_$7614","params_$7615","body_$7616","doubles_$7617","smalls_$7618"],
+        rest: null,
+        constants: [intern("if"), intern("seq"), intern("let"), intern("call"), intern("local"), intern("local"), intern("if"), intern("seq"), intern("let"), intern("call"), {library: ["scheme","control"]}],
+        span: {"filename":"emit.scm","line":3159,"column":1,"endLine":3185,"endColumn":23},
+        make: (R, E, K) => {
+        const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $numEq = R.numEq, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
+        let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "delete-duplicates")).v;
+        let C1 = R.UNRESOLVED; const G1 = () => (C1 = R.globalCell(E, "car")).v;
+        let C2 = R.UNRESOLVED; const G2 = () => (C2 = R.globalCell(K[10], "eqv?")).v;
+        let C3 = R.UNRESOLVED; const G3 = () => (C3 = R.globalCell(E, "append-map")).v;
+        let C4 = R.UNRESOLVED; const G4 = () => (C4 = R.globalCell(E, "list")).v;
+        let C5 = R.UNRESOLVED; const G5 = () => (C5 = R.globalCell(E, "cadr")).v;
+        let C6 = R.UNRESOLVED; const G6 = () => (C6 = R.globalCell(E, "caddr")).v;
+        let C7 = R.UNRESOLVED; const G7 = () => (C7 = R.globalCell(E, "cadddr")).v;
+        let C8 = R.UNRESOLVED; const G8 = () => (C8 = R.globalCell(E, "append")).v;
+        let C9 = R.UNRESOLVED; const G9 = () => (C9 = R.globalCell(E, "cons")).v;
+        let C10 = R.UNRESOLVED; const G10 = () => (C10 = R.globalCell(E, "double-node?")).v;
+        let C11 = R.UNRESOLVED; const G11 = () => (C11 = R.globalCell(E, "not")).v;
+        let C12 = R.UNRESOLVED; const G12 = () => (C12 = R.globalCell(E, "call-loop")).v;
+        let C13 = R.UNRESOLVED; const G13 = () => (C13 = R.globalCell(E, "inlined-operator")).v;
+        let C14 = R.UNRESOLVED; const G14 = () => (C14 = R.globalCell(E, "eq?")).v;
+        let C15 = R.UNRESOLVED; const G15 = () => (C15 = R.globalCell(E, "memq")).v;
+        let C16 = R.UNRESOLVED; const G16 = () => (C16 = R.globalCell(E, "boxed-local?")).v;
+        let C17 = R.UNRESOLVED; const G17 = () => (C17 = R.globalCell(E, "assq")).v;
+        let C18 = R.UNRESOLVED; const G18 = () => (C18 = R.globalCell(E, "double-operators")).v;
+        let C19 = R.UNRESOLVED; const G19 = () => (C19 = R.globalCell(E, "=")).v;
+        let C20 = R.UNRESOLVED; const G20 = () => (C20 = R.globalCell(E, "length")).v;
+        let C21 = R.UNRESOLVED; const G21 = () => (C21 = R.globalCell(E, "filter")).v;
+        function $S0(other, bound, doubles, smalls, form) { this.other = other; this.bound = bound; this.doubles = doubles; this.smalls = smalls; this.form = form; }
+        function $S1(name, other, doubles, smalls, form) { this.name = name; this.other = other; this.doubles = doubles; this.smalls = smalls; this.form = form; }
+        function $S2(name, other, doubles, form) { this.name = name; this.other = other; this.doubles = doubles; this.form = form; }
+        function $S3(name) { this.name = name; }
+        function $S4($t2, $t4, $t5, node) { this.$t2 = $t2; this.$t4 = $t4; this.$t5 = $t5; this.node = node; }
+        function $S5($t2, $t4, $t5, $t8, node) { this.$t2 = $t2; this.$t4 = $t4; this.$t5 = $t5; this.$t8 = $t8; this.node = node; }
+        function $S6($t2, $t4, $t5, $t8, $t11) { this.$t2 = $t2; this.$t4 = $t4; this.$t5 = $t5; this.$t8 = $t8; this.$t11 = $t11; }
+        function $S7($t2, $t4) { this.$t2 = $t2; this.$t4 = $t4; }
+        function $S8($t21, $t23) { this.$t21 = $t21; this.$t23 = $t23; }
+        function $S9($t30, node, bound, doubles, form, walk) { this.$t30 = $t30; this.node = node; this.bound = bound; this.doubles = doubles; this.form = form; this.walk = walk; }
+        function $S10($t30, $t36, node, bound, doubles, form, walk) { this.$t30 = $t30; this.$t36 = $t36; this.node = node; this.bound = bound; this.doubles = doubles; this.form = form; this.walk = walk; }
+        function $S11($t30, $t36, $t39, node, bound, doubles, form, walk) { this.$t30 = $t30; this.$t36 = $t36; this.$t39 = $t39; this.node = node; this.bound = bound; this.doubles = doubles; this.form = form; this.walk = walk; }
+        function $S12($t30, $t36, $t39, $t43, $t44, node, doubles, form, walk) { this.$t30 = $t30; this.$t36 = $t36; this.$t39 = $t39; this.$t43 = $t43; this.$t44 = $t44; this.node = node; this.doubles = doubles; this.form = form; this.walk = walk; }
+        function $S13($t30, $t36, $t39, $t43, node, doubles, walk) { this.$t30 = $t30; this.$t36 = $t36; this.$t39 = $t39; this.$t43 = $t43; this.node = node; this.doubles = doubles; this.walk = walk; }
+        function $S14($t30, $t36, $t39, $t43, doubles, walk) { this.$t30 = $t30; this.$t36 = $t36; this.$t39 = $t39; this.$t43 = $t43; this.doubles = doubles; this.walk = walk; }
+        function $S15($t30, $t36) { this.$t30 = $t30; this.$t36 = $t36; }
+        function $S16(node, bound, doubles, form, smalls, walk) { this.node = node; this.bound = bound; this.doubles = doubles; this.form = form; this.smalls = smalls; this.walk = walk; }
+        function $S17(args, node, bound, doubles, form, smalls, walk) { this.args = args; this.node = node; this.bound = bound; this.doubles = doubles; this.form = form; this.smalls = smalls; this.walk = walk; }
+        function $S18(args, bound, doubles, form, smalls, walk) { this.args = args; this.bound = bound; this.doubles = doubles; this.form = form; this.smalls = smalls; this.walk = walk; }
+        function $S19(args, partner, $t75, bound, doubles, walk) { this.args = args; this.partner = partner; this.$t75 = $t75; this.bound = bound; this.doubles = doubles; this.walk = walk; }
+        function $S20(args, partner, $t75, $t86, $t88, $t89, $t90, bound, doubles, walk) { this.args = args; this.partner = partner; this.$t75 = $t75; this.$t86 = $t86; this.$t88 = $t88; this.$t89 = $t89; this.$t90 = $t90; this.bound = bound; this.doubles = doubles; this.walk = walk; }
+        function $S21(args, partner, $t75, $t86, $t88, $t89, bound, doubles, walk) { this.args = args; this.partner = partner; this.$t75 = $t75; this.$t86 = $t86; this.$t88 = $t88; this.$t89 = $t89; this.bound = bound; this.doubles = doubles; this.walk = walk; }
+        function $S22(args, partner, $t75, $t86, $t88, $t89, $t96, bound, doubles, walk) { this.args = args; this.partner = partner; this.$t75 = $t75; this.$t86 = $t86; this.$t88 = $t88; this.$t89 = $t89; this.$t96 = $t96; this.bound = bound; this.doubles = doubles; this.walk = walk; }
+        function $S23(args, $t75, $t86, $t88, $t89, $t96, bound, doubles, walk) { this.args = args; this.$t75 = $t75; this.$t86 = $t86; this.$t88 = $t88; this.$t89 = $t89; this.$t96 = $t96; this.bound = bound; this.doubles = doubles; this.walk = walk; }
+        function $S24(args, $t75, $t86, $t88, bound, doubles, walk) { this.args = args; this.$t75 = $t75; this.$t86 = $t86; this.$t88 = $t88; this.bound = bound; this.doubles = doubles; this.walk = walk; }
+        function $S25(args, $t75, bound, doubles, walk) { this.args = args; this.$t75 = $t75; this.bound = bound; this.doubles = doubles; this.walk = walk; }
+        function $S26($t75, $t85) { this.$t75 = $t75; this.$t85 = $t85; }
+        function $S27($t0) { this.$t0 = $t0; }
+        const $fn1_3$i = R.compiledLambda("anonymous", E);
+        function $mk$fn1_3(walk, bound, doubles) {
+          const $fn1_3 = { "anonymous": function (n) {
+            let $t0, $t1;
+            if (arguments.length !== 1) R.wrongArity("anonymous", 1, false, arguments.length);
+            const $d = $stack.room - 11;
+            $t0 = walk;
+            if ($d > 0 && ($t1 = $t0?.[$RAW] ?? $t0)?.[$PRIM]) { $stack.room = $d; return $t1(n, bound, doubles); } return $tailCall($t0, [n, bound, doubles]);
+          } }["anonymous"];
+          $fn1_3[$RAW] = $fn1_3; $fn1_3[$PRIM] = $fn1_3$i;
+          return $fn1_3;
+        }
+        const $fn1_22$i = R.compiledLambda("anonymous", E);
+        function $mk$fn1_22(walk, bound, doubles) {
+          const $fn1_22 = { "anonymous": function (n) {
+            let $t0, $t1;
+            if (arguments.length !== 1) R.wrongArity("anonymous", 1, false, arguments.length);
+            const $d = $stack.room - 11;
+            $t0 = walk;
+            if ($d > 0 && ($t1 = $t0?.[$RAW] ?? $t0)?.[$PRIM]) { $stack.room = $d; return $t1(n, bound, doubles); } return $tailCall($t0, [n, bound, doubles]);
+          } }["anonymous"];
+          $fn1_22[$RAW] = $fn1_22; $fn1_22[$PRIM] = $fn1_22$i;
+          return $fn1_22;
+        }
+        const $fn1_73$i = R.compiledLambda("anonymous", E);
+        const $fn1_73$r = { "anonymous": function ($pc, $f, $r) {
+          let $t0, $t1, $t2, $t3, $t4, name, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, arg, other, bound, doubles, smalls, form, $fn1_73;
+          ({ $t0, $t1, $t2, $t3, $t4, name, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, arg, other, bound, doubles, smalls, form, $fn1_73 } = $f);
+          const $d = $stack.room - 35;
+          for (;;) switch ($pc) {
+              case 0:
+                $t0 = arg instanceof R.Cons ? (arg.car) : R.callBinding((C1.v ?? G1()), [arg]);
+                $t1 = ($t0 === K[5]);
+                if ($t1 !== false) { $pc = 7; continue; } $pc = 8; continue;
+              case 1:
+                $t4 = $r;
+                name = $t4;
+                $t5 = (C15.v ?? G15());
+                if (typeof $t5 !== 'function') $notProc($t5);
+                $t6 = $t5[$RAW];
+                $stack.room = $d;
+                $t7 = $t6 === undefined ? ($t5[$PRIM] ? $t5(name, bound) : $foreign($t5, [name, bound])) : $t6(name, bound);
+                while ($t7 instanceof $TailCall) { $stack.room = $d; $t7 = $step($t7); }
+                if ($t7 === $UNWIND) { R.reify($fn1_73$r, 2, new $S1(name, other, doubles, smalls, form)); return $UNWIND; }
+                $r = $t7;
+                $pc = 2; continue;
+              case 2:
+                $t7 = $r;
+                $t8 = ($t7 === false);
+                if ($t8 !== false) { $pc = 9; continue; } $pc = 10; continue;
+              case 3:
+                $t11 = $r;
+                $t12 = ($t11 === false);
+                if ($t12 !== false) { $pc = 11; continue; } $pc = 12; continue;
+              case 4:
+                $t15 = $r;
+                $t16 = ($t15 === false);
+                if ($t16 !== false) { $pc = 13; continue; } $pc = 14; continue;
+              case 5:
+                $t19 = $r;
+                $t20 = ($t19 === false);
+                if ($t20 !== false) { $pc = 15; continue; } $pc = 16; continue;
+              case 6:
+                $t23 = $r;
+                if ($t23 !== false) { $pc = 17; continue; } $pc = 18; continue;
+              case 7:
+                $t2 = (C5.v ?? G5());
+                if (typeof $t2 !== 'function') $notProc($t2);
+                $t3 = $t2[$RAW];
+                $stack.room = $d;
+                $t4 = $t3 === undefined ? ($t2[$PRIM] ? $t2(arg) : $foreign($t2, [arg])) : $t3(arg);
+                while ($t4 instanceof $TailCall) { $stack.room = $d; $t4 = $step($t4); }
+                if ($t4 === $UNWIND) { R.reify($fn1_73$r, 1, new $S0(other, bound, doubles, smalls, form)); return $UNWIND; }
+                $r = $t4;
+                $pc = 1; continue;
+              case 8:
+                return false;
+              case 9:
+                $t9 = (C15.v ?? G15());
+                if (typeof $t9 !== 'function') $notProc($t9);
+                $t10 = $t9[$RAW];
+                $stack.room = $d;
+                $t11 = $t10 === undefined ? ($t9[$PRIM] ? $t9(name, doubles) : $foreign($t9, [name, doubles])) : $t10(name, doubles);
+                while ($t11 instanceof $TailCall) { $stack.room = $d; $t11 = $step($t11); }
+                if ($t11 === $UNWIND) { R.reify($fn1_73$r, 3, new $S1(name, other, doubles, smalls, form)); return $UNWIND; }
+                $r = $t11;
+                $pc = 3; continue;
+              case 10:
+                return false;
+              case 11:
+                $t13 = (C15.v ?? G15());
+                if (typeof $t13 !== 'function') $notProc($t13);
+                $t14 = $t13[$RAW];
+                $stack.room = $d;
+                $t15 = $t14 === undefined ? ($t13[$PRIM] ? $t13(name, smalls) : $foreign($t13, [name, smalls])) : $t14(name, smalls);
+                while ($t15 instanceof $TailCall) { $stack.room = $d; $t15 = $step($t15); }
+                if ($t15 === $UNWIND) { R.reify($fn1_73$r, 4, new $S2(name, other, doubles, form)); return $UNWIND; }
+                $r = $t15;
+                $pc = 4; continue;
+              case 12:
+                return false;
+              case 13:
+                $t17 = (C16.v ?? G16());
+                if (typeof $t17 !== 'function') $notProc($t17);
+                $t18 = $t17[$RAW];
+                $stack.room = $d;
+                $t19 = $t18 === undefined ? ($t17[$PRIM] ? $t17(form, name) : $foreign($t17, [form, name])) : $t18(form, name);
+                while ($t19 instanceof $TailCall) { $stack.room = $d; $t19 = $step($t19); }
+                if ($t19 === $UNWIND) { R.reify($fn1_73$r, 5, new $S2(name, other, doubles, form)); return $UNWIND; }
+                $r = $t19;
+                $pc = 5; continue;
+              case 14:
+                return false;
+              case 15:
+                $t21 = (C10.v ?? G10());
+                if (typeof $t21 !== 'function') $notProc($t21);
+                $t22 = $t21[$RAW];
+                $stack.room = $d;
+                $t23 = $t22 === undefined ? ($t21[$PRIM] ? $t21(form, other, doubles) : $foreign($t21, [form, other, doubles])) : $t22(form, other, doubles);
+                while ($t23 instanceof $TailCall) { $stack.room = $d; $t23 = $step($t23); }
+                if ($t23 === $UNWIND) { R.reify($fn1_73$r, 6, new $S3(name)); return $UNWIND; }
+                $r = $t23;
+                $pc = 6; continue;
+              case 16:
+                return false;
+              case 17:
+                return name;
+              case 18:
+                return false;
+              default: throw new Error('$fn1_73$r: bad resume point ' + $pc);
+          }
+        } }["anonymous"];
+        function $mk$fn1_73(bound, doubles, smalls, form) {
+          const $fn1_73 = { "anonymous": function (arg, other) {
+            let $t0, $t1, $t2, $t3, $t4, name, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23;
+            if (arguments.length !== 2) R.wrongArity("anonymous", 2, false, arguments.length);
+            const $d = $stack.room - 35;
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn1_73, [arg, other]);
+            $t0 = arg instanceof R.Cons ? (arg.car) : R.callBinding((C1.v ?? G1()), [arg]);
+            $t1 = ($t0 === K[4]);
+            if ($t1 !== false) {
+              $t2 = (C5.v ?? G5());
+              if (typeof $t2 !== 'function') $notProc($t2);
+              $t3 = $t2[$RAW];
+              $stack.room = $d;
+              $t4 = $t3 === undefined ? ($t2[$PRIM] ? $t2(arg) : $foreign($t2, [arg])) : $t3(arg);
+              while ($t4 instanceof $TailCall) { $stack.room = $d; $t4 = $step($t4); }
+              if ($t4 === $UNWIND) { R.reify($fn1_73$r, 1, new $S0(other, bound, doubles, smalls, form)); return $UNWIND; }
+              name = $t4;
+              $t5 = (C15.v ?? G15());
+              if (typeof $t5 !== 'function') $notProc($t5);
+              $t6 = $t5[$RAW];
+              $stack.room = $d;
+              $t7 = $t6 === undefined ? ($t5[$PRIM] ? $t5(name, bound) : $foreign($t5, [name, bound])) : $t6(name, bound);
+              while ($t7 instanceof $TailCall) { $stack.room = $d; $t7 = $step($t7); }
+              if ($t7 === $UNWIND) { R.reify($fn1_73$r, 2, new $S1(name, other, doubles, smalls, form)); return $UNWIND; }
+              $t8 = ($t7 === false);
+              if ($t8 !== false) {
+                $t9 = (C15.v ?? G15());
+                if (typeof $t9 !== 'function') $notProc($t9);
+                $t10 = $t9[$RAW];
+                $stack.room = $d;
+                $t11 = $t10 === undefined ? ($t9[$PRIM] ? $t9(name, doubles) : $foreign($t9, [name, doubles])) : $t10(name, doubles);
+                while ($t11 instanceof $TailCall) { $stack.room = $d; $t11 = $step($t11); }
+                if ($t11 === $UNWIND) { R.reify($fn1_73$r, 3, new $S1(name, other, doubles, smalls, form)); return $UNWIND; }
+                $t12 = ($t11 === false);
+                if ($t12 !== false) {
+                  $t13 = (C15.v ?? G15());
+                  if (typeof $t13 !== 'function') $notProc($t13);
+                  $t14 = $t13[$RAW];
+                  $stack.room = $d;
+                  $t15 = $t14 === undefined ? ($t13[$PRIM] ? $t13(name, smalls) : $foreign($t13, [name, smalls])) : $t14(name, smalls);
+                  while ($t15 instanceof $TailCall) { $stack.room = $d; $t15 = $step($t15); }
+                  if ($t15 === $UNWIND) { R.reify($fn1_73$r, 4, new $S2(name, other, doubles, form)); return $UNWIND; }
+                  $t16 = ($t15 === false);
+                  if ($t16 !== false) {
+                    $t17 = (C16.v ?? G16());
+                    if (typeof $t17 !== 'function') $notProc($t17);
+                    $t18 = $t17[$RAW];
+                    $stack.room = $d;
+                    $t19 = $t18 === undefined ? ($t17[$PRIM] ? $t17(form, name) : $foreign($t17, [form, name])) : $t18(form, name);
+                    while ($t19 instanceof $TailCall) { $stack.room = $d; $t19 = $step($t19); }
+                    if ($t19 === $UNWIND) { R.reify($fn1_73$r, 5, new $S2(name, other, doubles, form)); return $UNWIND; }
+                    $t20 = ($t19 === false);
+                    if ($t20 !== false) {
+                      $t21 = (C10.v ?? G10());
+                      if (typeof $t21 !== 'function') $notProc($t21);
+                      $t22 = $t21[$RAW];
+                      $stack.room = $d;
+                      $t23 = $t22 === undefined ? ($t21[$PRIM] ? $t21(form, other, doubles) : $foreign($t21, [form, other, doubles])) : $t22(form, other, doubles);
+                      while ($t23 instanceof $TailCall) { $stack.room = $d; $t23 = $step($t23); }
+                      if ($t23 === $UNWIND) { R.reify($fn1_73$r, 6, new $S3(name)); return $UNWIND; }
+                      if ($t23 !== false) {
+                        return name;
+                      } else {
+                        return false;
+                      }
+                    } else {
+                      return false;
+                    }
+                  } else {
+                    return false;
+                  }
+                } else {
+                  return false;
+                }
+              } else {
+                return false;
+              }
+            } else {
+              return false;
+            }
+          } }["anonymous"];
+          $fn1_73[$RAW] = $fn1_73; $fn1_73[$PRIM] = $fn1_73$i;
+          return $fn1_73;
+        }
+        const $fn1_87$i = R.compiledLambda("anonymous", E);
+        function $mk$fn1_87() {
+          const $fn1_87 = { "anonymous": function (name) {
+            if (arguments.length !== 1) R.wrongArity("anonymous", 1, false, arguments.length);
+            return name;
+          } }["anonymous"];
+          $fn1_87[$RAW] = $fn1_87; $fn1_87[$PRIM] = $fn1_87$i;
+          return $fn1_87;
+        }
+        const $fn1_110$i = R.compiledLambda("anonymous", E);
+        function $mk$fn1_110(walk, bound, doubles) {
+          const $fn1_110 = { "anonymous": function (n) {
+            let $t0, $t1;
+            if (arguments.length !== 1) R.wrongArity("anonymous", 1, false, arguments.length);
+            const $d = $stack.room - 11;
+            $t0 = walk;
+            if ($d > 0 && ($t1 = $t0?.[$RAW] ?? $t0)?.[$PRIM]) { $stack.room = $d; return $t1(n, bound, doubles); } return $tailCall($t0, [n, bound, doubles]);
+          } }["anonymous"];
+          $fn1_110[$RAW] = $fn1_110; $fn1_110[$PRIM] = $fn1_110$i;
+          return $fn1_110;
+        }
+        const $fn1$i = R.compiledLambda("anonymous", E);
+        const $fn1$r = { "anonymous": function ($pc, $f, $r) {
+          let $t0, atom_key, $t1, $t2, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t23, $t24, $t25, $t26, $t27, $t28, $t29, $t30, $t31, $t32, $t33, $t34, $t35, $t36, $t37, $t38, $t39, $t40, $t41, $t42, $t43, $t44, $t45, $t46, $t47, $t48, $t49, $t50, $t51, $t52, $t53, $t54, $t55, $t56, $t57, $t58, $t59, $t60, $t61, $t62, $t63, $t64, args, $t65, $t66, $t67, $t68, $t69, $t70, $t71, $t72, op, $t74, partner, $t75, $t76, $t77, $t78, $t79, $t80, $t81, $t82, $t83, $t84, $t85, $t86, $t88, $t89, $t90, $t91, $t92, $t93, $t94, $t95, $t96, $t97, $t98, $t99, $t100, $t101, $t102, $t103, $t104, $t105, $t106, $t107, $t108, $t109, $t111, $t112, $t113, $t114, $t115, $t116, node, bound, doubles, form, smalls, walk, $fn1;
+          ({ $t0, atom_key, $t1, $t2, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t23, $t24, $t25, $t26, $t27, $t28, $t29, $t30, $t31, $t32, $t33, $t34, $t35, $t36, $t37, $t38, $t39, $t40, $t41, $t42, $t43, $t44, $t45, $t46, $t47, $t48, $t49, $t50, $t51, $t52, $t53, $t54, $t55, $t56, $t57, $t58, $t59, $t60, $t61, $t62, $t63, $t64, args, $t65, $t66, $t67, $t68, $t69, $t70, $t71, $t72, op, $t74, partner, $t75, $t76, $t77, $t78, $t79, $t80, $t81, $t82, $t83, $t84, $t85, $t86, $t88, $t89, $t90, $t91, $t92, $t93, $t94, $t95, $t96, $t97, $t98, $t99, $t100, $t101, $t102, $t103, $t104, $t105, $t106, $t107, $t108, $t109, $t111, $t112, $t113, $t114, $t115, $t116, node, bound, doubles, form, smalls, walk, $fn1 } = $f);
+          const $d = $stack.room - 127;
+          for (;;) switch ($pc) {
+              case 0:
+                $t0 = node instanceof R.Cons ? (node.car) : R.callBinding((C1.v ?? G1()), [node]);
+                atom_key = $t0;
+                $t1 = (atom_key === K[6]);
+                if ($t1 !== false) { $pc = 26; continue; } $pc = 27; continue;
+              case 1:
+                $t8 = $r;
+                $t9 = (C6.v ?? G6());
+                if (typeof $t9 !== 'function') $notProc($t9);
+                $t10 = $t9[$RAW];
+                $stack.room = $d;
+                $t11 = $t10 === undefined ? ($t9[$PRIM] ? $t9(node) : $foreign($t9, [node])) : $t10(node);
+                while ($t11 instanceof $TailCall) { $stack.room = $d; $t11 = $step($t11); }
+                if ($t11 === $UNWIND) { R.reify($fn1$r, 2, new $S5($t2, $t4, $t5, $t8, node)); return $UNWIND; }
+                $r = $t11;
+                $pc = 2; continue;
+              case 2:
+                $t11 = $r;
+                $t12 = (C7.v ?? G7());
+                if (typeof $t12 !== 'function') $notProc($t12);
+                $t13 = $t12[$RAW];
+                $stack.room = $d;
+                $t14 = $t13 === undefined ? ($t12[$PRIM] ? $t12(node) : $foreign($t12, [node])) : $t13(node);
+                while ($t14 instanceof $TailCall) { $stack.room = $d; $t14 = $step($t14); }
+                if ($t14 === $UNWIND) { R.reify($fn1$r, 3, new $S6($t2, $t4, $t5, $t8, $t11)); return $UNWIND; }
+                $r = $t14;
+                $pc = 3; continue;
+              case 3:
+                $t14 = $r;
+                $t15 = $t5;
+                if (typeof $t15 !== 'function') $notProc($t15);
+                $t16 = $t15[$RAW];
+                $stack.room = $d;
+                $t17 = $t16 === undefined ? ($t15[$PRIM] ? $t15($t8, $t11, $t14) : $foreign($t15, [$t8, $t11, $t14])) : $t16($t8, $t11, $t14);
+                while ($t17 instanceof $TailCall) { $stack.room = $d; $t17 = $step($t17); }
+                if ($t17 === $UNWIND) { R.reify($fn1$r, 4, new $S7($t2, $t4)); return $UNWIND; }
+                $r = $t17;
+                $pc = 4; continue;
+              case 4:
+                $t17 = $r;
+                $t18 = $t2;
+                return $tailCall($t18, [$t4, $t17]);
+              case 5:
+                $t26 = $r;
+                $t27 = $t21;
+                return $tailCall($t27, [$t23, $t26]);
+              case 6:
+                $t33 = $r;
+                $t34 = walk;
+                if (typeof $t34 !== 'function') $notProc($t34);
+                $t35 = $t34[$RAW];
+                $stack.room = $d;
+                $t36 = $t35 === undefined ? ($t34[$PRIM] ? $t34($t33, bound, doubles) : $foreign($t34, [$t33, bound, doubles])) : $t35($t33, bound, doubles);
+                while ($t36 instanceof $TailCall) { $stack.room = $d; $t36 = $step($t36); }
+                if ($t36 === $UNWIND) { R.reify($fn1$r, 7, new $S9($t30, node, bound, doubles, form, walk)); return $UNWIND; }
+                $r = $t36;
+                $pc = 7; continue;
+              case 7:
+                $t36 = $r;
+                $t37 = (C7.v ?? G7());
+                if (typeof $t37 !== 'function') $notProc($t37);
+                $t38 = $t37[$RAW];
+                $stack.room = $d;
+                $t39 = $t38 === undefined ? ($t37[$PRIM] ? $t37(node) : $foreign($t37, [node])) : $t38(node);
+                while ($t39 instanceof $TailCall) { $stack.room = $d; $t39 = $step($t39); }
+                if ($t39 === $UNWIND) { R.reify($fn1$r, 8, new $S10($t30, $t36, node, bound, doubles, form, walk)); return $UNWIND; }
+                $r = $t39;
+                $pc = 8; continue;
+              case 8:
+                $t39 = $r;
+                $t40 = (C5.v ?? G5());
+                if (typeof $t40 !== 'function') $notProc($t40);
+                $t41 = $t40[$RAW];
+                $stack.room = $d;
+                $t42 = $t41 === undefined ? ($t40[$PRIM] ? $t40(node) : $foreign($t40, [node])) : $t41(node);
+                while ($t42 instanceof $TailCall) { $stack.room = $d; $t42 = $step($t42); }
+                if ($t42 === $UNWIND) { R.reify($fn1$r, 9, new $S11($t30, $t36, $t39, node, bound, doubles, form, walk)); return $UNWIND; }
+                $r = $t42;
+                $pc = 9; continue;
+              case 9:
+                $t42 = $r;
+                $t43 = (new R.Cons($t42, bound));
+                $t44 = (C10.v ?? G10());
+                $t45 = (C6.v ?? G6());
+                if (typeof $t45 !== 'function') $notProc($t45);
+                $t46 = $t45[$RAW];
+                $stack.room = $d;
+                $t47 = $t46 === undefined ? ($t45[$PRIM] ? $t45(node) : $foreign($t45, [node])) : $t46(node);
+                while ($t47 instanceof $TailCall) { $stack.room = $d; $t47 = $step($t47); }
+                if ($t47 === $UNWIND) { R.reify($fn1$r, 10, new $S12($t30, $t36, $t39, $t43, $t44, node, doubles, form, walk)); return $UNWIND; }
+                $r = $t47;
+                $pc = 10; continue;
+              case 10:
+                $t47 = $r;
+                $t48 = $t44;
+                if (typeof $t48 !== 'function') $notProc($t48);
+                $t49 = $t48[$RAW];
+                $stack.room = $d;
+                $t50 = $t49 === undefined ? ($t48[$PRIM] ? $t48(form, $t47, doubles) : $foreign($t48, [form, $t47, doubles])) : $t49(form, $t47, doubles);
+                while ($t50 instanceof $TailCall) { $stack.room = $d; $t50 = $step($t50); }
+                if ($t50 === $UNWIND) { R.reify($fn1$r, 11, new $S13($t30, $t36, $t39, $t43, node, doubles, walk)); return $UNWIND; }
+                $r = $t50;
+                $pc = 11; continue;
+              case 11:
+                $t50 = $r;
+                if ($t50 !== false) { $pc = 32; continue; } $pc = 33; continue;
+              case 12:
+                $t54 = $r;
+                $t55 = (new R.Cons($t54, doubles));
+                $t51 = $t55;
+                $pc = 34; continue;
+              case 13:
+                $t58 = $r;
+                $t59 = $t30;
+                return $tailCall($t59, [$t36, $t58]);
+              case 14:
+                $t64 = $r;
+                args = $t64;
+                $t65 = (C12.v ?? G12());
+                if (typeof $t65 !== 'function') $notProc($t65);
+                $t66 = $t65[$RAW];
+                $stack.room = $d;
+                $t67 = $t66 === undefined ? ($t65[$PRIM] ? $t65(node) : $foreign($t65, [node])) : $t66(node);
+                while ($t67 instanceof $TailCall) { $stack.room = $d; $t67 = $step($t67); }
+                if ($t67 === $UNWIND) { R.reify($fn1$r, 15, new $S17(args, node, bound, doubles, form, smalls, walk)); return $UNWIND; }
+                $r = $t67;
+                $pc = 15; continue;
+              case 15:
+                $t67 = $r;
+                $t68 = ($t67 === false);
+                if ($t68 !== false) { $pc = 37; continue; } $pc = 38; continue;
+              case 16:
+                $t72 = $r;
+                $t69 = $t72;
+                $pc = 39; continue;
+              case 17:
+                $t79 = $r;
+                if ($t79 !== false) { $pc = 43; continue; } $pc = 44; continue;
+              case 18:
+                $t83 = $r;
+                $t84 = ((typeof $t83 === 'number' && typeof 2 === 'number') ? $t83 === 2 : $numEq($t83, 2));
+                $t80 = $t84;
+                $pc = 45; continue;
+              case 19:
+                $t93 = $r;
+                $t94 = partner;
+                if (typeof $t94 !== 'function') $notProc($t94);
+                $t95 = $t94[$RAW];
+                $stack.room = $d;
+                $t96 = $t95 === undefined ? ($t94[$PRIM] ? $t94($t90, $t93) : $foreign($t94, [$t90, $t93])) : $t95($t90, $t93);
+                while ($t96 instanceof $TailCall) { $stack.room = $d; $t96 = $step($t96); }
+                if ($t96 === $UNWIND) { R.reify($fn1$r, 20, new $S21(args, partner, $t75, $t86, $t88, $t89, bound, doubles, walk)); return $UNWIND; }
+                $r = $t96;
+                $pc = 20; continue;
+              case 20:
+                $t96 = $r;
+                $t97 = (C5.v ?? G5());
+                if (typeof $t97 !== 'function') $notProc($t97);
+                $t98 = $t97[$RAW];
+                $stack.room = $d;
+                $t99 = $t98 === undefined ? ($t97[$PRIM] ? $t97(args) : $foreign($t97, [args])) : $t98(args);
+                while ($t99 instanceof $TailCall) { $stack.room = $d; $t99 = $step($t99); }
+                if ($t99 === $UNWIND) { R.reify($fn1$r, 21, new $S22(args, partner, $t75, $t86, $t88, $t89, $t96, bound, doubles, walk)); return $UNWIND; }
+                $r = $t99;
+                $pc = 21; continue;
+              case 21:
+                $t99 = $r;
+                $t100 = args instanceof R.Cons ? (args.car) : R.callBinding((C1.v ?? G1()), [args]);
+                $t101 = partner;
+                if (typeof $t101 !== 'function') $notProc($t101);
+                $t102 = $t101[$RAW];
+                $stack.room = $d;
+                $t103 = $t102 === undefined ? ($t101[$PRIM] ? $t101($t99, $t100) : $foreign($t101, [$t99, $t100])) : $t102($t99, $t100);
+                while ($t103 instanceof $TailCall) { $stack.room = $d; $t103 = $step($t103); }
+                if ($t103 === $UNWIND) { R.reify($fn1$r, 22, new $S23(args, $t75, $t86, $t88, $t89, $t96, bound, doubles, walk)); return $UNWIND; }
+                $r = $t103;
+                $pc = 22; continue;
+              case 22:
+                $t103 = $r;
+                $t104 = $t89;
+                if (typeof $t104 !== 'function') $notProc($t104);
+                $t105 = $t104[$RAW];
+                $stack.room = $d;
+                $t106 = $t105 === undefined ? ($t104[$PRIM] ? $t104($t96, $t103) : $foreign($t104, [$t96, $t103])) : $t105($t96, $t103);
+                while ($t106 instanceof $TailCall) { $stack.room = $d; $t106 = $step($t106); }
+                if ($t106 === $UNWIND) { R.reify($fn1$r, 23, new $S24(args, $t75, $t86, $t88, bound, doubles, walk)); return $UNWIND; }
+                $r = $t106;
+                $pc = 23; continue;
+              case 23:
+                $t106 = $r;
+                $t107 = $t86;
+                if (typeof $t107 !== 'function') $notProc($t107);
+                $t108 = $t107[$RAW];
+                $stack.room = $d;
+                $t109 = $t108 === undefined ? ($t107[$PRIM] ? $t107($t88, $t106) : $foreign($t107, [$t88, $t106])) : $t108($t88, $t106);
+                while ($t109 instanceof $TailCall) { $stack.room = $d; $t109 = $step($t109); }
+                if ($t109 === $UNWIND) { R.reify($fn1$r, 24, new $S25(args, $t75, bound, doubles, walk)); return $UNWIND; }
+                $r = $t109;
+                $pc = 24; continue;
+              case 24:
+                $t109 = $r;
+                $t85 = $t109;
+                $pc = 48; continue;
+              case 25:
+                $t114 = $r;
+                $t115 = $t75;
+                return $tailCall($t115, [$t85, $t114]);
+              case 26:
+                $t2 = (C3.v ?? G3());
+                $t4 = $mk$fn1_3(walk, bound, doubles);
+                $t5 = (C4.v ?? G4());
+                $t6 = (C5.v ?? G5());
+                if (typeof $t6 !== 'function') $notProc($t6);
+                $t7 = $t6[$RAW];
+                $stack.room = $d;
+                $t8 = $t7 === undefined ? ($t6[$PRIM] ? $t6(node) : $foreign($t6, [node])) : $t7(node);
+                while ($t8 instanceof $TailCall) { $stack.room = $d; $t8 = $step($t8); }
+                if ($t8 === $UNWIND) { R.reify($fn1$r, 1, new $S4($t2, $t4, $t5, node)); return $UNWIND; }
+                $r = $t8;
+                $pc = 1; continue;
+              case 27:
+                $t20 = (atom_key === K[7]);
+                if ($t20 !== false) { $pc = 28; continue; } $pc = 29; continue;
+              case 28:
+                $t21 = (C3.v ?? G3());
+                $t23 = $mk$fn1_22(walk, bound, doubles);
+                $t24 = (C5.v ?? G5());
+                if (typeof $t24 !== 'function') $notProc($t24);
+                $t25 = $t24[$RAW];
+                $stack.room = $d;
+                $t26 = $t25 === undefined ? ($t24[$PRIM] ? $t24(node) : $foreign($t24, [node])) : $t25(node);
+                while ($t26 instanceof $TailCall) { $stack.room = $d; $t26 = $step($t26); }
+                if ($t26 === $UNWIND) { R.reify($fn1$r, 5, new $S8($t21, $t23)); return $UNWIND; }
+                $r = $t26;
+                $pc = 5; continue;
+              case 29:
+                $t29 = (atom_key === K[8]);
+                if ($t29 !== false) { $pc = 30; continue; } $pc = 31; continue;
+              case 30:
+                $t30 = (C8.v ?? G8());
+                $t31 = (C6.v ?? G6());
+                if (typeof $t31 !== 'function') $notProc($t31);
+                $t32 = $t31[$RAW];
+                $stack.room = $d;
+                $t33 = $t32 === undefined ? ($t31[$PRIM] ? $t31(node) : $foreign($t31, [node])) : $t32(node);
+                while ($t33 instanceof $TailCall) { $stack.room = $d; $t33 = $step($t33); }
+                if ($t33 === $UNWIND) { R.reify($fn1$r, 6, new $S9($t30, node, bound, doubles, form, walk)); return $UNWIND; }
+                $r = $t33;
+                $pc = 6; continue;
+              case 31:
+                $t61 = (atom_key === K[9]);
+                if ($t61 !== false) { $pc = 35; continue; } $pc = 36; continue;
+              case 32:
+                $t52 = (C5.v ?? G5());
+                if (typeof $t52 !== 'function') $notProc($t52);
+                $t53 = $t52[$RAW];
+                $stack.room = $d;
+                $t54 = $t53 === undefined ? ($t52[$PRIM] ? $t52(node) : $foreign($t52, [node])) : $t53(node);
+                while ($t54 instanceof $TailCall) { $stack.room = $d; $t54 = $step($t54); }
+                if ($t54 === $UNWIND) { R.reify($fn1$r, 12, new $S14($t30, $t36, $t39, $t43, doubles, walk)); return $UNWIND; }
+                $r = $t54;
+                $pc = 12; continue;
+              case 33:
+                $t51 = doubles;
+                $pc = 34; continue;
+              case 34:
+                $t56 = walk;
+                if (typeof $t56 !== 'function') $notProc($t56);
+                $t57 = $t56[$RAW];
+                $stack.room = $d;
+                $t58 = $t57 === undefined ? ($t56[$PRIM] ? $t56($t39, $t43, $t51) : $foreign($t56, [$t39, $t43, $t51])) : $t57($t39, $t43, $t51);
+                while ($t58 instanceof $TailCall) { $stack.room = $d; $t58 = $step($t58); }
+                if ($t58 === $UNWIND) { R.reify($fn1$r, 13, new $S15($t30, $t36)); return $UNWIND; }
+                $r = $t58;
+                $pc = 13; continue;
+              case 35:
+                $t62 = (C6.v ?? G6());
+                if (typeof $t62 !== 'function') $notProc($t62);
+                $t63 = $t62[$RAW];
+                $stack.room = $d;
+                $t64 = $t63 === undefined ? ($t62[$PRIM] ? $t62(node) : $foreign($t62, [node])) : $t63(node);
+                while ($t64 instanceof $TailCall) { $stack.room = $d; $t64 = $step($t64); }
+                if ($t64 === $UNWIND) { R.reify($fn1$r, 14, new $S16(node, bound, doubles, form, smalls, walk)); return $UNWIND; }
+                $r = $t64;
+                $pc = 14; continue;
+              case 36:
+                return null;
+              case 37:
+                $t70 = (C13.v ?? G13());
+                if (typeof $t70 !== 'function') $notProc($t70);
+                $t71 = $t70[$RAW];
+                $stack.room = $d;
+                $t72 = $t71 === undefined ? ($t70[$PRIM] ? $t70(form, node) : $foreign($t70, [form, node])) : $t71(form, node);
+                while ($t72 instanceof $TailCall) { $stack.room = $d; $t72 = $step($t72); }
+                if ($t72 === $UNWIND) { R.reify($fn1$r, 16, new $S18(args, bound, doubles, form, smalls, walk)); return $UNWIND; }
+                $r = $t72;
+                $pc = 16; continue;
+              case 38:
+                $t69 = false;
+                $pc = 39; continue;
+              case 39:
+                op = $t69;
+                $t74 = $mk$fn1_73(bound, doubles, smalls, form);
+                partner = $t74;
+                $t75 = (C8.v ?? G8());
+                if (op !== false) { $pc = 40; continue; } $pc = 41; continue;
+              case 40:
+                $t77 = (C17.v ?? G17());
+                if (typeof $t77 !== 'function') $notProc($t77);
+                $t78 = $t77[$RAW];
+                $stack.room = $d;
+                $t79 = $t78 === undefined ? ($t77[$PRIM] ? $t77(op, (C18.v ?? G18())) : $foreign($t77, [op, (C18.v ?? G18())])) : $t78(op, (C18.v ?? G18()));
+                while ($t79 instanceof $TailCall) { $stack.room = $d; $t79 = $step($t79); }
+                if ($t79 === $UNWIND) { R.reify($fn1$r, 17, new $S19(args, partner, $t75, bound, doubles, walk)); return $UNWIND; }
+                $r = $t79;
+                $pc = 17; continue;
+              case 41:
+                $t76 = false;
+                $pc = 42; continue;
+              case 42:
+                if ($t76 !== false) { $pc = 46; continue; } $pc = 47; continue;
+              case 43:
+                $t81 = (C20.v ?? G20());
+                if (typeof $t81 !== 'function') $notProc($t81);
+                $t82 = $t81[$RAW];
+                $stack.room = $d;
+                $t83 = $t82 === undefined ? ($t81[$PRIM] ? $t81(args) : $foreign($t81, [args])) : $t82(args);
+                while ($t83 instanceof $TailCall) { $stack.room = $d; $t83 = $step($t83); }
+                if ($t83 === $UNWIND) { R.reify($fn1$r, 18, new $S19(args, partner, $t75, bound, doubles, walk)); return $UNWIND; }
+                $r = $t83;
+                $pc = 18; continue;
+              case 44:
+                $t80 = false;
+                $pc = 45; continue;
+              case 45:
+                $t76 = $t80;
+                $pc = 42; continue;
+              case 46:
+                $t86 = (C21.v ?? G21());
+                $t88 = $mk$fn1_87();
+                $t89 = (C4.v ?? G4());
+                $t90 = args instanceof R.Cons ? (args.car) : R.callBinding((C1.v ?? G1()), [args]);
+                $t91 = (C5.v ?? G5());
+                if (typeof $t91 !== 'function') $notProc($t91);
+                $t92 = $t91[$RAW];
+                $stack.room = $d;
+                $t93 = $t92 === undefined ? ($t91[$PRIM] ? $t91(args) : $foreign($t91, [args])) : $t92(args);
+                while ($t93 instanceof $TailCall) { $stack.room = $d; $t93 = $step($t93); }
+                if ($t93 === $UNWIND) { R.reify($fn1$r, 19, new $S20(args, partner, $t75, $t86, $t88, $t89, $t90, bound, doubles, walk)); return $UNWIND; }
+                $r = $t93;
+                $pc = 19; continue;
+              case 47:
+                $t85 = null;
+                $pc = 48; continue;
+              case 48:
+                $t111 = $mk$fn1_110(walk, bound, doubles);
+                $t112 = (C3.v ?? G3());
+                if (typeof $t112 !== 'function') $notProc($t112);
+                $t113 = $t112[$RAW];
+                $stack.room = $d;
+                $t114 = $t113 === undefined ? ($t112[$PRIM] ? $t112($t111, args) : $foreign($t112, [$t111, args])) : $t113($t111, args);
+                while ($t114 instanceof $TailCall) { $stack.room = $d; $t114 = $step($t114); }
+                if ($t114 === $UNWIND) { R.reify($fn1$r, 25, new $S26($t75, $t85)); return $UNWIND; }
+                $r = $t114;
+                $pc = 25; continue;
+              default: throw new Error('$fn1$r: bad resume point ' + $pc);
+          }
+        } }["anonymous"];
+        function $mk$fn1(form, smalls) {
+          let walk;
+          const $fn1 = { "anonymous": function (node, bound, doubles) {
+            let $t0, atom_key, $t1, $t2, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t23, $t24, $t25, $t26, $t27, $t28, $t29, $t30, $t31, $t32, $t33, $t34, $t35, $t36, $t37, $t38, $t39, $t40, $t41, $t42, $t43, $t44, $t45, $t46, $t47, $t48, $t49, $t50, $t51, $t52, $t53, $t54, $t55, $t56, $t57, $t58, $t59, $t60, $t61, $t62, $t63, $t64, args, $t65, $t66, $t67, $t68, $t69, $t70, $t71, $t72, op, $t74, partner, $t75, $t76, $t77, $t78, $t79, $t80, $t81, $t82, $t83, $t84, $t85, $t86, $t88, $t89, $t90, $t91, $t92, $t93, $t94, $t95, $t96, $t97, $t98, $t99, $t100, $t101, $t102, $t103, $t104, $t105, $t106, $t107, $t108, $t109, $t111, $t112, $t113, $t114, $t115, $t116;
+            if (arguments.length !== 3) R.wrongArity("anonymous", 3, false, arguments.length);
+            const $d = $stack.room - 127;
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn1, [node, bound, doubles]);
+            $t0 = node instanceof R.Cons ? (node.car) : R.callBinding((C1.v ?? G1()), [node]);
+            atom_key = $t0;
+            $t1 = (atom_key === K[0]);
+            if ($t1 !== false) {
+              $t2 = (C3.v ?? G3());
+              $t4 = $mk$fn1_3(walk, bound, doubles);
+              $t5 = (C4.v ?? G4());
+              $t6 = (C5.v ?? G5());
+              if (typeof $t6 !== 'function') $notProc($t6);
+              $t7 = $t6[$RAW];
+              $stack.room = $d;
+              $t8 = $t7 === undefined ? ($t6[$PRIM] ? $t6(node) : $foreign($t6, [node])) : $t7(node);
+              while ($t8 instanceof $TailCall) { $stack.room = $d; $t8 = $step($t8); }
+              if ($t8 === $UNWIND) { R.reify($fn1$r, 1, new $S4($t2, $t4, $t5, node)); return $UNWIND; }
+              $t9 = (C6.v ?? G6());
+              if (typeof $t9 !== 'function') $notProc($t9);
+              $t10 = $t9[$RAW];
+              $stack.room = $d;
+              $t11 = $t10 === undefined ? ($t9[$PRIM] ? $t9(node) : $foreign($t9, [node])) : $t10(node);
+              while ($t11 instanceof $TailCall) { $stack.room = $d; $t11 = $step($t11); }
+              if ($t11 === $UNWIND) { R.reify($fn1$r, 2, new $S5($t2, $t4, $t5, $t8, node)); return $UNWIND; }
+              $t12 = (C7.v ?? G7());
+              if (typeof $t12 !== 'function') $notProc($t12);
+              $t13 = $t12[$RAW];
+              $stack.room = $d;
+              $t14 = $t13 === undefined ? ($t12[$PRIM] ? $t12(node) : $foreign($t12, [node])) : $t13(node);
+              while ($t14 instanceof $TailCall) { $stack.room = $d; $t14 = $step($t14); }
+              if ($t14 === $UNWIND) { R.reify($fn1$r, 3, new $S6($t2, $t4, $t5, $t8, $t11)); return $UNWIND; }
+              $t15 = $t5;
+              if (typeof $t15 !== 'function') $notProc($t15);
+              $t16 = $t15[$RAW];
+              $stack.room = $d;
+              $t17 = $t16 === undefined ? ($t15[$PRIM] ? $t15($t8, $t11, $t14) : $foreign($t15, [$t8, $t11, $t14])) : $t16($t8, $t11, $t14);
+              while ($t17 instanceof $TailCall) { $stack.room = $d; $t17 = $step($t17); }
+              if ($t17 === $UNWIND) { R.reify($fn1$r, 4, new $S7($t2, $t4)); return $UNWIND; }
+              $t18 = $t2;
+              if ($d > 0 && ($t19 = $t18?.[$RAW] ?? $t18)?.[$PRIM]) { $stack.room = $d; return $t19($t4, $t17); } return $tailCall($t18, [$t4, $t17]);
+            } else {
+              $t20 = (atom_key === K[1]);
+              if ($t20 !== false) {
+                $t21 = (C3.v ?? G3());
+                $t23 = $mk$fn1_22(walk, bound, doubles);
+                $t24 = (C5.v ?? G5());
+                if (typeof $t24 !== 'function') $notProc($t24);
+                $t25 = $t24[$RAW];
+                $stack.room = $d;
+                $t26 = $t25 === undefined ? ($t24[$PRIM] ? $t24(node) : $foreign($t24, [node])) : $t25(node);
+                while ($t26 instanceof $TailCall) { $stack.room = $d; $t26 = $step($t26); }
+                if ($t26 === $UNWIND) { R.reify($fn1$r, 5, new $S8($t21, $t23)); return $UNWIND; }
+                $t27 = $t21;
+                if ($d > 0 && ($t28 = $t27?.[$RAW] ?? $t27)?.[$PRIM]) { $stack.room = $d; return $t28($t23, $t26); } return $tailCall($t27, [$t23, $t26]);
+              } else {
+                $t29 = (atom_key === K[2]);
+                if ($t29 !== false) {
+                  $t30 = (C8.v ?? G8());
+                  $t31 = (C6.v ?? G6());
+                  if (typeof $t31 !== 'function') $notProc($t31);
+                  $t32 = $t31[$RAW];
+                  $stack.room = $d;
+                  $t33 = $t32 === undefined ? ($t31[$PRIM] ? $t31(node) : $foreign($t31, [node])) : $t32(node);
+                  while ($t33 instanceof $TailCall) { $stack.room = $d; $t33 = $step($t33); }
+                  if ($t33 === $UNWIND) { R.reify($fn1$r, 6, new $S9($t30, node, bound, doubles, form, walk)); return $UNWIND; }
+                  $t34 = walk;
+                  if (typeof $t34 !== 'function') $notProc($t34);
+                  $t35 = $t34[$RAW];
+                  $stack.room = $d;
+                  $t36 = $t35 === undefined ? ($t34[$PRIM] ? $t34($t33, bound, doubles) : $foreign($t34, [$t33, bound, doubles])) : $t35($t33, bound, doubles);
+                  while ($t36 instanceof $TailCall) { $stack.room = $d; $t36 = $step($t36); }
+                  if ($t36 === $UNWIND) { R.reify($fn1$r, 7, new $S9($t30, node, bound, doubles, form, walk)); return $UNWIND; }
+                  $t37 = (C7.v ?? G7());
+                  if (typeof $t37 !== 'function') $notProc($t37);
+                  $t38 = $t37[$RAW];
+                  $stack.room = $d;
+                  $t39 = $t38 === undefined ? ($t37[$PRIM] ? $t37(node) : $foreign($t37, [node])) : $t38(node);
+                  while ($t39 instanceof $TailCall) { $stack.room = $d; $t39 = $step($t39); }
+                  if ($t39 === $UNWIND) { R.reify($fn1$r, 8, new $S10($t30, $t36, node, bound, doubles, form, walk)); return $UNWIND; }
+                  $t40 = (C5.v ?? G5());
+                  if (typeof $t40 !== 'function') $notProc($t40);
+                  $t41 = $t40[$RAW];
+                  $stack.room = $d;
+                  $t42 = $t41 === undefined ? ($t40[$PRIM] ? $t40(node) : $foreign($t40, [node])) : $t41(node);
+                  while ($t42 instanceof $TailCall) { $stack.room = $d; $t42 = $step($t42); }
+                  if ($t42 === $UNWIND) { R.reify($fn1$r, 9, new $S11($t30, $t36, $t39, node, bound, doubles, form, walk)); return $UNWIND; }
+                  $t43 = (new R.Cons($t42, bound));
+                  $t44 = (C10.v ?? G10());
+                  $t45 = (C6.v ?? G6());
+                  if (typeof $t45 !== 'function') $notProc($t45);
+                  $t46 = $t45[$RAW];
+                  $stack.room = $d;
+                  $t47 = $t46 === undefined ? ($t45[$PRIM] ? $t45(node) : $foreign($t45, [node])) : $t46(node);
+                  while ($t47 instanceof $TailCall) { $stack.room = $d; $t47 = $step($t47); }
+                  if ($t47 === $UNWIND) { R.reify($fn1$r, 10, new $S12($t30, $t36, $t39, $t43, $t44, node, doubles, form, walk)); return $UNWIND; }
+                  $t48 = $t44;
+                  if (typeof $t48 !== 'function') $notProc($t48);
+                  $t49 = $t48[$RAW];
+                  $stack.room = $d;
+                  $t50 = $t49 === undefined ? ($t48[$PRIM] ? $t48(form, $t47, doubles) : $foreign($t48, [form, $t47, doubles])) : $t49(form, $t47, doubles);
+                  while ($t50 instanceof $TailCall) { $stack.room = $d; $t50 = $step($t50); }
+                  if ($t50 === $UNWIND) { R.reify($fn1$r, 11, new $S13($t30, $t36, $t39, $t43, node, doubles, walk)); return $UNWIND; }
+                  if ($t50 !== false) {
+                    $t52 = (C5.v ?? G5());
+                    if (typeof $t52 !== 'function') $notProc($t52);
+                    $t53 = $t52[$RAW];
+                    $stack.room = $d;
+                    $t54 = $t53 === undefined ? ($t52[$PRIM] ? $t52(node) : $foreign($t52, [node])) : $t53(node);
+                    while ($t54 instanceof $TailCall) { $stack.room = $d; $t54 = $step($t54); }
+                    if ($t54 === $UNWIND) { R.reify($fn1$r, 12, new $S14($t30, $t36, $t39, $t43, doubles, walk)); return $UNWIND; }
+                    $t55 = (new R.Cons($t54, doubles));
+                    $t51 = $t55;
+                  } else {
+                    $t51 = doubles;
+                  }
+                  $t56 = walk;
+                  if (typeof $t56 !== 'function') $notProc($t56);
+                  $t57 = $t56[$RAW];
+                  $stack.room = $d;
+                  $t58 = $t57 === undefined ? ($t56[$PRIM] ? $t56($t39, $t43, $t51) : $foreign($t56, [$t39, $t43, $t51])) : $t57($t39, $t43, $t51);
+                  while ($t58 instanceof $TailCall) { $stack.room = $d; $t58 = $step($t58); }
+                  if ($t58 === $UNWIND) { R.reify($fn1$r, 13, new $S15($t30, $t36)); return $UNWIND; }
+                  $t59 = $t30;
+                  if ($d > 0 && ($t60 = $t59?.[$RAW] ?? $t59)?.[$PRIM]) { $stack.room = $d; return $t60($t36, $t58); } return $tailCall($t59, [$t36, $t58]);
+                } else {
+                  $t61 = (atom_key === K[3]);
+                  if ($t61 !== false) {
+                    $t62 = (C6.v ?? G6());
+                    if (typeof $t62 !== 'function') $notProc($t62);
+                    $t63 = $t62[$RAW];
+                    $stack.room = $d;
+                    $t64 = $t63 === undefined ? ($t62[$PRIM] ? $t62(node) : $foreign($t62, [node])) : $t63(node);
+                    while ($t64 instanceof $TailCall) { $stack.room = $d; $t64 = $step($t64); }
+                    if ($t64 === $UNWIND) { R.reify($fn1$r, 14, new $S16(node, bound, doubles, form, smalls, walk)); return $UNWIND; }
+                    args = $t64;
+                    $t65 = (C12.v ?? G12());
+                    if (typeof $t65 !== 'function') $notProc($t65);
+                    $t66 = $t65[$RAW];
+                    $stack.room = $d;
+                    $t67 = $t66 === undefined ? ($t65[$PRIM] ? $t65(node) : $foreign($t65, [node])) : $t66(node);
+                    while ($t67 instanceof $TailCall) { $stack.room = $d; $t67 = $step($t67); }
+                    if ($t67 === $UNWIND) { R.reify($fn1$r, 15, new $S17(args, node, bound, doubles, form, smalls, walk)); return $UNWIND; }
+                    $t68 = ($t67 === false);
+                    if ($t68 !== false) {
+                      $t70 = (C13.v ?? G13());
+                      if (typeof $t70 !== 'function') $notProc($t70);
+                      $t71 = $t70[$RAW];
+                      $stack.room = $d;
+                      $t72 = $t71 === undefined ? ($t70[$PRIM] ? $t70(form, node) : $foreign($t70, [form, node])) : $t71(form, node);
+                      while ($t72 instanceof $TailCall) { $stack.room = $d; $t72 = $step($t72); }
+                      if ($t72 === $UNWIND) { R.reify($fn1$r, 16, new $S18(args, bound, doubles, form, smalls, walk)); return $UNWIND; }
+                      $t69 = $t72;
+                    } else {
+                      $t69 = false;
+                    }
+                    op = $t69;
+                    $t74 = $mk$fn1_73(bound, doubles, smalls, form);
+                    partner = $t74;
+                    $t75 = (C8.v ?? G8());
+                    if (op !== false) {
+                      $t77 = (C17.v ?? G17());
+                      if (typeof $t77 !== 'function') $notProc($t77);
+                      $t78 = $t77[$RAW];
+                      $stack.room = $d;
+                      $t79 = $t78 === undefined ? ($t77[$PRIM] ? $t77(op, (C18.v ?? G18())) : $foreign($t77, [op, (C18.v ?? G18())])) : $t78(op, (C18.v ?? G18()));
+                      while ($t79 instanceof $TailCall) { $stack.room = $d; $t79 = $step($t79); }
+                      if ($t79 === $UNWIND) { R.reify($fn1$r, 17, new $S19(args, partner, $t75, bound, doubles, walk)); return $UNWIND; }
+                      if ($t79 !== false) {
+                        $t81 = (C20.v ?? G20());
+                        if (typeof $t81 !== 'function') $notProc($t81);
+                        $t82 = $t81[$RAW];
+                        $stack.room = $d;
+                        $t83 = $t82 === undefined ? ($t81[$PRIM] ? $t81(args) : $foreign($t81, [args])) : $t82(args);
+                        while ($t83 instanceof $TailCall) { $stack.room = $d; $t83 = $step($t83); }
+                        if ($t83 === $UNWIND) { R.reify($fn1$r, 18, new $S19(args, partner, $t75, bound, doubles, walk)); return $UNWIND; }
+                        $t84 = ((typeof $t83 === 'number' && typeof 2 === 'number') ? $t83 === 2 : $numEq($t83, 2));
+                        $t80 = $t84;
+                      } else {
+                        $t80 = false;
+                      }
+                      $t76 = $t80;
+                    } else {
+                      $t76 = false;
+                    }
+                    if ($t76 !== false) {
+                      $t86 = (C21.v ?? G21());
+                      $t88 = $mk$fn1_87();
+                      $t89 = (C4.v ?? G4());
+                      $t90 = args instanceof R.Cons ? (args.car) : R.callBinding((C1.v ?? G1()), [args]);
+                      $t91 = (C5.v ?? G5());
+                      if (typeof $t91 !== 'function') $notProc($t91);
+                      $t92 = $t91[$RAW];
+                      $stack.room = $d;
+                      $t93 = $t92 === undefined ? ($t91[$PRIM] ? $t91(args) : $foreign($t91, [args])) : $t92(args);
+                      while ($t93 instanceof $TailCall) { $stack.room = $d; $t93 = $step($t93); }
+                      if ($t93 === $UNWIND) { R.reify($fn1$r, 19, new $S20(args, partner, $t75, $t86, $t88, $t89, $t90, bound, doubles, walk)); return $UNWIND; }
+                      $t94 = partner;
+                      if (typeof $t94 !== 'function') $notProc($t94);
+                      $t95 = $t94[$RAW];
+                      $stack.room = $d;
+                      $t96 = $t95 === undefined ? ($t94[$PRIM] ? $t94($t90, $t93) : $foreign($t94, [$t90, $t93])) : $t95($t90, $t93);
+                      while ($t96 instanceof $TailCall) { $stack.room = $d; $t96 = $step($t96); }
+                      if ($t96 === $UNWIND) { R.reify($fn1$r, 20, new $S21(args, partner, $t75, $t86, $t88, $t89, bound, doubles, walk)); return $UNWIND; }
+                      $t97 = (C5.v ?? G5());
+                      if (typeof $t97 !== 'function') $notProc($t97);
+                      $t98 = $t97[$RAW];
+                      $stack.room = $d;
+                      $t99 = $t98 === undefined ? ($t97[$PRIM] ? $t97(args) : $foreign($t97, [args])) : $t98(args);
+                      while ($t99 instanceof $TailCall) { $stack.room = $d; $t99 = $step($t99); }
+                      if ($t99 === $UNWIND) { R.reify($fn1$r, 21, new $S22(args, partner, $t75, $t86, $t88, $t89, $t96, bound, doubles, walk)); return $UNWIND; }
+                      $t100 = args instanceof R.Cons ? (args.car) : R.callBinding((C1.v ?? G1()), [args]);
+                      $t101 = partner;
+                      if (typeof $t101 !== 'function') $notProc($t101);
+                      $t102 = $t101[$RAW];
+                      $stack.room = $d;
+                      $t103 = $t102 === undefined ? ($t101[$PRIM] ? $t101($t99, $t100) : $foreign($t101, [$t99, $t100])) : $t102($t99, $t100);
+                      while ($t103 instanceof $TailCall) { $stack.room = $d; $t103 = $step($t103); }
+                      if ($t103 === $UNWIND) { R.reify($fn1$r, 22, new $S23(args, $t75, $t86, $t88, $t89, $t96, bound, doubles, walk)); return $UNWIND; }
+                      $t104 = $t89;
+                      if (typeof $t104 !== 'function') $notProc($t104);
+                      $t105 = $t104[$RAW];
+                      $stack.room = $d;
+                      $t106 = $t105 === undefined ? ($t104[$PRIM] ? $t104($t96, $t103) : $foreign($t104, [$t96, $t103])) : $t105($t96, $t103);
+                      while ($t106 instanceof $TailCall) { $stack.room = $d; $t106 = $step($t106); }
+                      if ($t106 === $UNWIND) { R.reify($fn1$r, 23, new $S24(args, $t75, $t86, $t88, bound, doubles, walk)); return $UNWIND; }
+                      $t107 = $t86;
+                      if (typeof $t107 !== 'function') $notProc($t107);
+                      $t108 = $t107[$RAW];
+                      $stack.room = $d;
+                      $t109 = $t108 === undefined ? ($t107[$PRIM] ? $t107($t88, $t106) : $foreign($t107, [$t88, $t106])) : $t108($t88, $t106);
+                      while ($t109 instanceof $TailCall) { $stack.room = $d; $t109 = $step($t109); }
+                      if ($t109 === $UNWIND) { R.reify($fn1$r, 24, new $S25(args, $t75, bound, doubles, walk)); return $UNWIND; }
+                      $t85 = $t109;
+                    } else {
+                      $t85 = null;
+                    }
+                    $t111 = $mk$fn1_110(walk, bound, doubles);
+                    $t112 = (C3.v ?? G3());
+                    if (typeof $t112 !== 'function') $notProc($t112);
+                    $t113 = $t112[$RAW];
+                    $stack.room = $d;
+                    $t114 = $t113 === undefined ? ($t112[$PRIM] ? $t112($t111, args) : $foreign($t112, [$t111, args])) : $t113($t111, args);
+                    while ($t114 instanceof $TailCall) { $stack.room = $d; $t114 = $step($t114); }
+                    if ($t114 === $UNWIND) { R.reify($fn1$r, 25, new $S26($t75, $t85)); return $UNWIND; }
+                    $t115 = $t75;
+                    if ($d > 0 && ($t116 = $t115?.[$RAW] ?? $t115)?.[$PRIM]) { $stack.room = $d; return $t116($t85, $t114); } return $tailCall($t115, [$t85, $t114]);
+                  } else {
+                    return null;
+                  }
+                }
+              }
+            }
+          } }["anonymous"];
+          $fn1[$RAW] = $fn1; $fn1[$PRIM] = $fn1$i;
+          walk = $fn1;
+          return $fn1;
+        }
+        const $proc = { "double-partners": function (form, params, body, doubles, smalls) {
+          let $t0, walk, $t2, $t3, $t4, $t5, $t6, $t7;
+          if (arguments.length !== 5) R.wrongArity("double-partners", 5, false, arguments.length);
+          const $d = $stack.room - 21;
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [form, params, body, doubles, smalls]);
+          $t0 = (C0.v ?? G0());
+          $t2 = $mk$fn1(form, smalls);
+          walk = $t2;
+          $t3 = walk;
+          if (typeof $t3 !== 'function') $notProc($t3);
+          $t4 = $t3[$RAW];
+          $stack.room = $d;
+          $t5 = $t4 === undefined ? ($t3[$PRIM] ? $t3(body, params, doubles) : $foreign($t3, [body, params, doubles])) : $t4(body, params, doubles);
+          while ($t5 instanceof $TailCall) { $stack.room = $d; $t5 = $step($t5); }
+          if ($t5 === $UNWIND) { R.reify($proc$r, 1, new $S27($t0)); return $UNWIND; }
+          $t6 = $t0;
+          if ($d > 0 && ($t7 = $t6?.[$RAW] ?? $t6)?.[$PRIM]) { $stack.room = $d; return $t7($t5); } return $tailCall($t6, [$t5]);
+        } }["double-partners"];
+        const $proc$r = { "double-partners": function ($pc, $f, $r) {
+          let $t0, walk, $t2, $t3, $t4, $t5, $t6, $t7, form, params, body, doubles, smalls;
+          ({ $t0, walk, $t2, $t3, $t4, $t5, $t6, $t7, form, params, body, doubles, smalls } = $f);
+          const $d = $stack.room - 21;
+          for (;;) switch ($pc) {
+              case 0:
+                $t0 = (C0.v ?? G0());
+                $t2 = $mk$fn1(form, smalls);
+                walk = $t2;
+                $t3 = walk;
+                if (typeof $t3 !== 'function') $notProc($t3);
+                $t4 = $t3[$RAW];
+                $stack.room = $d;
+                $t5 = $t4 === undefined ? ($t3[$PRIM] ? $t3(body, params, doubles) : $foreign($t3, [body, params, doubles])) : $t4(body, params, doubles);
+                while ($t5 instanceof $TailCall) { $stack.room = $d; $t5 = $step($t5); }
+                if ($t5 === $UNWIND) { R.reify($proc$r, 1, new $S27($t0)); return $UNWIND; }
+                $r = $t5;
+                $pc = 1; continue;
+              case 1:
+                $t5 = $r;
+                $t6 = $t0;
+                return $tailCall($t6, [$t5]);
+              default: throw new Error('$proc$r: bad resume point ' + $pc);
+          }
+        } }["double-partners"];
+        const $proc$js = R.markProcedure($proc, "double-partners", E);
+        $proc$js.$resume = $proc$r;
+        return $proc$js;
+        }
+      },
       "loop-back-failures": {
-        params: ["form_$2995","params_$2996","candidates_$2997","node_$2998"],
+        params: ["form_$7634","params_$7635","candidates_$7636","node_$7637"],
         rest: null,
         constants: [intern("if"), intern("seq"), intern("let"), intern("call"), intern("if"), intern("seq"), intern("let"), intern("call"), {library: ["scheme","control"]}],
-        span: {"filename":"emit.scm","line":3144,"column":1,"endLine":3163,"endColumn":20},
+        span: {"filename":"emit.scm","line":3197,"column":1,"endLine":3216,"endColumn":20},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $numEq = R.numEq, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "car")).v;
@@ -62209,10 +63383,10 @@ export const LIBRARIES = {
         }
       },
       "operator-indices": {
-        params: ["form_$3009","node_$3010"],
+        params: ["form_$7648","node_$7649"],
         rest: null,
         constants: [intern("if"), intern("seq"), intern("let"), intern("call"), intern("if"), intern("seq"), intern("let"), intern("call"), {library: ["scheme","control"]}],
-        span: {"filename":"emit.scm","line":3173,"column":1,"endLine":3185,"endColumn":17},
+        span: {"filename":"emit.scm","line":3226,"column":1,"endLine":3238,"endColumn":17},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "car")).v;
@@ -62842,10 +64016,10 @@ export const LIBRARIES = {
         }
       },
       "emit-loop-copy!": {
-        params: ["form_$3016","name_$3017","params_$3018","doubles_$3019","smalls_$3020","body_$3021"],
+        params: ["form_$7655","name_$7656","params_$7657","doubles_$7658","smalls_$7659","reals_$7660","body_$7661"],
         rest: null,
-        constants: [intern("assign"), intern("assign"), intern("continue"), intern("continue"), intern("assign"), intern("assign"), intern("assign"), intern("assign"), intern("open-block"), intern("open-loop"), intern("guarded"), intern("break"), intern("close"), intern("close"), intern("assign"), intern("assign"), intern("if"), intern("open-block"), intern("open-loop"), intern("guarded"), intern("break"), intern("close"), intern("close"), intern("if")],
-        span: {"filename":"emit.scm","line":3212,"column":1,"endLine":3290,"endColumn":47},
+        constants: [intern("assign"), intern("assign"), intern("continue"), intern("continue"), intern("assign"), intern("assign"), intern("assign"), intern("assign"), intern("assign"), intern("assign"), intern("open-block"), intern("open-loop"), intern("guarded"), intern("break"), intern("close"), intern("close"), intern("assign"), intern("assign"), intern("if"), intern("open-block"), intern("open-loop"), intern("guarded"), intern("break"), intern("close"), intern("close"), intern("if")],
+        span: {"filename":"emit.scm","line":3267,"column":1,"endLine":3360,"endColumn":47},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $add = R.add, $gt = R.gt, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $WRITES = R.RECORD_WRITES, $MAKES = R.RECORD_MAKES, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "map")).v;
@@ -62853,85 +64027,94 @@ export const LIBRARIES = {
         let C2 = R.UNRESOLVED; const G2 = () => (C2 = R.globalCell(E, "delete-duplicates")).v;
         let C3 = R.UNRESOLVED; const G3 = () => (C3 = R.globalCell(E, "operator-indices")).v;
         let C4 = R.UNRESOLVED; const G4 = () => (C4 = R.globalCell(E, "js-local")).v;
-        let C5 = R.UNRESOLVED; const G5 = () => (C5 = R.globalCell(E, "append")).v;
-        let C6 = R.UNRESOLVED; const G6 = () => (C6 = R.globalCell(E, "filter")).v;
-        let C7 = R.UNRESOLVED; const G7 = () => (C7 = R.globalCell(E, "memq")).v;
-        let C8 = R.UNRESOLVED; const G8 = () => (C8 = R.globalCell(E, "set-form-labels!")).v;
-        let C9 = R.UNRESOLVED; const G9 = () => (C9 = R.globalCell(E, "+")).v;
-        let C10 = R.UNRESOLVED; const G10 = () => (C10 = R.globalCell(E, "form-labels")).v;
-        let C11 = R.UNRESOLVED; const G11 = () => (C11 = R.globalCell(E, "number->string")).v;
-        let C12 = R.UNRESOLVED; const G12 = () => (C12 = R.globalCell(E, "string-append")).v;
-        let C13 = R.UNRESOLVED; const G13 = () => (C13 = R.globalCell(E, "pair?")).v;
-        let C14 = R.UNRESOLVED; const G14 = () => (C14 = R.globalCell(E, "collect-statements")).v;
-        let C15 = R.UNRESOLVED; const G15 = () => (C15 = R.globalCell(E, "set-form-doubles!")).v;
-        let C16 = R.UNRESOLVED; const G16 = () => (C16 = R.globalCell(E, "set-form-smalls!")).v;
-        let C17 = R.UNRESOLVED; const G17 = () => (C17 = R.globalCell(E, "set-form-loop-targets!")).v;
-        let C18 = R.UNRESOLVED; const G18 = () => (C18 = R.globalCell(E, "cons")).v;
-        let C19 = R.UNRESOLVED; const G19 = () => (C19 = R.globalCell(E, "make-loop-target")).v;
-        let C20 = R.UNRESOLVED; const G20 = () => (C20 = R.globalCell(E, "list")).v;
-        let C21 = R.UNRESOLVED; const G21 = () => (C21 = R.globalCell(E, "form-loop-targets")).v;
-        let C22 = R.UNRESOLVED; const G22 = () => (C22 = R.globalCell(E, "emit-statement!")).v;
-        let C23 = R.UNRESOLVED; const G23 = () => (C23 = R.globalCell(E, "cdr")).v;
-        let C24 = R.UNRESOLVED; const G24 = () => (C24 = R.globalCell(E, ">")).v;
-        let C25 = R.UNRESOLVED; const G25 = () => (C25 = R.globalCell(E, "return-count")).v;
-        let C26 = R.UNRESOLVED; const G26 = () => (C26 = R.globalCell(E, "symbol->string")).v;
-        let C27 = R.UNRESOLVED; const G27 = () => (C27 = R.globalCell(E, "unshared-temp!")).v;
-        let C28 = R.UNRESOLVED; const G28 = () => (C28 = R.globalCell(E, "deferred-exits")).v;
-        let C29 = R.UNRESOLVED; const G29 = () => (C29 = R.globalCell(E, "values")).v;
-        let C30 = R.UNRESOLVED; const G30 = () => (C30 = R.globalCell(E, "all-of")).v;
-        let C31 = R.UNRESOLVED; const G31 = () => (C31 = R.globalCell(E, "with-span-of")).v;
-        let C32 = R.UNRESOLVED; const G32 = () => (C32 = R.globalCell(E, "car")).v;
-        let C33 = R.UNRESOLVED; const G33 = () => (C33 = R.globalCell(E, "exit-statements")).v;
-        let C34 = R.UNRESOLVED; const G34 = () => (C34 = R.globalCell(E, "emit!")).v;
+        let C5 = R.UNRESOLVED; const G5 = () => (C5 = R.globalCell(E, "cons")).v;
+        let C6 = R.UNRESOLVED; const G6 = () => (C6 = R.globalCell(E, "symbol->string")).v;
+        let C7 = R.UNRESOLVED; const G7 = () => (C7 = R.globalCell(E, "unshared-temp!")).v;
+        let C8 = R.UNRESOLVED; const G8 = () => (C8 = R.globalCell(E, "append")).v;
+        let C9 = R.UNRESOLVED; const G9 = () => (C9 = R.globalCell(E, "filter")).v;
+        let C10 = R.UNRESOLVED; const G10 = () => (C10 = R.globalCell(E, "memq")).v;
+        let C11 = R.UNRESOLVED; const G11 = () => (C11 = R.globalCell(E, "set-form-labels!")).v;
+        let C12 = R.UNRESOLVED; const G12 = () => (C12 = R.globalCell(E, "+")).v;
+        let C13 = R.UNRESOLVED; const G13 = () => (C13 = R.globalCell(E, "form-labels")).v;
+        let C14 = R.UNRESOLVED; const G14 = () => (C14 = R.globalCell(E, "number->string")).v;
+        let C15 = R.UNRESOLVED; const G15 = () => (C15 = R.globalCell(E, "string-append")).v;
+        let C16 = R.UNRESOLVED; const G16 = () => (C16 = R.globalCell(E, "pair?")).v;
+        let C17 = R.UNRESOLVED; const G17 = () => (C17 = R.globalCell(E, "collect-statements")).v;
+        let C18 = R.UNRESOLVED; const G18 = () => (C18 = R.globalCell(E, "set-form-doubles!")).v;
+        let C19 = R.UNRESOLVED; const G19 = () => (C19 = R.globalCell(E, "set-form-smalls!")).v;
+        let C20 = R.UNRESOLVED; const G20 = () => (C20 = R.globalCell(E, "set-form-reals!")).v;
+        let C21 = R.UNRESOLVED; const G21 = () => (C21 = R.globalCell(E, "set-form-loop-targets!")).v;
+        let C22 = R.UNRESOLVED; const G22 = () => (C22 = R.globalCell(E, "make-loop-target")).v;
+        let C23 = R.UNRESOLVED; const G23 = () => (C23 = R.globalCell(E, "list")).v;
+        let C24 = R.UNRESOLVED; const G24 = () => (C24 = R.globalCell(E, "form-loop-targets")).v;
+        let C25 = R.UNRESOLVED; const G25 = () => (C25 = R.globalCell(E, "emit-statement!")).v;
+        let C26 = R.UNRESOLVED; const G26 = () => (C26 = R.globalCell(E, "cdr")).v;
+        let C27 = R.UNRESOLVED; const G27 = () => (C27 = R.globalCell(E, ">")).v;
+        let C28 = R.UNRESOLVED; const G28 = () => (C28 = R.globalCell(E, "return-count")).v;
+        let C29 = R.UNRESOLVED; const G29 = () => (C29 = R.globalCell(E, "deferred-exits")).v;
+        let C30 = R.UNRESOLVED; const G30 = () => (C30 = R.globalCell(E, "values")).v;
+        let C31 = R.UNRESOLVED; const G31 = () => (C31 = R.globalCell(E, "car")).v;
+        let C32 = R.UNRESOLVED; const G32 = () => (C32 = R.globalCell(E, "all-of")).v;
+        let C33 = R.UNRESOLVED; const G33 = () => (C33 = R.globalCell(E, "with-span-of")).v;
+        let C34 = R.UNRESOLVED; const G34 = () => (C34 = R.globalCell(E, "exit-statements")).v;
+        let C35 = R.UNRESOLVED; const G35 = () => (C35 = R.globalCell(E, "emit!")).v;
         function $S0() { }
-        function $S1($t0, $t1, value) { this.$t0 = $t0; this.$t1 = $t1; this.value = value; }
-        function $S2($t0, value) { this.$t0 = $t0; this.value = value; }
-        function $S3($t4, $t5, $t7, form, name, params, body) { this.$t4 = $t4; this.$t5 = $t5; this.$t7 = $t7; this.form = form; this.name = name; this.params = params; this.body = body; }
-        function $S4(form) { this.form = form; }
-        function $S5(v, $t3) { this.v = v; this.$t3 = $t3; }
-        function $S6($t3, $t6) { this.$t3 = $t3; this.$t6 = $t6; }
-        function $S7($t0, $t1, param, form) { this.$t0 = $t0; this.$t1 = $t1; this.param = param; this.form = form; }
-        function $S8($t0, param, form) { this.$t0 = $t0; this.param = param; this.form = form; }
-        function $S9($t0, $t7, $t8, $t9) { this.$t0 = $t0; this.$t7 = $t7; this.$t8 = $t8; this.$t9 = $t9; }
-        function $S10($t0, $t7) { this.$t0 = $t0; this.$t7 = $t7; }
-        function $S11($t0, loop_statements, returns, form, doubles, smalls, params, staying, leave, label, note, inexact_test, small_test, intact) { this.$t0 = $t0; this.loop_statements = loop_statements; this.returns = returns; this.form = form; this.doubles = doubles; this.smalls = smalls; this.params = params; this.staying = staying; this.leave = leave; this.label = label; this.note = note; this.inexact_test = inexact_test; this.small_test = small_test; this.intact = intact; }
-        function $S12($t0, $t5, $t6, $t8, loop_statements, returns, form, doubles, smalls, staying, leave, label, note, inexact_test, small_test, intact) { this.$t0 = $t0; this.$t5 = $t5; this.$t6 = $t6; this.$t8 = $t8; this.loop_statements = loop_statements; this.returns = returns; this.form = form; this.doubles = doubles; this.smalls = smalls; this.staying = staying; this.leave = leave; this.label = label; this.note = note; this.inexact_test = inexact_test; this.small_test = small_test; this.intact = intact; }
-        function $S13($t0, $t5, loop_statements, returns, form, doubles, smalls, staying, leave, label, note, inexact_test, small_test, intact) { this.$t0 = $t0; this.$t5 = $t5; this.loop_statements = loop_statements; this.returns = returns; this.form = form; this.doubles = doubles; this.smalls = smalls; this.staying = staying; this.leave = leave; this.label = label; this.note = note; this.inexact_test = inexact_test; this.small_test = small_test; this.intact = intact; }
-        function $S14($t0, $t5, $t16, $t19, loop_statements, returns, form, doubles, smalls, staying, leave, label, note, inexact_test, small_test, intact) { this.$t0 = $t0; this.$t5 = $t5; this.$t16 = $t16; this.$t19 = $t19; this.loop_statements = loop_statements; this.returns = returns; this.form = form; this.doubles = doubles; this.smalls = smalls; this.staying = staying; this.leave = leave; this.label = label; this.note = note; this.inexact_test = inexact_test; this.small_test = small_test; this.intact = intact; }
-        function $S15($t0, $t5, $t16, loop_statements, returns, form, doubles, smalls, staying, leave, label, note, inexact_test, small_test, intact) { this.$t0 = $t0; this.$t5 = $t5; this.$t16 = $t16; this.loop_statements = loop_statements; this.returns = returns; this.form = form; this.doubles = doubles; this.smalls = smalls; this.staying = staying; this.leave = leave; this.label = label; this.note = note; this.inexact_test = inexact_test; this.small_test = small_test; this.intact = intact; }
-        function $S16($t0, $t5, $t16, $t18, $t26, loop_statements, returns, form, doubles, smalls, staying, leave, note, inexact_test, small_test, intact) { this.$t0 = $t0; this.$t5 = $t5; this.$t16 = $t16; this.$t18 = $t18; this.$t26 = $t26; this.loop_statements = loop_statements; this.returns = returns; this.form = form; this.doubles = doubles; this.smalls = smalls; this.staying = staying; this.leave = leave; this.note = note; this.inexact_test = inexact_test; this.small_test = small_test; this.intact = intact; }
-        function $S17($t0, $t5, $t16, $t18, loop_statements, returns, form, doubles, smalls, staying, leave, note, inexact_test, small_test, intact) { this.$t0 = $t0; this.$t5 = $t5; this.$t16 = $t16; this.$t18 = $t18; this.loop_statements = loop_statements; this.returns = returns; this.form = form; this.doubles = doubles; this.smalls = smalls; this.staying = staying; this.leave = leave; this.note = note; this.inexact_test = inexact_test; this.small_test = small_test; this.intact = intact; }
-        function $S18($t0, $t5, $t16, $t18, $t32, $t35, $t36, $t37, loop_statements, returns, form, doubles, smalls, staying, leave, note, inexact_test, small_test, intact) { this.$t0 = $t0; this.$t5 = $t5; this.$t16 = $t16; this.$t18 = $t18; this.$t32 = $t32; this.$t35 = $t35; this.$t36 = $t36; this.$t37 = $t37; this.loop_statements = loop_statements; this.returns = returns; this.form = form; this.doubles = doubles; this.smalls = smalls; this.staying = staying; this.leave = leave; this.note = note; this.inexact_test = inexact_test; this.small_test = small_test; this.intact = intact; }
-        function $S19($t0, $t5, $t16, $t18, $t32, $t35, loop_statements, returns, form, doubles, smalls, staying, leave, note, inexact_test, small_test, intact) { this.$t0 = $t0; this.$t5 = $t5; this.$t16 = $t16; this.$t18 = $t18; this.$t32 = $t32; this.$t35 = $t35; this.loop_statements = loop_statements; this.returns = returns; this.form = form; this.doubles = doubles; this.smalls = smalls; this.staying = staying; this.leave = leave; this.note = note; this.inexact_test = inexact_test; this.small_test = small_test; this.intact = intact; }
-        function $S20($t0, $t5, $t16, $t18, $t32, $t35, $t43, $t44, loop_statements, returns, form, doubles, smalls, staying, note, inexact_test, small_test, intact) { this.$t0 = $t0; this.$t5 = $t5; this.$t16 = $t16; this.$t18 = $t18; this.$t32 = $t32; this.$t35 = $t35; this.$t43 = $t43; this.$t44 = $t44; this.loop_statements = loop_statements; this.returns = returns; this.form = form; this.doubles = doubles; this.smalls = smalls; this.staying = staying; this.note = note; this.inexact_test = inexact_test; this.small_test = small_test; this.intact = intact; }
-        function $S21($t0, $t5, $t16, $t18, $t32, $t35, $t43, loop_statements, returns, form, doubles, smalls, staying, note, inexact_test, small_test, intact) { this.$t0 = $t0; this.$t5 = $t5; this.$t16 = $t16; this.$t18 = $t18; this.$t32 = $t32; this.$t35 = $t35; this.$t43 = $t43; this.loop_statements = loop_statements; this.returns = returns; this.form = form; this.doubles = doubles; this.smalls = smalls; this.staying = staying; this.note = note; this.inexact_test = inexact_test; this.small_test = small_test; this.intact = intact; }
-        function $S22($t0, $t5, $t16, $t18, $t32, loop_statements, returns, form, doubles, smalls, staying, note, inexact_test, small_test, intact) { this.$t0 = $t0; this.$t5 = $t5; this.$t16 = $t16; this.$t18 = $t18; this.$t32 = $t32; this.loop_statements = loop_statements; this.returns = returns; this.form = form; this.doubles = doubles; this.smalls = smalls; this.staying = staying; this.note = note; this.inexact_test = inexact_test; this.small_test = small_test; this.intact = intact; }
-        function $S23($t0, $t5, $t16, $t18, $t32, $t54, loop_statements, returns, form, doubles, smalls, staying, note, inexact_test, small_test, intact) { this.$t0 = $t0; this.$t5 = $t5; this.$t16 = $t16; this.$t18 = $t18; this.$t32 = $t32; this.$t54 = $t54; this.loop_statements = loop_statements; this.returns = returns; this.form = form; this.doubles = doubles; this.smalls = smalls; this.staying = staying; this.note = note; this.inexact_test = inexact_test; this.small_test = small_test; this.intact = intact; }
-        function $S24($t0, $t5, $t16, $t18, $t32, $t34, $t65, loop_statements, returns, form, doubles, smalls, staying, note, inexact_test, small_test, intact) { this.$t0 = $t0; this.$t5 = $t5; this.$t16 = $t16; this.$t18 = $t18; this.$t32 = $t32; this.$t34 = $t34; this.$t65 = $t65; this.loop_statements = loop_statements; this.returns = returns; this.form = form; this.doubles = doubles; this.smalls = smalls; this.staying = staying; this.note = note; this.inexact_test = inexact_test; this.small_test = small_test; this.intact = intact; }
-        function $S25($t0, $t5, $t16, $t18, $t32, $t34, loop_statements, returns, form, doubles, smalls, staying, note, inexact_test, small_test, intact) { this.$t0 = $t0; this.$t5 = $t5; this.$t16 = $t16; this.$t18 = $t18; this.$t32 = $t32; this.$t34 = $t34; this.loop_statements = loop_statements; this.returns = returns; this.form = form; this.doubles = doubles; this.smalls = smalls; this.staying = staying; this.note = note; this.inexact_test = inexact_test; this.small_test = small_test; this.intact = intact; }
-        function $S26($t0, $t5, $t16, $t18, $t32, $t34, $t71, loop_statements, form, doubles, smalls, staying, inexact_test, small_test, intact) { this.$t0 = $t0; this.$t5 = $t5; this.$t16 = $t16; this.$t18 = $t18; this.$t32 = $t32; this.$t34 = $t34; this.$t71 = $t71; this.loop_statements = loop_statements; this.form = form; this.doubles = doubles; this.smalls = smalls; this.staying = staying; this.inexact_test = inexact_test; this.small_test = small_test; this.intact = intact; }
-        function $S27($t0, $t5, $t16, $t18, $t32, $t34, $t71, $t74, loop_statements, form, doubles, smalls, inexact_test, small_test, intact) { this.$t0 = $t0; this.$t5 = $t5; this.$t16 = $t16; this.$t18 = $t18; this.$t32 = $t32; this.$t34 = $t34; this.$t71 = $t71; this.$t74 = $t74; this.loop_statements = loop_statements; this.form = form; this.doubles = doubles; this.smalls = smalls; this.inexact_test = inexact_test; this.small_test = small_test; this.intact = intact; }
-        function $S28($t0, $t5, $t16, $t18, $t32, $t34, $t71, $t74, $t79, loop_statements, form, doubles, smalls, inexact_test, small_test, intact) { this.$t0 = $t0; this.$t5 = $t5; this.$t16 = $t16; this.$t18 = $t18; this.$t32 = $t32; this.$t34 = $t34; this.$t71 = $t71; this.$t74 = $t74; this.$t79 = $t79; this.loop_statements = loop_statements; this.form = form; this.doubles = doubles; this.smalls = smalls; this.inexact_test = inexact_test; this.small_test = small_test; this.intact = intact; }
-        function $S29(form, doubles, smalls, inexact_test, small_test, intact) { this.form = form; this.doubles = doubles; this.smalls = smalls; this.inexact_test = inexact_test; this.small_test = small_test; this.intact = intact; }
-        function $S30(statements, $t89, $t90, $t91, $t92, form, smalls, small_test, intact) { this.statements = statements; this.$t89 = $t89; this.$t90 = $t90; this.$t91 = $t91; this.$t92 = $t92; this.form = form; this.smalls = smalls; this.small_test = small_test; this.intact = intact; }
-        function $S31(statements, $t89, $t90, $t91, $t92, $t95, form, intact) { this.statements = statements; this.$t89 = $t89; this.$t90 = $t90; this.$t91 = $t91; this.$t92 = $t92; this.$t95 = $t95; this.form = form; this.intact = intact; }
-        function $S32(statements, $t89, $t90, $t91, form) { this.statements = statements; this.$t89 = $t89; this.$t90 = $t90; this.$t91 = $t91; this.form = form; }
-        function $S33(statements, $t89, $t90, form) { this.statements = statements; this.$t89 = $t89; this.$t90 = $t90; this.form = form; }
-        function $S34($t89, form) { this.$t89 = $t89; this.form = form; }
-        function $S35($t0, $t2, $t3, form, name, params, doubles, smalls, body) { this.$t0 = $t0; this.$t2 = $t2; this.$t3 = $t3; this.form = form; this.name = name; this.params = params; this.doubles = doubles; this.smalls = smalls; this.body = body; }
-        function $S36($t0, $t2, form, name, params, doubles, smalls, body) { this.$t0 = $t0; this.$t2 = $t2; this.form = form; this.name = name; this.params = params; this.doubles = doubles; this.smalls = smalls; this.body = body; }
-        function $S37(form, name, params, doubles, smalls, body) { this.form = form; this.name = name; this.params = params; this.doubles = doubles; this.smalls = smalls; this.body = body; }
-        function $S38(intact, inexact_test, small_test, $t17, $t18, form, name, params, doubles, smalls, body) { this.intact = intact; this.inexact_test = inexact_test; this.small_test = small_test; this.$t17 = $t17; this.$t18 = $t18; this.form = form; this.name = name; this.params = params; this.doubles = doubles; this.smalls = smalls; this.body = body; }
-        function $S39(intact, inexact_test, small_test, $t17, form, name, params, doubles, smalls, body) { this.intact = intact; this.inexact_test = inexact_test; this.small_test = small_test; this.$t17 = $t17; this.form = form; this.name = name; this.params = params; this.doubles = doubles; this.smalls = smalls; this.body = body; }
-        function $S40(intact, inexact_test, small_test, form, name, params, doubles, smalls, body) { this.intact = intact; this.inexact_test = inexact_test; this.small_test = small_test; this.form = form; this.name = name; this.params = params; this.doubles = doubles; this.smalls = smalls; this.body = body; }
-        function $S41(intact, inexact_test, small_test, staying, form, name, params, doubles, smalls, body) { this.intact = intact; this.inexact_test = inexact_test; this.small_test = small_test; this.staying = staying; this.form = form; this.name = name; this.params = params; this.doubles = doubles; this.smalls = smalls; this.body = body; }
-        function $S42(intact, inexact_test, small_test, staying, number, form, name, params, doubles, smalls, body) { this.intact = intact; this.inexact_test = inexact_test; this.small_test = small_test; this.staying = staying; this.number = number; this.form = form; this.name = name; this.params = params; this.doubles = doubles; this.smalls = smalls; this.body = body; }
-        function $S43(intact, inexact_test, small_test, staying, label, form, name, params, doubles, smalls, body) { this.intact = intact; this.inexact_test = inexact_test; this.small_test = small_test; this.staying = staying; this.label = label; this.form = form; this.name = name; this.params = params; this.doubles = doubles; this.smalls = smalls; this.body = body; }
-        function $S44(intact, inexact_test, small_test, staying, label, leave, form, params, doubles, smalls) { this.intact = intact; this.inexact_test = inexact_test; this.small_test = small_test; this.staying = staying; this.label = label; this.leave = leave; this.form = form; this.params = params; this.doubles = doubles; this.smalls = smalls; }
-        function $S45(intact, inexact_test, small_test, staying, label, leave, body_statements, form, params, doubles, smalls) { this.intact = intact; this.inexact_test = inexact_test; this.small_test = small_test; this.staying = staying; this.label = label; this.leave = leave; this.body_statements = body_statements; this.form = form; this.params = params; this.doubles = doubles; this.smalls = smalls; }
-        function $S46(intact, inexact_test, small_test, staying, label, leave, body_statements, $t64, form, params, doubles, smalls) { this.intact = intact; this.inexact_test = inexact_test; this.small_test = small_test; this.staying = staying; this.label = label; this.leave = leave; this.body_statements = body_statements; this.$t64 = $t64; this.form = form; this.params = params; this.doubles = doubles; this.smalls = smalls; }
-        function $S47($t73, $t75, $t76) { this.$t73 = $t73; this.$t75 = $t75; this.$t76 = $t76; }
-        function $S48($t73, $t75) { this.$t73 = $t73; this.$t75 = $t75; }
+        function $S1($t0, local) { this.$t0 = $t0; this.local = local; }
+        function $S2(local) { this.local = local; }
+        function $S3($t0, $t1, value) { this.$t0 = $t0; this.$t1 = $t1; this.value = value; }
+        function $S4($t0, value) { this.$t0 = $t0; this.value = value; }
+        function $S5($t6, $t7, $t9, form, name, params, body) { this.$t6 = $t6; this.$t7 = $t7; this.$t9 = $t9; this.form = form; this.name = name; this.params = params; this.body = body; }
+        function $S6(form) { this.form = form; }
+        function $S7(v, $t3) { this.v = v; this.$t3 = $t3; }
+        function $S8($t3, $t6) { this.$t3 = $t3; this.$t6 = $t6; }
+        function $S9(real) { this.real = real; }
+        function $S10(v, $t5) { this.v = v; this.$t5 = $t5; }
+        function $S11($t5, $t10) { this.$t5 = $t5; this.$t10 = $t10; }
+        function $S12($t0, $t1, param, form) { this.$t0 = $t0; this.$t1 = $t1; this.param = param; this.form = form; }
+        function $S13($t0, param, form) { this.$t0 = $t0; this.param = param; this.form = form; }
+        function $S14($t0, $t7, $t8, $t9) { this.$t0 = $t0; this.$t7 = $t7; this.$t8 = $t8; this.$t9 = $t9; }
+        function $S15($t0, $t7) { this.$t0 = $t0; this.$t7 = $t7; }
+        function $S16($t0, loop_statements, returns, form, doubles, real_doubles, smalls, params, staying, leave, label, note, inexact_test, small_test, real_test, reals, intact) { this.$t0 = $t0; this.loop_statements = loop_statements; this.returns = returns; this.form = form; this.doubles = doubles; this.real_doubles = real_doubles; this.smalls = smalls; this.params = params; this.staying = staying; this.leave = leave; this.label = label; this.note = note; this.inexact_test = inexact_test; this.small_test = small_test; this.real_test = real_test; this.reals = reals; this.intact = intact; }
+        function $S17($t0, $t5, loop_statements, returns, form, doubles, smalls, params, staying, leave, label, note, inexact_test, small_test, real_test, reals, intact) { this.$t0 = $t0; this.$t5 = $t5; this.loop_statements = loop_statements; this.returns = returns; this.form = form; this.doubles = doubles; this.smalls = smalls; this.params = params; this.staying = staying; this.leave = leave; this.label = label; this.note = note; this.inexact_test = inexact_test; this.small_test = small_test; this.real_test = real_test; this.reals = reals; this.intact = intact; }
+        function $S18($t0, $t5, $t10, $t11, $t13, loop_statements, returns, form, doubles, smalls, staying, leave, label, note, inexact_test, small_test, real_test, reals, intact) { this.$t0 = $t0; this.$t5 = $t5; this.$t10 = $t10; this.$t11 = $t11; this.$t13 = $t13; this.loop_statements = loop_statements; this.returns = returns; this.form = form; this.doubles = doubles; this.smalls = smalls; this.staying = staying; this.leave = leave; this.label = label; this.note = note; this.inexact_test = inexact_test; this.small_test = small_test; this.real_test = real_test; this.reals = reals; this.intact = intact; }
+        function $S19($t0, $t5, $t10, loop_statements, returns, form, doubles, smalls, staying, leave, label, note, inexact_test, small_test, real_test, reals, intact) { this.$t0 = $t0; this.$t5 = $t5; this.$t10 = $t10; this.loop_statements = loop_statements; this.returns = returns; this.form = form; this.doubles = doubles; this.smalls = smalls; this.staying = staying; this.leave = leave; this.label = label; this.note = note; this.inexact_test = inexact_test; this.small_test = small_test; this.real_test = real_test; this.reals = reals; this.intact = intact; }
+        function $S20($t0, $t5, $t10, $t21, $t24, loop_statements, returns, form, doubles, smalls, staying, leave, label, note, inexact_test, small_test, real_test, reals, intact) { this.$t0 = $t0; this.$t5 = $t5; this.$t10 = $t10; this.$t21 = $t21; this.$t24 = $t24; this.loop_statements = loop_statements; this.returns = returns; this.form = form; this.doubles = doubles; this.smalls = smalls; this.staying = staying; this.leave = leave; this.label = label; this.note = note; this.inexact_test = inexact_test; this.small_test = small_test; this.real_test = real_test; this.reals = reals; this.intact = intact; }
+        function $S21($t0, $t5, $t10, $t21, loop_statements, returns, form, doubles, smalls, staying, leave, label, note, inexact_test, small_test, real_test, reals, intact) { this.$t0 = $t0; this.$t5 = $t5; this.$t10 = $t10; this.$t21 = $t21; this.loop_statements = loop_statements; this.returns = returns; this.form = form; this.doubles = doubles; this.smalls = smalls; this.staying = staying; this.leave = leave; this.label = label; this.note = note; this.inexact_test = inexact_test; this.small_test = small_test; this.real_test = real_test; this.reals = reals; this.intact = intact; }
+        function $S22($t0, $t5, $t10, $t21, $t23, $t31, loop_statements, returns, form, doubles, smalls, staying, leave, note, inexact_test, small_test, real_test, reals, intact) { this.$t0 = $t0; this.$t5 = $t5; this.$t10 = $t10; this.$t21 = $t21; this.$t23 = $t23; this.$t31 = $t31; this.loop_statements = loop_statements; this.returns = returns; this.form = form; this.doubles = doubles; this.smalls = smalls; this.staying = staying; this.leave = leave; this.note = note; this.inexact_test = inexact_test; this.small_test = small_test; this.real_test = real_test; this.reals = reals; this.intact = intact; }
+        function $S23($t0, $t5, $t10, $t21, $t23, loop_statements, returns, form, doubles, smalls, staying, leave, note, inexact_test, small_test, real_test, reals, intact) { this.$t0 = $t0; this.$t5 = $t5; this.$t10 = $t10; this.$t21 = $t21; this.$t23 = $t23; this.loop_statements = loop_statements; this.returns = returns; this.form = form; this.doubles = doubles; this.smalls = smalls; this.staying = staying; this.leave = leave; this.note = note; this.inexact_test = inexact_test; this.small_test = small_test; this.real_test = real_test; this.reals = reals; this.intact = intact; }
+        function $S24($t0, $t5, $t10, $t21, $t23, $t37, $t40, $t41, $t42, loop_statements, returns, form, doubles, smalls, staying, leave, note, inexact_test, small_test, real_test, reals, intact) { this.$t0 = $t0; this.$t5 = $t5; this.$t10 = $t10; this.$t21 = $t21; this.$t23 = $t23; this.$t37 = $t37; this.$t40 = $t40; this.$t41 = $t41; this.$t42 = $t42; this.loop_statements = loop_statements; this.returns = returns; this.form = form; this.doubles = doubles; this.smalls = smalls; this.staying = staying; this.leave = leave; this.note = note; this.inexact_test = inexact_test; this.small_test = small_test; this.real_test = real_test; this.reals = reals; this.intact = intact; }
+        function $S25($t0, $t5, $t10, $t21, $t23, $t37, $t40, loop_statements, returns, form, doubles, smalls, staying, leave, note, inexact_test, small_test, real_test, reals, intact) { this.$t0 = $t0; this.$t5 = $t5; this.$t10 = $t10; this.$t21 = $t21; this.$t23 = $t23; this.$t37 = $t37; this.$t40 = $t40; this.loop_statements = loop_statements; this.returns = returns; this.form = form; this.doubles = doubles; this.smalls = smalls; this.staying = staying; this.leave = leave; this.note = note; this.inexact_test = inexact_test; this.small_test = small_test; this.real_test = real_test; this.reals = reals; this.intact = intact; }
+        function $S26($t0, $t5, $t10, $t21, $t23, $t37, $t40, $t48, $t49, loop_statements, returns, form, doubles, smalls, staying, note, inexact_test, small_test, real_test, reals, intact) { this.$t0 = $t0; this.$t5 = $t5; this.$t10 = $t10; this.$t21 = $t21; this.$t23 = $t23; this.$t37 = $t37; this.$t40 = $t40; this.$t48 = $t48; this.$t49 = $t49; this.loop_statements = loop_statements; this.returns = returns; this.form = form; this.doubles = doubles; this.smalls = smalls; this.staying = staying; this.note = note; this.inexact_test = inexact_test; this.small_test = small_test; this.real_test = real_test; this.reals = reals; this.intact = intact; }
+        function $S27($t0, $t5, $t10, $t21, $t23, $t37, $t40, $t48, loop_statements, returns, form, doubles, smalls, staying, note, inexact_test, small_test, real_test, reals, intact) { this.$t0 = $t0; this.$t5 = $t5; this.$t10 = $t10; this.$t21 = $t21; this.$t23 = $t23; this.$t37 = $t37; this.$t40 = $t40; this.$t48 = $t48; this.loop_statements = loop_statements; this.returns = returns; this.form = form; this.doubles = doubles; this.smalls = smalls; this.staying = staying; this.note = note; this.inexact_test = inexact_test; this.small_test = small_test; this.real_test = real_test; this.reals = reals; this.intact = intact; }
+        function $S28($t0, $t5, $t10, $t21, $t23, $t37, loop_statements, returns, form, doubles, smalls, staying, note, inexact_test, small_test, real_test, reals, intact) { this.$t0 = $t0; this.$t5 = $t5; this.$t10 = $t10; this.$t21 = $t21; this.$t23 = $t23; this.$t37 = $t37; this.loop_statements = loop_statements; this.returns = returns; this.form = form; this.doubles = doubles; this.smalls = smalls; this.staying = staying; this.note = note; this.inexact_test = inexact_test; this.small_test = small_test; this.real_test = real_test; this.reals = reals; this.intact = intact; }
+        function $S29($t0, $t5, $t10, $t21, $t23, $t37, $t59, loop_statements, returns, form, doubles, smalls, staying, note, inexact_test, small_test, real_test, reals, intact) { this.$t0 = $t0; this.$t5 = $t5; this.$t10 = $t10; this.$t21 = $t21; this.$t23 = $t23; this.$t37 = $t37; this.$t59 = $t59; this.loop_statements = loop_statements; this.returns = returns; this.form = form; this.doubles = doubles; this.smalls = smalls; this.staying = staying; this.note = note; this.inexact_test = inexact_test; this.small_test = small_test; this.real_test = real_test; this.reals = reals; this.intact = intact; }
+        function $S30($t0, $t5, $t10, $t21, $t23, $t37, $t39, $t70, loop_statements, returns, form, doubles, smalls, staying, note, inexact_test, small_test, real_test, reals, intact) { this.$t0 = $t0; this.$t5 = $t5; this.$t10 = $t10; this.$t21 = $t21; this.$t23 = $t23; this.$t37 = $t37; this.$t39 = $t39; this.$t70 = $t70; this.loop_statements = loop_statements; this.returns = returns; this.form = form; this.doubles = doubles; this.smalls = smalls; this.staying = staying; this.note = note; this.inexact_test = inexact_test; this.small_test = small_test; this.real_test = real_test; this.reals = reals; this.intact = intact; }
+        function $S31($t0, $t5, $t10, $t21, $t23, $t37, $t39, loop_statements, returns, form, doubles, smalls, staying, note, inexact_test, small_test, real_test, reals, intact) { this.$t0 = $t0; this.$t5 = $t5; this.$t10 = $t10; this.$t21 = $t21; this.$t23 = $t23; this.$t37 = $t37; this.$t39 = $t39; this.loop_statements = loop_statements; this.returns = returns; this.form = form; this.doubles = doubles; this.smalls = smalls; this.staying = staying; this.note = note; this.inexact_test = inexact_test; this.small_test = small_test; this.real_test = real_test; this.reals = reals; this.intact = intact; }
+        function $S32($t0, $t5, $t10, $t21, $t23, $t37, $t39, $t76, loop_statements, form, doubles, smalls, staying, inexact_test, small_test, real_test, reals, intact) { this.$t0 = $t0; this.$t5 = $t5; this.$t10 = $t10; this.$t21 = $t21; this.$t23 = $t23; this.$t37 = $t37; this.$t39 = $t39; this.$t76 = $t76; this.loop_statements = loop_statements; this.form = form; this.doubles = doubles; this.smalls = smalls; this.staying = staying; this.inexact_test = inexact_test; this.small_test = small_test; this.real_test = real_test; this.reals = reals; this.intact = intact; }
+        function $S33($t0, $t5, $t10, $t21, $t23, $t37, $t39, $t76, $t79, loop_statements, form, doubles, smalls, inexact_test, small_test, real_test, reals, intact) { this.$t0 = $t0; this.$t5 = $t5; this.$t10 = $t10; this.$t21 = $t21; this.$t23 = $t23; this.$t37 = $t37; this.$t39 = $t39; this.$t76 = $t76; this.$t79 = $t79; this.loop_statements = loop_statements; this.form = form; this.doubles = doubles; this.smalls = smalls; this.inexact_test = inexact_test; this.small_test = small_test; this.real_test = real_test; this.reals = reals; this.intact = intact; }
+        function $S34($t0, $t5, $t10, $t21, $t23, $t37, $t39, $t76, $t79, $t84, loop_statements, form, doubles, smalls, inexact_test, small_test, real_test, reals, intact) { this.$t0 = $t0; this.$t5 = $t5; this.$t10 = $t10; this.$t21 = $t21; this.$t23 = $t23; this.$t37 = $t37; this.$t39 = $t39; this.$t76 = $t76; this.$t79 = $t79; this.$t84 = $t84; this.loop_statements = loop_statements; this.form = form; this.doubles = doubles; this.smalls = smalls; this.inexact_test = inexact_test; this.small_test = small_test; this.real_test = real_test; this.reals = reals; this.intact = intact; }
+        function $S35(form, doubles, smalls, inexact_test, small_test, real_test, reals, intact) { this.form = form; this.doubles = doubles; this.smalls = smalls; this.inexact_test = inexact_test; this.small_test = small_test; this.real_test = real_test; this.reals = reals; this.intact = intact; }
+        function $S36(statements, $t94, $t95, $t96, $t97, form, smalls, small_test, real_test, reals, intact) { this.statements = statements; this.$t94 = $t94; this.$t95 = $t95; this.$t96 = $t96; this.$t97 = $t97; this.form = form; this.smalls = smalls; this.small_test = small_test; this.real_test = real_test; this.reals = reals; this.intact = intact; }
+        function $S37(statements, $t94, $t95, $t96, $t97, $t100, form, real_test, reals, intact) { this.statements = statements; this.$t94 = $t94; this.$t95 = $t95; this.$t96 = $t96; this.$t97 = $t97; this.$t100 = $t100; this.form = form; this.real_test = real_test; this.reals = reals; this.intact = intact; }
+        function $S38(statements, $t94, $t95, $t96, $t97, $t100, $t103, form, intact) { this.statements = statements; this.$t94 = $t94; this.$t95 = $t95; this.$t96 = $t96; this.$t97 = $t97; this.$t100 = $t100; this.$t103 = $t103; this.form = form; this.intact = intact; }
+        function $S39(statements, $t94, $t95, $t96, form) { this.statements = statements; this.$t94 = $t94; this.$t95 = $t95; this.$t96 = $t96; this.form = form; }
+        function $S40(statements, $t94, $t95, form) { this.statements = statements; this.$t94 = $t94; this.$t95 = $t95; this.form = form; }
+        function $S41($t94, form) { this.$t94 = $t94; this.form = form; }
+        function $S42($t0, $t2, $t3, form, name, params, doubles, smalls, reals, body) { this.$t0 = $t0; this.$t2 = $t2; this.$t3 = $t3; this.form = form; this.name = name; this.params = params; this.doubles = doubles; this.smalls = smalls; this.reals = reals; this.body = body; }
+        function $S43($t0, $t2, form, name, params, doubles, smalls, reals, body) { this.$t0 = $t0; this.$t2 = $t2; this.form = form; this.name = name; this.params = params; this.doubles = doubles; this.smalls = smalls; this.reals = reals; this.body = body; }
+        function $S44(form, name, params, doubles, smalls, reals, body) { this.form = form; this.name = name; this.params = params; this.doubles = doubles; this.smalls = smalls; this.reals = reals; this.body = body; }
+        function $S45(intact, inexact_test, real_test, form, name, params, doubles, smalls, reals, body) { this.intact = intact; this.inexact_test = inexact_test; this.real_test = real_test; this.form = form; this.name = name; this.params = params; this.doubles = doubles; this.smalls = smalls; this.reals = reals; this.body = body; }
+        function $S46(intact, inexact_test, real_test, real_doubles, small_test, $t24, $t25, form, name, params, doubles, smalls, reals, body) { this.intact = intact; this.inexact_test = inexact_test; this.real_test = real_test; this.real_doubles = real_doubles; this.small_test = small_test; this.$t24 = $t24; this.$t25 = $t25; this.form = form; this.name = name; this.params = params; this.doubles = doubles; this.smalls = smalls; this.reals = reals; this.body = body; }
+        function $S47(intact, inexact_test, real_test, real_doubles, small_test, $t24, form, name, params, doubles, smalls, reals, body) { this.intact = intact; this.inexact_test = inexact_test; this.real_test = real_test; this.real_doubles = real_doubles; this.small_test = small_test; this.$t24 = $t24; this.form = form; this.name = name; this.params = params; this.doubles = doubles; this.smalls = smalls; this.reals = reals; this.body = body; }
+        function $S48(intact, inexact_test, real_test, real_doubles, small_test, form, name, params, doubles, smalls, reals, body) { this.intact = intact; this.inexact_test = inexact_test; this.real_test = real_test; this.real_doubles = real_doubles; this.small_test = small_test; this.form = form; this.name = name; this.params = params; this.doubles = doubles; this.smalls = smalls; this.reals = reals; this.body = body; }
+        function $S49(intact, inexact_test, real_test, real_doubles, small_test, staying, form, name, params, doubles, smalls, reals, body) { this.intact = intact; this.inexact_test = inexact_test; this.real_test = real_test; this.real_doubles = real_doubles; this.small_test = small_test; this.staying = staying; this.form = form; this.name = name; this.params = params; this.doubles = doubles; this.smalls = smalls; this.reals = reals; this.body = body; }
+        function $S50(intact, inexact_test, real_test, real_doubles, small_test, staying, number, form, name, params, doubles, smalls, reals, body) { this.intact = intact; this.inexact_test = inexact_test; this.real_test = real_test; this.real_doubles = real_doubles; this.small_test = small_test; this.staying = staying; this.number = number; this.form = form; this.name = name; this.params = params; this.doubles = doubles; this.smalls = smalls; this.reals = reals; this.body = body; }
+        function $S51(intact, inexact_test, real_test, real_doubles, small_test, staying, label, form, name, params, doubles, smalls, reals, body) { this.intact = intact; this.inexact_test = inexact_test; this.real_test = real_test; this.real_doubles = real_doubles; this.small_test = small_test; this.staying = staying; this.label = label; this.form = form; this.name = name; this.params = params; this.doubles = doubles; this.smalls = smalls; this.reals = reals; this.body = body; }
+        function $S52(intact, inexact_test, real_test, real_doubles, small_test, staying, label, leave, form, params, doubles, smalls, reals) { this.intact = intact; this.inexact_test = inexact_test; this.real_test = real_test; this.real_doubles = real_doubles; this.small_test = small_test; this.staying = staying; this.label = label; this.leave = leave; this.form = form; this.params = params; this.doubles = doubles; this.smalls = smalls; this.reals = reals; }
+        function $S53(intact, inexact_test, real_test, real_doubles, small_test, staying, label, leave, body_statements, form, params, doubles, smalls, reals) { this.intact = intact; this.inexact_test = inexact_test; this.real_test = real_test; this.real_doubles = real_doubles; this.small_test = small_test; this.staying = staying; this.label = label; this.leave = leave; this.body_statements = body_statements; this.form = form; this.params = params; this.doubles = doubles; this.smalls = smalls; this.reals = reals; }
+        function $S54(intact, inexact_test, real_test, real_doubles, small_test, staying, label, leave, body_statements, $t71, form, params, doubles, smalls, reals) { this.intact = intact; this.inexact_test = inexact_test; this.real_test = real_test; this.real_doubles = real_doubles; this.small_test = small_test; this.staying = staying; this.label = label; this.leave = leave; this.body_statements = body_statements; this.$t71 = $t71; this.form = form; this.params = params; this.doubles = doubles; this.smalls = smalls; this.reals = reals; }
+        function $S55($t80, $t82, $t83) { this.$t80 = $t80; this.$t82 = $t82; this.$t83 = $t83; }
+        function $S56($t80, $t82) { this.$t80 = $t80; this.$t82 = $t82; }
         const $fn1$i = R.compiledLambda("anonymous", E);
         function $mk$fn1() {
           const $fn1 = { "anonymous": function (index) {
@@ -63008,7 +64191,7 @@ export const LIBRARIES = {
                 $t2 = $r;
                 v = $t2;
                 $t3 = (C1.v ?? G1());
-                return $tailCall($t3, ["(typeof ", v, " === 'number' && (", v, " | 0) === ", v, ")"]);
+                return $tailCall($t3, ["(typeof ", v, " === 'number' || ", v, " instanceof R.Flonum)"]);
               default: throw new Error('$fn15$r: bad resume point ' + $pc);
           }
         } }["anonymous"];
@@ -63027,31 +64210,137 @@ export const LIBRARIES = {
             if ($t2 === $UNWIND) { R.reify($fn15$r, 1, new $S0()); return $UNWIND; }
             v = $t2;
             $t3 = (C1.v ?? G1());
-            if ($d > 0 && ($t4 = $t3?.[$RAW] ?? $t3)?.[$PRIM]) { $stack.room = $d; return $t4("(typeof ", v, " === 'number' && (", v, " | 0) === ", v, ")"); } return $tailCall($t3, ["(typeof ", v, " === 'number' && (", v, " | 0) === ", v, ")"]);
+            if ($d > 0 && ($t4 = $t3?.[$RAW] ?? $t3)?.[$PRIM]) { $stack.room = $d; return $t4("(typeof ", v, " === 'number' || ", v, " instanceof R.Flonum)"); } return $tailCall($t3, ["(typeof ", v, " === 'number' || ", v, " instanceof R.Flonum)"]);
           } }["anonymous"];
           $fn15[$RAW] = $fn15; $fn15[$PRIM] = $fn15$i;
           return $fn15;
         }
-        const $fn19$i = R.compiledLambda("anonymous", E);
-        function $mk$fn19(smalls) {
-          const $fn19 = { "anonymous": function (param) {
+        const $fn17$i = R.compiledLambda("anonymous", E);
+        const $fn17$r = { "anonymous": function ($pc, $f, $r) {
+          let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, local, form, $fn17;
+          ({ $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, local, form, $fn17 } = $f);
+          const $d = $stack.room - 17;
+          for (;;) switch ($pc) {
+              case 0:
+                $t0 = (C6.v ?? G6());
+                $t1 = (C7.v ?? G7());
+                if (typeof $t1 !== 'function') $notProc($t1);
+                $t2 = $t1[$RAW];
+                $stack.room = $d;
+                $t3 = $t2 === undefined ? ($t1[$PRIM] ? $t1(form) : $foreign($t1, [form])) : $t2(form);
+                while ($t3 instanceof $TailCall) { $stack.room = $d; $t3 = $step($t3); }
+                if ($t3 === $UNWIND) { R.reify($fn17$r, 1, new $S1($t0, local)); return $UNWIND; }
+                $r = $t3;
+                $pc = 1; continue;
+              case 1:
+                $t3 = $r;
+                $t4 = $t0;
+                if (typeof $t4 !== 'function') $notProc($t4);
+                $t5 = $t4[$RAW];
+                $stack.room = $d;
+                $t6 = $t5 === undefined ? ($t4[$PRIM] ? $t4($t3) : $foreign($t4, [$t3])) : $t5($t3);
+                while ($t6 instanceof $TailCall) { $stack.room = $d; $t6 = $step($t6); }
+                if ($t6 === $UNWIND) { R.reify($fn17$r, 2, new $S2(local)); return $UNWIND; }
+                $r = $t6;
+                $pc = 2; continue;
+              case 2:
+                $t6 = $r;
+                $t7 = (new R.Cons(local, $t6));
+                return $t7;
+              default: throw new Error('$fn17$r: bad resume point ' + $pc);
+          }
+        } }["anonymous"];
+        function $mk$fn17(form) {
+          const $fn17 = { "anonymous": function (local) {
+            let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7;
+            if (arguments.length !== 1) R.wrongArity("anonymous", 1, false, arguments.length);
+            const $d = $stack.room - 17;
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn17, [local]);
+            $t0 = (C6.v ?? G6());
+            $t1 = (C7.v ?? G7());
+            if (typeof $t1 !== 'function') $notProc($t1);
+            $t2 = $t1[$RAW];
+            $stack.room = $d;
+            $t3 = $t2 === undefined ? ($t1[$PRIM] ? $t1(form) : $foreign($t1, [form])) : $t2(form);
+            while ($t3 instanceof $TailCall) { $stack.room = $d; $t3 = $step($t3); }
+            if ($t3 === $UNWIND) { R.reify($fn17$r, 1, new $S1($t0, local)); return $UNWIND; }
+            $t4 = $t0;
+            if (typeof $t4 !== 'function') $notProc($t4);
+            $t5 = $t4[$RAW];
+            $stack.room = $d;
+            $t6 = $t5 === undefined ? ($t4[$PRIM] ? $t4($t3) : $foreign($t4, [$t3])) : $t5($t3);
+            while ($t6 instanceof $TailCall) { $stack.room = $d; $t6 = $step($t6); }
+            if ($t6 === $UNWIND) { R.reify($fn17$r, 2, new $S2(local)); return $UNWIND; }
+            $t7 = (new R.Cons(local, $t6));
+            return $t7;
+          } }["anonymous"];
+          $fn17[$RAW] = $fn17; $fn17[$PRIM] = $fn17$i;
+          return $fn17;
+        }
+        const $fn22$i = R.compiledLambda("anonymous", E);
+        const $fn22$r = { "anonymous": function ($pc, $f, $r) {
+          let $t0, $t1, $t2, v, $t3, $t4, local, form, $fn22;
+          ({ $t0, $t1, $t2, v, $t3, $t4, local, form, $fn22 } = $f);
+          const $d = $stack.room - 15;
+          for (;;) switch ($pc) {
+              case 0:
+                $t0 = (C4.v ?? G4());
+                if (typeof $t0 !== 'function') $notProc($t0);
+                $t1 = $t0[$RAW];
+                $stack.room = $d;
+                $t2 = $t1 === undefined ? ($t0[$PRIM] ? $t0(form, local) : $foreign($t0, [form, local])) : $t1(form, local);
+                while ($t2 instanceof $TailCall) { $stack.room = $d; $t2 = $step($t2); }
+                if ($t2 === $UNWIND) { R.reify($fn22$r, 1, new $S0()); return $UNWIND; }
+                $r = $t2;
+                $pc = 1; continue;
+              case 1:
+                $t2 = $r;
+                v = $t2;
+                $t3 = (C1.v ?? G1());
+                return $tailCall($t3, ["(typeof ", v, " === 'number' && (", v, " | 0) === ", v, ")"]);
+              default: throw new Error('$fn22$r: bad resume point ' + $pc);
+          }
+        } }["anonymous"];
+        function $mk$fn22(form) {
+          const $fn22 = { "anonymous": function (local) {
+            let $t0, $t1, $t2, v, $t3, $t4;
+            if (arguments.length !== 1) R.wrongArity("anonymous", 1, false, arguments.length);
+            const $d = $stack.room - 15;
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn22, [local]);
+            $t0 = (C4.v ?? G4());
+            if (typeof $t0 !== 'function') $notProc($t0);
+            $t1 = $t0[$RAW];
+            $stack.room = $d;
+            $t2 = $t1 === undefined ? ($t0[$PRIM] ? $t0(form, local) : $foreign($t0, [form, local])) : $t1(form, local);
+            while ($t2 instanceof $TailCall) { $stack.room = $d; $t2 = $step($t2); }
+            if ($t2 === $UNWIND) { R.reify($fn22$r, 1, new $S0()); return $UNWIND; }
+            v = $t2;
+            $t3 = (C1.v ?? G1());
+            if ($d > 0 && ($t4 = $t3?.[$RAW] ?? $t3)?.[$PRIM]) { $stack.room = $d; return $t4("(typeof ", v, " === 'number' && (", v, " | 0) === ", v, ")"); } return $tailCall($t3, ["(typeof ", v, " === 'number' && (", v, " | 0) === ", v, ")"]);
+          } }["anonymous"];
+          $fn22[$RAW] = $fn22; $fn22[$PRIM] = $fn22$i;
+          return $fn22;
+        }
+        const $fn26$i = R.compiledLambda("anonymous", E);
+        function $mk$fn26(smalls) {
+          const $fn26 = { "anonymous": function (param) {
             let $t0, $t1;
             if (arguments.length !== 1) R.wrongArity("anonymous", 1, false, arguments.length);
             const $d = $stack.room - 11;
-            $t0 = (C7.v ?? G7());
+            $t0 = (C10.v ?? G10());
             if ($d > 0 && ($t1 = $t0?.[$RAW] ?? $t0)?.[$PRIM]) { $stack.room = $d; return $t1(param, smalls); } return $tailCall($t0, [param, smalls]);
           } }["anonymous"];
-          $fn19[$RAW] = $fn19; $fn19[$PRIM] = $fn19$i;
-          return $fn19;
+          $fn26[$RAW] = $fn26; $fn26[$PRIM] = $fn26$i;
+          return $fn26;
         }
-        const $fn52_6$i = R.compiledLambda("anonymous", E);
-        const $fn52_6$r = { "anonymous": function ($pc, $f, $r) {
-          let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, param, value, form, $fn52_6;
-          ({ $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, param, value, form, $fn52_6 } = $f);
+        const $fn59_8$i = R.compiledLambda("anonymous", E);
+        const $fn59_8$r = { "anonymous": function ($pc, $f, $r) {
+          let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, param, value, form, $fn59_8;
+          ({ $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, param, value, form, $fn59_8 } = $f);
           const $d = $stack.room - 20;
           for (;;) switch ($pc) {
               case 0:
-                $t0 = (C20.v ?? G20());
+                $t0 = (C23.v ?? G23());
                 $t1 = (C1.v ?? G1());
                 $t2 = (C4.v ?? G4());
                 if (typeof $t2 !== 'function') $notProc($t2);
@@ -63059,7 +64348,7 @@ export const LIBRARIES = {
                 $stack.room = $d;
                 $t4 = $t3 === undefined ? ($t2[$PRIM] ? $t2(form, param) : $foreign($t2, [form, param])) : $t3(form, param);
                 while ($t4 instanceof $TailCall) { $stack.room = $d; $t4 = $step($t4); }
-                if ($t4 === $UNWIND) { R.reify($fn52_6$r, 1, new $S1($t0, $t1, value)); return $UNWIND; }
+                if ($t4 === $UNWIND) { R.reify($fn59_8$r, 1, new $S3($t0, $t1, value)); return $UNWIND; }
                 $r = $t4;
                 $pc = 1; continue;
               case 1:
@@ -63070,23 +64359,23 @@ export const LIBRARIES = {
                 $stack.room = $d;
                 $t7 = $t6 === undefined ? ($t5[$PRIM] ? $t5($t4) : $foreign($t5, [$t4])) : $t6($t4);
                 while ($t7 instanceof $TailCall) { $stack.room = $d; $t7 = $step($t7); }
-                if ($t7 === $UNWIND) { R.reify($fn52_6$r, 2, new $S2($t0, value)); return $UNWIND; }
+                if ($t7 === $UNWIND) { R.reify($fn59_8$r, 2, new $S4($t0, value)); return $UNWIND; }
                 $r = $t7;
                 $pc = 2; continue;
               case 2:
                 $t7 = $r;
                 $t8 = $t0;
                 return $tailCall($t8, [K[1], $t7, value]);
-              default: throw new Error('$fn52_6$r: bad resume point ' + $pc);
+              default: throw new Error('$fn59_8$r: bad resume point ' + $pc);
           }
         } }["anonymous"];
-        function $mk$fn52_6(form) {
-          const $fn52_6 = { "anonymous": function (param, value) {
+        function $mk$fn59_8(form) {
+          const $fn59_8 = { "anonymous": function (param, value) {
             let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9;
             if (arguments.length !== 2) R.wrongArity("anonymous", 2, false, arguments.length);
             const $d = $stack.room - 20;
-            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn52_6, [param, value]);
-            $t0 = (C20.v ?? G20());
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn59_8, [param, value]);
+            $t0 = (C23.v ?? G23());
             $t1 = (C1.v ?? G1());
             $t2 = (C4.v ?? G4());
             if (typeof $t2 !== 'function') $notProc($t2);
@@ -63094,154 +64383,166 @@ export const LIBRARIES = {
             $stack.room = $d;
             $t4 = $t3 === undefined ? ($t2[$PRIM] ? $t2(form, param) : $foreign($t2, [form, param])) : $t3(form, param);
             while ($t4 instanceof $TailCall) { $stack.room = $d; $t4 = $step($t4); }
-            if ($t4 === $UNWIND) { R.reify($fn52_6$r, 1, new $S1($t0, $t1, value)); return $UNWIND; }
+            if ($t4 === $UNWIND) { R.reify($fn59_8$r, 1, new $S3($t0, $t1, value)); return $UNWIND; }
             $t5 = $t1;
             if (typeof $t5 !== 'function') $notProc($t5);
             $t6 = $t5[$RAW];
             $stack.room = $d;
             $t7 = $t6 === undefined ? ($t5[$PRIM] ? $t5($t4) : $foreign($t5, [$t4])) : $t6($t4);
             while ($t7 instanceof $TailCall) { $stack.room = $d; $t7 = $step($t7); }
-            if ($t7 === $UNWIND) { R.reify($fn52_6$r, 2, new $S2($t0, value)); return $UNWIND; }
+            if ($t7 === $UNWIND) { R.reify($fn59_8$r, 2, new $S4($t0, value)); return $UNWIND; }
             $t8 = $t0;
             if ($d > 0 && ($t9 = $t8?.[$RAW] ?? $t8)?.[$PRIM]) { $stack.room = $d; return $t9(K[0], $t7, value); } return $tailCall($t8, [K[0], $t7, value]);
           } }["anonymous"];
-          $fn52_6[$RAW] = $fn52_6; $fn52_6[$PRIM] = $fn52_6$i;
-          return $fn52_6;
+          $fn59_8[$RAW] = $fn59_8; $fn59_8[$PRIM] = $fn59_8$i;
+          return $fn59_8;
         }
-        const $fn52$i = R.compiledLambda("anonymous", E);
-        const $fn52$r = { "anonymous": function ($pc, $f, $r) {
-          let $t0, $t1, $t2, $t3, $t4, $t5, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25, $t26, $t27, $t28, $t29, $t30, form, doubles, smalls, name, params, label, body, $fn52;
-          ({ $t0, $t1, $t2, $t3, $t4, $t5, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25, $t26, $t27, $t28, $t29, $t30, form, doubles, smalls, name, params, label, body, $fn52 } = $f);
-          const $d = $stack.room - 38;
+        const $fn59$i = R.compiledLambda("anonymous", E);
+        const $fn59$r = { "anonymous": function ($pc, $f, $r) {
+          let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25, $t26, $t27, $t28, $t29, $t30, $t31, $t32, $t33, $t34, form, doubles, smalls, real_doubles, name, params, label, body, $fn59;
+          ({ $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25, $t26, $t27, $t28, $t29, $t30, $t31, $t32, $t33, $t34, form, doubles, smalls, real_doubles, name, params, label, body, $fn59 } = $f);
+          const $d = $stack.room - 42;
           for (;;) switch ($pc) {
               case 0:
-                $t0 = (C15.v ?? G15());
+                $t0 = (C18.v ?? G18());
                 $t1 = $t0?.[$WRITES] === "doubles" && form instanceof $t0[$RTYPE] ? (form["doubles"] = doubles, (typeof doubles === 'number' || doubles instanceof R.Flonum) && R.noteSchemeStore(form, "doubles", doubles), undefined) : R.callBinding($t0, [form, doubles]);
                 $t1;
-                $t2 = (C16.v ?? G16());
+                $t2 = (C19.v ?? G19());
                 $t3 = $t2?.[$WRITES] === "smalls" && form instanceof $t2[$RTYPE] ? (form["smalls"] = smalls, (typeof smalls === 'number' || smalls instanceof R.Flonum) && R.noteSchemeStore(form, "smalls", smalls), undefined) : R.callBinding($t2, [form, smalls]);
                 $t3;
-                $t4 = (C17.v ?? G17());
-                $t5 = (C19.v ?? G19());
-                $t7 = $mk$fn52_6(form);
-                $t8 = (C20.v ?? G20());
-                if (typeof $t8 !== 'function') $notProc($t8);
-                $t9 = $t8[$RAW];
+                $t4 = (C20.v ?? G20());
+                $t5 = $t4?.[$WRITES] === "reals" && form instanceof $t4[$RTYPE] ? (form["reals"] = real_doubles, (typeof real_doubles === 'number' || real_doubles instanceof R.Flonum) && R.noteSchemeStore(form, "reals", real_doubles), undefined) : R.callBinding($t4, [form, real_doubles]);
+                $t5;
+                $t6 = (C21.v ?? G21());
+                $t7 = (C22.v ?? G22());
+                $t9 = $mk$fn59_8(form);
+                $t10 = (C23.v ?? G23());
+                if (typeof $t10 !== 'function') $notProc($t10);
+                $t11 = $t10[$RAW];
                 $stack.room = $d;
-                $t10 = $t9 === undefined ? ($t8[$PRIM] ? $t8(K[3], label) : $foreign($t8, [K[3], label])) : $t9(K[3], label);
-                while ($t10 instanceof $TailCall) { $stack.room = $d; $t10 = $step($t10); }
-                if ($t10 === $UNWIND) { R.reify($fn52$r, 1, new $S3($t4, $t5, $t7, form, name, params, body)); return $UNWIND; }
-                $r = $t10;
+                $t12 = $t11 === undefined ? ($t10[$PRIM] ? $t10(K[3], label) : $foreign($t10, [K[3], label])) : $t11(K[3], label);
+                while ($t12 instanceof $TailCall) { $stack.room = $d; $t12 = $step($t12); }
+                if ($t12 === $UNWIND) { R.reify($fn59$r, 1, new $S5($t6, $t7, $t9, form, name, params, body)); return $UNWIND; }
+                $r = $t12;
                 $pc = 1; continue;
               case 1:
-                $t10 = $r;
-                $t11 = $t5?.[$MAKES] === "[[\"name\",\"params\",\"fixed-arity\",\"procedure\",\"assign\",\"jump\"],[\"name\",\"params\",\"fixed-arity\",\"procedure\",\"assign\",\"jump\"]]" ? ($t12 = new ($t5[$RTYPE])(), $t12["name"] = name, $t12["params"] = params, $t12["fixed-arity"] = true, $t12["procedure"] = false, $t12["assign"] = $t7, $t12["jump"] = $t10, name instanceof R.Flonum && R.noteSchemeStore($t12, "name", name), params instanceof R.Flonum && R.noteSchemeStore($t12, "params", params), true instanceof R.Flonum && R.noteSchemeStore($t12, "fixed-arity", true), false instanceof R.Flonum && R.noteSchemeStore($t12, "procedure", false), $t7 instanceof R.Flonum && R.noteSchemeStore($t12, "assign", $t7), $t10 instanceof R.Flonum && R.noteSchemeStore($t12, "jump", $t10), $t12) : R.callBinding($t5, [name, params, true, false, $t7, $t10]);
-                $t13 = (C21.v ?? G21());
-                $t14 = $t13?.[$READS] === "loop-targets" && form instanceof $t13[$RTYPE] ? (($t15 = form["loop-targets"]), typeof $t15 === 'number' ? R.storedToScheme(form, "loop-targets", $t15) : $t15) : R.callBinding($t13, [form]);
-                $t16 = (new R.Cons($t11, $t14));
-                $t17 = $t4?.[$WRITES] === "loop-targets" && form instanceof $t4[$RTYPE] ? (form["loop-targets"] = $t16, (typeof $t16 === 'number' || $t16 instanceof R.Flonum) && R.noteSchemeStore(form, "loop-targets", $t16), undefined) : R.callBinding($t4, [form, $t16]);
-                $t17;
-                $t18 = (C22.v ?? G22());
-                if (typeof $t18 !== 'function') $notProc($t18);
-                $t19 = $t18[$RAW];
+                $t12 = $r;
+                $t13 = $t7?.[$MAKES] === "[[\"name\",\"params\",\"fixed-arity\",\"procedure\",\"assign\",\"jump\"],[\"name\",\"params\",\"fixed-arity\",\"procedure\",\"assign\",\"jump\"]]" ? ($t14 = new ($t7[$RTYPE])(), $t14["name"] = name, $t14["params"] = params, $t14["fixed-arity"] = true, $t14["procedure"] = false, $t14["assign"] = $t9, $t14["jump"] = $t12, name instanceof R.Flonum && R.noteSchemeStore($t14, "name", name), params instanceof R.Flonum && R.noteSchemeStore($t14, "params", params), true instanceof R.Flonum && R.noteSchemeStore($t14, "fixed-arity", true), false instanceof R.Flonum && R.noteSchemeStore($t14, "procedure", false), $t9 instanceof R.Flonum && R.noteSchemeStore($t14, "assign", $t9), $t12 instanceof R.Flonum && R.noteSchemeStore($t14, "jump", $t12), $t14) : R.callBinding($t7, [name, params, true, false, $t9, $t12]);
+                $t15 = (C24.v ?? G24());
+                $t16 = $t15?.[$READS] === "loop-targets" && form instanceof $t15[$RTYPE] ? (($t17 = form["loop-targets"]), typeof $t17 === 'number' ? R.storedToScheme(form, "loop-targets", $t17) : $t17) : R.callBinding($t15, [form]);
+                $t18 = (new R.Cons($t13, $t16));
+                $t19 = $t6?.[$WRITES] === "loop-targets" && form instanceof $t6[$RTYPE] ? (form["loop-targets"] = $t18, (typeof $t18 === 'number' || $t18 instanceof R.Flonum) && R.noteSchemeStore(form, "loop-targets", $t18), undefined) : R.callBinding($t6, [form, $t18]);
+                $t19;
+                $t20 = (C25.v ?? G25());
+                if (typeof $t20 !== 'function') $notProc($t20);
+                $t21 = $t20[$RAW];
                 $stack.room = $d;
-                $t20 = $t19 === undefined ? ($t18[$PRIM] ? $t18(form, body) : $foreign($t18, [form, body])) : $t19(form, body);
-                while ($t20 instanceof $TailCall) { $stack.room = $d; $t20 = $step($t20); }
-                if ($t20 === $UNWIND) { R.reify($fn52$r, 2, new $S4(form)); return $UNWIND; }
-                $r = $t20;
+                $t22 = $t21 === undefined ? ($t20[$PRIM] ? $t20(form, body) : $foreign($t20, [form, body])) : $t21(form, body);
+                while ($t22 instanceof $TailCall) { $stack.room = $d; $t22 = $step($t22); }
+                if ($t22 === $UNWIND) { R.reify($fn59$r, 2, new $S6(form)); return $UNWIND; }
+                $r = $t22;
                 $pc = 2; continue;
               case 2:
-                $t20 = $r;
-                $t20;
-                $t21 = (C17.v ?? G17());
-                $t22 = (C21.v ?? G21());
-                $t23 = $t22?.[$READS] === "loop-targets" && form instanceof $t22[$RTYPE] ? (($t24 = form["loop-targets"]), typeof $t24 === 'number' ? R.storedToScheme(form, "loop-targets", $t24) : $t24) : R.callBinding($t22, [form]);
-                $t25 = $t23 instanceof R.Cons ? ($t23.cdr) : R.callBinding((C23.v ?? G23()), [$t23]);
-                $t26 = $t21?.[$WRITES] === "loop-targets" && form instanceof $t21[$RTYPE] ? (form["loop-targets"] = $t25, (typeof $t25 === 'number' || $t25 instanceof R.Flonum) && R.noteSchemeStore(form, "loop-targets", $t25), undefined) : R.callBinding($t21, [form, $t25]);
-                $t26;
-                $t27 = (C15.v ?? G15());
-                $t28 = $t27?.[$WRITES] === "doubles" && form instanceof $t27[$RTYPE] ? (form["doubles"] = null, (typeof null === 'number' || null instanceof R.Flonum) && R.noteSchemeStore(form, "doubles", null), undefined) : R.callBinding($t27, [form, null]);
+                $t22 = $r;
+                $t22;
+                $t23 = (C21.v ?? G21());
+                $t24 = (C24.v ?? G24());
+                $t25 = $t24?.[$READS] === "loop-targets" && form instanceof $t24[$RTYPE] ? (($t26 = form["loop-targets"]), typeof $t26 === 'number' ? R.storedToScheme(form, "loop-targets", $t26) : $t26) : R.callBinding($t24, [form]);
+                $t27 = $t25 instanceof R.Cons ? ($t25.cdr) : R.callBinding((C26.v ?? G26()), [$t25]);
+                $t28 = $t23?.[$WRITES] === "loop-targets" && form instanceof $t23[$RTYPE] ? (form["loop-targets"] = $t27, (typeof $t27 === 'number' || $t27 instanceof R.Flonum) && R.noteSchemeStore(form, "loop-targets", $t27), undefined) : R.callBinding($t23, [form, $t27]);
                 $t28;
-                $t29 = (C16.v ?? G16());
-                $t30 = $t29?.[$WRITES] === "smalls" && form instanceof $t29[$RTYPE] ? (form["smalls"] = null, (typeof null === 'number' || null instanceof R.Flonum) && R.noteSchemeStore(form, "smalls", null), undefined) : R.callBinding($t29, [form, null]);
-                return $t30;
-              default: throw new Error('$fn52$r: bad resume point ' + $pc);
+                $t29 = (C18.v ?? G18());
+                $t30 = $t29?.[$WRITES] === "doubles" && form instanceof $t29[$RTYPE] ? (form["doubles"] = null, (typeof null === 'number' || null instanceof R.Flonum) && R.noteSchemeStore(form, "doubles", null), undefined) : R.callBinding($t29, [form, null]);
+                $t30;
+                $t31 = (C19.v ?? G19());
+                $t32 = $t31?.[$WRITES] === "smalls" && form instanceof $t31[$RTYPE] ? (form["smalls"] = null, (typeof null === 'number' || null instanceof R.Flonum) && R.noteSchemeStore(form, "smalls", null), undefined) : R.callBinding($t31, [form, null]);
+                $t32;
+                $t33 = (C20.v ?? G20());
+                $t34 = $t33?.[$WRITES] === "reals" && form instanceof $t33[$RTYPE] ? (form["reals"] = null, (typeof null === 'number' || null instanceof R.Flonum) && R.noteSchemeStore(form, "reals", null), undefined) : R.callBinding($t33, [form, null]);
+                return $t34;
+              default: throw new Error('$fn59$r: bad resume point ' + $pc);
           }
         } }["anonymous"];
-        function $mk$fn52(form, doubles, smalls, name, params, label, body) {
-          const $fn52 = { "anonymous": function () {
-            let $t0, $t1, $t2, $t3, $t4, $t5, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25, $t26, $t27, $t28, $t29, $t30;
+        function $mk$fn59(form, doubles, smalls, real_doubles, name, params, label, body) {
+          const $fn59 = { "anonymous": function () {
+            let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25, $t26, $t27, $t28, $t29, $t30, $t31, $t32, $t33, $t34;
             if (arguments.length !== 0) R.wrongArity("anonymous", 0, false, arguments.length);
-            const $d = $stack.room - 38;
-            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn52, []);
-            $t0 = (C15.v ?? G15());
+            const $d = $stack.room - 42;
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn59, []);
+            $t0 = (C18.v ?? G18());
             $t1 = $t0?.[$WRITES] === "doubles" && form instanceof $t0[$RTYPE] ? (form["doubles"] = doubles, (typeof doubles === 'number' || doubles instanceof R.Flonum) && R.noteSchemeStore(form, "doubles", doubles), undefined) : R.callBinding($t0, [form, doubles]);
             $t1;
-            $t2 = (C16.v ?? G16());
+            $t2 = (C19.v ?? G19());
             $t3 = $t2?.[$WRITES] === "smalls" && form instanceof $t2[$RTYPE] ? (form["smalls"] = smalls, (typeof smalls === 'number' || smalls instanceof R.Flonum) && R.noteSchemeStore(form, "smalls", smalls), undefined) : R.callBinding($t2, [form, smalls]);
             $t3;
-            $t4 = (C17.v ?? G17());
-            $t5 = (C19.v ?? G19());
-            $t7 = $mk$fn52_6(form);
-            $t8 = (C20.v ?? G20());
-            if (typeof $t8 !== 'function') $notProc($t8);
-            $t9 = $t8[$RAW];
+            $t4 = (C20.v ?? G20());
+            $t5 = $t4?.[$WRITES] === "reals" && form instanceof $t4[$RTYPE] ? (form["reals"] = real_doubles, (typeof real_doubles === 'number' || real_doubles instanceof R.Flonum) && R.noteSchemeStore(form, "reals", real_doubles), undefined) : R.callBinding($t4, [form, real_doubles]);
+            $t5;
+            $t6 = (C21.v ?? G21());
+            $t7 = (C22.v ?? G22());
+            $t9 = $mk$fn59_8(form);
+            $t10 = (C23.v ?? G23());
+            if (typeof $t10 !== 'function') $notProc($t10);
+            $t11 = $t10[$RAW];
             $stack.room = $d;
-            $t10 = $t9 === undefined ? ($t8[$PRIM] ? $t8(K[2], label) : $foreign($t8, [K[2], label])) : $t9(K[2], label);
-            while ($t10 instanceof $TailCall) { $stack.room = $d; $t10 = $step($t10); }
-            if ($t10 === $UNWIND) { R.reify($fn52$r, 1, new $S3($t4, $t5, $t7, form, name, params, body)); return $UNWIND; }
-            $t11 = $t5?.[$MAKES] === "[[\"name\",\"params\",\"fixed-arity\",\"procedure\",\"assign\",\"jump\"],[\"name\",\"params\",\"fixed-arity\",\"procedure\",\"assign\",\"jump\"]]" ? ($t12 = new ($t5[$RTYPE])(), $t12["name"] = name, $t12["params"] = params, $t12["fixed-arity"] = true, $t12["procedure"] = false, $t12["assign"] = $t7, $t12["jump"] = $t10, name instanceof R.Flonum && R.noteSchemeStore($t12, "name", name), params instanceof R.Flonum && R.noteSchemeStore($t12, "params", params), true instanceof R.Flonum && R.noteSchemeStore($t12, "fixed-arity", true), false instanceof R.Flonum && R.noteSchemeStore($t12, "procedure", false), $t7 instanceof R.Flonum && R.noteSchemeStore($t12, "assign", $t7), $t10 instanceof R.Flonum && R.noteSchemeStore($t12, "jump", $t10), $t12) : R.callBinding($t5, [name, params, true, false, $t7, $t10]);
-            $t13 = (C21.v ?? G21());
-            $t14 = $t13?.[$READS] === "loop-targets" && form instanceof $t13[$RTYPE] ? (($t15 = form["loop-targets"]), typeof $t15 === 'number' ? R.storedToScheme(form, "loop-targets", $t15) : $t15) : R.callBinding($t13, [form]);
-            $t16 = (new R.Cons($t11, $t14));
-            $t17 = $t4?.[$WRITES] === "loop-targets" && form instanceof $t4[$RTYPE] ? (form["loop-targets"] = $t16, (typeof $t16 === 'number' || $t16 instanceof R.Flonum) && R.noteSchemeStore(form, "loop-targets", $t16), undefined) : R.callBinding($t4, [form, $t16]);
-            $t17;
-            $t18 = (C22.v ?? G22());
-            if (typeof $t18 !== 'function') $notProc($t18);
-            $t19 = $t18[$RAW];
+            $t12 = $t11 === undefined ? ($t10[$PRIM] ? $t10(K[2], label) : $foreign($t10, [K[2], label])) : $t11(K[2], label);
+            while ($t12 instanceof $TailCall) { $stack.room = $d; $t12 = $step($t12); }
+            if ($t12 === $UNWIND) { R.reify($fn59$r, 1, new $S5($t6, $t7, $t9, form, name, params, body)); return $UNWIND; }
+            $t13 = $t7?.[$MAKES] === "[[\"name\",\"params\",\"fixed-arity\",\"procedure\",\"assign\",\"jump\"],[\"name\",\"params\",\"fixed-arity\",\"procedure\",\"assign\",\"jump\"]]" ? ($t14 = new ($t7[$RTYPE])(), $t14["name"] = name, $t14["params"] = params, $t14["fixed-arity"] = true, $t14["procedure"] = false, $t14["assign"] = $t9, $t14["jump"] = $t12, name instanceof R.Flonum && R.noteSchemeStore($t14, "name", name), params instanceof R.Flonum && R.noteSchemeStore($t14, "params", params), true instanceof R.Flonum && R.noteSchemeStore($t14, "fixed-arity", true), false instanceof R.Flonum && R.noteSchemeStore($t14, "procedure", false), $t9 instanceof R.Flonum && R.noteSchemeStore($t14, "assign", $t9), $t12 instanceof R.Flonum && R.noteSchemeStore($t14, "jump", $t12), $t14) : R.callBinding($t7, [name, params, true, false, $t9, $t12]);
+            $t15 = (C24.v ?? G24());
+            $t16 = $t15?.[$READS] === "loop-targets" && form instanceof $t15[$RTYPE] ? (($t17 = form["loop-targets"]), typeof $t17 === 'number' ? R.storedToScheme(form, "loop-targets", $t17) : $t17) : R.callBinding($t15, [form]);
+            $t18 = (new R.Cons($t13, $t16));
+            $t19 = $t6?.[$WRITES] === "loop-targets" && form instanceof $t6[$RTYPE] ? (form["loop-targets"] = $t18, (typeof $t18 === 'number' || $t18 instanceof R.Flonum) && R.noteSchemeStore(form, "loop-targets", $t18), undefined) : R.callBinding($t6, [form, $t18]);
+            $t19;
+            $t20 = (C25.v ?? G25());
+            if (typeof $t20 !== 'function') $notProc($t20);
+            $t21 = $t20[$RAW];
             $stack.room = $d;
-            $t20 = $t19 === undefined ? ($t18[$PRIM] ? $t18(form, body) : $foreign($t18, [form, body])) : $t19(form, body);
-            while ($t20 instanceof $TailCall) { $stack.room = $d; $t20 = $step($t20); }
-            if ($t20 === $UNWIND) { R.reify($fn52$r, 2, new $S4(form)); return $UNWIND; }
-            $t20;
-            $t21 = (C17.v ?? G17());
-            $t22 = (C21.v ?? G21());
-            $t23 = $t22?.[$READS] === "loop-targets" && form instanceof $t22[$RTYPE] ? (($t24 = form["loop-targets"]), typeof $t24 === 'number' ? R.storedToScheme(form, "loop-targets", $t24) : $t24) : R.callBinding($t22, [form]);
-            $t25 = $t23 instanceof R.Cons ? ($t23.cdr) : R.callBinding((C23.v ?? G23()), [$t23]);
-            $t26 = $t21?.[$WRITES] === "loop-targets" && form instanceof $t21[$RTYPE] ? (form["loop-targets"] = $t25, (typeof $t25 === 'number' || $t25 instanceof R.Flonum) && R.noteSchemeStore(form, "loop-targets", $t25), undefined) : R.callBinding($t21, [form, $t25]);
-            $t26;
-            $t27 = (C15.v ?? G15());
-            $t28 = $t27?.[$WRITES] === "doubles" && form instanceof $t27[$RTYPE] ? (form["doubles"] = null, (typeof null === 'number' || null instanceof R.Flonum) && R.noteSchemeStore(form, "doubles", null), undefined) : R.callBinding($t27, [form, null]);
+            $t22 = $t21 === undefined ? ($t20[$PRIM] ? $t20(form, body) : $foreign($t20, [form, body])) : $t21(form, body);
+            while ($t22 instanceof $TailCall) { $stack.room = $d; $t22 = $step($t22); }
+            if ($t22 === $UNWIND) { R.reify($fn59$r, 2, new $S6(form)); return $UNWIND; }
+            $t22;
+            $t23 = (C21.v ?? G21());
+            $t24 = (C24.v ?? G24());
+            $t25 = $t24?.[$READS] === "loop-targets" && form instanceof $t24[$RTYPE] ? (($t26 = form["loop-targets"]), typeof $t26 === 'number' ? R.storedToScheme(form, "loop-targets", $t26) : $t26) : R.callBinding($t24, [form]);
+            $t27 = $t25 instanceof R.Cons ? ($t25.cdr) : R.callBinding((C26.v ?? G26()), [$t25]);
+            $t28 = $t23?.[$WRITES] === "loop-targets" && form instanceof $t23[$RTYPE] ? (form["loop-targets"] = $t27, (typeof $t27 === 'number' || $t27 instanceof R.Flonum) && R.noteSchemeStore(form, "loop-targets", $t27), undefined) : R.callBinding($t23, [form, $t27]);
             $t28;
-            $t29 = (C16.v ?? G16());
-            $t30 = $t29?.[$WRITES] === "smalls" && form instanceof $t29[$RTYPE] ? (form["smalls"] = null, (typeof null === 'number' || null instanceof R.Flonum) && R.noteSchemeStore(form, "smalls", null), undefined) : R.callBinding($t29, [form, null]);
-            return $t30;
+            $t29 = (C18.v ?? G18());
+            $t30 = $t29?.[$WRITES] === "doubles" && form instanceof $t29[$RTYPE] ? (form["doubles"] = null, (typeof null === 'number' || null instanceof R.Flonum) && R.noteSchemeStore(form, "doubles", null), undefined) : R.callBinding($t29, [form, null]);
+            $t30;
+            $t31 = (C19.v ?? G19());
+            $t32 = $t31?.[$WRITES] === "smalls" && form instanceof $t31[$RTYPE] ? (form["smalls"] = null, (typeof null === 'number' || null instanceof R.Flonum) && R.noteSchemeStore(form, "smalls", null), undefined) : R.callBinding($t31, [form, null]);
+            $t32;
+            $t33 = (C20.v ?? G20());
+            $t34 = $t33?.[$WRITES] === "reals" && form instanceof $t33[$RTYPE] ? (form["reals"] = null, (typeof null === 'number' || null instanceof R.Flonum) && R.noteSchemeStore(form, "reals", null), undefined) : R.callBinding($t33, [form, null]);
+            return $t34;
           } }["anonymous"];
-          $fn52[$RAW] = $fn52; $fn52[$PRIM] = $fn52$i;
-          return $fn52;
+          $fn59[$RAW] = $fn59; $fn59[$PRIM] = $fn59$i;
+          return $fn59;
         }
-        const $fn71$i = R.compiledLambda("anonymous", E);
-        function $mk$fn71(doubles, body_statements, label, note) {
-          const $fn71 = { "anonymous": function () {
+        const $fn78$i = R.compiledLambda("anonymous", E);
+        function $mk$fn78(doubles, body_statements, label, note) {
+          const $fn78 = { "anonymous": function () {
             let $t0, $t1, $t2, $t3, $t4;
             if (arguments.length !== 0) R.wrongArity("anonymous", 0, false, arguments.length);
             const $d = $stack.room - 13;
             $t0 = (doubles instanceof R.Cons);
             if ($t0 !== false) {
-              $t1 = (C28.v ?? G28());
+              $t1 = (C29.v ?? G29());
               if ($d > 0 && ($t2 = $t1?.[$RAW] ?? $t1)?.[$PRIM]) { $stack.room = $d; return $t2(body_statements, label, note); } return $tailCall($t1, [body_statements, label, note]);
             } else {
-              $t3 = (C29.v ?? G29());
+              $t3 = (C30.v ?? G30());
               if ($d > 0 && ($t4 = $t3?.[$RAW] ?? $t3)?.[$PRIM]) { $stack.room = $d; return $t4(body_statements, null); } return $tailCall($t3, [body_statements, null]);
             }
           } }["anonymous"];
-          $fn71[$RAW] = $fn71; $fn71[$PRIM] = $fn71$i;
-          return $fn71;
+          $fn78[$RAW] = $fn78; $fn78[$PRIM] = $fn78$i;
+          return $fn78;
         }
-        const $fn74_1$i = R.compiledLambda("anonymous", E);
-        const $fn74_1$r = { "anonymous": function ($pc, $f, $r) {
-          let $t0, $t1, $t2, v, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, param, form, $fn74_1;
-          ({ $t0, $t1, $t2, v, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, param, form, $fn74_1 } = $f);
+        const $fn81_1$i = R.compiledLambda("anonymous", E);
+        const $fn81_1$r = { "anonymous": function ($pc, $f, $r) {
+          let $t0, $t1, $t2, v, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, param, form, $fn81_1;
+          ({ $t0, $t1, $t2, v, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, param, form, $fn81_1 } = $f);
           const $d = $stack.room - 22;
           for (;;) switch ($pc) {
               case 0:
@@ -63251,20 +64552,20 @@ export const LIBRARIES = {
                 $stack.room = $d;
                 $t2 = $t1 === undefined ? ($t0[$PRIM] ? $t0(form, param) : $foreign($t0, [form, param])) : $t1(form, param);
                 while ($t2 instanceof $TailCall) { $stack.room = $d; $t2 = $step($t2); }
-                if ($t2 === $UNWIND) { R.reify($fn74_1$r, 1, new $S0()); return $UNWIND; }
+                if ($t2 === $UNWIND) { R.reify($fn81_1$r, 1, new $S0()); return $UNWIND; }
                 $r = $t2;
                 $pc = 1; continue;
               case 1:
                 $t2 = $r;
                 v = $t2;
-                $t3 = (C20.v ?? G20());
+                $t3 = (C23.v ?? G23());
                 $t4 = (C1.v ?? G1());
                 if (typeof $t4 !== 'function') $notProc($t4);
                 $t5 = $t4[$RAW];
                 $stack.room = $d;
                 $t6 = $t5 === undefined ? ($t4[$PRIM] ? $t4(v) : $foreign($t4, [v])) : $t5(v);
                 while ($t6 instanceof $TailCall) { $stack.room = $d; $t6 = $step($t6); }
-                if ($t6 === $UNWIND) { R.reify($fn74_1$r, 2, new $S5(v, $t3)); return $UNWIND; }
+                if ($t6 === $UNWIND) { R.reify($fn81_1$r, 2, new $S7(v, $t3)); return $UNWIND; }
                 $r = $t6;
                 $pc = 2; continue;
               case 2:
@@ -63275,55 +64576,145 @@ export const LIBRARIES = {
                 $stack.room = $d;
                 $t9 = $t8 === undefined ? ($t7[$PRIM] ? $t7("typeof ", v, " === 'number' ? ", v, " : ", v, ".value") : $foreign($t7, ["typeof ", v, " === 'number' ? ", v, " : ", v, ".value"])) : $t8("typeof ", v, " === 'number' ? ", v, " : ", v, ".value");
                 while ($t9 instanceof $TailCall) { $stack.room = $d; $t9 = $step($t9); }
-                if ($t9 === $UNWIND) { R.reify($fn74_1$r, 3, new $S6($t3, $t6)); return $UNWIND; }
+                if ($t9 === $UNWIND) { R.reify($fn81_1$r, 3, new $S8($t3, $t6)); return $UNWIND; }
                 $r = $t9;
                 $pc = 3; continue;
               case 3:
                 $t9 = $r;
                 $t10 = $t3;
                 return $tailCall($t10, [K[5], $t6, $t9]);
-              default: throw new Error('$fn74_1$r: bad resume point ' + $pc);
+              default: throw new Error('$fn81_1$r: bad resume point ' + $pc);
           }
         } }["anonymous"];
-        function $mk$fn74_1(form) {
-          const $fn74_1 = { "anonymous": function (param) {
+        function $mk$fn81_1(form) {
+          const $fn81_1 = { "anonymous": function (param) {
             let $t0, $t1, $t2, v, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11;
             if (arguments.length !== 1) R.wrongArity("anonymous", 1, false, arguments.length);
             const $d = $stack.room - 22;
-            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn74_1, [param]);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn81_1, [param]);
             $t0 = (C4.v ?? G4());
             if (typeof $t0 !== 'function') $notProc($t0);
             $t1 = $t0[$RAW];
             $stack.room = $d;
             $t2 = $t1 === undefined ? ($t0[$PRIM] ? $t0(form, param) : $foreign($t0, [form, param])) : $t1(form, param);
             while ($t2 instanceof $TailCall) { $stack.room = $d; $t2 = $step($t2); }
-            if ($t2 === $UNWIND) { R.reify($fn74_1$r, 1, new $S0()); return $UNWIND; }
+            if ($t2 === $UNWIND) { R.reify($fn81_1$r, 1, new $S0()); return $UNWIND; }
             v = $t2;
-            $t3 = (C20.v ?? G20());
+            $t3 = (C23.v ?? G23());
             $t4 = (C1.v ?? G1());
             if (typeof $t4 !== 'function') $notProc($t4);
             $t5 = $t4[$RAW];
             $stack.room = $d;
             $t6 = $t5 === undefined ? ($t4[$PRIM] ? $t4(v) : $foreign($t4, [v])) : $t5(v);
             while ($t6 instanceof $TailCall) { $stack.room = $d; $t6 = $step($t6); }
-            if ($t6 === $UNWIND) { R.reify($fn74_1$r, 2, new $S5(v, $t3)); return $UNWIND; }
+            if ($t6 === $UNWIND) { R.reify($fn81_1$r, 2, new $S7(v, $t3)); return $UNWIND; }
             $t7 = (C1.v ?? G1());
             if (typeof $t7 !== 'function') $notProc($t7);
             $t8 = $t7[$RAW];
             $stack.room = $d;
             $t9 = $t8 === undefined ? ($t7[$PRIM] ? $t7("typeof ", v, " === 'number' ? ", v, " : ", v, ".value") : $foreign($t7, ["typeof ", v, " === 'number' ? ", v, " : ", v, ".value"])) : $t8("typeof ", v, " === 'number' ? ", v, " : ", v, ".value");
             while ($t9 instanceof $TailCall) { $stack.room = $d; $t9 = $step($t9); }
-            if ($t9 === $UNWIND) { R.reify($fn74_1$r, 3, new $S6($t3, $t6)); return $UNWIND; }
+            if ($t9 === $UNWIND) { R.reify($fn81_1$r, 3, new $S8($t3, $t6)); return $UNWIND; }
             $t10 = $t3;
             if ($d > 0 && ($t11 = $t10?.[$RAW] ?? $t10)?.[$PRIM]) { $stack.room = $d; return $t11(K[4], $t6, $t9); } return $tailCall($t10, [K[4], $t6, $t9]);
           } }["anonymous"];
-          $fn74_1[$RAW] = $fn74_1; $fn74_1[$PRIM] = $fn74_1$i;
-          return $fn74_1;
+          $fn81_1[$RAW] = $fn81_1; $fn81_1[$PRIM] = $fn81_1$i;
+          return $fn81_1;
         }
-        const $fn74_7$i = R.compiledLambda("anonymous", E);
-        const $fn74_7$r = { "anonymous": function ($pc, $f, $r) {
-          let $t0, $t1, $t2, v, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, param, form, $fn74_7;
-          ({ $t0, $t1, $t2, v, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, param, form, $fn74_7 } = $f);
+        const $fn81_6$i = R.compiledLambda("anonymous", E);
+        const $fn81_6$r = { "anonymous": function ($pc, $f, $r) {
+          let $t0, $t1, $t2, $t3, $t4, v, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, real, form, $fn81_6;
+          ({ $t0, $t1, $t2, $t3, $t4, v, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, real, form, $fn81_6 } = $f);
+          const $d = $stack.room - 26;
+          for (;;) switch ($pc) {
+              case 0:
+                $t0 = (C4.v ?? G4());
+                $t1 = real instanceof R.Cons ? (real.car) : R.callBinding((C31.v ?? G31()), [real]);
+                $t2 = $t0;
+                if (typeof $t2 !== 'function') $notProc($t2);
+                $t3 = $t2[$RAW];
+                $stack.room = $d;
+                $t4 = $t3 === undefined ? ($t2[$PRIM] ? $t2(form, $t1) : $foreign($t2, [form, $t1])) : $t3(form, $t1);
+                while ($t4 instanceof $TailCall) { $stack.room = $d; $t4 = $step($t4); }
+                if ($t4 === $UNWIND) { R.reify($fn81_6$r, 1, new $S9(real)); return $UNWIND; }
+                $r = $t4;
+                $pc = 1; continue;
+              case 1:
+                $t4 = $r;
+                v = $t4;
+                $t5 = (C23.v ?? G23());
+                $t6 = (C1.v ?? G1());
+                $t7 = real instanceof R.Cons ? (real.cdr) : R.callBinding((C26.v ?? G26()), [real]);
+                $t8 = $t6;
+                if (typeof $t8 !== 'function') $notProc($t8);
+                $t9 = $t8[$RAW];
+                $stack.room = $d;
+                $t10 = $t9 === undefined ? ($t8[$PRIM] ? $t8($t7) : $foreign($t8, [$t7])) : $t9($t7);
+                while ($t10 instanceof $TailCall) { $stack.room = $d; $t10 = $step($t10); }
+                if ($t10 === $UNWIND) { R.reify($fn81_6$r, 2, new $S10(v, $t5)); return $UNWIND; }
+                $r = $t10;
+                $pc = 2; continue;
+              case 2:
+                $t10 = $r;
+                $t11 = (C1.v ?? G1());
+                if (typeof $t11 !== 'function') $notProc($t11);
+                $t12 = $t11[$RAW];
+                $stack.room = $d;
+                $t13 = $t12 === undefined ? ($t11[$PRIM] ? $t11("typeof ", v, " === 'number' ? ", v, " : ", v, ".value") : $foreign($t11, ["typeof ", v, " === 'number' ? ", v, " : ", v, ".value"])) : $t12("typeof ", v, " === 'number' ? ", v, " : ", v, ".value");
+                while ($t13 instanceof $TailCall) { $stack.room = $d; $t13 = $step($t13); }
+                if ($t13 === $UNWIND) { R.reify($fn81_6$r, 3, new $S11($t5, $t10)); return $UNWIND; }
+                $r = $t13;
+                $pc = 3; continue;
+              case 3:
+                $t13 = $r;
+                $t14 = $t5;
+                return $tailCall($t14, [K[7], $t10, $t13]);
+              default: throw new Error('$fn81_6$r: bad resume point ' + $pc);
+          }
+        } }["anonymous"];
+        function $mk$fn81_6(form) {
+          const $fn81_6 = { "anonymous": function (real) {
+            let $t0, $t1, $t2, $t3, $t4, v, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15;
+            if (arguments.length !== 1) R.wrongArity("anonymous", 1, false, arguments.length);
+            const $d = $stack.room - 26;
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn81_6, [real]);
+            $t0 = (C4.v ?? G4());
+            $t1 = real instanceof R.Cons ? (real.car) : R.callBinding((C31.v ?? G31()), [real]);
+            $t2 = $t0;
+            if (typeof $t2 !== 'function') $notProc($t2);
+            $t3 = $t2[$RAW];
+            $stack.room = $d;
+            $t4 = $t3 === undefined ? ($t2[$PRIM] ? $t2(form, $t1) : $foreign($t2, [form, $t1])) : $t3(form, $t1);
+            while ($t4 instanceof $TailCall) { $stack.room = $d; $t4 = $step($t4); }
+            if ($t4 === $UNWIND) { R.reify($fn81_6$r, 1, new $S9(real)); return $UNWIND; }
+            v = $t4;
+            $t5 = (C23.v ?? G23());
+            $t6 = (C1.v ?? G1());
+            $t7 = real instanceof R.Cons ? (real.cdr) : R.callBinding((C26.v ?? G26()), [real]);
+            $t8 = $t6;
+            if (typeof $t8 !== 'function') $notProc($t8);
+            $t9 = $t8[$RAW];
+            $stack.room = $d;
+            $t10 = $t9 === undefined ? ($t8[$PRIM] ? $t8($t7) : $foreign($t8, [$t7])) : $t9($t7);
+            while ($t10 instanceof $TailCall) { $stack.room = $d; $t10 = $step($t10); }
+            if ($t10 === $UNWIND) { R.reify($fn81_6$r, 2, new $S10(v, $t5)); return $UNWIND; }
+            $t11 = (C1.v ?? G1());
+            if (typeof $t11 !== 'function') $notProc($t11);
+            $t12 = $t11[$RAW];
+            $stack.room = $d;
+            $t13 = $t12 === undefined ? ($t11[$PRIM] ? $t11("typeof ", v, " === 'number' ? ", v, " : ", v, ".value") : $foreign($t11, ["typeof ", v, " === 'number' ? ", v, " : ", v, ".value"])) : $t12("typeof ", v, " === 'number' ? ", v, " : ", v, ".value");
+            while ($t13 instanceof $TailCall) { $stack.room = $d; $t13 = $step($t13); }
+            if ($t13 === $UNWIND) { R.reify($fn81_6$r, 3, new $S11($t5, $t10)); return $UNWIND; }
+            $t14 = $t5;
+            if ($d > 0 && ($t15 = $t14?.[$RAW] ?? $t14)?.[$PRIM]) { $stack.room = $d; return $t15(K[6], $t10, $t13); } return $tailCall($t14, [K[6], $t10, $t13]);
+          } }["anonymous"];
+          $fn81_6[$RAW] = $fn81_6; $fn81_6[$PRIM] = $fn81_6$i;
+          return $fn81_6;
+        }
+        const $fn81_12$i = R.compiledLambda("anonymous", E);
+        const $fn81_12$r = { "anonymous": function ($pc, $f, $r) {
+          let $t0, $t1, $t2, v, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, param, form, $fn81_12;
+          ({ $t0, $t1, $t2, v, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, param, form, $fn81_12 } = $f);
           const $d = $stack.room - 22;
           for (;;) switch ($pc) {
               case 0:
@@ -63333,20 +64724,20 @@ export const LIBRARIES = {
                 $stack.room = $d;
                 $t2 = $t1 === undefined ? ($t0[$PRIM] ? $t0(form, param) : $foreign($t0, [form, param])) : $t1(form, param);
                 while ($t2 instanceof $TailCall) { $stack.room = $d; $t2 = $step($t2); }
-                if ($t2 === $UNWIND) { R.reify($fn74_7$r, 1, new $S0()); return $UNWIND; }
+                if ($t2 === $UNWIND) { R.reify($fn81_12$r, 1, new $S0()); return $UNWIND; }
                 $r = $t2;
                 $pc = 1; continue;
               case 1:
                 $t2 = $r;
                 v = $t2;
-                $t3 = (C20.v ?? G20());
+                $t3 = (C23.v ?? G23());
                 $t4 = (C1.v ?? G1());
                 if (typeof $t4 !== 'function') $notProc($t4);
                 $t5 = $t4[$RAW];
                 $stack.room = $d;
                 $t6 = $t5 === undefined ? ($t4[$PRIM] ? $t4(v) : $foreign($t4, [v])) : $t5(v);
                 while ($t6 instanceof $TailCall) { $stack.room = $d; $t6 = $step($t6); }
-                if ($t6 === $UNWIND) { R.reify($fn74_7$r, 2, new $S5(v, $t3)); return $UNWIND; }
+                if ($t6 === $UNWIND) { R.reify($fn81_12$r, 2, new $S7(v, $t3)); return $UNWIND; }
                 $r = $t6;
                 $pc = 2; continue;
               case 2:
@@ -63357,71 +64748,71 @@ export const LIBRARIES = {
                 $stack.room = $d;
                 $t9 = $t8 === undefined ? ($t7[$PRIM] ? $t7(v, " | 0") : $foreign($t7, [v, " | 0"])) : $t8(v, " | 0");
                 while ($t9 instanceof $TailCall) { $stack.room = $d; $t9 = $step($t9); }
-                if ($t9 === $UNWIND) { R.reify($fn74_7$r, 3, new $S6($t3, $t6)); return $UNWIND; }
+                if ($t9 === $UNWIND) { R.reify($fn81_12$r, 3, new $S8($t3, $t6)); return $UNWIND; }
                 $r = $t9;
                 $pc = 3; continue;
               case 3:
                 $t9 = $r;
                 $t10 = $t3;
-                return $tailCall($t10, [K[7], $t6, $t9]);
-              default: throw new Error('$fn74_7$r: bad resume point ' + $pc);
+                return $tailCall($t10, [K[9], $t6, $t9]);
+              default: throw new Error('$fn81_12$r: bad resume point ' + $pc);
           }
         } }["anonymous"];
-        function $mk$fn74_7(form) {
-          const $fn74_7 = { "anonymous": function (param) {
+        function $mk$fn81_12(form) {
+          const $fn81_12 = { "anonymous": function (param) {
             let $t0, $t1, $t2, v, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11;
             if (arguments.length !== 1) R.wrongArity("anonymous", 1, false, arguments.length);
             const $d = $stack.room - 22;
-            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn74_7, [param]);
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn81_12, [param]);
             $t0 = (C4.v ?? G4());
             if (typeof $t0 !== 'function') $notProc($t0);
             $t1 = $t0[$RAW];
             $stack.room = $d;
             $t2 = $t1 === undefined ? ($t0[$PRIM] ? $t0(form, param) : $foreign($t0, [form, param])) : $t1(form, param);
             while ($t2 instanceof $TailCall) { $stack.room = $d; $t2 = $step($t2); }
-            if ($t2 === $UNWIND) { R.reify($fn74_7$r, 1, new $S0()); return $UNWIND; }
+            if ($t2 === $UNWIND) { R.reify($fn81_12$r, 1, new $S0()); return $UNWIND; }
             v = $t2;
-            $t3 = (C20.v ?? G20());
+            $t3 = (C23.v ?? G23());
             $t4 = (C1.v ?? G1());
             if (typeof $t4 !== 'function') $notProc($t4);
             $t5 = $t4[$RAW];
             $stack.room = $d;
             $t6 = $t5 === undefined ? ($t4[$PRIM] ? $t4(v) : $foreign($t4, [v])) : $t5(v);
             while ($t6 instanceof $TailCall) { $stack.room = $d; $t6 = $step($t6); }
-            if ($t6 === $UNWIND) { R.reify($fn74_7$r, 2, new $S5(v, $t3)); return $UNWIND; }
+            if ($t6 === $UNWIND) { R.reify($fn81_12$r, 2, new $S7(v, $t3)); return $UNWIND; }
             $t7 = (C1.v ?? G1());
             if (typeof $t7 !== 'function') $notProc($t7);
             $t8 = $t7[$RAW];
             $stack.room = $d;
             $t9 = $t8 === undefined ? ($t7[$PRIM] ? $t7(v, " | 0") : $foreign($t7, [v, " | 0"])) : $t8(v, " | 0");
             while ($t9 instanceof $TailCall) { $stack.room = $d; $t9 = $step($t9); }
-            if ($t9 === $UNWIND) { R.reify($fn74_7$r, 3, new $S6($t3, $t6)); return $UNWIND; }
+            if ($t9 === $UNWIND) { R.reify($fn81_12$r, 3, new $S8($t3, $t6)); return $UNWIND; }
             $t10 = $t3;
-            if ($d > 0 && ($t11 = $t10?.[$RAW] ?? $t10)?.[$PRIM]) { $stack.room = $d; return $t11(K[6], $t6, $t9); } return $tailCall($t10, [K[6], $t6, $t9]);
+            if ($d > 0 && ($t11 = $t10?.[$RAW] ?? $t10)?.[$PRIM]) { $stack.room = $d; return $t11(K[8], $t6, $t9); } return $tailCall($t10, [K[8], $t6, $t9]);
           } }["anonymous"];
-          $fn74_7[$RAW] = $fn74_7; $fn74_7[$PRIM] = $fn74_7$i;
-          return $fn74_7;
+          $fn81_12[$RAW] = $fn81_12; $fn81_12[$PRIM] = $fn81_12$i;
+          return $fn81_12;
         }
-        const $fn74_9$i = R.compiledLambda("anonymous", E);
-        function $mk$fn74_9(smalls) {
-          const $fn74_9 = { "anonymous": function (param) {
+        const $fn81_14$i = R.compiledLambda("anonymous", E);
+        function $mk$fn81_14(smalls) {
+          const $fn81_14 = { "anonymous": function (param) {
             let $t0, $t1;
             if (arguments.length !== 1) R.wrongArity("anonymous", 1, false, arguments.length);
             const $d = $stack.room - 11;
-            $t0 = (C7.v ?? G7());
+            $t0 = (C10.v ?? G10());
             if ($d > 0 && ($t1 = $t0?.[$RAW] ?? $t0)?.[$PRIM]) { $stack.room = $d; return $t1(param, smalls); } return $tailCall($t0, [param, smalls]);
           } }["anonymous"];
-          $fn74_9[$RAW] = $fn74_9; $fn74_9[$PRIM] = $fn74_9$i;
-          return $fn74_9;
+          $fn81_14[$RAW] = $fn81_14; $fn81_14[$PRIM] = $fn81_14$i;
+          return $fn81_14;
         }
-        const $fn74_80$i = R.compiledLambda("anonymous", E);
-        const $fn74_80$r = { "anonymous": function ($pc, $f, $r) {
-          let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, param, form, $fn74_80;
-          ({ $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, param, form, $fn74_80 } = $f);
+        const $fn81_85$i = R.compiledLambda("anonymous", E);
+        const $fn81_85$r = { "anonymous": function ($pc, $f, $r) {
+          let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, param, form, $fn81_85;
+          ({ $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, param, form, $fn81_85 } = $f);
           const $d = $stack.room - 27;
           for (;;) switch ($pc) {
               case 0:
-                $t0 = (C20.v ?? G20());
+                $t0 = (C23.v ?? G23());
                 $t1 = (C1.v ?? G1());
                 $t2 = (C4.v ?? G4());
                 if (typeof $t2 !== 'function') $notProc($t2);
@@ -63429,7 +64820,7 @@ export const LIBRARIES = {
                 $stack.room = $d;
                 $t4 = $t3 === undefined ? ($t2[$PRIM] ? $t2(form, param) : $foreign($t2, [form, param])) : $t3(form, param);
                 while ($t4 instanceof $TailCall) { $stack.room = $d; $t4 = $step($t4); }
-                if ($t4 === $UNWIND) { R.reify($fn74_80$r, 1, new $S7($t0, $t1, param, form)); return $UNWIND; }
+                if ($t4 === $UNWIND) { R.reify($fn81_85$r, 1, new $S12($t0, $t1, param, form)); return $UNWIND; }
                 $r = $t4;
                 $pc = 1; continue;
               case 1:
@@ -63440,7 +64831,7 @@ export const LIBRARIES = {
                 $stack.room = $d;
                 $t7 = $t6 === undefined ? ($t5[$PRIM] ? $t5($t4) : $foreign($t5, [$t4])) : $t6($t4);
                 while ($t7 instanceof $TailCall) { $stack.room = $d; $t7 = $step($t7); }
-                if ($t7 === $UNWIND) { R.reify($fn74_80$r, 2, new $S8($t0, param, form)); return $UNWIND; }
+                if ($t7 === $UNWIND) { R.reify($fn81_85$r, 2, new $S13($t0, param, form)); return $UNWIND; }
                 $r = $t7;
                 $pc = 2; continue;
               case 2:
@@ -63453,7 +64844,7 @@ export const LIBRARIES = {
                 $stack.room = $d;
                 $t12 = $t11 === undefined ? ($t10[$PRIM] ? $t10(form, param) : $foreign($t10, [form, param])) : $t11(form, param);
                 while ($t12 instanceof $TailCall) { $stack.room = $d; $t12 = $step($t12); }
-                if ($t12 === $UNWIND) { R.reify($fn74_80$r, 3, new $S9($t0, $t7, $t8, $t9)); return $UNWIND; }
+                if ($t12 === $UNWIND) { R.reify($fn81_85$r, 3, new $S14($t0, $t7, $t8, $t9)); return $UNWIND; }
                 $r = $t12;
                 $pc = 3; continue;
               case 3:
@@ -63464,23 +64855,23 @@ export const LIBRARIES = {
                 $stack.room = $d;
                 $t15 = $t14 === undefined ? ($t13[$PRIM] ? $t13($t9, $t12, ")") : $foreign($t13, [$t9, $t12, ")"])) : $t14($t9, $t12, ")");
                 while ($t15 instanceof $TailCall) { $stack.room = $d; $t15 = $step($t15); }
-                if ($t15 === $UNWIND) { R.reify($fn74_80$r, 4, new $S10($t0, $t7)); return $UNWIND; }
+                if ($t15 === $UNWIND) { R.reify($fn81_85$r, 4, new $S15($t0, $t7)); return $UNWIND; }
                 $r = $t15;
                 $pc = 4; continue;
               case 4:
                 $t15 = $r;
                 $t16 = $t0;
-                return $tailCall($t16, [K[15], $t7, $t15]);
-              default: throw new Error('$fn74_80$r: bad resume point ' + $pc);
+                return $tailCall($t16, [K[17], $t7, $t15]);
+              default: throw new Error('$fn81_85$r: bad resume point ' + $pc);
           }
         } }["anonymous"];
-        function $mk$fn74_80(form) {
-          const $fn74_80 = { "anonymous": function (param) {
+        function $mk$fn81_85(form) {
+          const $fn81_85 = { "anonymous": function (param) {
             let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17;
             if (arguments.length !== 1) R.wrongArity("anonymous", 1, false, arguments.length);
             const $d = $stack.room - 27;
-            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn74_80, [param]);
-            $t0 = (C20.v ?? G20());
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn81_85, [param]);
+            $t0 = (C23.v ?? G23());
             $t1 = (C1.v ?? G1());
             $t2 = (C4.v ?? G4());
             if (typeof $t2 !== 'function') $notProc($t2);
@@ -63488,14 +64879,14 @@ export const LIBRARIES = {
             $stack.room = $d;
             $t4 = $t3 === undefined ? ($t2[$PRIM] ? $t2(form, param) : $foreign($t2, [form, param])) : $t3(form, param);
             while ($t4 instanceof $TailCall) { $stack.room = $d; $t4 = $step($t4); }
-            if ($t4 === $UNWIND) { R.reify($fn74_80$r, 1, new $S7($t0, $t1, param, form)); return $UNWIND; }
+            if ($t4 === $UNWIND) { R.reify($fn81_85$r, 1, new $S12($t0, $t1, param, form)); return $UNWIND; }
             $t5 = $t1;
             if (typeof $t5 !== 'function') $notProc($t5);
             $t6 = $t5[$RAW];
             $stack.room = $d;
             $t7 = $t6 === undefined ? ($t5[$PRIM] ? $t5($t4) : $foreign($t5, [$t4])) : $t6($t4);
             while ($t7 instanceof $TailCall) { $stack.room = $d; $t7 = $step($t7); }
-            if ($t7 === $UNWIND) { R.reify($fn74_80$r, 2, new $S8($t0, param, form)); return $UNWIND; }
+            if ($t7 === $UNWIND) { R.reify($fn81_85$r, 2, new $S13($t0, param, form)); return $UNWIND; }
             $t8 = (C1.v ?? G1());
             $t9 = "R.inexactReal(";
             $t10 = (C4.v ?? G4());
@@ -63504,605 +64895,643 @@ export const LIBRARIES = {
             $stack.room = $d;
             $t12 = $t11 === undefined ? ($t10[$PRIM] ? $t10(form, param) : $foreign($t10, [form, param])) : $t11(form, param);
             while ($t12 instanceof $TailCall) { $stack.room = $d; $t12 = $step($t12); }
-            if ($t12 === $UNWIND) { R.reify($fn74_80$r, 3, new $S9($t0, $t7, $t8, $t9)); return $UNWIND; }
+            if ($t12 === $UNWIND) { R.reify($fn81_85$r, 3, new $S14($t0, $t7, $t8, $t9)); return $UNWIND; }
             $t13 = $t8;
             if (typeof $t13 !== 'function') $notProc($t13);
             $t14 = $t13[$RAW];
             $stack.room = $d;
             $t15 = $t14 === undefined ? ($t13[$PRIM] ? $t13($t9, $t12, ")") : $foreign($t13, [$t9, $t12, ")"])) : $t14($t9, $t12, ")");
             while ($t15 instanceof $TailCall) { $stack.room = $d; $t15 = $step($t15); }
-            if ($t15 === $UNWIND) { R.reify($fn74_80$r, 4, new $S10($t0, $t7)); return $UNWIND; }
+            if ($t15 === $UNWIND) { R.reify($fn81_85$r, 4, new $S15($t0, $t7)); return $UNWIND; }
             $t16 = $t0;
-            if ($d > 0 && ($t17 = $t16?.[$RAW] ?? $t16)?.[$PRIM]) { $stack.room = $d; return $t17(K[14], $t7, $t15); } return $tailCall($t16, [K[14], $t7, $t15]);
+            if ($d > 0 && ($t17 = $t16?.[$RAW] ?? $t16)?.[$PRIM]) { $stack.room = $d; return $t17(K[16], $t7, $t15); } return $tailCall($t16, [K[16], $t7, $t15]);
           } }["anonymous"];
-          $fn74_80[$RAW] = $fn74_80; $fn74_80[$PRIM] = $fn74_80$i;
-          return $fn74_80;
+          $fn81_85[$RAW] = $fn81_85; $fn81_85[$PRIM] = $fn81_85$i;
+          return $fn81_85;
         }
-        const $fn74$i = R.compiledLambda("anonymous", E);
-        const $fn74$r = { "anonymous": function ($pc, $f, $r) {
-          let $t0, $t2, $t3, $t4, $t5, $t6, $t8, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25, $t26, $t27, $t28, $t29, $t30, $t31, $t32, $t33, $t34, guard, $t35, $t36, $t37, $t38, $t39, $t40, $t41, $t42, $t43, $t44, $t45, $t46, $t47, $t48, $t49, $t50, $t51, $t52, $t53, $t54, $t55, $t56, $t57, $t58, $t59, $t60, $t61, $t62, $t63, $t64, $t65, $t66, $t67, $t68, $t69, $t70, $t71, $t72, $t73, $t74, $t75, $t76, $t77, $t78, $t79, $t81, $t82, $t83, $t84, $t85, $t86, $t87, $t88, statements, $t89, $t90, $t91, $t92, $t93, $t94, $t95, $t96, $t97, $t98, $t99, $t100, $t101, $t102, $t103, $t104, $t105, $t106, $t107, $t108, $t109, loop_statements, returns, form, doubles, smalls, params, staying, leave, label, note, inexact_test, small_test, intact, $fn74;
-          ({ $t0, $t2, $t3, $t4, $t5, $t6, $t8, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25, $t26, $t27, $t28, $t29, $t30, $t31, $t32, $t33, $t34, guard, $t35, $t36, $t37, $t38, $t39, $t40, $t41, $t42, $t43, $t44, $t45, $t46, $t47, $t48, $t49, $t50, $t51, $t52, $t53, $t54, $t55, $t56, $t57, $t58, $t59, $t60, $t61, $t62, $t63, $t64, $t65, $t66, $t67, $t68, $t69, $t70, $t71, $t72, $t73, $t74, $t75, $t76, $t77, $t78, $t79, $t81, $t82, $t83, $t84, $t85, $t86, $t87, $t88, statements, $t89, $t90, $t91, $t92, $t93, $t94, $t95, $t96, $t97, $t98, $t99, $t100, $t101, $t102, $t103, $t104, $t105, $t106, $t107, $t108, $t109, loop_statements, returns, form, doubles, smalls, params, staying, leave, label, note, inexact_test, small_test, intact, $fn74 } = $f);
-          const $d = $stack.room - 118;
+        const $fn81$i = R.compiledLambda("anonymous", E);
+        const $fn81$r = { "anonymous": function ($pc, $f, $r) {
+          let $t0, $t2, $t3, $t4, $t5, $t7, $t8, $t9, $t10, $t11, $t13, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25, $t26, $t27, $t28, $t29, $t30, $t31, $t32, $t33, $t34, $t35, $t36, $t37, $t38, $t39, guard, $t40, $t41, $t42, $t43, $t44, $t45, $t46, $t47, $t48, $t49, $t50, $t51, $t52, $t53, $t54, $t55, $t56, $t57, $t58, $t59, $t60, $t61, $t62, $t63, $t64, $t65, $t66, $t67, $t68, $t69, $t70, $t71, $t72, $t73, $t74, $t75, $t76, $t77, $t78, $t79, $t80, $t81, $t82, $t83, $t84, $t86, $t87, $t88, $t89, $t90, $t91, $t92, $t93, statements, $t94, $t95, $t96, $t97, $t98, $t99, $t100, $t101, $t102, $t103, $t104, $t105, $t106, $t107, $t108, $t109, $t110, $t111, $t112, $t113, $t114, $t115, $t116, $t117, loop_statements, returns, form, doubles, real_doubles, smalls, params, staying, leave, label, note, inexact_test, small_test, real_test, reals, intact, $fn81;
+          ({ $t0, $t2, $t3, $t4, $t5, $t7, $t8, $t9, $t10, $t11, $t13, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25, $t26, $t27, $t28, $t29, $t30, $t31, $t32, $t33, $t34, $t35, $t36, $t37, $t38, $t39, guard, $t40, $t41, $t42, $t43, $t44, $t45, $t46, $t47, $t48, $t49, $t50, $t51, $t52, $t53, $t54, $t55, $t56, $t57, $t58, $t59, $t60, $t61, $t62, $t63, $t64, $t65, $t66, $t67, $t68, $t69, $t70, $t71, $t72, $t73, $t74, $t75, $t76, $t77, $t78, $t79, $t80, $t81, $t82, $t83, $t84, $t86, $t87, $t88, $t89, $t90, $t91, $t92, $t93, statements, $t94, $t95, $t96, $t97, $t98, $t99, $t100, $t101, $t102, $t103, $t104, $t105, $t106, $t107, $t108, $t109, $t110, $t111, $t112, $t113, $t114, $t115, $t116, $t117, loop_statements, returns, form, doubles, real_doubles, smalls, params, staying, leave, label, note, inexact_test, small_test, real_test, reals, intact, $fn81 } = $f);
+          const $d = $stack.room - 125;
           for (;;) switch ($pc) {
               case 0:
-                $t0 = (C5.v ?? G5());
-                $t2 = $mk$fn74_1(form);
+                $t0 = (C8.v ?? G8());
+                $t2 = $mk$fn81_1(form);
                 $t3 = (C0.v ?? G0());
                 if (typeof $t3 !== 'function') $notProc($t3);
                 $t4 = $t3[$RAW];
                 $stack.room = $d;
                 $t5 = $t4 === undefined ? ($t3[$PRIM] ? $t3($t2, doubles) : $foreign($t3, [$t2, doubles])) : $t4($t2, doubles);
                 while ($t5 instanceof $TailCall) { $stack.room = $d; $t5 = $step($t5); }
-                if ($t5 === $UNWIND) { R.reify($fn74$r, 1, new $S11($t0, loop_statements, returns, form, doubles, smalls, params, staying, leave, label, note, inexact_test, small_test, intact)); return $UNWIND; }
+                if ($t5 === $UNWIND) { R.reify($fn81$r, 1, new $S16($t0, loop_statements, returns, form, doubles, real_doubles, smalls, params, staying, leave, label, note, inexact_test, small_test, real_test, reals, intact)); return $UNWIND; }
                 $r = $t5;
                 $pc = 1; continue;
               case 1:
                 $t5 = $r;
-                $t6 = (C0.v ?? G0());
-                $t8 = $mk$fn74_7(form);
-                $t10 = $mk$fn74_9(smalls);
-                $t11 = (C6.v ?? G6());
-                if (typeof $t11 !== 'function') $notProc($t11);
-                $t12 = $t11[$RAW];
+                $t7 = $mk$fn81_6(form);
+                $t8 = (C0.v ?? G0());
+                if (typeof $t8 !== 'function') $notProc($t8);
+                $t9 = $t8[$RAW];
                 $stack.room = $d;
-                $t13 = $t12 === undefined ? ($t11[$PRIM] ? $t11($t10, params) : $foreign($t11, [$t10, params])) : $t12($t10, params);
-                while ($t13 instanceof $TailCall) { $stack.room = $d; $t13 = $step($t13); }
-                if ($t13 === $UNWIND) { R.reify($fn74$r, 2, new $S12($t0, $t5, $t6, $t8, loop_statements, returns, form, doubles, smalls, staying, leave, label, note, inexact_test, small_test, intact)); return $UNWIND; }
-                $r = $t13;
+                $t10 = $t9 === undefined ? ($t8[$PRIM] ? $t8($t7, real_doubles) : $foreign($t8, [$t7, real_doubles])) : $t9($t7, real_doubles);
+                while ($t10 instanceof $TailCall) { $stack.room = $d; $t10 = $step($t10); }
+                if ($t10 === $UNWIND) { R.reify($fn81$r, 2, new $S17($t0, $t5, loop_statements, returns, form, doubles, smalls, params, staying, leave, label, note, inexact_test, small_test, real_test, reals, intact)); return $UNWIND; }
+                $r = $t10;
                 $pc = 2; continue;
               case 2:
-                $t13 = $r;
-                $t14 = $t6;
-                if (typeof $t14 !== 'function') $notProc($t14);
-                $t15 = $t14[$RAW];
+                $t10 = $r;
+                $t11 = (C0.v ?? G0());
+                $t13 = $mk$fn81_12(form);
+                $t15 = $mk$fn81_14(smalls);
+                $t16 = (C9.v ?? G9());
+                if (typeof $t16 !== 'function') $notProc($t16);
+                $t17 = $t16[$RAW];
                 $stack.room = $d;
-                $t16 = $t15 === undefined ? ($t14[$PRIM] ? $t14($t8, $t13) : $foreign($t14, [$t8, $t13])) : $t15($t8, $t13);
-                while ($t16 instanceof $TailCall) { $stack.room = $d; $t16 = $step($t16); }
-                if ($t16 === $UNWIND) { R.reify($fn74$r, 3, new $S13($t0, $t5, loop_statements, returns, form, doubles, smalls, staying, leave, label, note, inexact_test, small_test, intact)); return $UNWIND; }
-                $r = $t16;
+                $t18 = $t17 === undefined ? ($t16[$PRIM] ? $t16($t15, params) : $foreign($t16, [$t15, params])) : $t17($t15, params);
+                while ($t18 instanceof $TailCall) { $stack.room = $d; $t18 = $step($t18); }
+                if ($t18 === $UNWIND) { R.reify($fn81$r, 3, new $S18($t0, $t5, $t10, $t11, $t13, loop_statements, returns, form, doubles, smalls, staying, leave, label, note, inexact_test, small_test, real_test, reals, intact)); return $UNWIND; }
+                $r = $t18;
                 $pc = 3; continue;
               case 3:
-                $t16 = $r;
-                $t17 = (staying instanceof R.Cons);
-                if ($t17 !== false) { $pc = 26; continue; } $pc = 27; continue;
+                $t18 = $r;
+                $t19 = $t11;
+                if (typeof $t19 !== 'function') $notProc($t19);
+                $t20 = $t19[$RAW];
+                $stack.room = $d;
+                $t21 = $t20 === undefined ? ($t19[$PRIM] ? $t19($t13, $t18) : $foreign($t19, [$t13, $t18])) : $t20($t13, $t18);
+                while ($t21 instanceof $TailCall) { $stack.room = $d; $t21 = $step($t21); }
+                if ($t21 === $UNWIND) { R.reify($fn81$r, 4, new $S19($t0, $t5, $t10, loop_statements, returns, form, doubles, smalls, staying, leave, label, note, inexact_test, small_test, real_test, reals, intact)); return $UNWIND; }
+                $r = $t21;
+                $pc = 4; continue;
               case 4:
-                $t22 = $r;
-                $t23 = $t19;
-                if (typeof $t23 !== 'function') $notProc($t23);
-                $t24 = $t23[$RAW];
-                $stack.room = $d;
-                $t25 = $t24 === undefined ? ($t23[$PRIM] ? $t23($t22) : $foreign($t23, [$t22])) : $t24($t22);
-                while ($t25 instanceof $TailCall) { $stack.room = $d; $t25 = $step($t25); }
-                if ($t25 === $UNWIND) { R.reify($fn74$r, 5, new $S15($t0, $t5, $t16, loop_statements, returns, form, doubles, smalls, staying, leave, label, note, inexact_test, small_test, intact)); return $UNWIND; }
-                $r = $t25;
-                $pc = 5; continue;
+                $t21 = $r;
+                $t22 = (staying instanceof R.Cons);
+                if ($t22 !== false) { $pc = 28; continue; } $pc = 29; continue;
               case 5:
-                $t25 = $r;
-                $t18 = $t25;
-                $pc = 28; continue;
+                $t27 = $r;
+                $t28 = $t24;
+                if (typeof $t28 !== 'function') $notProc($t28);
+                $t29 = $t28[$RAW];
+                $stack.room = $d;
+                $t30 = $t29 === undefined ? ($t28[$PRIM] ? $t28($t27) : $foreign($t28, [$t27])) : $t29($t27);
+                while ($t30 instanceof $TailCall) { $stack.room = $d; $t30 = $step($t30); }
+                if ($t30 === $UNWIND) { R.reify($fn81$r, 6, new $S21($t0, $t5, $t10, $t21, loop_statements, returns, form, doubles, smalls, staying, leave, label, note, inexact_test, small_test, real_test, reals, intact)); return $UNWIND; }
+                $r = $t30;
+                $pc = 6; continue;
               case 6:
-                $t29 = $r;
-                $t30 = $t26;
-                if (typeof $t30 !== 'function') $notProc($t30);
-                $t31 = $t30[$RAW];
-                $stack.room = $d;
-                $t32 = $t31 === undefined ? ($t30[$PRIM] ? $t30($t29) : $foreign($t30, [$t29])) : $t31($t29);
-                while ($t32 instanceof $TailCall) { $stack.room = $d; $t32 = $step($t32); }
-                if ($t32 === $UNWIND) { R.reify($fn74$r, 7, new $S17($t0, $t5, $t16, $t18, loop_statements, returns, form, doubles, smalls, staying, leave, note, inexact_test, small_test, intact)); return $UNWIND; }
-                $r = $t32;
-                $pc = 7; continue;
+                $t30 = $r;
+                $t23 = $t30;
+                $pc = 30; continue;
               case 7:
-                $t32 = $r;
-                $t33 = (staying instanceof R.Cons);
-                if ($t33 !== false) { $pc = 29; continue; } $pc = 30; continue;
+                $t34 = $r;
+                $t35 = $t31;
+                if (typeof $t35 !== 'function') $notProc($t35);
+                $t36 = $t35[$RAW];
+                $stack.room = $d;
+                $t37 = $t36 === undefined ? ($t35[$PRIM] ? $t35($t34) : $foreign($t35, [$t34])) : $t36($t34);
+                while ($t37 instanceof $TailCall) { $stack.room = $d; $t37 = $step($t37); }
+                if ($t37 === $UNWIND) { R.reify($fn81$r, 8, new $S23($t0, $t5, $t10, $t21, $t23, loop_statements, returns, form, doubles, smalls, staying, leave, note, inexact_test, small_test, real_test, reals, intact)); return $UNWIND; }
+                $r = $t37;
+                $pc = 8; continue;
               case 8:
-                $t40 = $r;
-                $t41 = $t36;
-                if (typeof $t41 !== 'function') $notProc($t41);
-                $t42 = $t41[$RAW];
-                $stack.room = $d;
-                $t43 = $t42 === undefined ? ($t41[$PRIM] ? $t41($t37, $t40, ")") : $foreign($t41, [$t37, $t40, ")"])) : $t42($t37, $t40, ")");
-                while ($t43 instanceof $TailCall) { $stack.room = $d; $t43 = $step($t43); }
-                if ($t43 === $UNWIND) { R.reify($fn74$r, 9, new $S19($t0, $t5, $t16, $t18, $t32, $t35, loop_statements, returns, form, doubles, smalls, staying, leave, note, inexact_test, small_test, intact)); return $UNWIND; }
-                $r = $t43;
-                $pc = 9; continue;
+                $t37 = $r;
+                $t38 = (staying instanceof R.Cons);
+                if ($t38 !== false) { $pc = 31; continue; } $pc = 32; continue;
               case 9:
-                $t43 = $r;
-                $t44 = (C20.v ?? G20());
-                $t45 = (C20.v ?? G20());
-                if (typeof $t45 !== 'function') $notProc($t45);
-                $t46 = $t45[$RAW];
+                $t45 = $r;
+                $t46 = $t41;
+                if (typeof $t46 !== 'function') $notProc($t46);
+                $t47 = $t46[$RAW];
                 $stack.room = $d;
-                $t47 = $t46 === undefined ? ($t45[$PRIM] ? $t45(K[20], leave) : $foreign($t45, [K[20], leave])) : $t46(K[20], leave);
-                while ($t47 instanceof $TailCall) { $stack.room = $d; $t47 = $step($t47); }
-                if ($t47 === $UNWIND) { R.reify($fn74$r, 10, new $S20($t0, $t5, $t16, $t18, $t32, $t35, $t43, $t44, loop_statements, returns, form, doubles, smalls, staying, note, inexact_test, small_test, intact)); return $UNWIND; }
-                $r = $t47;
+                $t48 = $t47 === undefined ? ($t46[$PRIM] ? $t46($t42, $t45, ")") : $foreign($t46, [$t42, $t45, ")"])) : $t47($t42, $t45, ")");
+                while ($t48 instanceof $TailCall) { $stack.room = $d; $t48 = $step($t48); }
+                if ($t48 === $UNWIND) { R.reify($fn81$r, 10, new $S25($t0, $t5, $t10, $t21, $t23, $t37, $t40, loop_statements, returns, form, doubles, smalls, staying, leave, note, inexact_test, small_test, real_test, reals, intact)); return $UNWIND; }
+                $r = $t48;
                 $pc = 10; continue;
               case 10:
-                $t47 = $r;
-                $t48 = $t44;
-                if (typeof $t48 !== 'function') $notProc($t48);
-                $t49 = $t48[$RAW];
+                $t48 = $r;
+                $t49 = (C23.v ?? G23());
+                $t50 = (C23.v ?? G23());
+                if (typeof $t50 !== 'function') $notProc($t50);
+                $t51 = $t50[$RAW];
                 $stack.room = $d;
-                $t50 = $t49 === undefined ? ($t48[$PRIM] ? $t48($t47) : $foreign($t48, [$t47])) : $t49($t47);
-                while ($t50 instanceof $TailCall) { $stack.room = $d; $t50 = $step($t50); }
-                if ($t50 === $UNWIND) { R.reify($fn74$r, 11, new $S21($t0, $t5, $t16, $t18, $t32, $t35, $t43, loop_statements, returns, form, doubles, smalls, staying, note, inexact_test, small_test, intact)); return $UNWIND; }
-                $r = $t50;
+                $t52 = $t51 === undefined ? ($t50[$PRIM] ? $t50(K[22], leave) : $foreign($t50, [K[22], leave])) : $t51(K[22], leave);
+                while ($t52 instanceof $TailCall) { $stack.room = $d; $t52 = $step($t52); }
+                if ($t52 === $UNWIND) { R.reify($fn81$r, 11, new $S26($t0, $t5, $t10, $t21, $t23, $t37, $t40, $t48, $t49, loop_statements, returns, form, doubles, smalls, staying, note, inexact_test, small_test, real_test, reals, intact)); return $UNWIND; }
+                $r = $t52;
                 $pc = 11; continue;
               case 11:
-                $t50 = $r;
-                $t51 = $t35;
-                if (typeof $t51 !== 'function') $notProc($t51);
-                $t52 = $t51[$RAW];
+                $t52 = $r;
+                $t53 = $t49;
+                if (typeof $t53 !== 'function') $notProc($t53);
+                $t54 = $t53[$RAW];
                 $stack.room = $d;
-                $t53 = $t52 === undefined ? ($t51[$PRIM] ? $t51(K[19], $t43, $t50) : $foreign($t51, [K[19], $t43, $t50])) : $t52(K[19], $t43, $t50);
-                while ($t53 instanceof $TailCall) { $stack.room = $d; $t53 = $step($t53); }
-                if ($t53 === $UNWIND) { R.reify($fn74$r, 12, new $S22($t0, $t5, $t16, $t18, $t32, loop_statements, returns, form, doubles, smalls, staying, note, inexact_test, small_test, intact)); return $UNWIND; }
-                $r = $t53;
+                $t55 = $t54 === undefined ? ($t53[$PRIM] ? $t53($t52) : $foreign($t53, [$t52])) : $t54($t52);
+                while ($t55 instanceof $TailCall) { $stack.room = $d; $t55 = $step($t55); }
+                if ($t55 === $UNWIND) { R.reify($fn81$r, 12, new $S27($t0, $t5, $t10, $t21, $t23, $t37, $t40, $t48, loop_statements, returns, form, doubles, smalls, staying, note, inexact_test, small_test, real_test, reals, intact)); return $UNWIND; }
+                $r = $t55;
                 $pc = 12; continue;
               case 12:
-                $t53 = $r;
-                guard = $t53;
-                $t54 = (C20.v ?? G20());
-                $t55 = (loop_statements instanceof R.Cons);
-                if ($t55 !== false) { $pc = 32; continue; } $pc = 33; continue;
+                $t55 = $r;
+                $t56 = $t40;
+                if (typeof $t56 !== 'function') $notProc($t56);
+                $t57 = $t56[$RAW];
+                $stack.room = $d;
+                $t58 = $t57 === undefined ? ($t56[$PRIM] ? $t56(K[21], $t48, $t55) : $foreign($t56, [K[21], $t48, $t55])) : $t57(K[21], $t48, $t55);
+                while ($t58 instanceof $TailCall) { $stack.room = $d; $t58 = $step($t58); }
+                if ($t58 === $UNWIND) { R.reify($fn81$r, 13, new $S28($t0, $t5, $t10, $t21, $t23, $t37, loop_statements, returns, form, doubles, smalls, staying, note, inexact_test, small_test, real_test, reals, intact)); return $UNWIND; }
+                $r = $t58;
+                $pc = 13; continue;
               case 13:
-                $t61 = $r;
-                $t56 = $t61;
-                $pc = 34; continue;
+                $t58 = $r;
+                guard = $t58;
+                $t59 = (C23.v ?? G23());
+                $t60 = (loop_statements instanceof R.Cons);
+                if ($t60 !== false) { $pc = 34; continue; } $pc = 35; continue;
               case 14:
-                $t64 = $r;
-                $t34 = $t64;
-                $pc = 31; continue;
+                $t66 = $r;
+                $t61 = $t66;
+                $pc = 36; continue;
               case 15:
-                $t68 = $r;
-                $t69 = $t65;
-                if (typeof $t69 !== 'function') $notProc($t69);
-                $t70 = $t69[$RAW];
-                $stack.room = $d;
-                $t71 = $t70 === undefined ? ($t69[$PRIM] ? $t69($t68) : $foreign($t69, [$t68])) : $t70($t68);
-                while ($t71 instanceof $TailCall) { $stack.room = $d; $t71 = $step($t71); }
-                if ($t71 === $UNWIND) { R.reify($fn74$r, 16, new $S25($t0, $t5, $t16, $t18, $t32, $t34, loop_statements, returns, form, doubles, smalls, staying, note, inexact_test, small_test, intact)); return $UNWIND; }
-                $r = $t71;
-                $pc = 16; continue;
+                $t69 = $r;
+                $t39 = $t69;
+                $pc = 33; continue;
               case 16:
-                $t71 = $r;
-                $t72 = (C33.v ?? G33());
-                if (typeof $t72 !== 'function') $notProc($t72);
-                $t73 = $t72[$RAW];
+                $t73 = $r;
+                $t74 = $t70;
+                if (typeof $t74 !== 'function') $notProc($t74);
+                $t75 = $t74[$RAW];
                 $stack.room = $d;
-                $t74 = $t73 === undefined ? ($t72[$PRIM] ? $t72(note, returns) : $foreign($t72, [note, returns])) : $t73(note, returns);
-                while ($t74 instanceof $TailCall) { $stack.room = $d; $t74 = $step($t74); }
-                if ($t74 === $UNWIND) { R.reify($fn74$r, 17, new $S26($t0, $t5, $t16, $t18, $t32, $t34, $t71, loop_statements, form, doubles, smalls, staying, inexact_test, small_test, intact)); return $UNWIND; }
-                $r = $t74;
+                $t76 = $t75 === undefined ? ($t74[$PRIM] ? $t74($t73) : $foreign($t74, [$t73])) : $t75($t73);
+                while ($t76 instanceof $TailCall) { $stack.room = $d; $t76 = $step($t76); }
+                if ($t76 === $UNWIND) { R.reify($fn81$r, 17, new $S31($t0, $t5, $t10, $t21, $t23, $t37, $t39, loop_statements, returns, form, doubles, smalls, staying, note, inexact_test, small_test, real_test, reals, intact)); return $UNWIND; }
+                $r = $t76;
                 $pc = 17; continue;
               case 17:
-                $t74 = $r;
-                $t75 = (staying instanceof R.Cons);
-                if ($t75 !== false) { $pc = 35; continue; } $pc = 36; continue;
-              case 18:
-                $t79 = $r;
-                $t81 = $mk$fn74_80(form);
-                $t82 = (C0.v ?? G0());
-                if (typeof $t82 !== 'function') $notProc($t82);
-                $t83 = $t82[$RAW];
-                $stack.room = $d;
-                $t84 = $t83 === undefined ? ($t82[$PRIM] ? $t82($t81, doubles) : $foreign($t82, [$t81, doubles])) : $t83($t81, doubles);
-                while ($t84 instanceof $TailCall) { $stack.room = $d; $t84 = $step($t84); }
-                if ($t84 === $UNWIND) { R.reify($fn74$r, 19, new $S28($t0, $t5, $t16, $t18, $t32, $t34, $t71, $t74, $t79, loop_statements, form, doubles, smalls, inexact_test, small_test, intact)); return $UNWIND; }
-                $r = $t84;
-                $pc = 19; continue;
-              case 19:
-                $t84 = $r;
-                $t85 = (new R.Cons($t79, $t84));
-                $t76 = $t85;
-                $pc = 37; continue;
-              case 20:
-                $t88 = $r;
-                statements = $t88;
-                $t89 = (C34.v ?? G34());
-                $t90 = (C20.v ?? G20());
-                $t91 = (C30.v ?? G30());
-                $t92 = (C5.v ?? G5());
-                $t93 = (C0.v ?? G0());
-                if (typeof $t93 !== 'function') $notProc($t93);
-                $t94 = $t93[$RAW];
-                $stack.room = $d;
-                $t95 = $t94 === undefined ? ($t93[$PRIM] ? $t93(inexact_test, doubles) : $foreign($t93, [inexact_test, doubles])) : $t94(inexact_test, doubles);
-                while ($t95 instanceof $TailCall) { $stack.room = $d; $t95 = $step($t95); }
-                if ($t95 === $UNWIND) { R.reify($fn74$r, 21, new $S30(statements, $t89, $t90, $t91, $t92, form, smalls, small_test, intact)); return $UNWIND; }
-                $r = $t95;
-                $pc = 21; continue;
-              case 21:
-                $t95 = $r;
-                $t96 = (C0.v ?? G0());
-                if (typeof $t96 !== 'function') $notProc($t96);
-                $t97 = $t96[$RAW];
-                $stack.room = $d;
-                $t98 = $t97 === undefined ? ($t96[$PRIM] ? $t96(small_test, smalls) : $foreign($t96, [small_test, smalls])) : $t97(small_test, smalls);
-                while ($t98 instanceof $TailCall) { $stack.room = $d; $t98 = $step($t98); }
-                if ($t98 === $UNWIND) { R.reify($fn74$r, 22, new $S31(statements, $t89, $t90, $t91, $t92, $t95, form, intact)); return $UNWIND; }
-                $r = $t98;
-                $pc = 22; continue;
-              case 22:
-                $t98 = $r;
-                $t99 = $t92;
-                if (typeof $t99 !== 'function') $notProc($t99);
-                $t100 = $t99[$RAW];
-                $stack.room = $d;
-                $t101 = $t100 === undefined ? ($t99[$PRIM] ? $t99($t95, $t98, intact) : $foreign($t99, [$t95, $t98, intact])) : $t100($t95, $t98, intact);
-                while ($t101 instanceof $TailCall) { $stack.room = $d; $t101 = $step($t101); }
-                if ($t101 === $UNWIND) { R.reify($fn74$r, 23, new $S32(statements, $t89, $t90, $t91, form)); return $UNWIND; }
-                $r = $t101;
-                $pc = 23; continue;
-              case 23:
-                $t101 = $r;
-                $t102 = $t91;
-                if (typeof $t102 !== 'function') $notProc($t102);
-                $t103 = $t102[$RAW];
-                $stack.room = $d;
-                $t104 = $t103 === undefined ? ($t102[$PRIM] ? $t102($t101) : $foreign($t102, [$t101])) : $t103($t101);
-                while ($t104 instanceof $TailCall) { $stack.room = $d; $t104 = $step($t104); }
-                if ($t104 === $UNWIND) { R.reify($fn74$r, 24, new $S33(statements, $t89, $t90, form)); return $UNWIND; }
-                $r = $t104;
-                $pc = 24; continue;
-              case 24:
-                $t104 = $r;
-                $t105 = $t90;
-                if (typeof $t105 !== 'function') $notProc($t105);
-                $t106 = $t105[$RAW];
-                $stack.room = $d;
-                $t107 = $t106 === undefined ? ($t105[$PRIM] ? $t105(K[23], $t104, statements, null) : $foreign($t105, [K[23], $t104, statements, null])) : $t106(K[23], $t104, statements, null);
-                while ($t107 instanceof $TailCall) { $stack.room = $d; $t107 = $step($t107); }
-                if ($t107 === $UNWIND) { R.reify($fn74$r, 25, new $S34($t89, form)); return $UNWIND; }
-                $r = $t107;
-                $pc = 25; continue;
-              case 25:
-                $t107 = $r;
-                $t108 = $t89;
-                return $tailCall($t108, [form, $t107]);
-              case 26:
-                $t19 = (C20.v ?? G20());
-                $t20 = (C20.v ?? G20());
-                if (typeof $t20 !== 'function') $notProc($t20);
-                $t21 = $t20[$RAW];
-                $stack.room = $d;
-                $t22 = $t21 === undefined ? ($t20[$PRIM] ? $t20(K[17], leave) : $foreign($t20, [K[17], leave])) : $t21(K[17], leave);
-                while ($t22 instanceof $TailCall) { $stack.room = $d; $t22 = $step($t22); }
-                if ($t22 === $UNWIND) { R.reify($fn74$r, 4, new $S14($t0, $t5, $t16, $t19, loop_statements, returns, form, doubles, smalls, staying, leave, label, note, inexact_test, small_test, intact)); return $UNWIND; }
-                $r = $t22;
-                $pc = 4; continue;
-              case 27:
-                $t18 = null;
-                $pc = 28; continue;
-              case 28:
-                $t26 = (C20.v ?? G20());
-                $t27 = (C20.v ?? G20());
-                if (typeof $t27 !== 'function') $notProc($t27);
-                $t28 = $t27[$RAW];
-                $stack.room = $d;
-                $t29 = $t28 === undefined ? ($t27[$PRIM] ? $t27(K[18], label) : $foreign($t27, [K[18], label])) : $t28(K[18], label);
-                while ($t29 instanceof $TailCall) { $stack.room = $d; $t29 = $step($t29); }
-                if ($t29 === $UNWIND) { R.reify($fn74$r, 6, new $S16($t0, $t5, $t16, $t18, $t26, loop_statements, returns, form, doubles, smalls, staying, leave, note, inexact_test, small_test, intact)); return $UNWIND; }
-                $r = $t29;
-                $pc = 6; continue;
-              case 29:
-                $t35 = (C20.v ?? G20());
-                $t36 = (C1.v ?? G1());
-                $t37 = "!(";
-                $t38 = (C30.v ?? G30());
-                if (typeof $t38 !== 'function') $notProc($t38);
-                $t39 = $t38[$RAW];
-                $stack.room = $d;
-                $t40 = $t39 === undefined ? ($t38[$PRIM] ? $t38(staying) : $foreign($t38, [staying])) : $t39(staying);
-                while ($t40 instanceof $TailCall) { $stack.room = $d; $t40 = $step($t40); }
-                if ($t40 === $UNWIND) { R.reify($fn74$r, 8, new $S18($t0, $t5, $t16, $t18, $t32, $t35, $t36, $t37, loop_statements, returns, form, doubles, smalls, staying, leave, note, inexact_test, small_test, intact)); return $UNWIND; }
-                $r = $t40;
-                $pc = 8; continue;
-              case 30:
-                $t34 = null;
-                $pc = 31; continue;
-              case 31:
-                $t65 = (C20.v ?? G20());
-                $t66 = (C20.v ?? G20());
-                if (typeof $t66 !== 'function') $notProc($t66);
-                $t67 = $t66[$RAW];
-                $stack.room = $d;
-                $t68 = $t67 === undefined ? ($t66[$PRIM] ? $t66(K[21]) : $foreign($t66, [K[21]])) : $t67(K[21]);
-                while ($t68 instanceof $TailCall) { $stack.room = $d; $t68 = $step($t68); }
-                if ($t68 === $UNWIND) { R.reify($fn74$r, 15, new $S24($t0, $t5, $t16, $t18, $t32, $t34, $t65, loop_statements, returns, form, doubles, smalls, staying, note, inexact_test, small_test, intact)); return $UNWIND; }
-                $r = $t68;
-                $pc = 15; continue;
-              case 32:
-                $t57 = (C31.v ?? G31());
-                $t58 = loop_statements instanceof R.Cons ? (loop_statements.car) : R.callBinding((C32.v ?? G32()), [loop_statements]);
-                $t59 = $t57;
-                if (typeof $t59 !== 'function') $notProc($t59);
-                $t60 = $t59[$RAW];
-                $stack.room = $d;
-                $t61 = $t60 === undefined ? ($t59[$PRIM] ? $t59($t58, guard) : $foreign($t59, [$t58, guard])) : $t60($t58, guard);
-                while ($t61 instanceof $TailCall) { $stack.room = $d; $t61 = $step($t61); }
-                if ($t61 === $UNWIND) { R.reify($fn74$r, 13, new $S23($t0, $t5, $t16, $t18, $t32, $t54, loop_statements, returns, form, doubles, smalls, staying, note, inexact_test, small_test, intact)); return $UNWIND; }
-                $r = $t61;
-                $pc = 13; continue;
-              case 33:
-                $t56 = guard;
-                $pc = 34; continue;
-              case 34:
-                $t62 = $t54;
-                if (typeof $t62 !== 'function') $notProc($t62);
-                $t63 = $t62[$RAW];
-                $stack.room = $d;
-                $t64 = $t63 === undefined ? ($t62[$PRIM] ? $t62($t56) : $foreign($t62, [$t56])) : $t63($t56);
-                while ($t64 instanceof $TailCall) { $stack.room = $d; $t64 = $step($t64); }
-                if ($t64 === $UNWIND) { R.reify($fn74$r, 14, new $S22($t0, $t5, $t16, $t18, $t32, loop_statements, returns, form, doubles, smalls, staying, note, inexact_test, small_test, intact)); return $UNWIND; }
-                $r = $t64;
-                $pc = 14; continue;
-              case 35:
-                $t77 = (C20.v ?? G20());
+                $t76 = $r;
+                $t77 = (C34.v ?? G34());
                 if (typeof $t77 !== 'function') $notProc($t77);
                 $t78 = $t77[$RAW];
                 $stack.room = $d;
-                $t79 = $t78 === undefined ? ($t77[$PRIM] ? $t77(K[22]) : $foreign($t77, [K[22]])) : $t78(K[22]);
+                $t79 = $t78 === undefined ? ($t77[$PRIM] ? $t77(note, returns) : $foreign($t77, [note, returns])) : $t78(note, returns);
                 while ($t79 instanceof $TailCall) { $stack.room = $d; $t79 = $step($t79); }
-                if ($t79 === $UNWIND) { R.reify($fn74$r, 18, new $S27($t0, $t5, $t16, $t18, $t32, $t34, $t71, $t74, loop_statements, form, doubles, smalls, inexact_test, small_test, intact)); return $UNWIND; }
+                if ($t79 === $UNWIND) { R.reify($fn81$r, 18, new $S32($t0, $t5, $t10, $t21, $t23, $t37, $t39, $t76, loop_statements, form, doubles, smalls, staying, inexact_test, small_test, real_test, reals, intact)); return $UNWIND; }
                 $r = $t79;
                 $pc = 18; continue;
-              case 36:
-                $t76 = null;
-                $pc = 37; continue;
-              case 37:
-                $t86 = $t0;
-                if (typeof $t86 !== 'function') $notProc($t86);
-                $t87 = $t86[$RAW];
+              case 18:
+                $t79 = $r;
+                $t80 = (staying instanceof R.Cons);
+                if ($t80 !== false) { $pc = 37; continue; } $pc = 38; continue;
+              case 19:
+                $t84 = $r;
+                $t86 = $mk$fn81_85(form);
+                $t87 = (C0.v ?? G0());
+                if (typeof $t87 !== 'function') $notProc($t87);
+                $t88 = $t87[$RAW];
                 $stack.room = $d;
-                $t88 = $t87 === undefined ? ($t86[$PRIM] ? $t86($t5, $t16, $t18, $t32, $t34, loop_statements, $t71, $t74, $t76) : $foreign($t86, [$t5, $t16, $t18, $t32, $t34, loop_statements, $t71, $t74, $t76])) : $t87($t5, $t16, $t18, $t32, $t34, loop_statements, $t71, $t74, $t76);
-                while ($t88 instanceof $TailCall) { $stack.room = $d; $t88 = $step($t88); }
-                if ($t88 === $UNWIND) { R.reify($fn74$r, 20, new $S29(form, doubles, smalls, inexact_test, small_test, intact)); return $UNWIND; }
-                $r = $t88;
+                $t89 = $t88 === undefined ? ($t87[$PRIM] ? $t87($t86, doubles) : $foreign($t87, [$t86, doubles])) : $t88($t86, doubles);
+                while ($t89 instanceof $TailCall) { $stack.room = $d; $t89 = $step($t89); }
+                if ($t89 === $UNWIND) { R.reify($fn81$r, 20, new $S34($t0, $t5, $t10, $t21, $t23, $t37, $t39, $t76, $t79, $t84, loop_statements, form, doubles, smalls, inexact_test, small_test, real_test, reals, intact)); return $UNWIND; }
+                $r = $t89;
                 $pc = 20; continue;
-              default: throw new Error('$fn74$r: bad resume point ' + $pc);
+              case 20:
+                $t89 = $r;
+                $t90 = (new R.Cons($t84, $t89));
+                $t81 = $t90;
+                $pc = 39; continue;
+              case 21:
+                $t93 = $r;
+                statements = $t93;
+                $t94 = (C35.v ?? G35());
+                $t95 = (C23.v ?? G23());
+                $t96 = (C32.v ?? G32());
+                $t97 = (C8.v ?? G8());
+                $t98 = (C0.v ?? G0());
+                if (typeof $t98 !== 'function') $notProc($t98);
+                $t99 = $t98[$RAW];
+                $stack.room = $d;
+                $t100 = $t99 === undefined ? ($t98[$PRIM] ? $t98(inexact_test, doubles) : $foreign($t98, [inexact_test, doubles])) : $t99(inexact_test, doubles);
+                while ($t100 instanceof $TailCall) { $stack.room = $d; $t100 = $step($t100); }
+                if ($t100 === $UNWIND) { R.reify($fn81$r, 22, new $S36(statements, $t94, $t95, $t96, $t97, form, smalls, small_test, real_test, reals, intact)); return $UNWIND; }
+                $r = $t100;
+                $pc = 22; continue;
+              case 22:
+                $t100 = $r;
+                $t101 = (C0.v ?? G0());
+                if (typeof $t101 !== 'function') $notProc($t101);
+                $t102 = $t101[$RAW];
+                $stack.room = $d;
+                $t103 = $t102 === undefined ? ($t101[$PRIM] ? $t101(small_test, smalls) : $foreign($t101, [small_test, smalls])) : $t102(small_test, smalls);
+                while ($t103 instanceof $TailCall) { $stack.room = $d; $t103 = $step($t103); }
+                if ($t103 === $UNWIND) { R.reify($fn81$r, 23, new $S37(statements, $t94, $t95, $t96, $t97, $t100, form, real_test, reals, intact)); return $UNWIND; }
+                $r = $t103;
+                $pc = 23; continue;
+              case 23:
+                $t103 = $r;
+                $t104 = (C0.v ?? G0());
+                if (typeof $t104 !== 'function') $notProc($t104);
+                $t105 = $t104[$RAW];
+                $stack.room = $d;
+                $t106 = $t105 === undefined ? ($t104[$PRIM] ? $t104(real_test, reals) : $foreign($t104, [real_test, reals])) : $t105(real_test, reals);
+                while ($t106 instanceof $TailCall) { $stack.room = $d; $t106 = $step($t106); }
+                if ($t106 === $UNWIND) { R.reify($fn81$r, 24, new $S38(statements, $t94, $t95, $t96, $t97, $t100, $t103, form, intact)); return $UNWIND; }
+                $r = $t106;
+                $pc = 24; continue;
+              case 24:
+                $t106 = $r;
+                $t107 = $t97;
+                if (typeof $t107 !== 'function') $notProc($t107);
+                $t108 = $t107[$RAW];
+                $stack.room = $d;
+                $t109 = $t108 === undefined ? ($t107[$PRIM] ? $t107($t100, $t103, $t106, intact) : $foreign($t107, [$t100, $t103, $t106, intact])) : $t108($t100, $t103, $t106, intact);
+                while ($t109 instanceof $TailCall) { $stack.room = $d; $t109 = $step($t109); }
+                if ($t109 === $UNWIND) { R.reify($fn81$r, 25, new $S39(statements, $t94, $t95, $t96, form)); return $UNWIND; }
+                $r = $t109;
+                $pc = 25; continue;
+              case 25:
+                $t109 = $r;
+                $t110 = $t96;
+                if (typeof $t110 !== 'function') $notProc($t110);
+                $t111 = $t110[$RAW];
+                $stack.room = $d;
+                $t112 = $t111 === undefined ? ($t110[$PRIM] ? $t110($t109) : $foreign($t110, [$t109])) : $t111($t109);
+                while ($t112 instanceof $TailCall) { $stack.room = $d; $t112 = $step($t112); }
+                if ($t112 === $UNWIND) { R.reify($fn81$r, 26, new $S40(statements, $t94, $t95, form)); return $UNWIND; }
+                $r = $t112;
+                $pc = 26; continue;
+              case 26:
+                $t112 = $r;
+                $t113 = $t95;
+                if (typeof $t113 !== 'function') $notProc($t113);
+                $t114 = $t113[$RAW];
+                $stack.room = $d;
+                $t115 = $t114 === undefined ? ($t113[$PRIM] ? $t113(K[25], $t112, statements, null) : $foreign($t113, [K[25], $t112, statements, null])) : $t114(K[25], $t112, statements, null);
+                while ($t115 instanceof $TailCall) { $stack.room = $d; $t115 = $step($t115); }
+                if ($t115 === $UNWIND) { R.reify($fn81$r, 27, new $S41($t94, form)); return $UNWIND; }
+                $r = $t115;
+                $pc = 27; continue;
+              case 27:
+                $t115 = $r;
+                $t116 = $t94;
+                return $tailCall($t116, [form, $t115]);
+              case 28:
+                $t24 = (C23.v ?? G23());
+                $t25 = (C23.v ?? G23());
+                if (typeof $t25 !== 'function') $notProc($t25);
+                $t26 = $t25[$RAW];
+                $stack.room = $d;
+                $t27 = $t26 === undefined ? ($t25[$PRIM] ? $t25(K[19], leave) : $foreign($t25, [K[19], leave])) : $t26(K[19], leave);
+                while ($t27 instanceof $TailCall) { $stack.room = $d; $t27 = $step($t27); }
+                if ($t27 === $UNWIND) { R.reify($fn81$r, 5, new $S20($t0, $t5, $t10, $t21, $t24, loop_statements, returns, form, doubles, smalls, staying, leave, label, note, inexact_test, small_test, real_test, reals, intact)); return $UNWIND; }
+                $r = $t27;
+                $pc = 5; continue;
+              case 29:
+                $t23 = null;
+                $pc = 30; continue;
+              case 30:
+                $t31 = (C23.v ?? G23());
+                $t32 = (C23.v ?? G23());
+                if (typeof $t32 !== 'function') $notProc($t32);
+                $t33 = $t32[$RAW];
+                $stack.room = $d;
+                $t34 = $t33 === undefined ? ($t32[$PRIM] ? $t32(K[20], label) : $foreign($t32, [K[20], label])) : $t33(K[20], label);
+                while ($t34 instanceof $TailCall) { $stack.room = $d; $t34 = $step($t34); }
+                if ($t34 === $UNWIND) { R.reify($fn81$r, 7, new $S22($t0, $t5, $t10, $t21, $t23, $t31, loop_statements, returns, form, doubles, smalls, staying, leave, note, inexact_test, small_test, real_test, reals, intact)); return $UNWIND; }
+                $r = $t34;
+                $pc = 7; continue;
+              case 31:
+                $t40 = (C23.v ?? G23());
+                $t41 = (C1.v ?? G1());
+                $t42 = "!(";
+                $t43 = (C32.v ?? G32());
+                if (typeof $t43 !== 'function') $notProc($t43);
+                $t44 = $t43[$RAW];
+                $stack.room = $d;
+                $t45 = $t44 === undefined ? ($t43[$PRIM] ? $t43(staying) : $foreign($t43, [staying])) : $t44(staying);
+                while ($t45 instanceof $TailCall) { $stack.room = $d; $t45 = $step($t45); }
+                if ($t45 === $UNWIND) { R.reify($fn81$r, 9, new $S24($t0, $t5, $t10, $t21, $t23, $t37, $t40, $t41, $t42, loop_statements, returns, form, doubles, smalls, staying, leave, note, inexact_test, small_test, real_test, reals, intact)); return $UNWIND; }
+                $r = $t45;
+                $pc = 9; continue;
+              case 32:
+                $t39 = null;
+                $pc = 33; continue;
+              case 33:
+                $t70 = (C23.v ?? G23());
+                $t71 = (C23.v ?? G23());
+                if (typeof $t71 !== 'function') $notProc($t71);
+                $t72 = $t71[$RAW];
+                $stack.room = $d;
+                $t73 = $t72 === undefined ? ($t71[$PRIM] ? $t71(K[23]) : $foreign($t71, [K[23]])) : $t72(K[23]);
+                while ($t73 instanceof $TailCall) { $stack.room = $d; $t73 = $step($t73); }
+                if ($t73 === $UNWIND) { R.reify($fn81$r, 16, new $S30($t0, $t5, $t10, $t21, $t23, $t37, $t39, $t70, loop_statements, returns, form, doubles, smalls, staying, note, inexact_test, small_test, real_test, reals, intact)); return $UNWIND; }
+                $r = $t73;
+                $pc = 16; continue;
+              case 34:
+                $t62 = (C33.v ?? G33());
+                $t63 = loop_statements instanceof R.Cons ? (loop_statements.car) : R.callBinding((C31.v ?? G31()), [loop_statements]);
+                $t64 = $t62;
+                if (typeof $t64 !== 'function') $notProc($t64);
+                $t65 = $t64[$RAW];
+                $stack.room = $d;
+                $t66 = $t65 === undefined ? ($t64[$PRIM] ? $t64($t63, guard) : $foreign($t64, [$t63, guard])) : $t65($t63, guard);
+                while ($t66 instanceof $TailCall) { $stack.room = $d; $t66 = $step($t66); }
+                if ($t66 === $UNWIND) { R.reify($fn81$r, 14, new $S29($t0, $t5, $t10, $t21, $t23, $t37, $t59, loop_statements, returns, form, doubles, smalls, staying, note, inexact_test, small_test, real_test, reals, intact)); return $UNWIND; }
+                $r = $t66;
+                $pc = 14; continue;
+              case 35:
+                $t61 = guard;
+                $pc = 36; continue;
+              case 36:
+                $t67 = $t59;
+                if (typeof $t67 !== 'function') $notProc($t67);
+                $t68 = $t67[$RAW];
+                $stack.room = $d;
+                $t69 = $t68 === undefined ? ($t67[$PRIM] ? $t67($t61) : $foreign($t67, [$t61])) : $t68($t61);
+                while ($t69 instanceof $TailCall) { $stack.room = $d; $t69 = $step($t69); }
+                if ($t69 === $UNWIND) { R.reify($fn81$r, 15, new $S28($t0, $t5, $t10, $t21, $t23, $t37, loop_statements, returns, form, doubles, smalls, staying, note, inexact_test, small_test, real_test, reals, intact)); return $UNWIND; }
+                $r = $t69;
+                $pc = 15; continue;
+              case 37:
+                $t82 = (C23.v ?? G23());
+                if (typeof $t82 !== 'function') $notProc($t82);
+                $t83 = $t82[$RAW];
+                $stack.room = $d;
+                $t84 = $t83 === undefined ? ($t82[$PRIM] ? $t82(K[24]) : $foreign($t82, [K[24]])) : $t83(K[24]);
+                while ($t84 instanceof $TailCall) { $stack.room = $d; $t84 = $step($t84); }
+                if ($t84 === $UNWIND) { R.reify($fn81$r, 19, new $S33($t0, $t5, $t10, $t21, $t23, $t37, $t39, $t76, $t79, loop_statements, form, doubles, smalls, inexact_test, small_test, real_test, reals, intact)); return $UNWIND; }
+                $r = $t84;
+                $pc = 19; continue;
+              case 38:
+                $t81 = null;
+                $pc = 39; continue;
+              case 39:
+                $t91 = $t0;
+                if (typeof $t91 !== 'function') $notProc($t91);
+                $t92 = $t91[$RAW];
+                $stack.room = $d;
+                $t93 = $t92 === undefined ? ($t91[$PRIM] ? $t91($t5, $t10, $t21, $t23, $t37, $t39, loop_statements, $t76, $t79, $t81) : $foreign($t91, [$t5, $t10, $t21, $t23, $t37, $t39, loop_statements, $t76, $t79, $t81])) : $t92($t5, $t10, $t21, $t23, $t37, $t39, loop_statements, $t76, $t79, $t81);
+                while ($t93 instanceof $TailCall) { $stack.room = $d; $t93 = $step($t93); }
+                if ($t93 === $UNWIND) { R.reify($fn81$r, 21, new $S35(form, doubles, smalls, inexact_test, small_test, real_test, reals, intact)); return $UNWIND; }
+                $r = $t93;
+                $pc = 21; continue;
+              default: throw new Error('$fn81$r: bad resume point ' + $pc);
           }
         } }["anonymous"];
-        function $mk$fn74(form, doubles, smalls, params, staying, leave, label, note, inexact_test, small_test, intact) {
-          const $fn74 = { "anonymous": function (loop_statements, returns) {
-            let $t0, $t2, $t3, $t4, $t5, $t6, $t8, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25, $t26, $t27, $t28, $t29, $t30, $t31, $t32, $t33, $t34, guard, $t35, $t36, $t37, $t38, $t39, $t40, $t41, $t42, $t43, $t44, $t45, $t46, $t47, $t48, $t49, $t50, $t51, $t52, $t53, $t54, $t55, $t56, $t57, $t58, $t59, $t60, $t61, $t62, $t63, $t64, $t65, $t66, $t67, $t68, $t69, $t70, $t71, $t72, $t73, $t74, $t75, $t76, $t77, $t78, $t79, $t81, $t82, $t83, $t84, $t85, $t86, $t87, $t88, statements, $t89, $t90, $t91, $t92, $t93, $t94, $t95, $t96, $t97, $t98, $t99, $t100, $t101, $t102, $t103, $t104, $t105, $t106, $t107, $t108, $t109;
+        function $mk$fn81(form, doubles, real_doubles, smalls, params, staying, leave, label, note, inexact_test, small_test, real_test, reals, intact) {
+          const $fn81 = { "anonymous": function (loop_statements, returns) {
+            let $t0, $t2, $t3, $t4, $t5, $t7, $t8, $t9, $t10, $t11, $t13, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25, $t26, $t27, $t28, $t29, $t30, $t31, $t32, $t33, $t34, $t35, $t36, $t37, $t38, $t39, guard, $t40, $t41, $t42, $t43, $t44, $t45, $t46, $t47, $t48, $t49, $t50, $t51, $t52, $t53, $t54, $t55, $t56, $t57, $t58, $t59, $t60, $t61, $t62, $t63, $t64, $t65, $t66, $t67, $t68, $t69, $t70, $t71, $t72, $t73, $t74, $t75, $t76, $t77, $t78, $t79, $t80, $t81, $t82, $t83, $t84, $t86, $t87, $t88, $t89, $t90, $t91, $t92, $t93, statements, $t94, $t95, $t96, $t97, $t98, $t99, $t100, $t101, $t102, $t103, $t104, $t105, $t106, $t107, $t108, $t109, $t110, $t111, $t112, $t113, $t114, $t115, $t116, $t117;
             if (arguments.length !== 2) R.wrongArity("anonymous", 2, false, arguments.length);
-            const $d = $stack.room - 118;
-            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn74, [loop_statements, returns]);
-            $t0 = (C5.v ?? G5());
-            $t2 = $mk$fn74_1(form);
+            const $d = $stack.room - 125;
+            if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn81, [loop_statements, returns]);
+            $t0 = (C8.v ?? G8());
+            $t2 = $mk$fn81_1(form);
             $t3 = (C0.v ?? G0());
             if (typeof $t3 !== 'function') $notProc($t3);
             $t4 = $t3[$RAW];
             $stack.room = $d;
             $t5 = $t4 === undefined ? ($t3[$PRIM] ? $t3($t2, doubles) : $foreign($t3, [$t2, doubles])) : $t4($t2, doubles);
             while ($t5 instanceof $TailCall) { $stack.room = $d; $t5 = $step($t5); }
-            if ($t5 === $UNWIND) { R.reify($fn74$r, 1, new $S11($t0, loop_statements, returns, form, doubles, smalls, params, staying, leave, label, note, inexact_test, small_test, intact)); return $UNWIND; }
-            $t6 = (C0.v ?? G0());
-            $t8 = $mk$fn74_7(form);
-            $t10 = $mk$fn74_9(smalls);
-            $t11 = (C6.v ?? G6());
-            if (typeof $t11 !== 'function') $notProc($t11);
-            $t12 = $t11[$RAW];
+            if ($t5 === $UNWIND) { R.reify($fn81$r, 1, new $S16($t0, loop_statements, returns, form, doubles, real_doubles, smalls, params, staying, leave, label, note, inexact_test, small_test, real_test, reals, intact)); return $UNWIND; }
+            $t7 = $mk$fn81_6(form);
+            $t8 = (C0.v ?? G0());
+            if (typeof $t8 !== 'function') $notProc($t8);
+            $t9 = $t8[$RAW];
             $stack.room = $d;
-            $t13 = $t12 === undefined ? ($t11[$PRIM] ? $t11($t10, params) : $foreign($t11, [$t10, params])) : $t12($t10, params);
-            while ($t13 instanceof $TailCall) { $stack.room = $d; $t13 = $step($t13); }
-            if ($t13 === $UNWIND) { R.reify($fn74$r, 2, new $S12($t0, $t5, $t6, $t8, loop_statements, returns, form, doubles, smalls, staying, leave, label, note, inexact_test, small_test, intact)); return $UNWIND; }
-            $t14 = $t6;
-            if (typeof $t14 !== 'function') $notProc($t14);
-            $t15 = $t14[$RAW];
+            $t10 = $t9 === undefined ? ($t8[$PRIM] ? $t8($t7, real_doubles) : $foreign($t8, [$t7, real_doubles])) : $t9($t7, real_doubles);
+            while ($t10 instanceof $TailCall) { $stack.room = $d; $t10 = $step($t10); }
+            if ($t10 === $UNWIND) { R.reify($fn81$r, 2, new $S17($t0, $t5, loop_statements, returns, form, doubles, smalls, params, staying, leave, label, note, inexact_test, small_test, real_test, reals, intact)); return $UNWIND; }
+            $t11 = (C0.v ?? G0());
+            $t13 = $mk$fn81_12(form);
+            $t15 = $mk$fn81_14(smalls);
+            $t16 = (C9.v ?? G9());
+            if (typeof $t16 !== 'function') $notProc($t16);
+            $t17 = $t16[$RAW];
             $stack.room = $d;
-            $t16 = $t15 === undefined ? ($t14[$PRIM] ? $t14($t8, $t13) : $foreign($t14, [$t8, $t13])) : $t15($t8, $t13);
-            while ($t16 instanceof $TailCall) { $stack.room = $d; $t16 = $step($t16); }
-            if ($t16 === $UNWIND) { R.reify($fn74$r, 3, new $S13($t0, $t5, loop_statements, returns, form, doubles, smalls, staying, leave, label, note, inexact_test, small_test, intact)); return $UNWIND; }
-            $t17 = (staying instanceof R.Cons);
-            if ($t17 !== false) {
-              $t19 = (C20.v ?? G20());
-              $t20 = (C20.v ?? G20());
-              if (typeof $t20 !== 'function') $notProc($t20);
-              $t21 = $t20[$RAW];
+            $t18 = $t17 === undefined ? ($t16[$PRIM] ? $t16($t15, params) : $foreign($t16, [$t15, params])) : $t17($t15, params);
+            while ($t18 instanceof $TailCall) { $stack.room = $d; $t18 = $step($t18); }
+            if ($t18 === $UNWIND) { R.reify($fn81$r, 3, new $S18($t0, $t5, $t10, $t11, $t13, loop_statements, returns, form, doubles, smalls, staying, leave, label, note, inexact_test, small_test, real_test, reals, intact)); return $UNWIND; }
+            $t19 = $t11;
+            if (typeof $t19 !== 'function') $notProc($t19);
+            $t20 = $t19[$RAW];
+            $stack.room = $d;
+            $t21 = $t20 === undefined ? ($t19[$PRIM] ? $t19($t13, $t18) : $foreign($t19, [$t13, $t18])) : $t20($t13, $t18);
+            while ($t21 instanceof $TailCall) { $stack.room = $d; $t21 = $step($t21); }
+            if ($t21 === $UNWIND) { R.reify($fn81$r, 4, new $S19($t0, $t5, $t10, loop_statements, returns, form, doubles, smalls, staying, leave, label, note, inexact_test, small_test, real_test, reals, intact)); return $UNWIND; }
+            $t22 = (staying instanceof R.Cons);
+            if ($t22 !== false) {
+              $t24 = (C23.v ?? G23());
+              $t25 = (C23.v ?? G23());
+              if (typeof $t25 !== 'function') $notProc($t25);
+              $t26 = $t25[$RAW];
               $stack.room = $d;
-              $t22 = $t21 === undefined ? ($t20[$PRIM] ? $t20(K[8], leave) : $foreign($t20, [K[8], leave])) : $t21(K[8], leave);
-              while ($t22 instanceof $TailCall) { $stack.room = $d; $t22 = $step($t22); }
-              if ($t22 === $UNWIND) { R.reify($fn74$r, 4, new $S14($t0, $t5, $t16, $t19, loop_statements, returns, form, doubles, smalls, staying, leave, label, note, inexact_test, small_test, intact)); return $UNWIND; }
-              $t23 = $t19;
-              if (typeof $t23 !== 'function') $notProc($t23);
-              $t24 = $t23[$RAW];
+              $t27 = $t26 === undefined ? ($t25[$PRIM] ? $t25(K[10], leave) : $foreign($t25, [K[10], leave])) : $t26(K[10], leave);
+              while ($t27 instanceof $TailCall) { $stack.room = $d; $t27 = $step($t27); }
+              if ($t27 === $UNWIND) { R.reify($fn81$r, 5, new $S20($t0, $t5, $t10, $t21, $t24, loop_statements, returns, form, doubles, smalls, staying, leave, label, note, inexact_test, small_test, real_test, reals, intact)); return $UNWIND; }
+              $t28 = $t24;
+              if (typeof $t28 !== 'function') $notProc($t28);
+              $t29 = $t28[$RAW];
               $stack.room = $d;
-              $t25 = $t24 === undefined ? ($t23[$PRIM] ? $t23($t22) : $foreign($t23, [$t22])) : $t24($t22);
-              while ($t25 instanceof $TailCall) { $stack.room = $d; $t25 = $step($t25); }
-              if ($t25 === $UNWIND) { R.reify($fn74$r, 5, new $S15($t0, $t5, $t16, loop_statements, returns, form, doubles, smalls, staying, leave, label, note, inexact_test, small_test, intact)); return $UNWIND; }
-              $t18 = $t25;
+              $t30 = $t29 === undefined ? ($t28[$PRIM] ? $t28($t27) : $foreign($t28, [$t27])) : $t29($t27);
+              while ($t30 instanceof $TailCall) { $stack.room = $d; $t30 = $step($t30); }
+              if ($t30 === $UNWIND) { R.reify($fn81$r, 6, new $S21($t0, $t5, $t10, $t21, loop_statements, returns, form, doubles, smalls, staying, leave, label, note, inexact_test, small_test, real_test, reals, intact)); return $UNWIND; }
+              $t23 = $t30;
             } else {
-              $t18 = null;
+              $t23 = null;
             }
-            $t26 = (C20.v ?? G20());
-            $t27 = (C20.v ?? G20());
-            if (typeof $t27 !== 'function') $notProc($t27);
-            $t28 = $t27[$RAW];
+            $t31 = (C23.v ?? G23());
+            $t32 = (C23.v ?? G23());
+            if (typeof $t32 !== 'function') $notProc($t32);
+            $t33 = $t32[$RAW];
             $stack.room = $d;
-            $t29 = $t28 === undefined ? ($t27[$PRIM] ? $t27(K[9], label) : $foreign($t27, [K[9], label])) : $t28(K[9], label);
-            while ($t29 instanceof $TailCall) { $stack.room = $d; $t29 = $step($t29); }
-            if ($t29 === $UNWIND) { R.reify($fn74$r, 6, new $S16($t0, $t5, $t16, $t18, $t26, loop_statements, returns, form, doubles, smalls, staying, leave, note, inexact_test, small_test, intact)); return $UNWIND; }
-            $t30 = $t26;
-            if (typeof $t30 !== 'function') $notProc($t30);
-            $t31 = $t30[$RAW];
+            $t34 = $t33 === undefined ? ($t32[$PRIM] ? $t32(K[11], label) : $foreign($t32, [K[11], label])) : $t33(K[11], label);
+            while ($t34 instanceof $TailCall) { $stack.room = $d; $t34 = $step($t34); }
+            if ($t34 === $UNWIND) { R.reify($fn81$r, 7, new $S22($t0, $t5, $t10, $t21, $t23, $t31, loop_statements, returns, form, doubles, smalls, staying, leave, note, inexact_test, small_test, real_test, reals, intact)); return $UNWIND; }
+            $t35 = $t31;
+            if (typeof $t35 !== 'function') $notProc($t35);
+            $t36 = $t35[$RAW];
             $stack.room = $d;
-            $t32 = $t31 === undefined ? ($t30[$PRIM] ? $t30($t29) : $foreign($t30, [$t29])) : $t31($t29);
-            while ($t32 instanceof $TailCall) { $stack.room = $d; $t32 = $step($t32); }
-            if ($t32 === $UNWIND) { R.reify($fn74$r, 7, new $S17($t0, $t5, $t16, $t18, loop_statements, returns, form, doubles, smalls, staying, leave, note, inexact_test, small_test, intact)); return $UNWIND; }
-            $t33 = (staying instanceof R.Cons);
-            if ($t33 !== false) {
-              $t35 = (C20.v ?? G20());
-              $t36 = (C1.v ?? G1());
-              $t37 = "!(";
-              $t38 = (C30.v ?? G30());
-              if (typeof $t38 !== 'function') $notProc($t38);
-              $t39 = $t38[$RAW];
+            $t37 = $t36 === undefined ? ($t35[$PRIM] ? $t35($t34) : $foreign($t35, [$t34])) : $t36($t34);
+            while ($t37 instanceof $TailCall) { $stack.room = $d; $t37 = $step($t37); }
+            if ($t37 === $UNWIND) { R.reify($fn81$r, 8, new $S23($t0, $t5, $t10, $t21, $t23, loop_statements, returns, form, doubles, smalls, staying, leave, note, inexact_test, small_test, real_test, reals, intact)); return $UNWIND; }
+            $t38 = (staying instanceof R.Cons);
+            if ($t38 !== false) {
+              $t40 = (C23.v ?? G23());
+              $t41 = (C1.v ?? G1());
+              $t42 = "!(";
+              $t43 = (C32.v ?? G32());
+              if (typeof $t43 !== 'function') $notProc($t43);
+              $t44 = $t43[$RAW];
               $stack.room = $d;
-              $t40 = $t39 === undefined ? ($t38[$PRIM] ? $t38(staying) : $foreign($t38, [staying])) : $t39(staying);
-              while ($t40 instanceof $TailCall) { $stack.room = $d; $t40 = $step($t40); }
-              if ($t40 === $UNWIND) { R.reify($fn74$r, 8, new $S18($t0, $t5, $t16, $t18, $t32, $t35, $t36, $t37, loop_statements, returns, form, doubles, smalls, staying, leave, note, inexact_test, small_test, intact)); return $UNWIND; }
-              $t41 = $t36;
-              if (typeof $t41 !== 'function') $notProc($t41);
-              $t42 = $t41[$RAW];
+              $t45 = $t44 === undefined ? ($t43[$PRIM] ? $t43(staying) : $foreign($t43, [staying])) : $t44(staying);
+              while ($t45 instanceof $TailCall) { $stack.room = $d; $t45 = $step($t45); }
+              if ($t45 === $UNWIND) { R.reify($fn81$r, 9, new $S24($t0, $t5, $t10, $t21, $t23, $t37, $t40, $t41, $t42, loop_statements, returns, form, doubles, smalls, staying, leave, note, inexact_test, small_test, real_test, reals, intact)); return $UNWIND; }
+              $t46 = $t41;
+              if (typeof $t46 !== 'function') $notProc($t46);
+              $t47 = $t46[$RAW];
               $stack.room = $d;
-              $t43 = $t42 === undefined ? ($t41[$PRIM] ? $t41($t37, $t40, ")") : $foreign($t41, [$t37, $t40, ")"])) : $t42($t37, $t40, ")");
-              while ($t43 instanceof $TailCall) { $stack.room = $d; $t43 = $step($t43); }
-              if ($t43 === $UNWIND) { R.reify($fn74$r, 9, new $S19($t0, $t5, $t16, $t18, $t32, $t35, loop_statements, returns, form, doubles, smalls, staying, leave, note, inexact_test, small_test, intact)); return $UNWIND; }
-              $t44 = (C20.v ?? G20());
-              $t45 = (C20.v ?? G20());
-              if (typeof $t45 !== 'function') $notProc($t45);
-              $t46 = $t45[$RAW];
+              $t48 = $t47 === undefined ? ($t46[$PRIM] ? $t46($t42, $t45, ")") : $foreign($t46, [$t42, $t45, ")"])) : $t47($t42, $t45, ")");
+              while ($t48 instanceof $TailCall) { $stack.room = $d; $t48 = $step($t48); }
+              if ($t48 === $UNWIND) { R.reify($fn81$r, 10, new $S25($t0, $t5, $t10, $t21, $t23, $t37, $t40, loop_statements, returns, form, doubles, smalls, staying, leave, note, inexact_test, small_test, real_test, reals, intact)); return $UNWIND; }
+              $t49 = (C23.v ?? G23());
+              $t50 = (C23.v ?? G23());
+              if (typeof $t50 !== 'function') $notProc($t50);
+              $t51 = $t50[$RAW];
               $stack.room = $d;
-              $t47 = $t46 === undefined ? ($t45[$PRIM] ? $t45(K[11], leave) : $foreign($t45, [K[11], leave])) : $t46(K[11], leave);
-              while ($t47 instanceof $TailCall) { $stack.room = $d; $t47 = $step($t47); }
-              if ($t47 === $UNWIND) { R.reify($fn74$r, 10, new $S20($t0, $t5, $t16, $t18, $t32, $t35, $t43, $t44, loop_statements, returns, form, doubles, smalls, staying, note, inexact_test, small_test, intact)); return $UNWIND; }
-              $t48 = $t44;
-              if (typeof $t48 !== 'function') $notProc($t48);
-              $t49 = $t48[$RAW];
+              $t52 = $t51 === undefined ? ($t50[$PRIM] ? $t50(K[13], leave) : $foreign($t50, [K[13], leave])) : $t51(K[13], leave);
+              while ($t52 instanceof $TailCall) { $stack.room = $d; $t52 = $step($t52); }
+              if ($t52 === $UNWIND) { R.reify($fn81$r, 11, new $S26($t0, $t5, $t10, $t21, $t23, $t37, $t40, $t48, $t49, loop_statements, returns, form, doubles, smalls, staying, note, inexact_test, small_test, real_test, reals, intact)); return $UNWIND; }
+              $t53 = $t49;
+              if (typeof $t53 !== 'function') $notProc($t53);
+              $t54 = $t53[$RAW];
               $stack.room = $d;
-              $t50 = $t49 === undefined ? ($t48[$PRIM] ? $t48($t47) : $foreign($t48, [$t47])) : $t49($t47);
-              while ($t50 instanceof $TailCall) { $stack.room = $d; $t50 = $step($t50); }
-              if ($t50 === $UNWIND) { R.reify($fn74$r, 11, new $S21($t0, $t5, $t16, $t18, $t32, $t35, $t43, loop_statements, returns, form, doubles, smalls, staying, note, inexact_test, small_test, intact)); return $UNWIND; }
-              $t51 = $t35;
-              if (typeof $t51 !== 'function') $notProc($t51);
-              $t52 = $t51[$RAW];
+              $t55 = $t54 === undefined ? ($t53[$PRIM] ? $t53($t52) : $foreign($t53, [$t52])) : $t54($t52);
+              while ($t55 instanceof $TailCall) { $stack.room = $d; $t55 = $step($t55); }
+              if ($t55 === $UNWIND) { R.reify($fn81$r, 12, new $S27($t0, $t5, $t10, $t21, $t23, $t37, $t40, $t48, loop_statements, returns, form, doubles, smalls, staying, note, inexact_test, small_test, real_test, reals, intact)); return $UNWIND; }
+              $t56 = $t40;
+              if (typeof $t56 !== 'function') $notProc($t56);
+              $t57 = $t56[$RAW];
               $stack.room = $d;
-              $t53 = $t52 === undefined ? ($t51[$PRIM] ? $t51(K[10], $t43, $t50) : $foreign($t51, [K[10], $t43, $t50])) : $t52(K[10], $t43, $t50);
-              while ($t53 instanceof $TailCall) { $stack.room = $d; $t53 = $step($t53); }
-              if ($t53 === $UNWIND) { R.reify($fn74$r, 12, new $S22($t0, $t5, $t16, $t18, $t32, loop_statements, returns, form, doubles, smalls, staying, note, inexact_test, small_test, intact)); return $UNWIND; }
-              guard = $t53;
-              $t54 = (C20.v ?? G20());
-              $t55 = (loop_statements instanceof R.Cons);
-              if ($t55 !== false) {
-                $t57 = (C31.v ?? G31());
-                $t58 = loop_statements instanceof R.Cons ? (loop_statements.car) : R.callBinding((C32.v ?? G32()), [loop_statements]);
-                $t59 = $t57;
-                if (typeof $t59 !== 'function') $notProc($t59);
-                $t60 = $t59[$RAW];
+              $t58 = $t57 === undefined ? ($t56[$PRIM] ? $t56(K[12], $t48, $t55) : $foreign($t56, [K[12], $t48, $t55])) : $t57(K[12], $t48, $t55);
+              while ($t58 instanceof $TailCall) { $stack.room = $d; $t58 = $step($t58); }
+              if ($t58 === $UNWIND) { R.reify($fn81$r, 13, new $S28($t0, $t5, $t10, $t21, $t23, $t37, loop_statements, returns, form, doubles, smalls, staying, note, inexact_test, small_test, real_test, reals, intact)); return $UNWIND; }
+              guard = $t58;
+              $t59 = (C23.v ?? G23());
+              $t60 = (loop_statements instanceof R.Cons);
+              if ($t60 !== false) {
+                $t62 = (C33.v ?? G33());
+                $t63 = loop_statements instanceof R.Cons ? (loop_statements.car) : R.callBinding((C31.v ?? G31()), [loop_statements]);
+                $t64 = $t62;
+                if (typeof $t64 !== 'function') $notProc($t64);
+                $t65 = $t64[$RAW];
                 $stack.room = $d;
-                $t61 = $t60 === undefined ? ($t59[$PRIM] ? $t59($t58, guard) : $foreign($t59, [$t58, guard])) : $t60($t58, guard);
-                while ($t61 instanceof $TailCall) { $stack.room = $d; $t61 = $step($t61); }
-                if ($t61 === $UNWIND) { R.reify($fn74$r, 13, new $S23($t0, $t5, $t16, $t18, $t32, $t54, loop_statements, returns, form, doubles, smalls, staying, note, inexact_test, small_test, intact)); return $UNWIND; }
-                $t56 = $t61;
+                $t66 = $t65 === undefined ? ($t64[$PRIM] ? $t64($t63, guard) : $foreign($t64, [$t63, guard])) : $t65($t63, guard);
+                while ($t66 instanceof $TailCall) { $stack.room = $d; $t66 = $step($t66); }
+                if ($t66 === $UNWIND) { R.reify($fn81$r, 14, new $S29($t0, $t5, $t10, $t21, $t23, $t37, $t59, loop_statements, returns, form, doubles, smalls, staying, note, inexact_test, small_test, real_test, reals, intact)); return $UNWIND; }
+                $t61 = $t66;
               } else {
-                $t56 = guard;
+                $t61 = guard;
               }
-              $t62 = $t54;
-              if (typeof $t62 !== 'function') $notProc($t62);
-              $t63 = $t62[$RAW];
+              $t67 = $t59;
+              if (typeof $t67 !== 'function') $notProc($t67);
+              $t68 = $t67[$RAW];
               $stack.room = $d;
-              $t64 = $t63 === undefined ? ($t62[$PRIM] ? $t62($t56) : $foreign($t62, [$t56])) : $t63($t56);
-              while ($t64 instanceof $TailCall) { $stack.room = $d; $t64 = $step($t64); }
-              if ($t64 === $UNWIND) { R.reify($fn74$r, 14, new $S22($t0, $t5, $t16, $t18, $t32, loop_statements, returns, form, doubles, smalls, staying, note, inexact_test, small_test, intact)); return $UNWIND; }
-              $t34 = $t64;
+              $t69 = $t68 === undefined ? ($t67[$PRIM] ? $t67($t61) : $foreign($t67, [$t61])) : $t68($t61);
+              while ($t69 instanceof $TailCall) { $stack.room = $d; $t69 = $step($t69); }
+              if ($t69 === $UNWIND) { R.reify($fn81$r, 15, new $S28($t0, $t5, $t10, $t21, $t23, $t37, loop_statements, returns, form, doubles, smalls, staying, note, inexact_test, small_test, real_test, reals, intact)); return $UNWIND; }
+              $t39 = $t69;
             } else {
-              $t34 = null;
+              $t39 = null;
             }
-            $t65 = (C20.v ?? G20());
-            $t66 = (C20.v ?? G20());
-            if (typeof $t66 !== 'function') $notProc($t66);
-            $t67 = $t66[$RAW];
+            $t70 = (C23.v ?? G23());
+            $t71 = (C23.v ?? G23());
+            if (typeof $t71 !== 'function') $notProc($t71);
+            $t72 = $t71[$RAW];
             $stack.room = $d;
-            $t68 = $t67 === undefined ? ($t66[$PRIM] ? $t66(K[12]) : $foreign($t66, [K[12]])) : $t67(K[12]);
-            while ($t68 instanceof $TailCall) { $stack.room = $d; $t68 = $step($t68); }
-            if ($t68 === $UNWIND) { R.reify($fn74$r, 15, new $S24($t0, $t5, $t16, $t18, $t32, $t34, $t65, loop_statements, returns, form, doubles, smalls, staying, note, inexact_test, small_test, intact)); return $UNWIND; }
-            $t69 = $t65;
-            if (typeof $t69 !== 'function') $notProc($t69);
-            $t70 = $t69[$RAW];
+            $t73 = $t72 === undefined ? ($t71[$PRIM] ? $t71(K[14]) : $foreign($t71, [K[14]])) : $t72(K[14]);
+            while ($t73 instanceof $TailCall) { $stack.room = $d; $t73 = $step($t73); }
+            if ($t73 === $UNWIND) { R.reify($fn81$r, 16, new $S30($t0, $t5, $t10, $t21, $t23, $t37, $t39, $t70, loop_statements, returns, form, doubles, smalls, staying, note, inexact_test, small_test, real_test, reals, intact)); return $UNWIND; }
+            $t74 = $t70;
+            if (typeof $t74 !== 'function') $notProc($t74);
+            $t75 = $t74[$RAW];
             $stack.room = $d;
-            $t71 = $t70 === undefined ? ($t69[$PRIM] ? $t69($t68) : $foreign($t69, [$t68])) : $t70($t68);
-            while ($t71 instanceof $TailCall) { $stack.room = $d; $t71 = $step($t71); }
-            if ($t71 === $UNWIND) { R.reify($fn74$r, 16, new $S25($t0, $t5, $t16, $t18, $t32, $t34, loop_statements, returns, form, doubles, smalls, staying, note, inexact_test, small_test, intact)); return $UNWIND; }
-            $t72 = (C33.v ?? G33());
-            if (typeof $t72 !== 'function') $notProc($t72);
-            $t73 = $t72[$RAW];
+            $t76 = $t75 === undefined ? ($t74[$PRIM] ? $t74($t73) : $foreign($t74, [$t73])) : $t75($t73);
+            while ($t76 instanceof $TailCall) { $stack.room = $d; $t76 = $step($t76); }
+            if ($t76 === $UNWIND) { R.reify($fn81$r, 17, new $S31($t0, $t5, $t10, $t21, $t23, $t37, $t39, loop_statements, returns, form, doubles, smalls, staying, note, inexact_test, small_test, real_test, reals, intact)); return $UNWIND; }
+            $t77 = (C34.v ?? G34());
+            if (typeof $t77 !== 'function') $notProc($t77);
+            $t78 = $t77[$RAW];
             $stack.room = $d;
-            $t74 = $t73 === undefined ? ($t72[$PRIM] ? $t72(note, returns) : $foreign($t72, [note, returns])) : $t73(note, returns);
-            while ($t74 instanceof $TailCall) { $stack.room = $d; $t74 = $step($t74); }
-            if ($t74 === $UNWIND) { R.reify($fn74$r, 17, new $S26($t0, $t5, $t16, $t18, $t32, $t34, $t71, loop_statements, form, doubles, smalls, staying, inexact_test, small_test, intact)); return $UNWIND; }
-            $t75 = (staying instanceof R.Cons);
-            if ($t75 !== false) {
-              $t77 = (C20.v ?? G20());
-              if (typeof $t77 !== 'function') $notProc($t77);
-              $t78 = $t77[$RAW];
-              $stack.room = $d;
-              $t79 = $t78 === undefined ? ($t77[$PRIM] ? $t77(K[13]) : $foreign($t77, [K[13]])) : $t78(K[13]);
-              while ($t79 instanceof $TailCall) { $stack.room = $d; $t79 = $step($t79); }
-              if ($t79 === $UNWIND) { R.reify($fn74$r, 18, new $S27($t0, $t5, $t16, $t18, $t32, $t34, $t71, $t74, loop_statements, form, doubles, smalls, inexact_test, small_test, intact)); return $UNWIND; }
-              $t81 = $mk$fn74_80(form);
-              $t82 = (C0.v ?? G0());
+            $t79 = $t78 === undefined ? ($t77[$PRIM] ? $t77(note, returns) : $foreign($t77, [note, returns])) : $t78(note, returns);
+            while ($t79 instanceof $TailCall) { $stack.room = $d; $t79 = $step($t79); }
+            if ($t79 === $UNWIND) { R.reify($fn81$r, 18, new $S32($t0, $t5, $t10, $t21, $t23, $t37, $t39, $t76, loop_statements, form, doubles, smalls, staying, inexact_test, small_test, real_test, reals, intact)); return $UNWIND; }
+            $t80 = (staying instanceof R.Cons);
+            if ($t80 !== false) {
+              $t82 = (C23.v ?? G23());
               if (typeof $t82 !== 'function') $notProc($t82);
               $t83 = $t82[$RAW];
               $stack.room = $d;
-              $t84 = $t83 === undefined ? ($t82[$PRIM] ? $t82($t81, doubles) : $foreign($t82, [$t81, doubles])) : $t83($t81, doubles);
+              $t84 = $t83 === undefined ? ($t82[$PRIM] ? $t82(K[15]) : $foreign($t82, [K[15]])) : $t83(K[15]);
               while ($t84 instanceof $TailCall) { $stack.room = $d; $t84 = $step($t84); }
-              if ($t84 === $UNWIND) { R.reify($fn74$r, 19, new $S28($t0, $t5, $t16, $t18, $t32, $t34, $t71, $t74, $t79, loop_statements, form, doubles, smalls, inexact_test, small_test, intact)); return $UNWIND; }
-              $t85 = (new R.Cons($t79, $t84));
-              $t76 = $t85;
+              if ($t84 === $UNWIND) { R.reify($fn81$r, 19, new $S33($t0, $t5, $t10, $t21, $t23, $t37, $t39, $t76, $t79, loop_statements, form, doubles, smalls, inexact_test, small_test, real_test, reals, intact)); return $UNWIND; }
+              $t86 = $mk$fn81_85(form);
+              $t87 = (C0.v ?? G0());
+              if (typeof $t87 !== 'function') $notProc($t87);
+              $t88 = $t87[$RAW];
+              $stack.room = $d;
+              $t89 = $t88 === undefined ? ($t87[$PRIM] ? $t87($t86, doubles) : $foreign($t87, [$t86, doubles])) : $t88($t86, doubles);
+              while ($t89 instanceof $TailCall) { $stack.room = $d; $t89 = $step($t89); }
+              if ($t89 === $UNWIND) { R.reify($fn81$r, 20, new $S34($t0, $t5, $t10, $t21, $t23, $t37, $t39, $t76, $t79, $t84, loop_statements, form, doubles, smalls, inexact_test, small_test, real_test, reals, intact)); return $UNWIND; }
+              $t90 = (new R.Cons($t84, $t89));
+              $t81 = $t90;
             } else {
-              $t76 = null;
+              $t81 = null;
             }
-            $t86 = $t0;
-            if (typeof $t86 !== 'function') $notProc($t86);
-            $t87 = $t86[$RAW];
+            $t91 = $t0;
+            if (typeof $t91 !== 'function') $notProc($t91);
+            $t92 = $t91[$RAW];
             $stack.room = $d;
-            $t88 = $t87 === undefined ? ($t86[$PRIM] ? $t86($t5, $t16, $t18, $t32, $t34, loop_statements, $t71, $t74, $t76) : $foreign($t86, [$t5, $t16, $t18, $t32, $t34, loop_statements, $t71, $t74, $t76])) : $t87($t5, $t16, $t18, $t32, $t34, loop_statements, $t71, $t74, $t76);
-            while ($t88 instanceof $TailCall) { $stack.room = $d; $t88 = $step($t88); }
-            if ($t88 === $UNWIND) { R.reify($fn74$r, 20, new $S29(form, doubles, smalls, inexact_test, small_test, intact)); return $UNWIND; }
-            statements = $t88;
-            $t89 = (C34.v ?? G34());
-            $t90 = (C20.v ?? G20());
-            $t91 = (C30.v ?? G30());
-            $t92 = (C5.v ?? G5());
-            $t93 = (C0.v ?? G0());
-            if (typeof $t93 !== 'function') $notProc($t93);
-            $t94 = $t93[$RAW];
+            $t93 = $t92 === undefined ? ($t91[$PRIM] ? $t91($t5, $t10, $t21, $t23, $t37, $t39, loop_statements, $t76, $t79, $t81) : $foreign($t91, [$t5, $t10, $t21, $t23, $t37, $t39, loop_statements, $t76, $t79, $t81])) : $t92($t5, $t10, $t21, $t23, $t37, $t39, loop_statements, $t76, $t79, $t81);
+            while ($t93 instanceof $TailCall) { $stack.room = $d; $t93 = $step($t93); }
+            if ($t93 === $UNWIND) { R.reify($fn81$r, 21, new $S35(form, doubles, smalls, inexact_test, small_test, real_test, reals, intact)); return $UNWIND; }
+            statements = $t93;
+            $t94 = (C35.v ?? G35());
+            $t95 = (C23.v ?? G23());
+            $t96 = (C32.v ?? G32());
+            $t97 = (C8.v ?? G8());
+            $t98 = (C0.v ?? G0());
+            if (typeof $t98 !== 'function') $notProc($t98);
+            $t99 = $t98[$RAW];
             $stack.room = $d;
-            $t95 = $t94 === undefined ? ($t93[$PRIM] ? $t93(inexact_test, doubles) : $foreign($t93, [inexact_test, doubles])) : $t94(inexact_test, doubles);
-            while ($t95 instanceof $TailCall) { $stack.room = $d; $t95 = $step($t95); }
-            if ($t95 === $UNWIND) { R.reify($fn74$r, 21, new $S30(statements, $t89, $t90, $t91, $t92, form, smalls, small_test, intact)); return $UNWIND; }
-            $t96 = (C0.v ?? G0());
-            if (typeof $t96 !== 'function') $notProc($t96);
-            $t97 = $t96[$RAW];
+            $t100 = $t99 === undefined ? ($t98[$PRIM] ? $t98(inexact_test, doubles) : $foreign($t98, [inexact_test, doubles])) : $t99(inexact_test, doubles);
+            while ($t100 instanceof $TailCall) { $stack.room = $d; $t100 = $step($t100); }
+            if ($t100 === $UNWIND) { R.reify($fn81$r, 22, new $S36(statements, $t94, $t95, $t96, $t97, form, smalls, small_test, real_test, reals, intact)); return $UNWIND; }
+            $t101 = (C0.v ?? G0());
+            if (typeof $t101 !== 'function') $notProc($t101);
+            $t102 = $t101[$RAW];
             $stack.room = $d;
-            $t98 = $t97 === undefined ? ($t96[$PRIM] ? $t96(small_test, smalls) : $foreign($t96, [small_test, smalls])) : $t97(small_test, smalls);
-            while ($t98 instanceof $TailCall) { $stack.room = $d; $t98 = $step($t98); }
-            if ($t98 === $UNWIND) { R.reify($fn74$r, 22, new $S31(statements, $t89, $t90, $t91, $t92, $t95, form, intact)); return $UNWIND; }
-            $t99 = $t92;
-            if (typeof $t99 !== 'function') $notProc($t99);
-            $t100 = $t99[$RAW];
+            $t103 = $t102 === undefined ? ($t101[$PRIM] ? $t101(small_test, smalls) : $foreign($t101, [small_test, smalls])) : $t102(small_test, smalls);
+            while ($t103 instanceof $TailCall) { $stack.room = $d; $t103 = $step($t103); }
+            if ($t103 === $UNWIND) { R.reify($fn81$r, 23, new $S37(statements, $t94, $t95, $t96, $t97, $t100, form, real_test, reals, intact)); return $UNWIND; }
+            $t104 = (C0.v ?? G0());
+            if (typeof $t104 !== 'function') $notProc($t104);
+            $t105 = $t104[$RAW];
             $stack.room = $d;
-            $t101 = $t100 === undefined ? ($t99[$PRIM] ? $t99($t95, $t98, intact) : $foreign($t99, [$t95, $t98, intact])) : $t100($t95, $t98, intact);
-            while ($t101 instanceof $TailCall) { $stack.room = $d; $t101 = $step($t101); }
-            if ($t101 === $UNWIND) { R.reify($fn74$r, 23, new $S32(statements, $t89, $t90, $t91, form)); return $UNWIND; }
-            $t102 = $t91;
-            if (typeof $t102 !== 'function') $notProc($t102);
-            $t103 = $t102[$RAW];
+            $t106 = $t105 === undefined ? ($t104[$PRIM] ? $t104(real_test, reals) : $foreign($t104, [real_test, reals])) : $t105(real_test, reals);
+            while ($t106 instanceof $TailCall) { $stack.room = $d; $t106 = $step($t106); }
+            if ($t106 === $UNWIND) { R.reify($fn81$r, 24, new $S38(statements, $t94, $t95, $t96, $t97, $t100, $t103, form, intact)); return $UNWIND; }
+            $t107 = $t97;
+            if (typeof $t107 !== 'function') $notProc($t107);
+            $t108 = $t107[$RAW];
             $stack.room = $d;
-            $t104 = $t103 === undefined ? ($t102[$PRIM] ? $t102($t101) : $foreign($t102, [$t101])) : $t103($t101);
-            while ($t104 instanceof $TailCall) { $stack.room = $d; $t104 = $step($t104); }
-            if ($t104 === $UNWIND) { R.reify($fn74$r, 24, new $S33(statements, $t89, $t90, form)); return $UNWIND; }
-            $t105 = $t90;
-            if (typeof $t105 !== 'function') $notProc($t105);
-            $t106 = $t105[$RAW];
+            $t109 = $t108 === undefined ? ($t107[$PRIM] ? $t107($t100, $t103, $t106, intact) : $foreign($t107, [$t100, $t103, $t106, intact])) : $t108($t100, $t103, $t106, intact);
+            while ($t109 instanceof $TailCall) { $stack.room = $d; $t109 = $step($t109); }
+            if ($t109 === $UNWIND) { R.reify($fn81$r, 25, new $S39(statements, $t94, $t95, $t96, form)); return $UNWIND; }
+            $t110 = $t96;
+            if (typeof $t110 !== 'function') $notProc($t110);
+            $t111 = $t110[$RAW];
             $stack.room = $d;
-            $t107 = $t106 === undefined ? ($t105[$PRIM] ? $t105(K[16], $t104, statements, null) : $foreign($t105, [K[16], $t104, statements, null])) : $t106(K[16], $t104, statements, null);
-            while ($t107 instanceof $TailCall) { $stack.room = $d; $t107 = $step($t107); }
-            if ($t107 === $UNWIND) { R.reify($fn74$r, 25, new $S34($t89, form)); return $UNWIND; }
-            $t108 = $t89;
-            if ($d > 0 && ($t109 = $t108?.[$RAW] ?? $t108)?.[$PRIM]) { $stack.room = $d; return $t109(form, $t107); } return $tailCall($t108, [form, $t107]);
+            $t112 = $t111 === undefined ? ($t110[$PRIM] ? $t110($t109) : $foreign($t110, [$t109])) : $t111($t109);
+            while ($t112 instanceof $TailCall) { $stack.room = $d; $t112 = $step($t112); }
+            if ($t112 === $UNWIND) { R.reify($fn81$r, 26, new $S40(statements, $t94, $t95, form)); return $UNWIND; }
+            $t113 = $t95;
+            if (typeof $t113 !== 'function') $notProc($t113);
+            $t114 = $t113[$RAW];
+            $stack.room = $d;
+            $t115 = $t114 === undefined ? ($t113[$PRIM] ? $t113(K[18], $t112, statements, null) : $foreign($t113, [K[18], $t112, statements, null])) : $t114(K[18], $t112, statements, null);
+            while ($t115 instanceof $TailCall) { $stack.room = $d; $t115 = $step($t115); }
+            if ($t115 === $UNWIND) { R.reify($fn81$r, 27, new $S41($t94, form)); return $UNWIND; }
+            $t116 = $t94;
+            if ($d > 0 && ($t117 = $t116?.[$RAW] ?? $t116)?.[$PRIM]) { $stack.room = $d; return $t117(form, $t115); } return $tailCall($t116, [form, $t115]);
           } }["anonymous"];
-          $fn74[$RAW] = $fn74; $fn74[$PRIM] = $fn74$i;
-          return $fn74;
+          $fn81[$RAW] = $fn81; $fn81[$PRIM] = $fn81$i;
+          return $fn81;
         }
-        const $proc = { "emit-loop-copy!": function (form, name, params, doubles, smalls, body) {
-          let $t0, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, intact, $t14, inexact_test, $t16, small_test, $t17, $t18, $t20, $t21, $t22, $t23, $t24, $t25, $t26, $t27, $t28, $t29, staying, $t30, $t31, $t32, $t33, $t34, $t35, $t36, $t37, $t38, $t39, $t40, $t41, $t42, number, $t43, $t44, $t45, $t46, $t47, $t48, label, $t49, $t50, $t51, leave, $t53, $t54, $t55, $t56, body_statements, $t57, $t58, $t59, $t60, $t61, $t62, $t63, $t64, $t65, $t66, $t67, $t68, $t69, $t70, note, $t72, _cwv0, $t73, $t75, $t76, $t77, $t78, $t79, $t80, $t81, $t82, $t83, $t84;
-          if (arguments.length !== 6) R.wrongArity("emit-loop-copy!", 6, false, arguments.length);
-          const $d = $stack.room - 102;
-          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [form, name, params, doubles, smalls, body]);
+        const $proc = { "emit-loop-copy!": function (form, name, params, doubles, smalls, reals, body) {
+          let $t0, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, intact, $t14, inexact_test, $t16, real_test, $t18, $t19, $t20, $t21, real_doubles, $t23, small_test, $t24, $t25, $t27, $t28, $t29, $t30, $t31, $t32, $t33, $t34, $t35, $t36, staying, $t37, $t38, $t39, $t40, $t41, $t42, $t43, $t44, $t45, $t46, $t47, $t48, $t49, number, $t50, $t51, $t52, $t53, $t54, $t55, label, $t56, $t57, $t58, leave, $t60, $t61, $t62, $t63, body_statements, $t64, $t65, $t66, $t67, $t68, $t69, $t70, $t71, $t72, $t73, $t74, $t75, $t76, $t77, note, $t79, _cwv0, $t80, $t82, $t83, $t84, $t85, $t86, $t87, $t88, $t89, $t90, $t91;
+          if (arguments.length !== 7) R.wrongArity("emit-loop-copy!", 7, false, arguments.length);
+          const $d = $stack.room - 110;
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [form, name, params, doubles, smalls, reals, body]);
           $t0 = (C0.v ?? G0());
           $t2 = $mk$fn1();
           $t3 = (C2.v ?? G2());
@@ -64112,160 +65541,171 @@ export const LIBRARIES = {
           $stack.room = $d;
           $t6 = $t5 === undefined ? ($t4[$PRIM] ? $t4(form, body) : $foreign($t4, [form, body])) : $t5(form, body);
           while ($t6 instanceof $TailCall) { $stack.room = $d; $t6 = $step($t6); }
-          if ($t6 === $UNWIND) { R.reify($proc$r, 1, new $S35($t0, $t2, $t3, form, name, params, doubles, smalls, body)); return $UNWIND; }
+          if ($t6 === $UNWIND) { R.reify($proc$r, 1, new $S42($t0, $t2, $t3, form, name, params, doubles, smalls, reals, body)); return $UNWIND; }
           $t7 = $t3;
           if (typeof $t7 !== 'function') $notProc($t7);
           $t8 = $t7[$RAW];
           $stack.room = $d;
           $t9 = $t8 === undefined ? ($t7[$PRIM] ? $t7($t6) : $foreign($t7, [$t6])) : $t8($t6);
           while ($t9 instanceof $TailCall) { $stack.room = $d; $t9 = $step($t9); }
-          if ($t9 === $UNWIND) { R.reify($proc$r, 2, new $S36($t0, $t2, form, name, params, doubles, smalls, body)); return $UNWIND; }
+          if ($t9 === $UNWIND) { R.reify($proc$r, 2, new $S43($t0, $t2, form, name, params, doubles, smalls, reals, body)); return $UNWIND; }
           $t10 = $t0;
           if (typeof $t10 !== 'function') $notProc($t10);
           $t11 = $t10[$RAW];
           $stack.room = $d;
           $t12 = $t11 === undefined ? ($t10[$PRIM] ? $t10($t2, $t9) : $foreign($t10, [$t2, $t9])) : $t11($t2, $t9);
           while ($t12 instanceof $TailCall) { $stack.room = $d; $t12 = $step($t12); }
-          if ($t12 === $UNWIND) { R.reify($proc$r, 3, new $S37(form, name, params, doubles, smalls, body)); return $UNWIND; }
+          if ($t12 === $UNWIND) { R.reify($proc$r, 3, new $S44(form, name, params, doubles, smalls, reals, body)); return $UNWIND; }
           intact = $t12;
           $t14 = $mk$fn13(form);
           inexact_test = $t14;
           $t16 = $mk$fn15(form);
-          small_test = $t16;
-          $t17 = (C5.v ?? G5());
-          $t18 = (C0.v ?? G0());
-          $t20 = $mk$fn19(smalls);
-          $t21 = (C6.v ?? G6());
-          if (typeof $t21 !== 'function') $notProc($t21);
-          $t22 = $t21[$RAW];
+          real_test = $t16;
+          $t18 = $mk$fn17(form);
+          $t19 = (C0.v ?? G0());
+          if (typeof $t19 !== 'function') $notProc($t19);
+          $t20 = $t19[$RAW];
           $stack.room = $d;
-          $t23 = $t22 === undefined ? ($t21[$PRIM] ? $t21($t20, params) : $foreign($t21, [$t20, params])) : $t22($t20, params);
-          while ($t23 instanceof $TailCall) { $stack.room = $d; $t23 = $step($t23); }
-          if ($t23 === $UNWIND) { R.reify($proc$r, 4, new $S38(intact, inexact_test, small_test, $t17, $t18, form, name, params, doubles, smalls, body)); return $UNWIND; }
-          $t24 = $t18;
-          if (typeof $t24 !== 'function') $notProc($t24);
-          $t25 = $t24[$RAW];
+          $t21 = $t20 === undefined ? ($t19[$PRIM] ? $t19($t18, reals) : $foreign($t19, [$t18, reals])) : $t20($t18, reals);
+          while ($t21 instanceof $TailCall) { $stack.room = $d; $t21 = $step($t21); }
+          if ($t21 === $UNWIND) { R.reify($proc$r, 4, new $S45(intact, inexact_test, real_test, form, name, params, doubles, smalls, reals, body)); return $UNWIND; }
+          real_doubles = $t21;
+          $t23 = $mk$fn22(form);
+          small_test = $t23;
+          $t24 = (C8.v ?? G8());
+          $t25 = (C0.v ?? G0());
+          $t27 = $mk$fn26(smalls);
+          $t28 = (C9.v ?? G9());
+          if (typeof $t28 !== 'function') $notProc($t28);
+          $t29 = $t28[$RAW];
           $stack.room = $d;
-          $t26 = $t25 === undefined ? ($t24[$PRIM] ? $t24(small_test, $t23) : $foreign($t24, [small_test, $t23])) : $t25(small_test, $t23);
-          while ($t26 instanceof $TailCall) { $stack.room = $d; $t26 = $step($t26); }
-          if ($t26 === $UNWIND) { R.reify($proc$r, 5, new $S39(intact, inexact_test, small_test, $t17, form, name, params, doubles, smalls, body)); return $UNWIND; }
-          $t27 = $t17;
-          if (typeof $t27 !== 'function') $notProc($t27);
-          $t28 = $t27[$RAW];
+          $t30 = $t29 === undefined ? ($t28[$PRIM] ? $t28($t27, params) : $foreign($t28, [$t27, params])) : $t29($t27, params);
+          while ($t30 instanceof $TailCall) { $stack.room = $d; $t30 = $step($t30); }
+          if ($t30 === $UNWIND) { R.reify($proc$r, 5, new $S46(intact, inexact_test, real_test, real_doubles, small_test, $t24, $t25, form, name, params, doubles, smalls, reals, body)); return $UNWIND; }
+          $t31 = $t25;
+          if (typeof $t31 !== 'function') $notProc($t31);
+          $t32 = $t31[$RAW];
           $stack.room = $d;
-          $t29 = $t28 === undefined ? ($t27[$PRIM] ? $t27(intact, $t26) : $foreign($t27, [intact, $t26])) : $t28(intact, $t26);
-          while ($t29 instanceof $TailCall) { $stack.room = $d; $t29 = $step($t29); }
-          if ($t29 === $UNWIND) { R.reify($proc$r, 6, new $S40(intact, inexact_test, small_test, form, name, params, doubles, smalls, body)); return $UNWIND; }
-          staying = $t29;
-          $t30 = (C8.v ?? G8());
-          $t31 = (C10.v ?? G10());
-          $t32 = $t31?.[$READS] === "labels" && form instanceof $t31[$RTYPE] ? (($t33 = form["labels"]), typeof $t33 === 'number' ? R.storedToScheme(form, "labels", $t33) : $t33) : R.callBinding($t31, [form]);
-          $t34 = (((typeof $t32 === 'number' && ($t32 | 0) === $t32) || (typeof $t32 === 'number' && (!Number.isInteger(($t32 + 1)) || (Number.isSafeInteger(($t32 + 1)) && Number.isInteger($t32))))) ? ($t32 + 1) : $add($t32, 1));
-          $t35 = $t30?.[$WRITES] === "labels" && form instanceof $t30[$RTYPE] ? (form["labels"] = $t34, (typeof $t34 === 'number' || $t34 instanceof R.Flonum) && R.noteSchemeStore(form, "labels", $t34), undefined) : R.callBinding($t30, [form, $t34]);
-          $t36 = (C11.v ?? G11());
-          $t37 = (C10.v ?? G10());
-          $t38 = $t37?.[$READS] === "labels" && form instanceof $t37[$RTYPE] ? (($t39 = form["labels"]), typeof $t39 === 'number' ? R.storedToScheme(form, "labels", $t39) : $t39) : R.callBinding($t37, [form]);
-          $t40 = $t36;
-          if (typeof $t40 !== 'function') $notProc($t40);
-          $t41 = $t40[$RAW];
+          $t33 = $t32 === undefined ? ($t31[$PRIM] ? $t31(small_test, $t30) : $foreign($t31, [small_test, $t30])) : $t32(small_test, $t30);
+          while ($t33 instanceof $TailCall) { $stack.room = $d; $t33 = $step($t33); }
+          if ($t33 === $UNWIND) { R.reify($proc$r, 6, new $S47(intact, inexact_test, real_test, real_doubles, small_test, $t24, form, name, params, doubles, smalls, reals, body)); return $UNWIND; }
+          $t34 = $t24;
+          if (typeof $t34 !== 'function') $notProc($t34);
+          $t35 = $t34[$RAW];
           $stack.room = $d;
-          $t42 = $t41 === undefined ? ($t40[$PRIM] ? $t40($t38) : $foreign($t40, [$t38])) : $t41($t38);
-          while ($t42 instanceof $TailCall) { $stack.room = $d; $t42 = $step($t42); }
-          if ($t42 === $UNWIND) { R.reify($proc$r, 7, new $S41(intact, inexact_test, small_test, staying, form, name, params, doubles, smalls, body)); return $UNWIND; }
-          number = $t42;
-          $t43 = (C12.v ?? G12());
-          $t44 = (doubles instanceof R.Cons);
-          if ($t44 !== false) {
-            $t45 = "$doubles";
+          $t36 = $t35 === undefined ? ($t34[$PRIM] ? $t34(intact, $t33) : $foreign($t34, [intact, $t33])) : $t35(intact, $t33);
+          while ($t36 instanceof $TailCall) { $stack.room = $d; $t36 = $step($t36); }
+          if ($t36 === $UNWIND) { R.reify($proc$r, 7, new $S48(intact, inexact_test, real_test, real_doubles, small_test, form, name, params, doubles, smalls, reals, body)); return $UNWIND; }
+          staying = $t36;
+          $t37 = (C11.v ?? G11());
+          $t38 = (C13.v ?? G13());
+          $t39 = $t38?.[$READS] === "labels" && form instanceof $t38[$RTYPE] ? (($t40 = form["labels"]), typeof $t40 === 'number' ? R.storedToScheme(form, "labels", $t40) : $t40) : R.callBinding($t38, [form]);
+          $t41 = (((typeof $t39 === 'number' && ($t39 | 0) === $t39) || (typeof $t39 === 'number' && (!Number.isInteger(($t39 + 1)) || (Number.isSafeInteger(($t39 + 1)) && Number.isInteger($t39))))) ? ($t39 + 1) : $add($t39, 1));
+          $t42 = $t37?.[$WRITES] === "labels" && form instanceof $t37[$RTYPE] ? (form["labels"] = $t41, (typeof $t41 === 'number' || $t41 instanceof R.Flonum) && R.noteSchemeStore(form, "labels", $t41), undefined) : R.callBinding($t37, [form, $t41]);
+          $t43 = (C14.v ?? G14());
+          $t44 = (C13.v ?? G13());
+          $t45 = $t44?.[$READS] === "labels" && form instanceof $t44[$RTYPE] ? (($t46 = form["labels"]), typeof $t46 === 'number' ? R.storedToScheme(form, "labels", $t46) : $t46) : R.callBinding($t44, [form]);
+          $t47 = $t43;
+          if (typeof $t47 !== 'function') $notProc($t47);
+          $t48 = $t47[$RAW];
+          $stack.room = $d;
+          $t49 = $t48 === undefined ? ($t47[$PRIM] ? $t47($t45) : $foreign($t47, [$t45])) : $t48($t45);
+          while ($t49 instanceof $TailCall) { $stack.room = $d; $t49 = $step($t49); }
+          if ($t49 === $UNWIND) { R.reify($proc$r, 8, new $S49(intact, inexact_test, real_test, real_doubles, small_test, staying, form, name, params, doubles, smalls, reals, body)); return $UNWIND; }
+          number = $t49;
+          $t50 = (C15.v ?? G15());
+          $t51 = (doubles instanceof R.Cons);
+          if ($t51 !== false) {
+            $t52 = "$doubles";
           } else {
-            $t45 = "$smalls";
+            $t52 = "$smalls";
           }
-          $t46 = $t43;
-          if (typeof $t46 !== 'function') $notProc($t46);
-          $t47 = $t46[$RAW];
+          $t53 = $t50;
+          if (typeof $t53 !== 'function') $notProc($t53);
+          $t54 = $t53[$RAW];
           $stack.room = $d;
-          $t48 = $t47 === undefined ? ($t46[$PRIM] ? $t46($t45, number) : $foreign($t46, [$t45, number])) : $t47($t45, number);
-          while ($t48 instanceof $TailCall) { $stack.room = $d; $t48 = $step($t48); }
-          if ($t48 === $UNWIND) { R.reify($proc$r, 8, new $S42(intact, inexact_test, small_test, staying, number, form, name, params, doubles, smalls, body)); return $UNWIND; }
-          label = $t48;
-          $t49 = (C12.v ?? G12());
-          if (typeof $t49 !== 'function') $notProc($t49);
-          $t50 = $t49[$RAW];
+          $t55 = $t54 === undefined ? ($t53[$PRIM] ? $t53($t52, number) : $foreign($t53, [$t52, number])) : $t54($t52, number);
+          while ($t55 instanceof $TailCall) { $stack.room = $d; $t55 = $step($t55); }
+          if ($t55 === $UNWIND) { R.reify($proc$r, 9, new $S50(intact, inexact_test, real_test, real_doubles, small_test, staying, number, form, name, params, doubles, smalls, reals, body)); return $UNWIND; }
+          label = $t55;
+          $t56 = (C15.v ?? G15());
+          if (typeof $t56 !== 'function') $notProc($t56);
+          $t57 = $t56[$RAW];
           $stack.room = $d;
-          $t51 = $t50 === undefined ? ($t49[$PRIM] ? $t49("$leave", number) : $foreign($t49, ["$leave", number])) : $t50("$leave", number);
-          while ($t51 instanceof $TailCall) { $stack.room = $d; $t51 = $step($t51); }
-          if ($t51 === $UNWIND) { R.reify($proc$r, 9, new $S43(intact, inexact_test, small_test, staying, label, form, name, params, doubles, smalls, body)); return $UNWIND; }
-          leave = $t51;
-          $t53 = $mk$fn52(form, doubles, smalls, name, params, label, body);
-          $t54 = (C14.v ?? G14());
-          if (typeof $t54 !== 'function') $notProc($t54);
-          $t55 = $t54[$RAW];
+          $t58 = $t57 === undefined ? ($t56[$PRIM] ? $t56("$leave", number) : $foreign($t56, ["$leave", number])) : $t57("$leave", number);
+          while ($t58 instanceof $TailCall) { $stack.room = $d; $t58 = $step($t58); }
+          if ($t58 === $UNWIND) { R.reify($proc$r, 10, new $S51(intact, inexact_test, real_test, real_doubles, small_test, staying, label, form, name, params, doubles, smalls, reals, body)); return $UNWIND; }
+          leave = $t58;
+          $t60 = $mk$fn59(form, doubles, smalls, real_doubles, name, params, label, body);
+          $t61 = (C17.v ?? G17());
+          if (typeof $t61 !== 'function') $notProc($t61);
+          $t62 = $t61[$RAW];
           $stack.room = $d;
-          $t56 = $t55 === undefined ? ($t54[$PRIM] ? $t54(form, $t53) : $foreign($t54, [form, $t53])) : $t55(form, $t53);
-          while ($t56 instanceof $TailCall) { $stack.room = $d; $t56 = $step($t56); }
-          if ($t56 === $UNWIND) { R.reify($proc$r, 10, new $S44(intact, inexact_test, small_test, staying, label, leave, form, params, doubles, smalls)); return $UNWIND; }
-          body_statements = $t56;
-          $t57 = (doubles instanceof R.Cons);
-          if ($t57 !== false) {
-            $t59 = (C25.v ?? G25());
-            if (typeof $t59 !== 'function') $notProc($t59);
-            $t60 = $t59[$RAW];
+          $t63 = $t62 === undefined ? ($t61[$PRIM] ? $t61(form, $t60) : $foreign($t61, [form, $t60])) : $t62(form, $t60);
+          while ($t63 instanceof $TailCall) { $stack.room = $d; $t63 = $step($t63); }
+          if ($t63 === $UNWIND) { R.reify($proc$r, 11, new $S52(intact, inexact_test, real_test, real_doubles, small_test, staying, label, leave, form, params, doubles, smalls, reals)); return $UNWIND; }
+          body_statements = $t63;
+          $t64 = (doubles instanceof R.Cons);
+          if ($t64 !== false) {
+            $t66 = (C28.v ?? G28());
+            if (typeof $t66 !== 'function') $notProc($t66);
+            $t67 = $t66[$RAW];
             $stack.room = $d;
-            $t61 = $t60 === undefined ? ($t59[$PRIM] ? $t59(body_statements) : $foreign($t59, [body_statements])) : $t60(body_statements);
-            while ($t61 instanceof $TailCall) { $stack.room = $d; $t61 = $step($t61); }
-            if ($t61 === $UNWIND) { R.reify($proc$r, 11, new $S45(intact, inexact_test, small_test, staying, label, leave, body_statements, form, params, doubles, smalls)); return $UNWIND; }
-            $t62 = ((typeof $t61 === 'number' && typeof 1 === 'number') ? $t61 > 1 : $gt($t61, 1));
-            if ($t62 !== false) {
-              $t64 = (C26.v ?? G26());
-              $t65 = (C27.v ?? G27());
-              if (typeof $t65 !== 'function') $notProc($t65);
-              $t66 = $t65[$RAW];
+            $t68 = $t67 === undefined ? ($t66[$PRIM] ? $t66(body_statements) : $foreign($t66, [body_statements])) : $t67(body_statements);
+            while ($t68 instanceof $TailCall) { $stack.room = $d; $t68 = $step($t68); }
+            if ($t68 === $UNWIND) { R.reify($proc$r, 12, new $S53(intact, inexact_test, real_test, real_doubles, small_test, staying, label, leave, body_statements, form, params, doubles, smalls, reals)); return $UNWIND; }
+            $t69 = ((typeof $t68 === 'number' && typeof 1 === 'number') ? $t68 > 1 : $gt($t68, 1));
+            if ($t69 !== false) {
+              $t71 = (C6.v ?? G6());
+              $t72 = (C7.v ?? G7());
+              if (typeof $t72 !== 'function') $notProc($t72);
+              $t73 = $t72[$RAW];
               $stack.room = $d;
-              $t67 = $t66 === undefined ? ($t65[$PRIM] ? $t65(form) : $foreign($t65, [form])) : $t66(form);
-              while ($t67 instanceof $TailCall) { $stack.room = $d; $t67 = $step($t67); }
-              if ($t67 === $UNWIND) { R.reify($proc$r, 12, new $S46(intact, inexact_test, small_test, staying, label, leave, body_statements, $t64, form, params, doubles, smalls)); return $UNWIND; }
-              $t68 = $t64;
-              if (typeof $t68 !== 'function') $notProc($t68);
-              $t69 = $t68[$RAW];
+              $t74 = $t73 === undefined ? ($t72[$PRIM] ? $t72(form) : $foreign($t72, [form])) : $t73(form);
+              while ($t74 instanceof $TailCall) { $stack.room = $d; $t74 = $step($t74); }
+              if ($t74 === $UNWIND) { R.reify($proc$r, 13, new $S54(intact, inexact_test, real_test, real_doubles, small_test, staying, label, leave, body_statements, $t71, form, params, doubles, smalls, reals)); return $UNWIND; }
+              $t75 = $t71;
+              if (typeof $t75 !== 'function') $notProc($t75);
+              $t76 = $t75[$RAW];
               $stack.room = $d;
-              $t70 = $t69 === undefined ? ($t68[$PRIM] ? $t68($t67) : $foreign($t68, [$t67])) : $t69($t67);
-              while ($t70 instanceof $TailCall) { $stack.room = $d; $t70 = $step($t70); }
-              if ($t70 === $UNWIND) { R.reify($proc$r, 13, new $S45(intact, inexact_test, small_test, staying, label, leave, body_statements, form, params, doubles, smalls)); return $UNWIND; }
-              $t63 = $t70;
+              $t77 = $t76 === undefined ? ($t75[$PRIM] ? $t75($t74) : $foreign($t75, [$t74])) : $t76($t74);
+              while ($t77 instanceof $TailCall) { $stack.room = $d; $t77 = $step($t77); }
+              if ($t77 === $UNWIND) { R.reify($proc$r, 14, new $S53(intact, inexact_test, real_test, real_doubles, small_test, staying, label, leave, body_statements, form, params, doubles, smalls, reals)); return $UNWIND; }
+              $t70 = $t77;
             } else {
-              $t63 = false;
+              $t70 = false;
             }
-            $t58 = $t63;
+            $t65 = $t70;
           } else {
-            $t58 = false;
+            $t65 = false;
           }
-          note = $t58;
-          $t72 = $mk$fn71(doubles, body_statements, label, note);
-          _cwv0 = $t72;
-          $t73 = R.applyProcedure;
-          $t75 = $mk$fn74(form, doubles, smalls, params, staying, leave, label, note, inexact_test, small_test, intact);
-          $t76 = R.valuesToList;
-          $t77 = _cwv0;
-          if (typeof $t77 !== 'function') $notProc($t77);
-          $t78 = $t77[$RAW];
+          note = $t65;
+          $t79 = $mk$fn78(doubles, body_statements, label, note);
+          _cwv0 = $t79;
+          $t80 = R.applyProcedure;
+          $t82 = $mk$fn81(form, doubles, real_doubles, smalls, params, staying, leave, label, note, inexact_test, small_test, real_test, reals, intact);
+          $t83 = R.valuesToList;
+          $t84 = _cwv0;
+          if (typeof $t84 !== 'function') $notProc($t84);
+          $t85 = $t84[$RAW];
           $stack.room = $d;
-          $t79 = $t78 === undefined ? ($t77[$PRIM] ? $t77() : $foreign($t77, [])) : $t78();
-          while ($t79 instanceof $TailCall) { $stack.room = $d; $t79 = $step($t79); }
-          if ($t79 === $UNWIND) { R.reify($proc$r, 14, new $S47($t73, $t75, $t76)); return $UNWIND; }
-          $t80 = $t76;
-          if (typeof $t80 !== 'function') $notProc($t80);
-          $t81 = $t80[$RAW];
+          $t86 = $t85 === undefined ? ($t84[$PRIM] ? $t84() : $foreign($t84, [])) : $t85();
+          while ($t86 instanceof $TailCall) { $stack.room = $d; $t86 = $step($t86); }
+          if ($t86 === $UNWIND) { R.reify($proc$r, 15, new $S55($t80, $t82, $t83)); return $UNWIND; }
+          $t87 = $t83;
+          if (typeof $t87 !== 'function') $notProc($t87);
+          $t88 = $t87[$RAW];
           $stack.room = $d;
-          $t82 = $t81 === undefined ? ($t80[$PRIM] ? $t80($t79) : $foreign($t80, [$t79])) : $t81($t79);
-          while ($t82 instanceof $TailCall) { $stack.room = $d; $t82 = $step($t82); }
-          if ($t82 === $UNWIND) { R.reify($proc$r, 15, new $S48($t73, $t75)); return $UNWIND; }
-          $t83 = $t73;
-          if ($d > 0 && ($t84 = $t83?.[$RAW] ?? $t83)?.[$PRIM]) { $stack.room = $d; return $t84($t75, $t82); } return $tailCall($t83, [$t75, $t82]);
+          $t89 = $t88 === undefined ? ($t87[$PRIM] ? $t87($t86) : $foreign($t87, [$t86])) : $t88($t86);
+          while ($t89 instanceof $TailCall) { $stack.room = $d; $t89 = $step($t89); }
+          if ($t89 === $UNWIND) { R.reify($proc$r, 16, new $S56($t80, $t82)); return $UNWIND; }
+          $t90 = $t80;
+          if ($d > 0 && ($t91 = $t90?.[$RAW] ?? $t90)?.[$PRIM]) { $stack.room = $d; return $t91($t82, $t89); } return $tailCall($t90, [$t82, $t89]);
         } }["emit-loop-copy!"];
         const $proc$r = { "emit-loop-copy!": function ($pc, $f, $r) {
-          let $t0, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, intact, $t14, inexact_test, $t16, small_test, $t17, $t18, $t20, $t21, $t22, $t23, $t24, $t25, $t26, $t27, $t28, $t29, staying, $t30, $t31, $t32, $t33, $t34, $t35, $t36, $t37, $t38, $t39, $t40, $t41, $t42, number, $t43, $t44, $t45, $t46, $t47, $t48, label, $t49, $t50, $t51, leave, $t53, $t54, $t55, $t56, body_statements, $t57, $t58, $t59, $t60, $t61, $t62, $t63, $t64, $t65, $t66, $t67, $t68, $t69, $t70, note, $t72, _cwv0, $t73, $t75, $t76, $t77, $t78, $t79, $t80, $t81, $t82, $t83, $t84, form, name, params, doubles, smalls, body;
-          ({ $t0, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, intact, $t14, inexact_test, $t16, small_test, $t17, $t18, $t20, $t21, $t22, $t23, $t24, $t25, $t26, $t27, $t28, $t29, staying, $t30, $t31, $t32, $t33, $t34, $t35, $t36, $t37, $t38, $t39, $t40, $t41, $t42, number, $t43, $t44, $t45, $t46, $t47, $t48, label, $t49, $t50, $t51, leave, $t53, $t54, $t55, $t56, body_statements, $t57, $t58, $t59, $t60, $t61, $t62, $t63, $t64, $t65, $t66, $t67, $t68, $t69, $t70, note, $t72, _cwv0, $t73, $t75, $t76, $t77, $t78, $t79, $t80, $t81, $t82, $t83, $t84, form, name, params, doubles, smalls, body } = $f);
-          const $d = $stack.room - 102;
+          let $t0, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, intact, $t14, inexact_test, $t16, real_test, $t18, $t19, $t20, $t21, real_doubles, $t23, small_test, $t24, $t25, $t27, $t28, $t29, $t30, $t31, $t32, $t33, $t34, $t35, $t36, staying, $t37, $t38, $t39, $t40, $t41, $t42, $t43, $t44, $t45, $t46, $t47, $t48, $t49, number, $t50, $t51, $t52, $t53, $t54, $t55, label, $t56, $t57, $t58, leave, $t60, $t61, $t62, $t63, body_statements, $t64, $t65, $t66, $t67, $t68, $t69, $t70, $t71, $t72, $t73, $t74, $t75, $t76, $t77, note, $t79, _cwv0, $t80, $t82, $t83, $t84, $t85, $t86, $t87, $t88, $t89, $t90, $t91, form, name, params, doubles, smalls, reals, body;
+          ({ $t0, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, intact, $t14, inexact_test, $t16, real_test, $t18, $t19, $t20, $t21, real_doubles, $t23, small_test, $t24, $t25, $t27, $t28, $t29, $t30, $t31, $t32, $t33, $t34, $t35, $t36, staying, $t37, $t38, $t39, $t40, $t41, $t42, $t43, $t44, $t45, $t46, $t47, $t48, $t49, number, $t50, $t51, $t52, $t53, $t54, $t55, label, $t56, $t57, $t58, leave, $t60, $t61, $t62, $t63, body_statements, $t64, $t65, $t66, $t67, $t68, $t69, $t70, $t71, $t72, $t73, $t74, $t75, $t76, $t77, note, $t79, _cwv0, $t80, $t82, $t83, $t84, $t85, $t86, $t87, $t88, $t89, $t90, $t91, form, name, params, doubles, smalls, reals, body } = $f);
+          const $d = $stack.room - 110;
           for (;;) switch ($pc) {
               case 0:
                 $t0 = (C0.v ?? G0());
@@ -64277,7 +65717,7 @@ export const LIBRARIES = {
                 $stack.room = $d;
                 $t6 = $t5 === undefined ? ($t4[$PRIM] ? $t4(form, body) : $foreign($t4, [form, body])) : $t5(form, body);
                 while ($t6 instanceof $TailCall) { $stack.room = $d; $t6 = $step($t6); }
-                if ($t6 === $UNWIND) { R.reify($proc$r, 1, new $S35($t0, $t2, $t3, form, name, params, doubles, smalls, body)); return $UNWIND; }
+                if ($t6 === $UNWIND) { R.reify($proc$r, 1, new $S42($t0, $t2, $t3, form, name, params, doubles, smalls, reals, body)); return $UNWIND; }
                 $r = $t6;
                 $pc = 1; continue;
               case 1:
@@ -64288,7 +65728,7 @@ export const LIBRARIES = {
                 $stack.room = $d;
                 $t9 = $t8 === undefined ? ($t7[$PRIM] ? $t7($t6) : $foreign($t7, [$t6])) : $t8($t6);
                 while ($t9 instanceof $TailCall) { $stack.room = $d; $t9 = $step($t9); }
-                if ($t9 === $UNWIND) { R.reify($proc$r, 2, new $S36($t0, $t2, form, name, params, doubles, smalls, body)); return $UNWIND; }
+                if ($t9 === $UNWIND) { R.reify($proc$r, 2, new $S43($t0, $t2, form, name, params, doubles, smalls, reals, body)); return $UNWIND; }
                 $r = $t9;
                 $pc = 2; continue;
               case 2:
@@ -64299,7 +65739,7 @@ export const LIBRARIES = {
                 $stack.room = $d;
                 $t12 = $t11 === undefined ? ($t10[$PRIM] ? $t10($t2, $t9) : $foreign($t10, [$t2, $t9])) : $t11($t2, $t9);
                 while ($t12 instanceof $TailCall) { $stack.room = $d; $t12 = $step($t12); }
-                if ($t12 === $UNWIND) { R.reify($proc$r, 3, new $S37(form, name, params, doubles, smalls, body)); return $UNWIND; }
+                if ($t12 === $UNWIND) { R.reify($proc$r, 3, new $S44(form, name, params, doubles, smalls, reals, body)); return $UNWIND; }
                 $r = $t12;
                 $pc = 3; continue;
               case 3:
@@ -64308,193 +65748,208 @@ export const LIBRARIES = {
                 $t14 = $mk$fn13(form);
                 inexact_test = $t14;
                 $t16 = $mk$fn15(form);
-                small_test = $t16;
-                $t17 = (C5.v ?? G5());
-                $t18 = (C0.v ?? G0());
-                $t20 = $mk$fn19(smalls);
-                $t21 = (C6.v ?? G6());
-                if (typeof $t21 !== 'function') $notProc($t21);
-                $t22 = $t21[$RAW];
+                real_test = $t16;
+                $t18 = $mk$fn17(form);
+                $t19 = (C0.v ?? G0());
+                if (typeof $t19 !== 'function') $notProc($t19);
+                $t20 = $t19[$RAW];
                 $stack.room = $d;
-                $t23 = $t22 === undefined ? ($t21[$PRIM] ? $t21($t20, params) : $foreign($t21, [$t20, params])) : $t22($t20, params);
-                while ($t23 instanceof $TailCall) { $stack.room = $d; $t23 = $step($t23); }
-                if ($t23 === $UNWIND) { R.reify($proc$r, 4, new $S38(intact, inexact_test, small_test, $t17, $t18, form, name, params, doubles, smalls, body)); return $UNWIND; }
-                $r = $t23;
+                $t21 = $t20 === undefined ? ($t19[$PRIM] ? $t19($t18, reals) : $foreign($t19, [$t18, reals])) : $t20($t18, reals);
+                while ($t21 instanceof $TailCall) { $stack.room = $d; $t21 = $step($t21); }
+                if ($t21 === $UNWIND) { R.reify($proc$r, 4, new $S45(intact, inexact_test, real_test, form, name, params, doubles, smalls, reals, body)); return $UNWIND; }
+                $r = $t21;
                 $pc = 4; continue;
               case 4:
-                $t23 = $r;
-                $t24 = $t18;
-                if (typeof $t24 !== 'function') $notProc($t24);
-                $t25 = $t24[$RAW];
+                $t21 = $r;
+                real_doubles = $t21;
+                $t23 = $mk$fn22(form);
+                small_test = $t23;
+                $t24 = (C8.v ?? G8());
+                $t25 = (C0.v ?? G0());
+                $t27 = $mk$fn26(smalls);
+                $t28 = (C9.v ?? G9());
+                if (typeof $t28 !== 'function') $notProc($t28);
+                $t29 = $t28[$RAW];
                 $stack.room = $d;
-                $t26 = $t25 === undefined ? ($t24[$PRIM] ? $t24(small_test, $t23) : $foreign($t24, [small_test, $t23])) : $t25(small_test, $t23);
-                while ($t26 instanceof $TailCall) { $stack.room = $d; $t26 = $step($t26); }
-                if ($t26 === $UNWIND) { R.reify($proc$r, 5, new $S39(intact, inexact_test, small_test, $t17, form, name, params, doubles, smalls, body)); return $UNWIND; }
-                $r = $t26;
+                $t30 = $t29 === undefined ? ($t28[$PRIM] ? $t28($t27, params) : $foreign($t28, [$t27, params])) : $t29($t27, params);
+                while ($t30 instanceof $TailCall) { $stack.room = $d; $t30 = $step($t30); }
+                if ($t30 === $UNWIND) { R.reify($proc$r, 5, new $S46(intact, inexact_test, real_test, real_doubles, small_test, $t24, $t25, form, name, params, doubles, smalls, reals, body)); return $UNWIND; }
+                $r = $t30;
                 $pc = 5; continue;
               case 5:
-                $t26 = $r;
-                $t27 = $t17;
-                if (typeof $t27 !== 'function') $notProc($t27);
-                $t28 = $t27[$RAW];
+                $t30 = $r;
+                $t31 = $t25;
+                if (typeof $t31 !== 'function') $notProc($t31);
+                $t32 = $t31[$RAW];
                 $stack.room = $d;
-                $t29 = $t28 === undefined ? ($t27[$PRIM] ? $t27(intact, $t26) : $foreign($t27, [intact, $t26])) : $t28(intact, $t26);
-                while ($t29 instanceof $TailCall) { $stack.room = $d; $t29 = $step($t29); }
-                if ($t29 === $UNWIND) { R.reify($proc$r, 6, new $S40(intact, inexact_test, small_test, form, name, params, doubles, smalls, body)); return $UNWIND; }
-                $r = $t29;
+                $t33 = $t32 === undefined ? ($t31[$PRIM] ? $t31(small_test, $t30) : $foreign($t31, [small_test, $t30])) : $t32(small_test, $t30);
+                while ($t33 instanceof $TailCall) { $stack.room = $d; $t33 = $step($t33); }
+                if ($t33 === $UNWIND) { R.reify($proc$r, 6, new $S47(intact, inexact_test, real_test, real_doubles, small_test, $t24, form, name, params, doubles, smalls, reals, body)); return $UNWIND; }
+                $r = $t33;
                 $pc = 6; continue;
               case 6:
-                $t29 = $r;
-                staying = $t29;
-                $t30 = (C8.v ?? G8());
-                $t31 = (C10.v ?? G10());
-                $t32 = $t31?.[$READS] === "labels" && form instanceof $t31[$RTYPE] ? (($t33 = form["labels"]), typeof $t33 === 'number' ? R.storedToScheme(form, "labels", $t33) : $t33) : R.callBinding($t31, [form]);
-                $t34 = (((typeof $t32 === 'number' && ($t32 | 0) === $t32) || (typeof $t32 === 'number' && (!Number.isInteger(($t32 + 1)) || (Number.isSafeInteger(($t32 + 1)) && Number.isInteger($t32))))) ? ($t32 + 1) : $add($t32, 1));
-                $t35 = $t30?.[$WRITES] === "labels" && form instanceof $t30[$RTYPE] ? (form["labels"] = $t34, (typeof $t34 === 'number' || $t34 instanceof R.Flonum) && R.noteSchemeStore(form, "labels", $t34), undefined) : R.callBinding($t30, [form, $t34]);
-                $t36 = (C11.v ?? G11());
-                $t37 = (C10.v ?? G10());
-                $t38 = $t37?.[$READS] === "labels" && form instanceof $t37[$RTYPE] ? (($t39 = form["labels"]), typeof $t39 === 'number' ? R.storedToScheme(form, "labels", $t39) : $t39) : R.callBinding($t37, [form]);
-                $t40 = $t36;
-                if (typeof $t40 !== 'function') $notProc($t40);
-                $t41 = $t40[$RAW];
+                $t33 = $r;
+                $t34 = $t24;
+                if (typeof $t34 !== 'function') $notProc($t34);
+                $t35 = $t34[$RAW];
                 $stack.room = $d;
-                $t42 = $t41 === undefined ? ($t40[$PRIM] ? $t40($t38) : $foreign($t40, [$t38])) : $t41($t38);
-                while ($t42 instanceof $TailCall) { $stack.room = $d; $t42 = $step($t42); }
-                if ($t42 === $UNWIND) { R.reify($proc$r, 7, new $S41(intact, inexact_test, small_test, staying, form, name, params, doubles, smalls, body)); return $UNWIND; }
-                $r = $t42;
+                $t36 = $t35 === undefined ? ($t34[$PRIM] ? $t34(intact, $t33) : $foreign($t34, [intact, $t33])) : $t35(intact, $t33);
+                while ($t36 instanceof $TailCall) { $stack.room = $d; $t36 = $step($t36); }
+                if ($t36 === $UNWIND) { R.reify($proc$r, 7, new $S48(intact, inexact_test, real_test, real_doubles, small_test, form, name, params, doubles, smalls, reals, body)); return $UNWIND; }
+                $r = $t36;
                 $pc = 7; continue;
               case 7:
-                $t42 = $r;
-                number = $t42;
-                $t43 = (C12.v ?? G12());
-                $t44 = (doubles instanceof R.Cons);
-                if ($t44 !== false) { $pc = 16; continue; } $pc = 17; continue;
+                $t36 = $r;
+                staying = $t36;
+                $t37 = (C11.v ?? G11());
+                $t38 = (C13.v ?? G13());
+                $t39 = $t38?.[$READS] === "labels" && form instanceof $t38[$RTYPE] ? (($t40 = form["labels"]), typeof $t40 === 'number' ? R.storedToScheme(form, "labels", $t40) : $t40) : R.callBinding($t38, [form]);
+                $t41 = (((typeof $t39 === 'number' && ($t39 | 0) === $t39) || (typeof $t39 === 'number' && (!Number.isInteger(($t39 + 1)) || (Number.isSafeInteger(($t39 + 1)) && Number.isInteger($t39))))) ? ($t39 + 1) : $add($t39, 1));
+                $t42 = $t37?.[$WRITES] === "labels" && form instanceof $t37[$RTYPE] ? (form["labels"] = $t41, (typeof $t41 === 'number' || $t41 instanceof R.Flonum) && R.noteSchemeStore(form, "labels", $t41), undefined) : R.callBinding($t37, [form, $t41]);
+                $t43 = (C14.v ?? G14());
+                $t44 = (C13.v ?? G13());
+                $t45 = $t44?.[$READS] === "labels" && form instanceof $t44[$RTYPE] ? (($t46 = form["labels"]), typeof $t46 === 'number' ? R.storedToScheme(form, "labels", $t46) : $t46) : R.callBinding($t44, [form]);
+                $t47 = $t43;
+                if (typeof $t47 !== 'function') $notProc($t47);
+                $t48 = $t47[$RAW];
+                $stack.room = $d;
+                $t49 = $t48 === undefined ? ($t47[$PRIM] ? $t47($t45) : $foreign($t47, [$t45])) : $t48($t45);
+                while ($t49 instanceof $TailCall) { $stack.room = $d; $t49 = $step($t49); }
+                if ($t49 === $UNWIND) { R.reify($proc$r, 8, new $S49(intact, inexact_test, real_test, real_doubles, small_test, staying, form, name, params, doubles, smalls, reals, body)); return $UNWIND; }
+                $r = $t49;
+                $pc = 8; continue;
               case 8:
-                $t48 = $r;
-                label = $t48;
-                $t49 = (C12.v ?? G12());
-                if (typeof $t49 !== 'function') $notProc($t49);
-                $t50 = $t49[$RAW];
-                $stack.room = $d;
-                $t51 = $t50 === undefined ? ($t49[$PRIM] ? $t49("$leave", number) : $foreign($t49, ["$leave", number])) : $t50("$leave", number);
-                while ($t51 instanceof $TailCall) { $stack.room = $d; $t51 = $step($t51); }
-                if ($t51 === $UNWIND) { R.reify($proc$r, 9, new $S43(intact, inexact_test, small_test, staying, label, form, name, params, doubles, smalls, body)); return $UNWIND; }
-                $r = $t51;
-                $pc = 9; continue;
+                $t49 = $r;
+                number = $t49;
+                $t50 = (C15.v ?? G15());
+                $t51 = (doubles instanceof R.Cons);
+                if ($t51 !== false) { $pc = 17; continue; } $pc = 18; continue;
               case 9:
-                $t51 = $r;
-                leave = $t51;
-                $t53 = $mk$fn52(form, doubles, smalls, name, params, label, body);
-                $t54 = (C14.v ?? G14());
-                if (typeof $t54 !== 'function') $notProc($t54);
-                $t55 = $t54[$RAW];
+                $t55 = $r;
+                label = $t55;
+                $t56 = (C15.v ?? G15());
+                if (typeof $t56 !== 'function') $notProc($t56);
+                $t57 = $t56[$RAW];
                 $stack.room = $d;
-                $t56 = $t55 === undefined ? ($t54[$PRIM] ? $t54(form, $t53) : $foreign($t54, [form, $t53])) : $t55(form, $t53);
-                while ($t56 instanceof $TailCall) { $stack.room = $d; $t56 = $step($t56); }
-                if ($t56 === $UNWIND) { R.reify($proc$r, 10, new $S44(intact, inexact_test, small_test, staying, label, leave, form, params, doubles, smalls)); return $UNWIND; }
-                $r = $t56;
+                $t58 = $t57 === undefined ? ($t56[$PRIM] ? $t56("$leave", number) : $foreign($t56, ["$leave", number])) : $t57("$leave", number);
+                while ($t58 instanceof $TailCall) { $stack.room = $d; $t58 = $step($t58); }
+                if ($t58 === $UNWIND) { R.reify($proc$r, 10, new $S51(intact, inexact_test, real_test, real_doubles, small_test, staying, label, form, name, params, doubles, smalls, reals, body)); return $UNWIND; }
+                $r = $t58;
                 $pc = 10; continue;
               case 10:
-                $t56 = $r;
-                body_statements = $t56;
-                $t57 = (doubles instanceof R.Cons);
-                if ($t57 !== false) { $pc = 19; continue; } $pc = 20; continue;
-              case 11:
-                $t61 = $r;
-                $t62 = ((typeof $t61 === 'number' && typeof 1 === 'number') ? $t61 > 1 : $gt($t61, 1));
-                if ($t62 !== false) { $pc = 22; continue; } $pc = 23; continue;
-              case 12:
-                $t67 = $r;
-                $t68 = $t64;
-                if (typeof $t68 !== 'function') $notProc($t68);
-                $t69 = $t68[$RAW];
+                $t58 = $r;
+                leave = $t58;
+                $t60 = $mk$fn59(form, doubles, smalls, real_doubles, name, params, label, body);
+                $t61 = (C17.v ?? G17());
+                if (typeof $t61 !== 'function') $notProc($t61);
+                $t62 = $t61[$RAW];
                 $stack.room = $d;
-                $t70 = $t69 === undefined ? ($t68[$PRIM] ? $t68($t67) : $foreign($t68, [$t67])) : $t69($t67);
-                while ($t70 instanceof $TailCall) { $stack.room = $d; $t70 = $step($t70); }
-                if ($t70 === $UNWIND) { R.reify($proc$r, 13, new $S45(intact, inexact_test, small_test, staying, label, leave, body_statements, form, params, doubles, smalls)); return $UNWIND; }
-                $r = $t70;
-                $pc = 13; continue;
-              case 13:
-                $t70 = $r;
-                $t63 = $t70;
-                $pc = 24; continue;
-              case 14:
-                $t79 = $r;
-                $t80 = $t76;
-                if (typeof $t80 !== 'function') $notProc($t80);
-                $t81 = $t80[$RAW];
-                $stack.room = $d;
-                $t82 = $t81 === undefined ? ($t80[$PRIM] ? $t80($t79) : $foreign($t80, [$t79])) : $t81($t79);
-                while ($t82 instanceof $TailCall) { $stack.room = $d; $t82 = $step($t82); }
-                if ($t82 === $UNWIND) { R.reify($proc$r, 15, new $S48($t73, $t75)); return $UNWIND; }
-                $r = $t82;
-                $pc = 15; continue;
-              case 15:
-                $t82 = $r;
-                $t83 = $t73;
-                return $tailCall($t83, [$t75, $t82]);
-              case 16:
-                $t45 = "$doubles";
-                $pc = 18; continue;
-              case 17:
-                $t45 = "$smalls";
-                $pc = 18; continue;
-              case 18:
-                $t46 = $t43;
-                if (typeof $t46 !== 'function') $notProc($t46);
-                $t47 = $t46[$RAW];
-                $stack.room = $d;
-                $t48 = $t47 === undefined ? ($t46[$PRIM] ? $t46($t45, number) : $foreign($t46, [$t45, number])) : $t47($t45, number);
-                while ($t48 instanceof $TailCall) { $stack.room = $d; $t48 = $step($t48); }
-                if ($t48 === $UNWIND) { R.reify($proc$r, 8, new $S42(intact, inexact_test, small_test, staying, number, form, name, params, doubles, smalls, body)); return $UNWIND; }
-                $r = $t48;
-                $pc = 8; continue;
-              case 19:
-                $t59 = (C25.v ?? G25());
-                if (typeof $t59 !== 'function') $notProc($t59);
-                $t60 = $t59[$RAW];
-                $stack.room = $d;
-                $t61 = $t60 === undefined ? ($t59[$PRIM] ? $t59(body_statements) : $foreign($t59, [body_statements])) : $t60(body_statements);
-                while ($t61 instanceof $TailCall) { $stack.room = $d; $t61 = $step($t61); }
-                if ($t61 === $UNWIND) { R.reify($proc$r, 11, new $S45(intact, inexact_test, small_test, staying, label, leave, body_statements, form, params, doubles, smalls)); return $UNWIND; }
-                $r = $t61;
+                $t63 = $t62 === undefined ? ($t61[$PRIM] ? $t61(form, $t60) : $foreign($t61, [form, $t60])) : $t62(form, $t60);
+                while ($t63 instanceof $TailCall) { $stack.room = $d; $t63 = $step($t63); }
+                if ($t63 === $UNWIND) { R.reify($proc$r, 11, new $S52(intact, inexact_test, real_test, real_doubles, small_test, staying, label, leave, form, params, doubles, smalls, reals)); return $UNWIND; }
+                $r = $t63;
                 $pc = 11; continue;
-              case 20:
-                $t58 = false;
-                $pc = 21; continue;
-              case 21:
-                note = $t58;
-                $t72 = $mk$fn71(doubles, body_statements, label, note);
-                _cwv0 = $t72;
-                $t73 = R.applyProcedure;
-                $t75 = $mk$fn74(form, doubles, smalls, params, staying, leave, label, note, inexact_test, small_test, intact);
-                $t76 = R.valuesToList;
-                $t77 = _cwv0;
-                if (typeof $t77 !== 'function') $notProc($t77);
-                $t78 = $t77[$RAW];
+              case 11:
+                $t63 = $r;
+                body_statements = $t63;
+                $t64 = (doubles instanceof R.Cons);
+                if ($t64 !== false) { $pc = 20; continue; } $pc = 21; continue;
+              case 12:
+                $t68 = $r;
+                $t69 = ((typeof $t68 === 'number' && typeof 1 === 'number') ? $t68 > 1 : $gt($t68, 1));
+                if ($t69 !== false) { $pc = 23; continue; } $pc = 24; continue;
+              case 13:
+                $t74 = $r;
+                $t75 = $t71;
+                if (typeof $t75 !== 'function') $notProc($t75);
+                $t76 = $t75[$RAW];
                 $stack.room = $d;
-                $t79 = $t78 === undefined ? ($t77[$PRIM] ? $t77() : $foreign($t77, [])) : $t78();
-                while ($t79 instanceof $TailCall) { $stack.room = $d; $t79 = $step($t79); }
-                if ($t79 === $UNWIND) { R.reify($proc$r, 14, new $S47($t73, $t75, $t76)); return $UNWIND; }
-                $r = $t79;
+                $t77 = $t76 === undefined ? ($t75[$PRIM] ? $t75($t74) : $foreign($t75, [$t74])) : $t76($t74);
+                while ($t77 instanceof $TailCall) { $stack.room = $d; $t77 = $step($t77); }
+                if ($t77 === $UNWIND) { R.reify($proc$r, 14, new $S53(intact, inexact_test, real_test, real_doubles, small_test, staying, label, leave, body_statements, form, params, doubles, smalls, reals)); return $UNWIND; }
+                $r = $t77;
                 $pc = 14; continue;
-              case 22:
-                $t64 = (C26.v ?? G26());
-                $t65 = (C27.v ?? G27());
-                if (typeof $t65 !== 'function') $notProc($t65);
-                $t66 = $t65[$RAW];
+              case 14:
+                $t77 = $r;
+                $t70 = $t77;
+                $pc = 25; continue;
+              case 15:
+                $t86 = $r;
+                $t87 = $t83;
+                if (typeof $t87 !== 'function') $notProc($t87);
+                $t88 = $t87[$RAW];
                 $stack.room = $d;
-                $t67 = $t66 === undefined ? ($t65[$PRIM] ? $t65(form) : $foreign($t65, [form])) : $t66(form);
-                while ($t67 instanceof $TailCall) { $stack.room = $d; $t67 = $step($t67); }
-                if ($t67 === $UNWIND) { R.reify($proc$r, 12, new $S46(intact, inexact_test, small_test, staying, label, leave, body_statements, $t64, form, params, doubles, smalls)); return $UNWIND; }
-                $r = $t67;
+                $t89 = $t88 === undefined ? ($t87[$PRIM] ? $t87($t86) : $foreign($t87, [$t86])) : $t88($t86);
+                while ($t89 instanceof $TailCall) { $stack.room = $d; $t89 = $step($t89); }
+                if ($t89 === $UNWIND) { R.reify($proc$r, 16, new $S56($t80, $t82)); return $UNWIND; }
+                $r = $t89;
+                $pc = 16; continue;
+              case 16:
+                $t89 = $r;
+                $t90 = $t80;
+                return $tailCall($t90, [$t82, $t89]);
+              case 17:
+                $t52 = "$doubles";
+                $pc = 19; continue;
+              case 18:
+                $t52 = "$smalls";
+                $pc = 19; continue;
+              case 19:
+                $t53 = $t50;
+                if (typeof $t53 !== 'function') $notProc($t53);
+                $t54 = $t53[$RAW];
+                $stack.room = $d;
+                $t55 = $t54 === undefined ? ($t53[$PRIM] ? $t53($t52, number) : $foreign($t53, [$t52, number])) : $t54($t52, number);
+                while ($t55 instanceof $TailCall) { $stack.room = $d; $t55 = $step($t55); }
+                if ($t55 === $UNWIND) { R.reify($proc$r, 9, new $S50(intact, inexact_test, real_test, real_doubles, small_test, staying, number, form, name, params, doubles, smalls, reals, body)); return $UNWIND; }
+                $r = $t55;
+                $pc = 9; continue;
+              case 20:
+                $t66 = (C28.v ?? G28());
+                if (typeof $t66 !== 'function') $notProc($t66);
+                $t67 = $t66[$RAW];
+                $stack.room = $d;
+                $t68 = $t67 === undefined ? ($t66[$PRIM] ? $t66(body_statements) : $foreign($t66, [body_statements])) : $t67(body_statements);
+                while ($t68 instanceof $TailCall) { $stack.room = $d; $t68 = $step($t68); }
+                if ($t68 === $UNWIND) { R.reify($proc$r, 12, new $S53(intact, inexact_test, real_test, real_doubles, small_test, staying, label, leave, body_statements, form, params, doubles, smalls, reals)); return $UNWIND; }
+                $r = $t68;
                 $pc = 12; continue;
+              case 21:
+                $t65 = false;
+                $pc = 22; continue;
+              case 22:
+                note = $t65;
+                $t79 = $mk$fn78(doubles, body_statements, label, note);
+                _cwv0 = $t79;
+                $t80 = R.applyProcedure;
+                $t82 = $mk$fn81(form, doubles, real_doubles, smalls, params, staying, leave, label, note, inexact_test, small_test, real_test, reals, intact);
+                $t83 = R.valuesToList;
+                $t84 = _cwv0;
+                if (typeof $t84 !== 'function') $notProc($t84);
+                $t85 = $t84[$RAW];
+                $stack.room = $d;
+                $t86 = $t85 === undefined ? ($t84[$PRIM] ? $t84() : $foreign($t84, [])) : $t85();
+                while ($t86 instanceof $TailCall) { $stack.room = $d; $t86 = $step($t86); }
+                if ($t86 === $UNWIND) { R.reify($proc$r, 15, new $S55($t80, $t82, $t83)); return $UNWIND; }
+                $r = $t86;
+                $pc = 15; continue;
               case 23:
-                $t63 = false;
-                $pc = 24; continue;
+                $t71 = (C6.v ?? G6());
+                $t72 = (C7.v ?? G7());
+                if (typeof $t72 !== 'function') $notProc($t72);
+                $t73 = $t72[$RAW];
+                $stack.room = $d;
+                $t74 = $t73 === undefined ? ($t72[$PRIM] ? $t72(form) : $foreign($t72, [form])) : $t73(form);
+                while ($t74 instanceof $TailCall) { $stack.room = $d; $t74 = $step($t74); }
+                if ($t74 === $UNWIND) { R.reify($proc$r, 13, new $S54(intact, inexact_test, real_test, real_doubles, small_test, staying, label, leave, body_statements, $t71, form, params, doubles, smalls, reals)); return $UNWIND; }
+                $r = $t74;
+                $pc = 13; continue;
               case 24:
-                $t58 = $t63;
-                $pc = 21; continue;
+                $t70 = false;
+                $pc = 25; continue;
+              case 25:
+                $t65 = $t70;
+                $pc = 22; continue;
               default: throw new Error('$proc$r: bad resume point ' + $pc);
           }
         } }["emit-loop-copy!"];
@@ -64504,10 +65959,10 @@ export const LIBRARIES = {
         }
       },
       "return-count": {
-        params: ["statements_$3049"],
+        params: ["statements_$7696"],
         rest: null,
         constants: [intern("return"), intern("if"), intern("guarded"), intern("return"), intern("if"), intern("guarded"), {library: ["scheme","control"]}],
-        span: {"filename":"emit.scm","line":3298,"column":1,"endLine":3306,"endColumn":21},
+        span: {"filename":"emit.scm","line":3368,"column":1,"endLine":3376,"endColumn":21},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $add = R.add, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "fold")).v;
@@ -64737,10 +66192,10 @@ export const LIBRARIES = {
         }
       },
       "deferred-exits": {
-        params: ["statements_$3053","label_$3054","note_$3055"],
+        params: ["statements_$7700","label_$7701","note_$7702"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":3320,"column":1,"endLine":3322,"endColumn":42},
+        span: {"filename":"emit.scm","line":3390,"column":1,"endLine":3392,"endColumn":42},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "deferred-exits-in")).v;
@@ -64876,10 +66331,10 @@ export const LIBRARIES = {
         }
       },
       "deferred-exits-in": {
-        params: ["statements_$3058","label_$3059","note_$3060","found_$3061"],
+        params: ["statements_$7705","label_$7706","note_$7707","found_$7708"],
         rest: null,
         constants: [intern("return"), intern("break"), intern("break"), intern("if"), intern("if"), intern("if"), intern("guarded"), intern("guarded"), intern("guarded"), intern("return"), intern("break"), intern("break"), intern("if"), intern("guarded"), {library: ["scheme","control"]}],
-        span: {"filename":"emit.scm","line":3333,"column":1,"endLine":3358,"endColumn":61},
+        span: {"filename":"emit.scm","line":3403,"column":1,"endLine":3428,"endColumn":61},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "null?")).v;
@@ -65679,10 +67134,10 @@ export const LIBRARIES = {
         }
       },
       "exit-statements": {
-        params: ["note_$3074","returns_$3075"],
+        params: ["note_$7721","returns_$7722"],
         rest: null,
         constants: [intern("guarded"), intern("guarded")],
-        span: {"filename":"emit.scm","line":3368,"column":1,"endLine":3373,"endColumn":56},
+        span: {"filename":"emit.scm","line":3438,"column":1,"endLine":3443,"endColumn":56},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $add = R.add, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "null?")).v;
@@ -65877,10 +67332,10 @@ export const LIBRARIES = {
         }
       },
       "with-span-of": {
-        params: ["old_$3079","new_$3080"],
+        params: ["old_$7726","new_$7727"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":3381,"column":1,"endLine":3386,"endColumn":10},
+        span: {"filename":"emit.scm","line":3451,"column":1,"endLine":3456,"endColumn":10},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "statement-span")).v;
@@ -66021,10 +67476,10 @@ export const LIBRARIES = {
         }
       },
       "new-block!": {
-        params: ["form_$3083"],
+        params: ["form_$7730"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":3397,"column":1,"endLine":3400,"endColumn":8},
+        span: {"filename":"emit.scm","line":3467,"column":1,"endLine":3470,"endColumn":8},
         make: (R, E, K) => {
         const $add = R.add, $READS = R.RECORD_READS, $WRITES = R.RECORD_WRITES, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "form-block-count")).v;
@@ -66064,10 +67519,10 @@ export const LIBRARIES = {
         }
       },
       "switch-to!": {
-        params: ["form_$3085","n_$3086"],
+        params: ["form_$7732","n_$7733"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":3409,"column":1,"endLine":3413,"endColumn":28},
+        span: {"filename":"emit.scm","line":3479,"column":1,"endLine":3483,"endColumn":28},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $WRITES = R.RECORD_WRITES, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "set-form-blocks!")).v;
@@ -66154,10 +67609,10 @@ export const LIBRARIES = {
         }
       },
       "note-resume-site!": {
-        params: ["form_$3087","node_$3088","block_$3089"],
+        params: ["form_$7734","node_$7735","block_$7736"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":3423,"column":1,"endLine":3424,"endColumn":69},
+        span: {"filename":"emit.scm","line":3493,"column":1,"endLine":3494,"endColumn":69},
         make: (R, E, K) => {
         const $READS = R.RECORD_READS, $WRITES = R.RECORD_WRITES, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "set-form-sites!")).v;
@@ -66195,10 +67650,10 @@ export const LIBRARIES = {
         }
       },
       "resume-block!": {
-        params: ["form_$3090","node_$3091"],
+        params: ["form_$7737","node_$7738"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":3436,"column":1,"endLine":3438,"endColumn":26},
+        span: {"filename":"emit.scm","line":3506,"column":1,"endLine":3508,"endColumn":26},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "weak-table-ref")).v;
@@ -66269,10 +67724,10 @@ export const LIBRARIES = {
         }
       },
       "resume-after!": {
-        params: ["form_$3093","node_$3094","result_$3095"],
+        params: ["form_$7740","node_$7741","result_$7742"],
         rest: null,
         constants: [intern("spill"), intern("assign"), intern("goto"), intern("assign"), intern("spill"), intern("assign"), intern("goto"), intern("assign")],
-        span: {"filename":"emit.scm","line":3449,"column":1,"endLine":3456,"endColumn":56},
+        span: {"filename":"emit.scm","line":3519,"column":1,"endLine":3526,"endColumn":56},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "resume-block!")).v;
@@ -66614,10 +68069,10 @@ export const LIBRARIES = {
         }
       },
       "emit-twin-tail-if!": {
-        params: ["form_$3097","node_$3098"],
+        params: ["form_$7744","node_$7745"],
         rest: null,
         constants: [intern("branch"), intern("branch")],
-        span: {"filename":"emit.scm","line":3464,"column":1,"endLine":3472,"endColumn":43},
+        span: {"filename":"emit.scm","line":3534,"column":1,"endLine":3542,"endColumn":43},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "emit-value!")).v;
@@ -66883,10 +68338,10 @@ export const LIBRARIES = {
         }
       },
       "emit-twin-value-if!": {
-        params: ["form_$3102","node_$3103"],
+        params: ["form_$7749","node_$7750"],
         rest: null,
         constants: [intern("assign"), intern("goto"), intern("assign"), intern("goto"), intern("branch"), intern("branch")],
-        span: {"filename":"emit.scm","line":3483,"column":1,"endLine":3498,"endColumn":18},
+        span: {"filename":"emit.scm","line":3553,"column":1,"endLine":3568,"endColumn":18},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "emit-value!")).v;
@@ -67346,10 +68801,10 @@ export const LIBRARIES = {
         }
       },
       "arity-guard": {
-        params: ["ir_$3113"],
+        params: ["ir_$7760"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":3517,"column":1,"endLine":3525,"endColumn":57},
+        span: {"filename":"emit.scm","line":3587,"column":1,"endLine":3595,"endColumn":57},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $numEq = R.numEq, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "length")).v;
@@ -67622,10 +69077,10 @@ export const LIBRARIES = {
         }
       },
       "named-function": {
-        params: ["form_$3117","binding_$3118","key_$3119","header_$3120","body_$3121"],
+        params: ["form_$7764","binding_$7765","key_$7766","header_$7767","body_$7768"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":3553,"column":1,"endLine":3558,"endColumn":48},
+        span: {"filename":"emit.scm","line":3623,"column":1,"endLine":3628,"endColumn":48},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "string-append")).v;
@@ -67802,10 +69257,10 @@ export const LIBRARIES = {
         }
       },
       "in-procedure-scope": {
-        params: ["form_$3123","column_$3124","items_$3125"],
+        params: ["form_$7770","column_$7771","items_$7772"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":3568,"column":1,"endLine":3572,"endColumn":17},
+        span: {"filename":"emit.scm","line":3638,"column":1,"endLine":3642,"endColumn":17},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $MAKES = R.RECORD_MAKES, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "scope-of-node")).v;
@@ -67937,10 +69392,10 @@ export const LIBRARIES = {
         }
       },
       "in-enclosing-scopes": {
-        params: ["u_$3127","lam_$3128","items_$3129"],
+        params: ["u_$7774","lam_$7775","items_$7776"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":3584,"column":1,"endLine":3589,"endColumn":17},
+        span: {"filename":"emit.scm","line":3654,"column":1,"endLine":3659,"endColumn":17},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $MAKES = R.RECORD_MAKES, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "scope-of-node")).v;
@@ -68070,10 +69525,10 @@ export const LIBRARIES = {
         }
       },
       "local-binder": {
-        params: ["u_$3132","lam_$3133"],
+        params: ["u_$7779","lam_$7780"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":3599,"column":1,"endLine":3604,"endColumn":80},
+        span: {"filename":"emit.scm","line":3669,"column":1,"endLine":3674,"endColumn":80},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "function-names")).v;
@@ -68220,10 +69675,10 @@ export const LIBRARIES = {
         }
       },
       "with-entry-placed": {
-        params: ["items_$3138"],
+        params: ["items_$7785"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":3616,"column":1,"endLine":3618,"endColumn":60},
+        span: {"filename":"emit.scm","line":3686,"column":1,"endLine":3688,"endColumn":60},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "first-span")).v;
@@ -68302,10 +69757,10 @@ export const LIBRARIES = {
         }
       },
       "first-span": {
-        params: ["items_$3140"],
+        params: ["items_$7787"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":3625,"column":1,"endLine":3630,"endColumn":15},
+        span: {"filename":"emit.scm","line":3695,"column":1,"endLine":3700,"endColumn":15},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "any")).v;
@@ -68406,10 +69861,10 @@ export const LIBRARIES = {
         }
       },
       "place-until-span": {
-        params: ["items_$3142","span_$3143"],
+        params: ["items_$7789","span_$7790"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":3639,"column":1,"endLine":3652,"endColumn":103},
+        span: {"filename":"emit.scm","line":3709,"column":1,"endLine":3722,"endColumn":103},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "null?")).v;
@@ -68654,10 +70109,10 @@ export const LIBRARIES = {
         }
       },
       "group-items": {
-        params: ["item_$3148"],
+        params: ["item_$7795"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":3659,"column":1,"endLine":3662,"endColumn":43},
+        span: {"filename":"emit.scm","line":3729,"column":1,"endLine":3732,"endColumn":43},
         make: (R, E, K) => {
         const $vectorRef = R.vectorRef, $READS = R.RECORD_READS, $TESTS = R.RECORD_TESTS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "vector?")).v;
@@ -68717,10 +70172,10 @@ export const LIBRARIES = {
         }
       },
       "group-with-items": {
-        params: ["item_$3149","items_$3150"],
+        params: ["item_$7796","items_$7797"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":3670,"column":1,"endLine":3674,"endColumn":97},
+        span: {"filename":"emit.scm","line":3740,"column":1,"endLine":3744,"endColumn":97},
         make: (R, E, K) => {
         const $RAW = R.SCHEME_RAW_CALL, $vectorRef = R.vectorRef, $stack = R.stack, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $READS = R.RECORD_READS, $TESTS = R.RECORD_TESTS, $MAKES = R.RECORD_MAKES, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "vector?")).v;
@@ -68811,10 +70266,10 @@ export const LIBRARIES = {
         }
       },
       "fast-form": {
-        params: ["name_$3151","shown_$3152","ir_$3153","u_$3154","path_$3155"],
+        params: ["name_$7798","shown_$7799","ir_$7800","u_$7801","path_$7802"],
         rest: null,
         constants: [intern("fast"), intern("fast")],
-        span: {"filename":"emit.scm","line":3693,"column":1,"endLine":3731,"endColumn":91},
+        span: {"filename":"emit.scm","line":3763,"column":1,"endLine":3801,"endColumn":91},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "new-form")).v;
@@ -70186,10 +71641,10 @@ export const LIBRARIES = {
         }
       },
       "note-fast-sites!": {
-        params: ["form_$3172"],
+        params: ["form_$7819"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":3751,"column":1,"endLine":3768,"endColumn":46},
+        span: {"filename":"emit.scm","line":3821,"column":1,"endLine":3838,"endColumn":46},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $WRITES = R.RECORD_WRITES, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "form-ir")).v;
@@ -70741,10 +72196,10 @@ export const LIBRARIES = {
         }
       },
       "captured-by-frames": {
-        params: ["form_$3181"],
+        params: ["form_$7828"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":3788,"column":1,"endLine":3795,"endColumn":66},
+        span: {"filename":"emit.scm","line":3858,"column":1,"endLine":3865,"endColumn":66},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "string=?")).v;
@@ -71000,10 +72455,10 @@ export const LIBRARIES = {
         }
       },
       "unshared-temporary?": {
-        params: ["sym_$3185"],
+        params: ["sym_$7832"],
         rest: null,
         constants: [new Char(117), new Char(117)],
-        span: {"filename":"emit.scm","line":3803,"column":1,"endLine":3805,"endColumn":59},
+        span: {"filename":"emit.scm","line":3873,"column":1,"endLine":3875,"endColumn":59},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "symbol->string")).v;
@@ -71102,10 +72557,10 @@ export const LIBRARIES = {
         }
       },
       "check-temporaries!": {
-        params: ["form_$3187"],
+        params: ["form_$7834"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":3822,"column":1,"endLine":3828,"endColumn":50},
+        span: {"filename":"emit.scm","line":3892,"column":1,"endLine":3898,"endColumn":50},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $numEq = R.numEq, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "weak-table-ref")).v;
@@ -71274,10 +72729,10 @@ export const LIBRARIES = {
         }
       },
       "way-back": {
-        params: ["form_$3190","lam_$3191","proc_$3192","arguments_$3193"],
+        params: ["form_$7837","lam_$7838","proc_$7839","arguments_$7840"],
         rest: null,
         constants: [intern("fallback"), intern("$tailCall"), intern("fallback"), intern("$tailCall")],
-        span: {"filename":"emit.scm","line":3864,"column":1,"endLine":3876,"endColumn":32},
+        span: {"filename":"emit.scm","line":3934,"column":1,"endLine":3946,"endColumn":32},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $WRITES = R.RECORD_WRITES, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "lambda-core")).v;
@@ -71567,10 +73022,10 @@ export const LIBRARIES = {
         }
       },
       "way-back-frame": {
-        params: ["form_$3197","lam_$3198"],
+        params: ["form_$7844","lam_$7845"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":3889,"column":1,"endLine":3898,"endColumn":57},
+        span: {"filename":"emit.scm","line":3959,"column":1,"endLine":3968,"endColumn":57},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "plan-of")).v;
@@ -72069,10 +73524,10 @@ export const LIBRARIES = {
         }
       },
       "constants-read-within": {
-        params: ["lam_$3211"],
+        params: ["lam_$7858"],
         rest: null,
         constants: [intern("const")],
-        span: {"filename":"emit.scm","line":3905,"column":1,"endLine":3912,"endColumn":106},
+        span: {"filename":"emit.scm","line":3975,"column":1,"endLine":3982,"endColumn":106},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "append-map")).v;
@@ -72398,10 +73853,10 @@ export const LIBRARIES = {
         }
       },
       "binding-node?": {
-        params: ["node_$3218"],
+        params: ["node_$7865"],
         rest: null,
         constants: [new Cons(intern("lambda"), new Cons(intern("let"), new Cons(intern("letrec"), new Cons(intern("define"), null)))), new Cons(intern("lambda"), new Cons(intern("let"), new Cons(intern("letrec"), new Cons(intern("define"), null))))],
-        span: {"filename":"emit.scm","line":3919,"column":1,"endLine":3919,"endColumn":85},
+        span: {"filename":"emit.scm","line":3989,"column":1,"endLine":3989,"endColumn":85},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "memq")).v;
@@ -72460,10 +73915,10 @@ export const LIBRARIES = {
         }
       },
       "names-bound-by": {
-        params: ["node_$3219"],
+        params: ["node_$7866"],
         rest: null,
         constants: [intern("lambda"), intern("let"), intern("define"), intern("letrec"), intern("lambda"), intern("let"), intern("define"), intern("letrec"), {library: ["scheme","control"]}],
-        span: {"filename":"emit.scm","line":3926,"column":1,"endLine":3931,"endColumn":17},
+        span: {"filename":"emit.scm","line":3996,"column":1,"endLine":4001,"endColumn":17},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "car")).v;
@@ -72570,10 +74025,10 @@ export const LIBRARIES = {
         }
       },
       "twin-form": {
-        params: ["name_$3221","shown_$3222","ir_$3223","u_$3224","path_$3225"],
-        rest: "late_$3226",
+        params: ["name_$7868","shown_$7869","ir_$7870","u_$7871","path_$7872"],
+        rest: "late_$7873",
         constants: [intern("twin"), intern("twin")],
-        span: {"filename":"emit.scm","line":3963,"column":1,"endLine":4004,"endColumn":35},
+        span: {"filename":"emit.scm","line":4033,"column":1,"endLine":4074,"endColumn":35},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $add = R.add, $ge = R.ge, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $WRITES = R.RECORD_WRITES, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "new-form")).v;
@@ -73743,10 +75198,10 @@ export const LIBRARIES = {
         }
       },
       "form-frame": {
-        params: ["form_$3242","block_$3243"],
+        params: ["form_$7889","block_$7890"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":4012,"column":1,"endLine":4013,"endColumn":62},
+        span: {"filename":"emit.scm","line":4082,"column":1,"endLine":4083,"endColumn":62},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "assv")).v;
@@ -73812,10 +75267,10 @@ export const LIBRARIES = {
         }
       },
       "check-frames!": {
-        params: ["form_$3245","blocks_$3246","slots_$3247"],
+        params: ["form_$7892","blocks_$7893","slots_$7894"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":4028,"column":1,"endLine":4041,"endColumn":35},
+        span: {"filename":"emit.scm","line":4098,"column":1,"endLine":4111,"endColumn":35},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $vectorRef = R.vectorRef, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "live-in")).v;
@@ -74137,7 +75592,7 @@ export const LIBRARIES = {
         params: [],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":4057,"column":1,"endLine":4058,"endColumn":29},
+        span: {"filename":"emit.scm","line":4127,"column":1,"endLine":4128,"endColumn":29},
         make: (R, E, K) => {
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "frames-checked?")).v;
         const $proc = { "check-resumable-frames!": function () {
@@ -74159,10 +75614,10 @@ export const LIBRARIES = {
         }
       },
       "sort-blocks": {
-        params: ["name_$3255","blocks_$3256"],
+        params: ["name_$7902","blocks_$7903"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":4067,"column":1,"endLine":4076,"endColumn":16},
+        span: {"filename":"emit.scm","line":4137,"column":1,"endLine":4146,"endColumn":16},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $vectorSet = R.vectorSet, $ge = R.ge, $stack = R.stack, $flush = R.flush, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "make-vector")).v;
@@ -74403,10 +75858,10 @@ export const LIBRARIES = {
         }
       },
       "factory-for!": {
-        params: ["u_$3260","proc_$3261","path_$3262","lam_$3263"],
+        params: ["u_$7907","proc_$7908","path_$7909","lam_$7910"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":4093,"column":1,"endLine":4099,"endColumn":19},
+        span: {"filename":"emit.scm","line":4163,"column":1,"endLine":4169,"endColumn":19},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $WRITES = R.RECORD_WRITES, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "assq")).v;
@@ -74560,10 +76015,10 @@ export const LIBRARIES = {
         }
       },
       "render-factory": {
-        params: ["u_$3268","factory_$3269","proc_$3270","path_$3271","lam_$3272"],
+        params: ["u_$7915","factory_$7916","proc_$7917","path_$7918","lam_$7919"],
         rest: null,
         constants: [intern("$RAW"), intern("$PRIM"), intern("$RAW"), intern("$PRIM")],
-        span: {"filename":"emit.scm","line":4130,"column":1,"endLine":4158,"endColumn":72},
+        span: {"filename":"emit.scm","line":4200,"column":1,"endLine":4228,"endColumn":72},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $WRITES = R.RECORD_WRITES, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "unit-plan")).v;
@@ -75517,10 +76972,10 @@ export const LIBRARIES = {
         }
       },
       "runtime-prelude": {
-        params: ["used_$3286"],
+        params: ["used_$7933"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":4194,"column":1,"endLine":4202,"endColumn":31},
+        span: {"filename":"emit.scm","line":4264,"column":1,"endLine":4272,"endColumn":31},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "filter")).v;
@@ -75704,10 +77159,10 @@ export const LIBRARIES = {
         }
       },
       "generate-unit": {
-        params: ["ir_$3290","globals_$3291","library-globals_$3292","name_$3293","guarded_$3294"],
-        rest: "options_$3295",
+        params: ["ir_$7937","globals_$7938","library-globals_$7939","name_$7940","guarded_$7941"],
+        rest: "options_$7942",
         constants: [],
-        span: {"filename":"emit.scm","line":4240,"column":1,"endLine":4284,"endColumn":32},
+        span: {"filename":"emit.scm","line":4310,"column":1,"endLine":4354,"endColumn":32},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $WRITES = R.RECORD_WRITES, $MAKES = R.RECORD_MAKES, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "pair?")).v;
@@ -76968,10 +78423,10 @@ export const LIBRARIES = {
         }
       },
       "global-accessors": {
-        params: ["u_$3311"],
+        params: ["u_$7958"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":4294,"column":1,"endLine":4307,"endColumn":23},
+        span: {"filename":"emit.scm","line":4364,"column":1,"endLine":4377,"endColumn":23},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "append-map")).v;
@@ -77361,10 +78816,10 @@ export const LIBRARIES = {
         }
       },
       "late-stub": {
-        params: ["u_$3317","proc_$3318","shown_$3319","lam_$3320","path_$3321"],
+        params: ["u_$7964","proc_$7965","shown_$7966","lam_$7967","path_$7968"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":4375,"column":1,"endLine":4384,"endColumn":75},
+        span: {"filename":"emit.scm","line":4445,"column":1,"endLine":4454,"endColumn":75},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $WRITES = R.RECORD_WRITES, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "unit-late")).v;
@@ -77677,10 +79132,10 @@ export const LIBRARIES = {
         }
       },
       "late-declarations": {
-        params: ["u_$3326"],
+        params: ["u_$7973"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":4393,"column":1,"endLine":4400,"endColumn":97},
+        span: {"filename":"emit.scm","line":4463,"column":1,"endLine":4470,"endColumn":97},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "length")).v;
@@ -78005,10 +79460,10 @@ export const LIBRARIES = {
         }
       },
       "late-twin-code": {
-        params: ["late_$3329","index_$3330"],
+        params: ["late_$7976","index_$7977"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":4414,"column":1,"endLine":4437,"endColumn":76},
+        span: {"filename":"emit.scm","line":4484,"column":1,"endLine":4507,"endColumn":76},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $MAKES = R.RECORD_MAKES, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "late-unit-procedures")).v;
@@ -78720,10 +80175,10 @@ export const LIBRARIES = {
         }
       },
       "in-file-scope": {
-        params: ["u_$3341","items_$3342"],
+        params: ["u_$7988","items_$7989"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":4446,"column":1,"endLine":4450,"endColumn":17},
+        span: {"filename":"emit.scm","line":4516,"column":1,"endLine":4520,"endColumn":17},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $MAKES = R.RECORD_MAKES, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "unit-source-scopes")).v;
@@ -78815,7 +80270,7 @@ export const LIBRARIES = {
         }
       },
       "encode-vlq": {
-        params: ["n_$3345"],
+        params: ["n_$7992"],
         rest: null,
         constants: [],
         span: {"filename":"sourcemap.scm","line":40,"column":1,"endLine":41,"endColumn":60},
@@ -78890,7 +80345,7 @@ export const LIBRARIES = {
         }
       },
       "unsigned-vlq": {
-        params: ["n_$3346"],
+        params: ["n_$7993"],
         rest: null,
         constants: [],
         span: {"filename":"sourcemap.scm","line":51,"column":1,"endLine":56,"endColumn":78},
@@ -79050,7 +80505,7 @@ export const LIBRARIES = {
         }
       },
       "vlq": {
-        params: ["n_$3352"],
+        params: ["n_$7999"],
         rest: null,
         constants: [],
         span: {"filename":"sourcemap.scm","line":70,"column":1,"endLine":77,"endColumn":23},
@@ -79158,7 +80613,7 @@ export const LIBRARIES = {
         }
       },
       "url-path-special?": {
-        params: ["c_$3356"],
+        params: ["c_$8003"],
         rest: null,
         constants: [new Char(37), new Char(63), new Char(35), new Char(32), new Char(37), new Char(63), new Char(35), new Char(32), {library: ["scheme","control"]}],
         span: {"filename":"sourcemap.scm","line":85,"column":1,"endLine":86,"endColumn":49},
@@ -79241,7 +80696,7 @@ export const LIBRARIES = {
         }
       },
       "url-path-escape": {
-        params: ["text_$3358"],
+        params: ["text_$8005"],
         rest: null,
         constants: [new Char(37), new Char(63), new Char(35), new Char(32), {library: ["scheme","control"]}],
         span: {"filename":"sourcemap.scm","line":95,"column":1,"endLine":103,"endColumn":13},
@@ -79383,7 +80838,7 @@ export const LIBRARIES = {
         }
       },
       "span-file": {
-        params: ["span_$3361"],
+        params: ["span_$8008"],
         rest: null,
         constants: [],
         span: {"filename":"sourcemap.scm","line":115,"column":1,"endLine":117,"endColumn":66},
@@ -79476,8 +80931,8 @@ export const LIBRARIES = {
         }
       },
       "source-map": {
-        params: ["spans_$3363","offset_$3364","text-of_$3365"],
-        rest: "options_$3366",
+        params: ["spans_$8010","offset_$8011","text-of_$8012"],
+        rest: "options_$8013",
         constants: [new Char(59), new Char(59)],
         span: {"filename":"sourcemap.scm","line":153,"column":1,"endLine":217,"endColumn":71},
         make: (R, E, K) => {
@@ -80894,7 +82349,7 @@ export const LIBRARIES = {
         }
       },
       "source-map-url": {
-        params: ["json_$3399"],
+        params: ["json_$8046"],
         rest: null,
         constants: [],
         span: {"filename":"sourcemap.scm","line":225,"column":1,"endLine":226,"endColumn":81},
@@ -80950,7 +82405,7 @@ export const LIBRARIES = {
         }
       },
       "optional": {
-        params: ["options_$3400","n_$3401","default_$3402"],
+        params: ["options_$8047","n_$8048","default_$8049"],
         rest: null,
         constants: [],
         span: {"filename":"sourcemap.scm","line":236,"column":1,"endLine":237,"endColumn":60},
@@ -81013,7 +82468,7 @@ export const LIBRARIES = {
         }
       },
       "scopes-field": {
-        params: ["roots_$3403","ranges_$3404","offset_$3405"],
+        params: ["roots_$8050","ranges_$8051","offset_$8052"],
         rest: null,
         constants: [],
         span: {"filename":"sourcemap.scm","line":273,"column":1,"endLine":287,"endColumn":25},
@@ -81391,7 +82846,7 @@ export const LIBRARIES = {
         }
       },
       "indexed-names": {
-        params: ["items_$3421"],
+        params: ["items_$8068"],
         rest: null,
         constants: [],
         span: {"filename":"sourcemap.scm","line":298,"column":1,"endLine":304,"endColumn":81},
@@ -81627,7 +83082,7 @@ export const LIBRARIES = {
         }
       },
       "scope-numbers": {
-        params: ["roots_$3427"],
+        params: ["roots_$8074"],
         rest: null,
         constants: [],
         span: {"filename":"sourcemap.scm","line":313,"column":1,"endLine":321,"endColumn":14},
@@ -81860,7 +83315,7 @@ export const LIBRARIES = {
         }
       },
       "scope-items": {
-        params: ["scope_$3434","file?_$3435"],
+        params: ["scope_$8081","file?_$8082"],
         rest: null,
         constants: [intern("start"), intern("variables"), intern("end"), intern("start"), intern("variables"), intern("end")],
         span: {"filename":"sourcemap.scm","line":330,"column":1,"endLine":336,"endColumn":37},
@@ -82084,7 +83539,7 @@ export const LIBRARIES = {
         }
       },
       "range-items": {
-        params: ["range_$3437"],
+        params: ["range_$8084"],
         rest: null,
         constants: [intern("range-start"), intern("bindings"), intern("range-end"), intern("range-start"), intern("bindings"), intern("range-end")],
         span: {"filename":"sourcemap.scm","line":343,"column":1,"endLine":349,"endColumn":43},
@@ -82296,7 +83751,7 @@ export const LIBRARIES = {
         }
       },
       "item-names": {
-        params: ["item_$3438"],
+        params: ["item_$8085"],
         rest: null,
         constants: [intern("start"), intern("variables"), intern("bindings"), intern("start"), intern("variables"), intern("bindings"), {library: ["scheme","control"]}],
         span: {"filename":"sourcemap.scm","line":357,"column":1,"endLine":363,"endColumn":17},
@@ -82450,7 +83905,7 @@ export const LIBRARIES = {
         }
       },
       "preorder": {
-        params: ["scope_$3441"],
+        params: ["scope_$8088"],
         rest: null,
         constants: [],
         span: {"filename":"sourcemap.scm","line":371,"column":1,"endLine":372,"endColumn":70},
@@ -82512,7 +83967,7 @@ export const LIBRARIES = {
         }
       },
       "cursor-at-scope": {
-        params: ["at_$3442","position_$3443","name_$3444","kind_$3445"],
+        params: ["at_$8089","position_$8090","name_$8091","kind_$8092"],
         rest: null,
         constants: [],
         span: {"filename":"sourcemap.scm","line":401,"column":1,"endLine":402,"endColumn":113},
@@ -82558,7 +84013,7 @@ export const LIBRARIES = {
         }
       },
       "cursor-at-variable": {
-        params: ["at_$3446","variable_$3447"],
+        params: ["at_$8093","variable_$8094"],
         rest: null,
         constants: [],
         span: {"filename":"sourcemap.scm","line":410,"column":1,"endLine":412,"endColumn":73},
@@ -82614,7 +84069,7 @@ export const LIBRARIES = {
         }
       },
       "cursor-at-range": {
-        params: ["at_$3448","position_$3449","definition_$3450"],
+        params: ["at_$8095","position_$8096","definition_$8097"],
         rest: null,
         constants: [],
         span: {"filename":"sourcemap.scm","line":421,"column":1,"endLine":423,"endColumn":43},
@@ -82665,7 +84120,7 @@ export const LIBRARIES = {
         }
       },
       "scope-item-text": {
-        params: ["item_$3451","at_$3452","indices_$3453","numbers_$3454","offset_$3455"],
+        params: ["item_$8098","at_$8099","indices_$8100","numbers_$8101","offset_$8102"],
         rest: null,
         constants: [intern("start"), new Cons(0, 0), intern("variables"), intern("end"), intern("range-start"), intern("bindings"), intern("range-end"), intern("start"), new Cons(0, 0), intern("variables"), intern("end"), intern("range-start"), intern("bindings"), intern("range-end"), {library: ["scheme","control"]}],
         span: {"filename":"sourcemap.scm","line":435,"column":1,"endLine":470,"endColumn":69},
@@ -83666,7 +85121,7 @@ export const LIBRARIES = {
         }
       },
       "definition-text": {
-        params: ["definition_$3471","last_$3472"],
+        params: ["definition_$8118","last_$8119"],
         rest: null,
         constants: [],
         span: {"filename":"sourcemap.scm","line":480,"column":1,"endLine":485,"endColumn":59},
@@ -83814,7 +85269,7 @@ export const LIBRARIES = {
         }
       },
       "scope-start-text": {
-        params: ["scope_$3474","at_$3475","index-of_$3476"],
+        params: ["scope_$8121","at_$8122","index-of_$8123"],
         rest: null,
         constants: [],
         span: {"filename":"sourcemap.scm","line":494,"column":1,"endLine":504,"endColumn":84},
@@ -84190,7 +85645,7 @@ export const LIBRARIES = {
         }
       },
       "not-before": {
-        params: ["position_$3484","at_$3485"],
+        params: ["position_$8131","at_$8132"],
         rest: null,
         constants: [],
         span: {"filename":"sourcemap.scm","line":515,"column":1,"endLine":519,"endColumn":20},
@@ -84281,7 +85736,7 @@ export const LIBRARIES = {
         }
       },
       "scope-position-text": {
-        params: ["position_$3488","at_$3489"],
+        params: ["position_$8135","at_$8136"],
         rest: null,
         constants: [],
         span: {"filename":"sourcemap.scm","line":528,"column":1,"endLine":532,"endColumn":101},
@@ -84415,7 +85870,7 @@ export const LIBRARIES = {
         }
       },
       "range-position-text": {
-        params: ["position_$3492","at_$3493"],
+        params: ["position_$8139","at_$8140"],
         rest: null,
         constants: [],
         span: {"filename":"sourcemap.scm","line":542,"column":1,"endLine":547,"endColumn":56},
@@ -84531,7 +85986,7 @@ export const LIBRARIES = {
         }
       },
       "generated-position": {
-        params: ["position_$3496","offset_$3497"],
+        params: ["position_$8143","offset_$8144"],
         rest: null,
         constants: [],
         span: {"filename":"sourcemap.scm","line":556,"column":1,"endLine":557,"endColumn":51},
@@ -84569,8 +86024,8 @@ export const LIBRARIES = {
         }
       },
       "control-global-in": {
-        params: ["globals_$3498"],
-        rest: "library-globals_$3499",
+        params: ["globals_$8145"],
+        rest: "library-globals_$8146",
         constants: [],
         span: {"filename":"driver.scm","line":104,"column":1,"endLine":106,"endColumn":81},
         make: (R, E, K) => {
@@ -84624,7 +86079,7 @@ export const LIBRARIES = {
         }
       },
       "control-global-among": {
-        params: ["controls_$3500","globals_$3501","library-globals_$3502"],
+        params: ["controls_$8147","globals_$8148","library-globals_$8149"],
         rest: null,
         constants: [],
         span: {"filename":"driver.scm","line":117,"column":1,"endLine":119,"endColumn":87},
@@ -84708,8 +86163,8 @@ export const LIBRARIES = {
         }
       },
       "lowering-decline": {
-        params: ["lowered_$3505","decline-captures?_$3506"],
-        rest: "ordinary_$3507",
+        params: ["lowered_$8152","decline-captures?_$8153"],
+        rest: "ordinary_$8154",
         constants: [],
         span: {"filename":"driver.scm","line":144,"column":1,"endLine":154,"endColumn":16},
         make: (R, E, K) => {
@@ -84900,7 +86355,7 @@ export const LIBRARIES = {
         }
       },
       "subforms": {
-        params: ["form_$3510"],
+        params: ["form_$8157"],
         rest: null,
         constants: [intern("if"), intern("seq"), intern("lambda"), intern("let"), intern("letrec"), intern("set"), intern("define"), intern("app"), intern("if"), intern("seq"), intern("lambda"), intern("let"), intern("letrec"), intern("set"), intern("define"), intern("app"), {library: ["scheme","control"]}],
         span: {"filename":"driver.scm","line":171,"column":1,"endLine":180,"endColumn":17},
@@ -85272,7 +86727,7 @@ export const LIBRARIES = {
         }
       },
       "contains-kind?": {
-        params: ["tags_$3512","form_$3513"],
+        params: ["tags_$8159","form_$8160"],
         rest: null,
         constants: [],
         span: {"filename":"driver.scm","line":188,"column":1,"endLine":191,"endColumn":40},
@@ -85419,7 +86874,7 @@ export const LIBRARIES = {
         }
       },
       "makes-procedures-or-loops?": {
-        params: ["form_$3517"],
+        params: ["form_$8164"],
         rest: null,
         constants: [new Cons(intern("lambda"), new Cons(intern("letrec"), null)), new Cons(intern("lambda"), new Cons(intern("letrec"), null))],
         span: {"filename":"driver.scm","line":200,"column":1,"endLine":200,"endColumn":82},
@@ -85449,7 +86904,7 @@ export const LIBRARIES = {
         }
       },
       "contains-loop?": {
-        params: ["form_$3518"],
+        params: ["form_$8165"],
         rest: null,
         constants: [new Cons(intern("letrec"), null), new Cons(intern("letrec"), null)],
         span: {"filename":"driver.scm","line":207,"column":1,"endLine":207,"endColumn":63},
@@ -85479,7 +86934,7 @@ export const LIBRARIES = {
         }
       },
       "defines-at-top-level?": {
-        params: ["form_$3519"],
+        params: ["form_$8166"],
         rest: null,
         constants: [intern("define"), intern("seq"), intern("define"), intern("seq"), {library: ["scheme","control"]}],
         span: {"filename":"driver.scm","line":215,"column":1,"endLine":219,"endColumn":16},
@@ -85579,7 +87034,7 @@ export const LIBRARIES = {
         }
       },
       "procedure-definition?": {
-        params: ["form_$3521"],
+        params: ["form_$8168"],
         rest: null,
         constants: [intern("define"), intern("lambda"), intern("define"), intern("lambda")],
         span: {"filename":"driver.scm","line":226,"column":1,"endLine":227,"endColumn":75},
@@ -85682,7 +87137,7 @@ export const LIBRARIES = {
         }
       },
       "source-too-large": {
-        params: ["source_$3522"],
+        params: ["source_$8169"],
         rest: null,
         constants: [],
         span: {"filename":"driver.scm","line":254,"column":1,"endLine":259,"endColumn":83},
@@ -85795,7 +87250,7 @@ export const LIBRARIES = {
         }
       },
       "guarded-globals": {
-        params: ["globals_$3524","library-globals_$3525","env_$3526"],
+        params: ["globals_$8171","library-globals_$8172","env_$8173"],
         rest: null,
         constants: [],
         span: {"filename":"driver.scm","line":279,"column":1,"endLine":285,"endColumn":20},
@@ -85993,7 +87448,7 @@ export const LIBRARIES = {
         }
       },
       "fixed-primitives": {
-        params: ["guarded_$3530","library-globals_$3531","env_$3532","for-devtools?_$3533"],
+        params: ["guarded_$8177","library-globals_$8178","env_$8179","for-devtools?_$8180"],
         rest: null,
         constants: [],
         span: {"filename":"driver.scm","line":321,"column":1,"endLine":332,"endColumn":12},
@@ -86300,7 +87755,7 @@ export const LIBRARIES = {
         }
       },
       "assume-fixed!": {
-        params: ["fixed_$3540","library-globals_$3541","env_$3542"],
+        params: ["fixed_$8187","library-globals_$8188","env_$8189"],
         rest: null,
         constants: [],
         span: {"filename":"driver.scm","line":342,"column":1,"endLine":347,"endColumn":20},
@@ -86469,7 +87924,7 @@ export const LIBRARIES = {
         }
       },
       "global-value": {
-        params: ["g_$3545","library-globals_$3546","env_$3547"],
+        params: ["g_$8192","library-globals_$8193","env_$8194"],
         rest: null,
         constants: [],
         span: {"filename":"driver.scm","line":359,"column":1,"endLine":362,"endColumn":93},
@@ -86623,7 +88078,7 @@ export const LIBRARIES = {
         }
       },
       "debugger-stop-among": {
-        params: ["globals_$3550","value-of_$3551"],
+        params: ["globals_$8197","value-of_$8198"],
         rest: null,
         constants: [],
         span: {"filename":"driver.scm","line":374,"column":1,"endLine":378,"endColumn":18},
@@ -86731,7 +88186,7 @@ export const LIBRARIES = {
         }
       },
       "debugger-stop-decline": {
-        params: ["globals_$3554","value-of_$3555"],
+        params: ["globals_$8201","value-of_$8202"],
         rest: null,
         constants: [],
         span: {"filename":"driver.scm","line":394,"column":1,"endLine":396,"endColumn":105},
@@ -86817,7 +88272,7 @@ export const LIBRARIES = {
         }
       },
       "record-globals": {
-        params: ["globals_$3557","library-globals_$3558","env_$3559"],
+        params: ["globals_$8204","library-globals_$8205","env_$8206"],
         rest: null,
         constants: [],
         span: {"filename":"driver.scm","line":411,"column":1,"endLine":416,"endColumn":24},
@@ -86938,7 +88393,7 @@ export const LIBRARIES = {
         }
       },
       "emit-lowered": {
-        params: ["lowered_$3563","name_$3564","closure_$3565","env_$3566","span_$3567","for-devtools?_$3568","late?_$3569"],
+        params: ["lowered_$8210","name_$8211","closure_$8212","env_$8213","span_$8214","for-devtools?_$8215","late?_$8216"],
         rest: null,
         constants: [intern("fallback"), intern("fallback")],
         span: {"filename":"driver.scm","line":439,"column":1,"endLine":466,"endColumn":67},
@@ -87506,8 +88961,8 @@ export const LIBRARIES = {
         }
       },
       "lower-and-emit": {
-        params: ["node_$3595","name_$3596","closure_$3597","env_$3598","span_$3599","decline-captures?_$3600","for-devtools?_$3601","late?_$3602"],
-        rest: "ordinary_$3603",
+        params: ["node_$8242","name_$8243","closure_$8244","env_$8245","span_$8246","decline-captures?_$8247","for-devtools?_$8248","late?_$8249"],
+        rest: "ordinary_$8250",
         constants: [],
         span: {"filename":"driver.scm","line":558,"column":1,"endLine":566,"endColumn":76},
         make: (R, E, K) => {
@@ -87657,8 +89112,8 @@ export const LIBRARIES = {
         }
       },
       "generate-lambda": {
-        params: ["node_$3608","name_$3609","closure_$3610","env_$3611","span_$3612","decline-captures?_$3613"],
-        rest: "ordinary_$3614",
+        params: ["node_$8255","name_$8256","closure_$8257","env_$8258","span_$8259","decline-captures?_$8260"],
+        rest: "ordinary_$8261",
         constants: [],
         span: {"filename":"driver.scm","line":572,"column":1,"endLine":574,"endColumn":101},
         make: (R, E, K) => {
@@ -87704,7 +89159,7 @@ export const LIBRARIES = {
         }
       },
       "file-place": {
-        params: ["file_$3615"],
+        params: ["file_$8262"],
         rest: null,
         constants: [new Char(47)],
         span: {"filename":"driver.scm","line":583,"column":1,"endLine":587,"endColumn":73},
@@ -87843,7 +89298,7 @@ export const LIBRARIES = {
         }
       },
       "source-url": {
-        params: ["code_$3619"],
+        params: ["code_$8266"],
         rest: null,
         constants: [],
         span: {"filename":"driver.scm","line":598,"column":1,"endLine":606,"endColumn":103},
@@ -88086,7 +89541,7 @@ export const LIBRARIES = {
         }
       },
       "script-of": {
-        params: ["code_$3624"],
+        params: ["code_$8271"],
         rest: null,
         constants: [],
         span: {"filename":"driver.scm","line":623,"column":1,"endLine":628,"endColumn":97},
@@ -88265,7 +89720,7 @@ export const LIBRARIES = {
         }
       },
       "instantiate-generated": {
-        params: ["code_$3628"],
+        params: ["code_$8275"],
         rest: null,
         constants: [],
         span: {"filename":"driver.scm","line":636,"column":1,"endLine":643,"endColumn":66},
@@ -88456,7 +89911,7 @@ export const LIBRARIES = {
         }
       },
       "make-late-twin": {
-        params: ["late_$3632","index_$3633","env_$3634","factories_$3635"],
+        params: ["late_$8279","index_$8280","env_$8281","factories_$8282"],
         rest: null,
         constants: [],
         span: {"filename":"driver.scm","line":656,"column":1,"endLine":666,"endColumn":16},
@@ -88745,7 +90200,7 @@ export const LIBRARIES = {
         }
       },
       "compile-lambda": {
-        params: ["node_$3642","name_$3643","closure_$3644","env_$3645","span_$3646","decline-captures?_$3647","for-devtools?_$3648"],
+        params: ["node_$8289","name_$8290","closure_$8291","env_$8292","span_$8293","decline-captures?_$8294","for-devtools?_$8295"],
         rest: null,
         constants: [],
         span: {"filename":"driver.scm","line":675,"column":1,"endLine":680,"endColumn":75},
@@ -88845,7 +90300,7 @@ export const LIBRARIES = {
         }
       },
       "compile-definition": {
-        params: ["node_$3650","env_$3651","decline-captures?_$3652"],
+        params: ["node_$8297","env_$8298","decline-captures?_$8299"],
         rest: null,
         constants: [intern("define"), intern("lambda"), intern("define"), intern("lambda")],
         span: {"filename":"driver.scm","line":693,"column":1,"endLine":700,"endColumn":77},
@@ -89121,7 +90576,7 @@ export const LIBRARIES = {
         }
       },
       "expression-thunk": {
-        params: ["form_$3654"],
+        params: ["form_$8301"],
         rest: null,
         constants: [intern("lambda"), intern("lambda")],
         span: {"filename":"driver.scm","line":707,"column":1,"endLine":707,"endColumn":72},
@@ -89151,7 +90606,7 @@ export const LIBRARIES = {
         }
       },
       "compile-expression": {
-        params: ["node_$3655","env_$3656","name_$3657","decline-captures?_$3658"],
+        params: ["node_$8302","env_$8303","name_$8304","decline-captures?_$8305"],
         rest: null,
         constants: [],
         span: {"filename":"driver.scm","line":731,"column":1,"endLine":732,"endColumn":91},
@@ -89225,7 +90680,7 @@ export const LIBRARIES = {
         }
       },
       "compile-expression-form": {
-        params: ["form_$3659","env_$3660","span_$3661","name_$3662","decline-captures?_$3663"],
+        params: ["form_$8306","env_$8307","span_$8308","name_$8309","decline-captures?_$8310"],
         rest: null,
         constants: [],
         span: {"filename":"driver.scm","line":743,"column":1,"endLine":748,"endColumn":64},
@@ -89328,7 +90783,7 @@ export const LIBRARIES = {
         }
       },
       "compile-thunk": {
-        params: ["form_$3664","env_$3665","span_$3666","decline-captures?_$3667","for-devtools?_$3668"],
+        params: ["form_$8311","env_$8312","span_$8313","decline-captures?_$8314","for-devtools?_$8315"],
         rest: null,
         constants: [],
         span: {"filename":"driver.scm","line":761,"column":1,"endLine":762,"endColumn":100},
@@ -89382,7 +90837,7 @@ export const LIBRARIES = {
         }
       },
       "compile-closure": {
-        params: ["closure_$3669","name_$3670","decline-captures?_$3671","for-devtools?_$3672"],
+        params: ["closure_$8316","name_$8317","decline-captures?_$8318","for-devtools?_$8319"],
         rest: null,
         constants: [],
         span: {"filename":"driver.scm","line":774,"column":1,"endLine":778,"endColumn":61},
@@ -89511,7 +90966,7 @@ export const LIBRARIES = {
         }
       },
       "defined-within?": {
-        params: ["closure_$3673","env_$3674"],
+        params: ["closure_$8320","env_$8321"],
         rest: null,
         constants: [],
         span: {"filename":"driver.scm","line":792,"column":1,"endLine":794,"endColumn":73},
@@ -89608,7 +91063,7 @@ export const LIBRARIES = {
         }
       },
       "made-at-top-level?": {
-        params: ["closure_$3678"],
+        params: ["closure_$8325"],
         rest: null,
         constants: [],
         span: {"filename":"driver.scm","line":806,"column":1,"endLine":808,"endColumn":83},
@@ -89724,7 +91179,7 @@ export const LIBRARIES = {
         }
       },
       "environment-closures": {
-        params: ["env_$3681","own-only?_$3682"],
+        params: ["env_$8328","own-only?_$8329"],
         rest: null,
         constants: [],
         span: {"filename":"driver.scm","line":820,"column":1,"endLine":826,"endColumn":43},
@@ -89909,7 +91364,7 @@ export const LIBRARIES = {
         }
       },
       "generate-environment": {
-        params: ["env_$3686","own-only?_$3687","decline-captures?_$3688","strict?_$3689"],
+        params: ["env_$8333","own-only?_$8334","decline-captures?_$8335","strict?_$8336"],
         rest: null,
         constants: [],
         span: {"filename":"driver.scm","line":847,"column":1,"endLine":863,"endColumn":88},
@@ -90320,7 +91775,7 @@ export const LIBRARIES = {
         }
       },
       "compile-environment": {
-        params: ["env_$3697","strict?_$3698"],
+        params: ["env_$8344","strict?_$8345"],
         rest: null,
         constants: [],
         span: {"filename":"driver.scm","line":883,"column":1,"endLine":900,"endColumn":101},
@@ -90636,7 +92091,7 @@ export const LIBRARIES = {
         }
       },
       "run-top-level": {
-        params: ["node_$3707","env_$3708","interpreter_$3709","unsafe_$3710","decline-captures?_$3711"],
+        params: ["node_$8354","env_$8355","interpreter_$8356","unsafe_$8357","decline-captures?_$8358"],
         rest: null,
         constants: [intern("define"), intern("procedure"), intern("interpreted"), intern("expression"), intern("expression"), intern("define"), intern("procedure"), intern("interpreted"), intern("expression"), intern("expression")],
         span: {"filename":"driver.scm","line":956,"column":1,"endLine":984,"endColumn":108},
@@ -91297,7 +92752,7 @@ export const LIBRARIES = {
         }
       },
       "compile-program": {
-        params: ["nodes_$3719","env_$3720","interpreter_$3721","decline-captures?_$3722","strict?_$3723"],
+        params: ["nodes_$8366","env_$8367","interpreter_$8368","decline-captures?_$8369","strict?_$8370"],
         rest: null,
         constants: [intern("procedure"), intern("expression")],
         span: {"filename":"driver.scm","line":999,"column":1,"endLine":1015,"endColumn":67},
@@ -91739,7 +93194,7 @@ export const LIBRARIES = {
         }
       },
       "lambda-facts": {
-        params: ["node_$3734"],
+        params: ["node_$8381"],
         rest: null,
         constants: [],
         span: {"filename":"safety.scm","line":60,"column":1,"endLine":66,"endColumn":100},
@@ -91852,7 +93307,7 @@ export const LIBRARIES = {
         }
       },
       "closure-facts": {
-        params: ["closure_$3738","name_$3739"],
+        params: ["closure_$8385","name_$8386"],
         rest: null,
         constants: [],
         span: {"filename":"safety.scm","line":74,"column":1,"endLine":75,"endColumn":65},
@@ -91928,7 +93383,7 @@ export const LIBRARIES = {
         }
       },
       "environment-facts": {
-        params: ["env_$3740"],
+        params: ["env_$8387"],
         rest: null,
         constants: [],
         span: {"filename":"safety.scm","line":84,"column":1,"endLine":87,"endColumn":71},
@@ -92053,7 +93508,7 @@ export const LIBRARIES = {
         }
       },
       "unsafe-from-facts": {
-        params: ["local_$3743","external_$3744","strict?_$3745"],
+        params: ["local_$8390","external_$8391","strict?_$8392"],
         rest: null,
         constants: [],
         span: {"filename":"safety.scm","line":102,"column":1,"endLine":171,"endColumn":68},
@@ -93288,7 +94743,7 @@ export const LIBRARIES = {
         }
       },
       "unsafe-definitions": {
-        params: ["forms_$3777","env_$3778","strict?_$3779"],
+        params: ["forms_$8424","env_$8425","strict?_$8426"],
         rest: null,
         constants: [],
         span: {"filename":"safety.scm","line":181,"column":1,"endLine":189,"endColumn":14},
@@ -93488,7 +94943,7 @@ export const LIBRARIES = {
         }
       },
       "program-unsafe-definitions": {
-        params: ["nodes_$3782","env_$3783","strict?_$3784"],
+        params: ["nodes_$8429","env_$8430","strict?_$8431"],
         rest: null,
         constants: [],
         span: {"filename":"safety.scm","line":197,"column":1,"endLine":198,"endColumn":75},
@@ -93567,7 +95022,7 @@ export const LIBRARIES = {
         }
       },
       "unsafe-closures": {
-        params: ["closures_$3785","env_$3786","strict?_$3787"],
+        params: ["closures_$8432","env_$8433","strict?_$8434"],
         rest: null,
         constants: [],
         span: {"filename":"safety.scm","line":210,"column":1,"endLine":217,"endColumn":14},
@@ -93708,7 +95163,7 @@ export const LIBRARIES = {
         }
       },
       "compiled-when-bound?": {
-        params: ["body_$3790"],
+        params: ["body_$8437"],
         rest: null,
         constants: [],
         span: {"filename":"tier.scm","line":77,"column":1,"endLine":77,"endColumn":71},
@@ -93738,7 +95193,7 @@ export const LIBRARIES = {
         }
       },
       "make-tier": {
-        params: ["interpreter_$3791","env_$3792","prebuilt?_$3793","decline-captures?_$3794","outcomes_$3795","eager?_$3796"],
+        params: ["interpreter_$8438","env_$8439","prebuilt?_$8440","decline-captures?_$8441","outcomes_$8442","eager?_$8443"],
         rest: null,
         constants: [],
         span: {"filename":"tier.scm","line":186,"column":1,"endLine":199,"endColumn":17},
@@ -94037,7 +95492,7 @@ export const LIBRARIES = {
         }
       },
       "programs-own?": {
-        params: ["closure_$3807","env_$3808"],
+        params: ["closure_$8454","env_$8455"],
         rest: null,
         constants: [],
         span: {"filename":"tier.scm","line":209,"column":1,"endLine":213,"endColumn":91},
@@ -94165,7 +95620,7 @@ export const LIBRARIES = {
         }
       },
       "program-environment?": {
-        params: ["tier_$3812","env_$3813"],
+        params: ["tier_$8459","env_$8460"],
         rest: null,
         constants: [],
         span: {"filename":"tier.scm","line":224,"column":1,"endLine":226,"endColumn":72},
@@ -94263,7 +95718,7 @@ export const LIBRARIES = {
         }
       },
       "tier-manages?": {
-        params: ["tier_$3815","env_$3816"],
+        params: ["tier_$8462","env_$8463"],
         rest: null,
         constants: [],
         span: {"filename":"tier.scm","line":236,"column":1,"endLine":240,"endColumn":73},
@@ -94387,7 +95842,7 @@ export const LIBRARIES = {
         }
       },
       "tier-deferring?": {
-        params: ["tier_$3819"],
+        params: ["tier_$8466"],
         rest: null,
         constants: [],
         span: {"filename":"tier.scm","line":248,"column":1,"endLine":249,"endColumn":64},
@@ -94456,7 +95911,7 @@ export const LIBRARIES = {
         }
       },
       "tier-bound!": {
-        params: ["tier_$3821","name_$3822","closure_$3823","env_$3824"],
+        params: ["tier_$8468","name_$8469","closure_$8470","env_$8471"],
         rest: null,
         constants: [],
         span: {"filename":"tier.scm","line":261,"column":1,"endLine":269,"endColumn":65},
@@ -94706,7 +96161,7 @@ export const LIBRARIES = {
         }
       },
       "tier-due!": {
-        params: ["tier_$3826","closure_$3827"],
+        params: ["tier_$8473","closure_$8474"],
         rest: null,
         constants: [],
         span: {"filename":"tier.scm","line":277,"column":1,"endLine":280,"endColumn":37},
@@ -94769,7 +96224,7 @@ export const LIBRARIES = {
         }
       },
       "tier-compile-eagerly!": {
-        params: ["tier_$3828","eager?_$3829"],
+        params: ["tier_$8475","eager?_$8476"],
         rest: null,
         constants: [],
         span: {"filename":"tier.scm","line":292,"column":1,"endLine":299,"endColumn":56},
@@ -94964,7 +96419,7 @@ export const LIBRARIES = {
         }
       },
       "tier-compile!": {
-        params: ["tier_$3832","closure_$3833"],
+        params: ["tier_$8479","closure_$8480"],
         rest: null,
         constants: [],
         span: {"filename":"tier.scm","line":309,"column":1,"endLine":323,"endColumn":47},
@@ -95302,7 +96757,7 @@ export const LIBRARIES = {
         }
       },
       "outermost-environment": {
-        params: ["env_$3838"],
+        params: ["env_$8485"],
         rest: null,
         constants: [],
         span: {"filename":"tier.scm","line":331,"column":1,"endLine":333,"endColumn":53},
@@ -95368,7 +96823,7 @@ export const LIBRARIES = {
         }
       },
       "compile-unnamed!": {
-        params: ["tier_$3840","closure_$3841"],
+        params: ["tier_$8487","closure_$8488"],
         rest: null,
         constants: [],
         span: {"filename":"tier.scm","line":343,"column":1,"endLine":350,"endColumn":119},
@@ -95587,7 +97042,7 @@ export const LIBRARIES = {
         }
       },
       "compile-waiting": {
-        params: ["tier_$3846","closure_$3847","name_$3848","env_$3849"],
+        params: ["tier_$8493","closure_$8494","name_$8495","env_$8496"],
         rest: null,
         constants: [],
         span: {"filename":"tier.scm","line":359,"column":1,"endLine":364,"endColumn":92},
@@ -95753,7 +97208,7 @@ export const LIBRARIES = {
         }
       },
       "install-compiled!": {
-        params: ["tier_$3851","closure_$3852","procedure_$3853","name_$3854","env_$3855"],
+        params: ["tier_$8498","closure_$8499","procedure_$8500","name_$8501","env_$8502"],
         rest: null,
         constants: [],
         span: {"filename":"tier.scm","line":376,"column":1,"endLine":378,"endColumn":75},
@@ -95839,7 +97294,7 @@ export const LIBRARIES = {
         }
       },
       "tier-top-level-procedure": {
-        params: ["tier_$3856","node_$3857","env_$3858"],
+        params: ["tier_$8503","node_$8504","env_$8505"],
         rest: null,
         constants: [intern("define"), intern("lambda"), intern("define"), intern("lambda")],
         span: {"filename":"tier.scm","line":401,"column":1,"endLine":421,"endColumn":50},
@@ -96336,7 +97791,7 @@ export const LIBRARIES = {
         }
       },
       "re-entered?": {
-        params: ["saved_$3861","resumed_$3862"],
+        params: ["saved_$8508","resumed_$8509"],
         rest: null,
         constants: [],
         span: {"filename":"tier.scm","line":467,"column":1,"endLine":468,"endColumn":75},
@@ -96384,7 +97839,7 @@ export const LIBRARIES = {
         }
       },
       "next-resume-to-ask": {
-        params: ["saved_$3863","resumed_$3864"],
+        params: ["saved_$8510","resumed_$8511"],
         rest: null,
         constants: [],
         span: {"filename":"tier.scm","line":478,"column":1,"endLine":479,"endColumn":63},
@@ -96458,7 +97913,7 @@ export const LIBRARIES = {
         }
       },
       "note-resume": {
-        params: ["twin_$3865","saved_$3866","resumed_$3867"],
+        params: ["twin_$8512","saved_$8513","resumed_$8514"],
         rest: null,
         constants: [],
         span: {"filename":"tier.scm","line":498,"column":1,"endLine":501,"endColumn":43},
@@ -96546,7 +98001,7 @@ export const LIBRARIES = {
       {procedure: "scope-declare!"},
       {procedure: "scope-lookup"},
       {procedure: "scope-has?"},
-      {core: "[\"l\",\"define\",\"scope-callable?\",[\"l\",\"lambda\",[\"l\",\"scope_$1601\",\"name_$1602\"],false,[\"s\",\"scope-callable?\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"hit_$1603\"],false,[\"s\",\"let\"],[\"l\",\"if\",[\"l\",\"var\",\"hit_$1603\"],[\"l\",\"app\",[\"l\",\"var\",\"eq?\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"cdr\"],[\"l\",[\"l\",\"var\",\"hit_$1603\"]]],[\"l\",\"lit\",true]]],[\"l\",\"lit\",false]],[\"l\",\"hit\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"scope-lookup\"],[\"l\",[\"l\",\"var\",\"scope_$1601\"],[\"l\",\"var\",\"name_$1602\"]]]]],[\"l\",\"scope\",\"name\"],false]]"},
+      {core: "[\"l\",\"define\",\"scope-callable?\",[\"l\",\"lambda\",[\"l\",\"scope_$6217\",\"name_$6218\"],false,[\"s\",\"scope-callable?\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"hit_$6219\"],false,[\"s\",\"let\"],[\"l\",\"if\",[\"l\",\"var\",\"hit_$6219\"],[\"l\",\"app\",[\"l\",\"var\",\"eq?\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"cdr\"],[\"l\",[\"l\",\"var\",\"hit_$6219\"]]],[\"l\",\"lit\",true]]],[\"l\",\"lit\",false]],[\"l\",\"hit\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"scope-lookup\"],[\"l\",[\"l\",\"var\",\"scope_$6217\"],[\"l\",\"var\",\"name_$6218\"]]]]],[\"l\",\"scope\",\"name\"],false]]"},
       {procedure: "assigned-names"},
       {procedure: "assigned-names-in"},
       {procedure: "constant-binding"},
@@ -96643,28 +98098,28 @@ export const LIBRARIES = {
       {procedure: "self-bindings"},
       {procedure: "filter-pairs"},
       {procedure: "factory-parameters"},
-      {core: "[\"l\",\"define\",\"inexact-literal\",[\"l\",\"lambda\",[\"l\",\"node_$1938\"],false,[\"s\",\"inexact-literal\"],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"eq?\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"node_$1938\"]]],[\"l\",\"lit\",\"const\"]]],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"v_$1939\"],false,[\"s\",\"let\"],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"real?\"],[\"l\",[\"l\",\"var\",\"v_$1939\"]]],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"inexact?\"],[\"l\",[\"l\",\"var\",\"v_$1939\"]]],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"lit\",[\"s\",\"(\"]],[\"l\",\"app\",[\"l\",\"var\",\"js-number\"],[\"l\",[\"l\",\"var\",\"v_$1939\"]]],[\"l\",\"lit\",[\"s\",\")\"]]]],[\"l\",\"lit\",false]],[\"l\",\"lit\",false]],[\"l\",\"v\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"cadr\"],[\"l\",[\"l\",\"var\",\"node_$1938\"]]]]],[\"l\",\"lit\",false]],[\"l\",\"node\"],false]]"},
+      {core: "[\"l\",\"define\",\"inexact-literal\",[\"l\",\"lambda\",[\"l\",\"node_$6554\"],false,[\"s\",\"inexact-literal\"],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"eq?\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"node_$6554\"]]],[\"l\",\"lit\",\"const\"]]],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"v_$6555\"],false,[\"s\",\"let\"],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"real?\"],[\"l\",[\"l\",\"var\",\"v_$6555\"]]],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"inexact?\"],[\"l\",[\"l\",\"var\",\"v_$6555\"]]],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"lit\",[\"s\",\"(\"]],[\"l\",\"app\",[\"l\",\"var\",\"js-number\"],[\"l\",[\"l\",\"var\",\"v_$6555\"]]],[\"l\",\"lit\",[\"s\",\")\"]]]],[\"l\",\"lit\",false]],[\"l\",\"lit\",false]],[\"l\",\"v\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"cadr\"],[\"l\",[\"l\",\"var\",\"node_$6554\"]]]]],[\"l\",\"lit\",false]],[\"l\",\"node\"],false]]"},
       {procedure: "all-of"},
-      {core: "[\"l\",\"define\",\"against-inexact-constant\",[\"l\",\"lambda\",[\"l\",\"ops_$1943\",\"nodes_$1944\",\"op_$1945\",\"helper_$1946\",\"finish_$1947\"],false,[\"s\",\"against-inexact-constant\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"ka_$1948\"],false,[\"s\",\"let\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"kb_$1949\"],false,[\"s\",\"let\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"on_$1950\"],false,[\"s\",\"let\"],[\"l\",\"app\",[\"l\",\"lambda\",null,false,[\"s\",\"let\"],[\"l\",\"if\",[\"l\",\"if\",[\"l\",\"var\",\"ka_$1948\"],[\"l\",\"var\",\"kb_$1949\"],[\"l\",\"lit\",false]],[\"l\",\"app\",[\"l\",\"var\",\"on_$1950\"],[\"l\",[\"l\",\"var\",\"ka_$1948\"],[\"l\",\"var\",\"kb_$1949\"]]],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"x_$1955\",\"on-x_$1956\"],false,[\"s\",\"let\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"lit\",[\"s\",\"(typeof \"]],[\"l\",\"var\",\"x_$1955\"],[\"l\",\"lit\",[\"s\",\" === 'number' ? \"]],[\"l\",\"app\",[\"l\",\"var\",\"on-x_$1956\"],[\"l\",[\"l\",\"var\",\"x_$1955\"]]],[\"l\",\"lit\",[\"s\",\" : \"]],[\"l\",\"var\",\"x_$1955\"],[\"l\",\"lit\",[\"s\",\" instanceof R.Flonum ? \"]],[\"l\",\"app\",[\"l\",\"var\",\"on-x_$1956\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"var\",\"x_$1955\"],[\"l\",\"lit\",[\"s\",\".value\"]]]]]],[\"l\",\"lit\",[\"s\",\" : \"]],[\"l\",\"var\",\"helper_$1946\"],[\"l\",\"lit\",[\"s\",\"(\"]],[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$1943\"]]],[\"l\",\"lit\",[\"s\",\", \"]],[\"l\",\"app\",[\"l\",\"var\",\"cadr\"],[\"l\",[\"l\",\"var\",\"ops_$1943\"]]],[\"l\",\"lit\",[\"s\",\"))\"]]]],[\"l\",\"x\",\"on-x\"],false],[\"l\",[\"l\",\"if\",[\"l\",\"var\",\"ka_$1948\"],[\"l\",\"app\",[\"l\",\"var\",\"cadr\"],[\"l\",[\"l\",\"var\",\"ops_$1943\"]]],[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$1943\"]]]],[\"l\",\"lambda\",[\"l\",\"v_$1957\"],false,[\"s\",\"anonymous\"],[\"l\",\"if\",[\"l\",\"var\",\"ka_$1948\"],[\"l\",\"app\",[\"l\",\"var\",\"on_$1950\"],[\"l\",[\"l\",\"var\",\"ka_$1948\"],[\"l\",\"var\",\"v_$1957\"]]],[\"l\",\"app\",[\"l\",\"var\",\"on_$1950\"],[\"l\",[\"l\",\"var\",\"v_$1957\"],[\"l\",\"var\",\"kb_$1949\"]]]],[\"l\",\"v\"],false]]]],null,false],null],[\"l\",\"on\"],false],[\"l\",[\"l\",\"lambda\",[\"l\",\"a_$1951\",\"b_$1952\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"finish_$1947\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"x_$1953\"],false,[\"s\",\"let\"],[\"l\",\"if\",[\"l\",\"var\",\"x_$1953\"],[\"l\",\"var\",\"x_$1953\"],[\"l\",\"var\",\"a_$1951\"]],[\"l\",\"x\"],false],[\"l\",[\"l\",\"var\",\"ka_$1948\"]]],[\"l\",\"lit\",[\"s\",\" \"]],[\"l\",\"var\",\"op_$1945\"],[\"l\",\"lit\",[\"s\",\" \"]],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"x_$1954\"],false,[\"s\",\"let\"],[\"l\",\"if\",[\"l\",\"var\",\"x_$1954\"],[\"l\",\"var\",\"x_$1954\"],[\"l\",\"var\",\"b_$1952\"]],[\"l\",\"x\"],false],[\"l\",[\"l\",\"var\",\"kb_$1949\"]]]]]]],[\"l\",\"a\",\"b\"],false]]],[\"l\",\"kb\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"inexact-literal\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"cadr\"],[\"l\",[\"l\",\"var\",\"nodes_$1944\"]]]]]]],[\"l\",\"ka\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"inexact-literal\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"nodes_$1944\"]]]]]]],[\"l\",\"ops\",\"nodes\",\"op\",\"helper\",\"finish\"],false]]"},
-      {core: "[\"l\",\"define\",\"inexact-constant-operand?\",[\"l\",\"lambda\",[\"l\",\"nodes_$1958\"],false,[\"s\",\"inexact-constant-operand?\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"x_$1959\"],false,[\"s\",\"let\"],[\"l\",\"if\",[\"l\",\"var\",\"x_$1959\"],[\"l\",\"var\",\"x_$1959\"],[\"l\",\"app\",[\"l\",\"var\",\"inexact-literal\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"cadr\"],[\"l\",[\"l\",\"var\",\"nodes_$1958\"]]]]]],[\"l\",\"x\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"inexact-literal\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"nodes_$1958\"]]]]]]],[\"l\",\"nodes\"],false]]"},
-      {core: "[\"l\",\"define\",\"numeric-arithmetic\",[\"l\",\"lambda\",[\"l\",\"name_$1960\",\"op_$1961\",\"local_$1962\"],false,[\"s\",\"numeric-arithmetic\"],[\"l\",\"app\",[\"l\",\"var\",\"list\"],[\"l\",[\"l\",\"var\",\"name_$1960\"],[\"l\",\"lit\",2],[\"l\",\"lambda\",[\"l\",\"ops_$1963\"],false,[\"s\",\"anonymous\"],[\"l\",\"lit\",false],[\"l\",\"ops\"],false],[\"l\",\"app\",[\"l\",\"var\",\"cons\"],[\"l\",[\"l\",\"var\",\"local_$1962\"],[\"l\",\"lambda\",[\"l\",\"ops_$1964\",\"helper_$1965\",\"nodes_$1966\"],false,[\"s\",\"anonymous\"],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"inexact-constant-operand?\"],[\"l\",[\"l\",\"var\",\"nodes_$1966\"]]],[\"l\",\"app\",[\"l\",\"var\",\"against-inexact-constant\"],[\"l\",[\"l\",\"var\",\"ops_$1964\"],[\"l\",\"var\",\"nodes_$1966\"],[\"l\",\"var\",\"op_$1961\"],[\"l\",\"var\",\"helper_$1965\"],[\"l\",\"lambda\",[\"l\",\"e_$1967\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"lit\",[\"s\",\"R.inexactReal(\"]],[\"l\",\"var\",\"e_$1967\"],[\"l\",\"lit\",[\"s\",\")\"]]]],[\"l\",\"e\"],false]]],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"a_$1968\"],false,[\"s\",\"let\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"b_$1969\"],false,[\"s\",\"let\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"r_$1970\"],false,[\"s\",\"let\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"general_$1971\"],false,[\"s\",\"let\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"small_$1972\"],false,[\"s\",\"let\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"otherwise_$1973\"],false,[\"s\",\"let\"],[\"l\",\"app\",[\"l\",\"lambda\",null,false,[\"s\",\"let\"],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"eq?\"],[\"l\",[\"l\",\"var\",\"small_$1972\"],[\"l\",\"lit\",\"always\"]]],[\"l\",\"var\",\"r_$1970\"],[\"l\",\"if\",[\"l\",\"var\",\"small_$1972\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"lit\",[\"s\",\"((\"]],[\"l\",\"var\",\"small_$1972\"],[\"l\",\"lit\",[\"s\",\") || (\"]],[\"l\",\"var\",\"general_$1971\"],[\"l\",\"lit\",[\"s\",\"))\"]],[\"l\",\"var\",\"otherwise_$1973\"]]],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"lit\",[\"s\",\"(\"]],[\"l\",\"var\",\"general_$1971\"],[\"l\",\"lit\",[\"s\",\")\"]],[\"l\",\"var\",\"otherwise_$1973\"]]]]],null,false],null],[\"l\",\"otherwise\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"lit\",[\"s\",\" ? \"]],[\"l\",\"var\",\"r_$1970\"],[\"l\",\"lit\",[\"s\",\" : \"]],[\"l\",\"var\",\"helper_$1965\"],[\"l\",\"lit\",[\"s\",\"(\"]],[\"l\",\"var\",\"a_$1968\"],[\"l\",\"lit\",[\"s\",\", \"]],[\"l\",\"var\",\"b_$1969\"],[\"l\",\"lit\",[\"s\",\")\"]]]]]],[\"l\",\"small\"],false],[\"l\",[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"member\"],[\"l\",[\"l\",\"var\",\"op_$1961\"],[\"l\",\"lit\",[\"l\",[\"s\",\"+\"],[\"s\",\"-\"]]]]],[\"l\",\"app\",[\"l\",\"var\",\"small-integers-test\"],[\"l\",[\"l\",\"var\",\"ops_$1964\"],[\"l\",\"var\",\"nodes_$1966\"]]],[\"l\",\"lit\",false]]]],[\"l\",\"general\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"general-arithmetic-test\"],[\"l\",[\"l\",\"var\",\"op_$1961\"],[\"l\",\"var\",\"ops_$1964\"],[\"l\",\"var\",\"nodes_$1966\"],[\"l\",\"var\",\"r_$1970\"]]]]],[\"l\",\"r\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"lit\",[\"s\",\"(\"]],[\"l\",\"var\",\"a_$1968\"],[\"l\",\"lit\",[\"s\",\" \"]],[\"l\",\"var\",\"op_$1961\"],[\"l\",\"lit\",[\"s\",\" \"]],[\"l\",\"var\",\"b_$1969\"],[\"l\",\"lit\",[\"s\",\")\"]]]]]],[\"l\",\"b\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"cadr\"],[\"l\",[\"l\",\"var\",\"ops_$1964\"]]]]],[\"l\",\"a\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$1964\"]]]]]],[\"l\",\"ops\",\"helper\",\"nodes\"],false]]]]],[\"l\",\"name\",\"op\",\"local\"],false]]"},
-      {core: "[\"l\",\"define\",\"general-arithmetic-test\",[\"l\",\"lambda\",[\"l\",\"op_$1974\",\"ops_$1975\",\"nodes_$1976\",\"r_$1977\"],false,[\"s\",\"general-arithmetic-test\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"variable_$1978\"],false,[\"s\",\"let\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"numbers_$1981\"],false,[\"s\",\"let\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"integers_$1983\"],false,[\"s\",\"let\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"exact_$1985\"],false,[\"s\",\"let\"],[\"l\",\"app\",[\"l\",\"lambda\",null,false,[\"s\",\"let\"],[\"l\",\"app\",[\"l\",\"var\",\"all-of\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"append\"],[\"l\",[\"l\",\"var\",\"numbers_$1981\"],[\"l\",\"app\",[\"l\",\"var\",\"list\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"lit\",[\"s\",\"(!Number.isInteger(\"]],[\"l\",\"var\",\"r_$1977\"],[\"l\",\"lit\",[\"s\",\") || (\"]],[\"l\",\"var\",\"exact_$1985\"],[\"l\",\"lit\",[\"s\",\"))\"]]]]]]]]]],null,false],null],[\"l\",\"exact\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"all-of\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"append\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"list\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"lit\",[\"s\",\"Number.isSafeInteger(\"]],[\"l\",\"var\",\"r_$1977\"],[\"l\",\"lit\",[\"s\",\")\"]]]]]],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"string=?\"],[\"l\",[\"l\",\"var\",\"op_$1974\"],[\"l\",\"lit\",[\"s\",\"*\"]]]],[\"l\",\"app\",[\"l\",\"var\",\"list\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"var\",\"r_$1977\"],[\"l\",\"lit\",[\"s\",\" !== 0\"]]]]]],[\"l\",\"lit\",null]],[\"l\",\"var\",\"integers_$1983\"]]]]]]],[\"l\",\"integers\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"map\"],[\"l\",[\"l\",\"lambda\",[\"l\",\"x_$1984\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"lit\",[\"s\",\"Number.isInteger(\"]],[\"l\",\"var\",\"x_$1984\"],[\"l\",\"lit\",[\"s\",\")\"]]]],[\"l\",\"x\"],false],[\"l\",\"var\",\"variable_$1978\"]]]]],[\"l\",\"numbers\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"map\"],[\"l\",[\"l\",\"lambda\",[\"l\",\"x_$1982\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"lit\",[\"s\",\"typeof \"]],[\"l\",\"var\",\"x_$1982\"],[\"l\",\"lit\",[\"s\",\" === 'number'\"]]]],[\"l\",\"x\"],false],[\"l\",\"var\",\"variable_$1978\"]]]]],[\"l\",\"variable\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"filter-map\"],[\"l\",[\"l\",\"lambda\",[\"l\",\"op_$1979\",\"node_$1980\"],false,[\"s\",\"anonymous\"],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"not\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"safe-integer-constant?\"],[\"l\",[\"l\",\"var\",\"node_$1980\"]]]]],[\"l\",\"var\",\"op_$1979\"],[\"l\",\"lit\",false]],[\"l\",\"op\",\"node\"],false],[\"l\",\"var\",\"ops_$1975\"],[\"l\",\"var\",\"nodes_$1976\"]]]]],[\"l\",\"op\",\"ops\",\"nodes\",\"r\"],false]]"},
-      {core: "[\"l\",\"define\",\"safe-integer-constant?\",[\"l\",\"lambda\",[\"l\",\"node_$1986\"],false,[\"s\",\"safe-integer-constant?\"],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"eq?\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"node_$1986\"]]],[\"l\",\"lit\",\"const\"]]],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"exact-integer?\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"cadr\"],[\"l\",[\"l\",\"var\",\"node_$1986\"]]]]],[\"l\",\"app\",[\"l\",\"var\",\"<=\"],[\"l\",[\"l\",\"lit\",-9007199254740991],[\"l\",\"app\",[\"l\",\"var\",\"cadr\"],[\"l\",[\"l\",\"var\",\"node_$1986\"]]],[\"l\",\"lit\",9007199254740991]]],[\"l\",\"lit\",false]],[\"l\",\"lit\",false]],[\"l\",\"node\"],false]]"},
-      {core: "[\"l\",\"define\",\"small-integers-test\",[\"l\",\"lambda\",[\"l\",\"ops_$1987\",\"nodes_$1988\"],false,[\"s\",\"small-integers-test\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"tests_$1989\"],false,[\"s\",\"let\"],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"memq\"],[\"l\",[\"l\",\"lit\",false],[\"l\",\"var\",\"tests_$1989\"]]],[\"l\",\"lit\",false],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"every\"],[\"l\",[\"l\",\"lambda\",[\"l\",\"t_$1993\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"eq?\"],[\"l\",[\"l\",\"var\",\"t_$1993\"],[\"l\",\"lit\",\"always\"]]],[\"l\",\"t\"],false],[\"l\",\"var\",\"tests_$1989\"]]],[\"l\",\"lit\",\"always\"],[\"l\",\"app\",[\"l\",\"var\",\"all-of\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"remove\"],[\"l\",[\"l\",\"lambda\",[\"l\",\"t_$1994\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"eq?\"],[\"l\",[\"l\",\"var\",\"t_$1994\"],[\"l\",\"lit\",\"always\"]]],[\"l\",\"t\"],false],[\"l\",\"var\",\"tests_$1989\"]]]]]]],[\"l\",\"tests\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"map\"],[\"l\",[\"l\",\"lambda\",[\"l\",\"op_$1990\",\"node_$1991\"],false,[\"s\",\"anonymous\"],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"eq?\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"node_$1991\"]]],[\"l\",\"lit\",\"const\"]]],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"v_$1992\"],false,[\"s\",\"let\"],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"exact-integer?\"],[\"l\",[\"l\",\"var\",\"v_$1992\"]]],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"<=\"],[\"l\",[\"l\",\"lit\",-2147483648],[\"l\",\"var\",\"v_$1992\"],[\"l\",\"lit\",2147483647]]],[\"l\",\"lit\",\"always\"],[\"l\",\"lit\",false]],[\"l\",\"lit\",false]],[\"l\",\"v\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"cadr\"],[\"l\",[\"l\",\"var\",\"node_$1991\"]]]]],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"lit\",[\"s\",\"typeof \"]],[\"l\",\"var\",\"op_$1990\"],[\"l\",\"lit\",[\"s\",\" === 'number' && (\"]],[\"l\",\"var\",\"op_$1990\"],[\"l\",\"lit\",[\"s\",\" | 0) === \"]],[\"l\",\"var\",\"op_$1990\"]]]],[\"l\",\"op\",\"node\"],false],[\"l\",\"var\",\"ops_$1987\"],[\"l\",\"var\",\"nodes_$1988\"]]]]],[\"l\",\"ops\",\"nodes\"],false]]"},
-      {core: "[\"l\",\"define\",\"numeric-comparison\",[\"l\",\"lambda\",[\"l\",\"name_$1995\",\"op_$1996\",\"local_$1997\"],false,[\"s\",\"numeric-comparison\"],[\"l\",\"app\",[\"l\",\"var\",\"list\"],[\"l\",[\"l\",\"var\",\"name_$1995\"],[\"l\",\"lit\",2],[\"l\",\"lambda\",[\"l\",\"ops_$1998\"],false,[\"s\",\"anonymous\"],[\"l\",\"lit\",false],[\"l\",\"ops\"],false],[\"l\",\"app\",[\"l\",\"var\",\"cons\"],[\"l\",[\"l\",\"var\",\"local_$1997\"],[\"l\",\"lambda\",[\"l\",\"ops_$1999\",\"helper_$2000\",\"nodes_$2001\"],false,[\"s\",\"anonymous\"],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"inexact-constant-operand?\"],[\"l\",[\"l\",\"var\",\"nodes_$2001\"]]],[\"l\",\"app\",[\"l\",\"var\",\"against-inexact-constant\"],[\"l\",[\"l\",\"var\",\"ops_$1999\"],[\"l\",\"var\",\"nodes_$2001\"],[\"l\",\"var\",\"op_$1996\"],[\"l\",\"var\",\"helper_$2000\"],[\"l\",\"lambda\",[\"l\",\"e_$2002\"],false,[\"s\",\"anonymous\"],[\"l\",\"var\",\"e_$2002\"],[\"l\",\"e\"],false]]],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"a_$2003\",\"b_$2004\"],false,[\"s\",\"let\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"lit\",[\"s\",\"(typeof \"]],[\"l\",\"var\",\"a_$2003\"],[\"l\",\"lit\",[\"s\",\" === 'number' && typeof \"]],[\"l\",\"var\",\"b_$2004\"],[\"l\",\"lit\",[\"s\",\" === 'number') ? \"]],[\"l\",\"var\",\"a_$2003\"],[\"l\",\"lit\",[\"s\",\" \"]],[\"l\",\"var\",\"op_$1996\"],[\"l\",\"lit\",[\"s\",\" \"]],[\"l\",\"var\",\"b_$2004\"],[\"l\",\"lit\",[\"s\",\" : \"]],[\"l\",\"var\",\"helper_$2000\"],[\"l\",\"lit\",[\"s\",\"(\"]],[\"l\",\"var\",\"a_$2003\"],[\"l\",\"lit\",[\"s\",\", \"]],[\"l\",\"var\",\"b_$2004\"],[\"l\",\"lit\",[\"s\",\")\"]]]],[\"l\",\"a\",\"b\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$1999\"]]],[\"l\",\"app\",[\"l\",\"var\",\"cadr\"],[\"l\",[\"l\",\"var\",\"ops_$1999\"]]]]]],[\"l\",\"ops\",\"helper\",\"nodes\"],false]]]]],[\"l\",\"name\",\"op\",\"local\"],false]]"},
-      {core: "[\"l\",\"define\",\"total\",[\"l\",\"lambda\",[\"l\",\"name_$2005\",\"arity_$2006\",\"value_$2007\"],false,[\"s\",\"total\"],[\"l\",\"app\",[\"l\",\"var\",\"list\"],[\"l\",[\"l\",\"var\",\"name_$2005\"],[\"l\",\"var\",\"arity_$2006\"],[\"l\",\"lambda\",[\"l\",\"ops_$2008\"],false,[\"s\",\"anonymous\"],[\"l\",\"lit\",false],[\"l\",\"ops\"],false],[\"l\",\"var\",\"value_$2007\"]]],[\"l\",\"name\",\"arity\",\"value\"],false]]"},
-      {core: "[\"l\",\"define\",\"helper\",[\"l\",\"lambda\",[\"l\",\"name_$2009\",\"arity_$2010\",\"local_$2011\"],false,[\"s\",\"helper\"],[\"l\",\"app\",[\"l\",\"var\",\"total\"],[\"l\",[\"l\",\"var\",\"name_$2009\"],[\"l\",\"var\",\"arity_$2010\"],[\"l\",\"var\",\"local_$2011\"]]],[\"l\",\"name\",\"arity\",\"local\"],false]]"},
-      {core: "[\"l\",\"define\",\"inexact-complex-test\",[\"l\",\"lambda\",[\"l\",\"ops_$2012\"],false,[\"s\",\"inexact-complex-test\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$2012\"]]],[\"l\",\"lit\",[\"s\",\" instanceof R.Complex && \"]],[\"l\",\"app\",[\"l\",\"var\",\"property-object\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$2012\"]]]]],[\"l\",\"lit\",[\"s\",\".exact === false\"]]]],[\"l\",\"ops\"],false]]"},
-      {core: "[\"l\",\"define\",\"exact-division-test\",[\"l\",\"lambda\",[\"l\",\"ops_$2013\"],false,[\"s\",\"exact-division-test\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"a_$2014\",\"b_$2015\"],false,[\"s\",\"let\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"lit\",[\"s\",\"typeof \"]],[\"l\",\"var\",\"a_$2014\"],[\"l\",\"lit\",[\"s\",\" === 'number' && typeof \"]],[\"l\",\"var\",\"b_$2015\"],[\"l\",\"lit\",[\"s\",\" === 'number'\"]],[\"l\",\"lit\",[\"s\",\" && Number.isInteger(\"]],[\"l\",\"var\",\"a_$2014\"],[\"l\",\"lit\",[\"s\",\") && Number.isInteger(\"]],[\"l\",\"var\",\"b_$2015\"],[\"l\",\"lit\",[\"s\",\") && \"]],[\"l\",\"var\",\"b_$2015\"],[\"l\",\"lit\",[\"s\",\" !== 0\"]]]],[\"l\",\"a\",\"b\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$2013\"]]],[\"l\",\"app\",[\"l\",\"var\",\"cadr\"],[\"l\",[\"l\",\"var\",\"ops_$2013\"]]]]],[\"l\",\"ops\"],false]]"},
-      {core: "[\"l\",\"define\",\"identity-constant?\",[\"l\",\"lambda\",[\"l\",\"node_$2016\"],false,[\"s\",\"identity-constant?\"],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"eq?\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"node_$2016\"]]],[\"l\",\"lit\",\"const\"]]],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"value_$2017\"],false,[\"s\",\"let\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"x_$2018\"],false,[\"s\",\"let\"],[\"l\",\"if\",[\"l\",\"var\",\"x_$2018\"],[\"l\",\"var\",\"x_$2018\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"x_$2019\"],false,[\"s\",\"let\"],[\"l\",\"if\",[\"l\",\"var\",\"x_$2019\"],[\"l\",\"var\",\"x_$2019\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"x_$2020\"],false,[\"s\",\"let\"],[\"l\",\"if\",[\"l\",\"var\",\"x_$2020\"],[\"l\",\"var\",\"x_$2020\"],[\"l\",\"app\",[\"l\",\"var\",\"char?\"],[\"l\",[\"l\",\"var\",\"value_$2017\"]]]],[\"l\",\"x\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"null?\"],[\"l\",[\"l\",\"var\",\"value_$2017\"]]]]]],[\"l\",\"x\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"boolean?\"],[\"l\",[\"l\",\"var\",\"value_$2017\"]]]]]],[\"l\",\"x\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"symbol?\"],[\"l\",[\"l\",\"var\",\"value_$2017\"]]]]],[\"l\",\"value\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"cadr\"],[\"l\",[\"l\",\"var\",\"node_$2016\"]]]]],[\"l\",\"lit\",false]],[\"l\",\"node\"],false]]"},
-      {core: "[\"l\",\"define\",\"all-characters\",[\"l\",\"lambda\",[\"l\",\"ops_$2021\"],false,[\"s\",\"all-characters\"],[\"l\",\"app\",[\"l\",\"var\",\"all-of\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"map\"],[\"l\",[\"l\",\"lambda\",[\"l\",\"op_$2022\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"var\",\"op_$2022\"],[\"l\",\"lit\",[\"s\",\" instanceof R.Char\"]]]],[\"l\",\"op\"],false],[\"l\",\"var\",\"ops_$2021\"]]]]],[\"l\",\"ops\"],false]]"},
-      {core: "[\"l\",\"define\",\"each-to-next\",[\"l\",\"lambda\",[\"l\",\"ops_$2023\",\"relation_$2024\"],false,[\"s\",\"each-to-next\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"pairs_$2025\"],false,[\"s\",\"let\"],[\"l\",\"app\",[\"l\",\"var\",\"fold\"],[\"l\",[\"l\",\"lambda\",[\"l\",\"r_$2026\",\"acc_$2027\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"var\",\"acc_$2027\"],[\"l\",\"lit\",[\"s\",\" && \"]],[\"l\",\"var\",\"r_$2026\"]]],[\"l\",\"r\",\"acc\"],false],[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"pairs_$2025\"]]],[\"l\",\"app\",[\"l\",\"var\",\"cdr\"],[\"l\",[\"l\",\"var\",\"pairs_$2025\"]]]]],[\"l\",\"pairs\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"map\"],[\"l\",[\"l\",\"var\",\"relation_$2024\"],[\"l\",\"app\",[\"l\",\"var\",\"drop-right\"],[\"l\",[\"l\",\"var\",\"ops_$2023\"],[\"l\",\"lit\",1]]],[\"l\",\"app\",[\"l\",\"var\",\"cdr\"],[\"l\",[\"l\",\"var\",\"ops_$2023\"]]]]]]],[\"l\",\"ops\",\"relation\"],false]]"},
-      {core: "[\"l\",\"define\",\"character-comparison\",[\"l\",\"lambda\",[\"l\",\"name_$2028\",\"arity_$2029\",\"relation_$2030\"],false,[\"s\",\"character-comparison\"],[\"l\",\"app\",[\"l\",\"var\",\"list\"],[\"l\",[\"l\",\"var\",\"name_$2028\"],[\"l\",\"var\",\"arity_$2029\"],[\"l\",\"var\",\"all-characters\"],[\"l\",\"lambda\",[\"l\",\"ops_$2031\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"each-to-next\"],[\"l\",[\"l\",\"var\",\"ops_$2031\"],[\"l\",\"var\",\"relation_$2030\"]]],[\"l\",\"ops\"],false]]],[\"l\",\"name\",\"arity\",\"relation\"],false]]"},
-      {core: "[\"l\",\"define\",\"character-comparisons\",[\"l\",\"lambda\",[\"l\",\"name_$2032\",\"relation_$2033\"],false,[\"s\",\"character-comparisons\"],[\"l\",\"app\",[\"l\",\"var\",\"list\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"character-comparison\"],[\"l\",[\"l\",\"var\",\"name_$2032\"],[\"l\",\"lit\",2],[\"l\",\"var\",\"relation_$2033\"]]],[\"l\",\"app\",[\"l\",\"var\",\"character-comparison\"],[\"l\",[\"l\",\"var\",\"name_$2032\"],[\"l\",\"lit\",3],[\"l\",\"var\",\"relation_$2033\"]]]]],[\"l\",\"name\",\"relation\"],false]]"},
-      {core: "[\"l\",\"define\",\"by-code-point\",[\"l\",\"lambda\",[\"l\",\"op_$2034\"],false,[\"s\",\"by-code-point\"],[\"l\",\"lambda\",[\"l\",\"a_$2035\",\"b_$2036\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"var\",\"a_$2035\"],[\"l\",\"lit\",[\"s\",\".codePoint \"]],[\"l\",\"var\",\"op_$2034\"],[\"l\",\"lit\",[\"s\",\" \"]],[\"l\",\"var\",\"b_$2036\"],[\"l\",\"lit\",[\"s\",\".codePoint\"]]]],[\"l\",\"a\",\"b\"],false],[\"l\",\"op\"],false]]"},
-      {core: "[\"l\",\"define\",\"character-expansions\",[\"l\",\"app\",[\"l\",\"var\",\"append\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"character-comparisons\"],[\"l\",[\"l\",\"lit\",\"char=?\"],[\"l\",\"lambda\",[\"l\",\"a_$2037\",\"b_$2038\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"var\",\"a_$2037\"],[\"l\",\"lit\",[\"s\",\" === \"]],[\"l\",\"var\",\"b_$2038\"]]],[\"l\",\"a\",\"b\"],false]]],[\"l\",\"app\",[\"l\",\"var\",\"character-comparisons\"],[\"l\",[\"l\",\"lit\",\"char<?\"],[\"l\",\"app\",[\"l\",\"var\",\"by-code-point\"],[\"l\",[\"l\",\"lit\",[\"s\",\"<\"]]]]]],[\"l\",\"app\",[\"l\",\"var\",\"character-comparisons\"],[\"l\",[\"l\",\"lit\",\"char>?\"],[\"l\",\"app\",[\"l\",\"var\",\"by-code-point\"],[\"l\",[\"l\",\"lit\",[\"s\",\">\"]]]]]],[\"l\",\"app\",[\"l\",\"var\",\"character-comparisons\"],[\"l\",[\"l\",\"lit\",\"char<=?\"],[\"l\",\"app\",[\"l\",\"var\",\"by-code-point\"],[\"l\",[\"l\",\"lit\",[\"s\",\"<=\"]]]]]],[\"l\",\"app\",[\"l\",\"var\",\"character-comparisons\"],[\"l\",[\"l\",\"lit\",\"char>=?\"],[\"l\",\"app\",[\"l\",\"var\",\"by-code-point\"],[\"l\",[\"l\",\"lit\",[\"s\",\">=\"]]]]]],[\"l\",\"app\",[\"l\",\"var\",\"list\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"list\"],[\"l\",[\"l\",\"lit\",\"char->integer\"],[\"l\",\"lit\",1],[\"l\",\"var\",\"all-characters\"],[\"l\",\"lambda\",[\"l\",\"ops_$2039\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$2039\"]]],[\"l\",\"lit\",[\"s\",\".codePoint\"]]]],[\"l\",\"ops\"],false]]],[\"l\",\"app\",[\"l\",\"var\",\"total\"],[\"l\",[\"l\",\"lit\",\"char?\"],[\"l\",\"lit\",1],[\"l\",\"lambda\",[\"l\",\"ops_$2040\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$2040\"]]],[\"l\",\"lit\",[\"s\",\" instanceof R.Char\"]]]],[\"l\",\"ops\"],false]]],[\"l\",\"app\",[\"l\",\"var\",\"total\"],[\"l\",[\"l\",\"lit\",\"symbol?\"],[\"l\",\"lit\",1],[\"l\",\"lambda\",[\"l\",\"ops_$2041\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$2041\"]]],[\"l\",\"lit\",[\"s\",\" instanceof R.SchemeSymbol\"]]]],[\"l\",\"ops\"],false]]],[\"l\",\"app\",[\"l\",\"var\",\"total\"],[\"l\",[\"l\",\"lit\",\"string?\"],[\"l\",\"lit\",1],[\"l\",\"lambda\",[\"l\",\"ops_$2042\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"lit\",[\"s\",\"typeof \"]],[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$2042\"]]],[\"l\",\"lit\",[\"s\",\" === 'string' || \"]],[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$2042\"]]],[\"l\",\"lit\",[\"s\",\" instanceof R.SchemeString\"]]]],[\"l\",\"ops\"],false]]],[\"l\",\"app\",[\"l\",\"var\",\"total\"],[\"l\",[\"l\",\"lit\",\"vector?\"],[\"l\",\"lit\",1],[\"l\",\"lambda\",[\"l\",\"ops_$2043\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"lit\",[\"s\",\"Array.isArray(\"]],[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$2043\"]]],[\"l\",\"lit\",[\"s\",\")\"]]]],[\"l\",\"ops\"],false]]],[\"l\",\"app\",[\"l\",\"var\",\"total\"],[\"l\",[\"l\",\"lit\",\"boolean?\"],[\"l\",\"lit\",1],[\"l\",\"lambda\",[\"l\",\"ops_$2044\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"lit\",[\"s\",\"typeof \"]],[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$2044\"]]],[\"l\",\"lit\",[\"s\",\" === 'boolean'\"]]]],[\"l\",\"ops\"],false]]],[\"l\",\"app\",[\"l\",\"var\",\"total\"],[\"l\",[\"l\",\"lit\",\"procedure?\"],[\"l\",\"lit\",1],[\"l\",\"lambda\",[\"l\",\"ops_$2045\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"lit\",[\"s\",\"typeof \"]],[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$2045\"]]],[\"l\",\"lit\",[\"s\",\" === 'function'\"]]]],[\"l\",\"ops\"],false]]]]]]]]"},
+      {core: "[\"l\",\"define\",\"against-inexact-constant\",[\"l\",\"lambda\",[\"l\",\"ops_$6559\",\"nodes_$6560\",\"op_$6561\",\"helper_$6562\",\"finish_$6563\"],false,[\"s\",\"against-inexact-constant\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"ka_$6564\"],false,[\"s\",\"let\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"kb_$6565\"],false,[\"s\",\"let\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"on_$6566\"],false,[\"s\",\"let\"],[\"l\",\"app\",[\"l\",\"lambda\",null,false,[\"s\",\"let\"],[\"l\",\"if\",[\"l\",\"if\",[\"l\",\"var\",\"ka_$6564\"],[\"l\",\"var\",\"kb_$6565\"],[\"l\",\"lit\",false]],[\"l\",\"app\",[\"l\",\"var\",\"on_$6566\"],[\"l\",[\"l\",\"var\",\"ka_$6564\"],[\"l\",\"var\",\"kb_$6565\"]]],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"x_$6571\",\"on-x_$6572\"],false,[\"s\",\"let\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"lit\",[\"s\",\"(typeof \"]],[\"l\",\"var\",\"x_$6571\"],[\"l\",\"lit\",[\"s\",\" === 'number' ? \"]],[\"l\",\"app\",[\"l\",\"var\",\"on-x_$6572\"],[\"l\",[\"l\",\"var\",\"x_$6571\"]]],[\"l\",\"lit\",[\"s\",\" : \"]],[\"l\",\"var\",\"x_$6571\"],[\"l\",\"lit\",[\"s\",\" instanceof R.Flonum ? \"]],[\"l\",\"app\",[\"l\",\"var\",\"on-x_$6572\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"var\",\"x_$6571\"],[\"l\",\"lit\",[\"s\",\".value\"]]]]]],[\"l\",\"lit\",[\"s\",\" : \"]],[\"l\",\"var\",\"helper_$6562\"],[\"l\",\"lit\",[\"s\",\"(\"]],[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$6559\"]]],[\"l\",\"lit\",[\"s\",\", \"]],[\"l\",\"app\",[\"l\",\"var\",\"cadr\"],[\"l\",[\"l\",\"var\",\"ops_$6559\"]]],[\"l\",\"lit\",[\"s\",\"))\"]]]],[\"l\",\"x\",\"on-x\"],false],[\"l\",[\"l\",\"if\",[\"l\",\"var\",\"ka_$6564\"],[\"l\",\"app\",[\"l\",\"var\",\"cadr\"],[\"l\",[\"l\",\"var\",\"ops_$6559\"]]],[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$6559\"]]]],[\"l\",\"lambda\",[\"l\",\"v_$6573\"],false,[\"s\",\"anonymous\"],[\"l\",\"if\",[\"l\",\"var\",\"ka_$6564\"],[\"l\",\"app\",[\"l\",\"var\",\"on_$6566\"],[\"l\",[\"l\",\"var\",\"ka_$6564\"],[\"l\",\"var\",\"v_$6573\"]]],[\"l\",\"app\",[\"l\",\"var\",\"on_$6566\"],[\"l\",[\"l\",\"var\",\"v_$6573\"],[\"l\",\"var\",\"kb_$6565\"]]]],[\"l\",\"v\"],false]]]],null,false],null],[\"l\",\"on\"],false],[\"l\",[\"l\",\"lambda\",[\"l\",\"a_$6567\",\"b_$6568\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"finish_$6563\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"x_$6569\"],false,[\"s\",\"let\"],[\"l\",\"if\",[\"l\",\"var\",\"x_$6569\"],[\"l\",\"var\",\"x_$6569\"],[\"l\",\"var\",\"a_$6567\"]],[\"l\",\"x\"],false],[\"l\",[\"l\",\"var\",\"ka_$6564\"]]],[\"l\",\"lit\",[\"s\",\" \"]],[\"l\",\"var\",\"op_$6561\"],[\"l\",\"lit\",[\"s\",\" \"]],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"x_$6570\"],false,[\"s\",\"let\"],[\"l\",\"if\",[\"l\",\"var\",\"x_$6570\"],[\"l\",\"var\",\"x_$6570\"],[\"l\",\"var\",\"b_$6568\"]],[\"l\",\"x\"],false],[\"l\",[\"l\",\"var\",\"kb_$6565\"]]]]]]],[\"l\",\"a\",\"b\"],false]]],[\"l\",\"kb\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"inexact-literal\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"cadr\"],[\"l\",[\"l\",\"var\",\"nodes_$6560\"]]]]]]],[\"l\",\"ka\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"inexact-literal\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"nodes_$6560\"]]]]]]],[\"l\",\"ops\",\"nodes\",\"op\",\"helper\",\"finish\"],false]]"},
+      {core: "[\"l\",\"define\",\"inexact-constant-operand?\",[\"l\",\"lambda\",[\"l\",\"nodes_$6574\"],false,[\"s\",\"inexact-constant-operand?\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"x_$6575\"],false,[\"s\",\"let\"],[\"l\",\"if\",[\"l\",\"var\",\"x_$6575\"],[\"l\",\"var\",\"x_$6575\"],[\"l\",\"app\",[\"l\",\"var\",\"inexact-literal\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"cadr\"],[\"l\",[\"l\",\"var\",\"nodes_$6574\"]]]]]],[\"l\",\"x\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"inexact-literal\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"nodes_$6574\"]]]]]]],[\"l\",\"nodes\"],false]]"},
+      {core: "[\"l\",\"define\",\"numeric-arithmetic\",[\"l\",\"lambda\",[\"l\",\"name_$6576\",\"op_$6577\",\"local_$6578\"],false,[\"s\",\"numeric-arithmetic\"],[\"l\",\"app\",[\"l\",\"var\",\"list\"],[\"l\",[\"l\",\"var\",\"name_$6576\"],[\"l\",\"lit\",2],[\"l\",\"lambda\",[\"l\",\"ops_$6579\"],false,[\"s\",\"anonymous\"],[\"l\",\"lit\",false],[\"l\",\"ops\"],false],[\"l\",\"app\",[\"l\",\"var\",\"cons\"],[\"l\",[\"l\",\"var\",\"local_$6578\"],[\"l\",\"lambda\",[\"l\",\"ops_$6580\",\"helper_$6581\",\"nodes_$6582\"],false,[\"s\",\"anonymous\"],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"inexact-constant-operand?\"],[\"l\",[\"l\",\"var\",\"nodes_$6582\"]]],[\"l\",\"app\",[\"l\",\"var\",\"against-inexact-constant\"],[\"l\",[\"l\",\"var\",\"ops_$6580\"],[\"l\",\"var\",\"nodes_$6582\"],[\"l\",\"var\",\"op_$6577\"],[\"l\",\"var\",\"helper_$6581\"],[\"l\",\"lambda\",[\"l\",\"e_$6583\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"lit\",[\"s\",\"R.inexactReal(\"]],[\"l\",\"var\",\"e_$6583\"],[\"l\",\"lit\",[\"s\",\")\"]]]],[\"l\",\"e\"],false]]],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"a_$6584\"],false,[\"s\",\"let\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"b_$6585\"],false,[\"s\",\"let\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"r_$6586\"],false,[\"s\",\"let\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"general_$6587\"],false,[\"s\",\"let\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"small_$6588\"],false,[\"s\",\"let\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"otherwise_$6589\"],false,[\"s\",\"let\"],[\"l\",\"app\",[\"l\",\"lambda\",null,false,[\"s\",\"let\"],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"eq?\"],[\"l\",[\"l\",\"var\",\"small_$6588\"],[\"l\",\"lit\",\"always\"]]],[\"l\",\"var\",\"r_$6586\"],[\"l\",\"if\",[\"l\",\"var\",\"small_$6588\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"lit\",[\"s\",\"((\"]],[\"l\",\"var\",\"small_$6588\"],[\"l\",\"lit\",[\"s\",\") || (\"]],[\"l\",\"var\",\"general_$6587\"],[\"l\",\"lit\",[\"s\",\"))\"]],[\"l\",\"var\",\"otherwise_$6589\"]]],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"lit\",[\"s\",\"(\"]],[\"l\",\"var\",\"general_$6587\"],[\"l\",\"lit\",[\"s\",\")\"]],[\"l\",\"var\",\"otherwise_$6589\"]]]]],null,false],null],[\"l\",\"otherwise\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"lit\",[\"s\",\" ? \"]],[\"l\",\"var\",\"r_$6586\"],[\"l\",\"lit\",[\"s\",\" : \"]],[\"l\",\"var\",\"helper_$6581\"],[\"l\",\"lit\",[\"s\",\"(\"]],[\"l\",\"var\",\"a_$6584\"],[\"l\",\"lit\",[\"s\",\", \"]],[\"l\",\"var\",\"b_$6585\"],[\"l\",\"lit\",[\"s\",\")\"]]]]]],[\"l\",\"small\"],false],[\"l\",[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"member\"],[\"l\",[\"l\",\"var\",\"op_$6577\"],[\"l\",\"lit\",[\"l\",[\"s\",\"+\"],[\"s\",\"-\"]]]]],[\"l\",\"app\",[\"l\",\"var\",\"small-integers-test\"],[\"l\",[\"l\",\"var\",\"ops_$6580\"],[\"l\",\"var\",\"nodes_$6582\"]]],[\"l\",\"lit\",false]]]],[\"l\",\"general\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"general-arithmetic-test\"],[\"l\",[\"l\",\"var\",\"op_$6577\"],[\"l\",\"var\",\"ops_$6580\"],[\"l\",\"var\",\"nodes_$6582\"],[\"l\",\"var\",\"r_$6586\"]]]]],[\"l\",\"r\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"lit\",[\"s\",\"(\"]],[\"l\",\"var\",\"a_$6584\"],[\"l\",\"lit\",[\"s\",\" \"]],[\"l\",\"var\",\"op_$6577\"],[\"l\",\"lit\",[\"s\",\" \"]],[\"l\",\"var\",\"b_$6585\"],[\"l\",\"lit\",[\"s\",\")\"]]]]]],[\"l\",\"b\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"cadr\"],[\"l\",[\"l\",\"var\",\"ops_$6580\"]]]]],[\"l\",\"a\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$6580\"]]]]]],[\"l\",\"ops\",\"helper\",\"nodes\"],false]]]]],[\"l\",\"name\",\"op\",\"local\"],false]]"},
+      {core: "[\"l\",\"define\",\"general-arithmetic-test\",[\"l\",\"lambda\",[\"l\",\"op_$6590\",\"ops_$6591\",\"nodes_$6592\",\"r_$6593\"],false,[\"s\",\"general-arithmetic-test\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"variable_$6594\"],false,[\"s\",\"let\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"numbers_$6597\"],false,[\"s\",\"let\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"integers_$6599\"],false,[\"s\",\"let\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"exact_$6601\"],false,[\"s\",\"let\"],[\"l\",\"app\",[\"l\",\"lambda\",null,false,[\"s\",\"let\"],[\"l\",\"app\",[\"l\",\"var\",\"all-of\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"append\"],[\"l\",[\"l\",\"var\",\"numbers_$6597\"],[\"l\",\"app\",[\"l\",\"var\",\"list\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"lit\",[\"s\",\"(!Number.isInteger(\"]],[\"l\",\"var\",\"r_$6593\"],[\"l\",\"lit\",[\"s\",\") || (\"]],[\"l\",\"var\",\"exact_$6601\"],[\"l\",\"lit\",[\"s\",\"))\"]]]]]]]]]],null,false],null],[\"l\",\"exact\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"all-of\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"append\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"list\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"lit\",[\"s\",\"Number.isSafeInteger(\"]],[\"l\",\"var\",\"r_$6593\"],[\"l\",\"lit\",[\"s\",\")\"]]]]]],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"string=?\"],[\"l\",[\"l\",\"var\",\"op_$6590\"],[\"l\",\"lit\",[\"s\",\"*\"]]]],[\"l\",\"app\",[\"l\",\"var\",\"list\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"var\",\"r_$6593\"],[\"l\",\"lit\",[\"s\",\" !== 0\"]]]]]],[\"l\",\"lit\",null]],[\"l\",\"var\",\"integers_$6599\"]]]]]]],[\"l\",\"integers\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"map\"],[\"l\",[\"l\",\"lambda\",[\"l\",\"x_$6600\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"lit\",[\"s\",\"Number.isInteger(\"]],[\"l\",\"var\",\"x_$6600\"],[\"l\",\"lit\",[\"s\",\")\"]]]],[\"l\",\"x\"],false],[\"l\",\"var\",\"variable_$6594\"]]]]],[\"l\",\"numbers\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"map\"],[\"l\",[\"l\",\"lambda\",[\"l\",\"x_$6598\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"lit\",[\"s\",\"typeof \"]],[\"l\",\"var\",\"x_$6598\"],[\"l\",\"lit\",[\"s\",\" === 'number'\"]]]],[\"l\",\"x\"],false],[\"l\",\"var\",\"variable_$6594\"]]]]],[\"l\",\"variable\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"filter-map\"],[\"l\",[\"l\",\"lambda\",[\"l\",\"op_$6595\",\"node_$6596\"],false,[\"s\",\"anonymous\"],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"not\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"safe-integer-constant?\"],[\"l\",[\"l\",\"var\",\"node_$6596\"]]]]],[\"l\",\"var\",\"op_$6595\"],[\"l\",\"lit\",false]],[\"l\",\"op\",\"node\"],false],[\"l\",\"var\",\"ops_$6591\"],[\"l\",\"var\",\"nodes_$6592\"]]]]],[\"l\",\"op\",\"ops\",\"nodes\",\"r\"],false]]"},
+      {core: "[\"l\",\"define\",\"safe-integer-constant?\",[\"l\",\"lambda\",[\"l\",\"node_$6602\"],false,[\"s\",\"safe-integer-constant?\"],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"eq?\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"node_$6602\"]]],[\"l\",\"lit\",\"const\"]]],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"exact-integer?\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"cadr\"],[\"l\",[\"l\",\"var\",\"node_$6602\"]]]]],[\"l\",\"app\",[\"l\",\"var\",\"<=\"],[\"l\",[\"l\",\"lit\",-9007199254740991],[\"l\",\"app\",[\"l\",\"var\",\"cadr\"],[\"l\",[\"l\",\"var\",\"node_$6602\"]]],[\"l\",\"lit\",9007199254740991]]],[\"l\",\"lit\",false]],[\"l\",\"lit\",false]],[\"l\",\"node\"],false]]"},
+      {core: "[\"l\",\"define\",\"small-integers-test\",[\"l\",\"lambda\",[\"l\",\"ops_$6603\",\"nodes_$6604\"],false,[\"s\",\"small-integers-test\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"tests_$6605\"],false,[\"s\",\"let\"],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"memq\"],[\"l\",[\"l\",\"lit\",false],[\"l\",\"var\",\"tests_$6605\"]]],[\"l\",\"lit\",false],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"every\"],[\"l\",[\"l\",\"lambda\",[\"l\",\"t_$6609\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"eq?\"],[\"l\",[\"l\",\"var\",\"t_$6609\"],[\"l\",\"lit\",\"always\"]]],[\"l\",\"t\"],false],[\"l\",\"var\",\"tests_$6605\"]]],[\"l\",\"lit\",\"always\"],[\"l\",\"app\",[\"l\",\"var\",\"all-of\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"remove\"],[\"l\",[\"l\",\"lambda\",[\"l\",\"t_$6610\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"eq?\"],[\"l\",[\"l\",\"var\",\"t_$6610\"],[\"l\",\"lit\",\"always\"]]],[\"l\",\"t\"],false],[\"l\",\"var\",\"tests_$6605\"]]]]]]],[\"l\",\"tests\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"map\"],[\"l\",[\"l\",\"lambda\",[\"l\",\"op_$6606\",\"node_$6607\"],false,[\"s\",\"anonymous\"],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"eq?\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"node_$6607\"]]],[\"l\",\"lit\",\"const\"]]],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"v_$6608\"],false,[\"s\",\"let\"],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"exact-integer?\"],[\"l\",[\"l\",\"var\",\"v_$6608\"]]],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"<=\"],[\"l\",[\"l\",\"lit\",-2147483648],[\"l\",\"var\",\"v_$6608\"],[\"l\",\"lit\",2147483647]]],[\"l\",\"lit\",\"always\"],[\"l\",\"lit\",false]],[\"l\",\"lit\",false]],[\"l\",\"v\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"cadr\"],[\"l\",[\"l\",\"var\",\"node_$6607\"]]]]],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"lit\",[\"s\",\"typeof \"]],[\"l\",\"var\",\"op_$6606\"],[\"l\",\"lit\",[\"s\",\" === 'number' && (\"]],[\"l\",\"var\",\"op_$6606\"],[\"l\",\"lit\",[\"s\",\" | 0) === \"]],[\"l\",\"var\",\"op_$6606\"]]]],[\"l\",\"op\",\"node\"],false],[\"l\",\"var\",\"ops_$6603\"],[\"l\",\"var\",\"nodes_$6604\"]]]]],[\"l\",\"ops\",\"nodes\"],false]]"},
+      {core: "[\"l\",\"define\",\"numeric-comparison\",[\"l\",\"lambda\",[\"l\",\"name_$6611\",\"op_$6612\",\"local_$6613\"],false,[\"s\",\"numeric-comparison\"],[\"l\",\"app\",[\"l\",\"var\",\"list\"],[\"l\",[\"l\",\"var\",\"name_$6611\"],[\"l\",\"lit\",2],[\"l\",\"lambda\",[\"l\",\"ops_$6614\"],false,[\"s\",\"anonymous\"],[\"l\",\"lit\",false],[\"l\",\"ops\"],false],[\"l\",\"app\",[\"l\",\"var\",\"cons\"],[\"l\",[\"l\",\"var\",\"local_$6613\"],[\"l\",\"lambda\",[\"l\",\"ops_$6615\",\"helper_$6616\",\"nodes_$6617\"],false,[\"s\",\"anonymous\"],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"inexact-constant-operand?\"],[\"l\",[\"l\",\"var\",\"nodes_$6617\"]]],[\"l\",\"app\",[\"l\",\"var\",\"against-inexact-constant\"],[\"l\",[\"l\",\"var\",\"ops_$6615\"],[\"l\",\"var\",\"nodes_$6617\"],[\"l\",\"var\",\"op_$6612\"],[\"l\",\"var\",\"helper_$6616\"],[\"l\",\"lambda\",[\"l\",\"e_$6618\"],false,[\"s\",\"anonymous\"],[\"l\",\"var\",\"e_$6618\"],[\"l\",\"e\"],false]]],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"a_$6619\",\"b_$6620\"],false,[\"s\",\"let\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"lit\",[\"s\",\"(typeof \"]],[\"l\",\"var\",\"a_$6619\"],[\"l\",\"lit\",[\"s\",\" === 'number' && typeof \"]],[\"l\",\"var\",\"b_$6620\"],[\"l\",\"lit\",[\"s\",\" === 'number') ? \"]],[\"l\",\"var\",\"a_$6619\"],[\"l\",\"lit\",[\"s\",\" \"]],[\"l\",\"var\",\"op_$6612\"],[\"l\",\"lit\",[\"s\",\" \"]],[\"l\",\"var\",\"b_$6620\"],[\"l\",\"lit\",[\"s\",\" : \"]],[\"l\",\"var\",\"helper_$6616\"],[\"l\",\"lit\",[\"s\",\"(\"]],[\"l\",\"var\",\"a_$6619\"],[\"l\",\"lit\",[\"s\",\", \"]],[\"l\",\"var\",\"b_$6620\"],[\"l\",\"lit\",[\"s\",\")\"]]]],[\"l\",\"a\",\"b\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$6615\"]]],[\"l\",\"app\",[\"l\",\"var\",\"cadr\"],[\"l\",[\"l\",\"var\",\"ops_$6615\"]]]]]],[\"l\",\"ops\",\"helper\",\"nodes\"],false]]]]],[\"l\",\"name\",\"op\",\"local\"],false]]"},
+      {core: "[\"l\",\"define\",\"total\",[\"l\",\"lambda\",[\"l\",\"name_$6621\",\"arity_$6622\",\"value_$6623\"],false,[\"s\",\"total\"],[\"l\",\"app\",[\"l\",\"var\",\"list\"],[\"l\",[\"l\",\"var\",\"name_$6621\"],[\"l\",\"var\",\"arity_$6622\"],[\"l\",\"lambda\",[\"l\",\"ops_$6624\"],false,[\"s\",\"anonymous\"],[\"l\",\"lit\",false],[\"l\",\"ops\"],false],[\"l\",\"var\",\"value_$6623\"]]],[\"l\",\"name\",\"arity\",\"value\"],false]]"},
+      {core: "[\"l\",\"define\",\"helper\",[\"l\",\"lambda\",[\"l\",\"name_$6625\",\"arity_$6626\",\"local_$6627\"],false,[\"s\",\"helper\"],[\"l\",\"app\",[\"l\",\"var\",\"total\"],[\"l\",[\"l\",\"var\",\"name_$6625\"],[\"l\",\"var\",\"arity_$6626\"],[\"l\",\"var\",\"local_$6627\"]]],[\"l\",\"name\",\"arity\",\"local\"],false]]"},
+      {core: "[\"l\",\"define\",\"inexact-complex-test\",[\"l\",\"lambda\",[\"l\",\"ops_$6628\"],false,[\"s\",\"inexact-complex-test\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$6628\"]]],[\"l\",\"lit\",[\"s\",\" instanceof R.Complex && \"]],[\"l\",\"app\",[\"l\",\"var\",\"property-object\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$6628\"]]]]],[\"l\",\"lit\",[\"s\",\".exact === false\"]]]],[\"l\",\"ops\"],false]]"},
+      {core: "[\"l\",\"define\",\"exact-division-test\",[\"l\",\"lambda\",[\"l\",\"ops_$6629\"],false,[\"s\",\"exact-division-test\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"a_$6630\",\"b_$6631\"],false,[\"s\",\"let\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"lit\",[\"s\",\"typeof \"]],[\"l\",\"var\",\"a_$6630\"],[\"l\",\"lit\",[\"s\",\" === 'number' && typeof \"]],[\"l\",\"var\",\"b_$6631\"],[\"l\",\"lit\",[\"s\",\" === 'number'\"]],[\"l\",\"lit\",[\"s\",\" && Number.isInteger(\"]],[\"l\",\"var\",\"a_$6630\"],[\"l\",\"lit\",[\"s\",\") && Number.isInteger(\"]],[\"l\",\"var\",\"b_$6631\"],[\"l\",\"lit\",[\"s\",\") && \"]],[\"l\",\"var\",\"b_$6631\"],[\"l\",\"lit\",[\"s\",\" !== 0\"]]]],[\"l\",\"a\",\"b\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$6629\"]]],[\"l\",\"app\",[\"l\",\"var\",\"cadr\"],[\"l\",[\"l\",\"var\",\"ops_$6629\"]]]]],[\"l\",\"ops\"],false]]"},
+      {core: "[\"l\",\"define\",\"identity-constant?\",[\"l\",\"lambda\",[\"l\",\"node_$6632\"],false,[\"s\",\"identity-constant?\"],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"eq?\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"node_$6632\"]]],[\"l\",\"lit\",\"const\"]]],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"value_$6633\"],false,[\"s\",\"let\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"x_$6634\"],false,[\"s\",\"let\"],[\"l\",\"if\",[\"l\",\"var\",\"x_$6634\"],[\"l\",\"var\",\"x_$6634\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"x_$6635\"],false,[\"s\",\"let\"],[\"l\",\"if\",[\"l\",\"var\",\"x_$6635\"],[\"l\",\"var\",\"x_$6635\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"x_$6636\"],false,[\"s\",\"let\"],[\"l\",\"if\",[\"l\",\"var\",\"x_$6636\"],[\"l\",\"var\",\"x_$6636\"],[\"l\",\"app\",[\"l\",\"var\",\"char?\"],[\"l\",[\"l\",\"var\",\"value_$6633\"]]]],[\"l\",\"x\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"null?\"],[\"l\",[\"l\",\"var\",\"value_$6633\"]]]]]],[\"l\",\"x\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"boolean?\"],[\"l\",[\"l\",\"var\",\"value_$6633\"]]]]]],[\"l\",\"x\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"symbol?\"],[\"l\",[\"l\",\"var\",\"value_$6633\"]]]]],[\"l\",\"value\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"cadr\"],[\"l\",[\"l\",\"var\",\"node_$6632\"]]]]],[\"l\",\"lit\",false]],[\"l\",\"node\"],false]]"},
+      {core: "[\"l\",\"define\",\"all-characters\",[\"l\",\"lambda\",[\"l\",\"ops_$6637\"],false,[\"s\",\"all-characters\"],[\"l\",\"app\",[\"l\",\"var\",\"all-of\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"map\"],[\"l\",[\"l\",\"lambda\",[\"l\",\"op_$6638\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"var\",\"op_$6638\"],[\"l\",\"lit\",[\"s\",\" instanceof R.Char\"]]]],[\"l\",\"op\"],false],[\"l\",\"var\",\"ops_$6637\"]]]]],[\"l\",\"ops\"],false]]"},
+      {core: "[\"l\",\"define\",\"each-to-next\",[\"l\",\"lambda\",[\"l\",\"ops_$6639\",\"relation_$6640\"],false,[\"s\",\"each-to-next\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"pairs_$6641\"],false,[\"s\",\"let\"],[\"l\",\"app\",[\"l\",\"var\",\"fold\"],[\"l\",[\"l\",\"lambda\",[\"l\",\"r_$6642\",\"acc_$6643\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"var\",\"acc_$6643\"],[\"l\",\"lit\",[\"s\",\" && \"]],[\"l\",\"var\",\"r_$6642\"]]],[\"l\",\"r\",\"acc\"],false],[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"pairs_$6641\"]]],[\"l\",\"app\",[\"l\",\"var\",\"cdr\"],[\"l\",[\"l\",\"var\",\"pairs_$6641\"]]]]],[\"l\",\"pairs\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"map\"],[\"l\",[\"l\",\"var\",\"relation_$6640\"],[\"l\",\"app\",[\"l\",\"var\",\"drop-right\"],[\"l\",[\"l\",\"var\",\"ops_$6639\"],[\"l\",\"lit\",1]]],[\"l\",\"app\",[\"l\",\"var\",\"cdr\"],[\"l\",[\"l\",\"var\",\"ops_$6639\"]]]]]]],[\"l\",\"ops\",\"relation\"],false]]"},
+      {core: "[\"l\",\"define\",\"character-comparison\",[\"l\",\"lambda\",[\"l\",\"name_$6644\",\"arity_$6645\",\"relation_$6646\"],false,[\"s\",\"character-comparison\"],[\"l\",\"app\",[\"l\",\"var\",\"list\"],[\"l\",[\"l\",\"var\",\"name_$6644\"],[\"l\",\"var\",\"arity_$6645\"],[\"l\",\"var\",\"all-characters\"],[\"l\",\"lambda\",[\"l\",\"ops_$6647\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"each-to-next\"],[\"l\",[\"l\",\"var\",\"ops_$6647\"],[\"l\",\"var\",\"relation_$6646\"]]],[\"l\",\"ops\"],false]]],[\"l\",\"name\",\"arity\",\"relation\"],false]]"},
+      {core: "[\"l\",\"define\",\"character-comparisons\",[\"l\",\"lambda\",[\"l\",\"name_$6648\",\"relation_$6649\"],false,[\"s\",\"character-comparisons\"],[\"l\",\"app\",[\"l\",\"var\",\"list\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"character-comparison\"],[\"l\",[\"l\",\"var\",\"name_$6648\"],[\"l\",\"lit\",2],[\"l\",\"var\",\"relation_$6649\"]]],[\"l\",\"app\",[\"l\",\"var\",\"character-comparison\"],[\"l\",[\"l\",\"var\",\"name_$6648\"],[\"l\",\"lit\",3],[\"l\",\"var\",\"relation_$6649\"]]]]],[\"l\",\"name\",\"relation\"],false]]"},
+      {core: "[\"l\",\"define\",\"by-code-point\",[\"l\",\"lambda\",[\"l\",\"op_$6650\"],false,[\"s\",\"by-code-point\"],[\"l\",\"lambda\",[\"l\",\"a_$6651\",\"b_$6652\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"var\",\"a_$6651\"],[\"l\",\"lit\",[\"s\",\".codePoint \"]],[\"l\",\"var\",\"op_$6650\"],[\"l\",\"lit\",[\"s\",\" \"]],[\"l\",\"var\",\"b_$6652\"],[\"l\",\"lit\",[\"s\",\".codePoint\"]]]],[\"l\",\"a\",\"b\"],false],[\"l\",\"op\"],false]]"},
+      {core: "[\"l\",\"define\",\"character-expansions\",[\"l\",\"app\",[\"l\",\"var\",\"append\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"character-comparisons\"],[\"l\",[\"l\",\"lit\",\"char=?\"],[\"l\",\"lambda\",[\"l\",\"a_$6653\",\"b_$6654\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"var\",\"a_$6653\"],[\"l\",\"lit\",[\"s\",\" === \"]],[\"l\",\"var\",\"b_$6654\"]]],[\"l\",\"a\",\"b\"],false]]],[\"l\",\"app\",[\"l\",\"var\",\"character-comparisons\"],[\"l\",[\"l\",\"lit\",\"char<?\"],[\"l\",\"app\",[\"l\",\"var\",\"by-code-point\"],[\"l\",[\"l\",\"lit\",[\"s\",\"<\"]]]]]],[\"l\",\"app\",[\"l\",\"var\",\"character-comparisons\"],[\"l\",[\"l\",\"lit\",\"char>?\"],[\"l\",\"app\",[\"l\",\"var\",\"by-code-point\"],[\"l\",[\"l\",\"lit\",[\"s\",\">\"]]]]]],[\"l\",\"app\",[\"l\",\"var\",\"character-comparisons\"],[\"l\",[\"l\",\"lit\",\"char<=?\"],[\"l\",\"app\",[\"l\",\"var\",\"by-code-point\"],[\"l\",[\"l\",\"lit\",[\"s\",\"<=\"]]]]]],[\"l\",\"app\",[\"l\",\"var\",\"character-comparisons\"],[\"l\",[\"l\",\"lit\",\"char>=?\"],[\"l\",\"app\",[\"l\",\"var\",\"by-code-point\"],[\"l\",[\"l\",\"lit\",[\"s\",\">=\"]]]]]],[\"l\",\"app\",[\"l\",\"var\",\"list\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"list\"],[\"l\",[\"l\",\"lit\",\"char->integer\"],[\"l\",\"lit\",1],[\"l\",\"var\",\"all-characters\"],[\"l\",\"lambda\",[\"l\",\"ops_$6655\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$6655\"]]],[\"l\",\"lit\",[\"s\",\".codePoint\"]]]],[\"l\",\"ops\"],false]]],[\"l\",\"app\",[\"l\",\"var\",\"total\"],[\"l\",[\"l\",\"lit\",\"char?\"],[\"l\",\"lit\",1],[\"l\",\"lambda\",[\"l\",\"ops_$6656\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$6656\"]]],[\"l\",\"lit\",[\"s\",\" instanceof R.Char\"]]]],[\"l\",\"ops\"],false]]],[\"l\",\"app\",[\"l\",\"var\",\"total\"],[\"l\",[\"l\",\"lit\",\"symbol?\"],[\"l\",\"lit\",1],[\"l\",\"lambda\",[\"l\",\"ops_$6657\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$6657\"]]],[\"l\",\"lit\",[\"s\",\" instanceof R.SchemeSymbol\"]]]],[\"l\",\"ops\"],false]]],[\"l\",\"app\",[\"l\",\"var\",\"total\"],[\"l\",[\"l\",\"lit\",\"string?\"],[\"l\",\"lit\",1],[\"l\",\"lambda\",[\"l\",\"ops_$6658\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"lit\",[\"s\",\"typeof \"]],[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$6658\"]]],[\"l\",\"lit\",[\"s\",\" === 'string' || \"]],[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$6658\"]]],[\"l\",\"lit\",[\"s\",\" instanceof R.SchemeString\"]]]],[\"l\",\"ops\"],false]]],[\"l\",\"app\",[\"l\",\"var\",\"total\"],[\"l\",[\"l\",\"lit\",\"vector?\"],[\"l\",\"lit\",1],[\"l\",\"lambda\",[\"l\",\"ops_$6659\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"lit\",[\"s\",\"Array.isArray(\"]],[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$6659\"]]],[\"l\",\"lit\",[\"s\",\")\"]]]],[\"l\",\"ops\"],false]]],[\"l\",\"app\",[\"l\",\"var\",\"total\"],[\"l\",[\"l\",\"lit\",\"boolean?\"],[\"l\",\"lit\",1],[\"l\",\"lambda\",[\"l\",\"ops_$6660\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"lit\",[\"s\",\"typeof \"]],[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$6660\"]]],[\"l\",\"lit\",[\"s\",\" === 'boolean'\"]]]],[\"l\",\"ops\"],false]]],[\"l\",\"app\",[\"l\",\"var\",\"total\"],[\"l\",[\"l\",\"lit\",\"procedure?\"],[\"l\",\"lit\",1],[\"l\",\"lambda\",[\"l\",\"ops_$6661\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"lit\",[\"s\",\"typeof \"]],[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$6661\"]]],[\"l\",\"lit\",[\"s\",\" === 'function'\"]]]],[\"l\",\"ops\"],false]]]]]]]]"},
       {procedure: "property-object"},
-      {core: "[\"l\",\"define\",\"inline-expansions\",[\"l\",\"app\",[\"l\",\"var\",\"cons*\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"numeric-arithmetic\"],[\"l\",[\"l\",\"lit\",\"+\"],[\"l\",\"lit\",[\"s\",\"+\"]],[\"l\",\"lit\",\"$add\"]]],[\"l\",\"app\",[\"l\",\"var\",\"numeric-arithmetic\"],[\"l\",[\"l\",\"lit\",\"-\"],[\"l\",\"lit\",[\"s\",\"-\"]],[\"l\",\"lit\",\"$sub\"]]],[\"l\",\"app\",[\"l\",\"var\",\"numeric-arithmetic\"],[\"l\",[\"l\",\"lit\",\"*\"],[\"l\",\"lit\",[\"s\",\"*\"]],[\"l\",\"lit\",\"$mul\"]]],[\"l\",\"app\",[\"l\",\"var\",\"numeric-comparison\"],[\"l\",[\"l\",\"lit\",\"<\"],[\"l\",\"lit\",[\"s\",\"<\"]],[\"l\",\"lit\",\"$lt\"]]],[\"l\",\"app\",[\"l\",\"var\",\"numeric-comparison\"],[\"l\",[\"l\",\"lit\",\">\"],[\"l\",\"lit\",[\"s\",\">\"]],[\"l\",\"lit\",\"$gt\"]]],[\"l\",\"app\",[\"l\",\"var\",\"numeric-comparison\"],[\"l\",[\"l\",\"lit\",\"<=\"],[\"l\",\"lit\",[\"s\",\"<=\"]],[\"l\",\"lit\",\"$le\"]]],[\"l\",\"app\",[\"l\",\"var\",\"numeric-comparison\"],[\"l\",[\"l\",\"lit\",\">=\"],[\"l\",\"lit\",[\"s\",\">=\"]],[\"l\",\"lit\",\"$ge\"]]],[\"l\",\"app\",[\"l\",\"var\",\"numeric-comparison\"],[\"l\",[\"l\",\"lit\",\"=\"],[\"l\",\"lit\",[\"s\",\"===\"]],[\"l\",\"lit\",\"$numEq\"]]],[\"l\",\"app\",[\"l\",\"var\",\"list\"],[\"l\",[\"l\",\"lit\",\"real-part\"],[\"l\",\"lit\",1],[\"l\",\"var\",\"inexact-complex-test\"],[\"l\",\"lambda\",[\"l\",\"ops_$2050\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"lit\",[\"s\",\"R.inexactReal(\"]],[\"l\",\"app\",[\"l\",\"var\",\"property-object\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$2050\"]]]]],[\"l\",\"lit\",[\"s\",\".real)\"]]]],[\"l\",\"ops\"],false]]],[\"l\",\"app\",[\"l\",\"var\",\"list\"],[\"l\",[\"l\",\"lit\",\"imag-part\"],[\"l\",\"lit\",1],[\"l\",\"var\",\"inexact-complex-test\"],[\"l\",\"lambda\",[\"l\",\"ops_$2051\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"lit\",[\"s\",\"R.inexactReal(\"]],[\"l\",\"app\",[\"l\",\"var\",\"property-object\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$2051\"]]]]],[\"l\",\"lit\",[\"s\",\".imag)\"]]]],[\"l\",\"ops\"],false]]],[\"l\",\"app\",[\"l\",\"var\",\"list\"],[\"l\",[\"l\",\"lit\",\"car\"],[\"l\",\"lit\",1],[\"l\",\"lambda\",[\"l\",\"ops_$2052\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$2052\"]]],[\"l\",\"lit\",[\"s\",\" instanceof R.Cons\"]]]],[\"l\",\"ops\"],false],[\"l\",\"lambda\",[\"l\",\"ops_$2053\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"property-object\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$2053\"]]]]],[\"l\",\"lit\",[\"s\",\".car\"]]]],[\"l\",\"ops\"],false]]],[\"l\",\"app\",[\"l\",\"var\",\"list\"],[\"l\",[\"l\",\"lit\",\"cdr\"],[\"l\",\"lit\",1],[\"l\",\"lambda\",[\"l\",\"ops_$2054\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$2054\"]]],[\"l\",\"lit\",[\"s\",\" instanceof R.Cons\"]]]],[\"l\",\"ops\"],false],[\"l\",\"lambda\",[\"l\",\"ops_$2055\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"property-object\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$2055\"]]]]],[\"l\",\"lit\",[\"s\",\".cdr\"]]]],[\"l\",\"ops\"],false]]],[\"l\",\"app\",[\"l\",\"var\",\"total\"],[\"l\",[\"l\",\"lit\",\"cons\"],[\"l\",\"lit\",2],[\"l\",\"lambda\",[\"l\",\"ops_$2056\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"lit\",[\"s\",\"new R.Cons(\"]],[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$2056\"]]],[\"l\",\"lit\",[\"s\",\", \"]],[\"l\",\"app\",[\"l\",\"var\",\"cadr\"],[\"l\",[\"l\",\"var\",\"ops_$2056\"]]],[\"l\",\"lit\",[\"s\",\")\"]]]],[\"l\",\"ops\"],false]]],[\"l\",\"app\",[\"l\",\"var\",\"total\"],[\"l\",[\"l\",\"lit\",\"pair?\"],[\"l\",\"lit\",1],[\"l\",\"lambda\",[\"l\",\"ops_$2057\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$2057\"]]],[\"l\",\"lit\",[\"s\",\" instanceof R.Cons\"]]]],[\"l\",\"ops\"],false]]],[\"l\",\"app\",[\"l\",\"var\",\"total\"],[\"l\",[\"l\",\"lit\",\"null?\"],[\"l\",\"lit\",1],[\"l\",\"lambda\",[\"l\",\"ops_$2058\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$2058\"]]],[\"l\",\"lit\",[\"s\",\" === null\"]]]],[\"l\",\"ops\"],false]]],[\"l\",\"app\",[\"l\",\"var\",\"total\"],[\"l\",[\"l\",\"lit\",\"not\"],[\"l\",\"lit\",1],[\"l\",\"lambda\",[\"l\",\"ops_$2059\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$2059\"]]],[\"l\",\"lit\",[\"s\",\" === false\"]]]],[\"l\",\"ops\"],false]]],[\"l\",\"app\",[\"l\",\"var\",\"total\"],[\"l\",[\"l\",\"lit\",\"eq?\"],[\"l\",\"lit\",2],[\"l\",\"lambda\",[\"l\",\"ops_$2060\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$2060\"]]],[\"l\",\"lit\",[\"s\",\" === \"]],[\"l\",\"app\",[\"l\",\"var\",\"cadr\"],[\"l\",[\"l\",\"var\",\"ops_$2060\"]]]]],[\"l\",\"ops\"],false]]],[\"l\",\"app\",[\"l\",\"var\",\"helper\"],[\"l\",[\"l\",\"lit\",\"vector-ref\"],[\"l\",\"lit\",2],[\"l\",\"lit\",\"$vectorRef\"]]],[\"l\",\"app\",[\"l\",\"var\",\"helper\"],[\"l\",[\"l\",\"lit\",\"vector-set!\"],[\"l\",\"lit\",3],[\"l\",\"lit\",\"$vectorSet\"]]],[\"l\",\"app\",[\"l\",\"var\",\"list\"],[\"l\",[\"l\",\"lit\",\"vector-length\"],[\"l\",\"lit\",1],[\"l\",\"lambda\",[\"l\",\"ops_$2061\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"lit\",[\"s\",\"Array.isArray(\"]],[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$2061\"]]],[\"l\",\"lit\",[\"s\",\")\"]]]],[\"l\",\"ops\"],false],[\"l\",\"lambda\",[\"l\",\"ops_$2062\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"property-object\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$2062\"]]]]],[\"l\",\"lit\",[\"s\",\".length\"]]]],[\"l\",\"ops\"],false]]],[\"l\",\"app\",[\"l\",\"var\",\"list\"],[\"l\",[\"l\",\"lit\",\"quotient\"],[\"l\",\"lit\",2],[\"l\",\"var\",\"exact-division-test\"],[\"l\",\"lambda\",[\"l\",\"ops_$2063\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"a_$2064\",\"b_$2065\"],false,[\"s\",\"let\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"lit\",[\"s\",\"((\"]],[\"l\",\"var\",\"a_$2064\"],[\"l\",\"lit\",[\"s\",\" - \"]],[\"l\",\"var\",\"a_$2064\"],[\"l\",\"lit\",[\"s\",\" % \"]],[\"l\",\"var\",\"b_$2065\"],[\"l\",\"lit\",[\"s\",\") / \"]],[\"l\",\"var\",\"b_$2065\"],[\"l\",\"lit\",[\"s\",\" + 0)\"]]]],[\"l\",\"a\",\"b\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$2063\"]]],[\"l\",\"app\",[\"l\",\"var\",\"cadr\"],[\"l\",[\"l\",\"var\",\"ops_$2063\"]]]]],[\"l\",\"ops\"],false]]],[\"l\",\"app\",[\"l\",\"var\",\"list\"],[\"l\",[\"l\",\"lit\",\"remainder\"],[\"l\",\"lit\",2],[\"l\",\"var\",\"exact-division-test\"],[\"l\",\"lambda\",[\"l\",\"ops_$2066\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"lit\",[\"s\",\"(\"]],[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$2066\"]]],[\"l\",\"lit\",[\"s\",\" % \"]],[\"l\",\"app\",[\"l\",\"var\",\"cadr\"],[\"l\",[\"l\",\"var\",\"ops_$2066\"]]],[\"l\",\"lit\",[\"s\",\" + 0)\"]]]],[\"l\",\"ops\"],false]]],[\"l\",\"app\",[\"l\",\"var\",\"list\"],[\"l\",[\"l\",\"lit\",\"modulo\"],[\"l\",\"lit\",2],[\"l\",\"var\",\"exact-division-test\"],[\"l\",\"lambda\",[\"l\",\"ops_$2067\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"a_$2068\",\"b_$2069\"],false,[\"s\",\"let\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"lit\",[\"s\",\"((\"]],[\"l\",\"var\",\"a_$2068\"],[\"l\",\"lit\",[\"s\",\" % \"]],[\"l\",\"var\",\"b_$2069\"],[\"l\",\"lit\",[\"s\",\") * \"]],[\"l\",\"var\",\"b_$2069\"],[\"l\",\"lit\",[\"s\",\" < 0 ? \"]],[\"l\",\"var\",\"a_$2068\"],[\"l\",\"lit\",[\"s\",\" % \"]],[\"l\",\"var\",\"b_$2069\"],[\"l\",\"lit\",[\"s\",\" + \"]],[\"l\",\"var\",\"b_$2069\"],[\"l\",\"lit\",[\"s\",\" : \"]],[\"l\",\"var\",\"a_$2068\"],[\"l\",\"lit\",[\"s\",\" % \"]],[\"l\",\"var\",\"b_$2069\"],[\"l\",\"lit\",[\"s\",\" + 0)\"]]]],[\"l\",\"a\",\"b\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$2067\"]]],[\"l\",\"app\",[\"l\",\"var\",\"cadr\"],[\"l\",[\"l\",\"var\",\"ops_$2067\"]]]]],[\"l\",\"ops\"],false]]],[\"l\",\"app\",[\"l\",\"var\",\"list\"],[\"l\",[\"l\",\"lit\",\"eqv?\"],[\"l\",\"lit\",2],[\"l\",\"lambda\",[\"l\",\"ops_$2070\"],false,[\"s\",\"anonymous\"],[\"l\",\"lit\",false],[\"l\",\"ops\"],false],[\"l\",\"lambda\",[\"l\",\"ops_$2071\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$2071\"]]],[\"l\",\"lit\",[\"s\",\" === \"]],[\"l\",\"app\",[\"l\",\"var\",\"cadr\"],[\"l\",[\"l\",\"var\",\"ops_$2071\"]]]]],[\"l\",\"ops\"],false],[\"l\",\"lambda\",[\"l\",\"args_$2072\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"any\"],[\"l\",[\"l\",\"var\",\"identity-constant?\"],[\"l\",\"var\",\"args_$2072\"]]],[\"l\",\"args\"],false]]],[\"l\",\"var\",\"character-expansions\"]]]]"},
+      {core: "[\"l\",\"define\",\"inline-expansions\",[\"l\",\"app\",[\"l\",\"var\",\"cons*\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"numeric-arithmetic\"],[\"l\",[\"l\",\"lit\",\"+\"],[\"l\",\"lit\",[\"s\",\"+\"]],[\"l\",\"lit\",\"$add\"]]],[\"l\",\"app\",[\"l\",\"var\",\"numeric-arithmetic\"],[\"l\",[\"l\",\"lit\",\"-\"],[\"l\",\"lit\",[\"s\",\"-\"]],[\"l\",\"lit\",\"$sub\"]]],[\"l\",\"app\",[\"l\",\"var\",\"numeric-arithmetic\"],[\"l\",[\"l\",\"lit\",\"*\"],[\"l\",\"lit\",[\"s\",\"*\"]],[\"l\",\"lit\",\"$mul\"]]],[\"l\",\"app\",[\"l\",\"var\",\"numeric-comparison\"],[\"l\",[\"l\",\"lit\",\"<\"],[\"l\",\"lit\",[\"s\",\"<\"]],[\"l\",\"lit\",\"$lt\"]]],[\"l\",\"app\",[\"l\",\"var\",\"numeric-comparison\"],[\"l\",[\"l\",\"lit\",\">\"],[\"l\",\"lit\",[\"s\",\">\"]],[\"l\",\"lit\",\"$gt\"]]],[\"l\",\"app\",[\"l\",\"var\",\"numeric-comparison\"],[\"l\",[\"l\",\"lit\",\"<=\"],[\"l\",\"lit\",[\"s\",\"<=\"]],[\"l\",\"lit\",\"$le\"]]],[\"l\",\"app\",[\"l\",\"var\",\"numeric-comparison\"],[\"l\",[\"l\",\"lit\",\">=\"],[\"l\",\"lit\",[\"s\",\">=\"]],[\"l\",\"lit\",\"$ge\"]]],[\"l\",\"app\",[\"l\",\"var\",\"numeric-comparison\"],[\"l\",[\"l\",\"lit\",\"=\"],[\"l\",\"lit\",[\"s\",\"===\"]],[\"l\",\"lit\",\"$numEq\"]]],[\"l\",\"app\",[\"l\",\"var\",\"list\"],[\"l\",[\"l\",\"lit\",\"real-part\"],[\"l\",\"lit\",1],[\"l\",\"var\",\"inexact-complex-test\"],[\"l\",\"lambda\",[\"l\",\"ops_$6666\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"lit\",[\"s\",\"R.inexactReal(\"]],[\"l\",\"app\",[\"l\",\"var\",\"property-object\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$6666\"]]]]],[\"l\",\"lit\",[\"s\",\".real)\"]]]],[\"l\",\"ops\"],false]]],[\"l\",\"app\",[\"l\",\"var\",\"list\"],[\"l\",[\"l\",\"lit\",\"imag-part\"],[\"l\",\"lit\",1],[\"l\",\"var\",\"inexact-complex-test\"],[\"l\",\"lambda\",[\"l\",\"ops_$6667\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"lit\",[\"s\",\"R.inexactReal(\"]],[\"l\",\"app\",[\"l\",\"var\",\"property-object\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$6667\"]]]]],[\"l\",\"lit\",[\"s\",\".imag)\"]]]],[\"l\",\"ops\"],false]]],[\"l\",\"app\",[\"l\",\"var\",\"list\"],[\"l\",[\"l\",\"lit\",\"car\"],[\"l\",\"lit\",1],[\"l\",\"lambda\",[\"l\",\"ops_$6668\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$6668\"]]],[\"l\",\"lit\",[\"s\",\" instanceof R.Cons\"]]]],[\"l\",\"ops\"],false],[\"l\",\"lambda\",[\"l\",\"ops_$6669\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"property-object\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$6669\"]]]]],[\"l\",\"lit\",[\"s\",\".car\"]]]],[\"l\",\"ops\"],false]]],[\"l\",\"app\",[\"l\",\"var\",\"list\"],[\"l\",[\"l\",\"lit\",\"cdr\"],[\"l\",\"lit\",1],[\"l\",\"lambda\",[\"l\",\"ops_$6670\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$6670\"]]],[\"l\",\"lit\",[\"s\",\" instanceof R.Cons\"]]]],[\"l\",\"ops\"],false],[\"l\",\"lambda\",[\"l\",\"ops_$6671\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"property-object\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$6671\"]]]]],[\"l\",\"lit\",[\"s\",\".cdr\"]]]],[\"l\",\"ops\"],false]]],[\"l\",\"app\",[\"l\",\"var\",\"total\"],[\"l\",[\"l\",\"lit\",\"cons\"],[\"l\",\"lit\",2],[\"l\",\"lambda\",[\"l\",\"ops_$6672\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"lit\",[\"s\",\"new R.Cons(\"]],[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$6672\"]]],[\"l\",\"lit\",[\"s\",\", \"]],[\"l\",\"app\",[\"l\",\"var\",\"cadr\"],[\"l\",[\"l\",\"var\",\"ops_$6672\"]]],[\"l\",\"lit\",[\"s\",\")\"]]]],[\"l\",\"ops\"],false]]],[\"l\",\"app\",[\"l\",\"var\",\"total\"],[\"l\",[\"l\",\"lit\",\"pair?\"],[\"l\",\"lit\",1],[\"l\",\"lambda\",[\"l\",\"ops_$6673\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$6673\"]]],[\"l\",\"lit\",[\"s\",\" instanceof R.Cons\"]]]],[\"l\",\"ops\"],false]]],[\"l\",\"app\",[\"l\",\"var\",\"total\"],[\"l\",[\"l\",\"lit\",\"null?\"],[\"l\",\"lit\",1],[\"l\",\"lambda\",[\"l\",\"ops_$6674\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$6674\"]]],[\"l\",\"lit\",[\"s\",\" === null\"]]]],[\"l\",\"ops\"],false]]],[\"l\",\"app\",[\"l\",\"var\",\"total\"],[\"l\",[\"l\",\"lit\",\"not\"],[\"l\",\"lit\",1],[\"l\",\"lambda\",[\"l\",\"ops_$6675\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$6675\"]]],[\"l\",\"lit\",[\"s\",\" === false\"]]]],[\"l\",\"ops\"],false]]],[\"l\",\"app\",[\"l\",\"var\",\"total\"],[\"l\",[\"l\",\"lit\",\"eq?\"],[\"l\",\"lit\",2],[\"l\",\"lambda\",[\"l\",\"ops_$6676\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$6676\"]]],[\"l\",\"lit\",[\"s\",\" === \"]],[\"l\",\"app\",[\"l\",\"var\",\"cadr\"],[\"l\",[\"l\",\"var\",\"ops_$6676\"]]]]],[\"l\",\"ops\"],false]]],[\"l\",\"app\",[\"l\",\"var\",\"helper\"],[\"l\",[\"l\",\"lit\",\"vector-ref\"],[\"l\",\"lit\",2],[\"l\",\"lit\",\"$vectorRef\"]]],[\"l\",\"app\",[\"l\",\"var\",\"helper\"],[\"l\",[\"l\",\"lit\",\"vector-set!\"],[\"l\",\"lit\",3],[\"l\",\"lit\",\"$vectorSet\"]]],[\"l\",\"app\",[\"l\",\"var\",\"list\"],[\"l\",[\"l\",\"lit\",\"vector-length\"],[\"l\",\"lit\",1],[\"l\",\"lambda\",[\"l\",\"ops_$6677\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"lit\",[\"s\",\"Array.isArray(\"]],[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$6677\"]]],[\"l\",\"lit\",[\"s\",\")\"]]]],[\"l\",\"ops\"],false],[\"l\",\"lambda\",[\"l\",\"ops_$6678\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"property-object\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$6678\"]]]]],[\"l\",\"lit\",[\"s\",\".length\"]]]],[\"l\",\"ops\"],false]]],[\"l\",\"app\",[\"l\",\"var\",\"list\"],[\"l\",[\"l\",\"lit\",\"quotient\"],[\"l\",\"lit\",2],[\"l\",\"var\",\"exact-division-test\"],[\"l\",\"lambda\",[\"l\",\"ops_$6679\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"a_$6680\",\"b_$6681\"],false,[\"s\",\"let\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"lit\",[\"s\",\"((\"]],[\"l\",\"var\",\"a_$6680\"],[\"l\",\"lit\",[\"s\",\" - \"]],[\"l\",\"var\",\"a_$6680\"],[\"l\",\"lit\",[\"s\",\" % \"]],[\"l\",\"var\",\"b_$6681\"],[\"l\",\"lit\",[\"s\",\") / \"]],[\"l\",\"var\",\"b_$6681\"],[\"l\",\"lit\",[\"s\",\" + 0)\"]]]],[\"l\",\"a\",\"b\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$6679\"]]],[\"l\",\"app\",[\"l\",\"var\",\"cadr\"],[\"l\",[\"l\",\"var\",\"ops_$6679\"]]]]],[\"l\",\"ops\"],false]]],[\"l\",\"app\",[\"l\",\"var\",\"list\"],[\"l\",[\"l\",\"lit\",\"remainder\"],[\"l\",\"lit\",2],[\"l\",\"var\",\"exact-division-test\"],[\"l\",\"lambda\",[\"l\",\"ops_$6682\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"lit\",[\"s\",\"(\"]],[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$6682\"]]],[\"l\",\"lit\",[\"s\",\" % \"]],[\"l\",\"app\",[\"l\",\"var\",\"cadr\"],[\"l\",[\"l\",\"var\",\"ops_$6682\"]]],[\"l\",\"lit\",[\"s\",\" + 0)\"]]]],[\"l\",\"ops\"],false]]],[\"l\",\"app\",[\"l\",\"var\",\"list\"],[\"l\",[\"l\",\"lit\",\"modulo\"],[\"l\",\"lit\",2],[\"l\",\"var\",\"exact-division-test\"],[\"l\",\"lambda\",[\"l\",\"ops_$6683\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"a_$6684\",\"b_$6685\"],false,[\"s\",\"let\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"lit\",[\"s\",\"((\"]],[\"l\",\"var\",\"a_$6684\"],[\"l\",\"lit\",[\"s\",\" % \"]],[\"l\",\"var\",\"b_$6685\"],[\"l\",\"lit\",[\"s\",\") * \"]],[\"l\",\"var\",\"b_$6685\"],[\"l\",\"lit\",[\"s\",\" < 0 ? \"]],[\"l\",\"var\",\"a_$6684\"],[\"l\",\"lit\",[\"s\",\" % \"]],[\"l\",\"var\",\"b_$6685\"],[\"l\",\"lit\",[\"s\",\" + \"]],[\"l\",\"var\",\"b_$6685\"],[\"l\",\"lit\",[\"s\",\" : \"]],[\"l\",\"var\",\"a_$6684\"],[\"l\",\"lit\",[\"s\",\" % \"]],[\"l\",\"var\",\"b_$6685\"],[\"l\",\"lit\",[\"s\",\" + 0)\"]]]],[\"l\",\"a\",\"b\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$6683\"]]],[\"l\",\"app\",[\"l\",\"var\",\"cadr\"],[\"l\",[\"l\",\"var\",\"ops_$6683\"]]]]],[\"l\",\"ops\"],false]]],[\"l\",\"app\",[\"l\",\"var\",\"list\"],[\"l\",[\"l\",\"lit\",\"eqv?\"],[\"l\",\"lit\",2],[\"l\",\"lambda\",[\"l\",\"ops_$6686\"],false,[\"s\",\"anonymous\"],[\"l\",\"lit\",false],[\"l\",\"ops\"],false],[\"l\",\"lambda\",[\"l\",\"ops_$6687\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$6687\"]]],[\"l\",\"lit\",[\"s\",\" === \"]],[\"l\",\"app\",[\"l\",\"var\",\"cadr\"],[\"l\",[\"l\",\"var\",\"ops_$6687\"]]]]],[\"l\",\"ops\"],false],[\"l\",\"lambda\",[\"l\",\"args_$6688\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"any\"],[\"l\",[\"l\",\"var\",\"identity-constant?\"],[\"l\",\"var\",\"args_$6688\"]]],[\"l\",\"args\"],false]]],[\"l\",\"var\",\"character-expansions\"]]]]"},
       {procedure: "inline-expansion"},
       {procedure: "inline-expansion-names"},
       {core: "[\"l\",\"seq\",[\"l\",[\"l\",\"define\",\"numbering\",[\"l\",\"app\",[\"l\",\"library-var\",\"make-record-type\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"lit\",\"numbering\"],[\"l\",\"lit\",[\"l\",\"bits\",\"count\",\"locals\"]]]]],[\"l\",\"define\",\"make-numbering\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-constructor\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"numbering\"],[\"l\",\"lit\",[\"l\",\"bits\",\"count\",\"locals\"]],[\"l\",\"lit\",\"make-numbering\"]]]],[\"l\",\"define\",\"numbering?\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-predicate\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"numbering\"]]]],[\"l\",\"define\",\"numbering-bits\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-accessor\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"numbering\"],[\"l\",\"lit\",\"bits\"]]]],[\"l\",\"seq\",[\"l\",[\"l\",\"define\",\"numbering-count\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-accessor\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"numbering\"],[\"l\",\"lit\",\"count\"]]]],[\"l\",\"define\",\"set-numbering-count!\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-modifier\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"numbering\"],[\"l\",\"lit\",\"count\"]]]]]],[\"l\",\"seq\",[\"l\",[\"l\",\"define\",\"numbering-locals\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-accessor\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"numbering\"],[\"l\",\"lit\",\"locals\"]]]],[\"l\",\"define\",\"set-numbering-locals!\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-modifier\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"numbering\"],[\"l\",\"lit\",\"locals\"]]]]]]]]"},
@@ -96675,10 +98130,10 @@ export const LIBRARIES = {
       {core: "[\"l\",\"seq\",[\"l\",[\"l\",\"define\",\"liveness\",[\"l\",\"app\",[\"l\",\"library-var\",\"make-record-type\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"lit\",\"liveness\"],[\"l\",\"lit\",[\"l\",\"numbering\",\"live\"]]]]],[\"l\",\"define\",\"make-liveness\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-constructor\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"liveness\"],[\"l\",\"lit\",[\"l\",\"numbering\",\"live\"]],[\"l\",\"lit\",\"make-liveness\"]]]],[\"l\",\"define\",\"liveness?\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-predicate\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"liveness\"]]]],[\"l\",\"define\",\"liveness-numbering\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-accessor\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"liveness\"],[\"l\",\"lit\",\"numbering\"]]]],[\"l\",\"define\",\"liveness-live\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-accessor\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"liveness\"],[\"l\",\"lit\",\"live\"]]]]]]"},
       {procedure: "live-in"},
       {procedure: "block-entry"},
-      {core: "[\"l\",\"define\",\"live-among\",[\"l\",\"lambda\",[\"l\",\"liveness_$2117\",\"block_$2118\",\"locals_$2119\"],false,[\"s\",\"live-among\"],[\"l\",\"app\",[\"l\",\"var\",\"members\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"numbered-locals\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"liveness-numbering\"],[\"l\",[\"l\",\"var\",\"liveness_$2117\"]]],[\"l\",\"var\",\"locals_$2119\"]]],[\"l\",\"app\",[\"l\",\"var\",\"vector-ref\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"liveness-live\"],[\"l\",[\"l\",\"var\",\"liveness_$2117\"]]],[\"l\",\"var\",\"block_$2118\"]]]]],[\"l\",\"liveness\",\"block\",\"locals\"],false]]"},
+      {core: "[\"l\",\"define\",\"live-among\",[\"l\",\"lambda\",[\"l\",\"liveness_$6733\",\"block_$6734\",\"locals_$6735\"],false,[\"s\",\"live-among\"],[\"l\",\"app\",[\"l\",\"var\",\"members\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"numbered-locals\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"liveness-numbering\"],[\"l\",[\"l\",\"var\",\"liveness_$6733\"]]],[\"l\",\"var\",\"locals_$6735\"]]],[\"l\",\"app\",[\"l\",\"var\",\"vector-ref\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"liveness-live\"],[\"l\",[\"l\",\"var\",\"liveness_$6733\"]]],[\"l\",\"var\",\"block_$6734\"]]]]],[\"l\",\"liveness\",\"block\",\"locals\"],false]]"},
       {procedure: "numbered-locals"},
       {procedure: "members"},
-      {core: "[\"l\",\"define\",\"live-locals\",[\"l\",\"lambda\",[\"l\",\"liveness_$2127\",\"block_$2128\"],false,[\"s\",\"live-locals\"],[\"l\",\"app\",[\"l\",\"var\",\"live-among\"],[\"l\",[\"l\",\"var\",\"liveness_$2127\"],[\"l\",\"var\",\"block_$2128\"],[\"l\",\"app\",[\"l\",\"var\",\"reverse\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"numbering-locals\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"liveness-numbering\"],[\"l\",[\"l\",\"var\",\"liveness_$2127\"]]]]]]]]],[\"l\",\"liveness\",\"block\"],false]]"},
+      {core: "[\"l\",\"define\",\"live-locals\",[\"l\",\"lambda\",[\"l\",\"liveness_$6743\",\"block_$6744\"],false,[\"s\",\"live-locals\"],[\"l\",\"app\",[\"l\",\"var\",\"live-among\"],[\"l\",[\"l\",\"var\",\"liveness_$6743\"],[\"l\",\"var\",\"block_$6744\"],[\"l\",\"app\",[\"l\",\"var\",\"reverse\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"numbering-locals\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"liveness-numbering\"],[\"l\",[\"l\",\"var\",\"liveness_$6743\"]]]]]]]]],[\"l\",\"liveness\",\"block\"],false]]"},
       {procedure: "statement-def"},
       {procedure: "statement-reads"},
       {procedure: "statement-spill"},
@@ -96767,7 +98222,7 @@ export const LIBRARIES = {
       {procedure: "global-index"},
       {procedure: "global-indices"},
       {procedure: "constant"},
-      {core: "[\"l\",\"seq\",[\"l\",[\"l\",\"define\",\"form\",[\"l\",\"app\",[\"l\",\"library-var\",\"make-record-type\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"lit\",\"form\"],[\"l\",\"lit\",[\"l\",\"name\",\"ir\",\"unit\",\"mode\",\"path\",\"counter\",\"labels\",\"loops\",\"loop-targets\",\"declared\",\"out\",\"blocks\",\"block-count\",\"current\",\"sites\",\"frames\",\"depth\",\"span\",\"placing\",\"scope\",\"lazy-rest\",\"unshared\",\"doubles\",\"smalls\",\"exit\"]]]]],[\"l\",\"define\",\"make-form\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-constructor\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"form\"],[\"l\",\"lit\",[\"l\",\"name\",\"ir\",\"unit\",\"mode\",\"path\",\"counter\",\"labels\",\"loops\",\"loop-targets\",\"declared\",\"out\",\"blocks\",\"block-count\",\"current\",\"sites\",\"frames\",\"depth\",\"span\",\"placing\",\"scope\",\"lazy-rest\",\"unshared\",\"doubles\",\"smalls\",\"exit\"]],[\"l\",\"lit\",\"make-form\"]]]],[\"l\",\"define\",\"form?\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-predicate\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"form\"]]]],[\"l\",\"define\",\"form-name\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-accessor\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"form\"],[\"l\",\"lit\",\"name\"]]]],[\"l\",\"define\",\"form-ir\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-accessor\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"form\"],[\"l\",\"lit\",\"ir\"]]]],[\"l\",\"define\",\"form-unit\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-accessor\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"form\"],[\"l\",\"lit\",\"unit\"]]]],[\"l\",\"define\",\"form-mode\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-accessor\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"form\"],[\"l\",\"lit\",\"mode\"]]]],[\"l\",\"define\",\"form-path\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-accessor\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"form\"],[\"l\",\"lit\",\"path\"]]]],[\"l\",\"seq\",[\"l\",[\"l\",\"define\",\"form-counter\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-accessor\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"form\"],[\"l\",\"lit\",\"counter\"]]]],[\"l\",\"define\",\"set-form-counter!\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-modifier\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"form\"],[\"l\",\"lit\",\"counter\"]]]]]],[\"l\",\"seq\",[\"l\",[\"l\",\"define\",\"form-labels\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-accessor\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"form\"],[\"l\",\"lit\",\"labels\"]]]],[\"l\",\"define\",\"set-form-labels!\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-modifier\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"form\"],[\"l\",\"lit\",\"labels\"]]]]]],[\"l\",\"seq\",[\"l\",[\"l\",\"define\",\"form-loops\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-accessor\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"form\"],[\"l\",\"lit\",\"loops\"]]]],[\"l\",\"define\",\"set-form-loops!\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-modifier\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"form\"],[\"l\",\"lit\",\"loops\"]]]]]],[\"l\",\"seq\",[\"l\",[\"l\",\"define\",\"form-loop-targets\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-accessor\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"form\"],[\"l\",\"lit\",\"loop-targets\"]]]],[\"l\",\"define\",\"set-form-loop-targets!\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-modifier\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"form\"],[\"l\",\"lit\",\"loop-targets\"]]]]]],[\"l\",\"seq\",[\"l\",[\"l\",\"define\",\"form-declared\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-accessor\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"form\"],[\"l\",\"lit\",\"declared\"]]]],[\"l\",\"define\",\"set-form-declared!\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-modifier\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"form\"],[\"l\",\"lit\",\"declared\"]]]]]],[\"l\",\"seq\",[\"l\",[\"l\",\"define\",\"form-out\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-accessor\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"form\"],[\"l\",\"lit\",\"out\"]]]],[\"l\",\"define\",\"set-form-out!\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-modifier\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"form\"],[\"l\",\"lit\",\"out\"]]]]]],[\"l\",\"seq\",[\"l\",[\"l\",\"define\",\"form-blocks\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-accessor\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"form\"],[\"l\",\"lit\",\"blocks\"]]]],[\"l\",\"define\",\"set-form-blocks!\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-modifier\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"form\"],[\"l\",\"lit\",\"blocks\"]]]]]],[\"l\",\"seq\",[\"l\",[\"l\",\"define\",\"form-block-count\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-accessor\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"form\"],[\"l\",\"lit\",\"block-count\"]]]],[\"l\",\"define\",\"set-form-block-count!\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-modifier\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"form\"],[\"l\",\"lit\",\"block-count\"]]]]]],[\"l\",\"seq\",[\"l\",[\"l\",\"define\",\"form-current\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-accessor\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"form\"],[\"l\",\"lit\",\"current\"]]]],[\"l\",\"define\",\"set-form-current!\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-modifier\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"form\"],[\"l\",\"lit\",\"current\"]]]]]],[\"l\",\"seq\",[\"l\",[\"l\",\"define\",\"form-sites\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-accessor\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"form\"],[\"l\",\"lit\",\"sites\"]]]],[\"l\",\"define\",\"set-form-sites!\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-modifier\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"form\"],[\"l\",\"lit\",\"sites\"]]]]]],[\"l\",\"seq\",[\"l\",[\"l\",\"define\",\"form-frames\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-accessor\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"form\"],[\"l\",\"lit\",\"frames\"]]]],[\"l\",\"define\",\"set-form-frames!\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-modifier\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"form\"],[\"l\",\"lit\",\"frames\"]]]]]],[\"l\",\"seq\",[\"l\",[\"l\",\"define\",\"form-depth\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-accessor\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"form\"],[\"l\",\"lit\",\"depth\"]]]],[\"l\",\"define\",\"set-form-depth!\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-modifier\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"form\"],[\"l\",\"lit\",\"depth\"]]]]]],[\"l\",\"seq\",[\"l\",[\"l\",\"define\",\"form-span\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-accessor\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"form\"],[\"l\",\"lit\",\"span\"]]]],[\"l\",\"define\",\"set-form-span!\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-modifier\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"form\"],[\"l\",\"lit\",\"span\"]]]]]],[\"l\",\"seq\",[\"l\",[\"l\",\"define\",\"form-placing\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-accessor\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"form\"],[\"l\",\"lit\",\"placing\"]]]],[\"l\",\"define\",\"set-form-placing!\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-modifier\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"form\"],[\"l\",\"lit\",\"placing\"]]]]]],[\"l\",\"seq\",[\"l\",[\"l\",\"define\",\"form-scope\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-accessor\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"form\"],[\"l\",\"lit\",\"scope\"]]]],[\"l\",\"define\",\"set-form-scope!\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-modifier\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"form\"],[\"l\",\"lit\",\"scope\"]]]]]],[\"l\",\"define\",\"form-lazy-rest\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-accessor\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"form\"],[\"l\",\"lit\",\"lazy-rest\"]]]],[\"l\",\"seq\",[\"l\",[\"l\",\"define\",\"form-unshared\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-accessor\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"form\"],[\"l\",\"lit\",\"unshared\"]]]],[\"l\",\"define\",\"set-form-unshared!\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-modifier\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"form\"],[\"l\",\"lit\",\"unshared\"]]]]]],[\"l\",\"seq\",[\"l\",[\"l\",\"define\",\"form-doubles\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-accessor\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"form\"],[\"l\",\"lit\",\"doubles\"]]]],[\"l\",\"define\",\"set-form-doubles!\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-modifier\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"form\"],[\"l\",\"lit\",\"doubles\"]]]]]],[\"l\",\"seq\",[\"l\",[\"l\",\"define\",\"form-smalls\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-accessor\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"form\"],[\"l\",\"lit\",\"smalls\"]]]],[\"l\",\"define\",\"set-form-smalls!\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-modifier\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"form\"],[\"l\",\"lit\",\"smalls\"]]]]]],[\"l\",\"seq\",[\"l\",[\"l\",\"define\",\"form-exit\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-accessor\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"form\"],[\"l\",\"lit\",\"exit\"]]]],[\"l\",\"define\",\"set-form-exit!\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-modifier\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"form\"],[\"l\",\"lit\",\"exit\"]]]]]]]]"},
+      {core: "[\"l\",\"seq\",[\"l\",[\"l\",\"define\",\"form\",[\"l\",\"app\",[\"l\",\"library-var\",\"make-record-type\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"lit\",\"form\"],[\"l\",\"lit\",[\"l\",\"name\",\"ir\",\"unit\",\"mode\",\"path\",\"counter\",\"labels\",\"loops\",\"loop-targets\",\"declared\",\"out\",\"blocks\",\"block-count\",\"current\",\"sites\",\"frames\",\"depth\",\"span\",\"placing\",\"scope\",\"lazy-rest\",\"unshared\",\"doubles\",\"smalls\",\"reals\",\"exit\"]]]]],[\"l\",\"define\",\"make-form\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-constructor\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"form\"],[\"l\",\"lit\",[\"l\",\"name\",\"ir\",\"unit\",\"mode\",\"path\",\"counter\",\"labels\",\"loops\",\"loop-targets\",\"declared\",\"out\",\"blocks\",\"block-count\",\"current\",\"sites\",\"frames\",\"depth\",\"span\",\"placing\",\"scope\",\"lazy-rest\",\"unshared\",\"doubles\",\"smalls\",\"reals\",\"exit\"]],[\"l\",\"lit\",\"make-form\"]]]],[\"l\",\"define\",\"form?\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-predicate\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"form\"]]]],[\"l\",\"define\",\"form-name\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-accessor\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"form\"],[\"l\",\"lit\",\"name\"]]]],[\"l\",\"define\",\"form-ir\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-accessor\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"form\"],[\"l\",\"lit\",\"ir\"]]]],[\"l\",\"define\",\"form-unit\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-accessor\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"form\"],[\"l\",\"lit\",\"unit\"]]]],[\"l\",\"define\",\"form-mode\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-accessor\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"form\"],[\"l\",\"lit\",\"mode\"]]]],[\"l\",\"define\",\"form-path\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-accessor\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"form\"],[\"l\",\"lit\",\"path\"]]]],[\"l\",\"seq\",[\"l\",[\"l\",\"define\",\"form-counter\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-accessor\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"form\"],[\"l\",\"lit\",\"counter\"]]]],[\"l\",\"define\",\"set-form-counter!\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-modifier\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"form\"],[\"l\",\"lit\",\"counter\"]]]]]],[\"l\",\"seq\",[\"l\",[\"l\",\"define\",\"form-labels\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-accessor\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"form\"],[\"l\",\"lit\",\"labels\"]]]],[\"l\",\"define\",\"set-form-labels!\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-modifier\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"form\"],[\"l\",\"lit\",\"labels\"]]]]]],[\"l\",\"seq\",[\"l\",[\"l\",\"define\",\"form-loops\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-accessor\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"form\"],[\"l\",\"lit\",\"loops\"]]]],[\"l\",\"define\",\"set-form-loops!\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-modifier\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"form\"],[\"l\",\"lit\",\"loops\"]]]]]],[\"l\",\"seq\",[\"l\",[\"l\",\"define\",\"form-loop-targets\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-accessor\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"form\"],[\"l\",\"lit\",\"loop-targets\"]]]],[\"l\",\"define\",\"set-form-loop-targets!\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-modifier\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"form\"],[\"l\",\"lit\",\"loop-targets\"]]]]]],[\"l\",\"seq\",[\"l\",[\"l\",\"define\",\"form-declared\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-accessor\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"form\"],[\"l\",\"lit\",\"declared\"]]]],[\"l\",\"define\",\"set-form-declared!\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-modifier\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"form\"],[\"l\",\"lit\",\"declared\"]]]]]],[\"l\",\"seq\",[\"l\",[\"l\",\"define\",\"form-out\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-accessor\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"form\"],[\"l\",\"lit\",\"out\"]]]],[\"l\",\"define\",\"set-form-out!\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-modifier\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"form\"],[\"l\",\"lit\",\"out\"]]]]]],[\"l\",\"seq\",[\"l\",[\"l\",\"define\",\"form-blocks\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-accessor\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"form\"],[\"l\",\"lit\",\"blocks\"]]]],[\"l\",\"define\",\"set-form-blocks!\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-modifier\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"form\"],[\"l\",\"lit\",\"blocks\"]]]]]],[\"l\",\"seq\",[\"l\",[\"l\",\"define\",\"form-block-count\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-accessor\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"form\"],[\"l\",\"lit\",\"block-count\"]]]],[\"l\",\"define\",\"set-form-block-count!\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-modifier\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"form\"],[\"l\",\"lit\",\"block-count\"]]]]]],[\"l\",\"seq\",[\"l\",[\"l\",\"define\",\"form-current\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-accessor\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"form\"],[\"l\",\"lit\",\"current\"]]]],[\"l\",\"define\",\"set-form-current!\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-modifier\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"form\"],[\"l\",\"lit\",\"current\"]]]]]],[\"l\",\"seq\",[\"l\",[\"l\",\"define\",\"form-sites\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-accessor\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"form\"],[\"l\",\"lit\",\"sites\"]]]],[\"l\",\"define\",\"set-form-sites!\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-modifier\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"form\"],[\"l\",\"lit\",\"sites\"]]]]]],[\"l\",\"seq\",[\"l\",[\"l\",\"define\",\"form-frames\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-accessor\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"form\"],[\"l\",\"lit\",\"frames\"]]]],[\"l\",\"define\",\"set-form-frames!\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-modifier\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"form\"],[\"l\",\"lit\",\"frames\"]]]]]],[\"l\",\"seq\",[\"l\",[\"l\",\"define\",\"form-depth\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-accessor\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"form\"],[\"l\",\"lit\",\"depth\"]]]],[\"l\",\"define\",\"set-form-depth!\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-modifier\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"form\"],[\"l\",\"lit\",\"depth\"]]]]]],[\"l\",\"seq\",[\"l\",[\"l\",\"define\",\"form-span\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-accessor\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"form\"],[\"l\",\"lit\",\"span\"]]]],[\"l\",\"define\",\"set-form-span!\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-modifier\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"form\"],[\"l\",\"lit\",\"span\"]]]]]],[\"l\",\"seq\",[\"l\",[\"l\",\"define\",\"form-placing\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-accessor\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"form\"],[\"l\",\"lit\",\"placing\"]]]],[\"l\",\"define\",\"set-form-placing!\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-modifier\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"form\"],[\"l\",\"lit\",\"placing\"]]]]]],[\"l\",\"seq\",[\"l\",[\"l\",\"define\",\"form-scope\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-accessor\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"form\"],[\"l\",\"lit\",\"scope\"]]]],[\"l\",\"define\",\"set-form-scope!\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-modifier\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"form\"],[\"l\",\"lit\",\"scope\"]]]]]],[\"l\",\"define\",\"form-lazy-rest\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-accessor\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"form\"],[\"l\",\"lit\",\"lazy-rest\"]]]],[\"l\",\"seq\",[\"l\",[\"l\",\"define\",\"form-unshared\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-accessor\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"form\"],[\"l\",\"lit\",\"unshared\"]]]],[\"l\",\"define\",\"set-form-unshared!\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-modifier\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"form\"],[\"l\",\"lit\",\"unshared\"]]]]]],[\"l\",\"seq\",[\"l\",[\"l\",\"define\",\"form-doubles\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-accessor\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"form\"],[\"l\",\"lit\",\"doubles\"]]]],[\"l\",\"define\",\"set-form-doubles!\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-modifier\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"form\"],[\"l\",\"lit\",\"doubles\"]]]]]],[\"l\",\"seq\",[\"l\",[\"l\",\"define\",\"form-smalls\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-accessor\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"form\"],[\"l\",\"lit\",\"smalls\"]]]],[\"l\",\"define\",\"set-form-smalls!\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-modifier\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"form\"],[\"l\",\"lit\",\"smalls\"]]]]]],[\"l\",\"seq\",[\"l\",[\"l\",\"define\",\"form-reals\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-accessor\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"form\"],[\"l\",\"lit\",\"reals\"]]]],[\"l\",\"define\",\"set-form-reals!\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-modifier\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"form\"],[\"l\",\"lit\",\"reals\"]]]]]],[\"l\",\"seq\",[\"l\",[\"l\",\"define\",\"form-exit\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-accessor\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"form\"],[\"l\",\"lit\",\"exit\"]]]],[\"l\",\"define\",\"set-form-exit!\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-modifier\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"form\"],[\"l\",\"lit\",\"exit\"]]]]]]]]"},
       {procedure: "new-form"},
       {procedure: "twin?"},
       {procedure: "in-loop-copy?"},
@@ -96871,6 +98326,7 @@ export const LIBRARIES = {
       {procedure: "double-loop-variables"},
       {procedure: "double-fixed-point"},
       {procedure: "operand-locals"},
+      {procedure: "double-partners"},
       {procedure: "loop-back-failures"},
       {procedure: "operator-indices"},
       {procedure: "emit-loop-copy!"},
@@ -96982,9 +98438,9 @@ export const LIBRARIES = {
       {procedure: "emit-lowered"},
       {core: "[\"l\",\"define\",\"compiler-failures\",[\"l\",\"lit\",null]]"},
       {core: "[\"l\",\"define\",\"compiler-warning-port\",[\"l\",\"app\",[\"l\",\"var\",\"make-parameter\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"current-error-port\"],null]]]]"},
-      {core: "[\"l\",\"define\",\"failure-message\",[\"l\",\"lambda\",[\"l\",\"e_$3583\"],false,[\"s\",\"failure-message\"],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"error-object?\"],[\"l\",[\"l\",\"var\",\"e_$3583\"]]],[\"l\",\"app\",[\"l\",\"var\",\"error-object-message\"],[\"l\",[\"l\",\"var\",\"e_$3583\"]]],[\"l\",\"lit\",[\"s\",\"an object that is not an error was raised\"]]],[\"l\",\"e\"],false]]"},
-      {core: "[\"l\",\"define\",\"compiler-failed\",[\"l\",\"lambda\",[\"l\",\"name_$3584\",\"e_$3585\"],false,[\"s\",\"compiler-failed\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"message_$3586\",\"port_$3587\",\"named_$3588\"],false,[\"s\",\"let\"],[\"l\",\"seq\",[\"l\",[\"l\",\"set\",\"compiler-failures\",[\"l\",\"app\",[\"l\",\"var\",\"cons\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"cons\"],[\"l\",[\"l\",\"var\",\"named_$3588\"],[\"l\",\"var\",\"message_$3586\"]]],[\"l\",\"var\",\"compiler-failures\"]]]],[\"l\",\"app\",[\"l\",\"var\",\"write-string\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"string-append\"],[\"l\",[\"l\",\"lit\",[\"s\",\"scheme-js: the compiler failed on \"]],[\"l\",\"var\",\"named_$3588\"],[\"l\",\"lit\",[\"s\",\", which runs interpreted instead. This is a bug in the compiler: \"]],[\"l\",\"var\",\"message_$3586\"],[\"l\",\"lit\",[\"s\",\"\\n\"]]]],[\"l\",\"var\",\"port_$3587\"]]],[\"l\",\"app\",[\"l\",\"var\",\"flush-output-port\"],[\"l\",[\"l\",\"var\",\"port_$3587\"]]],[\"l\",\"app\",[\"l\",\"var\",\"make-declined\"],[\"l\",[\"l\",\"var\",\"name_$3584\"],[\"l\",\"app\",[\"l\",\"var\",\"string-append\"],[\"l\",[\"l\",\"lit\",[\"s\",\"the compiler failed: \"]],[\"l\",\"var\",\"message_$3586\"]]],[\"l\",\"lit\",false]]]]],[\"l\",\"message\",\"port\",\"named\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"failure-message\"],[\"l\",[\"l\",\"var\",\"e_$3585\"]]],[\"l\",\"app\",[\"l\",\"var\",\"compiler-warning-port\"],null],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"string?\"],[\"l\",[\"l\",\"var\",\"name_$3584\"]]],[\"l\",\"var\",\"name_$3584\"],[\"l\",\"lit\",[\"s\",\"an expression\"]]]]],[\"l\",\"name\",\"e\"],false]]"},
-      {core: "[\"l\",\"define\",\"unless-failing\",[\"l\",\"lambda\",[\"l\",\"name_$3589\",\"thunk_$3590\"],false,[\"s\",\"unless-failing\"],[\"l\",\"app\",[\"l\",\"library-var\",\"call/cc\",[\"e\",\"scheme\",\"control\"]],[\"l\",[\"l\",\"lambda\",[\"l\",\"guard-exit_$3591\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"library-var\",\"with-exception-handler\",[\"e\",\"scheme\",\"control\"]],[\"l\",[\"l\",\"lambda\",[\"l\",\"condition_$3592\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"e_$3593\"],false,[\"s\",\"let\"],[\"l\",\"if\",[\"l\",\"lit\",true],[\"l\",\"app\",[\"l\",\"var\",\"guard-exit_$3591\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"compiler-failed\"],[\"l\",[\"l\",\"var\",\"name_$3589\"],[\"l\",\"var\",\"e_$3593\"]]]]],[\"l\",\"app\",[\"l\",\"library-var\",\"raise\",[\"e\",\"scheme\",\"control\"]],[\"l\",[\"l\",\"var\",\"e_$3593\"]]]],[\"l\",\"e\"],false],[\"l\",[\"l\",\"var\",\"condition_$3592\"]]],[\"l\",\"condition\"],false],[\"l\",\"lambda\",null,false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"thunk_$3590\"],null],null,false]]],[\"l\",\"guard-exit\"],false]]],[\"l\",\"name\",\"thunk\"],false]]"},
+      {core: "[\"l\",\"define\",\"failure-message\",[\"l\",\"lambda\",[\"l\",\"e_$8230\"],false,[\"s\",\"failure-message\"],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"error-object?\"],[\"l\",[\"l\",\"var\",\"e_$8230\"]]],[\"l\",\"app\",[\"l\",\"var\",\"error-object-message\"],[\"l\",[\"l\",\"var\",\"e_$8230\"]]],[\"l\",\"lit\",[\"s\",\"an object that is not an error was raised\"]]],[\"l\",\"e\"],false]]"},
+      {core: "[\"l\",\"define\",\"compiler-failed\",[\"l\",\"lambda\",[\"l\",\"name_$8231\",\"e_$8232\"],false,[\"s\",\"compiler-failed\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"message_$8233\",\"port_$8234\",\"named_$8235\"],false,[\"s\",\"let\"],[\"l\",\"seq\",[\"l\",[\"l\",\"set\",\"compiler-failures\",[\"l\",\"app\",[\"l\",\"var\",\"cons\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"cons\"],[\"l\",[\"l\",\"var\",\"named_$8235\"],[\"l\",\"var\",\"message_$8233\"]]],[\"l\",\"var\",\"compiler-failures\"]]]],[\"l\",\"app\",[\"l\",\"var\",\"write-string\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"string-append\"],[\"l\",[\"l\",\"lit\",[\"s\",\"scheme-js: the compiler failed on \"]],[\"l\",\"var\",\"named_$8235\"],[\"l\",\"lit\",[\"s\",\", which runs interpreted instead. This is a bug in the compiler: \"]],[\"l\",\"var\",\"message_$8233\"],[\"l\",\"lit\",[\"s\",\"\\n\"]]]],[\"l\",\"var\",\"port_$8234\"]]],[\"l\",\"app\",[\"l\",\"var\",\"flush-output-port\"],[\"l\",[\"l\",\"var\",\"port_$8234\"]]],[\"l\",\"app\",[\"l\",\"var\",\"make-declined\"],[\"l\",[\"l\",\"var\",\"name_$8231\"],[\"l\",\"app\",[\"l\",\"var\",\"string-append\"],[\"l\",[\"l\",\"lit\",[\"s\",\"the compiler failed: \"]],[\"l\",\"var\",\"message_$8233\"]]],[\"l\",\"lit\",false]]]]],[\"l\",\"message\",\"port\",\"named\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"failure-message\"],[\"l\",[\"l\",\"var\",\"e_$8232\"]]],[\"l\",\"app\",[\"l\",\"var\",\"compiler-warning-port\"],null],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"string?\"],[\"l\",[\"l\",\"var\",\"name_$8231\"]]],[\"l\",\"var\",\"name_$8231\"],[\"l\",\"lit\",[\"s\",\"an expression\"]]]]],[\"l\",\"name\",\"e\"],false]]"},
+      {core: "[\"l\",\"define\",\"unless-failing\",[\"l\",\"lambda\",[\"l\",\"name_$8236\",\"thunk_$8237\"],false,[\"s\",\"unless-failing\"],[\"l\",\"app\",[\"l\",\"library-var\",\"call/cc\",[\"e\",\"scheme\",\"control\"]],[\"l\",[\"l\",\"lambda\",[\"l\",\"guard-exit_$8238\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"library-var\",\"with-exception-handler\",[\"e\",\"scheme\",\"control\"]],[\"l\",[\"l\",\"lambda\",[\"l\",\"condition_$8239\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"e_$8240\"],false,[\"s\",\"let\"],[\"l\",\"if\",[\"l\",\"lit\",true],[\"l\",\"app\",[\"l\",\"var\",\"guard-exit_$8238\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"compiler-failed\"],[\"l\",[\"l\",\"var\",\"name_$8236\"],[\"l\",\"var\",\"e_$8240\"]]]]],[\"l\",\"app\",[\"l\",\"library-var\",\"raise\",[\"e\",\"scheme\",\"control\"]],[\"l\",[\"l\",\"var\",\"e_$8240\"]]]],[\"l\",\"e\"],false],[\"l\",[\"l\",\"var\",\"condition_$8239\"]]],[\"l\",\"condition\"],false],[\"l\",\"lambda\",null,false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"thunk_$8237\"],null],null,false]]],[\"l\",\"guard-exit\"],false]]],[\"l\",\"name\",\"thunk\"],false]]"},
       {procedure: "take-compiler-failures!"},
       {procedure: "lower-and-emit"},
       {procedure: "generate-lambda"},
