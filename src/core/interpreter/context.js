@@ -136,7 +136,8 @@ export class InterpreterContext {
          * long as something naming its scope can be expanded -- its macros,
          * and what they expand into -- and each such macro holds the library,
          * and puts its entry back when it expands where the entry has gone
-         * (`compileSyntaxRules` in syntax_rules.js).
+         * (`%reregister-library!` in src/core/primitives/expander_support.js,
+         * called from syntax_rules.scm and explicit_renaming.scm).
          *
          * Not held weakly: a `WeakRef` keeps what it refers to alive until the
          * job that made or read it ends, and a program run from start to end
