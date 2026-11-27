@@ -66,7 +66,6 @@ const GROUPS = [
     name: 'case',
     about: 'dispatch on eqv?: a symbol, boolean or () datum is ===, other data call eqv?',
     definitions: `
-      (define (one x) 1)
       (define (two-clauses x) (case x ((a) 1) ((b) 2) (else 0)))
       (define (eight-clauses x)
         (case x ((a) 1) ((b) 2) ((c) 3) ((d) 4) ((e) 5) ((f) 6) ((g) 7) ((h) 8) (else 0)))
@@ -77,7 +76,6 @@ const GROUPS = [
       (define (eight-characters x)
         (case x ((#\\a) 1) ((#\\b) 2) ((#\\c) 3) ((#\\d) 4) ((#\\e) 5) ((#\\f) 6) ((#\\g) 7)
                 ((#\\h) 8) (else 0)))
-      (define key-a 'a)
       (define key-h 'h)
       (define key-l 'l)
       (define key-z 'z)
@@ -532,6 +530,33 @@ const GROUPS = [
     workloads: [
       ['an escape from 10 calls deep', '(escape-from ten)'],
       ['a continuation re-entered twice', '(reenter three)']
+    ]
+  },
+  {
+    // SRFI 151's operations are primitives, which work on an exact integer
+    // held as a number with JavaScript's operators on numbers, 32 bits at a
+    // time, and on one held as a `BigInt` with `BigInt`'s. The compiler's
+    // sets of locals are such integers, and `bit-set?` is a shift and `odd?`
+    // (src/extras/scheme/bitwise.scm).
+    name: 'bitwise',
+    about: 'SRFI 151\'s operations on exact integers within 32 bits, up to 2^53, and beyond (task 152)',
+    definitions: `
+      (define (union a b) (if (= (%bitwise-ior a b) 0) 0 1))
+      (define (meet a b) (if (= (%bitwise-and a b) -1) 0 1))
+      (define (bit? index i) (if (odd? (%arithmetic-shift i (- index))) 1 0))
+      (define small 12345)
+      (define other 678)
+      (define wide 4398046511104)
+      (define huge 18446744073709551616)
+      (define three 3)
+      (define seven 7)`,
+    workloads: [
+      ['bitwise-ior within 32 bits', '(union small other)'],
+      ['bitwise-and within 32 bits', '(meet small other)'],
+      ['bitwise-ior up to 2^53', '(union wide three)'],
+      ['bit-set? within 32 bits', '(bit? seven small)'],
+      ['bit-set? up to 2^53', '(bit? seven wide)'],
+      ['bitwise-ior beyond 2^53', '(union huge three)']
     ]
   }
 ];

@@ -394,7 +394,7 @@ compile the page's own code as it runs (`src/compiler/tier.scm`, attached by `sr
 │       │   ├── promise.js          # Promise interop primitives
 │       │   ├── hash_table.js       # Map-backed store under SRFI 125; native hash functions
 │       │   ├── devtools.js         # DevTools' custom formatter: registering it, the paused frame, JsonML; a procedure's and a record's reflection
-│       │   └── bitwise.js          # BigInt operators under SRFI 151
+│       │   └── bitwise.js          # the operators under SRFI 151: on numbers to 2^53, BigInt past it
 │       └── scheme/                 # Scheme library files
 │           ├── procedural-macros.sld # (scheme-js procedural-macros): er-macro-transformer, define-macro
 │           ├── promise.sld         # (scheme-js promise) library declaration

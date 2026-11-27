@@ -4,8 +4,10 @@
 ;; bit 0 the least significant: a non-negative integer has finitely many 1
 ;; bits, a negative one finitely many 0 bits. The associative operations
 ;; (`bitwise-and`, `bitwise-ior`, `bitwise-xor`), `arithmetic-shift`,
-;; `bit-count` and `integer-length` are JavaScript primitives, since a `BigInt`
-;; already is such a bit string; everything here is written with them.
+;; `bit-count` and `integer-length` are JavaScript primitives, since
+;; JavaScript's operators already treat an integer as such a bit string: a
+;; `BigInt` whole, a number 32 bits at a time. Everything here is written with
+;; them.
 ;;
 ;; A bit field is given by its start, inclusive, and its end, exclusive: the
 ;; end minus the start bits from bit `start` up.

@@ -2,9 +2,10 @@
 ;;
 ;; Bitwise operations on exact integers, as infinite two's-complement bit
 ;; strings. The procedures are Scheme, in bitwise.scm, over the few that need
-;; JavaScript's `BigInt` operators -- the associative operations, the shift,
-;; and population count and length -- which are the `%`-prefixed primitives of
-;; src/extras/primitives/bitwise.js, exported here under SRFI 151's names.
+;; JavaScript's operators on integers, on numbers and on `BigInt`s -- the
+;; associative operations, the shift, and population count and length --
+;; which are the `%`-prefixed primitives of src/extras/primitives/bitwise.js,
+;; exported here under SRFI 151's names.
 ;;
 ;; The file is `151.sld` because every library resolver finds a library's
 ;; file by the last part of its name.
