@@ -632,6 +632,33 @@
                  "limit = typeof limit === 'number'"
                  "(z > $u")))))
 
+;; A procedure whose every value is an inexact real, and which calls nothing
+;; but itself, has a second entry on raw doubles, entered when its arguments
+;; arrive inexact, so its calls to itself pass no boxes. The answers are
+;; checked in both tiers by tests/tiers/double_procedure_tests.scm.
+(test-group "emit - procedures on raw doubles"
+  (define (source-of definition)
+    (let ((lowered (lower-lambda (analyze-lambda definition))))
+      (car (generate-unit (lowered-ir lowered) (lowered-globals lowered)
+                          (lowered-library-globals lowered) "f" '(+ - * < > = vector-ref)))))
+  (define (contains? text part) (and (string-contains text part) #t))
+  (define fib (source-of '(define (fib n) (if (< n 2.) n (+ (fib (- n 1.)) (fib (- n 2.)))))))
+  (test "a procedure whose every value is inexact has an entry on raw doubles" #t (contains? fib "$proc$d"))
+  (test "entered when its arguments arrive inexact and the global still holds it" '(#t #t)
+        (map (lambda (part) (contains? fib part)) '("n instanceof R.Flonum" "=== $proc$js || ")))
+  (test "its result boxed once, where it leaves" #t (contains? fib "R.inexactReal($proc$d("))
+  (test "its arithmetic and comparisons JavaScript's, its calls to itself direct" '(#t #t)
+        (map (lambda (part) (contains? fib part)) '("(n < (2))" "$proc$d((n - (1)), ")))
+  (test "a tail call to itself loops" #t
+        (contains? (source-of '(define (count x limit) (if (> x limit) x (count (+ x 1.) limit))))
+                   "continue $doubles"))
+  (test "not a procedure that calls another" #f
+        (contains? (source-of '(define (f n g) (if (< n 2.) n (+ (f (- n 1.) g) (g n))))) "$proc$d"))
+  (test "nor one that may return an exact value" #f
+        (contains? (source-of '(define (f n) (if (< n 2.) 1 (+ (f (- n 1.)) (f (- n 2.)))))) "$proc$d"))
+  (test "nor one that does not call itself" #f
+        (contains? (source-of '(define (f x) (* x 2.))) "$proc$d")))
+
 ;; The same copy of a loop holds its small integers, those in 32 bits: tested
 ;; as it is entered and at the head of each iteration, and added, subtracted
 ;; and compared with JavaScript's operators alone, with no call left in the

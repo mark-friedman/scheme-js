@@ -7083,6 +7083,326 @@
         (else (make-ranged-items (ranged-items-scopes item) (ranged-items-frame? item)
                                  (ranged-items-binder item) (ranged-items-column item) items))))
 
+;; ---------------------------------------------------------------------------
+;; Procedures on raw doubles
+;; ---------------------------------------------------------------------------
+;;
+;; An inexact real whose value is an integer is boxed
+;; (src/core/interpreter/number_representation.js), so a recursive procedure
+;; on inexact reals -- `fibfp` in benchmarks/r7rs/src -- passes and returns a
+;; box at every call whose value is integral, and tests every value it is
+;; given for one: `fibfp` took 1.8 times as long once integral inexacts were
+;; boxed. A loop on such values runs on raw doubles in a copy of its own
+;; (`emit-loop-copy!`), but a loop has no calls; a procedure's calls to itself
+;; are where its values cross. So a procedure that, but for its calls to
+;; itself, calls nothing -- its body `if`s, `let`s, its parameters, inexact
+;; constants, and `+`, `-`, `*` and the comparisons inlined -- and whose every
+;; value is provably an inexact real, its calls to itself counted so, has a
+;; second entry on raw doubles, `$proc$d`: its arguments and its result raw,
+;; its calls to itself made to it directly, a tail call to itself a jump to its
+;; head. The fast form enters it when its arguments arrive inexact, the
+;; operators it inlines are intact and its global still holds the procedure,
+;; none of which anything in it can change, and boxes what it returns once.
+;;
+;; A frame on raw doubles cannot be saved: its values are no Scheme values, and
+;; it has no resumable form. So each call takes room from the stack, as a
+;; compiled frame does (`depth-entry`), and one entered with none throws
+;; `R.rawRoom`, which the fast form's entry catches to make the call the
+;; ordinary way, from the start: nothing the entry on raw doubles did can be
+;; seen, since it does nothing but compute.
+
+;; /**
+;;  * The global a procedure's calls to itself are made through: the one its
+;;  * definition names, or #f.
+;;  * @param {list} ir - The lambda IR node.
+;;  * @returns {symbol|boolean}
+;;  */
+(define (procedure-self ir)
+  (and (string? (lambda-name ir)) (string->symbol (lambda-name ir))))
+
+;; /**
+;;  * Whether a node calls the procedure through its own global, with as many
+;;  * arguments as it has parameters.
+;;  * @param {list} node - An IR node.
+;;  * @param {symbol} self - The procedure's global.
+;;  * @param {integer} arity - How many parameters it has.
+;;  * @returns {boolean}
+;;  */
+(define (self-call? node self arity)
+  (and (eq? (car node) 'call)
+       (eq? (car (cadr node)) 'global)
+       (eq? (cadr (cadr node)) self)
+       (= (length (caddr node)) arity)))
+
+;; /**
+;;  * The operator of a call that is one of `double-operators`, inlined, with
+;;  * two operands; else #f.
+;;  * @param {form} form - The emission.
+;;  * @param {list} node - A `call` IR node.
+;;  * @returns {symbol|boolean}
+;;  */
+(define (two-operand-double-operator form node)
+  (let ((op (and (not (call-loop node)) (inlined-operator form node))))
+    (and op (assq op double-operators) (= (length (caddr node)) 2) op)))
+
+;; /**
+;;  * Whether a node is, in a procedure on raw doubles, provably an inexact
+;;  * real: an inexact constant; a parameter or `let` local in `raw`; a call
+;;  * to the procedure itself, whose arguments all are; `+`, `-` or `*` of
+;;  * one such and a real operand (`raw-real-operand?`), which R7RS makes
+;;  * inexact; or an `if` of a comparison choosing between two such.
+;;  * @param {form} form - The emission.
+;;  * @param {list} node - An IR node.
+;;  * @param {list} raw - The locals held raw.
+;;  * @param {symbol} self - The procedure's global.
+;;  * @param {integer} arity - How many parameters it has.
+;;  * @returns {boolean}
+;;  */
+(define (raw-double-value? form node raw self arity)
+  (case (car node)
+    ((const) (let ((v (cadr node))) (and (real? v) (inexact? v))))
+    ((local) (and (memq (cadr node) raw) #t))
+    ((if) (and (raw-double-test? form (cadr node) raw self arity)
+               (raw-double-value? form (caddr node) raw self arity)
+               (raw-double-value? form (cadddr node) raw self arity)))
+    ((call)
+     (if (self-call? node self arity)
+         (every (lambda (arg) (raw-double-value? form arg raw self arity)) (caddr node))
+         (let ((op (two-operand-double-operator form node))
+               (args (caddr node)))
+           (and op (double-arithmetic? op)
+                (or (and (raw-double-value? form (car args) raw self arity)
+                         (raw-real-operand? form (cadr args) raw self arity))
+                    (and (raw-real-operand? form (car args) raw self arity)
+                         (raw-double-value? form (cadr args) raw self arity)))))))
+    (else #f)))
+
+;; /**
+;;  * Whether a node is an operand of arithmetic or a comparison on raw doubles:
+;;  * one `raw-double-value?` accepts, or an exact integer constant, which R7RS
+;;  * makes inexact beside an inexact operand.
+;;  * @param {form} form - The emission.
+;;  * @param {list} node - An IR node.
+;;  * @param {list} raw - The locals held raw.
+;;  * @param {symbol} self - The procedure's global.
+;;  * @param {integer} arity - How many parameters it has.
+;;  * @returns {boolean}
+;;  */
+(define (raw-real-operand? form node raw self arity)
+  (or (raw-double-value? form node raw self arity)
+      (and (eq? (car node) 'const) (exact-integer? (cadr node)))))
+
+;; /**
+;;  * Whether a node is a comparison of raw doubles: of two real operands, one
+;;  * of them provably inexact.
+;;  * @param {form} form - The emission.
+;;  * @param {list} node - An IR node.
+;;  * @param {list} raw - The locals held raw.
+;;  * @param {symbol} self - The procedure's global.
+;;  * @param {integer} arity - How many parameters it has.
+;;  * @returns {boolean}
+;;  */
+(define (raw-double-test? form node raw self arity)
+  (and (eq? (car node) 'call)
+       (not (self-call? node self arity))
+       (let ((op (two-operand-double-operator form node))
+             (args (caddr node)))
+         (and op (not (double-arithmetic? op))
+              (raw-real-operand? form (car args) raw self arity)
+              (raw-real-operand? form (cadr args) raw self arity)
+              (or (raw-double-value? form (car args) raw self arity)
+                  (raw-double-value? form (cadr args) raw self arity))))))
+
+;; /**
+;;  * Whether a body in tail position runs on raw doubles: an `if` of a
+;;  * comparison between two such bodies, a `let` binding an unboxed local to a
+;;  * value `raw-double-value?` accepts around one, or such a value.
+;;  * @param {form} form - The emission.
+;;  * @param {list} node - An IR node.
+;;  * @param {list} raw - The locals held raw.
+;;  * @param {symbol} self - The procedure's global.
+;;  * @param {integer} arity - How many parameters it has.
+;;  * @returns {boolean}
+;;  */
+(define (raw-double-body? form node raw self arity)
+  (case (car node)
+    ((if) (and (raw-double-test? form (cadr node) raw self arity)
+               (raw-double-body? form (caddr node) raw self arity)
+               (raw-double-body? form (cadddr node) raw self arity)))
+    ((let) (and (not (boxed-local? form (cadr node)))
+                (raw-double-value? form (caddr node) raw self arity)
+                (raw-double-body? form (cadddr node) (cons (cadr node) raw) self arity)))
+    (else (raw-double-value? form node raw self arity))))
+
+;; /**
+;;  * Whether a node calls the procedure itself anywhere.
+;;  * @param {list} node - An IR node.
+;;  * @param {symbol} self - The procedure's global.
+;;  * @param {integer} arity - How many parameters it has.
+;;  * @returns {boolean}
+;;  */
+(define (calls-itself? node self arity)
+  (case (car node)
+    ((if) (any (lambda (n) (calls-itself? n self arity)) (list (cadr node) (caddr node) (cadddr node))))
+    ((let) (or (calls-itself? (caddr node) self arity) (calls-itself? (cadddr node) self arity)))
+    ((call) (or (self-call? node self arity)
+                (any (lambda (n) (calls-itself? n self arity)) (caddr node))))
+    (else #f)))
+
+;; /**
+;;  * Whether a procedure's fast form has an entry on raw doubles: the unit's
+;;  * own procedure, named by its definition, with parameters and no rest
+;;  * parameter, none boxed, which calls itself and whose body runs on raw
+;;  * doubles (`raw-double-body?`). Not in a unit that asks on entry whether to
+;;  * run as a closure for the debugger, nor in one with source scopes, which
+;;  * DevTools steps.
+;;  * @param {form} form - The fast form's emission, after its body.
+;;  * @returns {boolean}
+;;  */
+(define (double-procedure? form)
+  (let* ((ir (form-ir form))
+         (u (form-unit form))
+         (self (procedure-self ir))
+         (params (lambda-params ir))
+         (arity (length params)))
+    (and self
+         (not (twin? form))
+         (string=? (form-path form) "")
+         (not (lambda-rest ir))
+         (pair? params)
+         (not (unit-ways-back? u))
+         (not (unit-source-scopes u))
+         (not (any (lambda (p) (boxed-local? form p)) params))
+         (calls-itself? (lambda-body ir) self arity)
+         (raw-double-body? form (lambda-body ir) params self arity))))
+
+;; /**
+;;  * How many `let`s a body binds, for the room a call on raw doubles takes.
+;;  * @param {list} node - An IR node.
+;;  * @returns {integer}
+;;  */
+(define (let-count node)
+  (case (car node)
+    ((if) (+ (let-count (cadr node)) (let-count (caddr node)) (let-count (cadddr node))))
+    ((let) (+ 1 (let-count (caddr node)) (let-count (cadddr node))))
+    ((call) (apply + (map let-count (caddr node))))
+    (else 0)))
+
+;; /**
+;;  * The JavaScript expression of a value on raw doubles
+;;  * (`raw-double-value?`, `raw-real-operand?`, `raw-double-test?`): a call to
+;;  * the procedure itself is made to its entry on raw doubles, with the room
+;;  * left.
+;;  * @param {form} form - The emission.
+;;  * @param {list} node - An IR node.
+;;  * @param {symbol} self - The procedure's global.
+;;  * @param {integer} arity - How many parameters it has.
+;;  * @param {string} size - The room a call takes.
+;;  * @returns {string}
+;;  */
+(define (raw-double-text form node self arity size)
+  (define (text n) (raw-double-text form n self arity size))
+  (case (car node)
+    ((const) (string-append "(" (js-number (inexact (cadr node))) ")"))
+    ((local) (js-name form (cadr node)))
+    ((if) (string-append "(" (text (cadr node)) " ? " (text (caddr node)) " : " (text (cadddr node)) ")"))
+    (else
+     (let ((args (caddr node)))
+       (if (self-call? node self arity)
+           (string-append "$proc$d(" (string-join (map text args) ", ") ", $room - " size ")")
+           (string-append "(" (text (car args)) " "
+                          (operator-text (two-operand-double-operator form node)) " "
+                          (text (cadr args)) ")"))))))
+
+;; /**
+;;  * The lines of a body on raw doubles in tail position: an `if` its two
+;;  * arms, a `let` a constant and its body, a call to the procedure itself a
+;;  * jump to the head of `$doubles` with the parameters given their new values,
+;;  * and any other value returned.
+;;  * @param {form} form - The emission.
+;;  * @param {list} node - An IR node.
+;;  * @param {symbol} self - The procedure's global.
+;;  * @param {integer} arity - How many parameters it has.
+;;  * @param {string} size - The room a call takes.
+;;  * @returns {list} Items.
+;;  */
+(define (raw-double-lines form node self arity size)
+  (define (text n) (raw-double-text form n self arity size))
+  (define (lines n) (raw-double-lines form n self arity size))
+  (case (car node)
+    ((if) (list (string-append "if (" (text (cadr node)) ") {")
+                (vector "  " (lines (caddr node)))
+                "} else {"
+                (vector "  " (lines (cadddr node)))
+                "}"))
+    ((let) (cons (string-append "const " (js-name form (cadr node)) " = " (text (caddr node)) ";")
+                 (lines (cadddr node))))
+    (else
+     (if (self-call? node self arity)
+         ;; Every argument is computed before any parameter is assigned.
+         (let ((temps (map (lambda (i) (string-append "$a" (number->string i))) (iota arity))))
+           (append (map (lambda (temp arg) (string-append "const " temp " = " (text arg) ";"))
+                        temps (caddr node))
+                   (map (lambda (param temp) (string-append (js-name form param) " = " temp ";"))
+                        (lambda-params (form-ir form)) temps)
+                   (list "continue $doubles;")))
+         (list (string-append "return " (text node) ";"))))))
+
+;; /**
+;;  * A procedure's entry on raw doubles, `$proc$d`: its parameters raw, and the
+;;  * room left on the stack, which each call takes its frame from; with none,
+;;  * it throws `R.rawRoom`.
+;;  * @param {form} form - The fast form's emission (`double-procedure?`).
+;;  * @returns {list} Items.
+;;  */
+(define (raw-double-function form)
+  (let* ((ir (form-ir form))
+         (self (procedure-self ir))
+         (arity (length (lambda-params ir)))
+         (size (number->string (+ arity (let-count (lambda-body ir)) 8))))
+    (list (string-append "const $proc$d = function ("
+                         (string-join (map (lambda (p) (js-name form p)) (lambda-params ir)) ", ")
+                         ", $room) {")
+          (vector "  " (list (string-append "if ($room < " size ") throw R.rawRoom;")
+                             "$doubles: for (;;) {"
+                             (vector "  " (raw-double-lines form (lambda-body ir) self arity size))
+                             "}"))
+          "};")))
+
+;; /**
+;;  * The lines at the head of a fast form with an entry on raw doubles: when
+;;  * every argument is inexact, the operators the entry inlines are intact and
+;;  * the procedure's global still holds it, the call is made there and its
+;;  * value boxed; were there not room enough for it, the fast form goes on.
+;;  * @param {form} form - The fast form's emission (`double-procedure?`).
+;;  * @returns {list} Lines of JavaScript.
+;;  */
+(define (raw-double-entry form)
+  (let* ((ir (form-ir form))
+         (u (form-unit form))
+         (params (map (lambda (p) (js-name form p)) (lambda-params ir)))
+         (callee (global-read u (procedure-self ir)))
+         (inexact (map (lambda (v)
+                         (string-append "((typeof " v " === 'number' && !Number.isInteger(" v ")) || "
+                                        v " instanceof R.Flonum)"))
+                       params))
+         (intact (map (lambda (index) (string-append "W" index ".intact"))
+                      (delete-duplicates (operator-indices form (lambda-body ir)))))
+         (same (string-append "(" callee " === " (procedure-value-name form) " || "
+                              callee "?.[" (runtime form '$RAW) "] === " (procedure-name form) ")"))
+         (raw (map (lambda (v) (string-append "(typeof " v " === 'number' ? " v " : " v ".value)")) params)))
+    (list (string-append "if (" (string-join (append inexact intact (list same)) " && ") ") {")
+          (vector "  " (list (string-append "try { return R.inexactReal($proc$d(" (string-join raw ", ")
+                                            ", " (runtime form '$stack) ".room)); }")
+                             "catch ($e) { if ($e !== R.rawRoom) throw $e; }"))
+          "}")))
+
+;; /**
+;;  * Each unit's own procedure's entry on raw doubles, by its lambda IR node,
+;;  * for `generate-unit` to place beside the fast form that found it has one.
+;;  */
+(define raw-double-functions (make-weak-table))
+
 ;; /**
 ;;  * The fast form of a procedure, as a JavaScript function bound to a name.
 ;;  *
@@ -7131,8 +7451,12 @@
                             (list (string-append "let " (string-join (map symbol->string declared) ", ") ";"))))
            (body (append-map (lambda (st) (statement-lines form st)) (reverse (form-out form))))
            (arguments (append params (if rest (list (string-append "..." (js-name form rest) "$raw")) '())))
+           (doubles (let ((on-doubles (and (double-procedure? form) (raw-double-function form))))
+                      (weak-table-set! raw-double-functions ir on-doubles)
+                      (and on-doubles #t)))
            (entry (append (if (entry-way-back-cell form) (way-back form ir name arguments) '())
                           (arity-guard ir)
+                          (if doubles (raw-double-entry form) '())
                           (depth-entry form arguments)))
            (items (if (form-loops form)
                       (append declaration entry
@@ -7680,7 +8004,10 @@
                        (if late (late-declarations u) '())
                        (map (lambda (factory) (vector "" factory)) (reverse (unit-factories u)))
                        (list (vector "" fast)
-                             (vector "" twin)
+                             (vector "" twin))
+                       (let ((doubles (weak-table-ref raw-double-functions ir)))
+                         (if doubles (list (vector "" doubles)) '()))
+                       (list
                              (string-append "const $proc$js = R.markProcedure($proc, " key ", E"
                                             (if (lambda-rest ir) ", true" "") ");")
                              "$proc$js.$resume = $proc$r;"
@@ -7886,6 +8213,7 @@
   (set! constant-origins (make-weak-table))
   (set! statement-spans (make-weak-table))
   (set! statement-scopes (make-weak-table))
+  (set! raw-double-functions (make-weak-table))
   (set! temporaries-taken (make-weak-table))
   (set! site-counts (make-weak-table))
   (set! site-frames (make-weak-table)))

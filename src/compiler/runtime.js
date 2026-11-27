@@ -639,6 +639,16 @@ export function settle(value) {
 export const UNRESOLVED = Object.freeze({ v: undefined });
 
 /**
+ * Thrown by a procedure's entry on raw doubles called with no room left on
+ * the stack for its frame ("Procedures on raw doubles" in
+ * src/compiler/emit.scm), and caught by its fast form, which then makes the
+ * call the ordinary way: a frame on raw doubles cannot be saved to move to
+ * the heap. Not an `Error`, which would take a stack trace each time.
+ * @type {Object}
+ */
+export const rawRoom = Object.freeze({ reason: 'no room on the stack for a call on raw doubles' });
+
+/**
  * Resolves a global for compiled code: the cell of the frame holding it.
  *
  * Compiled code cannot take a global's value at compile time: a definition

@@ -316,6 +316,28 @@ const GROUPS = [
     ]
   },
   {
+    // A procedure whose every value is an inexact real and which calls nothing
+    // but itself has an entry on raw doubles, entered when its arguments
+    // arrive inexact, its calls to itself passing no boxes ("Procedures on raw
+    // doubles" in src/compiler/emit.scm). The same procedures given an exact
+    // argument run the ordinary way.
+    name: 'procedures on raw doubles',
+    about: 'recursion on inexact reals, entered with inexact and exact arguments, and a tail call to itself (task 88)',
+    definitions: `
+      (define (one x) 1)
+      (define (fib-fp n) (if (< n 2.) n (+ (fib-fp (- n 1.)) (fib-fp (- n 2.)))))
+      (define (count-to x limit) (if (> x limit) x (count-to (+ x 1.) limit)))
+      (define fifteen-inexact 15.)
+      (define fifteen 15)
+      (define hundred-inexact 100.)
+      (define key-a 'a)`,
+    workloads: [
+      ['fib-fp of 15., 1,973 calls', '(fib-fp fifteen-inexact)'],
+      ['the same, given an exact 15', '(fib-fp fifteen)'],
+      ['a tail call to itself, 101 turns', '(count-to 0. hundred-inexact)']
+    ]
+  },
+  {
     name: 'optional',
     about: 'an optional argument taken as a rest list, given and not, beside fixed arity and case-lambda (task 54)',
     definitions: `
