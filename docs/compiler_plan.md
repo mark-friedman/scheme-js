@@ -452,6 +452,17 @@ from it: 153, a crash older than 137 that the investigation met, ranked first; 1
 slower under the tier, its cause guessed. Order: 153, 154, then 88, 150, 59, 41, 119-122, 125, 62
 and 32.
 
+**2026-11-27, the user's choices for what is left.** **88:** both levers -- a loop on raw doubles
+unboxing an integral flonum it compares with, then a raw-double entry for procedures whose
+parameters stay inexact -- built in that order, each judged on the suite, `run_codegen.js` and
+`run_tier.js`. **150:** Safari is driven over WebDriver by `safaridriver`, tested again today
+(Safari 26.6.2: a session, a page, a script timed), which runs and times but reaches no profiler;
+so each gap is profiled on its engine's shell and each change timed in the browser. **59:** its form
+written up for the user, name and shape, before it is built. **41:** its large lever measured --
+the libraries' resumable forms made when first needed, as 143 makes the tier's -- for the user's
+judgement of page size. **62:** designed, for the user, before any of it is built. Order: 153, 154,
+88, 150, 59's write-up, 41's measuring, 62's design; 119-122, 125 and 32 wait as before.
+
 | # | Task | Depends on | Why here | Evidence |
 |---|---|---|---|---|
 | 153 | **Control primitives reached as values by compiled code** | — | Found 2026-11-27 by 137's runs, a fault since before it: `(map with-exception-handler (list handler) (list thunk))` throws a JavaScript `TypeError` in the CLI, at a5f3869 as after 137. Five primitives answer with a pending call carrying an expression for the interpreter to evaluate rather than a procedure -- `call-with-values`, `eval`, `dynamic-wind`, `call/cc` under both its names, and `with-exception-handler` (`control.js`, `exception.js`) -- and compiled code steps a pending call by calling its procedure (`step` in `runtime.js`), which an expression is not. A procedure that names one is left interpreted (`control-globals` in `ir.scm`), but one reached as a value -- given to `map`, held in a variable, applied -- is called by compiled code all the same. To decide: whether compiled code hands such a call to an interpreter, as it hands a capture on, or the primitives answer otherwise. Ranked first as a crash, small. | R178's runs |
