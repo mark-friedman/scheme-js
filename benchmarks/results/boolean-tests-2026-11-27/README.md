@@ -40,3 +40,8 @@ the loop, is what to find first.
 - `A-*.jsonl`, `B-*.jsonl` and their `.log`s: the records.
 - `micro.js`: the loop's forms in plain JavaScript.
 - `safari_micro.mjs`: runs such a script in Safari over WebDriver, `node safari_micro.mjs micro.js`.
+
+**Annotated 2026-11-27:** the rest of an iteration was the loop after all, inlined by
+JavaScriptCore into the benchmark's thunk, where the copy's test at the head of each iteration was
+slow because the copy shared its variables with the ordinary loop (R182,
+`../own-variables-2026-11-27/`). With variables of its own, the change measured here was made again.

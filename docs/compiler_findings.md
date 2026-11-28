@@ -4608,3 +4608,44 @@ compiling.
 progress, or paused (`interpreting-everything?`); a top-level form, which has no closure to go back
 to, still waits whenever the program is being debugged. A program debugged with breakpoints now runs
 its other procedures compiled, as it would undebugged.
+
+---
+
+**R182. The test at the head of each iteration of a loop's copy was not what `sum` cost in Safari:
+false once JavaScriptCore inlined the loop.**
+
+Recorded with task 150 (`benchmarks/results/boolean-tests-2026-11-27/`): reproduced in plain
+JavaScript, `sum`'s loop was slow on JavaScriptCore only for its `if` testing a comparison's
+temporary against `false`, "neither the test at the head of each iteration nor the conversions as
+it is entered were the cost"; and of an iteration's 21 us in Safari the loop was at most 6.6, the
+rest to be found outside it. Both were wrong. On JavaScriptCore's shell the first 20,000 iterations
+took 14 us each and those after about 25: its optimizing tier, FTL, inlines `run` into the
+benchmark's thunk (`--printEachDFGFTLInlineCall`), and with inlining off (`--maximumInliningDepth=1`)
+the program took 7.5 us an iteration. Inlined, the copy's test at the head of each iteration was the
+cost, whatever its form -- `(x | 0) === x` with or without `typeof`, a range comparison, the test
+moved after the arithmetic -- for the copy shared its variables with the ordinary loop, which holds
+the same locals as any exact integer, and JavaScriptCore predicts a variable's type from all its
+uses. Given variables of its own, the copy ran as fast inlined as alone: `sum` 0.74 s for 100,000
+iterations against 2.36, and with its comparisons tested as they are 0.34 s, in Safari 0.67 and 0.35
+against 2.31. The micro-benchmark had missed it because nothing inlined its loop.
+
+*Consequence:* the copy of a loop holds what it holds raw or small in variables of its own
+(`copy-variable!` in `src/compiler/emit.scm`), and an `if` in it tests a comparison's value as it is
+(`boolean-test?`), the change of commit 269e2bb, reverted when it gained nothing in Safari, made again.
+
+---
+
+**R183. `cpstak`'s cost in Firefox is its chains of direct tail calls: false.**
+
+Task 146 found that on SpiderMonkey's shell a quarter of the compiled-code stack budget made
+`cpstak` built ahead of time 2.22 times faster, where V8 gained 1.05, and left as 150's candidate a
+shorter chain for direct tail calls alone. Made by hand -- each direct tail call charged four times
+its frame, so that a chain of them gets a quarter of the depth and recursion keeps all of it -- the
+program as generated overflows the shell's stack outright, `too much recursion`, and with the charge
+it runs; but in Firefox, whose stack is larger, `cpstak` took 3.01-3.02 s against 3.04-3.06, and in
+Chrome 0.75-0.76 against 0.78-0.79. Profiled in Firefox, its time is in making its continuations:
+the prologues of the three procedures that make one, each capturing four to six of its parameters,
+1.40 s against Chrome's 0.04 (`benchmarks/results/firefox-profiles-2026-11-27/`).
+
+*Consequence:* no change to tail calls; Firefox's gap on the allocating programs is what making a
+closure costs SpiderMonkey in them, to be found with its native frames symbolicated (150).

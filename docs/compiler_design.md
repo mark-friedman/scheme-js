@@ -608,6 +608,18 @@ variable only where it inlined the procedure into a caller that showed what it w
 elsewhere kept the test, which cost `sum` built ahead of time all the copy gained. A copy with no
 doubles returns from inside the loop, as the ordinary loop does, having nothing to box.
 
+**In variables of its own.** What the copy holds raw or small it holds in variables of its own,
+named for their locals -- `i_small`, `x_double` (`copy-variable!`) -- filled as it is entered and
+given to the ordinary loop's variables, boxed if raw, only as it leaves; a local bound outside the
+loop is left as it was, and a `let` in the copy holding a raw double has one too. JavaScriptCore
+predicts a variable's type from all its uses, and a variable shared with the ordinary loop, which
+holds the same local as any exact integer or as a box, it took for either: wherever it inlined the
+loop into the caller, the copy's test at the head of an iteration made `sum` 3.2 times as long, in
+Safari as on the shell (R182). An `if` in the copy tests a comparison's value as it is, a JavaScript
+boolean, rather than against `false`, which JavaScriptCore did not fuse with the comparison
+(`boolean-test?`). V8 runs every form alike. A debugger stepping through the copy shows a local
+under its copy's name there, and the ordinary loop's variable as it was when the copy was entered.
+
 A debugger steps through the copy as through the ordinary loop: the value of each arithmetic or
 comparison in it is set in a statement of its own, placed at its call, and the test at the head of
 an iteration is placed where the body's first statement is, so that a step from the last of the

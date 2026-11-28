@@ -67,6 +67,7 @@ const GROUPS = [
     name: 'case',
     about: 'dispatch on eqv?: a symbol, boolean or () datum is ===, other data call eqv?',
     definitions: `
+      (define (one x) 1)
       (define (two-clauses x) (case x ((a) 1) ((b) 2) (else 0)))
       (define (eight-clauses x)
         (case x ((a) 1) ((b) 2) ((c) 3) ((d) 4) ((e) 5) ((f) 6) ((g) 7) ((h) 8) (else 0)))
@@ -77,6 +78,7 @@ const GROUPS = [
       (define (eight-characters x)
         (case x ((#\\a) 1) ((#\\b) 2) ((#\\c) 3) ((#\\d) 4) ((#\\e) 5) ((#\\f) 6) ((#\\g) 7)
                 ((#\\h) 8) (else 0)))
+      (define key-a 'a)
       (define key-h 'h)
       (define key-l 'l)
       (define key-z 'z)

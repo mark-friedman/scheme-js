@@ -17546,3 +17546,36 @@ JavaScript under `src/`: in `frames.js`, the tier's hooks applied as frames of t
 `withPrivateLibraries`, each only calling the library system's Scheme; in `lowering.js`, `tiering.js`
 and `scheme_entry.js`, the choices made as the compiler, the tier and a page start -- start-up. The
 state and the switching are Scheme, in `library_system.scm` and `tier.scm`.
+
+# Wins for Firefox and Safari, continued: Safari's `sum`, and Firefox profiled (2026-11-27)
+
+Task 150's two gaps left, taken up again.
+
+- **Safari's `sum`, closed.** On JavaScriptCore's shell `sum` built ahead of time took 14 us an
+  iteration for its first 20,000 iterations and about 25 after: the optimizing tier, FTL, inlines
+  `run` into the benchmark's thunk, and there the copy of its loop on small integers was slow at its
+  test at the head of each iteration, whatever the test's form. The copy shared its variables with
+  the ordinary loop, which holds the same locals as any exact integer, and JavaScriptCore predicts a
+  variable's type from all its uses (R182, correcting what `boolean-tests-2026-11-27/` recorded). The
+  copy now holds what it holds raw or small in variables of its own, `i_small`, `x_double`
+  (`copy-variable!` in `src/compiler/emit.scm`), given to the ordinary loop only as it leaves, and an
+  `if` in it tests a comparison's value as it is (`boolean-test?`, commit 269e2bb made again). By hand,
+  `sum` for 100,000 iterations went from 2.36 s to 0.33 on the shell and from 2.31 to 0.35 in Safari,
+  V8 level. Timed in turns, A B B A, against the tree before it over the fixnum, flonum and vector
+  classes and three list programs (`benchmarks/results/own-variables-2026-11-27/`): `sum` 7.08 times
+  faster on the shell, 6.19 in Safari, 1.07 in Firefox; every class elsewhere, and V8 throughout, level.
+- **Firefox's allocating programs, profiled, not closed.** With Firefox's own profiler, started from
+  the environment, and Chrome's, line by line (`benchmarks/results/firefox-profiles-2026-11-27/`):
+  garbage collection is 1.5-2.3% of Firefox's time; its excess over Chrome is where closures and pairs
+  are made -- the prologues of the procedures that make a closure, the two marks on each new closure,
+  `Cons` -- 2.83 s of `deriv`'s 4.18 against 1.35. A plain function expression for each closure, no
+  `$RAW` mark, `Cons` without its default parameter, `list` without its rest parameter: each at most
+  5%. The charge on direct tail calls that 146 left for `cpstak`, which lets it run on SpiderMonkey's
+  shell, gains nothing in Firefox (R183). Next: Firefox's native frames symbolicated.
+
+Also: `benchmarks/run_codegen.js`'s `case` group had lost the baseline's definitions in task 152's
+commit abe1ea3, so running every group stopped at the first; restored.
+
+Tests: `tests/compiler/emit_tests.scm`, the copy's own variables and its boolean tests; the loop
+tests in both tiers (`tests/tiers/small_loop_tests.scm`, `double_loop_tests.scm`) unchanged and
+passing. Node 10,599 passed, browser 10,040 passed. JavaScript under `src/`: none; Scheme in `emit.scm`.
