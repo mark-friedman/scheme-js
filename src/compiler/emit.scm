@@ -3246,6 +3246,13 @@
 ;;  * variables in `smalls` no longer small, leaves, boxes its doubles and goes
 ;;  * on in the ordinary loop.
 ;;  *
+;;  * Each value it holds raw is unboxed as it is entered under a unary `+`,
+;;  * which makes it a number to the engine: JavaScriptCore predicts the
+;;  * conditional's value from both its arms, one of which has only ever seen a
+;;  * box, and so compared the loop's doubles by its generic path, `sumfp` in
+;;  * benchmarks/r7rs/src 4.7 times as long in Safari as with the `+`. V8, which
+;;  * follows what each operation has seen, is the same either way.
+;;  *
 ;;  * Nothing in the loop boxes a value or calls anything: a way out of it
 ;;  * breaks out, and what it returns is made after the loop
 ;;  * (`deferred-exits`), as the boxing for the ordinary loop is; and the test
@@ -3315,13 +3322,13 @@
              (append
               (map (lambda (param)
                      (let ((v (js-local form param)))
-                       (list 'assign (js v) (js "typeof " v " === 'number' ? " v " : " v ".value"))))
+                       (list 'assign (js v) (js "+(typeof " v " === 'number' ? " v " : " v ".value)"))))
                    doubles)
               ;; The double of a local the copy holds one of, in a variable of
               ;; its own: the local, exact or not, is left as it was.
               (map (lambda (real)
                      (let ((v (js-local form (car real))))
-                       (list 'assign (js (cdr real)) (js "typeof " v " === 'number' ? " v " : " v ".value"))))
+                       (list 'assign (js (cdr real)) (js "+(typeof " v " === 'number' ? " v " : " v ".value)"))))
                    real-doubles)
               ;; The same value, as the entry test found, but V8 then knows
               ;; the variable for a 32-bit integer at the head of the loop
@@ -4040,6 +4047,9 @@
 ;;  * every argument is inexact, the operators the entry inlines are intact and
 ;;  * the procedure's global still holds it, the call is made there and its
 ;;  * value boxed; were there not room enough for it, the fast form goes on.
+;;  * The arguments are unboxed under a unary `+`, as the copy of a loop's
+;;  * values are (`emit-loop-copy!`), so the entry's parameters are numbers to
+;;  * the engine.
 ;;  * @param {form} form - The fast form's emission (`double-procedure?`).
 ;;  * @returns {list} Lines of JavaScript.
 ;;  */
@@ -4056,7 +4066,7 @@
                       (delete-duplicates (operator-indices form (lambda-body ir)))))
          (same (string-append "(" callee " === " (procedure-value-name form) " || "
                               callee "?.[" (runtime form '$RAW) "] === " (procedure-name form) ")"))
-         (raw (map (lambda (v) (string-append "(typeof " v " === 'number' ? " v " : " v ".value)")) params)))
+         (raw (map (lambda (v) (string-append "+(typeof " v " === 'number' ? " v " : " v ".value)")) params)))
     (list (string-append "if (" (string-join (append inexact intact (list same)) " && ") ") {")
           (vector "  " (list (string-append "try { return R.inexactReal($proc$d(" (string-join raw ", ")
                                             ", " (runtime form '$stack) ".room)); }")

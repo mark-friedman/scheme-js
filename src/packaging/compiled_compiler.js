@@ -26,7 +26,7 @@ import { Flonum } from '../core/interpreter/number_representation.js';
 /** @type {Object<string, {fingerprint: string, runtime: string, files: string[], procedures: Object<string, {params: string[], rest: (string|null), constants: Array<*>, span?: Object, make: Function}>, declaration?: string, restore?: Array<{procedure: string}|{core: string}|{form: string}>}>} */
 export const LIBRARIES = {
   "scheme-js.compiler": {
-    fingerprint: "a95ac78c",
+    fingerprint: "f50be97f",
     runtime: "b2d0f93c",
     files: ["compiler.sld","ir.scm","lift.scm","inline.scm","liveness.scm","scopes.scm","emit.scm","sourcemap.scm","driver.scm","safety.scm","tier.scm"],
     declaration: "[\"l\",\"define-library\",[\"l\",\"scheme-js\",\"compiler\"],[\"l\",\"import\",[\"l\",\"scheme\",\"base\"],[\"l\",\"only\",[\"l\",\"scheme\",\"primitives\"],\"emergency-exit\",\"eval\",\"exit\",\"%record-procedure-kind\",\"%environment-strict?\",\"%environment-imported?\",\"%environment-assume-fixed!\",\"%fallen-back?\"],[\"l\",\"scheme\",\"char\"],[\"l\",\"scheme\",\"cxr\"],[\"l\",\"srfi\",1],[\"l\",\"srfi\",151],[\"l\",\"srfi\",152],[\"l\",\"scheme-js\",\"interop\"],[\"l\",\"scheme-js\",\"compiler\",\"host\"]],[\"l\",\"export\",\"lower-lambda\",\"control-globals\",\"generate-unit\",\"inline-expansion-names\",\"make-local-names\",\"local-name\",\"source-map\",\"compile-definition\",\"compile-expression\",\"compile-closure\",\"generate-environment\",\"compile-environment\",\"compile-program\",\"generate-lambda\",\"expression-thunk\",\"generating-ahead?\",\"program-unsafe-definitions\",\"generated?\",\"generated-name\",\"generated-closure\",\"generated-source\",\"generated-constants\",\"generated-globals\",\"generated-spans\",\"generated-env\",\"generated-library-globals\",\"compiled?\",\"compiled-name\",\"compiled-procedure\",\"compiled-source\",\"declined?\",\"declined-name\",\"declined-reason\",\"program-run-compiled\",\"program-run-declined\",\"program-run-unsafe\",\"program-run-expressions\",\"program-run-value\",\"take-compiler-failures!\",\"make-tier\",\"tier-bound!\",\"tier-due!\",\"tier-top-level-procedure\",\"tier-compile-eagerly!\",\"note-resume\",\"first-resume-to-ask\",\"make-late-twin\",\"check-resumable-frames!\"],[\"l\",\"include\",[\"s\",\"ir.scm\"],[\"s\",\"lift.scm\"],[\"s\",\"inline.scm\"],[\"s\",\"liveness.scm\"],[\"s\",\"scopes.scm\"],[\"s\",\"emit.scm\"],[\"s\",\"sourcemap.scm\"],[\"s\",\"driver.scm\"],[\"s\",\"safety.scm\"],[\"s\",\"tier.scm\"]]]",
@@ -64019,7 +64019,7 @@ export const LIBRARIES = {
         params: ["form_$7853","name_$7854","params_$7855","doubles_$7856","smalls_$7857","reals_$7858","body_$7859"],
         rest: null,
         constants: [intern("assign"), intern("assign"), intern("continue"), intern("continue"), intern("assign"), intern("assign"), intern("assign"), intern("assign"), intern("assign"), intern("assign"), intern("open-block"), intern("open-loop"), intern("guarded"), intern("break"), intern("close"), intern("close"), intern("assign"), intern("assign"), intern("if"), intern("open-block"), intern("open-loop"), intern("guarded"), intern("break"), intern("close"), intern("close"), intern("if")],
-        span: {"filename":"emit.scm","line":3267,"column":1,"endLine":3360,"endColumn":47},
+        span: {"filename":"emit.scm","line":3274,"column":1,"endLine":3367,"endColumn":47},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $add = R.add, $gt = R.gt, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $WRITES = R.RECORD_WRITES, $MAKES = R.RECORD_MAKES, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "map")).v;
@@ -64574,7 +64574,7 @@ export const LIBRARIES = {
                 if (typeof $t7 !== 'function') $notProc($t7);
                 $t8 = $t7[$RAW];
                 $stack.room = $d;
-                $t9 = $t8 === undefined ? ($t7[$PRIM] ? $t7("typeof ", v, " === 'number' ? ", v, " : ", v, ".value") : $foreign($t7, ["typeof ", v, " === 'number' ? ", v, " : ", v, ".value"])) : $t8("typeof ", v, " === 'number' ? ", v, " : ", v, ".value");
+                $t9 = $t8 === undefined ? ($t7[$PRIM] ? $t7("+(typeof ", v, " === 'number' ? ", v, " : ", v, ".value)") : $foreign($t7, ["+(typeof ", v, " === 'number' ? ", v, " : ", v, ".value)"])) : $t8("+(typeof ", v, " === 'number' ? ", v, " : ", v, ".value)");
                 while ($t9 instanceof $TailCall) { $stack.room = $d; $t9 = $step($t9); }
                 if ($t9 === $UNWIND) { R.reify($fn81_1$r, 3, new $S8($t3, $t6)); return $UNWIND; }
                 $r = $t9;
@@ -64612,7 +64612,7 @@ export const LIBRARIES = {
             if (typeof $t7 !== 'function') $notProc($t7);
             $t8 = $t7[$RAW];
             $stack.room = $d;
-            $t9 = $t8 === undefined ? ($t7[$PRIM] ? $t7("typeof ", v, " === 'number' ? ", v, " : ", v, ".value") : $foreign($t7, ["typeof ", v, " === 'number' ? ", v, " : ", v, ".value"])) : $t8("typeof ", v, " === 'number' ? ", v, " : ", v, ".value");
+            $t9 = $t8 === undefined ? ($t7[$PRIM] ? $t7("+(typeof ", v, " === 'number' ? ", v, " : ", v, ".value)") : $foreign($t7, ["+(typeof ", v, " === 'number' ? ", v, " : ", v, ".value)"])) : $t8("+(typeof ", v, " === 'number' ? ", v, " : ", v, ".value)");
             while ($t9 instanceof $TailCall) { $stack.room = $d; $t9 = $step($t9); }
             if ($t9 === $UNWIND) { R.reify($fn81_1$r, 3, new $S8($t3, $t6)); return $UNWIND; }
             $t10 = $t3;
@@ -64660,7 +64660,7 @@ export const LIBRARIES = {
                 if (typeof $t11 !== 'function') $notProc($t11);
                 $t12 = $t11[$RAW];
                 $stack.room = $d;
-                $t13 = $t12 === undefined ? ($t11[$PRIM] ? $t11("typeof ", v, " === 'number' ? ", v, " : ", v, ".value") : $foreign($t11, ["typeof ", v, " === 'number' ? ", v, " : ", v, ".value"])) : $t12("typeof ", v, " === 'number' ? ", v, " : ", v, ".value");
+                $t13 = $t12 === undefined ? ($t11[$PRIM] ? $t11("+(typeof ", v, " === 'number' ? ", v, " : ", v, ".value)") : $foreign($t11, ["+(typeof ", v, " === 'number' ? ", v, " : ", v, ".value)"])) : $t12("+(typeof ", v, " === 'number' ? ", v, " : ", v, ".value)");
                 while ($t13 instanceof $TailCall) { $stack.room = $d; $t13 = $step($t13); }
                 if ($t13 === $UNWIND) { R.reify($fn81_6$r, 3, new $S11($t5, $t10)); return $UNWIND; }
                 $r = $t13;
@@ -64702,7 +64702,7 @@ export const LIBRARIES = {
             if (typeof $t11 !== 'function') $notProc($t11);
             $t12 = $t11[$RAW];
             $stack.room = $d;
-            $t13 = $t12 === undefined ? ($t11[$PRIM] ? $t11("typeof ", v, " === 'number' ? ", v, " : ", v, ".value") : $foreign($t11, ["typeof ", v, " === 'number' ? ", v, " : ", v, ".value"])) : $t12("typeof ", v, " === 'number' ? ", v, " : ", v, ".value");
+            $t13 = $t12 === undefined ? ($t11[$PRIM] ? $t11("+(typeof ", v, " === 'number' ? ", v, " : ", v, ".value)") : $foreign($t11, ["+(typeof ", v, " === 'number' ? ", v, " : ", v, ".value)"])) : $t12("+(typeof ", v, " === 'number' ? ", v, " : ", v, ".value)");
             while ($t13 instanceof $TailCall) { $stack.room = $d; $t13 = $step($t13); }
             if ($t13 === $UNWIND) { R.reify($fn81_6$r, 3, new $S11($t5, $t10)); return $UNWIND; }
             $t14 = $t5;
@@ -65962,7 +65962,7 @@ export const LIBRARIES = {
         params: ["statements_$7894"],
         rest: null,
         constants: [intern("return"), intern("if"), intern("guarded"), intern("return"), intern("if"), intern("guarded"), {library: ["scheme","control"]}],
-        span: {"filename":"emit.scm","line":3368,"column":1,"endLine":3376,"endColumn":21},
+        span: {"filename":"emit.scm","line":3375,"column":1,"endLine":3383,"endColumn":21},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $add = R.add, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "fold")).v;
@@ -66195,7 +66195,7 @@ export const LIBRARIES = {
         params: ["statements_$7898","label_$7899","note_$7900"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":3390,"column":1,"endLine":3392,"endColumn":42},
+        span: {"filename":"emit.scm","line":3397,"column":1,"endLine":3399,"endColumn":42},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "deferred-exits-in")).v;
@@ -66334,7 +66334,7 @@ export const LIBRARIES = {
         params: ["statements_$7903","label_$7904","note_$7905","found_$7906"],
         rest: null,
         constants: [intern("return"), intern("break"), intern("break"), intern("if"), intern("if"), intern("if"), intern("guarded"), intern("guarded"), intern("guarded"), intern("return"), intern("break"), intern("break"), intern("if"), intern("guarded"), {library: ["scheme","control"]}],
-        span: {"filename":"emit.scm","line":3403,"column":1,"endLine":3428,"endColumn":61},
+        span: {"filename":"emit.scm","line":3410,"column":1,"endLine":3435,"endColumn":61},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "null?")).v;
@@ -67137,7 +67137,7 @@ export const LIBRARIES = {
         params: ["note_$7919","returns_$7920"],
         rest: null,
         constants: [intern("guarded"), intern("guarded")],
-        span: {"filename":"emit.scm","line":3438,"column":1,"endLine":3443,"endColumn":56},
+        span: {"filename":"emit.scm","line":3445,"column":1,"endLine":3450,"endColumn":56},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $add = R.add, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "null?")).v;
@@ -67335,7 +67335,7 @@ export const LIBRARIES = {
         params: ["old_$7924","new_$7925"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":3451,"column":1,"endLine":3456,"endColumn":10},
+        span: {"filename":"emit.scm","line":3458,"column":1,"endLine":3463,"endColumn":10},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "statement-span")).v;
@@ -67479,7 +67479,7 @@ export const LIBRARIES = {
         params: ["form_$7928"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":3467,"column":1,"endLine":3470,"endColumn":8},
+        span: {"filename":"emit.scm","line":3474,"column":1,"endLine":3477,"endColumn":8},
         make: (R, E, K) => {
         const $add = R.add, $READS = R.RECORD_READS, $WRITES = R.RECORD_WRITES, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "form-block-count")).v;
@@ -67522,7 +67522,7 @@ export const LIBRARIES = {
         params: ["form_$7930","n_$7931"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":3479,"column":1,"endLine":3483,"endColumn":28},
+        span: {"filename":"emit.scm","line":3486,"column":1,"endLine":3490,"endColumn":28},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $WRITES = R.RECORD_WRITES, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "set-form-blocks!")).v;
@@ -67612,7 +67612,7 @@ export const LIBRARIES = {
         params: ["form_$7932","node_$7933","block_$7934"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":3493,"column":1,"endLine":3494,"endColumn":69},
+        span: {"filename":"emit.scm","line":3500,"column":1,"endLine":3501,"endColumn":69},
         make: (R, E, K) => {
         const $READS = R.RECORD_READS, $WRITES = R.RECORD_WRITES, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "set-form-sites!")).v;
@@ -67653,7 +67653,7 @@ export const LIBRARIES = {
         params: ["form_$7935","node_$7936"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":3506,"column":1,"endLine":3508,"endColumn":26},
+        span: {"filename":"emit.scm","line":3513,"column":1,"endLine":3515,"endColumn":26},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "weak-table-ref")).v;
@@ -67727,7 +67727,7 @@ export const LIBRARIES = {
         params: ["form_$7938","node_$7939","result_$7940"],
         rest: null,
         constants: [intern("spill"), intern("assign"), intern("goto"), intern("assign"), intern("spill"), intern("assign"), intern("goto"), intern("assign")],
-        span: {"filename":"emit.scm","line":3519,"column":1,"endLine":3526,"endColumn":56},
+        span: {"filename":"emit.scm","line":3526,"column":1,"endLine":3533,"endColumn":56},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "resume-block!")).v;
@@ -68072,7 +68072,7 @@ export const LIBRARIES = {
         params: ["form_$7942","node_$7943"],
         rest: null,
         constants: [intern("branch"), intern("branch")],
-        span: {"filename":"emit.scm","line":3534,"column":1,"endLine":3542,"endColumn":43},
+        span: {"filename":"emit.scm","line":3541,"column":1,"endLine":3549,"endColumn":43},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "emit-value!")).v;
@@ -68341,7 +68341,7 @@ export const LIBRARIES = {
         params: ["form_$7947","node_$7948"],
         rest: null,
         constants: [intern("assign"), intern("goto"), intern("assign"), intern("goto"), intern("branch"), intern("branch")],
-        span: {"filename":"emit.scm","line":3553,"column":1,"endLine":3568,"endColumn":18},
+        span: {"filename":"emit.scm","line":3560,"column":1,"endLine":3575,"endColumn":18},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "emit-value!")).v;
@@ -68804,7 +68804,7 @@ export const LIBRARIES = {
         params: ["ir_$7958"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":3587,"column":1,"endLine":3595,"endColumn":57},
+        span: {"filename":"emit.scm","line":3594,"column":1,"endLine":3602,"endColumn":57},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $numEq = R.numEq, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "length")).v;
@@ -69080,7 +69080,7 @@ export const LIBRARIES = {
         params: ["form_$7962","binding_$7963","key_$7964","header_$7965","body_$7966"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":3623,"column":1,"endLine":3628,"endColumn":48},
+        span: {"filename":"emit.scm","line":3630,"column":1,"endLine":3635,"endColumn":48},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "string-append")).v;
@@ -69260,7 +69260,7 @@ export const LIBRARIES = {
         params: ["form_$7968","column_$7969","items_$7970"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":3638,"column":1,"endLine":3642,"endColumn":17},
+        span: {"filename":"emit.scm","line":3645,"column":1,"endLine":3649,"endColumn":17},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $MAKES = R.RECORD_MAKES, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "scope-of-node")).v;
@@ -69395,7 +69395,7 @@ export const LIBRARIES = {
         params: ["u_$7972","lam_$7973","items_$7974"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":3654,"column":1,"endLine":3659,"endColumn":17},
+        span: {"filename":"emit.scm","line":3661,"column":1,"endLine":3666,"endColumn":17},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $MAKES = R.RECORD_MAKES, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "scope-of-node")).v;
@@ -69528,7 +69528,7 @@ export const LIBRARIES = {
         params: ["u_$7977","lam_$7978"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":3669,"column":1,"endLine":3674,"endColumn":80},
+        span: {"filename":"emit.scm","line":3676,"column":1,"endLine":3681,"endColumn":80},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "function-names")).v;
@@ -69678,7 +69678,7 @@ export const LIBRARIES = {
         params: ["items_$7983"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":3686,"column":1,"endLine":3688,"endColumn":60},
+        span: {"filename":"emit.scm","line":3693,"column":1,"endLine":3695,"endColumn":60},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "first-span")).v;
@@ -69760,7 +69760,7 @@ export const LIBRARIES = {
         params: ["items_$7985"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":3695,"column":1,"endLine":3700,"endColumn":15},
+        span: {"filename":"emit.scm","line":3702,"column":1,"endLine":3707,"endColumn":15},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "any")).v;
@@ -69864,7 +69864,7 @@ export const LIBRARIES = {
         params: ["items_$7987","span_$7988"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":3709,"column":1,"endLine":3722,"endColumn":103},
+        span: {"filename":"emit.scm","line":3716,"column":1,"endLine":3729,"endColumn":103},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "null?")).v;
@@ -70112,7 +70112,7 @@ export const LIBRARIES = {
         params: ["item_$7993"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":3729,"column":1,"endLine":3732,"endColumn":43},
+        span: {"filename":"emit.scm","line":3736,"column":1,"endLine":3739,"endColumn":43},
         make: (R, E, K) => {
         const $vectorRef = R.vectorRef, $READS = R.RECORD_READS, $TESTS = R.RECORD_TESTS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "vector?")).v;
@@ -70175,7 +70175,7 @@ export const LIBRARIES = {
         params: ["item_$7994","items_$7995"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":3740,"column":1,"endLine":3744,"endColumn":97},
+        span: {"filename":"emit.scm","line":3747,"column":1,"endLine":3751,"endColumn":97},
         make: (R, E, K) => {
         const $RAW = R.SCHEME_RAW_CALL, $vectorRef = R.vectorRef, $stack = R.stack, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $READS = R.RECORD_READS, $TESTS = R.RECORD_TESTS, $MAKES = R.RECORD_MAKES, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "vector?")).v;
@@ -70269,7 +70269,7 @@ export const LIBRARIES = {
         params: ["ir_$7996"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":3780,"column":1,"endLine":3781,"endColumn":70},
+        span: {"filename":"emit.scm","line":3787,"column":1,"endLine":3788,"endColumn":70},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "string?")).v;
@@ -70353,7 +70353,7 @@ export const LIBRARIES = {
         params: ["node_$7997","self_$7998","arity_$7999"],
         rest: null,
         constants: [intern("call"), intern("global"), intern("call"), intern("global")],
-        span: {"filename":"emit.scm","line":3791,"column":1,"endLine":3795,"endColumn":41},
+        span: {"filename":"emit.scm","line":3798,"column":1,"endLine":3802,"endColumn":41},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $numEq = R.numEq, $stack = R.stack, $flush = R.flush, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "eq?")).v;
@@ -70522,7 +70522,7 @@ export const LIBRARIES = {
         params: ["form_$8000","node_$8001"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":3804,"column":1,"endLine":3806,"endColumn":73},
+        span: {"filename":"emit.scm","line":3811,"column":1,"endLine":3813,"endColumn":73},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $numEq = R.numEq, $stack = R.stack, $flush = R.flush, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "not")).v;
@@ -70699,7 +70699,7 @@ export const LIBRARIES = {
         params: ["form_$8003","node_$8004","raw_$8005","self_$8006","arity_$8007"],
         rest: null,
         constants: [intern("const"), intern("local"), intern("if"), intern("call"), intern("const"), intern("local"), intern("if"), intern("call"), {library: ["scheme","control"]}],
-        span: {"filename":"emit.scm","line":3821,"column":1,"endLine":3838,"endColumn":16},
+        span: {"filename":"emit.scm","line":3828,"column":1,"endLine":3845,"endColumn":16},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "car")).v;
@@ -71284,7 +71284,7 @@ export const LIBRARIES = {
         params: ["form_$8014","node_$8015","raw_$8016","self_$8017","arity_$8018"],
         rest: null,
         constants: [intern("const"), intern("const")],
-        span: {"filename":"emit.scm","line":3851,"column":1,"endLine":3853,"endColumn":67},
+        span: {"filename":"emit.scm","line":3858,"column":1,"endLine":3860,"endColumn":67},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "raw-double-value?")).v;
@@ -71382,7 +71382,7 @@ export const LIBRARIES = {
         params: ["form_$8020","node_$8021","raw_$8022","self_$8023","arity_$8024"],
         rest: null,
         constants: [intern("call"), intern("call")],
-        span: {"filename":"emit.scm","line":3865,"column":1,"endLine":3874,"endColumn":75},
+        span: {"filename":"emit.scm","line":3872,"column":1,"endLine":3881,"endColumn":75},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "eq?")).v;
@@ -71672,7 +71672,7 @@ export const LIBRARIES = {
         params: ["form_$8028","node_$8029","raw_$8030","self_$8031","arity_$8032"],
         rest: null,
         constants: [intern("if"), intern("let"), intern("if"), intern("let"), {library: ["scheme","control"]}],
-        span: {"filename":"emit.scm","line":3887,"column":1,"endLine":3895,"endColumn":58},
+        span: {"filename":"emit.scm","line":3894,"column":1,"endLine":3902,"endColumn":58},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "car")).v;
@@ -72002,7 +72002,7 @@ export const LIBRARIES = {
         params: ["node_$8034","self_$8035","arity_$8036"],
         rest: null,
         constants: [intern("if"), intern("let"), intern("call"), intern("if"), intern("let"), intern("call"), {library: ["scheme","control"]}],
-        span: {"filename":"emit.scm","line":3904,"column":1,"endLine":3910,"endColumn":16},
+        span: {"filename":"emit.scm","line":3911,"column":1,"endLine":3917,"endColumn":16},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "car")).v;
@@ -72312,7 +72312,7 @@ export const LIBRARIES = {
         params: ["form_$8042"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":3928,"column":1,"endLine":3943,"endColumn":71},
+        span: {"filename":"emit.scm","line":3935,"column":1,"endLine":3950,"endColumn":71},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "form-ir")).v;
@@ -72715,7 +72715,7 @@ export const LIBRARIES = {
         params: ["node_$8049"],
         rest: null,
         constants: [intern("if"), intern("let"), intern("call"), intern("if"), intern("let"), intern("call"), {library: ["scheme","control"]}],
-        span: {"filename":"emit.scm","line":3950,"column":1,"endLine":3955,"endColumn":15},
+        span: {"filename":"emit.scm","line":3957,"column":1,"endLine":3962,"endColumn":15},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "car")).v;
@@ -73043,7 +73043,7 @@ export const LIBRARIES = {
         params: ["form_$8051","node_$8052","self_$8053","arity_$8054","size_$8055"],
         rest: null,
         constants: [intern("const"), intern("local"), intern("if"), intern("const"), intern("local"), intern("if"), {library: ["scheme","control"]}],
-        span: {"filename":"emit.scm","line":3969,"column":1,"endLine":3981,"endColumn":55},
+        span: {"filename":"emit.scm","line":3976,"column":1,"endLine":3988,"endColumn":55},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "raw-double-text")).v;
@@ -73554,7 +73554,7 @@ export const LIBRARIES = {
         params: ["form_$8059","node_$8060","self_$8061","arity_$8062","size_$8063"],
         rest: null,
         constants: [intern("if"), intern("let"), intern("if"), intern("let"), {library: ["scheme","control"]}],
-        span: {"filename":"emit.scm","line":3995,"column":1,"endLine":4015,"endColumn":62},
+        span: {"filename":"emit.scm","line":4002,"column":1,"endLine":4022,"endColumn":62},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "raw-double-text")).v;
@@ -74370,7 +74370,7 @@ export const LIBRARIES = {
         params: ["form_$8073"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":4024,"column":1,"endLine":4036,"endColumn":18},
+        span: {"filename":"emit.scm","line":4031,"column":1,"endLine":4043,"endColumn":18},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "form-ir")).v;
@@ -74797,7 +74797,7 @@ export const LIBRARIES = {
         params: ["form_$8079"],
         rest: null,
         constants: [intern("$RAW"), intern("$stack"), intern("$RAW"), intern("$stack")],
-        span: {"filename":"emit.scm","line":4046,"column":1,"endLine":4064,"endColumn":17},
+        span: {"filename":"emit.scm","line":4056,"column":1,"endLine":4074,"endColumn":17},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "form-ir")).v;
@@ -74884,7 +74884,7 @@ export const LIBRARIES = {
             if (arguments.length !== 1) R.wrongArity("anonymous", 1, false, arguments.length);
             const $d = $stack.room - 11;
             $t0 = (C7.v ?? G7());
-            if ($d > 0 && ($t1 = $t0?.[$RAW] ?? $t0)?.[$PRIM]) { $stack.room = $d; return $t1("(typeof ", v, " === 'number' ? ", v, " : ", v, ".value)"); } return $tailCall($t0, ["(typeof ", v, " === 'number' ? ", v, " : ", v, ".value)"]);
+            if ($d > 0 && ($t1 = $t0?.[$RAW] ?? $t0)?.[$PRIM]) { $stack.room = $d; return $t1("+(typeof ", v, " === 'number' ? ", v, " : ", v, ".value)"); } return $tailCall($t0, ["+(typeof ", v, " === 'number' ? ", v, " : ", v, ".value)"]);
           } }["anonymous"];
           $fn62[$RAW] = $fn62; $fn62[$PRIM] = $fn62$i;
           return $fn62;
@@ -75407,7 +75407,7 @@ export const LIBRARIES = {
         params: ["name_$8092","shown_$8093","ir_$8094","u_$8095","path_$8096"],
         rest: null,
         constants: [intern("fast"), intern("fast")],
-        span: {"filename":"emit.scm","line":4089,"column":1,"endLine":4131,"endColumn":91},
+        span: {"filename":"emit.scm","line":4099,"column":1,"endLine":4141,"endColumn":91},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "new-form")).v;
@@ -76904,7 +76904,7 @@ export const LIBRARIES = {
         params: ["form_$8115"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":4151,"column":1,"endLine":4168,"endColumn":46},
+        span: {"filename":"emit.scm","line":4161,"column":1,"endLine":4178,"endColumn":46},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $WRITES = R.RECORD_WRITES, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "form-ir")).v;
@@ -77459,7 +77459,7 @@ export const LIBRARIES = {
         params: ["form_$8124"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":4188,"column":1,"endLine":4195,"endColumn":66},
+        span: {"filename":"emit.scm","line":4198,"column":1,"endLine":4205,"endColumn":66},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "string=?")).v;
@@ -77718,7 +77718,7 @@ export const LIBRARIES = {
         params: ["sym_$8128"],
         rest: null,
         constants: [new Char(117), new Char(117)],
-        span: {"filename":"emit.scm","line":4203,"column":1,"endLine":4205,"endColumn":59},
+        span: {"filename":"emit.scm","line":4213,"column":1,"endLine":4215,"endColumn":59},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "symbol->string")).v;
@@ -77820,7 +77820,7 @@ export const LIBRARIES = {
         params: ["form_$8130"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":4222,"column":1,"endLine":4228,"endColumn":50},
+        span: {"filename":"emit.scm","line":4232,"column":1,"endLine":4238,"endColumn":50},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $numEq = R.numEq, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "weak-table-ref")).v;
@@ -77992,7 +77992,7 @@ export const LIBRARIES = {
         params: ["form_$8133","lam_$8134","proc_$8135","arguments_$8136"],
         rest: null,
         constants: [intern("fallback"), intern("$tailCall"), intern("fallback"), intern("$tailCall")],
-        span: {"filename":"emit.scm","line":4264,"column":1,"endLine":4276,"endColumn":32},
+        span: {"filename":"emit.scm","line":4274,"column":1,"endLine":4286,"endColumn":32},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $WRITES = R.RECORD_WRITES, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "lambda-core")).v;
@@ -78285,7 +78285,7 @@ export const LIBRARIES = {
         params: ["form_$8140","lam_$8141"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":4289,"column":1,"endLine":4298,"endColumn":57},
+        span: {"filename":"emit.scm","line":4299,"column":1,"endLine":4308,"endColumn":57},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "plan-of")).v;
@@ -78787,7 +78787,7 @@ export const LIBRARIES = {
         params: ["lam_$8154"],
         rest: null,
         constants: [intern("const")],
-        span: {"filename":"emit.scm","line":4305,"column":1,"endLine":4312,"endColumn":106},
+        span: {"filename":"emit.scm","line":4315,"column":1,"endLine":4322,"endColumn":106},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "append-map")).v;
@@ -79116,7 +79116,7 @@ export const LIBRARIES = {
         params: ["node_$8161"],
         rest: null,
         constants: [new Cons(intern("lambda"), new Cons(intern("let"), new Cons(intern("letrec"), new Cons(intern("define"), null)))), new Cons(intern("lambda"), new Cons(intern("let"), new Cons(intern("letrec"), new Cons(intern("define"), null))))],
-        span: {"filename":"emit.scm","line":4319,"column":1,"endLine":4319,"endColumn":85},
+        span: {"filename":"emit.scm","line":4329,"column":1,"endLine":4329,"endColumn":85},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "memq")).v;
@@ -79178,7 +79178,7 @@ export const LIBRARIES = {
         params: ["node_$8162"],
         rest: null,
         constants: [intern("lambda"), intern("let"), intern("define"), intern("letrec"), intern("lambda"), intern("let"), intern("define"), intern("letrec"), {library: ["scheme","control"]}],
-        span: {"filename":"emit.scm","line":4326,"column":1,"endLine":4331,"endColumn":17},
+        span: {"filename":"emit.scm","line":4336,"column":1,"endLine":4341,"endColumn":17},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "car")).v;
@@ -79288,7 +79288,7 @@ export const LIBRARIES = {
         params: ["name_$8164","shown_$8165","ir_$8166","u_$8167","path_$8168"],
         rest: "late_$8169",
         constants: [intern("twin"), intern("twin")],
-        span: {"filename":"emit.scm","line":4363,"column":1,"endLine":4404,"endColumn":35},
+        span: {"filename":"emit.scm","line":4373,"column":1,"endLine":4414,"endColumn":35},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $add = R.add, $ge = R.ge, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $WRITES = R.RECORD_WRITES, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "new-form")).v;
@@ -80461,7 +80461,7 @@ export const LIBRARIES = {
         params: ["form_$8185","block_$8186"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":4412,"column":1,"endLine":4413,"endColumn":62},
+        span: {"filename":"emit.scm","line":4422,"column":1,"endLine":4423,"endColumn":62},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "assv")).v;
@@ -80530,7 +80530,7 @@ export const LIBRARIES = {
         params: ["form_$8188","blocks_$8189","slots_$8190"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":4428,"column":1,"endLine":4441,"endColumn":35},
+        span: {"filename":"emit.scm","line":4438,"column":1,"endLine":4451,"endColumn":35},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $vectorRef = R.vectorRef, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "live-in")).v;
@@ -80852,7 +80852,7 @@ export const LIBRARIES = {
         params: [],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":4457,"column":1,"endLine":4458,"endColumn":29},
+        span: {"filename":"emit.scm","line":4467,"column":1,"endLine":4468,"endColumn":29},
         make: (R, E, K) => {
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "frames-checked?")).v;
         const $proc = { "check-resumable-frames!": function () {
@@ -80877,7 +80877,7 @@ export const LIBRARIES = {
         params: ["name_$8198","blocks_$8199"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":4467,"column":1,"endLine":4476,"endColumn":16},
+        span: {"filename":"emit.scm","line":4477,"column":1,"endLine":4486,"endColumn":16},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $vectorSet = R.vectorSet, $ge = R.ge, $stack = R.stack, $flush = R.flush, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "make-vector")).v;
@@ -81121,7 +81121,7 @@ export const LIBRARIES = {
         params: ["u_$8203","proc_$8204","path_$8205","lam_$8206"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":4493,"column":1,"endLine":4499,"endColumn":19},
+        span: {"filename":"emit.scm","line":4503,"column":1,"endLine":4509,"endColumn":19},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $WRITES = R.RECORD_WRITES, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "assq")).v;
@@ -81278,7 +81278,7 @@ export const LIBRARIES = {
         params: ["u_$8211","factory_$8212","proc_$8213","path_$8214","lam_$8215"],
         rest: null,
         constants: [intern("$RAW"), intern("$PRIM"), intern("$RAW"), intern("$PRIM")],
-        span: {"filename":"emit.scm","line":4530,"column":1,"endLine":4558,"endColumn":72},
+        span: {"filename":"emit.scm","line":4540,"column":1,"endLine":4568,"endColumn":72},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $WRITES = R.RECORD_WRITES, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "unit-plan")).v;
@@ -82235,7 +82235,7 @@ export const LIBRARIES = {
         params: ["used_$8229"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":4594,"column":1,"endLine":4602,"endColumn":31},
+        span: {"filename":"emit.scm","line":4604,"column":1,"endLine":4612,"endColumn":31},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "filter")).v;
@@ -82422,7 +82422,7 @@ export const LIBRARIES = {
         params: ["ir_$8233","globals_$8234","library-globals_$8235","name_$8236","guarded_$8237"],
         rest: "options_$8238",
         constants: [],
-        span: {"filename":"emit.scm","line":4640,"column":1,"endLine":4687,"endColumn":32},
+        span: {"filename":"emit.scm","line":4650,"column":1,"endLine":4697,"endColumn":32},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $WRITES = R.RECORD_WRITES, $MAKES = R.RECORD_MAKES, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "pair?")).v;
@@ -83782,7 +83782,7 @@ export const LIBRARIES = {
         params: ["u_$8255"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":4697,"column":1,"endLine":4710,"endColumn":23},
+        span: {"filename":"emit.scm","line":4707,"column":1,"endLine":4720,"endColumn":23},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "append-map")).v;
@@ -84175,7 +84175,7 @@ export const LIBRARIES = {
         params: ["u_$8261","proc_$8262","shown_$8263","lam_$8264","path_$8265"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":4778,"column":1,"endLine":4787,"endColumn":75},
+        span: {"filename":"emit.scm","line":4788,"column":1,"endLine":4797,"endColumn":75},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $WRITES = R.RECORD_WRITES, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "unit-late")).v;
@@ -84491,7 +84491,7 @@ export const LIBRARIES = {
         params: ["u_$8270"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":4796,"column":1,"endLine":4803,"endColumn":97},
+        span: {"filename":"emit.scm","line":4806,"column":1,"endLine":4813,"endColumn":97},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "length")).v;
@@ -84819,7 +84819,7 @@ export const LIBRARIES = {
         params: ["late_$8273","index_$8274"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":4817,"column":1,"endLine":4840,"endColumn":76},
+        span: {"filename":"emit.scm","line":4827,"column":1,"endLine":4850,"endColumn":76},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $MAKES = R.RECORD_MAKES, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "late-unit-procedures")).v;
@@ -85534,7 +85534,7 @@ export const LIBRARIES = {
         params: ["u_$8285","items_$8286"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":4849,"column":1,"endLine":4853,"endColumn":17},
+        span: {"filename":"emit.scm","line":4859,"column":1,"endLine":4863,"endColumn":17},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $MAKES = R.RECORD_MAKES, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "unit-source-scopes")).v;

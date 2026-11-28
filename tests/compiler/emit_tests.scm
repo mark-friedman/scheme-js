@@ -608,6 +608,12 @@
   (test "nor one that calls a procedure, where a continuation could be captured" #f
         (contains? (source-of '(define (f n g) (let loop ((x n)) (if (< x 0.) x (loop (- (g x) 1.))))))
                    "$doubles"))
+  ;; Unboxed so that the engine takes the result for a number: JavaScriptCore
+  ;; predicts the conditional's value from both arms, one of which has only
+  ;; ever seen a box, and compared the loop's doubles by its generic path,
+  ;; `sumfp` in benchmarks/r7rs/src 4.7 times as long as with the `+`.
+  (test "its variables unboxed as it is entered, a number to the engine" #t
+        (contains? summing "i = +(typeof i === 'number' ? i : i.value);"))
   (test "a loop reading a double bound outside it holds that raw too" #t
         (contains? (source-of '(define (f c) (let loop ((z c) (k 0)) (if (= k 3) z (loop (+ (* 2. (* z z)) c) (+ k 1))))))
                    "'number' ? c :"))
@@ -628,7 +634,7 @@
                                       (if (= k 64) k (if (> z limit) k (loop (+ (* z z) c) (+ k 1)))))))))
           (map (lambda (part) (contains? source part))
                '("(typeof limit === 'number' || limit instanceof R.Flonum)"
-                 "= typeof limit === 'number' ? limit : limit.value;"
+                 "= +(typeof limit === 'number' ? limit : limit.value);"
                  "limit = typeof limit === 'number'"
                  "(z > $u")))))
 
@@ -647,6 +653,8 @@
   (test "entered when its arguments arrive inexact and the global still holds it" '(#t #t)
         (map (lambda (part) (contains? fib part)) '("n instanceof R.Flonum" "=== $proc$js || ")))
   (test "its result boxed once, where it leaves" #t (contains? fib "R.inexactReal($proc$d("))
+  (test "its arguments unboxed, a number to the engine" #t
+        (contains? fib "$proc$d(+(typeof n === 'number' ? n : n.value), "))
   (test "its arithmetic and comparisons JavaScript's, its calls to itself direct" '(#t #t)
         (map (lambda (part) (contains? fib part)) '("(n < (2))" "$proc$d((n - (1)), ")))
   (test "a tail call to itself loops" #t
