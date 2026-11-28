@@ -27,10 +27,16 @@ shell is not worth the emitter's code: reverted, the code of 2d6137d restored. `
 shell is its counts, calibrated at 52,632 iterations in one pass and 96,396-105,932 in the others, the
 smaller giving the first iterations more weight; timed alone it is level (`../unboxed-numbers-2026-11-27/`).
 
-What `sum` costs in Safari is still to find.
+What `sum` costs in Safari is still to find. Run in Safari itself over WebDriver (`node
+safari_micro.mjs micro.js`), the loop's forms behave as on the shell: 6.6 us as generated, 3.25 tested
+as it is or with the comparison in the test, plain JavaScript's time. So the change does make the
+loop alone plain JavaScript's speed in Safari; but an iteration of the program takes about 21 us
+there, of which the loop is at most 6.6, and that is unchanged. The rest of an iteration, outside
+the loop, is what to find first.
 
 ## Files
 
 - `run.sh`: the measurement.
 - `A-*.jsonl`, `B-*.jsonl` and their `.log`s: the records.
 - `micro.js`: the loop's forms in plain JavaScript.
+- `safari_micro.mjs`: runs such a script in Safari over WebDriver, `node safari_micro.mjs micro.js`.
