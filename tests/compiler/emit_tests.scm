@@ -278,9 +278,11 @@
 
 ;; `eqv?` is `===` when either operand is a constant whose identity is its
 ;; value -- a symbol, a boolean, the empty list, a character, of which there
-;; is one object a code point -- and needs the primitive otherwise: numbers
-;; compare by value and exactness. That is the shape `case` produces, one test
-;; per datum.
+;; is one object a code point -- or an exact integer in the safe range, a
+;; JavaScript number, which only that integer is `===` to, since an inexact
+;; integer is boxed. It needs the primitive otherwise: an inexact number
+;; compares by value, a BigInt past the safe range by `eqv?`'s own test. That
+;; is the shape `case` produces, one test per datum.
 (test-group "inline - eqv? against a constant"
   (define x '(local x #f #f))
   (define y '(local y #f #f))
@@ -289,7 +291,13 @@
   (test "with the constant first as well" #t (expands? 'eqv? '(const a #f) x))
   (test "against a boolean" #t (expands? 'eqv? x '(const #f #f)))
   (test "against the empty list" #t (expands? 'eqv? x '(const () #f)))
-  (test "not against an exact integer" #f (expands? 'eqv? x '(const 1 #f)))
+  (test "against an exact integer in the safe range" #t (expands? 'eqv? x '(const 1 #f)))
+  (test "a negative one, and the largest" '(#t #t)
+        (list (expands? 'eqv? x '(const -7 #f)) (expands? 'eqv? '(const 9007199254740991 #f) x)))
+  (test "not against one past the safe range, a BigInt" #f (expands? 'eqv? x '(const 9007199254740992 #f)))
+  (test "and to identity against an integer" "s_x === -7"
+        (let ((entry (inline-expansion 'eqv? (list x '(const -7 #f)))))
+          (expr->string ((cadddr entry) (list (js 's_x) (js "-7"))))))
   (test "not against an inexact number" #f (expands? 'eqv? x '(const 1.5 #f)))
   (test "against a character" #t (expands? 'eqv? x (list 'const #\a #f)))
   (test "not between two variables" #f (expands? 'eqv? x y))

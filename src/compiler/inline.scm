@@ -260,8 +260,7 @@
 ;;  * Whether an operand is a constant whose identity is its value: a symbol, a
 ;;  * boolean, the empty list or a character. `eqv?` against one is JavaScript
 ;;  * `===`, since symbols are interned, two are immediates, and there is one
-;;  * character object a code point (src/core/primitives/char_class.js);
-;;  * against a number it is not, since numbers compare by value and exactness.
+;;  * character object a code point (src/core/primitives/char_class.js).
 ;;  * @param {list} node - An operand's IR node.
 ;;  * @returns {boolean}
 ;;  */
@@ -269,6 +268,23 @@
   (and (eq? (car node) 'const)
        (let ((value (cadr node)))
          (or (symbol? value) (boolean? value) (null? value) (char? value)))))
+
+;; /**
+;;  * Whether `eqv?` against an operand is JavaScript `===`: against a constant
+;;  * whose identity is its value, or an exact integer in the safe range. That
+;;  * is a JavaScript number, and the one value `===` to it is the same
+;;  * integer: an inexact integer is boxed, an inexact fraction is not an
+;;  * integer, an exact integer is a number whenever it fits in one, and a zero
+;;  * exact arithmetic makes is never -0 (a product's in
+;;  * src/core/interpreter/number_representation.js, a quotient's `+ 0` in
+;;  * "Exact division" here), so `===` is `eqv?`'s own test there, `Object.is`.
+;;  * Against any other number it is not: an inexact number compares by value,
+;;  * a BigInt by `eqv?`'s test.
+;;  * @param {list} node - An operand's IR node.
+;;  * @returns {boolean}
+;;  */
+(define (eqv-by-identity? node)
+  (or (identity-constant? node) (safe-integer-constant? node)))
 
 ;; ---------------------------------------------------------------------------
 ;; Characters, and what a value is
@@ -431,7 +447,7 @@
     (list 'eqv? 2
           (lambda (ops) #f)
           (lambda (ops) (js (car ops) " === " (cadr ops)))
-          (lambda (args) (any identity-constant? args)))
+          (lambda (args) (any eqv-by-identity? args)))
     ;; Characters, and what a value is.
     character-expansions))
 
