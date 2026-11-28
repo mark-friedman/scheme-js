@@ -17636,3 +17636,23 @@ top of `docs/r7rs_benchmark_results.md` has every table.
 The ROADMAP's compiler row now gives this stocktake's standings: faster than Gambit's JavaScript in
 every class under the tier, and per class against the interpreter `fixnum` 348x to `string` 4.1x.
 Code: the harness's two fixes; nothing under `src/`.
+
+# 158: Kawa runs the compiler again (2026-11-28)
+
+`liveness.scm`'s `transfer` folded a closure over a tail call's arguments; Kawa 3.1.1, compiling the
+compiler as the benchmark `sjscompiler`, inlined the closure into `before`'s and emitted bytecode the
+JVM rejected, so Kawa's cell had failed since 143. The same set is now
+`(apply bitwise-ior (reads (cadr st)) (map reads (caddr st)))`, with a comment saying why it has no
+closure (`f1190b3`). The tables and `sjscompiler` are rebuilt: its input's generated names renumber,
+its answer does not.
+
+- **Kawa's cell measured again** into the sixth stocktake's records: correct, 13.4 s an iteration,
+  13.6 on 2026-11-24. Chez's, measured with the change beside it, is 13.99 ms as before, so the
+  program's work is the same.
+- **The stocktake brought up to date**: its report, chart page and dashboard (the three changed data
+  files uploaded, the old ones deleted), and its section in `docs/r7rs_benchmark_results.md`. The
+  tier against Kawa on lists is 0.37 over sixteen programs, `sjscompiler` among them, from 0.43 over
+  the same sixteen on 2026-11-24; the section's table had given 0.50 over the fifteen without it.
+
+Node 10,599 passed, browser 10,040 passed, none failed. Code: four lines of Scheme in place of one;
+no JavaScript.

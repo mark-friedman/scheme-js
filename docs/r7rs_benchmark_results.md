@@ -28,9 +28,10 @@ The sixth stocktake, three days after the fifth, taken after the compiler work o
 2026-11-24 (below), at commit `cf2883b`, from 23:47 on 2026-11-27, on mains power and awake
 throughout; the one-minute load 1.5 at the median run's end and 2.1 or less for nine runs in ten.
 Nine programs were measured again afterwards at `91b41b4`, which fixes two faults the run found in the
-harness (under *Coverage*), the later cells replacing the earlier. Every run is in
-[benchmarks/results/stock-2026-11-27.jsonl](../benchmarks/results/stock-2026-11-27.jsonl) (6,317 runs,
-1,149 cells), the report beside it as [stock-2026-11-27.md](../benchmarks/results/stock-2026-11-27.md),
+harness (under *Coverage*), and Kawa's `sjscompiler` at `f1190b3`, once task 158 let Kawa run it, the
+later cells replacing the earlier. Every run is in
+[benchmarks/results/stock-2026-11-27.jsonl](../benchmarks/results/stock-2026-11-27.jsonl) (6,320 runs,
+1,150 cells), the report beside it as [stock-2026-11-27.md](../benchmarks/results/stock-2026-11-27.md),
 and the charts as [stock-2026-11-27.html](../benchmarks/results/stock-2026-11-27.html). Every other
 Scheme is the version it was on 2026-11-24.
 
@@ -95,14 +96,16 @@ interpreter's, 4.4-58.9 times Petite Chez's, as on 2026-11-24 within 3%.
 | fixnum | 1.75x [1.74-1.77] (4) | 0.95x [0.95-0.96] (4) | 0.29x [0.29-0.29] (4) |
 | bignum | 0.75x [0.74-0.75] (2) | 2.98x [2.96-2.99] (2) | 0.0014x [0.0013-0.0014] (2) |
 | flonum | 1.22x [1.21-1.22] (9) | 0.51x [0.51-0.51] (9) | 0.20x [0.19-0.20] (9) |
-| list | 2.50x [2.45-2.54] (18) | 2.36x [2.31-2.39] (17) | 0.50x [0.49-0.51] (15) |
+| list | 2.50x [2.45-2.54] (18) | 2.36x [2.31-2.39] (17) | 0.37x [0.36-0.38] (16) |
 | vector | 1.70x [1.69-1.71] (4) | 1.47x [1.45-1.48] (4) | 0.22x [0.22-0.23] (4) |
 | string | 1.26x [1.24-1.29] (4) | 1.86x [1.73-1.90] (4) | 0.55x [0.55-0.56] (3) |
 | continuation | 5.99x [5.97-6.00] (3) | 0.72x [0.72-0.72] (3) | 0.41x [0.41-0.41] (3) |
 
 Closer to Racket's JIT in every class but bignums, which did not move (fixnums 1.75 from 2.31, floats
 1.22 from 1.66, lists 2.50 from 2.90). Faster than compiled Guile now on fixnums (0.95 from 1.25), as
-on floats (0.51 from 0.70) and continuations.
+on floats (0.51 from 0.70) and continuations. Faster than Kawa in every class, by more than before
+in all but bignums and strings: lists 0.37 from 0.43, over the same sixteen, `sjscompiler` among them,
+at 0.0045 of Kawa's 13.4 s.
 
 `sjs-ahead` on V8, against the Schemes compiled to run on it:
 
@@ -166,11 +169,13 @@ Hoot all 52. Two faults in the harness, fixed in `91b41b4` and their cells measu
   directory, and the seven programs after it under `main` failed to load its interpreter. Measured
   again once the copy was made afresh, which the harness now does for a copy older than a day.
 
-Kawa's `sjscompiler` fails, which it did not on 2026-11-24: the JVM rejects Kawa's bytecode for
-`liveness.scm`'s `fast-frames` ("Bad type on operand stack"), added by 143, at the closure
-`(lambda (arg set) ...)` in its `tail` case. Written without the closure, as
-`(apply bitwise-ior (reads (cadr st)) (map reads (caddr st)))`, Kawa runs it correctly, 13.5 s an
-iteration; that is a change to the compiler, task 158. Racket's `deriv` measured unsteady (spread
+Kawa's `sjscompiler` failed in the run, which it did not on 2026-11-24: the JVM rejected Kawa's
+bytecode for `liveness.scm`'s `fast-frames` ("Bad type on operand stack"), added by 143, at the
+closure `(lambda (arg set) ...)` in its `tail` case. Task 158 (`f1190b3`) wrote that case without the
+closure, as `(apply bitwise-ior (reads (cadr st)) (map reads (caddr st)))`, the same set, and Kawa's
+cell measured again runs correctly, 13.4 s an iteration against 13.6 on 2026-11-24. Its input's
+generated names renumbered, its answer did not; Chez's cell, measured with the change, is 13.99 ms
+as in the run, so the program's work is the same. Racket's `deriv` measured unsteady (spread
 1.33) at 0.38 us, four times its usual time, and measured again 0.098, as on 2026-11-24. `slatex`
 raised the load to 15 itself, as in every stocktake; `ctak`, next, was measured again at 2.6 or less,
 within 3% of the first (median 1.017). The caveats are 2026-10-16's: one machine, our sizes not
