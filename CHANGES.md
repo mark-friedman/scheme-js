@@ -17424,3 +17424,32 @@ made on entry and the comparison JavaScript's. Node 10,507 passed, `sjscompiler`
 changed compiler; browser 9,969 passed.
 
 JavaScript under `src/`: none; Scheme in `emit.scm`.
+
+# Procedures on raw doubles (2026-11-27)
+
+Task 88's second lever, completing the task. A procedure whose every value is provably an inexact
+real and which calls nothing but itself -- `if`s of comparisons, `let`s, inexact constants, `+`, `-`
+and `*` inlined, calls to itself -- has a second entry on raw doubles, `$proc$d`: arguments and
+result raw, calls to itself direct, a tail call to itself a jump to its head. The fast form enters
+it when its arguments arrive inexact, the operators are intact and the procedure's global still
+holds it, and boxes the result once; each call takes room from the stack as a compiled frame does,
+and with none the entry throws `R.rawRoom` and the fast form makes the call the ordinary way, from
+the start ("Procedures on raw doubles" in `src/compiler/emit.scm`; commits `3ddf8e5`, `136e9e2`).
+
+- **Timed** (`benchmarks/results/double-procedures-2026-11-27/`): `fibfp` 3.25 times faster under the
+  tier and 3.21 built ahead of time, half its time before integral inexacts were boxed; in
+  `run_codegen.js`'s new group `fib-fp` 3.5x and a tail call to itself 14.8x; the rest of the call
+  and flonum classes level, `run_tier.js` level, compiling 0.97-1.01.
+- **The first form** left out the tier's units, which have ways back to their closures, and gave the
+  entry to procedures on exact integers: `fibfp` gained only built ahead of time, and `fib` was 0.87
+  there, every call testing for inexact arguments in vain. The entry now follows the way back, and a
+  procedure needs an inexact constant to have it.
+- **`run_codegen.js`** compared the tiers' results with `Number()`, NaN for a boxed inexact integer;
+  it converts them first.
+- **Tests:** `tests/tiers/double_procedure_tests.scm`, in both tiers: inexact and exact arguments,
+  -0.0, a recursion deeper than the stack's room, a million tail calls, a `let`, and a procedure
+  redefined after its calls were compiled; `tests/compiler/emit_tests.scm`, the entry and what does
+  not get one. Node 10,537 passed, browser 9,999 passed.
+
+JavaScript under `src/`: `R.rawRoom` in `src/compiler/runtime.js` (named on the list), the sentinel
+the entry throws; the rest is Scheme in `emit.scm`.

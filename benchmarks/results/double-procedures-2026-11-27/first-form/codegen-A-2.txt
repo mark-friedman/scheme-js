@@ -1,0 +1,10 @@
+best of 5; ns per call, the baseline loop subtracted (200000 calls compiled, 10000 interpreted)
+
+## procedures on raw doubles -- recursion on inexact reals, entered with inexact and exact arguments, and a tail call to itself (task 88)
+
+                                            compiled interpreted
+baseline                                         8.3      1217.4
+fib-fp of 15., 1,973 calls                   21654.3   1514414.4   TIERS DISAGREE: NaN vs NaN
+the same, given an exact 15                  24017.8   1515081.5   TIERS DISAGREE: NaN vs NaN
+a tail call to itself, 101 turns               839.3     65990.2   TIERS DISAGREE: NaN vs NaN
+
