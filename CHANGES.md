@@ -17656,3 +17656,35 @@ its answer does not.
 
 Node 10,599 passed, browser 10,040 passed, none failed. Code: four lines of Scheme in place of one;
 no JavaScript.
+
+# 156: the seed's libraries closed again (2026-11-28)
+
+Since 137 the three libraries the library system's seed loads -- `(scheme-js special-forms)`,
+`(scheme core)` and `(scheme control)` -- were made inside the seed's global environment, their
+imports defined rather than noted as imports. The tier takes a library's import for its primitive,
+with no test on each use, only where the environment is closed and the name noted as imported there
+(`fixed-primitives` in `src/compiler/driver.scm`), so code it compiled from `case`, whose `eqv?` is
+`(scheme control)`'s, tested on every comparison that `eqv?` was still the primitive, and the test took
+the procedure past what V8 inlines. The seed now makes those environments as the library system makes
+any library's, closed, each import noted with `%environment-import!` (`loadDeclared` in
+`src/core/interpreter/library_seed.js`, `aca34be`). A test in `tests/compiler/driver_tests.scm` lowers
+a `case` and finds its `eqv?` fixed.
+
+Timed side by side against the tree before, A B B A (`benchmarks/results/seed-strict-2026-11-28/`):
+
+- **`case` compiled, in `run_codegen.js`**: on symbols or characters 1.28-3.07 times faster, back
+  where it was before 137 -- 8 clauses, the last matching, 5.8 ns to 3.0; characters, none matching,
+  4.6 to 1.5. No other row compiled differs by more than 10% in both passes.
+- **The suite, warm**: level in every class, under the tier and built ahead of time alike.
+  `parsing` under the tier read 0.97 in both pairs because its calibration settled on 29 iterations
+  a sample in B against 56 in A; at like counts B is 2% faster.
+- **Run once, as a page runs it**: level in every set, 0.994-1.014.
+
+The check the task asked for on the way found nothing to fix: a fallback noted on the seed's
+interpreter while the code asks the program's would need a shared library's import assigned, and no
+path assigns one. The run showed `case` on exact integers calling `eqv?` for each clause, 45.7 ns
+for 8 clauses against 3.0 on symbols, where since the number representation's change `===` may be
+exact: task 159.
+
+Node 10,600 passed, browser 10,041 passed, none failed. JavaScript: `library_seed.js` +13 -5, the
+start-up that has to begin Scheme, fixed in place.

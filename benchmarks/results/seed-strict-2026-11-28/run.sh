@@ -16,10 +16,16 @@
 #   - every code-generation group, in both tiers (`benchmarks/run_codegen.js`);
 #   - the canonical suite under the tier and built ahead of time, profile full.
 #
-#   zsh run.sh <A copy> <B copy> <out dir>
+#   zsh run.sh <A copy> <B copy> <out dir> [measure ...]
 #
-# It waits for the machine to be quiet (a five-minute load under 2.5) first.
+# The measures are `tier`, `codegen` and `suite`, all three by default. Each
+# copy is a clone at its commit, the corpus's and the references' downloads
+# linked into it from the checkout: `run_tier.js` reads the corpus, and the
+# suite's records name the copy's commit. It waits for the machine to be quiet
+# (a five-minute load under 2.5) first.
 A=${1:?} B=${2:?} OUT=${3:?}
+shift 3
+MEASURES=(${@:-tier codegen suite})
 typeset -A COPY
 COPY=(A $A B $B)
 state() { echo "$(date +%H:%M:%S) load $(sysctl -n vm.loadavg) $(pmset -g batt | grep -o '[0-9]*%;[^;]*')"; }
@@ -41,7 +47,5 @@ suite() {
 }
 until [ "$(sysctl -n vm.loadavg | awk '{print ($3 < 2.5)}')" = 1 ]; do sleep 30; done
 echo "quiet $(state)"
-tier A 1; tier B 1; tier B 2; tier A 2
-codegen A 1; codegen B 1; codegen B 2; codegen A 2
-suite A 1; suite B 1; suite B 2; suite A 2
+for m in $MEASURES; do $m A 1; $m B 1; $m B 2; $m A 2; done
 echo "=== done $(state)"
