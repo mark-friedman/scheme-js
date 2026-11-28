@@ -63,3 +63,6 @@ property, or passed to a callback, is not covered.
    explicit `(js-opaque-value w)`, which would let Scheme hold a wrapper and pass it on.
 4. **Whether to build it now**, or leave 59 until a user's code needs it, as the rule of 2026-09-27
    said to revisit it with user experience.
+
+Taken 2026-11-27: option A, named `js-opaque` and `js-opaque?`, the wrapper coming off wherever a
+value enters Scheme, built now.

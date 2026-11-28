@@ -84,3 +84,7 @@ restored from its table on the seed's interpreter, so stepping never enters the 
    scopes for DevTools (`--devtools`), as a program's is, or serves the Scheme debugger alone at first
    (recommended: the Scheme debugger first).
 5. **When to build it.**
+
+Taken 2026-11-27: the first step is (a) and (b), the libraries and the compiler; chosen by
+`--debug-system` and a page's option; a step enters the system's code; the Scheme debugger first,
+DevTools after. Built after 59 and 150's remaining gaps.
