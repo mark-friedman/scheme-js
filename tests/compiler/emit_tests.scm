@@ -583,17 +583,23 @@
   (test "entered only when its variables arrive inexact" #t
         (contains? summing "instanceof R.Flonum"))
   (test "its arithmetic is JavaScript's, with no test" #t
-        (contains? summing " + acc"))
+        (contains? summing " + acc_double"))
   (test "and a value leaving it is boxed" #t
-        (contains? summing "return R.inexactReal(acc"))
+        (contains? summing "return R.inexactReal(acc_double"))
   (test "it leaves at the head of an iteration if an operator is rebound, on a test that is JavaScript's" #t
         (contains? summing ".intact)) { break $leave"))
   ;; A box made, or any call made, in a branch of the loop keeps V8 from
   ;; holding the loop's variables raw: such a loop took 6.6 ns an iteration
   ;; against 0.9.
   (test "and boxes its variables after the loop, not in it" #t
-        (< (string-contains summing "return R.inexactReal(acc")
-           (string-contains summing "= R.inexactReal(i")))
+        (< (string-contains summing "return R.inexactReal(acc_double")
+           (string-contains summing "i = R.inexactReal(i_double)")))
+  ;; Its own, so that JavaScriptCore, which predicts a variable's type from
+  ;; every use of it, does not take a raw double for what the ordinary loop
+  ;; holds boxed (see the same test of loops on small integers).
+  (test "its variables are its own, the ordinary loop's given theirs boxed only when it leaves" '(#t #f)
+        (list (contains? summing "acc = R.inexactReal(acc_double);")
+              (contains? summing "acc = +(")))
   (test "it leaves by a break, and makes what it returns after the loop" #t
         (< (string-contains summing "continue $doubles")
            (string-contains summing "return R.inexactReal(acc")))
@@ -613,10 +619,16 @@
   ;; ever seen a box, and compared the loop's doubles by its generic path,
   ;; `sumfp` in benchmarks/r7rs/src 4.7 times as long as with the `+`.
   (test "its variables unboxed as it is entered, a number to the engine" #t
-        (contains? summing "i = +(typeof i === 'number' ? i : i.value);"))
-  (test "a loop reading a double bound outside it holds that raw too" #t
-        (contains? (source-of '(define (f c) (let loop ((z c) (k 0)) (if (= k 3) z (loop (+ (* 2. (* z z)) c) (+ k 1))))))
-                   "'number' ? c :"))
+        (contains? summing "i_double = +(typeof i === 'number' ? i : i.value);"))
+  (test "a loop reading a double bound outside it holds that raw too, the local left as it was" '(#t #f)
+        (let ((source (source-of '(define (f c) (let loop ((z c) (k 0)) (if (= k 3) z (loop (+ (* 2. (* z z)) c) (+ k 1))))))))
+          (list (contains? source "c_double = +(typeof c === 'number' ? c :")
+                (contains? source "c = R.inexactReal("))))
+  (test "a let inside it holding a raw double holds it in a variable of the copy's own" #t
+        (contains? (source-of '(define (f c)
+                                 (let loop ((z 0.) (k 0))
+                                   (if (= k 64) k (let ((zz (* z z))) (if (> zz 4.) k (loop (+ zz c) (+ k 1))))))))
+                   "zz_double = (z_double * z_double);"))
   (test "a loop with no inexact constant, whose variables could be doubles only if they arrived so, is not" #f
         (contains? (source-of '(define (f c) (let loop ((z c) (k 0)) (if (= k 3) z (loop (+ (* z z) c) (+ k 1))))))
                    "$doubles"))
@@ -636,7 +648,7 @@
                '("(typeof limit === 'number' || limit instanceof R.Flonum)"
                  "= +(typeof limit === 'number' ? limit : limit.value);"
                  "limit = typeof limit === 'number'"
-                 "(z > $u")))))
+                 "(z_double > $u")))))
 
 ;; A procedure whose every value is an inexact real, and which calls nothing
 ;; but itself, has a second entry on raw doubles, entered when its arguments
@@ -698,24 +710,37 @@
   (test "entered only when they arrive small" #t
         (contains? counting "if ((typeof i === 'number' && (i | 0) === i) && (typeof acc === 'number' && (acc | 0) === acc)"))
   (test "leaving at the head of an iteration when one no longer is" #t
-        (contains? counting "(typeof acc === 'number' && (acc | 0) === acc))) { break $leave"))
-  (test "its arithmetic is JavaScript's, with no test" #t (contains? counting "= (i - (1));"))
-  (test "and its comparisons" #t (contains? counting "= (i < (0));"))
+        (contains? counting "(typeof acc_small === 'number' && (acc_small | 0) === acc_small))) { break $leave"))
+  (test "its arithmetic is JavaScript's, with no test" #t (contains? counting "= (i_small - (1));"))
+  (test "and its comparisons" #t (contains? counting "= (i_small < (0));"))
+  ;; JavaScriptCore predicts a variable's type from every use of it: sharing
+  ;; the ordinary loop's variables, the copy's test at the head of an
+  ;; iteration made `sum` in benchmarks/r7rs/src 3.2 times as long wherever
+  ;; JavaScriptCore inlined its loop into the caller, in Safari as on the shell.
+  (test "its variables are its own, the ordinary loop's given theirs only when it leaves" '(#t #t #f)
+        (list (contains? counting "i_small = i | 0;")
+              (contains? counting "acc = acc_small;")
+              (contains? counting "acc = acc | 0;")))
+  ;; A comparison's value in the copy is a JavaScript boolean, which an `if`
+  ;; tests as it is: JavaScriptCore did not fuse the comparison with a test of
+  ;; it against `false`, and ran `sum` in benchmarks/r7rs/src twice as long.
+  (test "an if tests a comparison's value as it is" '(#t #f)
+        (list (contains? counting "if ($u0) {") (contains? counting "if ($u0 !== false)")))
   ;; Each in a statement of its own, where a debugger stepping through the
   ;; copy stops as it does in the ordinary loop (tests/devtools/stepping_tests.js).
   (test "returning from inside the loop, as the ordinary loop does" #t
-        (< (string-contains counting "return acc") (string-contains counting "continue $smalls")))
+        (< (string-contains counting "return acc_small") (string-contains counting "continue $smalls")))
   (test "a counter in a loop on raw doubles is held small there" '(#t #t #t)
         (let ((source (source-of '(define (f c)
                                     (let loop ((z 0.) (k 0))
                                       (if (= k 64) k (if (> z 4.) k (loop (+ (* z z) c) (+ k 1)))))))))
-          (map (lambda (part) (contains? source part)) '("$doubles" "(k | 0) === k" "(k + (1))"))))
+          (map (lambda (part) (contains? source part)) '("$doubles" "(k | 0) === k" "(k_small + (1))"))))
   (test "a variable passed anything else is not held small, and the rest are" '(#t #f)
         (let ((source (source-of '(define (f n) (let loop ((i n) (l '())) (if (< i 0) l (loop (- i 1) (cons i l))))))))
           (list (contains? source "$smalls") (contains? source "(l | 0) === l"))))
   (test "a bound outside the loop it compares with is tested as it is entered" '(#t #t)
         (let ((source (source-of '(define (f n) (let loop ((i 0) (acc 0)) (if (>= i n) acc (loop (+ i 1) (+ acc i))))))))
-          (list (contains? source "(n | 0) === n") (contains? source "(i >= n)"))))
+          (list (contains? source "(n | 0) === n") (contains? source "(i_small >= n)"))))
   ;; Tested, a flonum bound would keep the copy from ever being entered.
   (test "but not one it compares with anything but a small integer" '(#t #t #f)
         (let ((source (source-of '(define (f c limit)
@@ -731,7 +756,7 @@
                  (let loop ((z z0) (c 0))
                    (if (= c 64) c (if (> (* z z) limit) c (loop (+ (* z z) z0) (+ c 1)))))))))
   (test "its variables made 32-bit integers as it is entered, the same values" '(#t #t)
-        (map (lambda (part) (contains? counting part)) '("i = i | 0;" "acc = acc | 0;")))
+        (map (lambda (part) (contains? counting part)) '("i_small = i | 0;" "acc_small = acc | 0;")))
   (test "nor a loop that calls a procedure" #f
         (contains? (source-of '(define (f n g) (let loop ((i n)) (if (< i 0) i (loop (- (g i) 1))))))
                    "$smalls"))

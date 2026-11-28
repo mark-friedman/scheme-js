@@ -66516,11 +66516,11 @@ export const LIBRARIES = {
         let C3 = R.UNRESOLVED; const G3 = () => (C3 = R.globalCell(E, "null?")).v;
         let C4 = R.UNRESOLVED; const G4 = () => (C4 = R.globalCell(E, "cdr")).v;
         let C5 = R.UNRESOLVED; const G5 = () => (C5 = R.globalCell(E, "+")).v;
-        function $S0(lst) { this.lst = lst; }
+        function $S0(n_small, lst) { this.n_small = n_small; this.lst = lst; }
         const $proc = { "length": function (lst) {
-          let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, l, n, $u0, $u1, $u2, $t8, $t9, $t10;
+          let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, l, n, n_small, $u0, $u1, $u2, $t8, $t9, $t10;
           if (arguments.length !== 1) R.wrongArity("length", 1, false, arguments.length);
-          const $d = $stack.room - 25;
+          const $d = $stack.room - 26;
           if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [lst]);
           $t0 = (C1.v ?? G1());
           if (typeof $t0 !== 'function') $notProc($t0);
@@ -66528,7 +66528,7 @@ export const LIBRARIES = {
           $stack.room = $d;
           $t2 = $t1 === undefined ? ($t0[$PRIM] ? $t0(lst) : $foreign($t0, [lst])) : $t1(lst);
           while ($t2 instanceof $TailCall) { $stack.room = $d; $t2 = $step($t2); }
-          if ($t2 === $UNWIND) { R.reify($proc$r, 1, new $S0(lst)); return $UNWIND; }
+          if ($t2 === $UNWIND) { R.reify($proc$r, 1, new $S0(n_small, lst)); return $UNWIND; }
           $t3 = ($t2 === false);
           if ($t3 !== false) {
             $t5 = (C2.v ?? G2());
@@ -66537,7 +66537,7 @@ export const LIBRARIES = {
             $stack.room = $d;
             $t7 = $t6 === undefined ? ($t5[$PRIM] ? $t5("length", lst) : $foreign($t5, ["length", lst])) : $t6("length", lst);
             while ($t7 instanceof $TailCall) { $stack.room = $d; $t7 = $step($t7); }
-            if ($t7 === $UNWIND) { R.reify($proc$r, 2, new $S0(lst)); return $UNWIND; }
+            if ($t7 === $UNWIND) { R.reify($proc$r, 2, new $S0(n_small, lst)); return $UNWIND; }
             $t4 = $t7;
           } else {
             $t4 = undefined;
@@ -66546,22 +66546,23 @@ export const LIBRARIES = {
           l = lst;
           n = 0;
           if ((typeof n === 'number' && (n | 0) === n) !== false) {
-            n = n | 0;
+            n_small = n | 0;
             $leave1: {
             $smalls1: for (;;) {
-            if (!((typeof n === 'number' && (n | 0) === n))) { break $leave1; }
+            if (!((typeof n_small === 'number' && (n_small | 0) === n_small))) { break $leave1; }
             $u0 = (l === null);
             if ($u0 !== false) {
-              return n;
+              return n_small;
             } else {
               $u1 = l instanceof R.Cons ? (l.cdr) : R.callBinding((C4.v ?? G4()), [l]);
-              $u2 = (n + (1));
+              $u2 = (n_small + (1));
               l = $u1;
-              n = $u2;
+              n_small = $u2;
               continue $smalls1;
             }
             }
             }
+            n = n_small;
           } else {
           }
           $loop2: for (;;) {
@@ -66589,7 +66590,7 @@ export const LIBRARIES = {
                 $stack.room = $d;
                 $t2 = $t1 === undefined ? ($t0[$PRIM] ? $t0(lst) : $foreign($t0, [lst])) : $t1(lst);
                 while ($t2 instanceof $TailCall) { $stack.room = $d; $t2 = $step($t2); }
-                if ($t2 === $UNWIND) { R.reify($proc$r, 1, new $S0(lst)); return $UNWIND; }
+                if ($t2 === $UNWIND) { R.reify($proc$r, 1, new $S0(n_small, lst)); return $UNWIND; }
                 $r = $t2;
                 $pc = 1; continue;
               case 1:
@@ -66607,7 +66608,7 @@ export const LIBRARIES = {
                 $stack.room = $d;
                 $t7 = $t6 === undefined ? ($t5[$PRIM] ? $t5("length", lst) : $foreign($t5, ["length", lst])) : $t6("length", lst);
                 while ($t7 instanceof $TailCall) { $stack.room = $d; $t7 = $step($t7); }
-                if ($t7 === $UNWIND) { R.reify($proc$r, 2, new $S0(lst)); return $UNWIND; }
+                if ($t7 === $UNWIND) { R.reify($proc$r, 2, new $S0(n_small, lst)); return $UNWIND; }
                 $r = $t7;
                 $pc = 2; continue;
               case 4:

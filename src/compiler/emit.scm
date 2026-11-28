@@ -325,8 +325,13 @@
 ;;  * @param {symbol} name - A renamed Scheme local.
 ;;  * @returns {string} A JavaScript identifier.
 ;;  */
+;; Inside the copy of a loop, a local the copy holds raw or small has a
+;; variable of the copy's own (`copy-variable!`).
 (define (js-name form name)
-  (local-name (function-names (form-unit form) (form-ir form)) name))
+  (let ((own (assq name (form-own form))))
+    (if own
+        (cdr own)
+        (local-name (function-names (form-unit form) (form-ir form)) name))))
 
 ;; /**
 ;;  * The symbol that stands for a Scheme local in an expression.
@@ -710,7 +715,8 @@
 ;;  */
 (define (statement-lines form st)
   (let ((lines (if (eq? (car st) 'if)
-                   (list (spanned (string-append "if (" (expr->string (cadr st)) " !== false) {")
+                   (list (spanned (string-append "if (" (expr->string (cadr st))
+                                                 (if (boolean-test? form (cadr st)) ") {" " !== false) {"))
                                   (statement-span st))
                          (vector "  " (append-map (lambda (s) (statement-lines form s)) (caddr st)))
                          "} else {"
@@ -719,6 +725,24 @@
                    (list (spanned (render-statement form st) (statement-span st)))))
         (scope (statement-scope st)))
     (if scope (list (make-scoped-items scope lines)) lines)))
+
+;; /**
+;;  * Whether an `if`'s test is a temporary the copy of a loop gave an inlined
+;;  * comparison's value (`emit-inline!`): a JavaScript boolean, which the `if`
+;;  * tests as it is rather than against `false`. They mean the same, since a
+;;  * Scheme boolean is JavaScript's, but JavaScriptCore did not fuse a
+;;  * comparison with a test of it against `false`, and ran `sum` in
+;;  * benchmarks/r7rs/src twice as long so, in Safari as on the shell; V8 runs
+;;  * both alike. Another expansion's value may not be a boolean: one guarded
+;;  * on its primitive's binding calls whatever the name is bound to when it is
+;;  * not.
+;;  * @param {form} form - The emission.
+;;  * @param {list} test - The test's expression.
+;;  * @returns {boolean}
+;;  */
+(define (boolean-test? form test)
+  (and (pair? test) (null? (cdr test)) (symbol? (car test))
+       (memq (car test) (form-booleans form)) #t))
 
 ;; /**
 ;;  * A line, with its span if it has one.
@@ -1072,7 +1096,10 @@
 ;;  * code the resumable form has none of, named apart (`unshared-temp!`). `doubles` is
 ;;  * the locals that hold raw doubles where the emission is, and `smalls` those
 ;;  * that hold small integers, inside the copy of a loop run on them (see
-;;  * "Loops on raw doubles and small integers"). `exit` is how a path that ends here leaves, inside the
+;;  * "Loops on raw doubles and small integers"). `reals` is the doubles the copy holds of locals bound
+;;  * outside it, each with the variable it holds it in, and `own` the variables of its own it holds
+;;  * the rest in, each with its local (`copy-variable!`); `booleans` the temporaries in it that hold
+;;  * an inlined comparison's value, a JavaScript boolean (`boolean-test?`). `exit` is how a path that ends here leaves, inside the
 ;;  * body of a loop placed where its value is wanted: (temporary . statement),
 ;;  * the temporary that takes the loop's value and the statement that leaves
 ;;  * the loop; #f where such a path returns (`emit-return!`).
@@ -1080,7 +1107,7 @@
 (define-record-type form
   (make-form name ir unit mode path counter labels loops loop-targets declared
              out blocks block-count current sites frames depth span placing scope lazy-rest unshared doubles
-             smalls reals exit)
+             smalls reals own booleans exit)
   form?
   (name form-name)
   (ir form-ir)
@@ -1107,6 +1134,8 @@
   (doubles form-doubles set-form-doubles!)
   (smalls form-smalls set-form-smalls!)
   (reals form-reals set-form-reals!)
+  (own form-own set-form-own!)
+  (booleans form-booleans set-form-booleans!)
   (exit form-exit set-form-exit!))
 
 ;; /**
@@ -1120,7 +1149,7 @@
 ;;  */
 (define (new-form name ir u mode path)
   (make-form name ir u mode path 0 0 #f '() '() '() '() 1 0 '() '() #f #f #f #f
-             (and (eq? mode 'fast) (lazy-rest ir (unit-plan u))) 0 '() '() '() #f))
+             (and (eq? mode 'fast) (lazy-rest ir (unit-plan u))) 0 '() '() '() '() '() #f))
 
 (define (twin? form) (eq? (form-mode form) 'twin))
 
@@ -1298,6 +1327,29 @@
     (set-form-unshared! form (+ (form-unshared form) 1))
     (set-form-declared! form (cons sym (form-declared form)))
     sym))
+
+;; /**
+;;  * A variable of the copy of a loop's own, for a local the copy holds as a
+;;  * raw double or a small integer: named as the local is, with a suffix --
+;;  * `i_small`, `x_double` -- or the first of that with a further suffix that
+;;  * is not yet taken, so that a debugger shows what it holds. JavaScriptCore
+;;  * predicts a variable's type from every use of it, so a variable the copy
+;;  * shared with the ordinary loop, which holds the same local boxed or as any
+;;  * exact integer, was taken for either there: the copy's test at the head of
+;;  * an iteration made `sum` in benchmarks/r7rs/src 3.2 times as long wherever
+;;  * JavaScriptCore inlined the loop into its caller, in Safari as on the
+;;  * shell. The resumable form has no copy, and so none of these.
+;;  * @param {form} form - The emission.
+;;  * @param {symbol} local - The local.
+;;  * @param {string} suffix - `"_small"` or `"_double"`.
+;;  * @returns {string} The variable's name.
+;;  */
+(define (copy-variable! form local suffix)
+  (let* ((names (function-names (form-unit form) (form-ir form)))
+         (name (untaken-name names (string-append (local-name names local) suffix))))
+    (weak-table-set! (local-names-taken names) (string->symbol name) #t)
+    (declare! form (string->symbol name))
+    name))
 
 ;; /**
 ;;  * A fresh temporary that one expression writes and then reads, with no call
@@ -1642,6 +1694,10 @@
              => (lambda (expression)
                   (let ((result (temp! form)))
                     (emit! form (list 'assign (js result) expression))
+                    ;; A comparison's value here is a JavaScript boolean,
+                    ;; which an `if` tests as it is (`boolean-test?`).
+                    (if (memq (inlined-operator form node) '(< > <= >= =))
+                        (set-form-booleans! form (cons result (form-booleans form))))
                     (js result))))
             (else #f))
       (emit-rest-view! form node)
@@ -2741,8 +2797,9 @@
        (double-node? form (caddr node) (form-doubles form))))
 
 ;; /**
-;;  * Binds a `let`'s local to its initializer's raw double, and emits what is
-;;  * in its scope with the local held raw.
+;;  * Binds a `let`'s local to its initializer's raw double, in a variable of
+;;  * the copy's own (`copy-variable!`), and emits what is in its scope with
+;;  * the local held raw.
 ;;  * @param {form} form - The emission.
 ;;  * @param {symbol} name - The local.
 ;;  * @param {list} init - The initializer's IR node.
@@ -2750,12 +2807,16 @@
 ;;  * @returns {*} What `thunk` returns.
 ;;  */
 (define (with-double form name init thunk)
-  (emit! form (list 'assign (js (js-local form name)) (emit-double form init)))
-  (let ((outer (form-doubles form)))
-    (set-form-doubles! form (cons name outer))
-    (let ((result (thunk)))
-      (set-form-doubles! form outer)
-      result)))
+  (let ((own (copy-variable! form name "_double")))
+    (emit! form (list 'assign (js own) (emit-double form init)))
+    (let ((outer (form-doubles form))
+          (outer-own (form-own form)))
+      (set-form-doubles! form (cons name outer))
+      (set-form-own! form (cons (cons name own) outer-own))
+      (let ((result (thunk)))
+        (set-form-doubles! form outer)
+        (set-form-own! form outer-own)
+        result))))
 
 ;; /**
 ;;  * Inside a loop on raw doubles, a call the raw doubles serve: arithmetic of
@@ -3246,6 +3307,11 @@
 ;;  * variables in `smalls` no longer small, leaves, boxes its doubles and goes
 ;;  * on in the ordinary loop.
 ;;  *
+;;  * What it holds raw or small it holds in variables of its own
+;;  * (`copy-variable!`), which give the ordinary loop's theirs only as it
+;;  * leaves: JavaScriptCore predicts a variable's type from all its uses, and
+;;  * took the shared ones for boxes or for any exact integer there.
+;;  *
 ;;  * Each value it holds raw is unboxed as it is entered under a unary `+`,
 ;;  * which makes it a number to the engine: JavaScriptCore predicts the
 ;;  * conditional's value from both its arms, one of which has only ever seen a
@@ -3284,12 +3350,18 @@
                       (let ((v (js-local form local)))
                         (js "(typeof " v " === 'number' || " v " instanceof R.Flonum)"))))
          (real-doubles (map (lambda (local) (cons local (symbol->string (unshared-temp! form)))) reals))
-         (small-test (lambda (local)
-                       (let ((v (js-local form local)))
-                         (js "(typeof " v " === 'number' && (" v " | 0) === " v ")"))))
+         (small-test (lambda (v) (js "(typeof " v " === 'number' && (" v " | 0) === " v ")")))
+         (small-params (filter (lambda (param) (memq param smalls)) params))
+         ;; Each local the copy holds raw, and each of the loop's variables it
+         ;; holds small, in a variable of its own: the ordinary loop's are
+         ;; left as they were, and given the copy's values only if it leaves.
+         ;; A local bound outside the loop and held small is only read.
+         (own (append (map (lambda (local) (cons local (copy-variable! form local "_double"))) doubles)
+                      (map (lambda (param) (cons param (copy-variable! form param "_small"))) small-params)))
+         (own-name (lambda (local) (cdr (assq local own))))
          ;; At the head of an iteration: the operators intact, and the loop's
          ;; variables still small. Locals bound outside it cannot change.
-         (staying (append intact (map small-test (filter (lambda (param) (memq param smalls)) params))))
+         (staying (append intact (map (lambda (param) (small-test (own-name param))) small-params)))
          (number (begin (set-form-labels! form (+ (form-labels form) 1))
                         (number->string (form-labels form))))
          (label (string-append (if (pair? doubles) "$doubles" "$smalls") number))
@@ -3300,6 +3372,7 @@
               (set-form-doubles! form doubles)
               (set-form-smalls! form smalls)
               (set-form-reals! form real-doubles)
+              (set-form-own! form own)
               (set-form-loop-targets!
                 form
                 (cons (make-loop-target name params #t #f
@@ -3310,7 +3383,8 @@
               (set-form-loop-targets! form (cdr (form-loop-targets form)))
               (set-form-doubles! form '())
               (set-form-smalls! form '())
-              (set-form-reals! form '()))))
+              (set-form-reals! form '())
+              (set-form-own! form '()))))
          ;; A copy on raw doubles makes what it returns after the loop, so as
          ;; to box nothing in it; one on small integers alone boxes nothing,
          ;; and returns where the ordinary loop does.
@@ -3320,9 +3394,9 @@
                                                 (values body-statements '()))))
       (let ((statements
              (append
-              (map (lambda (param)
-                     (let ((v (js-local form param)))
-                       (list 'assign (js v) (js "+(typeof " v " === 'number' ? " v " : " v ".value)"))))
+              (map (lambda (local)
+                     (let ((v (js-local form local)))
+                       (list 'assign (js (own-name local)) (js "+(typeof " v " === 'number' ? " v " : " v ".value)"))))
                    doubles)
               ;; The double of a local the copy holds one of, in a variable of
               ;; its own: the local, exact or not, is left as it was.
@@ -3337,9 +3411,8 @@
               ;; in benchmarks/r7rs/src half its speed wherever its loop was
               ;; not inlined into the caller.
               (map (lambda (param)
-                     (let ((v (js-local form param)))
-                       (list 'assign (js v) (js v " | 0"))))
-                   (filter (lambda (param) (memq param smalls)) params))
+                     (list 'assign (js (own-name param)) (js (js-local form param) " | 0")))
+                   small-params)
               (if (pair? staying) (list (list 'open-block leave)) '())
               (list (list 'open-loop label))
               ;; Placed where the body's first statement is, so that a
@@ -3355,14 +3428,21 @@
               (exit-statements note returns)
               ;; Reached only by the break out of the block: every way out of
               ;; the loop returns, and every other path through it goes round
-              ;; again.
+              ;; again. The ordinary loop goes on from the copy's values, a
+              ;; raw double boxed; a local bound outside the loop is as it was.
               (if (pair? staying)
                   (cons (list 'close)
-                        (map (lambda (param)
-                               (list 'assign (js (js-local form param)) (js "R.inexactReal(" (js-local form param) ")")))
-                             doubles))
+                        (filter-map (lambda (param)
+                                      (cond ((memq param doubles)
+                                             (list 'assign (js (js-local form param))
+                                                   (js "R.inexactReal(" (own-name param) ")")))
+                                            ((memq param smalls)
+                                             (list 'assign (js (js-local form param)) (js (own-name param))))
+                                            (else #f)))
+                                    params))
                   '()))))
-        (emit! form (list 'if (all-of (append (map inexact-test doubles) (map small-test smalls)
+        (emit! form (list 'if (all-of (append (map inexact-test doubles)
+                                              (map (lambda (local) (small-test (js-local form local))) smalls)
                                               (map real-test reals) intact))
                           statements '()))))))
 
