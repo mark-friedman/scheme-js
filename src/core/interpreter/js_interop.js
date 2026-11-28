@@ -323,15 +323,20 @@ export function noteSchemeStore(object, key, value) {
  * @returns {*} The Scheme value.
  */
 export function storedToScheme(object, key, value) {
+    // An integer first: compiled code calls this only for a field holding a
+    // number (an accessor's `typeof ... === 'number'` arm, in
+    // src/compiler/emit.scm), and an integer is neither a function nor a
+    // wrapped value, so the tests for those would be paid for nothing on
+    // every read.
+    if (isIntegerNumber(value)) {
+        const keys = schemeFlonums.get(object);
+        // Object.is, so that a JavaScript 0 over a Scheme -0.0 counts as a new value.
+        if (keys !== undefined && Object.is(keys.get(key), value)) {
+            return new Flonum(value);
+        }
+        return schemeNumber(value);
+    }
     if (typeof value === 'function') return schemeProcedure(value);
     if (value instanceof JsOpaque) return value.value;
-    if (!isIntegerNumber(value)) {
-        return value;
-    }
-    const keys = schemeFlonums.get(object);
-    // Object.is, so that a JavaScript 0 over a Scheme -0.0 counts as a new value.
-    if (keys !== undefined && Object.is(keys.get(key), value)) {
-        return new Flonum(value);
-    }
-    return schemeNumber(value);
+    return value;
 }

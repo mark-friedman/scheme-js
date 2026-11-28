@@ -4024,10 +4024,17 @@
          ;; The resumable form runs only when a continuation is resumed, so it
          ;; always takes the fallback, which halves what direct calls add to
          ;; the generated code.
+         ;;
+         ;; The entry is called directly if it takes Scheme values: its mark
+         ;; is `true`, a primitive's or a unit's procedure's, or its lambda's
+         ;; descriptor, a nested procedure's, and nothing else has one. Tested
+         ;; against undefined, not for truth: V8 tests the truth of a value
+         ;; that is sometimes an object more slowly, and a chain of three
+         ;; tail calls took 8.9 ns against 7.9 so.
          (if (twin? form)
              fallback
              (string-append "if ($d > 0 && (" entry " = " callee "?.[" (runtime form '$RAW) "] ?? " callee
-                            ")?.[" (runtime form '$PRIM) "]) { "
+                            ")?.[" (runtime form '$PRIM) "] !== undefined) { "
                             (runtime form '$stack) ".room = $d; return " entry "(" arglist "); } "
                             fallback))))
       (else (error "emit: unknown statement" st)))))

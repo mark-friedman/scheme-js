@@ -450,7 +450,11 @@
         (and (string-contains small "$stack.room = $d; return $t") #t))
   (test "or else returned to the trampoline" #t (and (string-contains small "return $tailCall($t") #t))
   (test "the room is tested before the callee, which a call with none need not load" #t
-        (< (position small "$d > 0 &&") (position small "?.[$PRIM]) {")))
+        (< (position small "$d > 0 &&") (position small "?.[$PRIM] !== undefined) {")))
+  ;; A mark is `true` or a lambda's descriptor, an object: V8 tests the truth
+  ;; of a value that is sometimes an object more slowly than its identity.
+  (test "the callee's mark is tested against undefined, not for its truth" #f
+        (and (string-contains small "?.[$PRIM]) {") #t))
   (test "a procedure that only tail-calls never moves its frames" #f
         (and (string-contains small "$stack.flushable") #t))
   (test "the procedure declares the room, the marker it tests and the fallback" #t
