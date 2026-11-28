@@ -149,6 +149,7 @@ export const tieredSchemeTestFiles = [
     'tests/tiers/js_caller_tests.scm',
     'tests/tiers/tier_compiles_tests.scm',
     'tests/tiers/js_callee_tests.scm',
+    'tests/tiers/js_opaque_tests.scm',
     'tests/tiers/current_port_tests.scm',
     'tests/tiers/arity_tests.scm',
     'tests/tiers/library_values_tests.scm',

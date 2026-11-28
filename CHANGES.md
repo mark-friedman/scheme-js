@@ -17484,3 +17484,21 @@ shipped libraries' 911 resumable forms are 43% of their prebuilt table. Cut to s
 than 60. Making them when first needed, as the tier does its own since 143, would take each library
 procedure's lowered form in the table and the compiler, which a page fetches after it starts, on a
 library frame's first resume. For the user to judge; nothing changed.
+
+# A Scheme value through JavaScript unchanged: `js-opaque` (2026-11-27)
+
+Task 59, built as the user chose from `docs/string_identity_interop_2026-11-27.md`. `(js-opaque x)`
+from `(scheme-js interop)` wraps a value where it crosses into JavaScript: JavaScript holds an object
+it can only keep and pass back, and wherever a value enters Scheme -- a JavaScript function's result,
+a property read, an argument to a Scheme procedure JavaScript calls, `js->scheme-deep` -- the wrapper
+comes off, and Scheme has the value itself: the same string, with any change made since, an exact
+integer past 2^53, an inexact integer still inexact, a character. `(js-opaque? x)` tells one. The
+wrapper is `JsOpaque` in `src/core/interpreter/js_interop.js`, taken off in `jsToScheme`,
+`jsToSchemeDeep` and `storedToScheme`; documented in `docs/Interoperability.md`, *A value through
+JavaScript unchanged*, and in the roadmap's interoperability entry.
+
+Tests: `tests/tiers/js_opaque_tests.scm`, in both tiers. Node 10,563 passed, browser 10,025 passed.
+
+JavaScript under `src/`: the wrapper's class and the three unwrappings in `js_interop.js` (a value
+representation, and the boundary's conversions, fixed in place), and the two primitives in
+`src/extras/primitives/interop.js` (primitives on that representation).

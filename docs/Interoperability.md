@@ -85,6 +85,26 @@ characters. It is the same kind of loss as a number's exactness through JavaScri
 ...))` takes no clause. A string from JavaScript is a JS string and still compares by value, so
 `(case (js-ref event "type") (("click") ...))` does.
 
+## A value through JavaScript unchanged
+
+Where a program needs a Scheme value back as itself after sending it through JavaScript -- a string
+it will change, kept in a `Map` or an element's data, or an exact integer past 2^53, an inexact
+integer, a character -- it wraps the value where it crosses, with `(js-opaque x)` from
+`(scheme-js interop)`. JavaScript holds the wrapper, an object it can only keep and pass back
+(`typeof` is `"object"`, and `String` of it `"#<js-opaque>"`), and wherever a value enters Scheme the
+wrapper comes off: a JavaScript function's result, a property read with `js-ref`, an argument to a
+Scheme procedure JavaScript calls, a deep conversion with `js->scheme-deep`.
+
+```scheme
+(define text (string-copy "abc"))
+(define m (js-new (js-eval "Map")))
+(js-invoke m "set" "k" (js-opaque text))
+(eq? text (js-invoke m "get" "k"))   ; => #t, and a change to text is seen through it
+```
+
+An array JavaScript returns is a vector whose elements are as JavaScript left them, so a wrapper
+inside one stays a wrapper until the vector is converted; `(js-opaque? x)` tells one.
+
 ## Callable Closures and Continuations
 
 > [!IMPORTANT]
@@ -304,6 +324,8 @@ The following procedures provide low-level access to JavaScript:
 | `js-null` | The JavaScript `null` value. |
 | `(js-null? val)` | Returns `#t` if val is `null`. |
 | `(js-new constructor args ...)` | Creates a new instance using the `new` operator. |
+| `(js-opaque x)` | Wraps a Scheme value to go through JavaScript unchanged (*A value through JavaScript unchanged*). |
+| `(js-opaque? x)` | Returns `#t` if x is such a wrapper. |
 
 ---
 

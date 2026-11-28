@@ -42,7 +42,8 @@ property, or passed to a callback, is not covered.
 
 - `(js-opaque x)`: the wrapper, an instance of a small class of the runtime's (a value
   representation, beside `SchemeString`). JavaScript sees an object with no properties of its own;
-  `String(w)` gives Scheme's written form of `x`, for a log.
+  `String(w)` gives `#<js-opaque>`. (Built so: Scheme's written form would need the printer in the
+  module that converts at the boundary, which the printer's imports reach again.)
 - `(js-opaque? x)`: whether a value is one. Scheme holds one only between making it and handing it
   to JavaScript, since the wrapper is taken off as a value enters Scheme.
 - In `(scheme-js interop)`. The conversions that take the wrapper off are those a value enters

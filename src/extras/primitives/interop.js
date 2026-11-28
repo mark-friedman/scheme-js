@@ -7,7 +7,7 @@
 import { suspendFlush, restoreFlush } from '../../core/interpreter/unwind.js';
 import { assertString } from '../../core/interpreter/type_check.js';
 import {
-    jsToScheme, schemeToJs, schemeToJsDeep, noteSchemeStore, storedToScheme
+    jsToScheme, schemeToJs, schemeToJsDeep, noteSchemeStore, storedToScheme, JsOpaque
 } from '../../core/interpreter/js_interop.js';
 import { takesSchemeValues, callSchemeMethod } from '../../core/interpreter/values.js';
 import { SchemeTypeError, SchemeError } from '../../core/interpreter/errors.js';
@@ -36,6 +36,23 @@ function storable(value) {
  * Interop primitives exported to Scheme.
  */
 export const interopPrimitives = {
+    /**
+     * Wraps a Scheme value to go through JavaScript unchanged: JavaScript
+     * holds an object it can only pass back, and the value comes back itself
+     * wherever it enters Scheme (`JsOpaque` in js_interop.js).
+     * @param {*} value - The value.
+     * @returns {JsOpaque}
+     */
+    'js-opaque': (value) => new JsOpaque(value),
+
+    /**
+     * Whether a value is a wrapper `js-opaque` made, which Scheme holds only
+     * between making it and handing it to JavaScript.
+     * @param {*} value - The value.
+     * @returns {boolean}
+     */
+    'js-opaque?': (value) => value instanceof JsOpaque,
+
     /**
      * Evaluates a string as JavaScript code.
      * @param {string} code - JavaScript code to evaluate.

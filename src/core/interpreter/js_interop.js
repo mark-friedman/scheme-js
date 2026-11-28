@@ -185,11 +185,40 @@ function schemeNumber(val) {
 }
 
 /**
- * Shallow conversion JS -> Scheme: a number as `schemeNumber` takes it, and a
- * function as `schemeProcedure` does.
+ * A Scheme value wrapped to go through JavaScript unchanged: `(js-opaque x)`.
+ *
+ * The boundary converts what crosses it -- a string to its characters, an
+ * inexact integer to a number that comes back exact -- and JavaScript holds
+ * the wrapper, an object it can only pass back, instead. Wherever a value
+ * enters Scheme the wrapper comes off (`jsToScheme`, `jsToSchemeDeep`,
+ * `storedToScheme`), and Scheme has the value itself again, the same string,
+ * the same exact integer past 2^53. Going out, the conversions pass it as an
+ * object they do not know, as it is.
+ */
+export class JsOpaque {
+    /**
+     * @param {*} value - The Scheme value.
+     */
+    constructor(value) {
+        this.value = value;
+    }
+
+    /**
+     * What JavaScript's `String` makes of it, for a log.
+     * @returns {string}
+     */
+    toString() {
+        return '#<js-opaque>';
+    }
+}
+
+/**
+ * Shallow conversion JS -> Scheme: a number as `schemeNumber` takes it, a
+ * function as `schemeProcedure` does, and a wrapped value as the value.
  */
 export function jsToScheme(val) {
     if (typeof val === 'function') return schemeProcedure(val);
+    if (val instanceof JsOpaque) return val.value;
     return schemeNumber(val);
 }
 
@@ -198,6 +227,7 @@ export function jsToScheme(val) {
  */
 export function jsToSchemeDeep(val) {
     if (typeof val === 'function') return schemeProcedure(val);
+    if (val instanceof JsOpaque) return val.value;
     val = schemeNumber(val);
 
     if (isPrimitive(val)) return val;
@@ -294,6 +324,7 @@ export function noteSchemeStore(object, key, value) {
  */
 export function storedToScheme(object, key, value) {
     if (typeof value === 'function') return schemeProcedure(value);
+    if (value instanceof JsOpaque) return value.value;
     if (!isIntegerNumber(value)) {
         return value;
     }
