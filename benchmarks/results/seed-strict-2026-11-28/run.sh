@@ -24,8 +24,11 @@
 # suite's records name the copy's commit. It waits for the machine to be quiet
 # (a five-minute load under 2.5) first.
 A=${1:?} B=${2:?} OUT=${3:?}
+# Absolute, since each measure runs from inside its copy.
+OUT=${OUT:A}
 shift 3
-MEASURES=(${@:-tier codegen suite})
+MEASURES=("$@")
+(( $#MEASURES )) || MEASURES=(tier codegen suite)
 typeset -A COPY
 COPY=(A $A B $B)
 state() { echo "$(date +%H:%M:%S) load $(sysctl -n vm.loadavg) $(pmset -g batt | grep -o '[0-9]*%;[^;]*')"; }

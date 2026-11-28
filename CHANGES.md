@@ -17715,3 +17715,43 @@ compiled procedure begins with, `if (arguments.length !== N)`. V8 never makes it
 
 Node 10,601 passed. JavaScript: `src/packaging/ahead_bundle.js` +8, one option of the bundler's and
 its comment, the build's JavaScript fixed in place.
+
+# 157 and 159: a tail call's test, an integer field's read, and `case` on integers (2026-11-28)
+
+Timed together, each against the tree before it, in one run of three copies in turns, A B C C B A
+(`benchmarks/results/case-tails-2026-11-28/`).
+
+**157**, two constructs the cumulative run found slower, each pinned to its commit (`6e836fc`):
+
+- **A direct tail call** tested its entry's mark for its truth since 142, when a mark became `true`
+  or a lambda's descriptor, an object; V8 tests the truth of such a value more slowly than its
+  identity. It now tests the mark against undefined (`emit.scm`): a chain of three tail calls
+  7.7-7.9 ns against 8.7-8.9, ten mutual 87.2-88.6 against 100.7-102.2, faster than before 142.
+- **An accessor of a field holding an integer** calls `storedToScheme`, where 59 put a test for a
+  wrapped value ahead of the integer's case, a test no number passes. The integer is decided first
+  (`js_interop.js`): 8.1 ns against 8.7.
+
+**159**, which 156's run found (`1c739e7`): compiled, `eqv?` against an exact integer constant in the
+safe range is `===`, as against a symbol or a character (`eqv-by-identity?` in `inline.scm`). Such
+an integer is a JavaScript number, an inexact integer is boxed, and exact arithmetic never makes -0,
+so `===` is `eqv?`'s own `Object.is` there. `case` on exact integers, 8 clauses, the last matching,
+1.5-1.9 ns against 46.7-46.8; `matrix` and `dynamic`, which dispatch so, 1.065-1.090 times faster
+in both columns. `tests/tiers/case_integer_tests.scm` checks the answers in both tiers, inexact
+integers, 0.0 and -0.0, integers past the safe range and a zero JavaScript computed as -0 among them.
+
+Both level across the suite in every class, under the tier and built ahead of time, and run once.
+Node 10,625 passed, browser 10,065, none failed. JavaScript: `js_interop.js` +14 -9, the
+conversion of what interop reads reordered, fixed in place; the rest Scheme.
+
+The two run scripts of 2026-11-28 had two faults, fixed: a default list of measures that zsh did
+not split, and an output directory taken relative to the copy each measure runs in.
+
+# 150: Safari measured again (2026-11-28)
+
+Safari, which the screen's lock had kept from the gaps' run, measured into the same records once
+the screen could not lock (`benchmarks/results/engine-gaps-2026-11-28/`), at code the same as
+`80b5291`'s. Against 2026-11-27's run, which came before task 150's changes for JavaScriptCore:
+`sumfp` 1.67 times plain JavaScript in Safari from 6.78, `sum` 0.86 from 4.63, faster than plain
+JavaScript, `fibfp` 1.28 from 1.42, `cpstak` 2.21 times faster. Safari's three gaps are closed;
+Firefox's allocating programs are what is left of the task, and the rest of that needs the arity
+test without `arguments`, a change of the calling convention.

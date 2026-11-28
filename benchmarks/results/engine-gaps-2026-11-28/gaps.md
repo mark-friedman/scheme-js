@@ -1,6 +1,7 @@
 ## Setup
 
 - 2026-11-28T19:24:21.345Z: Apple M1 Pro, 10 cores, 16 GB, Darwin 25.6.0, load 2.13 2.47 2.50; profile full, target 1 s, budget 180 s; commit 80b5291
+- 2026-11-28T22:30:55.596Z: Apple M1 Pro, 10 cores, 16 GB, Darwin 25.6.0, load 2.24 1.90 1.75; profile full, target 1 s, budget 180 s; commit ec9eba3
 
 - node: v24.11.1
 - gambit: v4.9.8 20260809131432 aarch64-apple-darwin25.6.0 "./configure '--prefix=/opt/homebrew/Cellar/gambit-scheme/4.9.8' '--docdir=/opt/homebrew/Cellar/gambit-scheme/4.9.8/share/doc/gambit-scheme' '--infodir=/opt/homebrew/Cellar/gambit-scheme/4.9.8/share/info' '--enable-single-host' '--enable-default-runtime-options=f8,-8,t8' '--enable-openssl' 'CC=gcc-16' 'CXX=g++-16'"
@@ -22,7 +23,7 @@
 - safari: Safari 26.6.2 (21624.5.1.11.3)
 - browsersHeadless: Chrome and Firefox headless, and headed as chrome-headed and firefox-headed; Safari has no headless mode
 
-- clocks (jiffies/s): sjs-ahead-node 1000, sjs-ahead-sm 1000, sjs-ahead-jsc 1000, plain-js-node 1000, plain-js-sm 1000, plain-js-jsc 1000, sjs-ahead-chrome 1000, sjs-ahead-firefox 1000, sjs-ahead-safari 1000, plain-js-chrome 1000, plain-js-firefox 1000, plain-js-safari 1000
+- clocks (jiffies/s): sjs-ahead-safari 1000, plain-js-safari 1000
 
 ## Coverage
 
@@ -38,10 +39,10 @@ Of the programs each column was given: run, answered wrongly, failed, over the b
 | plain-js-jsc | plain JavaScript, on JavaScriptCore | 3 | 0 | 0 | 0 | 0 | 0 |
 | sjs-ahead-chrome | scheme-js, compiled ahead of time, on Chrome | 8 | 0 | 0 | 0 | 0 | 0 |
 | sjs-ahead-firefox | scheme-js, compiled ahead of time, on Firefox | 8 | 0 | 0 | 0 | 0 | 0 |
-| sjs-ahead-safari | scheme-js, compiled ahead of time, on Safari | 0 | 0 | 8 | 0 | 0 | 0 |
+| sjs-ahead-safari | scheme-js, compiled ahead of time, on Safari | 8 | 0 | 0 | 0 | 0 | 0 |
 | plain-js-chrome | plain JavaScript, on Chrome | 3 | 0 | 0 | 0 | 0 | 0 |
 | plain-js-firefox | plain JavaScript, on Firefox | 3 | 0 | 0 | 0 | 0 | 0 |
-| plain-js-safari | plain JavaScript, on Safari | 0 | 0 | 3 | 0 | 0 | 0 |
+| plain-js-safari | plain JavaScript, on Safari | 3 | 0 | 0 | 0 | 0 | 0 |
 
 ## On V8 (Node)
 
@@ -117,8 +118,8 @@ Ours over theirs, by class: above 1, ours is slower. Every Scheme on JavaScript,
 | class | plain-js-safari |
 |---|---|
 | call |  |
-| fixnum |  |
-| flonum |  |
+| fixnum | 0.86x [0.85-0.86] (1) |
+| flonum | 1.46x [1.46-1.47] (2) |
 | list |  |
 
 ## Each browser against its engine's shell
@@ -129,7 +130,7 @@ Each Scheme's time in the browser over its time on the shell of the browser's en
 
 | Scheme | call | fixnum | flonum | list |
 |---|---|---|---|---|
-| sjs-ahead | 0.96x [0.96-0.97] (2) | 1.00x [0.99-1.01] (1) | 0.98x [0.98-0.99] (2) | 0.99x [0.98-1.00] (3) |
+| sjs-ahead | 0.96x [0.96-0.97] (2) | 1.00x [0.99-1.01] (1) | 0.98x [0.98-0.99] (2) | 0.99x [0.98-0.99] (3) |
 | plain-js |  | 1.01x [1.00-1.03] (1) | 1.07x [1.06-1.08] (2) |  |
 
 **Firefox**
@@ -143,8 +144,8 @@ Each Scheme's time in the browser over its time on the shell of the browser's en
 
 | Scheme | call | fixnum | flonum | list |
 |---|---|---|---|---|
-| sjs-ahead |  |  |  |  |
-| plain-js |  |  |  |  |
+| sjs-ahead | 1.12x [1.12-1.14] (2) | 1.04x [1.03-1.05] (1) | 1.04x [1.02-1.04] (2) | 1.16x [1.14-1.17] (3) |
+| plain-js |  | 1.02x [1.00-1.03] (1) | 1.04x [1.03-1.04] (2) |  |
 
 ## Each browser against Chrome
 
@@ -154,15 +155,15 @@ Each Scheme's time in Firefox or Safari over its time in Chrome: above 1, slower
 
 | Scheme | call | fixnum | flonum | list |
 |---|---|---|---|---|
-| sjs-ahead | 2.73x [2.70-2.76] (2) | 1.87x [1.84-1.90] (1) | 2.70x [2.68-2.75] (2) | 2.32x [2.31-2.35] (3) |
+| sjs-ahead | 2.73x [2.70-2.75] (2) | 1.87x [1.84-1.90] (1) | 2.70x [2.68-2.75] (2) | 2.32x [2.31-2.35] (3) |
 | plain-js |  | 1.80x [1.77-1.86] (1) | 2.08x [2.08-2.11] (2) |  |
 
 **Safari**
 
 | Scheme | call | fixnum | flonum | list |
 |---|---|---|---|---|
-| sjs-ahead |  |  |  |  |
-| plain-js |  |  |  |  |
+| sjs-ahead | 0.88x [0.87-0.89] (2) | 0.66x [0.65-0.66] (1) | 1.22x [1.21-1.22] (2) | 1.04x [1.04-1.05] (3) |
+| plain-js |  | 0.70x [0.68-0.71] (1) | 0.69x [0.69-0.70] (2) |  |
 
 ## Every program
 
@@ -170,26 +171,15 @@ Milliseconds per iteration, the median of each cell's samples; `*` marks a cell 
 
 | program | class | sjs-ahead-node | sjs-ahead-sm | sjs-ahead-jsc | plain-js-node | plain-js-sm | plain-js-jsc | sjs-ahead-chrome | sjs-ahead-firefox | sjs-ahead-safari | plain-js-chrome | plain-js-firefox | plain-js-safari |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| cpstak | call | 1.347 | failed | 0.9506 |  |  |  | 1.288 | 3.959 | failed |  |  |  |
-| deriv | call | 0.0007 | 0.0015 | 0.0005 |  |  |  | 0.0006 | 0.0015 | failed |  |  |  |
-| sum | fixnum | 0.0052 | 0.0097 | 0.0033 | 0.0057 | 0.0103 | 0.0039 | 0.0052 | 0.0098 | failed | 0.0057 | 0.0103 | failed |
-| fibfp | flonum | 0.7620 | 1.252 | 0.6067 | 0.9279 | 1.081 | 0.4746 | 0.7357 | 1.242 | failed | 1.068 | 1.073 | failed |
-| sumfp | flonum | 0.9423 | 4.059 | 1.564 | 0.9411 | 4.052 | 0.9365 | 0.9418 | 4.073 | failed | 0.9393 | 4.061 | failed |
-| maze | list | 0.2908 | 0.5732 | 0.3442 |  |  |  | 0.2835 | 0.5704 | failed |  |  |  |
-| graphs | list | 2.359 | 6.389 | 1.891 |  |  |  | 2.344 | 6.543 | failed |  |  |  |
-| lattice | list | 0.0387 | 0.0827 | 0.0290 |  |  |  | 0.0387 | 0.0857 | failed |  |  |  |
+| cpstak | call | 1.347 | failed | 0.9506 |  |  |  | 1.288 | 3.959 | 1.031 |  |  |  |
+| deriv | call | 0.0007 | 0.0015 | 0.0005 |  |  |  | 0.0006 | 0.0015 | 0.0006 |  |  |  |
+| sum | fixnum | 0.0052 | 0.0097 | 0.0033 | 0.0057 | 0.0103 | 0.0039 | 0.0052 | 0.0098 | 0.0034 | 0.0057 | 0.0103 | 0.0040 |
+| fibfp | flonum | 0.7620 | 1.252 | 0.6067 | 0.9279 | 1.081 | 0.4746 | 0.7357 | 1.242 | 0.6389 | 1.068 | 1.073 | 0.4990 |
+| sumfp | flonum | 0.9423 | 4.059 | 1.564 | 0.9411 | 4.052 | 0.9365 | 0.9418 | 4.073 | 1.608 | 0.9393 | 4.061 | 0.9607 |
+| maze | list | 0.2908 | 0.5732 | 0.3442 |  |  |  | 0.2835 | 0.5704 | 0.4364 |  |  |  |
+| graphs | list | 2.359 | 6.389 | 1.891 |  |  |  | 2.344 | 6.543 | 2.061 |  |  |  |
+| lattice | list | 0.0387 | 0.0827 | 0.0290 |  |  |  | 0.0387 | 0.0857 | 0.0326 |  |  |  |
 
 ## What did not run
 
 - cpstak under sjs-ahead-sm: Error executing /var/folders/12/f3pvhp613k5cmlg84cwy_22r0000gn/T/scheme-r7rs-compare-gJ0Cx2/shell-ahead-cpstak.scm: too much recursion
-- cpstak under sjs-ahead-safari: error: the page was hidden as the run ran -- behind a window, or under a locked screen -- so its timers and priority may have been lowered
-- deriv under sjs-ahead-safari: error: the page was hidden as the run ran -- behind a window, or under a locked screen -- so its timers and priority may have been lowered
-- sum under sjs-ahead-safari: error: the page was hidden as the run ran -- behind a window, or under a locked screen -- so its timers and priority may have been lowered
-- sum under plain-js-safari: error: the page was hidden as the run ran -- behind a window, or under a locked screen -- so its timers and priority may have been lowered
-- fibfp under sjs-ahead-safari: error: the page was hidden as the run ran -- behind a window, or under a locked screen -- so its timers and priority may have been lowered
-- fibfp under plain-js-safari: error: the page was hidden as the run ran -- behind a window, or under a locked screen -- so its timers and priority may have been lowered
-- sumfp under sjs-ahead-safari: error: the page was hidden as the run ran -- behind a window, or under a locked screen -- so its timers and priority may have been lowered
-- sumfp under plain-js-safari: error: the page was hidden as the run ran -- behind a window, or under a locked screen -- so its timers and priority may have been lowered
-- maze under sjs-ahead-safari: error: the page was hidden as the run ran -- behind a window, or under a locked screen -- so its timers and priority may have been lowered
-- graphs under sjs-ahead-safari: error: the page was hidden as the run ran -- behind a window, or under a locked screen -- so its timers and priority may have been lowered
-- lattice under sjs-ahead-safari: error: the page was hidden as the run ran -- behind a window, or under a locked screen -- so its timers and priority may have been lowered
