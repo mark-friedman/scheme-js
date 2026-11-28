@@ -21,6 +21,42 @@ target workload into every future decision — which is exactly how the eight mi
 
 ---
 
+## Three days of compiler work, before and after, 2026-11-27
+
+The compiler's changes from 2026-11-25 to 2026-11-27 -- tasks 146, 149, 148, 141, 143, 142, 152, 137,
+153, 154, 88, 59, 150 so far and 62's first step -- timed as a whole on V8 (Node 24.11.1, an Apple M1
+Pro): commit `4ac24d5` against `9fb33e5`, each with its own prebuilt tables and `sjscompiler`, in turns
+A B B A. Records, script and every table in `benchmarks/results/cumulative-2026-11-27/`.
+
+A's time over B's, so above 1 is faster, by class:
+
+| class | run once, as a page runs it | built ahead of time | under the tier, warm | interpreted, warm |
+|---|---|---|---|---|
+| call | 1.278 | 1.091 | 1.076 | 1.016 |
+| fixnum | 1.217 | 1.331 | 1.310 | 1.017 |
+| bignum | 1.438 | 1.006 | 1.003 | 0.995 |
+| flonum | 1.422 | 1.359 | 1.370 | 1.009 |
+| list | 1.251 | 1.119 | 1.139 | 1.017 |
+| vector | 1.367 | 1.083 | 1.109 | 1.017 |
+| string | 1.447 | 1.009 | 1.018 | 0.995 |
+| continuation | 1.187 | 1.125 | 1.120 | 1.015 |
+
+"Run once" is `run_tier.js`'s canonical set at its test size -- load, compile and run each program
+once, as a page does -- and the corpus run so is 1.53 times faster, the test files 1.38, the page
+scripts 1.22; compiling 1.39-1.55. The other columns are the suite's 52 programs, an iteration once
+warm. The largest movers built ahead of time: `fibfp` 3.21 (88), `mbrotZ` 2.41 (148), `sum` 2.39 (141),
+`cpstak` 1.71 (142), `mbrot` 1.64 (141), `graphs` 1.50 (142), `triangl` 1.37 (149), `destruc` 1.33 and
+`matrix` 1.31. **No program is slower beyond the noise in any column** -- none below 0.985 in both
+pairs but `parsing` interpreted, 0.98 -- and none run once is slower by more than 5%.
+
+`run_codegen.js` found five constructs slower, each pinned to a commit by running its group at the
+commits between: `case` on symbols or characters compiled by the tier, 1.3-3.1 times slower, since 137
+(task 156: the seed's three libraries, now the program's, have environments that are not strict, so
+the compiler no longer takes their imports for their primitives, and the test it adds puts `case`'s
+procedure past V8's inlining limit; built ahead of time it is as it was); tail calls 6-12% since 142;
+an accessor of an integer field 10% since 59 (task 157). Each task's own measurement is set beside
+this run's in the results directory's README, without subtracting one from another.
+
 ## In the browsers, 2026-11-25
 
 Task 147: the Schemes of the engines run (*On three engines, 2026-11-24*, below) in the browsers users

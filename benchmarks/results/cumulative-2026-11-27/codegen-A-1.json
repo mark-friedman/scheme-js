@@ -1,0 +1,658 @@
+best of 5; ns per call, the baseline loop subtracted (200000 calls compiled, 10000 interpreted)
+
+## case -- dispatch on eqv?: a symbol, boolean or () datum is ===, other data call eqv?
+
+                                            compiled interpreted
+baseline                                         8.3      1190.6
+symbol, 2 clauses, first matches                 0.9       588.9
+symbol, 8 clauses, last matches                  3.0      1973.1
+symbol, 8 clauses, falls to else                 3.0      1975.9
+symbol, 3 data a clause, last matches            6.8      2877.7
+exact integer, 8 clauses, last matches          46.2      1978.4
+character, 8 clauses, last matches               3.0      2003.4
+
+## arithmetic -- two exact integers or two flonums are one JavaScript operator; other pairs take the tower
+
+                                            compiled interpreted
+baseline                                         8.3      1169.3
+exact integers: + and =                          3.0       550.1
+flonums: + and =                                 4.6       586.2
+flonums: *, - and <                              7.2       820.5
+flonum polynomial: 3 ops, 2 constants, >        27.1      1067.4
+exact integer and flonum: + and =                5.3       615.9
+rational and flonum: + and =                    65.6       625.9
+
+## division -- quotient, remainder and modulo of two exact integers, small and beyond V8's small integers (task 105)
+
+                                            compiled interpreted
+baseline                                         8.4      1199.9
+quotient of small integers                       3.8       497.0
+remainder of small integers                      3.5       507.7
+modulo of small integers                         3.8       528.2
+quotient beyond 2^31                             7.0       515.2
+remainder beyond 2^31                            6.9       512.8
+a digit and the rest: remainder and quotient       1.1       677.8
+
+## characters -- characters compared by code point and what a value is, inline (task 54)
+
+                                            compiled interpreted
+baseline                                         8.5      1177.1
+a letter: two ranges of three characters        10.3       902.1
+two characters equal                             3.1       253.2
+a code point                                     2.2       433.6
+case on characters, none matching                1.5      1239.5
+what a value is: a symbol, asked first           3.1       223.2
+what a value is: a character, asked fourth      18.7       811.5
+what a value is: none of six                     6.6      1190.4
+
+## records -- a record's constructor, accessor, modifier and predicate, beside a pair's (tasks 54 and 109), fields read after calls (111), and the procedures passed as values, which compiled code calls rather than doing what they do (118)
+
+                                            compiled interpreted
+baseline                                         8.5      1197.7
+a constructor: two fields                       23.5       301.0
+a constructor: four fields                      27.2       339.8
+a constructor: one argument of two fields       25.9       271.6
+cons, for comparison                            20.4       268.7
+an accessor: a field holding a symbol            3.7       394.8
+an accessor: a field holding an integer          7.5       417.9
+a modifier: storing an integer                   5.9       250.2
+a predicate                                      2.5       180.9
+a predicate, of what is not its record           3.1       215.8
+four predicates in a cond, the last true        10.8       842.2
+car, a field read inline, for comparison         2.8       435.0
+a constructor passed as a value: two fields      26.5       370.7
+an accessor passed as a value                    5.3       434.8
+a modifier passed as a value                     6.2       244.9
+fields read after calls, in a loop of three arms, eight times round     115.1     19414.3
+
+## nested loops -- a loop inside a loop, the inner one going round the outer one again, beside one loop (task 110)
+
+                                            compiled interpreted
+baseline                                         8.5      1178.9
+ten turns of the outer loop, 45 of the inner      71.5     62734.9
+55 turns of one loop, for comparison           112.0     52907.2
+
+## optional -- an optional argument taken as a rest list, given and not, beside fixed arity and case-lambda (task 54)
+
+                                            compiled interpreted
+baseline                                         8.5      1212.1
+fixed arity, two arguments                       1.5       269.5
+an optional argument, given                      2.5       801.6
+an optional argument, left out                   0.9       562.9
+given, and checked for one too many              6.5      1270.6
+case-lambda, the second clause                   5.9      3304.3
+
+## vectors -- vector-ref, vector-set! and vector-length on an array and an exact index in range
+
+                                            compiled interpreted
+baseline                                         8.5      1281.9
+vector-ref                                       3.5       331.6
+vector-set!                                      2.8       143.0
+vector-length                                    1.9       294.4
+swap two elements: 2 refs, 2 sets                8.4      1271.1
+sum of 8 elements: a loop of refs               39.5     13584.5
+
+## tail-calls -- a tail call to another procedure: made directly within a stack budget, else trampolined
+
+                                            compiled interpreted
+baseline                                         8.5      1190.0
+one tail call to a compiled procedure            2.5       188.5
+a chain of three tail calls                      7.7       459.3
+mutual recursion: 10 tail calls                 94.2      7438.2
+a tail call to a primitive                       8.7       207.4
+
+## calls -- a callee with no raw entry: a primitive not inlined, a compiled procedure, a JavaScript function
+
+                                            compiled interpreted
+baseline                                         8.4      1205.3
+a primitive the compiler does not inline         8.3       394.8
+a compiled procedure, passed in                  5.6       442.7
+a JavaScript function, passed in                45.8       476.3
+
+## closures -- making a closure in compiled code, and calling it
+
+                                            compiled interpreted
+baseline                                         8.4      1191.5
+making a closure                                15.4       430.7
+making a closure and calling it                 19.4       562.7
+
+## javascript-calls -- JavaScript calling a Scheme procedure as a plain function
+
+                                            compiled interpreted
+baseline                                         8.6      1174.4
+JavaScript calling a procedure of one argument      91.4       558.1
+
+## output -- writing to the current output port, and to a port passed
+
+                                            compiled interpreted
+baseline                                         8.4      1190.9
+write-char to the current port                  30.0        55.8
+display a symbol to the current port            84.8       192.4
+write-char to a port passed                     17.5        98.9
+
+## recursion -- non-tail recursion: each procedure that calls takes its frame from the room left on the stack
+
+                                            compiled interpreted
+baseline                                         9.1      1187.2
+10 levels deep                                  64.6      8320.0
+100 levels deep                               1158.7     82446.0
+fib 10: 177 calls, 2 a frame                  1153.6    159418.8
+
+## self-loops -- a tail call through a procedure's own global, bound to the compiled procedure and to a closure run compiled
+
+                                            compiled interpreted
+baseline                                         8.2      1178.5
+10 iterations, bound as a build binds it        31.3      6032.5
+10 iterations, bound as the tier binds it       34.7      6020.1
+100 iterations, bound as the tier binds it     321.8     59804.7
+
+## deep-recursion -- recursion deeper than the JavaScript stack: compiled frames move to the heap
+
+                                            compiled interpreted
+baseline                                       273.3      4200.0
+20,000 levels deep                         1677415.8  18070075.0
+100,000 levels deep                       10477821.7  112572141.6
+
+## captures -- continuations: an escape from ten calls deep, and one continuation re-entered twice
+
+                                            compiled interpreted
+baseline                                         9.1      1344.8
+an escape from 10 calls deep                  1036.9     10116.9
+a continuation re-entered twice                823.6      4700.5
+
+{
+  "case": [
+    {
+      "label": "baseline",
+      "compiled": 8.282085,
+      "interpreted": 1190.6083
+    },
+    {
+      "label": "symbol, 2 clauses, first matches",
+      "compiled": 0.8722899999999996,
+      "interpreted": 588.9332999999999
+    },
+    {
+      "label": "symbol, 8 clauses, last matches",
+      "compiled": 3.037915,
+      "interpreted": 1973.0833999999998
+    },
+    {
+      "label": "symbol, 8 clauses, falls to else",
+      "compiled": 3.028955,
+      "interpreted": 1975.9084
+    },
+    {
+      "label": "symbol, 3 data a clause, last matches",
+      "compiled": 6.759164999999999,
+      "interpreted": 2877.7042
+    },
+    {
+      "label": "exact integer, 8 clauses, last matches",
+      "compiled": 46.202085,
+      "interpreted": 1978.3792
+    },
+    {
+      "label": "character, 8 clauses, last matches",
+      "compiled": 3.0145800000000005,
+      "interpreted": 2003.3917
+    }
+  ],
+  "arithmetic": [
+    {
+      "label": "baseline",
+      "compiled": 8.2625,
+      "interpreted": 1169.3083
+    },
+    {
+      "label": "exact integers: + and =",
+      "compiled": 3.010625000000001,
+      "interpreted": 550.1334000000002
+    },
+    {
+      "label": "flonums: + and =",
+      "compiled": 4.572500000000002,
+      "interpreted": 586.2292
+    },
+    {
+      "label": "flonums: *, - and <",
+      "compiled": 7.1956250000000015,
+      "interpreted": 820.4792
+    },
+    {
+      "label": "flonum polynomial: 3 ops, 2 constants, >",
+      "compiled": 27.135209999999997,
+      "interpreted": 1067.425
+    },
+    {
+      "label": "exact integer and flonum: + and =",
+      "compiled": 5.307085000000001,
+      "interpreted": 615.9250000000002
+    },
+    {
+      "label": "rational and flonum: + and =",
+      "compiled": 65.568955,
+      "interpreted": 625.8709000000001
+    }
+  ],
+  "division": [
+    {
+      "label": "baseline",
+      "compiled": 8.39,
+      "interpreted": 1199.8958
+    },
+    {
+      "label": "quotient of small integers",
+      "compiled": 3.7995849999999987,
+      "interpreted": 496.9625000000001
+    },
+    {
+      "label": "remainder of small integers",
+      "compiled": 3.4889599999999987,
+      "interpreted": 507.65830000000005
+    },
+    {
+      "label": "modulo of small integers",
+      "compiled": 3.8029149999999987,
+      "interpreted": 528.2167
+    },
+    {
+      "label": "quotient beyond 2^31",
+      "compiled": 6.952499999999999,
+      "interpreted": 515.1792
+    },
+    {
+      "label": "remainder beyond 2^31",
+      "compiled": 6.897079999999999,
+      "interpreted": 512.8499999999999
+    },
+    {
+      "label": "a digit and the rest: remainder and quotient",
+      "compiled": 1.11125,
+      "interpreted": 677.8459
+    }
+  ],
+  "characters": [
+    {
+      "label": "baseline",
+      "compiled": 8.500415,
+      "interpreted": 1177.1333
+    },
+    {
+      "label": "a letter: two ranges of three characters",
+      "compiled": 10.273959999999999,
+      "interpreted": 902.1376
+    },
+    {
+      "label": "two characters equal",
+      "compiled": 3.05771,
+      "interpreted": 253.18330000000014
+    },
+    {
+      "label": "a code point",
+      "compiled": 2.1779150000000005,
+      "interpreted": 433.60000000000014
+    },
+    {
+      "label": "case on characters, none matching",
+      "compiled": 1.4975000000000005,
+      "interpreted": 1239.5209
+    },
+    {
+      "label": "what a value is: a symbol, asked first",
+      "compiled": 3.103959999999999,
+      "interpreted": 223.15840000000003
+    },
+    {
+      "label": "what a value is: a character, asked fourth",
+      "compiled": 18.67021,
+      "interpreted": 811.4583
+    },
+    {
+      "label": "what a value is: none of six",
+      "compiled": 6.5564599999999995,
+      "interpreted": 1190.3959
+    }
+  ],
+  "records": [
+    {
+      "label": "baseline",
+      "compiled": 8.472705,
+      "interpreted": 1197.725
+    },
+    {
+      "label": "a constructor: two fields",
+      "compiled": 23.456875000000004,
+      "interpreted": 300.9583
+    },
+    {
+      "label": "a constructor: four fields",
+      "compiled": 27.187505,
+      "interpreted": 339.7916
+    },
+    {
+      "label": "a constructor: one argument of two fields",
+      "compiled": 25.930210000000002,
+      "interpreted": 271.5500000000002
+    },
+    {
+      "label": "cons, for comparison",
+      "compiled": 20.43667,
+      "interpreted": 268.7334000000001
+    },
+    {
+      "label": "an accessor: a field holding a symbol",
+      "compiled": 3.712715000000001,
+      "interpreted": 394.7917
+    },
+    {
+      "label": "an accessor: a field holding an integer",
+      "compiled": 7.525630000000001,
+      "interpreted": 417.8958
+    },
+    {
+      "label": "a modifier: storing an integer",
+      "compiled": 5.891255000000001,
+      "interpreted": 250.19170000000008
+    },
+    {
+      "label": "a predicate",
+      "compiled": 2.4627100000000013,
+      "interpreted": 180.8833000000002
+    },
+    {
+      "label": "a predicate, of what is not its record",
+      "compiled": 3.1172950000000004,
+      "interpreted": 215.80830000000014
+    },
+    {
+      "label": "four predicates in a cond, the last true",
+      "compiled": 10.842084999999999,
+      "interpreted": 842.1500000000001
+    },
+    {
+      "label": "car, a field read inline, for comparison",
+      "compiled": 2.7945849999999997,
+      "interpreted": 434.9666000000002
+    },
+    {
+      "label": "a constructor passed as a value: two fields",
+      "compiled": 26.51146,
+      "interpreted": 370.7083
+    },
+    {
+      "label": "an accessor passed as a value",
+      "compiled": 5.30813,
+      "interpreted": 434.84580000000005
+    },
+    {
+      "label": "a modifier passed as a value",
+      "compiled": 6.19271,
+      "interpreted": 244.9167
+    },
+    {
+      "label": "fields read after calls, in a loop of three arms, eight times round",
+      "compiled": 115.08812499999999,
+      "interpreted": 19414.254200000003
+    }
+  ],
+  "nested loops": [
+    {
+      "label": "baseline",
+      "compiled": 8.451665,
+      "interpreted": 1178.9125
+    },
+    {
+      "label": "ten turns of the outer loop, 45 of the inner",
+      "compiled": 71.51771,
+      "interpreted": 62734.854100000004
+    },
+    {
+      "label": "55 turns of one loop, for comparison",
+      "compiled": 112.009795,
+      "interpreted": 52907.1625
+    }
+  ],
+  "optional": [
+    {
+      "label": "baseline",
+      "compiled": 8.468125,
+      "interpreted": 1212.1167
+    },
+    {
+      "label": "fixed arity, two arguments",
+      "compiled": 1.5456249999999994,
+      "interpreted": 269.51250000000005
+    },
+    {
+      "label": "an optional argument, given",
+      "compiled": 2.476044999999999,
+      "interpreted": 801.6082999999999
+    },
+    {
+      "label": "an optional argument, left out",
+      "compiled": 0.9079149999999991,
+      "interpreted": 562.9249
+    },
+    {
+      "label": "given, and checked for one too many",
+      "compiled": 6.524789999999999,
+      "interpreted": 1270.6374
+    },
+    {
+      "label": "case-lambda, the second clause",
+      "compiled": 5.871039999999999,
+      "interpreted": 3304.3124999999995
+    }
+  ],
+  "vectors": [
+    {
+      "label": "baseline",
+      "compiled": 8.462085,
+      "interpreted": 1281.8917
+    },
+    {
+      "label": "vector-ref",
+      "compiled": 3.4539550000000006,
+      "interpreted": 331.6083000000001
+    },
+    {
+      "label": "vector-set!",
+      "compiled": 2.7754150000000006,
+      "interpreted": 142.97080000000005
+    },
+    {
+      "label": "vector-length",
+      "compiled": 1.850415,
+      "interpreted": 294.38740000000007
+    },
+    {
+      "label": "swap two elements: 2 refs, 2 sets",
+      "compiled": 8.430625000000001,
+      "interpreted": 1271.1208
+    },
+    {
+      "label": "sum of 8 elements: a loop of refs",
+      "compiled": 39.549585,
+      "interpreted": 13584.5083
+    }
+  ],
+  "tail-calls": [
+    {
+      "label": "baseline",
+      "compiled": 8.455835,
+      "interpreted": 1189.95
+    },
+    {
+      "label": "one tail call to a compiled procedure",
+      "compiled": 2.466664999999999,
+      "interpreted": 188.4583
+    },
+    {
+      "label": "a chain of three tail calls",
+      "compiled": 7.729790000000001,
+      "interpreted": 459.29999999999995
+    },
+    {
+      "label": "mutual recursion: 10 tail calls",
+      "compiled": 94.24332999999999,
+      "interpreted": 7438.1917
+    },
+    {
+      "label": "a tail call to a primitive",
+      "compiled": 8.673749999999998,
+      "interpreted": 207.44169999999986
+    }
+  ],
+  "calls": [
+    {
+      "label": "baseline",
+      "compiled": 8.436875,
+      "interpreted": 1205.2917
+    },
+    {
+      "label": "a primitive the compiler does not inline",
+      "compiled": 8.252289999999999,
+      "interpreted": 394.8167000000001
+    },
+    {
+      "label": "a compiled procedure, passed in",
+      "compiled": 5.60646,
+      "interpreted": 442.66239999999993
+    },
+    {
+      "label": "a JavaScript function, passed in",
+      "compiled": 45.79146,
+      "interpreted": 476.26250000000005
+    }
+  ],
+  "closures": [
+    {
+      "label": "baseline",
+      "compiled": 8.44271,
+      "interpreted": 1191.4708
+    },
+    {
+      "label": "making a closure",
+      "compiled": 15.358334999999999,
+      "interpreted": 430.67920000000004
+    },
+    {
+      "label": "making a closure and calling it",
+      "compiled": 19.35875,
+      "interpreted": 562.7209
+    }
+  ],
+  "javascript-calls": [
+    {
+      "label": "baseline",
+      "compiled": 8.61354,
+      "interpreted": 1174.3666
+    },
+    {
+      "label": "JavaScript calling a procedure of one argument",
+      "compiled": 91.433335,
+      "interpreted": 558.1459
+    }
+  ],
+  "output": [
+    {
+      "label": "baseline",
+      "compiled": 8.435415,
+      "interpreted": 1190.9209
+    },
+    {
+      "label": "write-char to the current port",
+      "compiled": 29.9925,
+      "interpreted": 55.81659999999988
+    },
+    {
+      "label": "display a symbol to the current port",
+      "compiled": 84.818755,
+      "interpreted": 192.44989999999984
+    },
+    {
+      "label": "write-char to a port passed",
+      "compiled": 17.51229,
+      "interpreted": 98.92909999999983
+    }
+  ],
+  "recursion": [
+    {
+      "label": "baseline",
+      "compiled": 9.09771,
+      "interpreted": 1187.2083
+    },
+    {
+      "label": "10 levels deep",
+      "compiled": 64.59125,
+      "interpreted": 8319.9917
+    },
+    {
+      "label": "100 levels deep",
+      "compiled": 1158.691665,
+      "interpreted": 82445.9959
+    },
+    {
+      "label": "fib 10: 177 calls, 2 a frame",
+      "compiled": 1153.624165,
+      "interpreted": 159418.7875
+    }
+  ],
+  "self-loops": [
+    {
+      "label": "baseline",
+      "compiled": 8.167085,
+      "interpreted": 1178.55
+    },
+    {
+      "label": "10 iterations, bound as a build binds it",
+      "compiled": 31.295415,
+      "interpreted": 6032.5291
+    },
+    {
+      "label": "10 iterations, bound as the tier binds it",
+      "compiled": 34.69333,
+      "interpreted": 6020.129199999999
+    },
+    {
+      "label": "100 iterations, bound as the tier binds it",
+      "compiled": 321.82229,
+      "interpreted": 59804.737499999996
+    }
+  ],
+  "deep-recursion": [
+    {
+      "label": "baseline",
+      "compiled": 273.34,
+      "interpreted": 4200
+    },
+    {
+      "label": "20,000 levels deep",
+      "compiled": 1677415.8199999998,
+      "interpreted": 18070075
+    },
+    {
+      "label": "100,000 levels deep",
+      "compiled": 10477821.66,
+      "interpreted": 112572141.6
+    }
+  ],
+  "captures": [
+    {
+      "label": "baseline",
+      "compiled": 9.07646,
+      "interpreted": 1344.825
+    },
+    {
+      "label": "an escape from 10 calls deep",
+      "compiled": 1036.90479,
+      "interpreted": 10116.895799999998
+    },
+    {
+      "label": "a continuation re-entered twice",
+      "compiled": 823.63396,
+      "interpreted": 4700.5458
+    }
+  ]
+}

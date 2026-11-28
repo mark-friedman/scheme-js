@@ -17579,3 +17579,28 @@ commit abe1ea3, so running every group stopped at the first; restored.
 Tests: `tests/compiler/emit_tests.scm`, the copy's own variables and its boolean tests; the loop
 tests in both tiers (`tests/tiers/small_loop_tests.scm`, `double_loop_tests.scm`) unchanged and
 passing. Node 10,599 passed, browser 10,040 passed. JavaScript under `src/`: none; Scheme in `emit.scm`.
+
+# Three days of compiler work, before and after (2026-11-27)
+
+The compiler's changes from 2026-11-25 to 2026-11-27 -- tasks 146, 149, 148, 141, 143, 142, 152, 137,
+153, 154, 88, 59, 150 so far and 62's first step -- timed as a whole on V8, commit 4ac24d5 against
+9fb33e5, each with its own tables and `sjscompiler`, in turns A B B A: every program `run_tier.js`
+has, run once as a page runs it and interpreted; every `run_codegen.js` group; and the suite under the
+tier, built ahead of time and interpreted (`benchmarks/results/cumulative-2026-11-27/`, and a section
+at the top of `docs/r7rs_benchmark_results.md`).
+
+- **Run once, as a page runs a program**, the canonical set 1.30 times faster, every class 1.19-1.45,
+  the corpus 1.53, the test files 1.38, compiling 1.43-1.55.
+- **Built ahead of time** the classes 1.01-1.36 -- flonum 1.36, fixnum 1.33, continuation 1.13, list
+  1.12 -- and under the tier, warm, 1.00-1.37; `fibfp` 3.21, `mbrotZ` 2.41, `sum` 2.39, `cpstak` 1.71.
+  No program slower beyond the noise in any column.
+- **Five constructs slower**, found by `run_codegen.js`, each pinned to a commit by running its group
+  at the commits between. `case` compiled by the tier 1.3-3.1 times slower since 137: the seed's three
+  libraries are the program's now, their environments not strict, so the compiler tests that `eqv?` is
+  still the primitive on each use, which puts `case`'s procedure past V8's inlining limit (task 156;
+  built ahead of time it is as it was). Tail calls 6-12% since 142 and an accessor of an integer field
+  10% since 59 (157). The interpreter's records and vectors, which read up to 1.7 times slower in the
+  whole run, are level run alone: B has four groups more ahead of them in one process.
+
+Each task's own measurement is set beside the run's in the results README, not subtracted from it.
+Code: none changed.
