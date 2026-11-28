@@ -17475,3 +17475,12 @@ time, from 9.58; the rest as they were.
 
 Tests: `tests/compiler/emit_tests.scm`, each raw value unboxed under the `+`. Node 10,539 passed,
 browser 10,001 passed. JavaScript under `src/`: none; Scheme in `emit.scm`.
+
+# The libraries' resumable forms, measured for a page (2026-11-27)
+
+Task 41's large lever, measured as the user asked (`benchmarks/results/library-twins-2026-11-27/`): the
+shipped libraries' 911 resumable forms are 43% of their prebuilt table. Cut to stubs, a page's bundle is
+5,117 KB rather than 7,854, gzipped 715 KB rather than 890, and importing the table takes 40 ms rather
+than 60. Making them when first needed, as the tier does its own since 143, would take each library
+procedure's lowered form in the table and the compiler, which a page fetches after it starts, on a
+library frame's first resume. For the user to judge; nothing changed.

@@ -1,0 +1,11 @@
+
+src/packaging/compiled_libraries.js
+  resumable forms: 911, 2838 KB of 6565 KB (43.2%)
+  as is:   6565 KB, gzipped 576 KB
+  without: 3816 KB, gzipped 400 KB
+  import, median of 15 fresh processes: as is 59.9 ms, without 40.3 ms
+
+dist/scheme.js
+  resumable forms: 911, 2826 KB of 7854 KB (36.0%)
+  as is:   7854 KB, gzipped 890 KB
+  without: 5117 KB, gzipped 715 KB
