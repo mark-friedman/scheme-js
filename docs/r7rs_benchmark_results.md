@@ -21,6 +21,161 @@ target workload into every future decision — which is exactly how the eight mi
 
 ---
 
+## Taking stock, 2026-11-27
+
+The sixth stocktake, three days after the fifth, taken after the compiler work of 2026-11-25 to
+2026-11-27 that the next section times as a whole. The same programs, sizes, method and machine as
+2026-11-24 (below), at commit `cf2883b`, from 23:47 on 2026-11-27, on mains power and awake
+throughout; the one-minute load 1.5 at the median run's end and 2.1 or less for nine runs in ten.
+Nine programs were measured again afterwards at `91b41b4`, which fixes two faults the run found in the
+harness (under *Coverage*), the later cells replacing the earlier. Every run is in
+[benchmarks/results/stock-2026-11-27.jsonl](../benchmarks/results/stock-2026-11-27.jsonl) (6,317 runs,
+1,149 cells), the report beside it as [stock-2026-11-27.md](../benchmarks/results/stock-2026-11-27.md),
+and the charts as [stock-2026-11-27.html](../benchmarks/results/stock-2026-11-27.html). Every other
+Scheme is the version it was on 2026-11-24.
+
+### What moved since 2026-11-24
+
+Ours compiled, by class, 2026-11-24's time over this run's, so above 1 is faster now:
+
+| class | tier | up front | built ahead |
+|---|---|---|---|
+| call | 1.08 | 1.05 | 1.09 |
+| fixnum | 1.31 | 1.31 | 1.33 |
+| bignum | 1.01 | 1.00 | 1.01 |
+| flonum | 1.36 | 1.36 | 1.35 |
+| list | 1.17 | 1.15 | 1.11 |
+| vector | 1.11 | 1.11 | 1.07 |
+| string | 1.03 | 1.02 | 1.00 |
+| continuation | 1.10 | 1.12 | 1.10 |
+
+The cumulative run, by another method, found the same: built ahead of time 1.01-1.36 by class, the
+tier 1.00-1.37. The largest movers are its movers: `fibfp` 3.2 in each compiled configuration (88),
+`sum` 2.3-2.4 (141), `mbrotZ` 2.1-2.3 (148), `cpstak` 1.78 built ahead of time and 1.51 under the tier
+(142), `mbrot` 1.64 (141), `graphs` 1.43-1.51 (142), `destruc` 1.33-1.49 (149, 137), `triangl`
+1.31-1.39 (149), `puzzle` 1.30-1.32. Slower in no class; of single cells, up front's `divrec` 0.89 and
+`diviter` 0.91, the second unsteady both times, and built ahead of time's `string` 0.97. The
+interpreted configurations are within 2% in every class, but `main`'s strings 0.95 and continuations
+0.97, its code unchanged: those are the cells measured again, at the end.
+
+Every other Scheme is within 2% in every class but Gambit's JavaScript's bignums, 0.87 (`pi` and
+`chudnovsky`, unsteady both times, spreads to 1.68), and its lists 0.97 (`compiler` 0.76), and Kawa's
+fixnums 1.07 (`sum` 1.31). The machine is the same.
+
+### Our progression
+
+| class | main -> pure | pure -> interp | interp -> tier | tier -> upfront | upfront -> ahead | main -> ahead |
+|---|---|---|---|---|---|---|
+| call | 2.35x [2.33-2.37] (8) | 1.17x [1.15-1.18] (8) | 114x [113-115] (8) | 0.97x [0.95-0.99] (8) | 1.13x [1.11-1.15] (8) | 340x [339-342] (8) |
+| fixnum | 2.40x [2.36-2.42] (4) | 1.00x [0.99-1.02] (4) | 348x [344-350] (4) | 1.00x [0.99-1.01] (4) | 1.05x [1.04-1.07] (4) | 883x [872-889] (4) |
+| bignum | 23.5x [23.3-23.7] (2) | 1.06x [1.05-1.07] (2) | 5.92x [5.90-5.96] (2) | 1.00x [0.99-1.00] (2) | 1.01x [1.00-1.01] (2) | 148x [147-148] (2) |
+| flonum | 2.47x [2.45-2.48] (9) | 1.01x [1.01-1.02] (9) | 175x [174-176] (9) | 1.01x [1.01-1.02] (9) | 1.04x [1.04-1.05] (9) | 464x [462-466] (9) |
+| list | 1.99x [1.98-1.99] (15) | 1.38x [1.38-1.39] (17) | 73.8x [72.6-75.2] (18) | 1.09x [1.07-1.11] (18) | 1.03x [1.03-1.04] (18) | 334x [333-335] (15) |
+| vector | 19.0x [18.8-19.1] (2) | 1.05x [1.04-1.05] (4) | 125x [124-126] (4) | 1.02x [1.01-1.02] (4) | 1.04x [1.04-1.05] (4) | 3324x [3307-3341] (2) |
+| string | 0.14x [0.13-0.14] (2) | 3.75x [3.72-3.83] (4) | 4.11x [4.04-4.15] (4) | 1.02x [1.02-1.05] (4) | 1.00x [0.97-1.01] (4) | 1.77x [1.74-1.79] (2) |
+| continuation | 2.17x [2.15-2.18] (3) | 1.99x [1.97-1.99] (3) | 8.70x [8.69-8.78] (3) | 1.05x [1.04-1.05] (3) | 1.04x [1.03-1.05] (3) | 40.7x [40.4-41.0] (3) |
+
+The interpreter to the tier grew in every class but bignums and strings: fixnums 348x from 268, floats
+175 from 130, vectors 125 from 114, calls 114 from 108, lists 73.8 from 64.2, continuations 8.70 from
+7.91. The tier is within 1.09 of up front in every class, the lists' 1.09 `lattice`'s slow mode again.
+Built ahead of time is within 1.13 of up front, calls the furthest, from 1.08: `cpstak` up front is 1.35
+times built ahead of time, from 1.15, as 142 gained it more built ahead of time (1.78) than in the
+process (1.51).
+
+### The groups
+
+`sjs-interp`, the program interpreted: 0.41-0.71 times BiwaScheme's time, 2.7-14.5 times Gambit's
+interpreter's, 4.4-58.9 times Petite Chez's, as on 2026-11-24 within 3%.
+
+`sjs-tier` against the Schemes that compile as the program runs:
+
+| class | racket-jit | guile | kawa |
+|---|---|---|---|
+| call | 3.75x [3.74-3.77] (8) | 1.68x [1.67-1.68] (8) | 0.58x [0.57-0.58] (8) |
+| fixnum | 1.75x [1.74-1.77] (4) | 0.95x [0.95-0.96] (4) | 0.29x [0.29-0.29] (4) |
+| bignum | 0.75x [0.74-0.75] (2) | 2.98x [2.96-2.99] (2) | 0.0014x [0.0013-0.0014] (2) |
+| flonum | 1.22x [1.21-1.22] (9) | 0.51x [0.51-0.51] (9) | 0.20x [0.19-0.20] (9) |
+| list | 2.50x [2.45-2.54] (18) | 2.36x [2.31-2.39] (17) | 0.50x [0.49-0.51] (15) |
+| vector | 1.70x [1.69-1.71] (4) | 1.47x [1.45-1.48] (4) | 0.22x [0.22-0.23] (4) |
+| string | 1.26x [1.24-1.29] (4) | 1.86x [1.73-1.90] (4) | 0.55x [0.55-0.56] (3) |
+| continuation | 5.99x [5.97-6.00] (3) | 0.72x [0.72-0.72] (3) | 0.41x [0.41-0.41] (3) |
+
+Closer to Racket's JIT in every class but bignums, which did not move (fixnums 1.75 from 2.31, floats
+1.22 from 1.66, lists 2.50 from 2.90). Faster than compiled Guile now on fixnums (0.95 from 1.25), as
+on floats (0.51 from 0.70) and continuations.
+
+`sjs-ahead` on V8, against the Schemes compiled to run on it:
+
+| class | gambit-js | hoot | plain-js |
+|---|---|---|---|
+| call | 0.54x [0.52-0.55] (8) | 0.38x [0.37-0.38] (8) | 1.15x [1.15-1.16] (3) |
+| fixnum | 0.18x [0.17-0.19] (4) | 0.29x [0.29-0.30] (4) | 1.23x [1.23-1.24] (2) |
+| bignum | 0.013x [0.012-0.016] (2) | 0.0087x [0.0087-0.0087] (2) | |
+| flonum | 0.12x [0.12-0.13] (9) | 0.43x [0.43-0.43] (9) | 0.91x [0.91-0.91] (2) |
+| list | 0.27x [0.27-0.27] (15) | 0.22x [0.22-0.22] (18) | |
+| vector | 0.15x [0.14-0.15] (3) | 0.21x [0.21-0.21] (4) | |
+| string | 0.14x [0.13-0.14] (4) | 0.027x [0.027-0.028] (4) | |
+| continuation | 0.71x [0.70-0.72] (3) | 0.17x [0.17-0.17] (3) | |
+
+Faster than Gambit's JavaScript and than Hoot's WebAssembly in every class, by more than before. Against
+plain JavaScript's hand-written programs, floats 0.91 of its time, from 1.62: `fibfp` 0.76 ms to its
+0.93 (88), `sumfp` level; fixnums 1.23 from 1.88, `sum` 0.0052 ms to its 0.0057. Hoot is still faster
+on single programs: `cpstak` 0.39 ms to our 1.35 (from 2.41), `mbrotZ` 4.7 to 9.8 (from 22.9), `fft`
+3.2 to 8.3, `simplex` 0.0047 to 0.0074 (from 0.0088).
+
+`sjs-ahead` against the native compilers:
+
+| class | racket | chez | gambit-c |
+|---|---|---|---|
+| call | 3.89x [3.84-3.90] (8) | 4.79x [4.77-4.80] (8) | 3.96x [3.94-3.97] (8) |
+| fixnum | 1.74x [1.71-1.75] (4) | 1.96x [1.96-1.98] (4) | 1.95x [1.92-1.97] (4) |
+| bignum | 0.75x [0.75-0.75] (2) | 0.90x [0.89-0.90] (2) | 0.67x [0.66-0.67] (2) |
+| flonum | 1.27x [1.26-1.28] (9) | 1.51x [1.51-1.52] (9) | 1.71x [1.70-1.71] (9) |
+| list | 3.29x [3.28-3.31] (18) | 5.39x [5.38-5.41] (18) | 4.24x [4.22-4.26] (18) |
+| vector | 1.96x [1.94-1.96] (4) | 3.23x [3.22-3.25] (4) | 1.41x [1.40-1.42] (4) |
+| string | 1.30x [1.28-1.34] (4) | 3.30x [3.27-3.42] (4) | 3.57x [3.50-3.69] (4) |
+| continuation | 6.69x [6.65-6.73] (3) | 28.7x [28.4-28.8] (3) | 9.38x [9.30-9.43] (3) |
+
+Closer to all three in every class but bignums and strings, which did not move: calls 3.89-4.79 times
+their time from 4.24-5.25, fixnums 1.74-1.96 from 2.31-2.62, floats 1.27-1.71 from 1.71-2.31, lists
+3.29-5.39 from 3.66-6.01, continuations 6.69-28.7 from 7.45-31.8.
+
+### What else it showed
+
+- **The tier against compiling up front**: `compiler` 2.49 times an iteration, at unequal counts
+  (R166); `lattice` 1.39, its slow mode, unsteady; `sjscompiler` 1.24; `dynamic` 1.13, `nucleic` 1.11,
+  `slatex` 1.08; every other program within 1.08.
+- **In-process against the build**, up front over built ahead of time: `cpstak` 1.35, `takl` 1.20,
+  `nucleic` 1.17, `equal` 1.15, `mbrotZ` 1.14, `puzzle` 1.14.
+- **Within reach of the native compilers on some programs**: built ahead of time, `string` 0.15 times
+  Chez's time, `mbrot` 0.18, `sumfp` 0.21, `sum` 0.46, `fibfp` 0.60; and 8.9 times on `deriv`, 4.9 on
+  `nboyer`, 4.5 on `earley`.
+
+### Coverage and caveats
+
+Every configuration of ours ran every program but `main`'s six failures and `equal` over the budget
+for `main`'s and `sjs-pure`, as before. Gambit's C ran all 52, its JavaScript 48 as before (`graphs`
+and `matrix` fail in SRFI 1's `fold`, `quicksort` exhausts V8's stack, `equal` is over the budget), and
+Hoot all 52. Two faults in the harness, fixed in `91b41b4` and their cells measured again:
+- **`sjscompiler` failed under both of Gambit's compilers**, where it ran on 2026-11-24: Gambit 4.9.8's
+  compiler, unlike its interpreter, has no `let-values` or `let*-values`, and compiles either as a call
+  to an unbound variable. The compiler's Scheme has used them since 143 (`liveness.scm`) and 150.
+  Gambit's glue now gives both by its `receive`; measured again, 1,476 ms an iteration compiled to
+  JavaScript and 32.6 to C, against 1,400 and 31.4 on 2026-11-24.
+- **`main`'s copy was emptied at 03:35** by macOS's nightly clearing of old files from its temporary
+  directory, and the seven programs after it under `main` failed to load its interpreter. Measured
+  again once the copy was made afresh, which the harness now does for a copy older than a day.
+
+Kawa's `sjscompiler` fails, which it did not on 2026-11-24: the JVM rejects Kawa's bytecode for
+`liveness.scm`'s `fast-frames` ("Bad type on operand stack"), added by 143, at the closure
+`(lambda (arg set) ...)` in its `tail` case. Written without the closure, as
+`(apply bitwise-ior (reads (cadr st)) (map reads (caddr st)))`, Kawa runs it correctly, 13.5 s an
+iteration; that is a change to the compiler, task 158. Racket's `deriv` measured unsteady (spread
+1.33) at 0.38 us, four times its usual time, and measured again 0.098, as on 2026-11-24. `slatex`
+raised the load to 15 itself, as in every stocktake; `ctak`, next, was measured again at 2.6 or less,
+within 3% of the first (median 1.017). The caveats are 2026-10-16's: one machine, our sizes not
+upstream's, the tier's compiling in its figures, preludes for the Schemes that need them.
+
 ## Three days of compiler work, before and after, 2026-11-27
 
 The compiler's changes from 2026-11-25 to 2026-11-27 -- tasks 146, 149, 148, 141, 143, 142, 152, 137,

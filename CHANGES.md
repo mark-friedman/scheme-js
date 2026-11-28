@@ -17604,3 +17604,35 @@ at the top of `docs/r7rs_benchmark_results.md`).
 
 Each task's own measurement is set beside the run's in the results README, not subtracted from it.
 Code: none changed.
+
+# Taking stock, sixth time (2026-11-27)
+
+Every program of the suite under every column of `benchmarks/lib/r7rs_columns.js`, at commit cf2883b,
+from 23:47 on 2026-11-27 for four hours and a quarter, on mains power, awake and quiet throughout (the
+one-minute load 1.5 at the median run's end). Records, report and charts are
+`benchmarks/results/stock-2026-11-27.{jsonl,md,html}`; the section *Taking stock, 2026-11-27* at the
+top of `docs/r7rs_benchmark_results.md` has every table.
+
+- **Since 2026-11-24, ours compiled**, by class: the tier 1.01-1.36 times faster, up front 1.00-1.36,
+  built ahead of time 1.00-1.35, flonums and fixnums the most -- the cumulative run's finding by
+  another method. Interpreted, level. Every other Scheme within 2% in every class but three cells.
+- **The groups.** Built ahead of time is faster than Gambit's JavaScript and Hoot in every class, by
+  more than before; 0.91 of plain JavaScript's time on floats and 1.23 on fixnums, from 1.62 and 1.88;
+  and closer to Chez, Racket and Gambit's C in every class but bignums and strings. The tier is closer
+  to Racket's JIT in every class but bignums, and now faster than compiled Guile on fixnums.
+- **Two faults in the harness, fixed (91b41b4), their cells measured again.** `sjscompiler` failed
+  under Gambit's compilers: Gambit 4.9.8's compiler has no `let-values` or `let*-values`, which the
+  compiler's Scheme has used since 143 and 150, so the Gambit glue (made by
+  `benchmarks/r7rs/sjscompiler/make.scm`) now gives both by `receive`. And at 03:35 macOS's nightly
+  clearing of its temporary directory emptied `main`'s copy, so seven programs under `main` failed to
+  load it; `benchmarks/lib/main_snapshot.js` now makes a copy afresh once it is a day old, its files
+  dated when made.
+- **Measured again besides**: `ctak`, which follows `slatex`'s load, within 3% of the first; Racket's
+  `deriv`, unsteady at four times its time, back to 2026-11-24's.
+- **Kawa's `sjscompiler` fails**, since 143: the JVM rejects Kawa's bytecode for `liveness.scm`'s
+  `fast-frames` at a closure in `transfer`'s `tail` case. Written without the closure Kawa runs it;
+  that is task 158, in the plan.
+
+The ROADMAP's compiler row now gives this stocktake's standings: faster than Gambit's JavaScript in
+every class under the tier, and per class against the interpreter `fixnum` 348x to `string` 4.1x.
+Code: the harness's two fixes; nothing under `src/`.
