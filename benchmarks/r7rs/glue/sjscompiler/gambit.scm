@@ -1,5 +1,5 @@
 ;;; gambit.scm -- what sjscompiler.scm needs that R7RS-small lacks, for
-;;; Gambit's interpreter and Gambit compiled to JavaScript: its own SRFI 1 and SRFI 13's string procedures, and SRFI 151's built in. It has no SRFI 152, and SRFI 13 has no string-contains-right, so that one is Scheme-JS's.
+;;; Gambit's interpreter and Gambit compiled to JavaScript: its own SRFI 1 and SRFI 13's string procedures, and SRFI 151's built in. It has no SRFI 152, and SRFI 13 has no string-contains-right, so that one is Scheme-JS's. Its compiler has no let-values or let*-values, so those are given by its receive.
 ;;;
 ;;; Made by benchmarks/r7rs/sjscompiler/make.scm, which says where each
 ;;; procedure comes from and why. The harness inserts it after the program's
@@ -7,6 +7,14 @@
 
 (import (only (srfi 1) cons* iota drop drop-right last fold append-map filter-map map-in-order filter remove find any every take-while delete delete-duplicates)
         (only (srfi 13) string-concatenate-reverse string-every string-join))
+(define-syntax let-values
+  (syntax-rules ()
+    ((_ ((formals expression)) body ...) (receive formals expression body ...))))
+(define-syntax let*-values
+  (syntax-rules ()
+    ((_ () body ...) (let () body ...))
+    ((_ ((formals expression) binding ...) body ...)
+     (receive formals expression (let*-values (binding ...) body ...)))))
 
 ;; string-contains-right string-concatenate:
 ;; Scheme-JS's, from src/extras/scheme/.

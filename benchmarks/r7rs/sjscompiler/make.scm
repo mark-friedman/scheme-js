@@ -485,6 +485,23 @@
 ;;  */
 (define (only-set library names) (string-append "(only " library " " (names-text names) ")"))
 
+;; Gambit's compiler, unlike its interpreter, has no `let-values` or
+;; `let*-values` (asked 2026-11-28, Gambit 4.9.8): it compiles either as a
+;; call to an unbound variable, which fails when it runs. Both are given here
+;; by its `receive`; `let-values` only with one binding, where it and
+;; `let*-values` agree, so that a use with more fails to expand rather than
+;; take `let*-values`'s scope.
+(define gambit-multiple-values
+  (string-append
+   "(define-syntax let-values\n"
+   "  (syntax-rules ()\n"
+   "    ((_ ((formals expression)) body ...) (receive formals expression body ...))))\n"
+   "(define-syntax let*-values\n"
+   "  (syntax-rules ()\n"
+   "    ((_ () body ...) (let () body ...))\n"
+   "    ((_ ((formals expression) binding ...) body ...)\n"
+   "     (receive formals expression (let*-values (binding ...) body ...)))))"))
+
 (define schemes
   `((scheme-js
      "Scheme-JS, in every configuration but main's interpreter: its own SRFI 1, 151 and 152"
@@ -503,18 +520,21 @@
     (gambit
      ,(string-append "Gambit's interpreter and Gambit compiled to JavaScript: its own SRFI 1 and SRFI 13's "
                      "string procedures, and SRFI 151's built in. It has no SRFI 152, and SRFI 13 has no "
-                     "string-contains-right, so that one is Scheme-JS's")
+                     "string-contains-right, so that one is Scheme-JS's. Its compiler has no let-values "
+                     "or let*-values, so those are given by its receive")
      (builtin ,@srfi-151-needed)
      (head ,(string-append "(import " (only-set "(srfi 1)" srfi-1-needed) "\n        "
-                           "(only (srfi 13) string-concatenate-reverse string-every string-join))"))
+                           "(only (srfi 13) string-concatenate-reverse string-every string-join))")
+           ,gambit-multiple-values)
      (supplies ,@srfi-1-needed string-concatenate-reverse string-every string-join)
      (reference))
     (gambit-c
      ,(string-append "Gambit compiled to C: what of SRFI 1 and 151 Gambit has built in, the rest Scheme-JS's. "
                      "Its executables, as the harness builds them, cannot load its SRFI libraries: one "
-                     "that imports one stops before it starts")
+                     "that imports one stops before it starts. Its compiler has no let-values or "
+                     "let*-values, so those are given by its receive")
      (builtin cons* drop filter fold iota last remove ,@srfi-151-needed)
-     (head)
+     (head ,gambit-multiple-values)
      (supplies)
      (reference))
     (racket

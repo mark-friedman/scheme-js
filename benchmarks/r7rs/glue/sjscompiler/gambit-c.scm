@@ -1,9 +1,18 @@
 ;;; gambit-c.scm -- what sjscompiler.scm needs that R7RS-small lacks, for
-;;; Gambit compiled to C: what of SRFI 1 and 151 Gambit has built in, the rest Scheme-JS's. Its executables, as the harness builds them, cannot load its SRFI libraries: one that imports one stops before it starts.
+;;; Gambit compiled to C: what of SRFI 1 and 151 Gambit has built in, the rest Scheme-JS's. Its executables, as the harness builds them, cannot load its SRFI libraries: one that imports one stops before it starts. Its compiler has no let-values or let*-values, so those are given by its receive.
 ;;;
 ;;; Made by benchmarks/r7rs/sjscompiler/make.scm, which says where each
 ;;; procedure comes from and why. The harness inserts it after the program's
 ;;; import declaration.
+
+(define-syntax let-values
+  (syntax-rules ()
+    ((_ ((formals expression)) body ...) (receive formals expression body ...))))
+(define-syntax let*-values
+  (syntax-rules ()
+    ((_ () body ...) (let () body ...))
+    ((_ ((formals expression) binding ...) body ...)
+     (receive formals expression (let*-values (binding ...) body ...)))))
 
 ;; drop-right append-map filter-map map-in-order find any every take-while delete delete-duplicates string-every string-contains-right string-concatenate string-concatenate-reverse string-join:
 ;; Scheme-JS's, from src/extras/scheme/.
