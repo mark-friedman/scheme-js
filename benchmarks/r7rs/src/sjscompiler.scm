@@ -3083,7 +3083,11 @@
                (bitwise-ior live (reads target) (reads (caddr st))))))
         ((eval raw) (bitwise-ior live (reads (cadr st))))
         ((return) (reads (cadr st)))
-        ((tail) (fold (lambda (arg set) (bitwise-ior set (reads arg))) (reads (cadr st)) (caddr st)))
+        ;; Without a closure: written as a fold over `(lambda (arg set) ...)`,
+        ;; Kawa 3.1.1, compiling the compiler as the benchmark `sjscompiler`,
+        ;; inlines the closure into `before`'s and emits bytecode the JVM
+        ;; rejects.
+        ((tail) (apply bitwise-ior (reads (cadr st)) (map reads (caddr st))))
         ((break) (cadr (label-of (cadr st) around)))
         ((continue) (cddr (label-of (cadr st) around)))
         ((if) (bitwise-ior (reads (cadr st))
