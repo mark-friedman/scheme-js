@@ -701,12 +701,6 @@
         (contains? counting "(typeof acc === 'number' && (acc | 0) === acc))) { break $leave"))
   (test "its arithmetic is JavaScript's, with no test" #t (contains? counting "= (i - (1));"))
   (test "and its comparisons" #t (contains? counting "= (i < (0));"))
-  ;; A comparison's value in the copy is a JavaScript boolean, which an `if`
-  ;; tests as it is: JavaScriptCore did not fuse the comparison with a test of
-  ;; it against `false`, and ran `sum` in benchmarks/r7rs/src 2.3 times as
-  ;; long as with the plain test.
-  (test "an if tests a comparison's value as it is" '(#t #f)
-        (list (contains? counting "if ($u0) {") (contains? counting "if ($u0 !== false)")))
   ;; Each in a statement of its own, where a debugger stepping through the
   ;; copy stops as it does in the ordinary loop (tests/devtools/stepping_tests.js).
   (test "returning from inside the loop, as the ordinary loop does" #t

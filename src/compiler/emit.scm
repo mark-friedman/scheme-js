@@ -710,8 +710,7 @@
 ;;  */
 (define (statement-lines form st)
   (let ((lines (if (eq? (car st) 'if)
-                   (list (spanned (string-append "if (" (expr->string (cadr st))
-                                                 (if (boolean-test? form (cadr st)) ") {" " !== false) {"))
+                   (list (spanned (string-append "if (" (expr->string (cadr st)) " !== false) {")
                                   (statement-span st))
                          (vector "  " (append-map (lambda (s) (statement-lines form s)) (caddr st)))
                          "} else {"
@@ -720,23 +719,6 @@
                    (list (spanned (render-statement form st) (statement-span st)))))
         (scope (statement-scope st)))
     (if scope (list (make-scoped-items scope lines)) lines)))
-
-;; /**
-;;  * Whether an `if`'s test is a temporary the copy of a loop gave an inlined
-;;  * comparison's value (`emit-inline!`): a JavaScript boolean, which the `if`
-;;  * tests as it is rather than against `false`. They mean the same, since a
-;;  * Scheme boolean is JavaScript's, but JavaScriptCore did not fuse a
-;;  * comparison with a test of it against `false`, and ran the loop of `sum`
-;;  * in benchmarks/r7rs/src 2.3 times as long so; V8 runs both alike.
-;;  * Another expansion's value may not be a boolean: one guarded on its
-;;  * primitive's binding calls whatever the name is bound to when it is not.
-;;  * @param {form} form - The emission.
-;;  * @param {list} test - The test's expression.
-;;  * @returns {boolean}
-;;  */
-(define (boolean-test? form test)
-  (and (pair? test) (null? (cdr test)) (symbol? (car test))
-       (memq (car test) (form-booleans form)) #t))
 
 ;; /**
 ;;  * A line, with its span if it has one.
@@ -1098,7 +1080,7 @@
 (define-record-type form
   (make-form name ir unit mode path counter labels loops loop-targets declared
              out blocks block-count current sites frames depth span placing scope lazy-rest unshared doubles
-             smalls reals booleans exit)
+             smalls reals exit)
   form?
   (name form-name)
   (ir form-ir)
@@ -1125,7 +1107,6 @@
   (doubles form-doubles set-form-doubles!)
   (smalls form-smalls set-form-smalls!)
   (reals form-reals set-form-reals!)
-  (booleans form-booleans set-form-booleans!)
   (exit form-exit set-form-exit!))
 
 ;; /**
@@ -1139,7 +1120,7 @@
 ;;  */
 (define (new-form name ir u mode path)
   (make-form name ir u mode path 0 0 #f '() '() '() '() 1 0 '() '() #f #f #f #f
-             (and (eq? mode 'fast) (lazy-rest ir (unit-plan u))) 0 '() '() '() '() #f))
+             (and (eq? mode 'fast) (lazy-rest ir (unit-plan u))) 0 '() '() '() #f))
 
 (define (twin? form) (eq? (form-mode form) 'twin))
 
@@ -1661,10 +1642,6 @@
              => (lambda (expression)
                   (let ((result (temp! form)))
                     (emit! form (list 'assign (js result) expression))
-                    ;; A comparison's value here is a JavaScript boolean,
-                    ;; which an `if` tests as it is (`statement-lines`).
-                    (if (memq (inlined-operator form node) '(< > <= >= =))
-                        (set-form-booleans! form (cons result (form-booleans form))))
                     (js result))))
             (else #f))
       (emit-rest-view! form node)
