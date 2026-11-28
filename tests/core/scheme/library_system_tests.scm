@@ -290,6 +290,31 @@
     (interpret-compiled-over! registry debugged #f program)
     (test "and none once it is not debugged" '(g-compiled compiled) (list (g) (f)))))
 
+(test-group "library system - the system's own closures, opened to a program's debugger"
+  ;; A registry standing for the compiler's, a tool's own, whose library's
+  ;; closure is recorded in it; and a program debugged in another registry.
+  (define programs (make-library-registry #f #f '()))
+  (define tools (make-library-registry #f #f '()))
+  (define debugged (make-debugged-programs))
+  (define program (%make-library-environment (interaction-environment) '("test" "program")))
+  (define tool (%make-library-environment (interaction-environment) '("test" "tool")))
+  (define t (lambda () 't-interpreted))
+  (define t-compiled (lambda () 't-compiled))
+  (%run-compiled! t t-compiled)
+  (record-compiled-over! tools debugged (list (cons t t-compiled)) tool)
+  (test "the system is closed to the programs' debuggers at first" #f (system-open-to-debugger? debugged))
+  (interpret-compiled-over! programs debugged #t program)
+  (test "and a tool's own closures run compiled while a program is debugged" 't-compiled (t))
+  (interpret-compiled-over! programs debugged #f program)
+  (open-system-to-debugger! debugged)
+  (test "opened, it says so" #t (system-open-to-debugger? debugged))
+  (open-registry-to-debugger! debugged tools)
+  (interpret-compiled-over! programs debugged (lambda (closure) (eq? closure t)) program)
+  (test "a registry opened to the debugger has the closures it chooses run as themselves"
+        't-interpreted (t))
+  (interpret-compiled-over! programs debugged #f program)
+  (test "and compiled again once the program is not debugged" 't-compiled (t)))
+
 (test-group "library system - the files a load would read"
   ;; A loader that has at hand only the files named, of the test files, and
   ;; answers #f for any other, as one waiting for a fetch does; the

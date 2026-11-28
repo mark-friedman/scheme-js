@@ -223,6 +223,11 @@ const hostProcedures = {
   // Whether an interpreter is running a program under a debugger.
   'debugging?': (interpreter) => interpreter.debugging === true,
 
+  // Whether its debugger runs every closure run compiled as itself, as it does
+  // while it steps or the program is paused; with only breakpoints set, it
+  // runs only those holding one so (`interpretForDebugger`).
+  'interpreting-everything?': (interpreter) => interpreter.debugCell.which === true,
+
   // How many more calls a closure waits before the interpreter tells the tier
   // it is due; 0 for none. Kept on the closure, which the interpreter counts
   // down as it applies it.

@@ -85,7 +85,7 @@
 import { createInterpreter } from '../core/interpreter/index.js';
 import { analyze } from '../core/interpreter/expand.js';
 import { loadLibrarySync } from '../core/interpreter/library_loader.js';
-import { withPrivateLibraries, getLibraryEnv } from '../core/interpreter/library_registry.js';
+import { withPrivateLibraries, getLibraryEnv, systemOpenToDebugger } from '../core/interpreter/library_registry.js';
 import { BUNDLED_SOURCES } from '../packaging/bundled_libraries.js';
 import { COMPILER_SOURCES } from '../packaging/compiler_sources.js';
 import prebuiltLibraries from '../packaging/compiled_libraries.js';
@@ -169,19 +169,32 @@ function bootstrap() {
  * are known to the expander only then, so a form expanded in the compiler's
  * environment afterwards finds none of the compiler library's keywords. For
  * the compiler's Scheme tests, which run in its environment.
+ *
+ * With the system open to the program's debugger (`openSystemToDebugger`),
+ * the compiler's library, and those it imports, load from their source, as
+ * the registry's own, their tables installed over the closures they made;
+ * the registry's closures run compiled are switched by the program's
+ * debugger; and the compiler's interpreter joins the run in progress, as the
+ * library system's seed's does, so that a closure of the compiler the
+ * debugger runs as itself runs in the program's run, where it can pause.
+ * The tier then has its hooks applied by the program's interpreter
+ * (`attachTier`), which puts the compiler's calls in that run.
  * @param {function({interpreter: Object, env: Object, exports: Map<string, Function>}): *} fn -
  *   What to run.
  * @returns {*} What `fn` returned.
  */
 export function withCompilerLibrary(fn) {
   const tables = { ...prebuiltLibraries, ...prebuiltCompiler };
+  const open = systemOpenToDebugger();
   return withPrivateLibraries({
     resolver: resolve,
     hook: (name, env) => installLibraryTable(tables, name, env, compilerSourceOf),
-    restorer: libraryRestorer(tables),
-    share: true
+    restorer: open ? null : libraryRestorer(tables),
+    share: true,
+    debuggable: open
   }, () => {
     const { interpreter, env } = createInterpreter();
+    interpreter.joinsRunInProgress = open;
     registerCompilerHost(env);
     const exports = loadLibrarySync(COMPILER_LIBRARY, analyze, interpreter, env);
     return fn({ interpreter, env: getLibraryEnv(COMPILER_LIBRARY), exports });

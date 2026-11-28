@@ -12,7 +12,7 @@ const __dirname = dirname(__filename);
 
 import { createInterpreter } from './src/core/interpreter/index.js';
 import { setFileResolver, setLibraryLoadHook, setLibraryRestorer, programEnvironment, runProgramForm, loadLibrarySync } from './src/core/interpreter/library_loader.js';
-import { libraryNameToKey } from './src/core/interpreter/library_registry.js';
+import { libraryNameToKey, openSystemToDebugger } from './src/core/interpreter/library_registry.js';
 import { installLibraryTable, libraryRestorer } from './src/compiler/prebuilt.js';
 import { attachTier } from './src/compiler/tiering.js';
 import prebuiltLibraries from './src/packaging/compiled_libraries.js';
@@ -132,9 +132,12 @@ function besideLibrary(parts, library, searchDirs) {
  * compiled code installed as each loads, as a browser page installs it.
  * @param {Array<string>} [includeDirs=[]] - Directories a library is looked
  *   for in before any other, as `-I` names them.
+ * @param {Object} [options]
+ * @param {boolean} [options.debugSystem=false] - Open the system's own Scheme
+ *   to the program's debugger, as `--debug-system` asks.
  * @returns {Promise<{interpreter: Object, env: Object}>}
  */
-async function bootstrapInterpreter(includeDirs = []) {
+async function bootstrapInterpreter(includeDirs = [], { debugSystem = false } = {}) {
     const { interpreter, env } = createInterpreter();
 
     // What a program that imports the compiler's library needs that no
@@ -147,8 +150,13 @@ async function bootstrapInterpreter(includeDirs = []) {
     // running, and what the table holds for whatever its other forms made is
     // installed as it loads. A table whose sources no longer match the files,
     // as after editing one without rebuilding, leaves that library to load
-    // from source, interpreted.
-    setLibraryRestorer(libraryRestorer(TABLES));
+    // from source, interpreted. With the system open to the program's
+    // debugger, each loads from its source instead, as the program's own, and
+    // its table is installed over the closures the source made, which run
+    // compiled until the debugger asks for them (docs/debugging_system_scheme_2026-11-27.md);
+    // the compiler is loaded so too, when the tier starts it.
+    if (debugSystem) openSystemToDebugger();
+    else setLibraryRestorer(libraryRestorer(TABLES));
     setLibraryLoadHook((libraryName, libraryEnv) => {
         if (libraryEnv) installLibraryTable(TABLES, libraryName, libraryEnv, shippedSource);
     });
@@ -292,10 +300,13 @@ async function startRepl() {
     // when Node's inspector is on unless `--no-devtools` says otherwise:
     // DevTools steps only into compiled code, and the tier compiles a
     // procedure only at its second call (src/compiler/tier.scm).
+    // `--debug-system` opens the system's own Scheme -- the shipped libraries
+    // and the compiler -- to the program's debugger: a breakpoint in one of
+    // their files fires, and a step enters them.
     const options = process.argv.slice(2);
     const includeDirs = [];
     const args = [];
-    const flags = ['--no-compile', '--devtools', '--no-devtools'];
+    const flags = ['--no-compile', '--devtools', '--no-devtools', '--debug-system'];
     for (let i = 0; i < options.length; i++) {
         if (options[i] === '-I' && i + 1 < options.length) includeDirs.push(path.resolve(options[++i]));
         else if (!flags.includes(options[i])) args.push(options[i]);
@@ -305,7 +316,8 @@ async function startRepl() {
 
     if (args[0] === '--build') return buildAhead(args, includeDirs);
 
-    const { interpreter, env } = await bootstrapInterpreter(includeDirs);
+    const { interpreter, env } = await bootstrapInterpreter(includeDirs,
+        { debugSystem: options.includes('--debug-system') });
     if (compile) attachTier(interpreter, env, { isPrebuilt, eager: forDevTools });
     // DevTools attached to Node draws Scheme's values as Scheme, as on a page
     // (src/extras/scheme/devtools.scm): registered when it can attach, since

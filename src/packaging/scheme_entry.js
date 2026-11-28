@@ -2,6 +2,7 @@ import { createInterpreter } from '../core/interpreter/index.js';
 import { parse } from '../core/interpreter/reader.js';
 import { analyze } from '../core/interpreter/expand.js';
 import { setFileResolver, setLibraryLoadHook, setLibraryRestorer, programEnvironment, runProgramForm, loadLibrarySync } from '../core/interpreter/library_loader.js';
+import { openSystemToDebugger } from '../core/interpreter/library_registry.js';
 import { callSchemeProcedure } from '../core/interpreter/values.js';
 import { intern } from '../core/interpreter/symbol.js';
 import { BUNDLED_SOURCES } from './bundled_libraries.js';
@@ -65,8 +66,17 @@ export const libraryInstallation = new Map();
 
 // Each shipped library is restored from its table: its procedures bound from
 // their compiled code, its other forms -- macros, records, values -- run, and
-// its source never read but to check the table was built from it.
-setLibraryRestorer(libraryRestorer(prebuiltLibraries));
+// its source never read but to check the table was built from it. With
+// `scheme-debug-system` in the page's URL, the system's own Scheme -- the
+// shipped libraries and the compiler -- is open to the page's debugger, as the
+// CLI's `--debug-system` opens it: each library loads from its source instead,
+// its table installed over the closures it made, which run compiled until the
+// debugger asks for them (docs/debugging_system_scheme_2026-11-27.md).
+if (typeof location !== 'undefined' && new URLSearchParams(location.search).has('scheme-debug-system')) {
+  openSystemToDebugger();
+} else {
+  setLibraryRestorer(libraryRestorer(prebuiltLibraries));
+}
 
 /**
  * The compiler, once `loadCompiler` has loaded it.

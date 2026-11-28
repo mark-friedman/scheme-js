@@ -4587,3 +4587,24 @@ when V8 and the tier each get there (`benchmarks/results/tier-feedback-2026-11-2
 *Consequence:* no change; a stable raw entry would cost every call an indirection for one program's
 occasional slow process. A program whose cell is the median of a few processes in two states can
 read either; such a cell is compared by its samples, not its median.
+
+---
+
+**R181. Nothing the tier compiled while a program was being debugged could stay compiled, so it
+compiled nothing then: false since the debugger chose closures by breakpoint.**
+
+`compiler_design.md` gave the tier's rule as "Nothing is compiled while the program is being
+debugged, since it would be switched straight back", and `tier.scm` waited whenever the
+interpreter said it was being debugged. That was true while debugging switched every closure run
+compiled back to itself. Since the debugger runs as themselves only the closures holding a
+breakpoint while only breakpoints are set (`debugger-interpretation` in
+`src/core/scheme/debugger.scm`), a procedure compiled then that holds none stays compiled, and one
+that holds one is switched back as it is recorded (`record-compiled-over!` in
+`library_system.scm`), so its breakpoint still fires. Met building 62, where a breakpoint in the
+compiler's `driver.scm` could never fire during a tier compile, because setting it stopped the tier
+compiling.
+
+*Consequence:* the tier waits only while the debugger runs every closure as itself -- a step in
+progress, or paused (`interpreting-everything?`); a top-level form, which has no closure to go back
+to, still waits whenever the program is being debugged. A program debugged with breakpoints now runs
+its other procedures compiled, as it would undebugged.

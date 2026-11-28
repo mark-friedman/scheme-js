@@ -13,6 +13,7 @@
 
 import { compilerExports } from './lowering.js';
 import { callSchemeProcedure } from '../core/interpreter/values.js';
+import { systemOpenToDebugger } from '../core/interpreter/library_registry.js';
 
 /**
  * Attaches a compiler tier to a program's interpreter, so that the program's
@@ -40,9 +41,12 @@ import { callSchemeProcedure } from '../core/interpreter/values.js';
 export function attachTier(interpreter, env, options = {}) {
   const compiler = compilerExports();
   if (compiler === null) return null;
+  // With the system's own Scheme open to the program's debugger, the
+  // interpreter applies the tier's hooks in the program's run, where the
+  // debugger can pause the compiler's code beneath them (src/compiler/lowering.js).
   const tier = callSchemeProcedure(compiler.get('make-tier'),
     [interpreter, env, options.isPrebuilt ?? (() => false), options.declineCaptures === true, new Map(),
-      options.eager === true]);
+      options.eager === true, systemOpenToDebugger()]);
   if (tier === false) return null;
   interpreter.tier = tier;
   return tier;

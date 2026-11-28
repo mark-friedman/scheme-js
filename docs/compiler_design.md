@@ -1376,8 +1376,12 @@ compiled as a thunk, the procedures it made and kept would have no closure to go
 procedures it binds are compiled when bound instead. A loop's thunk keeps that limitation for any
 procedure the loop makes and stores, and compiling everything for DevTools sets it aside.
 
-**When not.** Nothing is compiled while the program is being debugged, since it would be switched
-straight back; a procedure due meanwhile is compiled on its first call after. Nor while a library is
+**When not.** No procedure is compiled while the debugger runs every closure as itself -- a step in
+progress, or the program paused -- since it would be switched straight back; a procedure due
+meanwhile is compiled on its first call after. With only breakpoints set the tier compiles: one that
+holds a breakpoint is switched back to its closure as it is recorded, and the rest run compiled, as
+the debugger has the others (R181). A top-level form, which has no closure to go back to, is not
+compiled while the program is being debugged at all. Nor while a library is
 loading: the compiler is Scheme, and running it defines things, which inside a library's body would
 be registered with the scopes that library's macros resolve their free identifiers through. A
 library's procedures wait for calls once it has loaded, however they loop: ten, since most of what a
@@ -1479,6 +1483,25 @@ runs in 0.15 s with only that procedure switched, where switching the whole prog
   it is not a step the debugger stops at, so it is not taken again. A nested run that JavaScript
   other than compiled code started -- a callback the host calls -- cannot move what is beneath it,
   and a breakpoint there stops the program once that JavaScript returns, as without compiled code.
+
+- **The system's own Scheme, opened to it.** Restored from its tables, a shipped library has no
+  closures, and the compiler runs in a registry and on an interpreter of its own, its hooks called
+  directly by the evaluator: none of it stops at a breakpoint or takes a step. With the system open
+  to the debugger -- `--debug-system` in the CLI, `scheme-debug-system` in a page's URL, chosen as the
+  process starts -- each shipped library loads from its source, the registry's own, its table
+  installed over the closures it made, which run compiled until the debugger asks for them, as a
+  program's do. The compiler loads so too, in its own registry, which is opened to the program's
+  debugger (`open-registry-to-debugger!` in `library_system.scm`) so that its closures are switched
+  with the program's; its interpreter joins the run in progress, as the library system's seed's does,
+  so that a closure of the compiler running as itself runs in the program's run; and the evaluator
+  applies the tier's `bound` and `due` in that run, as it applies any procedure
+  (`applied-in-program` in `tier.scm`), where a direct call would be a nested run that cannot wait
+  (R95). A breakpoint in `list.scm` fires and a step enters `map`; one in `driver.scm` fires while the
+  tier compiles a program's procedure, and the compile finishes when the program resumes. The
+  library system, the reader and the expander are not opened yet: something compiled has to read
+  every other library's source, so they would be made a second time from theirs. The debugger's own
+  Scheme never is, so that stepping never enters the code that steps. A one-line program starts in
+  0.50 s in the mode, against 0.25 s.
 
 | Context | Interpreted code | Compiled code |
 |---|---|---|

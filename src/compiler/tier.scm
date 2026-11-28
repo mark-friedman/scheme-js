@@ -151,10 +151,15 @@
 ;;  *   `unnamed-calls-before-compiling` as the tier was made.
 ;;  * @property {object} unnamed-compiles - How many closures of each lambda
 ;;  *   with no name of the tier's it has compiled, by the lambda's body.
+;;  * @property {boolean} applied-in-program - Whether the interpreter applies
+;;  *   `bound` and `due` in the program's run, as it applies any procedure,
+;;  *   rather than calling them on the compiler's interpreter: with the
+;;  *   system's own Scheme open to the program's debugger, so that the
+;;  *   compiler's code beneath them runs where the debugger can pause it.
 ;;  */
 (define-record-type tier
   (make-tier-record interpreter env prebuilt? decline-captures? waiting outcomes expressions
-                    eager bound due form closure-calls unnamed-compiles)
+                    eager bound due form closure-calls unnamed-compiles applied-in-program)
   tier?
   (interpreter tier-interpreter)
   (env tier-env)
@@ -168,7 +173,8 @@
   (due tier-due-hook)
   (form tier-form-hook)
   (closure-calls tier-closure-calls)
-  (unnamed-compiles tier-unnamed-compiles))
+  (unnamed-compiles tier-unnamed-compiles)
+  (applied-in-program tier-applied-in-program?))
 
 ;; /**
 ;;  * Makes a program's tier, and takes on the procedures the program has
@@ -180,17 +186,18 @@
 ;;  * @param {object} outcomes - As for the record.
 ;;  * @param {boolean} eager? - Whether to compile every procedure as it is
 ;;  *   bound, as for the record.
+;;  * @param {boolean} applied-in-program? - As for the record.
 ;;  * @returns {tier|boolean} The tier, or #f if code cannot be generated here --
 ;;  *   a Content-Security-Policy forbids it -- and the program runs interpreted.
 ;;  */
-(define (make-tier interpreter env prebuilt? decline-captures? outcomes eager?)
+(define (make-tier interpreter env prebuilt? decline-captures? outcomes eager? applied-in-program?)
   (and (code-generation-allowed?)
        (letrec ((tier (make-tier-record
                        interpreter env prebuilt? decline-captures? (make-weak-table) outcomes 0 eager?
                        (lambda (name closure env) (tier-bound! tier name closure env))
                        (lambda (closure) (tier-due! tier closure))
                        (lambda (node env) (tier-top-level-procedure tier node env))
-                       unnamed-calls-before-compiling (make-weak-table))))
+                       unnamed-calls-before-compiling (make-weak-table) applied-in-program?)))
          (for-each (lambda (binding)
                      (let ((value (cdr binding)))
                        (if (and (interpreted-closure? value) (programs-own? value env))
@@ -240,13 +247,18 @@
              (and library (not ((tier-prebuilt-test tier) library)))))))
 
 ;; /**
-;;  * Whether compiling must wait: while the program is being debugged, or a
-;;  * library is being loaded.
+;;  * Whether compiling a procedure must wait: while the program's debugger runs
+;;  * every closure as itself -- a step in progress, or paused -- since one
+;;  * compiled then would run as itself straight away; or while a library is
+;;  * being loaded. With only breakpoints set, one compiled that holds a
+;;  * breakpoint runs as itself as it is recorded (`record-compiled-over!` in
+;;  * library_system.scm), and the rest run compiled, as the debugger has the
+;;  * others.
 ;;  * @param {tier} tier - The tier.
 ;;  * @returns {boolean}
 ;;  */
 (define (tier-deferring? tier)
-  (or (debugging? (tier-interpreter tier)) (library-loading?)))
+  (or (interpreting-everything? (tier-interpreter tier)) (library-loading?)))
 
 ;; /**
 ;;  * A closure has been bound to a top-level name: compiled now if its body
@@ -261,7 +273,7 @@
 (define (tier-bound! tier name closure env)
   (when (tier-manages? tier env)
     (weak-table-set! (tier-waiting tier) closure (cons name env))
-    (cond ((debugging? (tier-interpreter tier)) (wait-calls! closure 1))
+    (cond ((interpreting-everything? (tier-interpreter tier)) (wait-calls! closure 1))
           ((library-loading?)
            (wait-calls! closure (if (tier-eager? tier) 1 library-calls-before-compiling)))
           ((or (tier-eager? tier) (compiled-when-bound? (closure-body closure)))
@@ -393,6 +405,10 @@
 ;;  * such code makes is given a way back to an interpreted closure
 ;;  * (`way-back` in emit.scm), so the REPL's debugger can still pause in it.
 ;;  *
+;;  * Nothing is compiled while the program is being debugged at all, a
+;;  * breakpoint set or not: a form compiled has no closure to run as while
+;;  * the debugger stops in it.
+;;  *
 ;;  * @param {tier} tier - The tier.
 ;;  * @param {object} node - The analyzed form.
 ;;  * @param {object} env - The environment it is to run in.
@@ -400,7 +416,8 @@
 ;;  */
 (define (tier-top-level-procedure tier node env)
   (and (program-environment? tier env)
-       (not (tier-deferring? tier))
+       (not (debugging? (tier-interpreter tier)))
+       (not (library-loading?))
        (let* ((form (ast->scheme node))
               (outcome
                 (cond ((defines-at-top-level? form)

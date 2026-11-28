@@ -9,6 +9,7 @@ This manual describes how to use the interactive debugging tools available in Sc
 4. [Inspecting State](#inspecting-state)
 5. [Stepping and Resumption](#stepping-and-resumption)
 6. [Breakpoints](#breakpoints)
+7. [Debugging the System's Own Scheme](#debugging-the-systems-own-scheme)
 
 ---
 
@@ -118,3 +119,37 @@ Example:
 > :break main.scm 15
 ;; Breakpoint 1 set at main.scm:15
 ```
+
+---
+
+## Debugging the System's Own Scheme
+
+The shipped libraries -- `(scheme base)`, the SRFIs -- and the compiler are Scheme too, but they are
+restored from their prebuilt compiled code, with nothing for the debugger to stop at: a breakpoint
+in one of their files is reported as inside a compiled procedure and never fires, and a step passes
+over a call into them. To work on them, open them to the debugger as the system starts:
+
+- **Node.js REPL**: `node repl.js --debug-system`.
+- **Browser**: add `scheme-debug-system` to the page's URL, `page.html?scheme-debug-system`, or
+  `web/index.html?scheme-debug-system` for the Browser REPL.
+
+Each library then loads from its source, its compiled code installed over what the source made, so
+it runs compiled until the debugger needs it to stop. A breakpoint is set in one of its files by the
+name the library includes it under, and a step goes into it like any other code:
+
+```scheme
+> :debug on
+> :break list.scm 38
+;; Breakpoint bp-1 set at list.scm:38
+> (map (lambda (x) (* x 2)) (list 1))
+;; Paused: breakpoint bp-1 hit at list.scm:38
+```
+
+The compiler is opened too. A breakpoint in one of its files -- `driver.scm`, `emit.scm`, `tier.scm` --
+fires when it compiles one of the program's procedures, which it does at the procedure's second call,
+or as it is defined if it loops. Resumed, the compile finishes and the program goes on, compiled.
+
+Starting so takes longer, about half a second for the CLI against a quarter, since every library is
+read and run from its source. The library system, the reader and the macro expander stay closed for
+now, as does the debugger itself, which a step never enters.
+

@@ -1,7 +1,7 @@
 import { createInterpreter } from '../src/core/interpreter/index.js';
 import { setupRepl } from './repl.js';
 import { setFileResolver, setLibraryLoadHook, setLibraryRestorer, loadLibrary } from '../src/core/interpreter/library_loader.js';
-import { libraryNameToKey } from '../src/core/interpreter/library_registry.js';
+import { libraryNameToKey, openSystemToDebugger } from '../src/core/interpreter/library_registry.js';
 import { installLibraryTable, libraryRestorer } from '../src/compiler/prebuilt.js';
 import { attachTier } from '../src/compiler/tiering.js';
 import prebuiltLibraries from '../src/packaging/compiled_libraries.js';
@@ -33,8 +33,12 @@ import {
     // Each shipped library is restored from its prebuilt table, and the rest
     // of its prebuilt code installed as it loads, as the bundle does, checked
     // against the files actually fetched: one edited since the last build
-    // leaves its library to load from source, interpreted.
-    setLibraryRestorer(libraryRestorer(prebuiltLibraries));
+    // leaves its library to load from source, interpreted. With
+    // `scheme-debug-system` in the page's URL, the system's own Scheme is open
+    // to the debugger, as the CLI's `--debug-system` opens it: each library
+    // loads from its source, its table installed over the closures it made.
+    if (new URLSearchParams(location.search).has('scheme-debug-system')) openSystemToDebugger();
+    else setLibraryRestorer(libraryRestorer(prebuiltLibraries));
     const fetched = new Map();
     setLibraryLoadHook((libraryName, libraryEnv) => {
         if (libraryEnv) installLibraryTable(prebuiltLibraries, libraryName, libraryEnv, (file) => fetched.get(file));

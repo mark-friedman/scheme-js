@@ -1121,16 +1121,58 @@
 ;; registry made for a while takes its records with it.
 ;;
 ;; Which programs are being debugged, in which registry and which of their
-;; closures run as themselves, the host keeps in an `eq` store from each
-;; program's global environment to a pair of the registry and the choice
-;; (`make-debugged-programs`), one for the process.
+;; closures run as themselves, the host keeps in a record, one for the process
+;; (`make-debugged-programs`). It holds too whether the system's own Scheme --
+;; the shipped libraries, the compiler -- is open to the programs' debuggers,
+;; chosen as the process starts (docs/debugging_system_scheme_2026-11-27.md),
+;; and, when it is, the registries of the system's own tools whose closures a
+;; program's debugger switches with the program's: the compiler's.
 
 ;; /**
-;;  * An empty store of the programs being debugged.
-;;  * @returns {object}
+;;  * The programs being debugged, and what of the system is open to their
+;;  * debuggers.
+;;  * @property {object} programs - An `eq` store from each program's global
+;;  *   environment to a pair of the registry it is debugged in and its
+;;  *   debugger's choice.
+;;  * @property {boolean} open? - Whether the system's own Scheme is open to
+;;  *   the programs' debuggers.
+;;  * @property {list} tools - The registries of the system's own tools whose
+;;  *   closures are switched with each program's.
+;;  */
+(define-record-type debugged-programs
+  (make-debugged-record programs open? tools)
+  debugged-programs?
+  (programs debugged-store)
+  (open? system-open-to-debugger? set-system-open-to-debugger!)
+  (tools debugged-tools set-debugged-tools!))
+
+;; /**
+;;  * An empty record of the programs being debugged, with the system closed to
+;;  * their debuggers.
+;;  * @returns {debugged-programs}
 ;;  */
 (define (make-debugged-programs)
-  (%make-hash-store 'eq))
+  (make-debugged-record (%make-hash-store 'eq) #f '()))
+
+;; /**
+;;  * Opens the system's own Scheme to the programs' debuggers, for the rest of
+;;  * the process: what loads it then reads it from its source, so that it has
+;;  * closures and spans to stop at.
+;;  * @param {debugged-programs} debugged - The programs being debugged.
+;;  */
+(define (open-system-to-debugger! debugged)
+  (set-system-open-to-debugger! debugged #t))
+
+;; /**
+;;  * Has a tool's registry switched with every program's: the closures run
+;;  * compiled that it records, its libraries', run as themselves when a
+;;  * program's debugger chooses them, as the libraries of the program's own
+;;  * registry do.
+;;  * @param {debugged-programs} debugged - The programs being debugged.
+;;  * @param {library-registry} registry - The tool's registry.
+;;  */
+(define (open-registry-to-debugger! debugged registry)
+  (set-debugged-tools! debugged (cons registry (debugged-tools debugged))))
 
 ;; /**
 ;;  * Records closures just made to run compiled, so a debugger can run them as
@@ -1144,17 +1186,18 @@
 ;;  * program is being debugged is switched when the program next runs
 ;;  * (`interpret-compiled-over!`).
 ;;  * A tool's own closures -- the compiler's, in its own registry -- are
-;;  * recorded too, and never switched: switching reaches only the records of
-;;  * the registry it is made in.
+;;  * recorded too, and switched only if the tool's registry is opened to the
+;;  * programs' debuggers (`open-registry-to-debugger!`): switching reaches the
+;;  * records of the registry it is made in, and of those.
 ;;  * @param {library-registry} registry - The registry current now.
-;;  * @param {object} debugged - The programs being debugged.
+;;  * @param {debugged-programs} debugged - The programs being debugged.
 ;;  * @param {list} compiled - Each `(closure . procedure)`: a closure run
 ;;  *   compiled, and the procedure it runs as.
 ;;  * @param {object} env - The environment they were compiled in.
 ;;  */
 (define (record-compiled-over! registry debugged compiled env)
   (let ((records (registry-compiled-over registry))
-        (debugging (%hash-store-ref debugged env #f)))
+        (debugging (%hash-store-ref (debugged-store debugged) env #f)))
     (for-each (lambda (pair) (%hash-store-set! records (car pair) (cons (cdr pair) env))) compiled)
     (if debugging
         (for-each (lambda (pair)
@@ -1179,11 +1222,12 @@
 
 ;; /**
 ;;  * Runs the recorded closures of one program, and of the registry's
-;;  * libraries, that its debugger chooses as themselves while the program is
-;;  * debugged, the others compiled, and every one compiled again once it is
-;;  * not. The libraries' are the registry's other programs' too, so they are
-;;  * compiled again only once none of those is being debugged; other programs'
-;;  * own are left as they are.
+;;  * libraries and the tools' opened to the debugger, that its debugger
+;;  * chooses as themselves while the program is debugged, the others
+;;  * compiled, and every one compiled again once it is not. The libraries' are
+;;  * the registry's other programs' too, so they are compiled again only once
+;;  * none of those is being debugged; other programs' own are left as they
+;;  * are.
 ;;  *
 ;;  * Switching again is harmless, and catches what was compiled since.
 ;;  * Whatever holds a closure, a name or a program's data, holds the object
@@ -1191,32 +1235,49 @@
 ;;  * next call on.
 ;;  * @param {library-registry} registry - The registry current now, which a
 ;;  *   program starting to be debugged is debugged in.
-;;  * @param {object} debugged - The programs being debugged.
+;;  * @param {debugged-programs} debugged - The programs being debugged.
 ;;  * @param {boolean|procedure} which - Which closures run as themselves: #t
 ;;  *   every one, #f none -- the program is not being debugged -- or a
 ;;  *   procedure saying of a closure whether it does.
 ;;  * @param {object} program - The program's global environment.
 ;;  */
 (define (interpret-compiled-over! registry debugged which program)
-  (let* ((debugging? (not (eq? which #f)))
-         (before (%hash-store-ref debugged program #f))
+  (let* ((store (debugged-store debugged))
+         (debugging? (not (eq? which #f)))
+         (before (%hash-store-ref store program #f))
          (in (if debugging? registry (and before (car before)))))
     (when in
       (if debugging?
-          (%hash-store-set! debugged program (cons in which))
-          (%hash-store-delete! debugged program))
-      (let ((libraries-too? (or debugging? (not (memq in (map car (%hash-store-values debugged)))))))
-        (for-each (lambda (closure record)
-                    (let ((env (cdr record)))
-                      ;; A library's environment has a scope of its own; a
-                      ;; program's is the top level's, 0.
-                      (when (or (eq? env program)
-                                (and libraries-too? (not (zero? (%environment-scope env)))))
-                        (if (and debugging? (chosen? which closure))
-                            (%run-interpreted! closure)
-                            (%run-compiled! closure (car record))))))
-                  (%hash-store-keys (registry-compiled-over in))
-                  (%hash-store-values (registry-compiled-over in)))))))
+          (%hash-store-set! store program (cons in which))
+          (%hash-store-delete! store program))
+      (let ((libraries-too? (or debugging? (not (memq in (map car (%hash-store-values store)))))))
+        (for-each (lambda (records)
+                    (switch-recorded! records program libraries-too? (and debugging? which)))
+                  (cons (registry-compiled-over in) (map registry-compiled-over (debugged-tools debugged))))))))
+
+;; /**
+;;  * Runs the closures one store records as themselves or compiled, for one
+;;  * program's debugger: the program's own, and, if `libraries-too?`, those of
+;;  * libraries, each as themselves if the debugger chooses it, and compiled
+;;  * otherwise.
+;;  * @param {object} records - The store: each closure to its compiled
+;;  *   procedure and the environment it was compiled in.
+;;  * @param {object} program - The program's global environment.
+;;  * @param {boolean} libraries-too? - Whether libraries' closures are switched.
+;;  * @param {boolean|procedure} which - The debugger's choice, or #f for none.
+;;  */
+(define (switch-recorded! records program libraries-too? which)
+  (for-each (lambda (closure record)
+              (let ((env (cdr record)))
+                ;; A library's environment has a scope of its own; a
+                ;; program's is the top level's, 0.
+                (when (or (eq? env program)
+                          (and libraries-too? (not (zero? (%environment-scope env)))))
+                  (if (chosen? which closure)
+                      (%run-interpreted! closure)
+                      (%run-compiled! closure (car record))))))
+            (%hash-store-keys records)
+            (%hash-store-values records)))
 
 ;; /**
 ;;  * Runs one closure as itself again, for good: for a procedure whose saved
@@ -1228,7 +1289,7 @@
 ;;  * resumed carry; a procedure nested in a compiled one, which has no closure
 ;;  * of its own, is left as it is.
 ;;  * @param {library-registry} registry - The registry current now.
-;;  * @param {object} debugged - The programs being debugged.
+;;  * @param {debugged-programs} debugged - The programs being debugged.
 ;;  * @param {procedure} twin - The compiled procedure's resumable form.
 ;;  * @returns {boolean} Whether a closure was switched back.
 ;;  */

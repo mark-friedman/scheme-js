@@ -96,6 +96,27 @@ export function inSteps(steps) {
 }
 
 /**
+ * Writes lines to a child's standard input one at a time, each once the
+ * child has shown one more prompt -- the interactive REPL's `> `, or its
+ * `debug> ` while a run is paused -- and closes it after the last. The REPL
+ * takes a line typed while a run goes on only once the run pauses, so each
+ * line waits for the answer to the one before, whatever that answer is.
+ * @param {Array<string>} lines - The lines, without their newlines.
+ * @returns {function(Object, string): void} An `onOutput` for `runCli`.
+ */
+export function atEachPrompt(lines) {
+  let sent = 0;
+  return (child, stdout) => {
+    const prompts = stdout.split(/(?:^|\n)(?:debug)?> /).length - 1;
+    while (sent < lines.length && prompts > sent) {
+      const line = `${lines[sent++]}\n`;
+      if (sent === lines.length) child.stdin.end(line);
+      else child.stdin.write(line);
+    }
+  };
+}
+
+/**
  * What a run wrote, or its error output as well if it failed, so that a
  * failure's message says why.
  * @param {{status: number|null, stdout: string, stderr: string}} run - The run.

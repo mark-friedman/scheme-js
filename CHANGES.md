@@ -17502,3 +17502,47 @@ Tests: `tests/tiers/js_opaque_tests.scm`, in both tiers. Node 10,563 passed, bro
 JavaScript under `src/`: the wrapper's class and the three unwrappings in `js_interop.js` (a value
 representation, and the boundary's conversions, fixed in place), and the two primitives in
 `src/extras/primitives/interop.js` (primitives on that representation).
+
+# Debugging the system's own Scheme: the libraries and the compiler (2026-11-27)
+
+Task 62's first step, as the user chose from `docs/debugging_system_scheme_2026-11-27.md`.
+`--debug-system` in the CLI, or `scheme-debug-system` in a page's URL, opens the system's own Scheme
+to the REPL's debugger, chosen as the process starts so that off it costs nothing:
+
+- **The shipped libraries** load from their source, the program's registry's own, each with its
+  prebuilt table installed over the closures it made, which run compiled until the debugger asks for
+  them, as a program's code does. A breakpoint in `list.scm` fires when the program calls `map`, the
+  stack shows the frame in its file, and a step into a call of `map` enters it.
+- **The compiler** loads so too, in its own registry, which the program's debugger now switches with
+  the program's (`open-registry-to-debugger!` in `library_system.scm`; the store of debugged programs
+  became a record holding that and whether the system is open); its interpreter joins the program's
+  run, as the library system's seed's does; and the evaluator applies the tier's `bound` and `due` in
+  the program's run, as frames of its trampoline (`applied-in-program` in `tier.scm`,
+  `applyInProgram` in `frames.js`). A breakpoint in `driver.scm`'s `compile-closure` fires when the
+  tier compiles a procedure at its second call; resumed, the compile finishes and the procedure runs
+  compiled.
+- **The debugger's own Scheme** stays restored on the seed, so a step never enters it; the library
+  system, the reader and the expander are 155, with the mode for DevTools.
+
+Building it found R181: the tier compiled nothing while a program was being debugged, "since it would
+be switched straight back", which stopped being true when the debugger came to choose closures by
+breakpoint, and which kept a breakpoint in the compiler from ever firing. The tier now waits only
+while the debugger runs every closure as itself, stepping or paused; a top-level form still waits
+whenever the program is debugged. That holds with the mode off too: a program debugged with
+breakpoints runs its other procedures compiled.
+
+A one-line program starts in 0.50 s in the mode, against 0.25 s.
+
+Tests: `tests/functional/cli_debug_system_tests.js` (Node: the libraries and the compiler in the
+mode, and without it); `tests/core/scheme/library_system_tests.scm`, a tool's registry opened to the
+debugger; `tests/functional/tiering_tests.js`, the tier compiling with only breakpoints set, and its
+hooks applied in the program's run. Checked by hand on the browser REPL page, with and without
+`scheme-debug-system`. Node 10,595 passed, browser 10,036 passed.
+
+JavaScript under `src/`: in `frames.js`, the tier's hooks applied as frames of the trampoline
+(`applyInProgram`, `ApplyFrame`, the application split out as `applyValues`) -- the evaluator; in
+`host.js`, `interpreting-everything?`, reading the evaluator's state for the tier; in
+`library_registry.js`, `openSystemToDebugger` and `systemOpenToDebugger`, and a registry opened in
+`withPrivateLibraries`, each only calling the library system's Scheme; in `lowering.js`, `tiering.js`
+and `scheme_entry.js`, the choices made as the compiler, the tier and a page start -- start-up. The
+state and the switching are Scheme, in `library_system.scm` and `tier.scm`.

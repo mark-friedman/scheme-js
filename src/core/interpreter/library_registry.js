@@ -241,6 +241,10 @@ function schemeRestorer(restorer) {
  * can change. The compiler asks, and a harness that stands for a page's
  * registry; a tool that must see libraries load does not.
  *
+ * Asked to, its closures run compiled are switched by a program's debugger
+ * with the program's (`open-registry-to-debugger!` in library_system.scm):
+ * the compiler asks, when the system is open to the debugger.
+ *
  * @param {Object} loader - How to load inside.
  * @param {Function} loader.resolver - The file resolver to use, which must be
  *   synchronous for `loadLibrarySync`.
@@ -249,15 +253,18 @@ function schemeRestorer(restorer) {
  *   (`setLibraryRestorer`).
  * @param {boolean} [loader.share=false] - Whether to share the process's
  *   libraries.
+ * @param {boolean} [loader.debuggable=false] - Whether a program's debugger
+ *   switches its closures run compiled.
  * @param {() => *} fn - What to run.
  * @returns {*} What `fn` returned.
  */
-export function withPrivateLibraries({ resolver, hook = null, restorer = null, share = false }, fn) {
+export function withPrivateLibraries({ resolver, hook = null, restorer = null, share = false, debuggable = false }, fn) {
     const saved = currentLibraryRegistry();
     const registry = callLibrarySystem('make-library-registry', resolver ?? false, hook ?? false,
         callLibrarySystem('registry-features', saved));
     callLibrarySystem('set-registry-restorer!', registry, schemeRestorer(restorer));
     if (share) callLibrarySystem('set-registry-process!', registry, processLibraries());
+    if (debuggable) callLibrarySystem('open-registry-to-debugger!', debugged(), registry);
     globalContext.enterPrivateLibraries();
     libraryRegistry = registry;
     try {
@@ -356,6 +363,27 @@ let debuggedPrograms = null;
 function debugged() {
     if (debuggedPrograms === null) debuggedPrograms = callLibrarySystem('make-debugged-programs');
     return debuggedPrograms;
+}
+
+/**
+ * Opens the system's own Scheme -- the shipped libraries and the compiler --
+ * to the program's debugger, for the rest of the process
+ * (`open-system-to-debugger!` in library_system.scm). Called as the process
+ * starts, before anything loads them, by the start-up that sets each
+ * registry's restorer: it then sets none, so that the libraries load from
+ * their source, and the compiler starts so too (src/compiler/lowering.js).
+ */
+export function openSystemToDebugger() {
+    callLibrarySystem('open-system-to-debugger!', debugged());
+}
+
+/**
+ * Whether the system's own Scheme is open to the program's debugger
+ * (`openSystemToDebugger`).
+ * @returns {boolean}
+ */
+export function systemOpenToDebugger() {
+    return callLibrarySystem('system-open-to-debugger?', debugged());
 }
 
 /**

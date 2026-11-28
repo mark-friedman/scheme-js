@@ -26,7 +26,7 @@ import { Flonum } from '../core/interpreter/number_representation.js';
 /** @type {Object<string, {fingerprint: string, runtime: string, files: string[], procedures: Object<string, {params: string[], rest: (string|null), constants: Array<*>, span?: Object, make: Function}>, declaration?: string, restore?: Array<{procedure: string}|{core: string}|{form: string}>}>} */
 export const LIBRARIES = {
   "scheme-js.compiler": {
-    fingerprint: "f50be97f",
+    fingerprint: "bbc9f1ce",
     runtime: "b2d0f93c",
     files: ["compiler.sld","ir.scm","lift.scm","inline.scm","liveness.scm","scopes.scm","emit.scm","sourcemap.scm","driver.scm","safety.scm","tier.scm"],
     declaration: "[\"l\",\"define-library\",[\"l\",\"scheme-js\",\"compiler\"],[\"l\",\"import\",[\"l\",\"scheme\",\"base\"],[\"l\",\"only\",[\"l\",\"scheme\",\"primitives\"],\"emergency-exit\",\"eval\",\"exit\",\"%record-procedure-kind\",\"%environment-strict?\",\"%environment-imported?\",\"%environment-assume-fixed!\",\"%fallen-back?\"],[\"l\",\"scheme\",\"char\"],[\"l\",\"scheme\",\"cxr\"],[\"l\",\"srfi\",1],[\"l\",\"srfi\",151],[\"l\",\"srfi\",152],[\"l\",\"scheme-js\",\"interop\"],[\"l\",\"scheme-js\",\"compiler\",\"host\"]],[\"l\",\"export\",\"lower-lambda\",\"control-globals\",\"generate-unit\",\"inline-expansion-names\",\"make-local-names\",\"local-name\",\"source-map\",\"compile-definition\",\"compile-expression\",\"compile-closure\",\"generate-environment\",\"compile-environment\",\"compile-program\",\"generate-lambda\",\"expression-thunk\",\"generating-ahead?\",\"program-unsafe-definitions\",\"generated?\",\"generated-name\",\"generated-closure\",\"generated-source\",\"generated-constants\",\"generated-globals\",\"generated-spans\",\"generated-env\",\"generated-library-globals\",\"compiled?\",\"compiled-name\",\"compiled-procedure\",\"compiled-source\",\"declined?\",\"declined-name\",\"declined-reason\",\"program-run-compiled\",\"program-run-declined\",\"program-run-unsafe\",\"program-run-expressions\",\"program-run-value\",\"take-compiler-failures!\",\"make-tier\",\"tier-bound!\",\"tier-due!\",\"tier-top-level-procedure\",\"tier-compile-eagerly!\",\"note-resume\",\"first-resume-to-ask\",\"make-late-twin\",\"check-resumable-frames!\"],[\"l\",\"include\",[\"s\",\"ir.scm\"],[\"s\",\"lift.scm\"],[\"s\",\"inline.scm\"],[\"s\",\"liveness.scm\"],[\"s\",\"scopes.scm\"],[\"s\",\"emit.scm\"],[\"s\",\"sourcemap.scm\"],[\"s\",\"driver.scm\"],[\"s\",\"safety.scm\"],[\"s\",\"tier.scm\"]]]",
@@ -100549,10 +100549,10 @@ export const LIBRARIES = {
         }
       },
       "make-tier": {
-        params: ["interpreter_$3921","env_$3922","prebuilt?_$3923","decline-captures?_$3924","outcomes_$3925","eager?_$3926"],
+        params: ["interpreter_$3921","env_$3922","prebuilt?_$3923","decline-captures?_$3924","outcomes_$3925","eager?_$3926","applied-in-program?_$3927"],
         rest: null,
         constants: [],
-        span: {"filename":"tier.scm","line":186,"column":1,"endLine":199,"endColumn":17},
+        span: {"filename":"tier.scm","line":193,"column":1,"endLine":206,"endColumn":17},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $MAKES = R.RECORD_MAKES, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "code-generation-allowed?")).v;
@@ -100569,9 +100569,9 @@ export const LIBRARIES = {
         let C11 = R.UNRESOLVED; const G11 = () => (C11 = R.globalCell(E, "car")).v;
         let C12 = R.UNRESOLVED; const G12 = () => (C12 = R.globalCell(E, "environment-bindings")).v;
         function $S0(value, binding, env, tier) { this.value = value; this.binding = binding; this.env = env; this.tier = tier; }
-        function $S1(interpreter, env, prebuilt_p, decline_captures_p, outcomes, eager_p) { this.interpreter = interpreter; this.env = env; this.prebuilt_p = prebuilt_p; this.decline_captures_p = decline_captures_p; this.outcomes = outcomes; this.eager_p = eager_p; }
-        function $S2(tier, $t3, interpreter, env, prebuilt_p, decline_captures_p, outcomes, eager_p) { this.tier = tier; this.$t3 = $t3; this.interpreter = interpreter; this.env = env; this.prebuilt_p = prebuilt_p; this.decline_captures_p = decline_captures_p; this.outcomes = outcomes; this.eager_p = eager_p; }
-        function $S3(tier, $t3, $t6, $t8, $t10, $t12, $t13, interpreter, env, prebuilt_p, decline_captures_p, outcomes, eager_p) { this.tier = tier; this.$t3 = $t3; this.$t6 = $t6; this.$t8 = $t8; this.$t10 = $t10; this.$t12 = $t12; this.$t13 = $t13; this.interpreter = interpreter; this.env = env; this.prebuilt_p = prebuilt_p; this.decline_captures_p = decline_captures_p; this.outcomes = outcomes; this.eager_p = eager_p; }
+        function $S1(interpreter, env, prebuilt_p, decline_captures_p, outcomes, eager_p, applied_in_program_p) { this.interpreter = interpreter; this.env = env; this.prebuilt_p = prebuilt_p; this.decline_captures_p = decline_captures_p; this.outcomes = outcomes; this.eager_p = eager_p; this.applied_in_program_p = applied_in_program_p; }
+        function $S2(tier, $t3, interpreter, env, prebuilt_p, decline_captures_p, outcomes, eager_p, applied_in_program_p) { this.tier = tier; this.$t3 = $t3; this.interpreter = interpreter; this.env = env; this.prebuilt_p = prebuilt_p; this.decline_captures_p = decline_captures_p; this.outcomes = outcomes; this.eager_p = eager_p; this.applied_in_program_p = applied_in_program_p; }
+        function $S3(tier, $t3, $t6, $t8, $t10, $t12, $t13, interpreter, env, prebuilt_p, decline_captures_p, outcomes, eager_p, applied_in_program_p) { this.tier = tier; this.$t3 = $t3; this.$t6 = $t6; this.$t8 = $t8; this.$t10 = $t10; this.$t12 = $t12; this.$t13 = $t13; this.interpreter = interpreter; this.env = env; this.prebuilt_p = prebuilt_p; this.decline_captures_p = decline_captures_p; this.outcomes = outcomes; this.eager_p = eager_p; this.applied_in_program_p = applied_in_program_p; }
         function $S4(tier, $t19, $t21) { this.tier = tier; this.$t19 = $t19; this.$t21 = $t21; }
         function $S5(tier) { this.tier = tier; }
         const $fn7$i = R.compiledLambda("anonymous", E);
@@ -100701,18 +100701,18 @@ export const LIBRARIES = {
           $fn20[$RAW] = $fn20; $fn20[$PRIM] = $fn20$i;
           return $fn20;
         }
-        const $proc = { "make-tier": function (interpreter, env, prebuilt_p, decline_captures_p, outcomes, eager_p) {
+        const $proc = { "make-tier": function (interpreter, env, prebuilt_p, decline_captures_p, outcomes, eager_p, applied_in_program_p) {
           let $t0, $t1, $t2, tier, $t3, $t4, $t5, $t6, $t8, $t10, $t12, $t13, $t14, $t15, $t16, $t17, $t18, tier_init, $t19, $t21, $t22, $t23, $t24, $t25, $t26, $t27;
-          if (arguments.length !== 6) R.wrongArity("make-tier", 6, false, arguments.length);
-          const $d = $stack.room - 40;
-          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [interpreter, env, prebuilt_p, decline_captures_p, outcomes, eager_p]);
+          if (arguments.length !== 7) R.wrongArity("make-tier", 7, false, arguments.length);
+          const $d = $stack.room - 41;
+          if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [interpreter, env, prebuilt_p, decline_captures_p, outcomes, eager_p, applied_in_program_p]);
           $t0 = (C0.v ?? G0());
           if (typeof $t0 !== 'function') $notProc($t0);
           $t1 = $t0[$RAW];
           $stack.room = $d;
           $t2 = $t1 === undefined ? ($t0[$PRIM] ? $t0() : $foreign($t0, [])) : $t1();
           while ($t2 instanceof $TailCall) { $stack.room = $d; $t2 = $step($t2); }
-          if ($t2 === $UNWIND) { R.reify($proc$r, 1, new $S1(interpreter, env, prebuilt_p, decline_captures_p, outcomes, eager_p)); return $UNWIND; }
+          if ($t2 === $UNWIND) { R.reify($proc$r, 1, new $S1(interpreter, env, prebuilt_p, decline_captures_p, outcomes, eager_p, applied_in_program_p)); return $UNWIND; }
           if ($t2 !== false) {
             tier = [undefined];
             $t3 = (C1.v ?? G1());
@@ -100722,7 +100722,7 @@ export const LIBRARIES = {
             $stack.room = $d;
             $t6 = $t5 === undefined ? ($t4[$PRIM] ? $t4() : $foreign($t4, [])) : $t5();
             while ($t6 instanceof $TailCall) { $stack.room = $d; $t6 = $step($t6); }
-            if ($t6 === $UNWIND) { R.reify($proc$r, 2, new $S2(tier, $t3, interpreter, env, prebuilt_p, decline_captures_p, outcomes, eager_p)); return $UNWIND; }
+            if ($t6 === $UNWIND) { R.reify($proc$r, 2, new $S2(tier, $t3, interpreter, env, prebuilt_p, decline_captures_p, outcomes, eager_p, applied_in_program_p)); return $UNWIND; }
             $t8 = $mk$fn7(tier);
             $t10 = $mk$fn9(tier);
             $t12 = $mk$fn11(tier);
@@ -100733,8 +100733,8 @@ export const LIBRARIES = {
             $stack.room = $d;
             $t16 = $t15 === undefined ? ($t14[$PRIM] ? $t14() : $foreign($t14, [])) : $t15();
             while ($t16 instanceof $TailCall) { $stack.room = $d; $t16 = $step($t16); }
-            if ($t16 === $UNWIND) { R.reify($proc$r, 3, new $S3(tier, $t3, $t6, $t8, $t10, $t12, $t13, interpreter, env, prebuilt_p, decline_captures_p, outcomes, eager_p)); return $UNWIND; }
-            $t17 = $t3?.[$MAKES] === "[[\"interpreter\",\"env\",\"prebuilt?\",\"decline-captures?\",\"waiting\",\"outcomes\",\"expressions\",\"eager\",\"bound\",\"due\",\"form\",\"closure-calls\",\"unnamed-compiles\"],[\"interpreter\",\"env\",\"prebuilt?\",\"decline-captures?\",\"waiting\",\"outcomes\",\"expressions\",\"eager\",\"bound\",\"due\",\"form\",\"closure-calls\",\"unnamed-compiles\"]]" ? ($t18 = new ($t3[$RTYPE])(), $t18["interpreter"] = interpreter, $t18["env"] = env, $t18["prebuilt?"] = prebuilt_p, $t18["decline-captures?"] = decline_captures_p, $t18["waiting"] = $t6, $t18["outcomes"] = outcomes, $t18["expressions"] = 0, $t18["eager"] = eager_p, $t18["bound"] = $t8, $t18["due"] = $t10, $t18["form"] = $t12, $t18["closure-calls"] = $t13, $t18["unnamed-compiles"] = $t16, interpreter instanceof R.Flonum && R.noteSchemeStore($t18, "interpreter", interpreter), env instanceof R.Flonum && R.noteSchemeStore($t18, "env", env), prebuilt_p instanceof R.Flonum && R.noteSchemeStore($t18, "prebuilt?", prebuilt_p), decline_captures_p instanceof R.Flonum && R.noteSchemeStore($t18, "decline-captures?", decline_captures_p), $t6 instanceof R.Flonum && R.noteSchemeStore($t18, "waiting", $t6), outcomes instanceof R.Flonum && R.noteSchemeStore($t18, "outcomes", outcomes), 0 instanceof R.Flonum && R.noteSchemeStore($t18, "expressions", 0), eager_p instanceof R.Flonum && R.noteSchemeStore($t18, "eager", eager_p), $t8 instanceof R.Flonum && R.noteSchemeStore($t18, "bound", $t8), $t10 instanceof R.Flonum && R.noteSchemeStore($t18, "due", $t10), $t12 instanceof R.Flonum && R.noteSchemeStore($t18, "form", $t12), $t13 instanceof R.Flonum && R.noteSchemeStore($t18, "closure-calls", $t13), $t16 instanceof R.Flonum && R.noteSchemeStore($t18, "unnamed-compiles", $t16), $t18) : R.callBinding($t3, [interpreter, env, prebuilt_p, decline_captures_p, $t6, outcomes, 0, eager_p, $t8, $t10, $t12, $t13, $t16]);
+            if ($t16 === $UNWIND) { R.reify($proc$r, 3, new $S3(tier, $t3, $t6, $t8, $t10, $t12, $t13, interpreter, env, prebuilt_p, decline_captures_p, outcomes, eager_p, applied_in_program_p)); return $UNWIND; }
+            $t17 = $t3?.[$MAKES] === "[[\"interpreter\",\"env\",\"prebuilt?\",\"decline-captures?\",\"waiting\",\"outcomes\",\"expressions\",\"eager\",\"bound\",\"due\",\"form\",\"closure-calls\",\"unnamed-compiles\",\"applied-in-program\"],[\"interpreter\",\"env\",\"prebuilt?\",\"decline-captures?\",\"waiting\",\"outcomes\",\"expressions\",\"eager\",\"bound\",\"due\",\"form\",\"closure-calls\",\"unnamed-compiles\",\"applied-in-program\"]]" ? ($t18 = new ($t3[$RTYPE])(), $t18["interpreter"] = interpreter, $t18["env"] = env, $t18["prebuilt?"] = prebuilt_p, $t18["decline-captures?"] = decline_captures_p, $t18["waiting"] = $t6, $t18["outcomes"] = outcomes, $t18["expressions"] = 0, $t18["eager"] = eager_p, $t18["bound"] = $t8, $t18["due"] = $t10, $t18["form"] = $t12, $t18["closure-calls"] = $t13, $t18["unnamed-compiles"] = $t16, $t18["applied-in-program"] = applied_in_program_p, interpreter instanceof R.Flonum && R.noteSchemeStore($t18, "interpreter", interpreter), env instanceof R.Flonum && R.noteSchemeStore($t18, "env", env), prebuilt_p instanceof R.Flonum && R.noteSchemeStore($t18, "prebuilt?", prebuilt_p), decline_captures_p instanceof R.Flonum && R.noteSchemeStore($t18, "decline-captures?", decline_captures_p), $t6 instanceof R.Flonum && R.noteSchemeStore($t18, "waiting", $t6), outcomes instanceof R.Flonum && R.noteSchemeStore($t18, "outcomes", outcomes), 0 instanceof R.Flonum && R.noteSchemeStore($t18, "expressions", 0), eager_p instanceof R.Flonum && R.noteSchemeStore($t18, "eager", eager_p), $t8 instanceof R.Flonum && R.noteSchemeStore($t18, "bound", $t8), $t10 instanceof R.Flonum && R.noteSchemeStore($t18, "due", $t10), $t12 instanceof R.Flonum && R.noteSchemeStore($t18, "form", $t12), $t13 instanceof R.Flonum && R.noteSchemeStore($t18, "closure-calls", $t13), $t16 instanceof R.Flonum && R.noteSchemeStore($t18, "unnamed-compiles", $t16), applied_in_program_p instanceof R.Flonum && R.noteSchemeStore($t18, "applied-in-program", applied_in_program_p), $t18) : R.callBinding($t3, [interpreter, env, prebuilt_p, decline_captures_p, $t6, outcomes, 0, eager_p, $t8, $t10, $t12, $t13, $t16, applied_in_program_p]);
             tier_init = $t17;
             tier[0] = tier_init;
             undefined;
@@ -100761,9 +100761,9 @@ export const LIBRARIES = {
           }
         } }["make-tier"];
         const $proc$r = { "make-tier": function ($pc, $f, $r) {
-          let $t0, $t1, $t2, tier, $t3, $t4, $t5, $t6, $t8, $t10, $t12, $t13, $t14, $t15, $t16, $t17, $t18, tier_init, $t19, $t21, $t22, $t23, $t24, $t25, $t26, $t27, interpreter, env, prebuilt_p, decline_captures_p, outcomes, eager_p;
-          ({ $t0, $t1, $t2, tier, $t3, $t4, $t5, $t6, $t8, $t10, $t12, $t13, $t14, $t15, $t16, $t17, $t18, tier_init, $t19, $t21, $t22, $t23, $t24, $t25, $t26, $t27, interpreter, env, prebuilt_p, decline_captures_p, outcomes, eager_p } = $f);
-          const $d = $stack.room - 40;
+          let $t0, $t1, $t2, tier, $t3, $t4, $t5, $t6, $t8, $t10, $t12, $t13, $t14, $t15, $t16, $t17, $t18, tier_init, $t19, $t21, $t22, $t23, $t24, $t25, $t26, $t27, interpreter, env, prebuilt_p, decline_captures_p, outcomes, eager_p, applied_in_program_p;
+          ({ $t0, $t1, $t2, tier, $t3, $t4, $t5, $t6, $t8, $t10, $t12, $t13, $t14, $t15, $t16, $t17, $t18, tier_init, $t19, $t21, $t22, $t23, $t24, $t25, $t26, $t27, interpreter, env, prebuilt_p, decline_captures_p, outcomes, eager_p, applied_in_program_p } = $f);
+          const $d = $stack.room - 41;
           for (;;) switch ($pc) {
               case 0:
                 $t0 = (C0.v ?? G0());
@@ -100772,7 +100772,7 @@ export const LIBRARIES = {
                 $stack.room = $d;
                 $t2 = $t1 === undefined ? ($t0[$PRIM] ? $t0() : $foreign($t0, [])) : $t1();
                 while ($t2 instanceof $TailCall) { $stack.room = $d; $t2 = $step($t2); }
-                if ($t2 === $UNWIND) { R.reify($proc$r, 1, new $S1(interpreter, env, prebuilt_p, decline_captures_p, outcomes, eager_p)); return $UNWIND; }
+                if ($t2 === $UNWIND) { R.reify($proc$r, 1, new $S1(interpreter, env, prebuilt_p, decline_captures_p, outcomes, eager_p, applied_in_program_p)); return $UNWIND; }
                 $r = $t2;
                 $pc = 1; continue;
               case 1:
@@ -100790,12 +100790,12 @@ export const LIBRARIES = {
                 $stack.room = $d;
                 $t16 = $t15 === undefined ? ($t14[$PRIM] ? $t14() : $foreign($t14, [])) : $t15();
                 while ($t16 instanceof $TailCall) { $stack.room = $d; $t16 = $step($t16); }
-                if ($t16 === $UNWIND) { R.reify($proc$r, 3, new $S3(tier, $t3, $t6, $t8, $t10, $t12, $t13, interpreter, env, prebuilt_p, decline_captures_p, outcomes, eager_p)); return $UNWIND; }
+                if ($t16 === $UNWIND) { R.reify($proc$r, 3, new $S3(tier, $t3, $t6, $t8, $t10, $t12, $t13, interpreter, env, prebuilt_p, decline_captures_p, outcomes, eager_p, applied_in_program_p)); return $UNWIND; }
                 $r = $t16;
                 $pc = 3; continue;
               case 3:
                 $t16 = $r;
-                $t17 = $t3?.[$MAKES] === "[[\"interpreter\",\"env\",\"prebuilt?\",\"decline-captures?\",\"waiting\",\"outcomes\",\"expressions\",\"eager\",\"bound\",\"due\",\"form\",\"closure-calls\",\"unnamed-compiles\"],[\"interpreter\",\"env\",\"prebuilt?\",\"decline-captures?\",\"waiting\",\"outcomes\",\"expressions\",\"eager\",\"bound\",\"due\",\"form\",\"closure-calls\",\"unnamed-compiles\"]]" ? ($t18 = new ($t3[$RTYPE])(), $t18["interpreter"] = interpreter, $t18["env"] = env, $t18["prebuilt?"] = prebuilt_p, $t18["decline-captures?"] = decline_captures_p, $t18["waiting"] = $t6, $t18["outcomes"] = outcomes, $t18["expressions"] = 0, $t18["eager"] = eager_p, $t18["bound"] = $t8, $t18["due"] = $t10, $t18["form"] = $t12, $t18["closure-calls"] = $t13, $t18["unnamed-compiles"] = $t16, interpreter instanceof R.Flonum && R.noteSchemeStore($t18, "interpreter", interpreter), env instanceof R.Flonum && R.noteSchemeStore($t18, "env", env), prebuilt_p instanceof R.Flonum && R.noteSchemeStore($t18, "prebuilt?", prebuilt_p), decline_captures_p instanceof R.Flonum && R.noteSchemeStore($t18, "decline-captures?", decline_captures_p), $t6 instanceof R.Flonum && R.noteSchemeStore($t18, "waiting", $t6), outcomes instanceof R.Flonum && R.noteSchemeStore($t18, "outcomes", outcomes), 0 instanceof R.Flonum && R.noteSchemeStore($t18, "expressions", 0), eager_p instanceof R.Flonum && R.noteSchemeStore($t18, "eager", eager_p), $t8 instanceof R.Flonum && R.noteSchemeStore($t18, "bound", $t8), $t10 instanceof R.Flonum && R.noteSchemeStore($t18, "due", $t10), $t12 instanceof R.Flonum && R.noteSchemeStore($t18, "form", $t12), $t13 instanceof R.Flonum && R.noteSchemeStore($t18, "closure-calls", $t13), $t16 instanceof R.Flonum && R.noteSchemeStore($t18, "unnamed-compiles", $t16), $t18) : R.callBinding($t3, [interpreter, env, prebuilt_p, decline_captures_p, $t6, outcomes, 0, eager_p, $t8, $t10, $t12, $t13, $t16]);
+                $t17 = $t3?.[$MAKES] === "[[\"interpreter\",\"env\",\"prebuilt?\",\"decline-captures?\",\"waiting\",\"outcomes\",\"expressions\",\"eager\",\"bound\",\"due\",\"form\",\"closure-calls\",\"unnamed-compiles\",\"applied-in-program\"],[\"interpreter\",\"env\",\"prebuilt?\",\"decline-captures?\",\"waiting\",\"outcomes\",\"expressions\",\"eager\",\"bound\",\"due\",\"form\",\"closure-calls\",\"unnamed-compiles\",\"applied-in-program\"]]" ? ($t18 = new ($t3[$RTYPE])(), $t18["interpreter"] = interpreter, $t18["env"] = env, $t18["prebuilt?"] = prebuilt_p, $t18["decline-captures?"] = decline_captures_p, $t18["waiting"] = $t6, $t18["outcomes"] = outcomes, $t18["expressions"] = 0, $t18["eager"] = eager_p, $t18["bound"] = $t8, $t18["due"] = $t10, $t18["form"] = $t12, $t18["closure-calls"] = $t13, $t18["unnamed-compiles"] = $t16, $t18["applied-in-program"] = applied_in_program_p, interpreter instanceof R.Flonum && R.noteSchemeStore($t18, "interpreter", interpreter), env instanceof R.Flonum && R.noteSchemeStore($t18, "env", env), prebuilt_p instanceof R.Flonum && R.noteSchemeStore($t18, "prebuilt?", prebuilt_p), decline_captures_p instanceof R.Flonum && R.noteSchemeStore($t18, "decline-captures?", decline_captures_p), $t6 instanceof R.Flonum && R.noteSchemeStore($t18, "waiting", $t6), outcomes instanceof R.Flonum && R.noteSchemeStore($t18, "outcomes", outcomes), 0 instanceof R.Flonum && R.noteSchemeStore($t18, "expressions", 0), eager_p instanceof R.Flonum && R.noteSchemeStore($t18, "eager", eager_p), $t8 instanceof R.Flonum && R.noteSchemeStore($t18, "bound", $t8), $t10 instanceof R.Flonum && R.noteSchemeStore($t18, "due", $t10), $t12 instanceof R.Flonum && R.noteSchemeStore($t18, "form", $t12), $t13 instanceof R.Flonum && R.noteSchemeStore($t18, "closure-calls", $t13), $t16 instanceof R.Flonum && R.noteSchemeStore($t18, "unnamed-compiles", $t16), applied_in_program_p instanceof R.Flonum && R.noteSchemeStore($t18, "applied-in-program", applied_in_program_p), $t18) : R.callBinding($t3, [interpreter, env, prebuilt_p, decline_captures_p, $t6, outcomes, 0, eager_p, $t8, $t10, $t12, $t13, $t16, applied_in_program_p]);
                 tier_init = $t17;
                 tier[0] = tier_init;
                 undefined;
@@ -100834,7 +100834,7 @@ export const LIBRARIES = {
                 $stack.room = $d;
                 $t6 = $t5 === undefined ? ($t4[$PRIM] ? $t4() : $foreign($t4, [])) : $t5();
                 while ($t6 instanceof $TailCall) { $stack.room = $d; $t6 = $step($t6); }
-                if ($t6 === $UNWIND) { R.reify($proc$r, 2, new $S2(tier, $t3, interpreter, env, prebuilt_p, decline_captures_p, outcomes, eager_p)); return $UNWIND; }
+                if ($t6 === $UNWIND) { R.reify($proc$r, 2, new $S2(tier, $t3, interpreter, env, prebuilt_p, decline_captures_p, outcomes, eager_p, applied_in_program_p)); return $UNWIND; }
                 $r = $t6;
                 $pc = 2; continue;
               case 7:
@@ -100848,10 +100848,10 @@ export const LIBRARIES = {
         }
       },
       "programs-own?": {
-        params: ["closure_$3937","env_$3938"],
+        params: ["closure_$3938","env_$3939"],
         rest: null,
         constants: [],
-        span: {"filename":"tier.scm","line":209,"column":1,"endLine":213,"endColumn":91},
+        span: {"filename":"tier.scm","line":216,"column":1,"endLine":220,"endColumn":91},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "eq?")).v;
@@ -100976,10 +100976,10 @@ export const LIBRARIES = {
         }
       },
       "program-environment?": {
-        params: ["tier_$3942","env_$3943"],
+        params: ["tier_$3943","env_$3944"],
         rest: null,
         constants: [],
-        span: {"filename":"tier.scm","line":224,"column":1,"endLine":226,"endColumn":72},
+        span: {"filename":"tier.scm","line":231,"column":1,"endLine":233,"endColumn":72},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "eq?")).v;
@@ -101074,10 +101074,10 @@ export const LIBRARIES = {
         }
       },
       "tier-manages?": {
-        params: ["tier_$3945","env_$3946"],
+        params: ["tier_$3946","env_$3947"],
         rest: null,
         constants: [],
-        span: {"filename":"tier.scm","line":236,"column":1,"endLine":240,"endColumn":73},
+        span: {"filename":"tier.scm","line":243,"column":1,"endLine":247,"endColumn":73},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "program-environment?")).v;
@@ -101198,13 +101198,13 @@ export const LIBRARIES = {
         }
       },
       "tier-deferring?": {
-        params: ["tier_$3949"],
+        params: ["tier_$3950"],
         rest: null,
         constants: [],
-        span: {"filename":"tier.scm","line":248,"column":1,"endLine":249,"endColumn":64},
+        span: {"filename":"tier.scm","line":260,"column":1,"endLine":261,"endColumn":78},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
-        let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "debugging?")).v;
+        let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "interpreting-everything?")).v;
         let C1 = R.UNRESOLVED; const G1 = () => (C1 = R.globalCell(E, "tier-interpreter")).v;
         let C2 = R.UNRESOLVED; const G2 = () => (C2 = R.globalCell(E, "library-loading?")).v;
         function $S0() { }
@@ -101267,17 +101267,17 @@ export const LIBRARIES = {
         }
       },
       "tier-bound!": {
-        params: ["tier_$3951","name_$3952","closure_$3953","env_$3954"],
+        params: ["tier_$3952","name_$3953","closure_$3954","env_$3955"],
         rest: null,
         constants: [],
-        span: {"filename":"tier.scm","line":261,"column":1,"endLine":269,"endColumn":65},
+        span: {"filename":"tier.scm","line":273,"column":1,"endLine":281,"endColumn":65},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "tier-manages?")).v;
         let C1 = R.UNRESOLVED; const G1 = () => (C1 = R.globalCell(E, "weak-table-set!")).v;
         let C2 = R.UNRESOLVED; const G2 = () => (C2 = R.globalCell(E, "tier-waiting")).v;
         let C3 = R.UNRESOLVED; const G3 = () => (C3 = R.globalCell(E, "cons")).v;
-        let C4 = R.UNRESOLVED; const G4 = () => (C4 = R.globalCell(E, "debugging?")).v;
+        let C4 = R.UNRESOLVED; const G4 = () => (C4 = R.globalCell(E, "interpreting-everything?")).v;
         let C5 = R.UNRESOLVED; const G5 = () => (C5 = R.globalCell(E, "tier-interpreter")).v;
         let C6 = R.UNRESOLVED; const G6 = () => (C6 = R.globalCell(E, "wait-calls!")).v;
         let C7 = R.UNRESOLVED; const G7 = () => (C7 = R.globalCell(E, "library-loading?")).v;
@@ -101517,10 +101517,10 @@ export const LIBRARIES = {
         }
       },
       "tier-due!": {
-        params: ["tier_$3956","closure_$3957"],
+        params: ["tier_$3957","closure_$3958"],
         rest: null,
         constants: [],
-        span: {"filename":"tier.scm","line":277,"column":1,"endLine":280,"endColumn":37},
+        span: {"filename":"tier.scm","line":289,"column":1,"endLine":292,"endColumn":37},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "tier-deferring?")).v;
@@ -101580,10 +101580,10 @@ export const LIBRARIES = {
         }
       },
       "tier-compile-eagerly!": {
-        params: ["tier_$3958","eager?_$3959"],
+        params: ["tier_$3959","eager?_$3960"],
         rest: null,
         constants: [],
-        span: {"filename":"tier.scm","line":292,"column":1,"endLine":299,"endColumn":56},
+        span: {"filename":"tier.scm","line":304,"column":1,"endLine":311,"endColumn":56},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $WRITES = R.RECORD_WRITES, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "set-tier-eager!")).v;
@@ -101775,10 +101775,10 @@ export const LIBRARIES = {
         }
       },
       "tier-compile!": {
-        params: ["tier_$3962","closure_$3963"],
+        params: ["tier_$3963","closure_$3964"],
         rest: null,
         constants: [],
-        span: {"filename":"tier.scm","line":309,"column":1,"endLine":323,"endColumn":47},
+        span: {"filename":"tier.scm","line":321,"column":1,"endLine":335,"endColumn":47},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $TESTS = R.RECORD_TESTS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "weak-table-ref")).v;
@@ -102113,10 +102113,10 @@ export const LIBRARIES = {
         }
       },
       "outermost-environment": {
-        params: ["env_$3968"],
+        params: ["env_$3969"],
         rest: null,
         constants: [],
-        span: {"filename":"tier.scm","line":331,"column":1,"endLine":333,"endColumn":53},
+        span: {"filename":"tier.scm","line":343,"column":1,"endLine":345,"endColumn":53},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "environment-parent")).v;
@@ -102179,10 +102179,10 @@ export const LIBRARIES = {
         }
       },
       "compile-unnamed!": {
-        params: ["tier_$3970","closure_$3971"],
+        params: ["tier_$3971","closure_$3972"],
         rest: null,
         constants: [],
-        span: {"filename":"tier.scm","line":343,"column":1,"endLine":350,"endColumn":119},
+        span: {"filename":"tier.scm","line":355,"column":1,"endLine":362,"endColumn":119},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $add = R.add, $lt = R.lt, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $TESTS = R.RECORD_TESTS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "closure-body")).v;
@@ -102398,10 +102398,10 @@ export const LIBRARIES = {
         }
       },
       "compile-waiting": {
-        params: ["tier_$3976","closure_$3977","name_$3978","env_$3979"],
+        params: ["tier_$3977","closure_$3978","name_$3979","env_$3980"],
         rest: null,
         constants: [],
-        span: {"filename":"tier.scm","line":359,"column":1,"endLine":364,"endColumn":92},
+        span: {"filename":"tier.scm","line":371,"column":1,"endLine":376,"endColumn":92},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $MAKES = R.RECORD_MAKES, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "tier-declines-captures?")).v;
@@ -102564,10 +102564,10 @@ export const LIBRARIES = {
         }
       },
       "install-compiled!": {
-        params: ["tier_$3981","closure_$3982","procedure_$3983","name_$3984","env_$3985"],
+        params: ["tier_$3982","closure_$3983","procedure_$3984","name_$3985","env_$3986"],
         rest: null,
         constants: [],
-        span: {"filename":"tier.scm","line":376,"column":1,"endLine":378,"endColumn":75},
+        span: {"filename":"tier.scm","line":388,"column":1,"endLine":390,"endColumn":75},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "run-compiled!")).v;
@@ -102650,44 +102650,46 @@ export const LIBRARIES = {
         }
       },
       "tier-top-level-procedure": {
-        params: ["tier_$3986","node_$3987","env_$3988"],
+        params: ["tier_$3987","node_$3988","env_$3989"],
         rest: null,
         constants: [intern("define"), intern("lambda"), intern("define"), intern("lambda")],
-        span: {"filename":"tier.scm","line":401,"column":1,"endLine":421,"endColumn":50},
+        span: {"filename":"tier.scm","line":417,"column":1,"endLine":438,"endColumn":50},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $add = R.add, $stack = R.stack, $flush = R.flush, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $WRITES = R.RECORD_WRITES, $TESTS = R.RECORD_TESTS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "program-environment?")).v;
         let C1 = R.UNRESOLVED; const G1 = () => (C1 = R.globalCell(E, "not")).v;
-        let C2 = R.UNRESOLVED; const G2 = () => (C2 = R.globalCell(E, "tier-deferring?")).v;
-        let C3 = R.UNRESOLVED; const G3 = () => (C3 = R.globalCell(E, "ast->scheme")).v;
-        let C4 = R.UNRESOLVED; const G4 = () => (C4 = R.globalCell(E, "defines-at-top-level?")).v;
-        let C5 = R.UNRESOLVED; const G5 = () => (C5 = R.globalCell(E, "tier-eager?")).v;
-        let C6 = R.UNRESOLVED; const G6 = () => (C6 = R.globalCell(E, "eq?")).v;
-        let C7 = R.UNRESOLVED; const G7 = () => (C7 = R.globalCell(E, "ast-tag")).v;
-        let C8 = R.UNRESOLVED; const G8 = () => (C8 = R.globalCell(E, "ast-2")).v;
-        let C9 = R.UNRESOLVED; const G9 = () => (C9 = R.globalCell(E, "compile-thunk")).v;
-        let C10 = R.UNRESOLVED; const G10 = () => (C10 = R.globalCell(E, "definition-span")).v;
-        let C11 = R.UNRESOLVED; const G11 = () => (C11 = R.globalCell(E, "tier-declines-captures?")).v;
-        let C12 = R.UNRESOLVED; const G12 = () => (C12 = R.globalCell(E, "ast-span")).v;
-        let C13 = R.UNRESOLVED; const G13 = () => (C13 = R.globalCell(E, "contains-loop?")).v;
-        let C14 = R.UNRESOLVED; const G14 = () => (C14 = R.globalCell(E, "compile-expression-form")).v;
-        let C15 = R.UNRESOLVED; const G15 = () => (C15 = R.globalCell(E, "compiled?")).v;
-        let C16 = R.UNRESOLVED; const G16 = () => (C16 = R.globalCell(E, "set-tier-expressions!")).v;
-        let C17 = R.UNRESOLVED; const G17 = () => (C17 = R.globalCell(E, "+")).v;
-        let C18 = R.UNRESOLVED; const G18 = () => (C18 = R.globalCell(E, "tier-expressions")).v;
-        let C19 = R.UNRESOLVED; const G19 = () => (C19 = R.globalCell(E, "compiled-procedure")).v;
+        let C2 = R.UNRESOLVED; const G2 = () => (C2 = R.globalCell(E, "debugging?")).v;
+        let C3 = R.UNRESOLVED; const G3 = () => (C3 = R.globalCell(E, "tier-interpreter")).v;
+        let C4 = R.UNRESOLVED; const G4 = () => (C4 = R.globalCell(E, "library-loading?")).v;
+        let C5 = R.UNRESOLVED; const G5 = () => (C5 = R.globalCell(E, "ast->scheme")).v;
+        let C6 = R.UNRESOLVED; const G6 = () => (C6 = R.globalCell(E, "defines-at-top-level?")).v;
+        let C7 = R.UNRESOLVED; const G7 = () => (C7 = R.globalCell(E, "tier-eager?")).v;
+        let C8 = R.UNRESOLVED; const G8 = () => (C8 = R.globalCell(E, "eq?")).v;
+        let C9 = R.UNRESOLVED; const G9 = () => (C9 = R.globalCell(E, "ast-tag")).v;
+        let C10 = R.UNRESOLVED; const G10 = () => (C10 = R.globalCell(E, "ast-2")).v;
+        let C11 = R.UNRESOLVED; const G11 = () => (C11 = R.globalCell(E, "compile-thunk")).v;
+        let C12 = R.UNRESOLVED; const G12 = () => (C12 = R.globalCell(E, "definition-span")).v;
+        let C13 = R.UNRESOLVED; const G13 = () => (C13 = R.globalCell(E, "tier-declines-captures?")).v;
+        let C14 = R.UNRESOLVED; const G14 = () => (C14 = R.globalCell(E, "ast-span")).v;
+        let C15 = R.UNRESOLVED; const G15 = () => (C15 = R.globalCell(E, "contains-loop?")).v;
+        let C16 = R.UNRESOLVED; const G16 = () => (C16 = R.globalCell(E, "compile-expression-form")).v;
+        let C17 = R.UNRESOLVED; const G17 = () => (C17 = R.globalCell(E, "compiled?")).v;
+        let C18 = R.UNRESOLVED; const G18 = () => (C18 = R.globalCell(E, "set-tier-expressions!")).v;
+        let C19 = R.UNRESOLVED; const G19 = () => (C19 = R.globalCell(E, "+")).v;
+        let C20 = R.UNRESOLVED; const G20 = () => (C20 = R.globalCell(E, "tier-expressions")).v;
+        let C21 = R.UNRESOLVED; const G21 = () => (C21 = R.globalCell(E, "compiled-procedure")).v;
         function $S0(tier, node, env) { this.tier = tier; this.node = node; this.env = env; }
         function $S1(form, tier, node, env) { this.form = form; this.tier = tier; this.node = node; this.env = env; }
-        function $S2(form, $t23, tier, node, env) { this.form = form; this.$t23 = $t23; this.tier = tier; this.node = node; this.env = env; }
-        function $S3($t33, tier, node, env) { this.$t33 = $t33; this.tier = tier; this.node = node; this.env = env; }
-        function $S4($t33, $t36, tier, env) { this.$t33 = $t33; this.$t36 = $t36; this.tier = tier; this.env = env; }
+        function $S2(form, $t31, tier, node, env) { this.form = form; this.$t31 = $t31; this.tier = tier; this.node = node; this.env = env; }
+        function $S3($t41, tier, node, env) { this.$t41 = $t41; this.tier = tier; this.node = node; this.env = env; }
+        function $S4($t41, $t44, tier, env) { this.$t41 = $t41; this.$t44 = $t44; this.tier = tier; this.env = env; }
         function $S5(tier) { this.tier = tier; }
-        function $S6(form, $t50, tier, env) { this.form = form; this.$t50 = $t50; this.tier = tier; this.env = env; }
-        function $S7(form, $t64, tier, env) { this.form = form; this.$t64 = $t64; this.tier = tier; this.env = env; }
+        function $S6(form, $t58, tier, env) { this.form = form; this.$t58 = $t58; this.tier = tier; this.env = env; }
+        function $S7(form, $t72, tier, env) { this.form = form; this.$t72 = $t72; this.tier = tier; this.env = env; }
         const $proc = { "tier-top-level-procedure": function (tier, node, env) {
-          let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, form, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25, $t26, $t27, $t28, $t29, $t30, $t31, $t32, $t33, $t34, $t35, $t36, $t37, $t38, $t39, $t40, $t41, $t42, $t43, $t44, $t45, $t46, $t47, $t48, $t49, $t50, $t51, $t52, $t53, $t54, $t55, $t56, $t57, $t58, $t59, $t60, $t61, $t62, $t63, $t64, $t65, $t66, $t67, $t68, $t69, $t70, $t71, $t72, $t73, outcome, $t74, $t75, $t76, $t77, $t78, $t79, $t80, $t81, $t82, $t83, $t84;
+          let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, form, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25, $t26, $t27, $t28, $t29, $t30, $t31, $t32, $t33, $t34, $t35, $t36, $t37, $t38, $t39, $t40, $t41, $t42, $t43, $t44, $t45, $t46, $t47, $t48, $t49, $t50, $t51, $t52, $t53, $t54, $t55, $t56, $t57, $t58, $t59, $t60, $t61, $t62, $t63, $t64, $t65, $t66, $t67, $t68, $t69, $t70, $t71, $t72, $t73, $t74, $t75, $t76, $t77, $t78, $t79, $t80, $t81, outcome, $t82, $t83, $t84, $t85, $t86, $t87, $t88, $t89, $t90, $t91, $t92;
           if (arguments.length !== 3) R.wrongArity("tier-top-level-procedure", 3, false, arguments.length);
-          const $d = $stack.room - 98;
+          const $d = $stack.room - 106;
           if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [tier, node, env]);
           $t0 = (C0.v ?? G0());
           if (typeof $t0 !== 'function') $notProc($t0);
@@ -102698,167 +102700,182 @@ export const LIBRARIES = {
           if ($t2 === $UNWIND) { R.reify($proc$r, 1, new $S0(tier, node, env)); return $UNWIND; }
           if ($t2 !== false) {
             $t3 = (C2.v ?? G2());
-            if (typeof $t3 !== 'function') $notProc($t3);
-            $t4 = $t3[$RAW];
+            $t4 = (C3.v ?? G3());
+            $t5 = $t4?.[$READS] === "interpreter" && tier instanceof $t4[$RTYPE] ? (($t6 = tier["interpreter"]), typeof $t6 === 'number' ? R.storedToScheme(tier, "interpreter", $t6) : $t6) : R.callBinding($t4, [tier]);
+            $t7 = $t3;
+            if (typeof $t7 !== 'function') $notProc($t7);
+            $t8 = $t7[$RAW];
             $stack.room = $d;
-            $t5 = $t4 === undefined ? ($t3[$PRIM] ? $t3(tier) : $foreign($t3, [tier])) : $t4(tier);
-            while ($t5 instanceof $TailCall) { $stack.room = $d; $t5 = $step($t5); }
-            if ($t5 === $UNWIND) { R.reify($proc$r, 2, new $S0(tier, node, env)); return $UNWIND; }
-            $t6 = ($t5 === false);
-            if ($t6 !== false) {
-              $t7 = (C3.v ?? G3());
-              if (typeof $t7 !== 'function') $notProc($t7);
-              $t8 = $t7[$RAW];
+            $t9 = $t8 === undefined ? ($t7[$PRIM] ? $t7($t5) : $foreign($t7, [$t5])) : $t8($t5);
+            while ($t9 instanceof $TailCall) { $stack.room = $d; $t9 = $step($t9); }
+            if ($t9 === $UNWIND) { R.reify($proc$r, 2, new $S0(tier, node, env)); return $UNWIND; }
+            $t10 = ($t9 === false);
+            if ($t10 !== false) {
+              $t11 = (C4.v ?? G4());
+              if (typeof $t11 !== 'function') $notProc($t11);
+              $t12 = $t11[$RAW];
               $stack.room = $d;
-              $t9 = $t8 === undefined ? ($t7[$PRIM] ? $t7(node) : $foreign($t7, [node])) : $t8(node);
-              while ($t9 instanceof $TailCall) { $stack.room = $d; $t9 = $step($t9); }
-              if ($t9 === $UNWIND) { R.reify($proc$r, 3, new $S0(tier, node, env)); return $UNWIND; }
-              form = $t9;
-              $t10 = (C4.v ?? G4());
-              if (typeof $t10 !== 'function') $notProc($t10);
-              $t11 = $t10[$RAW];
-              $stack.room = $d;
-              $t12 = $t11 === undefined ? ($t10[$PRIM] ? $t10(form) : $foreign($t10, [form])) : $t11(form);
-              while ($t12 instanceof $TailCall) { $stack.room = $d; $t12 = $step($t12); }
-              if ($t12 === $UNWIND) { R.reify($proc$r, 4, new $S1(form, tier, node, env)); return $UNWIND; }
-              if ($t12 !== false) {
-                $t14 = (C5.v ?? G5());
-                $t15 = $t14?.[$READS] === "eager" && tier instanceof $t14[$RTYPE] ? (($t16 = tier["eager"]), typeof $t16 === 'number' ? R.storedToScheme(tier, "eager", $t16) : $t16) : R.callBinding($t14, [tier]);
-                if ($t15 !== false) {
-                  $t18 = (C7.v ?? G7());
-                  if (typeof $t18 !== 'function') $notProc($t18);
-                  $t19 = $t18[$RAW];
-                  $stack.room = $d;
-                  $t20 = $t19 === undefined ? ($t18[$PRIM] ? $t18(form) : $foreign($t18, [form])) : $t19(form);
-                  while ($t20 instanceof $TailCall) { $stack.room = $d; $t20 = $step($t20); }
-                  if ($t20 === $UNWIND) { R.reify($proc$r, 5, new $S1(form, tier, node, env)); return $UNWIND; }
-                  $t21 = ($t20 === K[0]);
-                  if ($t21 !== false) {
-                    $t23 = (C7.v ?? G7());
-                    $t24 = (C8.v ?? G8());
-                    if (typeof $t24 !== 'function') $notProc($t24);
-                    $t25 = $t24[$RAW];
+              $t13 = $t12 === undefined ? ($t11[$PRIM] ? $t11() : $foreign($t11, [])) : $t12();
+              while ($t13 instanceof $TailCall) { $stack.room = $d; $t13 = $step($t13); }
+              if ($t13 === $UNWIND) { R.reify($proc$r, 3, new $S0(tier, node, env)); return $UNWIND; }
+              $t14 = ($t13 === false);
+              if ($t14 !== false) {
+                $t15 = (C5.v ?? G5());
+                if (typeof $t15 !== 'function') $notProc($t15);
+                $t16 = $t15[$RAW];
+                $stack.room = $d;
+                $t17 = $t16 === undefined ? ($t15[$PRIM] ? $t15(node) : $foreign($t15, [node])) : $t16(node);
+                while ($t17 instanceof $TailCall) { $stack.room = $d; $t17 = $step($t17); }
+                if ($t17 === $UNWIND) { R.reify($proc$r, 4, new $S0(tier, node, env)); return $UNWIND; }
+                form = $t17;
+                $t18 = (C6.v ?? G6());
+                if (typeof $t18 !== 'function') $notProc($t18);
+                $t19 = $t18[$RAW];
+                $stack.room = $d;
+                $t20 = $t19 === undefined ? ($t18[$PRIM] ? $t18(form) : $foreign($t18, [form])) : $t19(form);
+                while ($t20 instanceof $TailCall) { $stack.room = $d; $t20 = $step($t20); }
+                if ($t20 === $UNWIND) { R.reify($proc$r, 5, new $S1(form, tier, node, env)); return $UNWIND; }
+                if ($t20 !== false) {
+                  $t22 = (C7.v ?? G7());
+                  $t23 = $t22?.[$READS] === "eager" && tier instanceof $t22[$RTYPE] ? (($t24 = tier["eager"]), typeof $t24 === 'number' ? R.storedToScheme(tier, "eager", $t24) : $t24) : R.callBinding($t22, [tier]);
+                  if ($t23 !== false) {
+                    $t26 = (C9.v ?? G9());
+                    if (typeof $t26 !== 'function') $notProc($t26);
+                    $t27 = $t26[$RAW];
                     $stack.room = $d;
-                    $t26 = $t25 === undefined ? ($t24[$PRIM] ? $t24(form) : $foreign($t24, [form])) : $t25(form);
-                    while ($t26 instanceof $TailCall) { $stack.room = $d; $t26 = $step($t26); }
-                    if ($t26 === $UNWIND) { R.reify($proc$r, 6, new $S2(form, $t23, tier, node, env)); return $UNWIND; }
-                    $t27 = $t23;
-                    if (typeof $t27 !== 'function') $notProc($t27);
-                    $t28 = $t27[$RAW];
-                    $stack.room = $d;
-                    $t29 = $t28 === undefined ? ($t27[$PRIM] ? $t27($t26) : $foreign($t27, [$t26])) : $t28($t26);
-                    while ($t29 instanceof $TailCall) { $stack.room = $d; $t29 = $step($t29); }
-                    if ($t29 === $UNWIND) { R.reify($proc$r, 7, new $S1(form, tier, node, env)); return $UNWIND; }
-                    $t30 = ($t29 === K[1]);
-                    $t31 = ($t30 === false);
-                    if ($t31 !== false) {
-                      $t33 = (C9.v ?? G9());
-                      $t34 = (C8.v ?? G8());
-                      if (typeof $t34 !== 'function') $notProc($t34);
-                      $t35 = $t34[$RAW];
+                    $t28 = $t27 === undefined ? ($t26[$PRIM] ? $t26(form) : $foreign($t26, [form])) : $t27(form);
+                    while ($t28 instanceof $TailCall) { $stack.room = $d; $t28 = $step($t28); }
+                    if ($t28 === $UNWIND) { R.reify($proc$r, 6, new $S1(form, tier, node, env)); return $UNWIND; }
+                    $t29 = ($t28 === K[0]);
+                    if ($t29 !== false) {
+                      $t31 = (C9.v ?? G9());
+                      $t32 = (C10.v ?? G10());
+                      if (typeof $t32 !== 'function') $notProc($t32);
+                      $t33 = $t32[$RAW];
                       $stack.room = $d;
-                      $t36 = $t35 === undefined ? ($t34[$PRIM] ? $t34(form) : $foreign($t34, [form])) : $t35(form);
-                      while ($t36 instanceof $TailCall) { $stack.room = $d; $t36 = $step($t36); }
-                      if ($t36 === $UNWIND) { R.reify($proc$r, 8, new $S3($t33, tier, node, env)); return $UNWIND; }
-                      $t37 = (C10.v ?? G10());
-                      if (typeof $t37 !== 'function') $notProc($t37);
-                      $t38 = $t37[$RAW];
+                      $t34 = $t33 === undefined ? ($t32[$PRIM] ? $t32(form) : $foreign($t32, [form])) : $t33(form);
+                      while ($t34 instanceof $TailCall) { $stack.room = $d; $t34 = $step($t34); }
+                      if ($t34 === $UNWIND) { R.reify($proc$r, 7, new $S2(form, $t31, tier, node, env)); return $UNWIND; }
+                      $t35 = $t31;
+                      if (typeof $t35 !== 'function') $notProc($t35);
+                      $t36 = $t35[$RAW];
                       $stack.room = $d;
-                      $t39 = $t38 === undefined ? ($t37[$PRIM] ? $t37(node) : $foreign($t37, [node])) : $t38(node);
-                      while ($t39 instanceof $TailCall) { $stack.room = $d; $t39 = $step($t39); }
-                      if ($t39 === $UNWIND) { R.reify($proc$r, 9, new $S4($t33, $t36, tier, env)); return $UNWIND; }
-                      $t40 = (C11.v ?? G11());
-                      $t41 = $t40?.[$READS] === "decline-captures?" && tier instanceof $t40[$RTYPE] ? (($t42 = tier["decline-captures?"]), typeof $t42 === 'number' ? R.storedToScheme(tier, "decline-captures?", $t42) : $t42) : R.callBinding($t40, [tier]);
-                      $t43 = $t33;
-                      if (typeof $t43 !== 'function') $notProc($t43);
-                      $t44 = $t43[$RAW];
-                      $stack.room = $d;
-                      $t45 = $t44 === undefined ? ($t43[$PRIM] ? $t43($t36, env, $t39, $t41, true) : $foreign($t43, [$t36, env, $t39, $t41, true])) : $t44($t36, env, $t39, $t41, true);
-                      while ($t45 instanceof $TailCall) { $stack.room = $d; $t45 = $step($t45); }
-                      if ($t45 === $UNWIND) { R.reify($proc$r, 10, new $S5(tier)); return $UNWIND; }
-                      $t32 = $t45;
+                      $t37 = $t36 === undefined ? ($t35[$PRIM] ? $t35($t34) : $foreign($t35, [$t34])) : $t36($t34);
+                      while ($t37 instanceof $TailCall) { $stack.room = $d; $t37 = $step($t37); }
+                      if ($t37 === $UNWIND) { R.reify($proc$r, 8, new $S1(form, tier, node, env)); return $UNWIND; }
+                      $t38 = ($t37 === K[1]);
+                      $t39 = ($t38 === false);
+                      if ($t39 !== false) {
+                        $t41 = (C11.v ?? G11());
+                        $t42 = (C10.v ?? G10());
+                        if (typeof $t42 !== 'function') $notProc($t42);
+                        $t43 = $t42[$RAW];
+                        $stack.room = $d;
+                        $t44 = $t43 === undefined ? ($t42[$PRIM] ? $t42(form) : $foreign($t42, [form])) : $t43(form);
+                        while ($t44 instanceof $TailCall) { $stack.room = $d; $t44 = $step($t44); }
+                        if ($t44 === $UNWIND) { R.reify($proc$r, 9, new $S3($t41, tier, node, env)); return $UNWIND; }
+                        $t45 = (C12.v ?? G12());
+                        if (typeof $t45 !== 'function') $notProc($t45);
+                        $t46 = $t45[$RAW];
+                        $stack.room = $d;
+                        $t47 = $t46 === undefined ? ($t45[$PRIM] ? $t45(node) : $foreign($t45, [node])) : $t46(node);
+                        while ($t47 instanceof $TailCall) { $stack.room = $d; $t47 = $step($t47); }
+                        if ($t47 === $UNWIND) { R.reify($proc$r, 10, new $S4($t41, $t44, tier, env)); return $UNWIND; }
+                        $t48 = (C13.v ?? G13());
+                        $t49 = $t48?.[$READS] === "decline-captures?" && tier instanceof $t48[$RTYPE] ? (($t50 = tier["decline-captures?"]), typeof $t50 === 'number' ? R.storedToScheme(tier, "decline-captures?", $t50) : $t50) : R.callBinding($t48, [tier]);
+                        $t51 = $t41;
+                        if (typeof $t51 !== 'function') $notProc($t51);
+                        $t52 = $t51[$RAW];
+                        $stack.room = $d;
+                        $t53 = $t52 === undefined ? ($t51[$PRIM] ? $t51($t44, env, $t47, $t49, true) : $foreign($t51, [$t44, env, $t47, $t49, true])) : $t52($t44, env, $t47, $t49, true);
+                        while ($t53 instanceof $TailCall) { $stack.room = $d; $t53 = $step($t53); }
+                        if ($t53 === $UNWIND) { R.reify($proc$r, 11, new $S5(tier)); return $UNWIND; }
+                        $t40 = $t53;
+                      } else {
+                        $t40 = false;
+                      }
+                      $t30 = $t40;
                     } else {
-                      $t32 = false;
+                      $t30 = false;
                     }
-                    $t22 = $t32;
+                    $t25 = $t30;
                   } else {
-                    $t22 = false;
+                    $t25 = false;
                   }
-                  $t17 = $t22;
+                  $t21 = $t25;
                 } else {
-                  $t17 = false;
-                }
-                $t13 = $t17;
-              } else {
-                $t46 = (C5.v ?? G5());
-                $t47 = $t46?.[$READS] === "eager" && tier instanceof $t46[$RTYPE] ? (($t48 = tier["eager"]), typeof $t48 === 'number' ? R.storedToScheme(tier, "eager", $t48) : $t48) : R.callBinding($t46, [tier]);
-                if ($t47 !== false) {
-                  $t50 = (C9.v ?? G9());
-                  $t51 = (C12.v ?? G12());
-                  if (typeof $t51 !== 'function') $notProc($t51);
-                  $t52 = $t51[$RAW];
-                  $stack.room = $d;
-                  $t53 = $t52 === undefined ? ($t51[$PRIM] ? $t51(node) : $foreign($t51, [node])) : $t52(node);
-                  while ($t53 instanceof $TailCall) { $stack.room = $d; $t53 = $step($t53); }
-                  if ($t53 === $UNWIND) { R.reify($proc$r, 11, new $S6(form, $t50, tier, env)); return $UNWIND; }
-                  $t54 = (C11.v ?? G11());
-                  $t55 = $t54?.[$READS] === "decline-captures?" && tier instanceof $t54[$RTYPE] ? (($t56 = tier["decline-captures?"]), typeof $t56 === 'number' ? R.storedToScheme(tier, "decline-captures?", $t56) : $t56) : R.callBinding($t54, [tier]);
-                  $t57 = $t50;
-                  if (typeof $t57 !== 'function') $notProc($t57);
-                  $t58 = $t57[$RAW];
-                  $stack.room = $d;
-                  $t59 = $t58 === undefined ? ($t57[$PRIM] ? $t57(form, env, $t53, $t55, true) : $foreign($t57, [form, env, $t53, $t55, true])) : $t58(form, env, $t53, $t55, true);
-                  while ($t59 instanceof $TailCall) { $stack.room = $d; $t59 = $step($t59); }
-                  if ($t59 === $UNWIND) { R.reify($proc$r, 12, new $S5(tier)); return $UNWIND; }
-                  $t49 = $t59;
-                } else {
-                  $t60 = (C13.v ?? G13());
-                  if (typeof $t60 !== 'function') $notProc($t60);
-                  $t61 = $t60[$RAW];
-                  $stack.room = $d;
-                  $t62 = $t61 === undefined ? ($t60[$PRIM] ? $t60(form) : $foreign($t60, [form])) : $t61(form);
-                  while ($t62 instanceof $TailCall) { $stack.room = $d; $t62 = $step($t62); }
-                  if ($t62 === $UNWIND) { R.reify($proc$r, 13, new $S1(form, tier, node, env)); return $UNWIND; }
-                  if ($t62 !== false) {
-                    $t64 = (C14.v ?? G14());
-                    $t65 = (C12.v ?? G12());
+                  $t54 = (C7.v ?? G7());
+                  $t55 = $t54?.[$READS] === "eager" && tier instanceof $t54[$RTYPE] ? (($t56 = tier["eager"]), typeof $t56 === 'number' ? R.storedToScheme(tier, "eager", $t56) : $t56) : R.callBinding($t54, [tier]);
+                  if ($t55 !== false) {
+                    $t58 = (C11.v ?? G11());
+                    $t59 = (C14.v ?? G14());
+                    if (typeof $t59 !== 'function') $notProc($t59);
+                    $t60 = $t59[$RAW];
+                    $stack.room = $d;
+                    $t61 = $t60 === undefined ? ($t59[$PRIM] ? $t59(node) : $foreign($t59, [node])) : $t60(node);
+                    while ($t61 instanceof $TailCall) { $stack.room = $d; $t61 = $step($t61); }
+                    if ($t61 === $UNWIND) { R.reify($proc$r, 12, new $S6(form, $t58, tier, env)); return $UNWIND; }
+                    $t62 = (C13.v ?? G13());
+                    $t63 = $t62?.[$READS] === "decline-captures?" && tier instanceof $t62[$RTYPE] ? (($t64 = tier["decline-captures?"]), typeof $t64 === 'number' ? R.storedToScheme(tier, "decline-captures?", $t64) : $t64) : R.callBinding($t62, [tier]);
+                    $t65 = $t58;
                     if (typeof $t65 !== 'function') $notProc($t65);
                     $t66 = $t65[$RAW];
                     $stack.room = $d;
-                    $t67 = $t66 === undefined ? ($t65[$PRIM] ? $t65(node) : $foreign($t65, [node])) : $t66(node);
+                    $t67 = $t66 === undefined ? ($t65[$PRIM] ? $t65(form, env, $t61, $t63, true) : $foreign($t65, [form, env, $t61, $t63, true])) : $t66(form, env, $t61, $t63, true);
                     while ($t67 instanceof $TailCall) { $stack.room = $d; $t67 = $step($t67); }
-                    if ($t67 === $UNWIND) { R.reify($proc$r, 14, new $S7(form, $t64, tier, env)); return $UNWIND; }
-                    $t68 = (C11.v ?? G11());
-                    $t69 = $t68?.[$READS] === "decline-captures?" && tier instanceof $t68[$RTYPE] ? (($t70 = tier["decline-captures?"]), typeof $t70 === 'number' ? R.storedToScheme(tier, "decline-captures?", $t70) : $t70) : R.callBinding($t68, [tier]);
-                    $t71 = $t64;
-                    if (typeof $t71 !== 'function') $notProc($t71);
-                    $t72 = $t71[$RAW];
-                    $stack.room = $d;
-                    $t73 = $t72 === undefined ? ($t71[$PRIM] ? $t71(form, env, $t67, false, $t69) : $foreign($t71, [form, env, $t67, false, $t69])) : $t72(form, env, $t67, false, $t69);
-                    while ($t73 instanceof $TailCall) { $stack.room = $d; $t73 = $step($t73); }
-                    if ($t73 === $UNWIND) { R.reify($proc$r, 15, new $S5(tier)); return $UNWIND; }
-                    $t63 = $t73;
+                    if ($t67 === $UNWIND) { R.reify($proc$r, 13, new $S5(tier)); return $UNWIND; }
+                    $t57 = $t67;
                   } else {
-                    $t63 = false;
+                    $t68 = (C15.v ?? G15());
+                    if (typeof $t68 !== 'function') $notProc($t68);
+                    $t69 = $t68[$RAW];
+                    $stack.room = $d;
+                    $t70 = $t69 === undefined ? ($t68[$PRIM] ? $t68(form) : $foreign($t68, [form])) : $t69(form);
+                    while ($t70 instanceof $TailCall) { $stack.room = $d; $t70 = $step($t70); }
+                    if ($t70 === $UNWIND) { R.reify($proc$r, 14, new $S1(form, tier, node, env)); return $UNWIND; }
+                    if ($t70 !== false) {
+                      $t72 = (C16.v ?? G16());
+                      $t73 = (C14.v ?? G14());
+                      if (typeof $t73 !== 'function') $notProc($t73);
+                      $t74 = $t73[$RAW];
+                      $stack.room = $d;
+                      $t75 = $t74 === undefined ? ($t73[$PRIM] ? $t73(node) : $foreign($t73, [node])) : $t74(node);
+                      while ($t75 instanceof $TailCall) { $stack.room = $d; $t75 = $step($t75); }
+                      if ($t75 === $UNWIND) { R.reify($proc$r, 15, new $S7(form, $t72, tier, env)); return $UNWIND; }
+                      $t76 = (C13.v ?? G13());
+                      $t77 = $t76?.[$READS] === "decline-captures?" && tier instanceof $t76[$RTYPE] ? (($t78 = tier["decline-captures?"]), typeof $t78 === 'number' ? R.storedToScheme(tier, "decline-captures?", $t78) : $t78) : R.callBinding($t76, [tier]);
+                      $t79 = $t72;
+                      if (typeof $t79 !== 'function') $notProc($t79);
+                      $t80 = $t79[$RAW];
+                      $stack.room = $d;
+                      $t81 = $t80 === undefined ? ($t79[$PRIM] ? $t79(form, env, $t75, false, $t77) : $foreign($t79, [form, env, $t75, false, $t77])) : $t80(form, env, $t75, false, $t77);
+                      while ($t81 instanceof $TailCall) { $stack.room = $d; $t81 = $step($t81); }
+                      if ($t81 === $UNWIND) { R.reify($proc$r, 16, new $S5(tier)); return $UNWIND; }
+                      $t71 = $t81;
+                    } else {
+                      $t71 = false;
+                    }
+                    $t57 = $t71;
                   }
-                  $t49 = $t63;
+                  $t21 = $t57;
                 }
-                $t13 = $t49;
-              }
-              outcome = $t13;
-              if (outcome !== false) {
-                $t74 = (C15.v ?? G15());
-                $t75 = $t74?.[$TESTS] === true ? outcome instanceof $t74[$RTYPE] : R.callBinding($t74, [outcome]);
-                if ($t75 !== false) {
-                  $t76 = (C16.v ?? G16());
-                  $t77 = (C18.v ?? G18());
-                  $t78 = $t77?.[$READS] === "expressions" && tier instanceof $t77[$RTYPE] ? (($t79 = tier["expressions"]), typeof $t79 === 'number' ? R.storedToScheme(tier, "expressions", $t79) : $t79) : R.callBinding($t77, [tier]);
-                  $t80 = (((typeof $t78 === 'number' && ($t78 | 0) === $t78) || (typeof $t78 === 'number' && (!Number.isInteger(($t78 + 1)) || (Number.isSafeInteger(($t78 + 1)) && Number.isInteger($t78))))) ? ($t78 + 1) : $add($t78, 1));
-                  $t81 = $t76?.[$WRITES] === "expressions" && tier instanceof $t76[$RTYPE] ? (tier["expressions"] = $t80, (typeof $t80 === 'number' || $t80 instanceof R.Flonum) && R.noteSchemeStore(tier, "expressions", $t80), undefined) : R.callBinding($t76, [tier, $t80]);
-                  $t81;
-                  $t82 = (C19.v ?? G19());
-                  $t83 = $t82?.[$READS] === "procedure" && outcome instanceof $t82[$RTYPE] ? (($t84 = outcome["procedure"]), typeof $t84 === 'number' ? R.storedToScheme(outcome, "procedure", $t84) : $t84) : R.callBinding($t82, [outcome]);
-                  return $t83;
+                outcome = $t21;
+                if (outcome !== false) {
+                  $t82 = (C17.v ?? G17());
+                  $t83 = $t82?.[$TESTS] === true ? outcome instanceof $t82[$RTYPE] : R.callBinding($t82, [outcome]);
+                  if ($t83 !== false) {
+                    $t84 = (C18.v ?? G18());
+                    $t85 = (C20.v ?? G20());
+                    $t86 = $t85?.[$READS] === "expressions" && tier instanceof $t85[$RTYPE] ? (($t87 = tier["expressions"]), typeof $t87 === 'number' ? R.storedToScheme(tier, "expressions", $t87) : $t87) : R.callBinding($t85, [tier]);
+                    $t88 = (((typeof $t86 === 'number' && ($t86 | 0) === $t86) || (typeof $t86 === 'number' && (!Number.isInteger(($t86 + 1)) || (Number.isSafeInteger(($t86 + 1)) && Number.isInteger($t86))))) ? ($t86 + 1) : $add($t86, 1));
+                    $t89 = $t84?.[$WRITES] === "expressions" && tier instanceof $t84[$RTYPE] ? (tier["expressions"] = $t88, (typeof $t88 === 'number' || $t88 instanceof R.Flonum) && R.noteSchemeStore(tier, "expressions", $t88), undefined) : R.callBinding($t84, [tier, $t88]);
+                    $t89;
+                    $t90 = (C21.v ?? G21());
+                    $t91 = $t90?.[$READS] === "procedure" && outcome instanceof $t90[$RTYPE] ? (($t92 = outcome["procedure"]), typeof $t92 === 'number' ? R.storedToScheme(outcome, "procedure", $t92) : $t92) : R.callBinding($t90, [outcome]);
+                    return $t91;
+                  } else {
+                    return false;
+                  }
                 } else {
                   return false;
                 }
@@ -102873,9 +102890,9 @@ export const LIBRARIES = {
           }
         } }["tier-top-level-procedure"];
         const $proc$r = { "tier-top-level-procedure": function ($pc, $f, $r) {
-          let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, form, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25, $t26, $t27, $t28, $t29, $t30, $t31, $t32, $t33, $t34, $t35, $t36, $t37, $t38, $t39, $t40, $t41, $t42, $t43, $t44, $t45, $t46, $t47, $t48, $t49, $t50, $t51, $t52, $t53, $t54, $t55, $t56, $t57, $t58, $t59, $t60, $t61, $t62, $t63, $t64, $t65, $t66, $t67, $t68, $t69, $t70, $t71, $t72, $t73, outcome, $t74, $t75, $t76, $t77, $t78, $t79, $t80, $t81, $t82, $t83, $t84, tier, node, env;
-          ({ $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, form, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25, $t26, $t27, $t28, $t29, $t30, $t31, $t32, $t33, $t34, $t35, $t36, $t37, $t38, $t39, $t40, $t41, $t42, $t43, $t44, $t45, $t46, $t47, $t48, $t49, $t50, $t51, $t52, $t53, $t54, $t55, $t56, $t57, $t58, $t59, $t60, $t61, $t62, $t63, $t64, $t65, $t66, $t67, $t68, $t69, $t70, $t71, $t72, $t73, outcome, $t74, $t75, $t76, $t77, $t78, $t79, $t80, $t81, $t82, $t83, $t84, tier, node, env } = $f);
-          const $d = $stack.room - 98;
+          let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, form, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25, $t26, $t27, $t28, $t29, $t30, $t31, $t32, $t33, $t34, $t35, $t36, $t37, $t38, $t39, $t40, $t41, $t42, $t43, $t44, $t45, $t46, $t47, $t48, $t49, $t50, $t51, $t52, $t53, $t54, $t55, $t56, $t57, $t58, $t59, $t60, $t61, $t62, $t63, $t64, $t65, $t66, $t67, $t68, $t69, $t70, $t71, $t72, $t73, $t74, $t75, $t76, $t77, $t78, $t79, $t80, $t81, outcome, $t82, $t83, $t84, $t85, $t86, $t87, $t88, $t89, $t90, $t91, $t92, tier, node, env;
+          ({ $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, $t12, $t13, $t14, $t15, $t16, $t17, form, $t18, $t19, $t20, $t21, $t22, $t23, $t24, $t25, $t26, $t27, $t28, $t29, $t30, $t31, $t32, $t33, $t34, $t35, $t36, $t37, $t38, $t39, $t40, $t41, $t42, $t43, $t44, $t45, $t46, $t47, $t48, $t49, $t50, $t51, $t52, $t53, $t54, $t55, $t56, $t57, $t58, $t59, $t60, $t61, $t62, $t63, $t64, $t65, $t66, $t67, $t68, $t69, $t70, $t71, $t72, $t73, $t74, $t75, $t76, $t77, $t78, $t79, $t80, $t81, outcome, $t82, $t83, $t84, $t85, $t86, $t87, $t88, $t89, $t90, $t91, $t92, tier, node, env } = $f);
+          const $d = $stack.room - 106;
           for (;;) switch ($pc) {
               case 0:
                 $t0 = (C0.v ?? G0());
@@ -102889,148 +102906,19 @@ export const LIBRARIES = {
                 $pc = 1; continue;
               case 1:
                 $t2 = $r;
-                if ($t2 !== false) { $pc = 16; continue; } $pc = 17; continue;
+                if ($t2 !== false) { $pc = 17; continue; } $pc = 18; continue;
               case 2:
-                $t5 = $r;
-                $t6 = ($t5 === false);
-                if ($t6 !== false) { $pc = 18; continue; } $pc = 19; continue;
-              case 3:
                 $t9 = $r;
-                form = $t9;
-                $t10 = (C4.v ?? G4());
-                if (typeof $t10 !== 'function') $notProc($t10);
-                $t11 = $t10[$RAW];
-                $stack.room = $d;
-                $t12 = $t11 === undefined ? ($t10[$PRIM] ? $t10(form) : $foreign($t10, [form])) : $t11(form);
-                while ($t12 instanceof $TailCall) { $stack.room = $d; $t12 = $step($t12); }
-                if ($t12 === $UNWIND) { R.reify($proc$r, 4, new $S1(form, tier, node, env)); return $UNWIND; }
-                $r = $t12;
-                $pc = 4; continue;
+                $t10 = ($t9 === false);
+                if ($t10 !== false) { $pc = 19; continue; } $pc = 20; continue;
+              case 3:
+                $t13 = $r;
+                $t14 = ($t13 === false);
+                if ($t14 !== false) { $pc = 21; continue; } $pc = 22; continue;
               case 4:
-                $t12 = $r;
-                if ($t12 !== false) { $pc = 20; continue; } $pc = 21; continue;
-              case 5:
-                $t20 = $r;
-                $t21 = ($t20 === K[2]);
-                if ($t21 !== false) { $pc = 26; continue; } $pc = 27; continue;
-              case 6:
-                $t26 = $r;
-                $t27 = $t23;
-                if (typeof $t27 !== 'function') $notProc($t27);
-                $t28 = $t27[$RAW];
-                $stack.room = $d;
-                $t29 = $t28 === undefined ? ($t27[$PRIM] ? $t27($t26) : $foreign($t27, [$t26])) : $t28($t26);
-                while ($t29 instanceof $TailCall) { $stack.room = $d; $t29 = $step($t29); }
-                if ($t29 === $UNWIND) { R.reify($proc$r, 7, new $S1(form, tier, node, env)); return $UNWIND; }
-                $r = $t29;
-                $pc = 7; continue;
-              case 7:
-                $t29 = $r;
-                $t30 = ($t29 === K[3]);
-                $t31 = ($t30 === false);
-                if ($t31 !== false) { $pc = 29; continue; } $pc = 30; continue;
-              case 8:
-                $t36 = $r;
-                $t37 = (C10.v ?? G10());
-                if (typeof $t37 !== 'function') $notProc($t37);
-                $t38 = $t37[$RAW];
-                $stack.room = $d;
-                $t39 = $t38 === undefined ? ($t37[$PRIM] ? $t37(node) : $foreign($t37, [node])) : $t38(node);
-                while ($t39 instanceof $TailCall) { $stack.room = $d; $t39 = $step($t39); }
-                if ($t39 === $UNWIND) { R.reify($proc$r, 9, new $S4($t33, $t36, tier, env)); return $UNWIND; }
-                $r = $t39;
-                $pc = 9; continue;
-              case 9:
-                $t39 = $r;
-                $t40 = (C11.v ?? G11());
-                $t41 = $t40?.[$READS] === "decline-captures?" && tier instanceof $t40[$RTYPE] ? (($t42 = tier["decline-captures?"]), typeof $t42 === 'number' ? R.storedToScheme(tier, "decline-captures?", $t42) : $t42) : R.callBinding($t40, [tier]);
-                $t43 = $t33;
-                if (typeof $t43 !== 'function') $notProc($t43);
-                $t44 = $t43[$RAW];
-                $stack.room = $d;
-                $t45 = $t44 === undefined ? ($t43[$PRIM] ? $t43($t36, env, $t39, $t41, true) : $foreign($t43, [$t36, env, $t39, $t41, true])) : $t44($t36, env, $t39, $t41, true);
-                while ($t45 instanceof $TailCall) { $stack.room = $d; $t45 = $step($t45); }
-                if ($t45 === $UNWIND) { R.reify($proc$r, 10, new $S5(tier)); return $UNWIND; }
-                $r = $t45;
-                $pc = 10; continue;
-              case 10:
-                $t45 = $r;
-                $t32 = $t45;
-                $pc = 31; continue;
-              case 11:
-                $t53 = $r;
-                $t54 = (C11.v ?? G11());
-                $t55 = $t54?.[$READS] === "decline-captures?" && tier instanceof $t54[$RTYPE] ? (($t56 = tier["decline-captures?"]), typeof $t56 === 'number' ? R.storedToScheme(tier, "decline-captures?", $t56) : $t56) : R.callBinding($t54, [tier]);
-                $t57 = $t50;
-                if (typeof $t57 !== 'function') $notProc($t57);
-                $t58 = $t57[$RAW];
-                $stack.room = $d;
-                $t59 = $t58 === undefined ? ($t57[$PRIM] ? $t57(form, env, $t53, $t55, true) : $foreign($t57, [form, env, $t53, $t55, true])) : $t58(form, env, $t53, $t55, true);
-                while ($t59 instanceof $TailCall) { $stack.room = $d; $t59 = $step($t59); }
-                if ($t59 === $UNWIND) { R.reify($proc$r, 12, new $S5(tier)); return $UNWIND; }
-                $r = $t59;
-                $pc = 12; continue;
-              case 12:
-                $t59 = $r;
-                $t49 = $t59;
-                $pc = 34; continue;
-              case 13:
-                $t62 = $r;
-                if ($t62 !== false) { $pc = 35; continue; } $pc = 36; continue;
-              case 14:
-                $t67 = $r;
-                $t68 = (C11.v ?? G11());
-                $t69 = $t68?.[$READS] === "decline-captures?" && tier instanceof $t68[$RTYPE] ? (($t70 = tier["decline-captures?"]), typeof $t70 === 'number' ? R.storedToScheme(tier, "decline-captures?", $t70) : $t70) : R.callBinding($t68, [tier]);
-                $t71 = $t64;
-                if (typeof $t71 !== 'function') $notProc($t71);
-                $t72 = $t71[$RAW];
-                $stack.room = $d;
-                $t73 = $t72 === undefined ? ($t71[$PRIM] ? $t71(form, env, $t67, false, $t69) : $foreign($t71, [form, env, $t67, false, $t69])) : $t72(form, env, $t67, false, $t69);
-                while ($t73 instanceof $TailCall) { $stack.room = $d; $t73 = $step($t73); }
-                if ($t73 === $UNWIND) { R.reify($proc$r, 15, new $S5(tier)); return $UNWIND; }
-                $r = $t73;
-                $pc = 15; continue;
-              case 15:
-                $t73 = $r;
-                $t63 = $t73;
-                $pc = 37; continue;
-              case 16:
-                $t3 = (C2.v ?? G2());
-                if (typeof $t3 !== 'function') $notProc($t3);
-                $t4 = $t3[$RAW];
-                $stack.room = $d;
-                $t5 = $t4 === undefined ? ($t3[$PRIM] ? $t3(tier) : $foreign($t3, [tier])) : $t4(tier);
-                while ($t5 instanceof $TailCall) { $stack.room = $d; $t5 = $step($t5); }
-                if ($t5 === $UNWIND) { R.reify($proc$r, 2, new $S0(tier, node, env)); return $UNWIND; }
-                $r = $t5;
-                $pc = 2; continue;
-              case 17:
-                return false;
-              case 18:
-                $t7 = (C3.v ?? G3());
-                if (typeof $t7 !== 'function') $notProc($t7);
-                $t8 = $t7[$RAW];
-                $stack.room = $d;
-                $t9 = $t8 === undefined ? ($t7[$PRIM] ? $t7(node) : $foreign($t7, [node])) : $t8(node);
-                while ($t9 instanceof $TailCall) { $stack.room = $d; $t9 = $step($t9); }
-                if ($t9 === $UNWIND) { R.reify($proc$r, 3, new $S0(tier, node, env)); return $UNWIND; }
-                $r = $t9;
-                $pc = 3; continue;
-              case 19:
-                return false;
-              case 20:
-                $t14 = (C5.v ?? G5());
-                $t15 = $t14?.[$READS] === "eager" && tier instanceof $t14[$RTYPE] ? (($t16 = tier["eager"]), typeof $t16 === 'number' ? R.storedToScheme(tier, "eager", $t16) : $t16) : R.callBinding($t14, [tier]);
-                if ($t15 !== false) { $pc = 23; continue; } $pc = 24; continue;
-              case 21:
-                $t46 = (C5.v ?? G5());
-                $t47 = $t46?.[$READS] === "eager" && tier instanceof $t46[$RTYPE] ? (($t48 = tier["eager"]), typeof $t48 === 'number' ? R.storedToScheme(tier, "eager", $t48) : $t48) : R.callBinding($t46, [tier]);
-                if ($t47 !== false) { $pc = 32; continue; } $pc = 33; continue;
-              case 22:
-                outcome = $t13;
-                if (outcome !== false) { $pc = 38; continue; } $pc = 39; continue;
-              case 23:
-                $t18 = (C7.v ?? G7());
+                $t17 = $r;
+                form = $t17;
+                $t18 = (C6.v ?? G6());
                 if (typeof $t18 !== 'function') $notProc($t18);
                 $t19 = $t18[$RAW];
                 $stack.room = $d;
@@ -103039,104 +102927,252 @@ export const LIBRARIES = {
                 if ($t20 === $UNWIND) { R.reify($proc$r, 5, new $S1(form, tier, node, env)); return $UNWIND; }
                 $r = $t20;
                 $pc = 5; continue;
-              case 24:
-                $t17 = false;
-                $pc = 25; continue;
-              case 25:
-                $t13 = $t17;
-                $pc = 22; continue;
-              case 26:
-                $t23 = (C7.v ?? G7());
-                $t24 = (C8.v ?? G8());
-                if (typeof $t24 !== 'function') $notProc($t24);
-                $t25 = $t24[$RAW];
+              case 5:
+                $t20 = $r;
+                if ($t20 !== false) { $pc = 23; continue; } $pc = 24; continue;
+              case 6:
+                $t28 = $r;
+                $t29 = ($t28 === K[2]);
+                if ($t29 !== false) { $pc = 29; continue; } $pc = 30; continue;
+              case 7:
+                $t34 = $r;
+                $t35 = $t31;
+                if (typeof $t35 !== 'function') $notProc($t35);
+                $t36 = $t35[$RAW];
                 $stack.room = $d;
-                $t26 = $t25 === undefined ? ($t24[$PRIM] ? $t24(form) : $foreign($t24, [form])) : $t25(form);
-                while ($t26 instanceof $TailCall) { $stack.room = $d; $t26 = $step($t26); }
-                if ($t26 === $UNWIND) { R.reify($proc$r, 6, new $S2(form, $t23, tier, node, env)); return $UNWIND; }
-                $r = $t26;
-                $pc = 6; continue;
-              case 27:
-                $t22 = false;
-                $pc = 28; continue;
-              case 28:
-                $t17 = $t22;
-                $pc = 25; continue;
-              case 29:
-                $t33 = (C9.v ?? G9());
-                $t34 = (C8.v ?? G8());
-                if (typeof $t34 !== 'function') $notProc($t34);
-                $t35 = $t34[$RAW];
-                $stack.room = $d;
-                $t36 = $t35 === undefined ? ($t34[$PRIM] ? $t34(form) : $foreign($t34, [form])) : $t35(form);
-                while ($t36 instanceof $TailCall) { $stack.room = $d; $t36 = $step($t36); }
-                if ($t36 === $UNWIND) { R.reify($proc$r, 8, new $S3($t33, tier, node, env)); return $UNWIND; }
-                $r = $t36;
+                $t37 = $t36 === undefined ? ($t35[$PRIM] ? $t35($t34) : $foreign($t35, [$t34])) : $t36($t34);
+                while ($t37 instanceof $TailCall) { $stack.room = $d; $t37 = $step($t37); }
+                if ($t37 === $UNWIND) { R.reify($proc$r, 8, new $S1(form, tier, node, env)); return $UNWIND; }
+                $r = $t37;
                 $pc = 8; continue;
-              case 30:
-                $t32 = false;
-                $pc = 31; continue;
-              case 31:
-                $t22 = $t32;
-                $pc = 28; continue;
-              case 32:
-                $t50 = (C9.v ?? G9());
-                $t51 = (C12.v ?? G12());
+              case 8:
+                $t37 = $r;
+                $t38 = ($t37 === K[3]);
+                $t39 = ($t38 === false);
+                if ($t39 !== false) { $pc = 32; continue; } $pc = 33; continue;
+              case 9:
+                $t44 = $r;
+                $t45 = (C12.v ?? G12());
+                if (typeof $t45 !== 'function') $notProc($t45);
+                $t46 = $t45[$RAW];
+                $stack.room = $d;
+                $t47 = $t46 === undefined ? ($t45[$PRIM] ? $t45(node) : $foreign($t45, [node])) : $t46(node);
+                while ($t47 instanceof $TailCall) { $stack.room = $d; $t47 = $step($t47); }
+                if ($t47 === $UNWIND) { R.reify($proc$r, 10, new $S4($t41, $t44, tier, env)); return $UNWIND; }
+                $r = $t47;
+                $pc = 10; continue;
+              case 10:
+                $t47 = $r;
+                $t48 = (C13.v ?? G13());
+                $t49 = $t48?.[$READS] === "decline-captures?" && tier instanceof $t48[$RTYPE] ? (($t50 = tier["decline-captures?"]), typeof $t50 === 'number' ? R.storedToScheme(tier, "decline-captures?", $t50) : $t50) : R.callBinding($t48, [tier]);
+                $t51 = $t41;
                 if (typeof $t51 !== 'function') $notProc($t51);
                 $t52 = $t51[$RAW];
                 $stack.room = $d;
-                $t53 = $t52 === undefined ? ($t51[$PRIM] ? $t51(node) : $foreign($t51, [node])) : $t52(node);
+                $t53 = $t52 === undefined ? ($t51[$PRIM] ? $t51($t44, env, $t47, $t49, true) : $foreign($t51, [$t44, env, $t47, $t49, true])) : $t52($t44, env, $t47, $t49, true);
                 while ($t53 instanceof $TailCall) { $stack.room = $d; $t53 = $step($t53); }
-                if ($t53 === $UNWIND) { R.reify($proc$r, 11, new $S6(form, $t50, tier, env)); return $UNWIND; }
+                if ($t53 === $UNWIND) { R.reify($proc$r, 11, new $S5(tier)); return $UNWIND; }
                 $r = $t53;
                 $pc = 11; continue;
-              case 33:
-                $t60 = (C13.v ?? G13());
-                if (typeof $t60 !== 'function') $notProc($t60);
-                $t61 = $t60[$RAW];
-                $stack.room = $d;
-                $t62 = $t61 === undefined ? ($t60[$PRIM] ? $t60(form) : $foreign($t60, [form])) : $t61(form);
-                while ($t62 instanceof $TailCall) { $stack.room = $d; $t62 = $step($t62); }
-                if ($t62 === $UNWIND) { R.reify($proc$r, 13, new $S1(form, tier, node, env)); return $UNWIND; }
-                $r = $t62;
-                $pc = 13; continue;
-              case 34:
-                $t13 = $t49;
-                $pc = 22; continue;
-              case 35:
-                $t64 = (C14.v ?? G14());
-                $t65 = (C12.v ?? G12());
+              case 11:
+                $t53 = $r;
+                $t40 = $t53;
+                $pc = 34; continue;
+              case 12:
+                $t61 = $r;
+                $t62 = (C13.v ?? G13());
+                $t63 = $t62?.[$READS] === "decline-captures?" && tier instanceof $t62[$RTYPE] ? (($t64 = tier["decline-captures?"]), typeof $t64 === 'number' ? R.storedToScheme(tier, "decline-captures?", $t64) : $t64) : R.callBinding($t62, [tier]);
+                $t65 = $t58;
                 if (typeof $t65 !== 'function') $notProc($t65);
                 $t66 = $t65[$RAW];
                 $stack.room = $d;
-                $t67 = $t66 === undefined ? ($t65[$PRIM] ? $t65(node) : $foreign($t65, [node])) : $t66(node);
+                $t67 = $t66 === undefined ? ($t65[$PRIM] ? $t65(form, env, $t61, $t63, true) : $foreign($t65, [form, env, $t61, $t63, true])) : $t66(form, env, $t61, $t63, true);
                 while ($t67 instanceof $TailCall) { $stack.room = $d; $t67 = $step($t67); }
-                if ($t67 === $UNWIND) { R.reify($proc$r, 14, new $S7(form, $t64, tier, env)); return $UNWIND; }
+                if ($t67 === $UNWIND) { R.reify($proc$r, 13, new $S5(tier)); return $UNWIND; }
                 $r = $t67;
-                $pc = 14; continue;
-              case 36:
-                $t63 = false;
+                $pc = 13; continue;
+              case 13:
+                $t67 = $r;
+                $t57 = $t67;
                 $pc = 37; continue;
-              case 37:
-                $t49 = $t63;
-                $pc = 34; continue;
-              case 38:
-                $t74 = (C15.v ?? G15());
-                $t75 = $t74?.[$TESTS] === true ? outcome instanceof $t74[$RTYPE] : R.callBinding($t74, [outcome]);
-                if ($t75 !== false) { $pc = 40; continue; } $pc = 41; continue;
-              case 39:
+              case 14:
+                $t70 = $r;
+                if ($t70 !== false) { $pc = 38; continue; } $pc = 39; continue;
+              case 15:
+                $t75 = $r;
+                $t76 = (C13.v ?? G13());
+                $t77 = $t76?.[$READS] === "decline-captures?" && tier instanceof $t76[$RTYPE] ? (($t78 = tier["decline-captures?"]), typeof $t78 === 'number' ? R.storedToScheme(tier, "decline-captures?", $t78) : $t78) : R.callBinding($t76, [tier]);
+                $t79 = $t72;
+                if (typeof $t79 !== 'function') $notProc($t79);
+                $t80 = $t79[$RAW];
+                $stack.room = $d;
+                $t81 = $t80 === undefined ? ($t79[$PRIM] ? $t79(form, env, $t75, false, $t77) : $foreign($t79, [form, env, $t75, false, $t77])) : $t80(form, env, $t75, false, $t77);
+                while ($t81 instanceof $TailCall) { $stack.room = $d; $t81 = $step($t81); }
+                if ($t81 === $UNWIND) { R.reify($proc$r, 16, new $S5(tier)); return $UNWIND; }
+                $r = $t81;
+                $pc = 16; continue;
+              case 16:
+                $t81 = $r;
+                $t71 = $t81;
+                $pc = 40; continue;
+              case 17:
+                $t3 = (C2.v ?? G2());
+                $t4 = (C3.v ?? G3());
+                $t5 = $t4?.[$READS] === "interpreter" && tier instanceof $t4[$RTYPE] ? (($t6 = tier["interpreter"]), typeof $t6 === 'number' ? R.storedToScheme(tier, "interpreter", $t6) : $t6) : R.callBinding($t4, [tier]);
+                $t7 = $t3;
+                if (typeof $t7 !== 'function') $notProc($t7);
+                $t8 = $t7[$RAW];
+                $stack.room = $d;
+                $t9 = $t8 === undefined ? ($t7[$PRIM] ? $t7($t5) : $foreign($t7, [$t5])) : $t8($t5);
+                while ($t9 instanceof $TailCall) { $stack.room = $d; $t9 = $step($t9); }
+                if ($t9 === $UNWIND) { R.reify($proc$r, 2, new $S0(tier, node, env)); return $UNWIND; }
+                $r = $t9;
+                $pc = 2; continue;
+              case 18:
                 return false;
+              case 19:
+                $t11 = (C4.v ?? G4());
+                if (typeof $t11 !== 'function') $notProc($t11);
+                $t12 = $t11[$RAW];
+                $stack.room = $d;
+                $t13 = $t12 === undefined ? ($t11[$PRIM] ? $t11() : $foreign($t11, [])) : $t12();
+                while ($t13 instanceof $TailCall) { $stack.room = $d; $t13 = $step($t13); }
+                if ($t13 === $UNWIND) { R.reify($proc$r, 3, new $S0(tier, node, env)); return $UNWIND; }
+                $r = $t13;
+                $pc = 3; continue;
+              case 20:
+                return false;
+              case 21:
+                $t15 = (C5.v ?? G5());
+                if (typeof $t15 !== 'function') $notProc($t15);
+                $t16 = $t15[$RAW];
+                $stack.room = $d;
+                $t17 = $t16 === undefined ? ($t15[$PRIM] ? $t15(node) : $foreign($t15, [node])) : $t16(node);
+                while ($t17 instanceof $TailCall) { $stack.room = $d; $t17 = $step($t17); }
+                if ($t17 === $UNWIND) { R.reify($proc$r, 4, new $S0(tier, node, env)); return $UNWIND; }
+                $r = $t17;
+                $pc = 4; continue;
+              case 22:
+                return false;
+              case 23:
+                $t22 = (C7.v ?? G7());
+                $t23 = $t22?.[$READS] === "eager" && tier instanceof $t22[$RTYPE] ? (($t24 = tier["eager"]), typeof $t24 === 'number' ? R.storedToScheme(tier, "eager", $t24) : $t24) : R.callBinding($t22, [tier]);
+                if ($t23 !== false) { $pc = 26; continue; } $pc = 27; continue;
+              case 24:
+                $t54 = (C7.v ?? G7());
+                $t55 = $t54?.[$READS] === "eager" && tier instanceof $t54[$RTYPE] ? (($t56 = tier["eager"]), typeof $t56 === 'number' ? R.storedToScheme(tier, "eager", $t56) : $t56) : R.callBinding($t54, [tier]);
+                if ($t55 !== false) { $pc = 35; continue; } $pc = 36; continue;
+              case 25:
+                outcome = $t21;
+                if (outcome !== false) { $pc = 41; continue; } $pc = 42; continue;
+              case 26:
+                $t26 = (C9.v ?? G9());
+                if (typeof $t26 !== 'function') $notProc($t26);
+                $t27 = $t26[$RAW];
+                $stack.room = $d;
+                $t28 = $t27 === undefined ? ($t26[$PRIM] ? $t26(form) : $foreign($t26, [form])) : $t27(form);
+                while ($t28 instanceof $TailCall) { $stack.room = $d; $t28 = $step($t28); }
+                if ($t28 === $UNWIND) { R.reify($proc$r, 6, new $S1(form, tier, node, env)); return $UNWIND; }
+                $r = $t28;
+                $pc = 6; continue;
+              case 27:
+                $t25 = false;
+                $pc = 28; continue;
+              case 28:
+                $t21 = $t25;
+                $pc = 25; continue;
+              case 29:
+                $t31 = (C9.v ?? G9());
+                $t32 = (C10.v ?? G10());
+                if (typeof $t32 !== 'function') $notProc($t32);
+                $t33 = $t32[$RAW];
+                $stack.room = $d;
+                $t34 = $t33 === undefined ? ($t32[$PRIM] ? $t32(form) : $foreign($t32, [form])) : $t33(form);
+                while ($t34 instanceof $TailCall) { $stack.room = $d; $t34 = $step($t34); }
+                if ($t34 === $UNWIND) { R.reify($proc$r, 7, new $S2(form, $t31, tier, node, env)); return $UNWIND; }
+                $r = $t34;
+                $pc = 7; continue;
+              case 30:
+                $t30 = false;
+                $pc = 31; continue;
+              case 31:
+                $t25 = $t30;
+                $pc = 28; continue;
+              case 32:
+                $t41 = (C11.v ?? G11());
+                $t42 = (C10.v ?? G10());
+                if (typeof $t42 !== 'function') $notProc($t42);
+                $t43 = $t42[$RAW];
+                $stack.room = $d;
+                $t44 = $t43 === undefined ? ($t42[$PRIM] ? $t42(form) : $foreign($t42, [form])) : $t43(form);
+                while ($t44 instanceof $TailCall) { $stack.room = $d; $t44 = $step($t44); }
+                if ($t44 === $UNWIND) { R.reify($proc$r, 9, new $S3($t41, tier, node, env)); return $UNWIND; }
+                $r = $t44;
+                $pc = 9; continue;
+              case 33:
+                $t40 = false;
+                $pc = 34; continue;
+              case 34:
+                $t30 = $t40;
+                $pc = 31; continue;
+              case 35:
+                $t58 = (C11.v ?? G11());
+                $t59 = (C14.v ?? G14());
+                if (typeof $t59 !== 'function') $notProc($t59);
+                $t60 = $t59[$RAW];
+                $stack.room = $d;
+                $t61 = $t60 === undefined ? ($t59[$PRIM] ? $t59(node) : $foreign($t59, [node])) : $t60(node);
+                while ($t61 instanceof $TailCall) { $stack.room = $d; $t61 = $step($t61); }
+                if ($t61 === $UNWIND) { R.reify($proc$r, 12, new $S6(form, $t58, tier, env)); return $UNWIND; }
+                $r = $t61;
+                $pc = 12; continue;
+              case 36:
+                $t68 = (C15.v ?? G15());
+                if (typeof $t68 !== 'function') $notProc($t68);
+                $t69 = $t68[$RAW];
+                $stack.room = $d;
+                $t70 = $t69 === undefined ? ($t68[$PRIM] ? $t68(form) : $foreign($t68, [form])) : $t69(form);
+                while ($t70 instanceof $TailCall) { $stack.room = $d; $t70 = $step($t70); }
+                if ($t70 === $UNWIND) { R.reify($proc$r, 14, new $S1(form, tier, node, env)); return $UNWIND; }
+                $r = $t70;
+                $pc = 14; continue;
+              case 37:
+                $t21 = $t57;
+                $pc = 25; continue;
+              case 38:
+                $t72 = (C16.v ?? G16());
+                $t73 = (C14.v ?? G14());
+                if (typeof $t73 !== 'function') $notProc($t73);
+                $t74 = $t73[$RAW];
+                $stack.room = $d;
+                $t75 = $t74 === undefined ? ($t73[$PRIM] ? $t73(node) : $foreign($t73, [node])) : $t74(node);
+                while ($t75 instanceof $TailCall) { $stack.room = $d; $t75 = $step($t75); }
+                if ($t75 === $UNWIND) { R.reify($proc$r, 15, new $S7(form, $t72, tier, env)); return $UNWIND; }
+                $r = $t75;
+                $pc = 15; continue;
+              case 39:
+                $t71 = false;
+                $pc = 40; continue;
               case 40:
-                $t76 = (C16.v ?? G16());
-                $t77 = (C18.v ?? G18());
-                $t78 = $t77?.[$READS] === "expressions" && tier instanceof $t77[$RTYPE] ? (($t79 = tier["expressions"]), typeof $t79 === 'number' ? R.storedToScheme(tier, "expressions", $t79) : $t79) : R.callBinding($t77, [tier]);
-                $t80 = (((typeof $t78 === 'number' && ($t78 | 0) === $t78) || (typeof $t78 === 'number' && (!Number.isInteger(($t78 + 1)) || (Number.isSafeInteger(($t78 + 1)) && Number.isInteger($t78))))) ? ($t78 + 1) : $add($t78, 1));
-                $t81 = $t76?.[$WRITES] === "expressions" && tier instanceof $t76[$RTYPE] ? (tier["expressions"] = $t80, (typeof $t80 === 'number' || $t80 instanceof R.Flonum) && R.noteSchemeStore(tier, "expressions", $t80), undefined) : R.callBinding($t76, [tier, $t80]);
-                $t81;
-                $t82 = (C19.v ?? G19());
-                $t83 = $t82?.[$READS] === "procedure" && outcome instanceof $t82[$RTYPE] ? (($t84 = outcome["procedure"]), typeof $t84 === 'number' ? R.storedToScheme(outcome, "procedure", $t84) : $t84) : R.callBinding($t82, [outcome]);
-                return $t83;
+                $t57 = $t71;
+                $pc = 37; continue;
               case 41:
+                $t82 = (C17.v ?? G17());
+                $t83 = $t82?.[$TESTS] === true ? outcome instanceof $t82[$RTYPE] : R.callBinding($t82, [outcome]);
+                if ($t83 !== false) { $pc = 43; continue; } $pc = 44; continue;
+              case 42:
+                return false;
+              case 43:
+                $t84 = (C18.v ?? G18());
+                $t85 = (C20.v ?? G20());
+                $t86 = $t85?.[$READS] === "expressions" && tier instanceof $t85[$RTYPE] ? (($t87 = tier["expressions"]), typeof $t87 === 'number' ? R.storedToScheme(tier, "expressions", $t87) : $t87) : R.callBinding($t85, [tier]);
+                $t88 = (((typeof $t86 === 'number' && ($t86 | 0) === $t86) || (typeof $t86 === 'number' && (!Number.isInteger(($t86 + 1)) || (Number.isSafeInteger(($t86 + 1)) && Number.isInteger($t86))))) ? ($t86 + 1) : $add($t86, 1));
+                $t89 = $t84?.[$WRITES] === "expressions" && tier instanceof $t84[$RTYPE] ? (tier["expressions"] = $t88, (typeof $t88 === 'number' || $t88 instanceof R.Flonum) && R.noteSchemeStore(tier, "expressions", $t88), undefined) : R.callBinding($t84, [tier, $t88]);
+                $t89;
+                $t90 = (C21.v ?? G21());
+                $t91 = $t90?.[$READS] === "procedure" && outcome instanceof $t90[$RTYPE] ? (($t92 = outcome["procedure"]), typeof $t92 === 'number' ? R.storedToScheme(outcome, "procedure", $t92) : $t92) : R.callBinding($t90, [outcome]);
+                return $t91;
+              case 44:
                 return false;
               default: throw new Error('$proc$r: bad resume point ' + $pc);
           }
@@ -103147,10 +103183,10 @@ export const LIBRARIES = {
         }
       },
       "re-entered?": {
-        params: ["saved_$3991","resumed_$3992"],
+        params: ["saved_$3992","resumed_$3993"],
         rest: null,
         constants: [],
-        span: {"filename":"tier.scm","line":467,"column":1,"endLine":468,"endColumn":75},
+        span: {"filename":"tier.scm","line":484,"column":1,"endLine":485,"endColumn":75},
         make: (R, E, K) => {
         const $mul = R.mul, $ge = R.ge;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, ">=")).v;
@@ -103195,10 +103231,10 @@ export const LIBRARIES = {
         }
       },
       "next-resume-to-ask": {
-        params: ["saved_$3993","resumed_$3994"],
+        params: ["saved_$3994","resumed_$3995"],
         rest: null,
         constants: [],
-        span: {"filename":"tier.scm","line":478,"column":1,"endLine":479,"endColumn":63},
+        span: {"filename":"tier.scm","line":495,"column":1,"endLine":496,"endColumn":63},
         make: (R, E, K) => {
         const $RAW = R.SCHEME_RAW_CALL, $add = R.add, $mul = R.mul, $stack = R.stack, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "max")).v;
@@ -103242,7 +103278,7 @@ export const LIBRARIES = {
         params: [],
         rest: null,
         constants: [],
-        span: {"filename":"tier.scm","line":485,"column":1,"endLine":485,"endColumn":56},
+        span: {"filename":"tier.scm","line":502,"column":1,"endLine":502,"endColumn":56},
         make: (R, E, K) => {
         const $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "next-resume-to-ask")).v;
@@ -103269,10 +103305,10 @@ export const LIBRARIES = {
         }
       },
       "note-resume": {
-        params: ["twin_$3995","saved_$3996","resumed_$3997"],
+        params: ["twin_$3996","saved_$3997","resumed_$3998"],
         rest: null,
         constants: [],
-        span: {"filename":"tier.scm","line":498,"column":1,"endLine":501,"endColumn":43},
+        span: {"filename":"tier.scm","line":515,"column":1,"endLine":518,"endColumn":43},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "re-entered?")).v;
@@ -103850,7 +103886,7 @@ export const LIBRARIES = {
       {core: "[\"l\",\"define\",\"unnamed-calls-before-compiling\",[\"l\",\"lit\",200]]"},
       {core: "[\"l\",\"define\",\"unnamed-compiles-per-lambda\",[\"l\",\"lit\",3]]"},
       {core: "[\"l\",\"define\",\"library-calls-before-compiling\",[\"l\",\"lit\",10]]"},
-      {core: "[\"l\",\"seq\",[\"l\",[\"l\",\"define\",\"tier\",[\"l\",\"app\",[\"l\",\"library-var\",\"make-record-type\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"lit\",\"tier\"],[\"l\",\"lit\",[\"l\",\"interpreter\",\"env\",\"prebuilt?\",\"decline-captures?\",\"waiting\",\"outcomes\",\"expressions\",\"eager\",\"bound\",\"due\",\"form\",\"closure-calls\",\"unnamed-compiles\"]]]]],[\"l\",\"define\",\"make-tier-record\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-constructor\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"tier\"],[\"l\",\"lit\",[\"l\",\"interpreter\",\"env\",\"prebuilt?\",\"decline-captures?\",\"waiting\",\"outcomes\",\"expressions\",\"eager\",\"bound\",\"due\",\"form\",\"closure-calls\",\"unnamed-compiles\"]],[\"l\",\"lit\",\"make-tier-record\"]]]],[\"l\",\"define\",\"tier?\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-predicate\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"tier\"]]]],[\"l\",\"define\",\"tier-interpreter\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-accessor\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"tier\"],[\"l\",\"lit\",\"interpreter\"]]]],[\"l\",\"define\",\"tier-env\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-accessor\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"tier\"],[\"l\",\"lit\",\"env\"]]]],[\"l\",\"define\",\"tier-prebuilt-test\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-accessor\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"tier\"],[\"l\",\"lit\",\"prebuilt?\"]]]],[\"l\",\"define\",\"tier-declines-captures?\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-accessor\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"tier\"],[\"l\",\"lit\",\"decline-captures?\"]]]],[\"l\",\"define\",\"tier-waiting\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-accessor\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"tier\"],[\"l\",\"lit\",\"waiting\"]]]],[\"l\",\"define\",\"tier-outcomes\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-accessor\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"tier\"],[\"l\",\"lit\",\"outcomes\"]]]],[\"l\",\"seq\",[\"l\",[\"l\",\"define\",\"tier-expressions\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-accessor\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"tier\"],[\"l\",\"lit\",\"expressions\"]]]],[\"l\",\"define\",\"set-tier-expressions!\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-modifier\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"tier\"],[\"l\",\"lit\",\"expressions\"]]]]]],[\"l\",\"seq\",[\"l\",[\"l\",\"define\",\"tier-eager?\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-accessor\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"tier\"],[\"l\",\"lit\",\"eager\"]]]],[\"l\",\"define\",\"set-tier-eager!\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-modifier\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"tier\"],[\"l\",\"lit\",\"eager\"]]]]]],[\"l\",\"define\",\"tier-bound-hook\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-accessor\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"tier\"],[\"l\",\"lit\",\"bound\"]]]],[\"l\",\"define\",\"tier-due-hook\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-accessor\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"tier\"],[\"l\",\"lit\",\"due\"]]]],[\"l\",\"define\",\"tier-form-hook\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-accessor\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"tier\"],[\"l\",\"lit\",\"form\"]]]],[\"l\",\"define\",\"tier-closure-calls\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-accessor\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"tier\"],[\"l\",\"lit\",\"closure-calls\"]]]],[\"l\",\"define\",\"tier-unnamed-compiles\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-accessor\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"tier\"],[\"l\",\"lit\",\"unnamed-compiles\"]]]]]]"},
+      {core: "[\"l\",\"seq\",[\"l\",[\"l\",\"define\",\"tier\",[\"l\",\"app\",[\"l\",\"library-var\",\"make-record-type\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"lit\",\"tier\"],[\"l\",\"lit\",[\"l\",\"interpreter\",\"env\",\"prebuilt?\",\"decline-captures?\",\"waiting\",\"outcomes\",\"expressions\",\"eager\",\"bound\",\"due\",\"form\",\"closure-calls\",\"unnamed-compiles\",\"applied-in-program\"]]]]],[\"l\",\"define\",\"make-tier-record\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-constructor\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"tier\"],[\"l\",\"lit\",[\"l\",\"interpreter\",\"env\",\"prebuilt?\",\"decline-captures?\",\"waiting\",\"outcomes\",\"expressions\",\"eager\",\"bound\",\"due\",\"form\",\"closure-calls\",\"unnamed-compiles\",\"applied-in-program\"]],[\"l\",\"lit\",\"make-tier-record\"]]]],[\"l\",\"define\",\"tier?\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-predicate\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"tier\"]]]],[\"l\",\"define\",\"tier-interpreter\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-accessor\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"tier\"],[\"l\",\"lit\",\"interpreter\"]]]],[\"l\",\"define\",\"tier-env\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-accessor\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"tier\"],[\"l\",\"lit\",\"env\"]]]],[\"l\",\"define\",\"tier-prebuilt-test\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-accessor\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"tier\"],[\"l\",\"lit\",\"prebuilt?\"]]]],[\"l\",\"define\",\"tier-declines-captures?\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-accessor\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"tier\"],[\"l\",\"lit\",\"decline-captures?\"]]]],[\"l\",\"define\",\"tier-waiting\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-accessor\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"tier\"],[\"l\",\"lit\",\"waiting\"]]]],[\"l\",\"define\",\"tier-outcomes\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-accessor\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"tier\"],[\"l\",\"lit\",\"outcomes\"]]]],[\"l\",\"seq\",[\"l\",[\"l\",\"define\",\"tier-expressions\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-accessor\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"tier\"],[\"l\",\"lit\",\"expressions\"]]]],[\"l\",\"define\",\"set-tier-expressions!\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-modifier\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"tier\"],[\"l\",\"lit\",\"expressions\"]]]]]],[\"l\",\"seq\",[\"l\",[\"l\",\"define\",\"tier-eager?\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-accessor\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"tier\"],[\"l\",\"lit\",\"eager\"]]]],[\"l\",\"define\",\"set-tier-eager!\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-modifier\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"tier\"],[\"l\",\"lit\",\"eager\"]]]]]],[\"l\",\"define\",\"tier-bound-hook\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-accessor\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"tier\"],[\"l\",\"lit\",\"bound\"]]]],[\"l\",\"define\",\"tier-due-hook\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-accessor\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"tier\"],[\"l\",\"lit\",\"due\"]]]],[\"l\",\"define\",\"tier-form-hook\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-accessor\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"tier\"],[\"l\",\"lit\",\"form\"]]]],[\"l\",\"define\",\"tier-closure-calls\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-accessor\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"tier\"],[\"l\",\"lit\",\"closure-calls\"]]]],[\"l\",\"define\",\"tier-unnamed-compiles\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-accessor\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"tier\"],[\"l\",\"lit\",\"unnamed-compiles\"]]]],[\"l\",\"define\",\"tier-applied-in-program?\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-accessor\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"tier\"],[\"l\",\"lit\",\"applied-in-program\"]]]]]]"},
       {procedure: "make-tier"},
       {procedure: "programs-own?"},
       {procedure: "program-environment?"},

@@ -87,6 +87,13 @@ without the inspector):
 node --inspect repl.js myprogram.scm
 ```
 
+To debug the system's own Scheme -- the shipped libraries and the compiler -- with the REPL's
+debugger, start it with `--debug-system`: a breakpoint in `list.scm` or the compiler's `driver.scm`
+then fires, and a step goes into them (see the [Debugger Manual](./docs/debugger_manual.md)):
+```bash
+node repl.js --debug-system
+```
+
 ### Browser REPL (from source)
 
 1. Start a local HTTP server in the project root:

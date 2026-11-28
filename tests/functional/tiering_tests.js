@@ -17,7 +17,8 @@ import { analyze } from '../../src/core/interpreter/expand.js';
 import { writeString } from '../../src/core/primitives/io/printer.js';
 import { settle } from '../../src/compiler/runtime.js';
 import { attachTier, detachTier, setEagerCompiling } from '../../src/compiler/tiering.js';
-import { SCHEME_PRIMITIVE, isCompiledProcedure } from '../../src/core/interpreter/values.js';
+import { SCHEME_PRIMITIVE, isCompiledProcedure, callSchemeProcedure } from '../../src/core/interpreter/values.js';
+import { compilerExports } from '../../src/compiler/lowering.js';
 import { isCompiledOver, withPrivateLibraries, getLibraryEnv } from '../../src/core/interpreter/library_registry.js';
 import { BUNDLED_SOURCES } from '../../src/packaging/bundled_libraries.js';
 import { installLibraryTable } from '../../src/compiler/prebuilt.js';
@@ -353,6 +354,31 @@ export async function runTieringTests(logger) {
     assert(logger, 'and the program then finishes', writeString(result), '30');
     assert(logger, 'and it is compiled again after', t.compiled('poke'), true);
   }
+  {
+    // With only breakpoints set, the debugger runs as themselves only the
+    // closures that hold one, so the tier goes on compiling: a procedure it
+    // compiles then that holds none runs compiled, and one that holds one runs
+    // as itself at once, where the breakpoint can fire. Each loops, so the
+    // tier compiles it as it is bound.
+    const t = tiered();
+    const runtime = new SchemeDebugRuntime();
+    t.interpreter.setDebugRuntime(runtime);
+    runtime.enable();
+    const id = runtime.setBreakpoint('held.scm', 2);
+    const source = '(define (held n)\n  (let loop ((i 0)) (if (< i n) (loop (+ i 1)) i)))\n'
+      + '(define (free n) (let loop ((i 0)) (if (< i n) (loop (+ i 1)) i)))\n';
+    for (const form of parse(source, { filename: 'held.scm' })) {
+      settle(t.interpreter.runTopLevel(analyze(form), t.env, { jsAutoConvert: 'raw' }));
+    }
+    const outcomes = [t.tier.outcomes.get('held'), t.tier.outcomes.get('free')].join(' ');
+    const during = [t.compiled('held'), t.compiled('free')].join(' ');
+    runtime.removeBreakpoint(id);
+    const after = [t.compiled('held'), t.compiled('free')].join(' ');
+    t.interpreter.setDebugRuntime(null);
+    assert(logger, 'with only breakpoints set, the tier compiles', outcomes, 'compiled compiled');
+    assert(logger, 'one holding a breakpoint runs as itself, the other compiled', during, 'false true');
+    assert(logger, 'and both compiled once there is none', after, 'true true');
+  }
 
   logger.title('Tiering - Compiling Every Procedure, for DevTools');
   {
@@ -531,6 +557,33 @@ export async function runTieringTests(logger) {
       [t.compiled('sum-helpers'), t.compiled('helper'), Number(t.tier.expressions)].join(' '), 'true true 1');
     assert(logger, 'and the program\'s debugger was asked only about the program\'s own code',
       [...files].join(' '), 'program.scm');
+  }
+
+  {
+    // A tier whose hooks the interpreter applies in the program's run, as it
+    // applies any procedure, as the tier is made when the system's own Scheme
+    // is open to the program's debugger (`applied-in-program` in
+    // src/compiler/tier.scm): the program sees nothing of it.
+    const { interpreter, env } = interpretedLibrary();
+    installStandardLibrary(env);
+    interpreter.tier = callSchemeProcedure(compilerExports().get('make-tier'),
+      [interpreter, env, () => false, false, new Map(), false, true]);
+    const t = {
+      run: (source) => {
+        let value;
+        for (const form of parse(source)) value = settle(interpreter.runTopLevel(analyze(form), env, { jsAutoConvert: 'raw' }));
+        return value;
+      },
+      compiled: (name) => env.lookup(name).$compiled === true
+    };
+    const defined = t.run('(define (inc x) (+ x 1))');
+    const assigned = t.run('(define dec #f) (set! dec (lambda (x) (- x 1)))');
+    const calls = [t.run('(inc 1)'), t.run('(inc 2)'), t.run('(inc 3)')];
+    interpreter.tier = null;
+    assert(logger, 'applied in the program\'s run, the hooks leave a definition\'s value and an assignment\'s nothing',
+      [defined, assigned], [undefined, undefined]);
+    assert(logger, 'a procedure due is compiled, and the call it was due at answers once', calls, [2, 3, 4]);
+    assert(logger, 'and it runs compiled', t.compiled('inc'), true);
   }
 
   logger.title('Tiering - Detaching');

@@ -178,7 +178,11 @@ export class SetFrame extends Executable {
         // A procedure assigned to a top-level name, as `nboyer` assigns every
         // one of its own, is the compiler tier's as much as a defined one.
         if (interpreter.tier && isSchemeClosure(value)) {
-            callSchemeProcedure(interpreter.tier.bound, [this.name, value, this.env.findEnv(this.name) ?? false]);
+            const args = [this.name, value, this.env.findEnv(this.name) ?? false];
+            if (interpreter.tier['applied-in-program'] === true) {
+                return applyInProgram(interpreter.tier.bound, args, new RestoreValueFrame(undefined), registers);
+            }
+            callSchemeProcedure(interpreter.tier.bound, args);
         }
         registers[ANS] = undefined;
         return false;
@@ -210,7 +214,11 @@ export class DefineFrame extends Executable {
 
         // The compiler tier decides when a top-level procedure is compiled.
         if (interpreter.tier && isSchemeClosure(value)) {
-            callSchemeProcedure(interpreter.tier.bound, [this.name, value, this.env]);
+            const args = [this.name, value, this.env];
+            if (interpreter.tier['applied-in-program'] === true) {
+                return applyInProgram(interpreter.tier.bound, args, new RestoreValueFrame(undefined), registers);
+            }
+            callSchemeProcedure(interpreter.tier.bound, args);
         }
 
         registers[ANS] = undefined;
@@ -472,6 +480,49 @@ function invokeContinuationFrom(func, args, env, registers, interpreter) {
 }
 
 /**
+ * Frame for an application whose operator and operands have been evaluated,
+ * waiting for the compiler tier's hook to return before it applies them
+ * (`applyInProgram`). The call has been counted already, so the tier is not
+ * told of it again.
+ */
+export class ApplyFrame extends Executable {
+    /**
+     * @param {Array<*>} values - The operator's value, then the operands'.
+     * @param {Environment} env - The environment of the call site.
+     */
+    constructor(values, env) {
+        super();
+        this.values = values;
+        this.env = env;
+    }
+
+    step(registers, interpreter) {
+        return applyValues(this.values, this.env, registers, interpreter);
+    }
+}
+
+/**
+ * Applies one of the compiler tier's hooks in this run, as any procedure of
+ * the program is applied, and then takes up the frame given: with the
+ * system's own Scheme open to the program's debugger, so that the compiler's
+ * code beneath the hook runs where the debugger can pause it
+ * (`applied-in-program` in src/compiler/tier.scm). Called directly, on the
+ * compiler's interpreter, it would run in a run of its own, where the
+ * debugger cannot wait.
+ *
+ * @param {Function} hook - The hook, a Scheme procedure.
+ * @param {Array<*>} args - Its arguments, Scheme values.
+ * @param {Executable} after - The frame that takes up what the step was doing.
+ * @param {Array} registers - The interpreter register array.
+ * @returns {boolean} True, to continue the trampoline.
+ */
+function applyInProgram(hook, args, after, registers) {
+    registers[FSTACK].push(after);
+    registers[CTL] = new TailAppNode(new LiteralNode(hook), args.map((arg) => new LiteralNode(arg)));
+    return true;
+}
+
+/**
  * Continues an application: evaluates any operands that remain, then applies.
  *
  * `values` holds the already-evaluated operator and operands, in order;
@@ -534,11 +585,30 @@ export function continueApplication(exprs, index, values, env, registers, interp
     // or any of whose calls is due while the tier compiles every procedure
     // (`set-tier-eager!` in src/compiler/tier.scm). Compiled, it no longer
     // answers as a closure, and this call runs compiled below, as any call to
-    // a compiled procedure does.
+    // a compiled procedure does -- once the tier's hook has returned, when it
+    // is applied in this run.
     if (isSchemeClosure(func) && func.tierCountdown !== 0
         && (--func.tierCountdown === 0 || interpreter.tier?.eager === true) && interpreter.tier) {
+        if (interpreter.tier['applied-in-program'] === true) {
+            return applyInProgram(interpreter.tier.due, [func], new ApplyFrame(values, env), registers);
+        }
         callSchemeProcedure(interpreter.tier.due, [func]);
     }
+    return applyValues(values, env, registers, interpreter);
+}
+
+/**
+ * Applies a procedure to its arguments, evaluated: the operator and operands'
+ * values, in order.
+ *
+ * @param {Array<*>} values - The operator's value, then the operands'.
+ * @param {Environment} env - The environment of the call site.
+ * @param {Array} registers - The interpreter register array.
+ * @param {Object} interpreter - The interpreter instance.
+ * @returns {boolean} Whether the trampoline should continue.
+ */
+function applyValues(values, env, registers, interpreter) {
+    const func = values[0];
 
     // 1. SCHEME CLOSURE APPLICATION
     // Check for callable Scheme closures first (they are typeof 'function')

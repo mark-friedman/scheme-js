@@ -47,7 +47,8 @@
     make-process-libraries process-libraries? enter-process-library!
     registry-process set-registry-process!
     ;; Closures run compiled, and run as themselves for a debugger
-    make-debugged-programs record-compiled-over!
+    make-debugged-programs open-system-to-debugger! system-open-to-debugger?
+    open-registry-to-debugger! record-compiled-over!
     compiled-over? interpret-compiled-over! switch-back-to-closure!
     ;; The files a load would read
     files-wanted definition-files-wanted define-library-parts)

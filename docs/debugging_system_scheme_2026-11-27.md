@@ -88,3 +88,27 @@ restored from its table on the seed's interpreter, so stepping never enters the 
 Taken 2026-11-27: the first step is (a) and (b), the libraries and the compiler; chosen by
 `--debug-system` and a page's option; a step enters the system's code; the Scheme debugger first,
 DevTools after. Built after 59 and 150's remaining gaps.
+
+## Built, 2026-11-27
+
+The first step, (a) and (b), as decided: `--debug-system` in the CLI, `scheme-debug-system` in a page's
+URL. Where it differs from the design above:
+
+- **Spans name a library's files as it includes them** -- `list.scm`, `driver.scm` -- as a library
+  loaded from source always has, rather than `scheme-js:///src/core/scheme/list.scm`; a breakpoint
+  is set by that name.
+- **The switching reaches the compiler's registry** by opening it to the programs' debuggers
+  (`open-registry-to-debugger!` in `library_system.scm`): the debugger switches only the records of
+  the registry it is made in, and the compiler's closures are in its own.
+- **The tier compiles while only breakpoints are set.** It compiled nothing while a program was
+  debugged, so a breakpoint in `driver.scm` could never fire during a tier compile; that rule had
+  outlived its reason (R181), and the tier now waits only while the debugger runs every closure as
+  itself. This holds with the mode off too.
+- **The hooks are applied in the program's run** as a frame of its trampoline -- `bound` with its
+  value nothing after, `due` with the call it was due at applied after, not counted again -- since a
+  nested run of the program's interpreter would sit on the JavaScript stack beneath the evaluator's
+  step, where the debugger cannot wait.
+
+A one-line program starts in 0.50 s in the mode, against 0.25 s. Tests:
+`tests/functional/cli_debug_system_tests.js`. Left: (c), the library system, reader and expander, and
+the mode for DevTools (task 155).
