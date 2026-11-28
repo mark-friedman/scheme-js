@@ -59,6 +59,7 @@ import { toArray, list } from './cons.js';
 import { intern } from './symbol.js';
 import { Symbol } from './symbol.js';
 import { createGlobalEnvironment } from '../primitives/index.js';
+import { makeScopedEnvironment, libraryPrimitives } from '../primitives/library.js';
 import { BUNDLED_SOURCES } from '../../packaging/bundled_libraries.js';
 import { createPrimitiveExports, libraryEvaluator } from './library_loader.js';
 import { SYNTAX_KEYWORDS, exportsAlist } from './library_registry.js';
@@ -364,12 +365,19 @@ function seedLibrary(name, seed) {
  */
 function loadDeclared(name, form, seed, how) {
     const { interpreter, globalEnv, loaded } = seed;
-    const env = new Environment(globalEnv);
+    // Made as the library system makes a library's environment
+    // (`%make-library-environment`): closed, holding only what it imports and
+    // defines, with a scope of its own, and each import noted as one
+    // (`%environment-import!`). The tier takes a primitive a closed
+    // environment imports for the primitive, with no test that it still is
+    // (`fixed-primitives` in src/compiler/driver.scm), so code it compiles
+    // from these libraries' macros -- `case`, calling `(scheme control)`'s
+    // `eqv?` -- is as fast as from any other library's.
+    const env = makeScopedEnvironment(globalEnv);
     env.libraryName = name;
     seed.environments.set(name.join('.'), env);
-    const scope = globalContext.freshScope();
-    globalContext.registerLibraryScope(scope, env);
-    env.libraryScope = scope;
+    const scope = env.libraryScope;
+    const importInto = libraryPrimitives['%environment-import!'];
 
     const begins = [];
     const includes = [];
@@ -381,7 +389,7 @@ function loadDeclared(name, form, seed, how) {
                 for (const library of parts) {
                     for (const [imported, value] of loaded.get(toArray(library).map(p => p.name).join('.'))) {
                         if (value instanceof SeedKeyword) globalContext.defineKeyword(scope, imported, value.keyword, value.transformer);
-                        else env.define(imported, value);
+                        else importInto(env, intern(imported), value);
                     }
                 }
                 break;

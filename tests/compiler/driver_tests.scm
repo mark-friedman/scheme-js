@@ -304,4 +304,12 @@
         (parameterize ((generating-ahead? #t)) (fixed-primitives '(car) '() (js-obj) #f)))
   (test "a library's binding is looked up in the library's environment" '(car)
         (parameterize ((generating-ahead? #t))
-          (fixed-primitives '(car) (list (cons 'car (cons 'car here))) (js-obj) #f))))
+          (fixed-primitives '(car) (list (cons 'car (cons 'car here))) (js-obj) #f)))
+  ;; `case` calls `eqv?` as `(scheme control)` binds it, wherever it is used;
+  ;; that library is one the library system's seed makes, before there is a
+  ;; library system, and is closed and imports `eqv?` as every library is.
+  (let* ((lowered (lower-lambda (analyze-lambda '(lambda (x) (case x ((#\a) 1) (else 0))))))
+         (globals (lowered-globals lowered)))
+    (test "a library the seed makes is closed, so the primitive its macro calls is fixed"
+          (list (string->symbol "eqv?@scheme.control"))
+          (fixed-primitives globals (lowered-library-globals lowered) (js-obj) #f))))
