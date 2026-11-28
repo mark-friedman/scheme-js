@@ -5,7 +5,7 @@
 # timed against the tree before it, side by side:
 #
 #   A  commit 136e9e2, before it;
-#   B  the commit with it, named on the command line.
+#   B  commit 2d6137d, with it.
 #
 # In turns, A B B A, the suite's flonum class and `sum`, built ahead of time on
 # V8 (Node), JavaScriptCore's shell and Safari, and under the tier on V8,
