@@ -266,6 +266,15 @@ export async function runAheadProgramTests(logger) {
         ['(2 1 #t 10 4 (two . 2) 3 2 #(0 1 4) (1 2) mine 9 3 "ABC" 20 (1 2 3) 10 0.3333333333333333 '
           + '1267650600228229401496703205376)\n#(2 3 4)', '', 0]);
       const text = fs.readFileSync(data.file, 'utf8');
+      // Strict however it is loaded: as a module it is, but loaded as a
+      // classic script, as a JavaScript shell runs a file and a page's
+      // `<script>` without `type="module"` does, only by its directive. Sloppy,
+      // `arguments` in every procedure's arity test is an object aliased to
+      // its parameters, which SpiderMonkey makes on each call: five programs
+      // of the suite built so ran 1.01-1.36 times slower in Firefox, and
+      // 1.03-1.10 times in Chrome.
+      assert(logger, 'and is strict even loaded as a classic script: it opens with the directive',
+        /^(?:\s*\/\/[^\n]*\n)*\s*(['"])use strict\1;/.test(text), true);
       assert(logger, 'with only the library procedures it reaches: vector-map, but not string-map',
         [text.includes('procedure: "vector-map"'), text.includes('procedure: "string-map"')], [true, false]);
       assert(logger, 'and none of its own it does not: a procedure naming dynamic-wind, never called, is left out',

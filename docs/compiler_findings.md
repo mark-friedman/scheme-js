@@ -4649,3 +4649,28 @@ the prologues of the three procedures that make one, each capturing four to six 
 
 *Consequence:* no change to tail calls; Firefox's gap on the allocating programs is what making a
 closure costs SpiderMonkey in them, to be found with its native frames symbolicated (150).
+
+---
+
+**R184. The prologues Firefox spent its time in were making the closure's environment: false. And
+the shells and browsers measured the program built ahead of time as users run it: false.**
+
+R183 left Firefox's gap on the allocating programs as what making a closure costs SpiderMonkey, in
+the prologues of the procedures that make one. Named from Mozilla's symbols for that Firefox
+(`benchmarks/results/firefox-symbols-2026-11-28/`), 70% of `deriv`'s samples in `map`'s loop were in
+`ArgumentsObject::finishInlineForIonPure`, `CopyInlinedArgs` and `MaybeForwardToCallObject`: an
+`arguments` object made on every call for the arity test each compiled procedure begins with,
+`if (arguments.length !== N)`, which V8 never makes. And it was sloppy, aliased to the parameters:
+built ahead of time a program is an ES module, strict, and the Node column runs it so, but the
+engine and browser columns since 145 load it as a classic script, as a page's `<script>` without
+`type="module"` does, where nothing made it strict. With the directive, the five allocating
+programs ran 1.01-1.36 times faster in Firefox and 1.03-1.10 in Chrome: every figure for the
+program built ahead of time on SpiderMonkey's and JavaScriptCore's shells and in Chrome, Firefox
+and Safari, in `benchmarks/results/engines-2026-11-24.md`, `browsers-2026-11-25.md` and
+`engine-gaps-2026-11-27/`, was of sloppy code no user runs. The ratios between Firefox and Chrome
+were of two sloppy builds, so the gaps they showed stand in direction.
+
+*Consequence:* a build opens with `'use strict';` (`banner` in `src/packaging/ahead_bundle.js`), so
+it is strict however it is loaded. Strict, `arguments` still costs SpiderMonkey: `deriv` in Firefox
+takes 1.15 times as long as with no arity test. A rest parameter in its place gained Firefox
+1.12-1.26 but cost Chrome up to 1.04 and left `cpstak` unfinished in Chrome, so it was not taken.

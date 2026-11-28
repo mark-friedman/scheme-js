@@ -77,6 +77,14 @@ export async function writeProgramBundle(tableText, tableMap, outputFile) {
       await bundle.write({
         file: outputFile,
         format: 'es',
+        // Strict however it is loaded. A module is, but a JavaScript shell
+        // runs a file as a classic script, as a page's `<script>` without
+        // `type="module"` does, which only the directive makes strict, and
+        // rollup writes none in an ES module. Sloppy, `arguments`, which
+        // every procedure's arity test reads, is an object aliased to its
+        // parameters, which SpiderMonkey makes on each call, as the tier's
+        // code is strict for (`instantiate` in src/compiler/host.js).
+        banner: "'use strict';",
         sourcemap: tableMap !== null,
         // The system's sources, and the module that starts the program,
         // made here, are none of the program's.
