@@ -17688,3 +17688,30 @@ exact: task 159.
 
 Node 10,600 passed, browser 10,041 passed, none failed. JavaScript: `library_seed.js` +13 -5, the
 start-up that has to begin Scheme, fixed in place.
+
+# 150: Firefox's native frames named, and the build strict (2026-11-28)
+
+The last of task 150's gaps, Firefox on the allocating programs built ahead of time, profiled again
+with its native frames named from Mozilla's Breakpad symbols for the very Firefox profiled, fetched
+from its symbol server by XUL's debug ID (`benchmarks/results/firefox-symbols-2026-11-28/`: the
+fetch script pins it by ID and hash; the file, 171 MB, is not committed). The prologues the
+2026-11-27 profiles blamed were not making the closure's environment: 70% of `map`'s loop in
+`deriv` was SpiderMonkey making an `arguments` object on every call, for the arity test each
+compiled procedure begins with, `if (arguments.length !== N)`. V8 never makes it.
+
+- **And it was sloppy.** A program built ahead of time is an ES module, strict as a user runs it,
+  but the engine and browser columns load it as a classic script, where nothing made it strict and
+  `arguments` is aliased to the parameters (R184). The build now opens with `'use strict';`, a
+  rollup banner (`80b5291`): the five allocating programs 1.01-1.36 times faster in Firefox and
+  1.03-1.10 in Chrome, built the same but that line, the source map a line later.
+- **A rest parameter for the test**, `function (a, ...$last)`, gained Firefox 1.12-1.26 more on
+  four of the five, but cost Chrome up to 1.04 and left `cpstak` unfinished in Chrome: not taken.
+  In isolation (`arity.js`) any read of `arguments` costs SpiderMonkey, even on a path never
+  taken; what would remove it is the caller passing the count, a change of the calling convention,
+  left in the plan for the user to weigh.
+- **The gaps measured again** (`benchmarks/results/engine-gaps-2026-11-28/`): Firefox over Chrome on
+  `graphs` 2.79 from 3.08, `lattice` 2.21 from 2.52, `cpstak` 3.07 from 4.03, `deriv` 2.43 as before.
+  Safari did not run: the screen was locked, and a hidden page's timers are lowered.
+
+Node 10,601 passed. JavaScript: `src/packaging/ahead_bundle.js` +8, one option of the bundler's and
+its comment, the build's JavaScript fixed in place.
