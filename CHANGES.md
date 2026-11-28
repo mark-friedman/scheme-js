@@ -17453,3 +17453,25 @@ the start ("Procedures on raw doubles" in `src/compiler/emit.scm`; commits `3ddf
 
 JavaScript under `src/`: `R.rawRoom` in `src/compiler/runtime.js` (named on the list), the sentinel
 the entry throws; the rest is Scheme in `emit.scm`.
+
+# Safari's floats: raw doubles unboxed under a unary plus (2026-11-27)
+
+Task 150, begun. Its gaps measured again (`benchmarks/results/engine-gaps-2026-11-27/`): since task
+147, `fibfp` in Safari 1.42 times plain JavaScript, from 5.48, and `cpstak` in Firefox 4.03 Chrome's
+time, from 9.58; the rest as they were.
+
+- **`sumfp` in Safari**, 6.8 times plain JavaScript. Profiled on JavaScriptCore's shell (`jsc
+  --sample`), its loop ran in the optimizing tier and compared its doubles by the engine's generic
+  path: the copy of the loop unboxed each value with a conditional, one arm of which had only ever
+  seen a box, and JavaScriptCore predicts the conditional's value from both. Under a unary `+` the
+  unboxing is a number to the engine (commit `2d6137d`): `sumfp` 4.07 times faster in Safari, `mbrot`
+  3.07, the flonum class 1.43, V8 level (`benchmarks/results/unboxed-numbers-2026-11-27/`, with the
+  loop's forms in plain JavaScript).
+- **`sum` in Safari**, 4.6 times plain JavaScript. On the shell its loop was slowed by an `if` testing
+  a comparison's temporary against `false`; tested as it is (commit `269e2bb`), `sum` gained 10% on the
+  shell and nothing in Safari, and the change was reverted (`205549d`;
+  `benchmarks/results/boolean-tests-2026-11-27/`). Its cost in Safari is still to find.
+- **Left:** that, and Firefox's allocating programs, 2.0-4.0 times Chrome's time.
+
+Tests: `tests/compiler/emit_tests.scm`, each raw value unboxed under the `+`. Node 10,539 passed,
+browser 10,001 passed. JavaScript under `src/`: none; Scheme in `emit.scm`.
