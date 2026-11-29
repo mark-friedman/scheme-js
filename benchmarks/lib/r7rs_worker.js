@@ -34,8 +34,9 @@ const request = JSON.parse(process.argv[2]);
 
 // Where upstream runs the program: the suite's root, whose data files several
 // programs open by relative paths, or a directory of its own for one that
-// writes files (`workingDirectory`).
-process.chdir(workingDirectory(request.name));
+// writes files (`workingDirectory`), apart from a run of the same program
+// beside it if the request names one.
+process.chdir(workingDirectory(request.name, undefined, request.apart));
 
 // The workload's own output would otherwise be interleaved with the result.
 const chunks = [];

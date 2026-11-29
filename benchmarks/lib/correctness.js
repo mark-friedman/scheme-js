@@ -102,7 +102,8 @@ export function plannedRuns(options = {}) {
  */
 export function runOne(run) {
   const request = JSON.stringify({
-    name: run.name, params: run.params, count: 1, useCompiler: run.useCompiler
+    name: run.name, params: run.params, count: 1, useCompiler: run.useCompiler,
+    apart: run.useCompiler ? 'compiled' : 'interpreted'
   });
   return new Promise((resolve) => {
     execFile(process.execPath, [WORKER, request], {

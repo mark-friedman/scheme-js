@@ -177,6 +177,15 @@ export function runR7rsProtocolTests(logger) {
     assert(logger, 'with the suite\'s inputs/ linked into it, so its paths mean what they do from the root',
       fs.existsSync(path.join(own, 'inputs', 'slatex-data', 'test.tex')), true);
     assert(logger, 'and asking again finds it made', workingDirectory('slatex'), own);
+    // The correctness pass runs a program interpreted and compiled at once:
+    // sharing a directory, one run deleted a file the other had just seen.
+    const apart = workingDirectory('slatex', R7RS_DIR, 'compiled');
+    assert(logger, 'a run beside another of the same program has a directory apart',
+      apart, path.join(R7RS_DIR, 'outputs', 'slatex-compiled'));
+    assert(logger, 'with the inputs linked into it as well',
+      fs.existsSync(path.join(apart, 'inputs', 'slatex-data', 'test.tex')), true);
+    assert(logger, 'but one that writes no files still runs from the root',
+      workingDirectory('fib', R7RS_DIR, 'compiled'), R7RS_DIR);
   }
 
   // === Calibration from a hint ===

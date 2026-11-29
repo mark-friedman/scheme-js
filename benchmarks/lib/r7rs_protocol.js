@@ -78,15 +78,19 @@ function importExtent(source) {
  * directory of its own under the suite's `outputs/`, which git ignores, with
  * the suite's `inputs/` linked into it and an `outputs/` of its own, so that
  * its paths mean what they mean from the root and its files are kept together
- * apart from the others'.
+ * apart from the others'. A run that may go on beside another of the same
+ * program -- the correctness pass runs each interpreted and compiled at once
+ * -- names itself, and has a directory apart, or one would delete a file the
+ * other had just found.
  * @param {string} name - Program name.
  * @param {string} [dir] - Suite directory.
+ * @param {string} [apart] - The run's name, for a directory of its own.
  * @returns {string} The directory.
  */
-export function workingDirectory(name, dir = R7RS_DIR) {
+export function workingDirectory(name, dir = R7RS_DIR, apart = null) {
   const bench = R7RS_BENCHMARKS.find((b) => b.name === name);
   if (!bench?.writesFiles) return dir;
-  const own = path.join(dir, 'outputs', name);
+  const own = path.join(dir, 'outputs', apart ? `${name}-${apart}` : name);
   fs.mkdirSync(path.join(own, 'outputs'), { recursive: true });
   try {
     fs.symlinkSync(path.join('..', '..', 'inputs'), path.join(own, 'inputs'));
