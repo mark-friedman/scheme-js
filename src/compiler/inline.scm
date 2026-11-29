@@ -224,18 +224,6 @@
   (list name arity (lambda (ops) #f) value))
 
 ;; /**
-;;  * An expansion whose fast path calls a runtime helper with the operands, the
-;;  * helper doing the primitive's work for every input or handing it to the
-;;  * primitive, so only the binding guard applies.
-;;  * @param {string} name - The Scheme name.
-;;  * @param {integer} arity - Its argument count.
-;;  * @param {symbol} local - The helper's local name in generated code.
-;;  * @returns {list} A table entry.
-;;  */
-(define (helper name arity local)
-  (total name arity local))
-
-;; /**
 ;;  * Whether an operand is an inexact complex number, whose parts are doubles
 ;;  * (src/core/primitives/complex.js).
 ;;  * @param {list} ops - The operands.
@@ -442,27 +430,33 @@
     (total 'null? 1 (lambda (ops) (js (car ops) " === null")))
     (total 'not 1 (lambda (ops) (js (car ops) " === false")))
     (total 'eq? 2 (lambda (ops) (js (car ops) " === " (cadr ops))))
-    ;; Vectors are JavaScript arrays. A read is the array's, inline where the
-    ;; vector is an array and the index an exact integer inside it, and the
-    ;; primitive's otherwise, so every error is its own (`vector-index-test`).
-    ;; A write calls a runtime helper, which makes the same test, rather than
-    ;; the primitive through the generic call path, which cost vector-heavy
-    ;; programs up to half their time.
+    ;; Vectors are JavaScript arrays. A read and a write are the array's,
+    ;; inline where the vector is an array and the index an exact integer
+    ;; inside it, and the primitive's otherwise, so every error is its own
+    ;; (`vector-index-test`); calling the primitive through the generic call
+    ;; path cost vector-heavy programs up to half their time.
     ;;
-    ;; A read was the helper too, and V8 keeps one record of the arrays a
-    ;; function has read, for every caller in the process, which inlining
-    ;; the helper copies into each: the compiler's own reads of its vectors,
-    ;; run in the process before the program, cost `puzzle` compiled there
-    ;; 1.07 times its time. Inline, where each site has a record of its own,
-    ;; `puzzle` ran 1.07 times faster under the tier and compiled in the
-    ;; process, `array1` 1.08, `quicksort` 1.04-1.09, `fft` and `pnpoly`
-    ;; 1.03-1.07 in every column; but `triangl`, which reads a board through
-    ;; vectors of indices, 1.06-1.12 times slower, for no reason found
-    ;; (`benchmarks/results/up-front-gap-2026-11-28/`). A write inline is not
-    ;; so clear: `triangl` 1.12 times faster, `array1` 1.06 slower.
+    ;; Each was a helper of the runtime first, and V8 keeps one record of the
+    ;; arrays a function has read or written, for every caller in the process,
+    ;; which inlining the helper copies into each: the compiler's own reads of
+    ;; its vectors, run in the process before the program, cost `puzzle`
+    ;; compiled there 1.07 times its time. A read inline, where each site has
+    ;; a record of its own, made `puzzle` 1.07 times faster under the tier
+    ;; and compiled in the process, `array1` 1.08, `quicksort` 1.04-1.09,
+    ;; but `triangl`, which reads a board through vectors of indices,
+    ;; 1.06-1.12 times slower, for no reason found
+    ;; (`benchmarks/results/up-front-gap-2026-11-28/`). A write inline as
+    ;; well, built ahead of time: `triangl` 1.16 times faster on V8 in Node,
+    ;; `fft` 1.11 there and 1.09 on SpiderMonkey's shell, `array1` 1.38 on
+    ;; SpiderMonkey's; but `array1` 1.08 slower on V8, in the loop of its
+    ;; `create-x`, whose vector is held in a box: with V8's middle tier,
+    ;; Maglev, turned off, or the vector out of its box, the store inline was
+    ;; as fast as the helper's (`benchmarks/results/vector-writes-2026-11-29/`).
     (list 'vector-ref 2 vector-index-test
           (lambda (ops) (js (property-object (car ops)) "[" (cadr ops) "]")))
-    (helper 'vector-set! 3 '$vectorSet)
+    (list 'vector-set! 3 vector-index-test
+          (lambda (ops)
+            (js "(" (property-object (car ops)) "[" (cadr ops) "] = " (caddr ops) ", null)")))
     (list 'vector-length 1
           (lambda (ops) (js "Array.isArray(" (car ops) ")"))
           (lambda (ops) (js (property-object (car ops)) ".length")))

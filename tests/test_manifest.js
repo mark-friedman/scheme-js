@@ -154,6 +154,7 @@ export const tieredSchemeTestFiles = [
     'tests/tiers/case_integer_tests.scm',
     'tests/tiers/variadic_arithmetic_tests.scm',
     'tests/tiers/vector_ref_tests.scm',
+    'tests/tiers/vector_set_tests.scm',
     'tests/tiers/current_port_tests.scm',
     'tests/tiers/arity_tests.scm',
     'tests/tiers/library_values_tests.scm',

@@ -853,20 +853,21 @@ wraps each to convert its arguments in and its result out, and gives the commone
 numbers, boxes and `BigInt`s, each in a function of its own, since the wrapper, shared by every
 primitive, is a call V8 cannot inline: it cost `(inexact x)` 33 ns a call against 4.6.
 
-**An expansion can be a call.** `vector-set!` expands to a runtime helper, `R.vectorSet`, which
-writes the array when the vector is an array and the index an exact integer inside it, and passes
-anything else, and so every error, to the primitive. It removes what calling the primitive through
-the generic call path cost, and caught nearly all of a 1.4-2.1x ceiling on vector-heavy programs.
-Like the other runtime values call sites use, the helpers are read from `R` once per procedure.
-`vector-ref` was such a helper too, when an exact integer could be a `bigint`, which an inline test
-would have compared with the length at more cost than converting it once. Since exact integers are
-numbers (task 43), the test is cheap inline, and a helper has a cost of its own: V8 keeps one record
-of the arrays a function has read, for every caller in the process, and inlining the helper copies
-that record into each caller. Compiled in the process, a program shares the helper with the
-compiler, which reads its own vectors first, and `puzzle` took 1.07 times its time for it; so
-`vector-ref` is inline, each site with its own record. That cost `triangl` 1.06-1.12 times its
-time, for a reason not found. `vector-set!` inline was faster for `triangl` and `fft` but slower
-for `array1`, and stays the helper.
+**Vectors are read and written inline.** `vector-ref` and `vector-set!` read or write the array
+when the vector is an array and the index an exact integer inside it, and pass anything else, and so
+every error, to the primitive. Calling the primitive through the generic call path cost vector-heavy
+programs 1.4-2.1 times their time. Each was first a helper of the runtime, read from `R` once per
+procedure, while an exact integer could be a `bigint`, which an inline test would have compared
+with the length at more cost than converting it once. Since exact integers are numbers (task 43),
+the test is cheap inline, and a helper has a cost of its own: V8 keeps one record of the arrays a
+function has read or written, for every caller in the process, and inlining the helper copies that
+record into each caller. Compiled in the process, a program shares the helper with the compiler,
+which reads its own vectors first, and `puzzle` took 1.07 times its time for it. The read inline
+cost `triangl` 1.06-1.12 times its time, for a reason not found; the write inline as well made it
+1.16 times faster than with the helper, and `fft` 1.09-1.11 on V8 and SpiderMonkey, but `array1`
+1.08 slower on V8 alone, the loop of its `create-x` slower under V8's middle tier, Maglev, where its
+vector is read from a box on each iteration: with Maglev off, or the vector out of its box, the
+store inline was as fast as the helper's (task 162).
 
 **Arithmetic of more than two operands is folded.** `(+ a b c)` called the variadic primitive,
 which takes a rest array and applies a function of its own to each pair at a site every caller

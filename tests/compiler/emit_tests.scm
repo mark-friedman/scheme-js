@@ -423,11 +423,10 @@
         (string-append "(typeof s_a === 'number' && typeof s_b === 'number') ? s_a < s_b : $h(s_a, s_b)")
         (caddr (expansion '< '((local a #f #f) (const 2))))))
 
-;; Vectors are JavaScript arrays. A read is inline where the vector is an array
-;; and the index an exact integer inside it, each site reading with V8's record
-;; of its own arrays; a write calls a runtime helper, which writes the array in
-;; that case. Any other operand goes to the primitive, so every error is still
-;; the primitive's.
+;; Vectors are JavaScript arrays. A read and a write are inline where the
+;; vector is an array and the index an exact integer inside it, each site with
+;; V8's record of its own arrays. Any other operand goes to the primitive, so
+;; every error is still the primitive's.
 (test-group "inline - vector access"
   (define (entry-of name args)
     (inline-expansion name (map (lambda (a) (list 'local a #f #f)) args)))
@@ -439,18 +438,19 @@
   (test "vector-ref reads the array, where it is one and the index inside it"
         '("Array.isArray(v) && Number.isInteger(i) && i >= 0 && i < v.length" "v[i]")
         (parts 'vector-ref '(v i)))
-  (test "vector-set! is the helper, with no test" '(#f $vectorSet)
-        (let ((entry (entry-of 'vector-set! '(v i x)))) (list ((caddr entry) (map js '(v i x))) (cadddr entry))))
+  (test "vector-set! writes the array, where it is one and the index inside it"
+        '("Array.isArray(v) && Number.isInteger(i) && i >= 0 && i < v.length" "(v[i] = x, null)")
+        (parts 'vector-set! '(v i x)))
   (test "a read calls the primitive with the operands where the test fails"
         #t
         (let ((source (car (generate-unit (lowered-ir (lower-lambda '(lambda (v) #f #f (app (var vector-ref) ((var v) (lit 0))))))
                                           '(vector-ref) '() "f" '(vector-ref)))))
           (and (string-contains source "Array.isArray(v) && 0 < v.length") #t)))
-  (test "a helper is called with the operands"
+  (test "a write calls the primitive with the operands where the test fails"
         #t
         (let ((source (car (generate-unit (lowered-ir (lower-lambda '(lambda (v) #f #f (app (var vector-set!) ((var v) (lit 0) (lit 1))))))
                                           '(vector-set!) '() "f" '(vector-set!)))))
-          (and (string-contains source "$vectorSet(v, 0, 1)") #t)))
+          (and (string-contains source "(Array.isArray(v) && 0 < v.length) ? ((v[0] = 1, null)) : R.callBinding((C0.v ?? G0()), [v, 0, 1])") #t)))
   (test "vector-length needs an array and is inline" '("Array.isArray(v)" "v.length")
         (parts 'vector-length '(v)))
   ;; `1.car` does not parse, and a JavaScript rejection is no procedure.
@@ -461,11 +461,11 @@
                                                  (list name) '() "f" (list name)))))
                  (and (string-contains source (string-append "(" (number->string operand) ")." property)) #t)))
              '(car cdr vector-length) '(1 -2 5) '("car" "cdr" "length")))
-  (test "a procedure using the helper declares it"
-        #t
+  (test "a write needs no helper of the runtime"
+        #f
         (let ((source (car (generate-unit (lowered-ir (lower-lambda '(lambda (v) #f #f (app (var vector-set!) ((var v) (lit 0) (lit 1))))))
                                           '(vector-set!) '() "f" '(vector-set!)))))
-          (and (string-contains source "const $vectorSet = R.vectorSet") #t))))
+          (and (string-contains source "vectorSet") #t))))
 
 ;; Exact division divides two integers held as numbers inline, the quotient as
 ;; their division truncated rather than with `%`, which JavaScriptCore in
