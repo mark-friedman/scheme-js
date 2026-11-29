@@ -17799,3 +17799,49 @@ Node 10,698 passed, 8 skipped, and one failure, `slatex` interpreted not finding
 its own to delete, which passed alone, 92 of 92; browser 10,139 passed, none failed. JavaScript under
 `src/` against `7adb087`: `runtime.js` +2 -15, `vectorRef` removed and `vectorSet`'s comment
 rewritten, the runtime being JavaScript's; the rest Scheme, +192 -18.
+
+# 161: `maze` in Firefox and Safari (2026-11-29)
+
+Built ahead of time, `maze` took 2.01 times Chrome's time in Firefox and 1.54 in Safari, where the
+other allocating programs were 0.80-0.97 in Safari. `maze` emulates bitwise operations by
+recursion, halving with `div`, whose definition asks `exact-integer?` of each operand before
+`quotient`. Profiled in both browsers and on their shells
+(`benchmarks/results/maze-engines-2026-11-29/`):
+
+- **Firefox**, with its own profiler and Mozilla's symbols: its time by function was Chrome's, and
+  it took longer on every line, most where `div` called `exact-integer?` through the generic call
+  path, which Chrome inlined away, and in the primitive's wrapper, which makes an `arguments`
+  object on every call. With `exact-integer?` inline, 1.23 times faster; what is left is spread
+  over every line but for a global `set!`'s four lookups in maps (163) and `odd?`, `zero?` and the
+  record accessors, called generically as library procedures (164).
+- **Safari**, by sampling its web content process with macOS's `sample`: 23% of the samples were
+  in `fmod`, against 4% on JavaScriptCore's shell. Its source was `quotient`'s inline form,
+  `(a - a % b) / b`: Safari's JavaScriptCore, older than the shell's, computed the `%` on doubles.
+  The shell had stood for Safari, a browser's cost apart, and for `maze` it did not (R186).
+
+Two commits:
+
+- **`exact-integer?` inline, and a quotient the division truncated** (`1dd236d`), inline and in the
+  primitive's fast path: exact for any integer a number holds, since below 2^53 the division's
+  rounding is less than the distance to the next integer. `remainder` and `modulo` keep `%`: what
+  is left of `fmod` in Safari is theirs, under 5%, and `modulo` without `%` would be exact only
+  below 2^52. `maze` built ahead of time 1.82 times faster in Safari, 1.58 on JavaScriptCore's
+  shell, 1.19 in Firefox, 1.14 on SpiderMonkey's, 1.09 in Node, 1.05 in Chrome; on V8, A B B A,
+  1.10-1.19 faster in every column. But `bv2string`, whose random numbers divide by 8 and 16384,
+  ran 1.10-1.15 times slower on V8, which the code-generation benchmark, its quotients dividing by
+  a parameter, had not shown; V8 deoptimized nothing, and presumably divided doubles where it had
+  divided integers.
+- **A quotient of 32-bit integers truncated by `| 0`** (`78d254e`), JavaScript's idiom for integer
+  division, but for -2^31 over -1, whose quotient 32 bits cannot hold; `Math.trunc` for any other.
+  Against `1dd236d`, B C C B, `bv2string` 1.08-1.12 times faster in every column, so 0.97-1.00 of
+  what it was with `%`, and 1.21 faster than with `%` in Chrome; `maze` 1.01-1.02 faster, every
+  other program 0.97-1.03 but for `lattice` under the tier, unsteady as before. In
+  `run_codegen.js` a quotient beyond 2^31 4.0 ns against `Math.trunc`'s 3.4, the tests of 32 bits
+  failing first, and `%`'s 6.9.
+
+After both, Firefox over Chrome on `maze` 2.13 from 2.40, Safari over Chrome 0.77 from 1.34-1.41.
+
+Node 10,753 passed, 8 skipped, none failed; browser 10,193 passed, 41 skipped, none failed.
+JavaScript under `src/` against `0659deb`: `math.js` +4 -1, the `quotient` primitive's fast path
+truncating the division, a primitive that does its work with JavaScript's own operations on a
+number; the rest Scheme, +31 -2.

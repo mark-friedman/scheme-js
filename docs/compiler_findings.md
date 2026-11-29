@@ -4703,3 +4703,29 @@ up front over built ahead of time 1.06 from 1.13, `earley` 1.01 from 1.10, `arra
 1.06, `nucleic` 1.21-1.28 times faster in every column. Inline, `vector-ref` cost `triangl`
 1.06-1.12 times its time, unexplained. `takl`, whose code is the build's, still takes 1.11 times as
 long up front, with no shared function found to blame.
+
+---
+
+**R186. JavaScriptCore's shell stands for Safari, a browser's cost apart: false for `maze`. And
+truncating a quotient costs V8 no more than computing it with `%`, as the code-generation benchmark
+found: false for `bv2string`.**
+
+The browsers' comparison of 2026-11-25 found Safari taking about 1.2 times its engine's shell's
+time, the browser's cost rather than the code's, and took the shell to stand for Safari. Built
+ahead of time, `maze` took 1.27 times the shell's time in Safari where the other allocating
+programs took 1.08-1.12. Sampled with macOS's `sample`, 23% of Safari's main thread was in `fmod`,
+the C library's remainder of doubles, against 4% on the shell: `quotient`'s inline form,
+`(a - a % b) / b`, whose `%` the JavaScriptCore of Safari 26, older than the shell's WebKit,
+computed on doubles, `maze`'s operands having passed through the division. No profile of the shell
+could have found it.
+
+Truncated instead, `Math.trunc(a / b)`, a quotient of small integers was 1.19 times faster on V8 in
+the code-generation benchmark and 2.01 beyond 2^31, and `maze` 1.10-1.19 times faster in Node; but
+`bv2string`, whose random numbers divide by 8 and 16384, took 1.10-1.15 times as long in every
+column there (`benchmarks/results/maze-engines-2026-11-29/`), V8 deoptimizing nothing, presumably
+dividing doubles where it had divided integers. The benchmark's quotients divide by a parameter.
+
+*Consequence:* a quotient of two 32-bit integers is `(a / b) | 0`, JavaScript's idiom for integer
+division, of others `Math.trunc(a / b)`: `maze` 1.8-1.9 times faster in Safari than with `%`, 1.6
+on JavaScriptCore's shell, 1.1 on V8 in Node; `bv2string` as fast in Node, 1.2 times faster in
+Chrome, 1.04 in Safari. A program slow in one browser alone is profiled in that browser.
