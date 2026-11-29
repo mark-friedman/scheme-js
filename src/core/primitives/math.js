@@ -1946,7 +1946,10 @@ const general = { ...mathPrimitives };
     mathPrimitives['>'] = comparingReals(general['>'], (a, b) => lessReals(b, a));
     mathPrimitives['<='] = comparingReals(general['<='], lessEqualReals);
     mathPrimitives['>='] = comparingReals(general['>='], (a, b) => lessEqualReals(b, a));
-    mathPrimitives['quotient'] = dividingIntegers(general['quotient'], (a, b) => (a - a % b) / b);
+    // Truncated, exact for integers below 2^53, where the division's rounding
+    // is less than the distance to the next integer; with `%`, JavaScriptCore
+    // in Safari computes the remainder of doubles by calling `fmod`.
+    mathPrimitives['quotient'] = dividingIntegers(general['quotient'], (a, b) => Math.trunc(a / b));
     mathPrimitives['remainder'] = dividingIntegers(general['remainder'], (a, b) => a % b);
     mathPrimitives['modulo'] = dividingIntegers(general['modulo'], (a, b) => {
         const r = a % b;

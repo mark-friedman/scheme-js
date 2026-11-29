@@ -42,7 +42,18 @@
     (4503599627370493 -12345 -364811634456 11173 -1172)
     (9007199254740991 1000003 9007172233 224292 224292)
     (-9007199254740991 -1000003 9007172233 -224292 -224292)
-    (9007199254740993 10 900719925474099 3 3)))
+    (9007199254740993 10 900719925474099 3 3)
+    ;; Quotients a division of doubles rounds near an integer, near 2^53:
+    ;; the quotient is the division truncated, exact while the dividend is
+    ;; below 2^53, where the rounding is less than the distance to the next
+    ;; integer.
+    (9007199254740991 3 3002399751580330 1 1)
+    (9007199254740991 9007199254740990 1 1 1)
+    (9007199254740990 9007199254740991 0 9007199254740990 9007199254740990)
+    (-9007199254740991 9007199254740990 -1 -1 9007199254740989)
+    (9007199254740991 3002399751580331 2 3002399751580329 3002399751580329)
+    (-9007199254740991 3002399751580331 -2 -3002399751580329 2)
+    (-1 5 0 -1 4) (1 -5 0 1 -4)))
 
 (test-group "Exact division"
   (test "the tier compiled it" *tier-attached* (eq? #t (js-ref divisions "$compiled")))
@@ -55,6 +66,9 @@
   ;; zero must be 0.0, which `eqv?` tells from -0.0.
   (test "an exact zero is zero, not negative zero" '(#t #t)
         (map (lambda (r) (eqv? (inexact r) 0.)) (cdr (divisions -6 3))))
+  ;; Truncated, -1/5 is JavaScript's -0.
+  (test "a quotient of zero is zero, not negative zero" '(#t #t)
+        (map (lambda (r) (eqv? (inexact (car r)) 0.)) (list (divisions -1 5) (divisions 1 -5))))
   (test "inexact integers, which the primitive takes" '(3. 1. 1.) (divisions 7. 2.))
   (test "an inexact integer and an exact one" '(-3. -1. 1.) (divisions -7. 2))
   (test "a divisor of zero is the primitive's error" #t (refuses? 0)))

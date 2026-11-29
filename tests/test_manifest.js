@@ -165,6 +165,7 @@ export const tieredSchemeTestFiles = [
     'tests/tiers/continuation_tests.scm',
     'tests/tiers/control_values_tests.scm',
     'tests/tiers/exact_division_tests.scm',
+    'tests/tiers/exact_integer_tests.scm',
     'tests/tiers/small_integer_arithmetic_tests.scm',
     'tests/tiers/local_names_tests.scm',
     'tests/tiers/character_tests.scm',

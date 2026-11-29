@@ -467,6 +467,28 @@
                                           '(vector-set!) '() "f" '(vector-set!)))))
           (and (string-contains source "const $vectorSet = R.vectorSet") #t))))
 
+;; Exact division divides two integers held as numbers inline, the quotient as
+;; their division truncated rather than with `%`, which JavaScriptCore in
+;; Safari computes on doubles by calling `fmod`; and `exact-integer?` is two
+;; of JavaScript's own questions, of any value. The answers are checked in
+;; both tiers by tests/tiers/exact_division_tests.scm and
+;; tests/tiers/exact_integer_tests.scm.
+(test-group "inline - exact division, and exact-integer?"
+  (define (entry-of name args)
+    (inline-expansion name (map (lambda (a) (list 'local a #f #f)) args)))
+  (define (parts name args)
+    (let* ((entry (entry-of name args))
+           (test ((caddr entry) (map js args))))
+      (list (and test (expr->string test))
+            (expr->string ((cadddr entry) (map js args))))))
+  (test "a quotient is the division truncated, with no %"
+        '("typeof a === 'number' && typeof b === 'number' && Number.isInteger(a) && Number.isInteger(b) && b !== 0"
+          "(Math.trunc(a / b) + 0)")
+        (parts 'quotient '(a b)))
+  (test "exact-integer? needs no test and calls nothing"
+        '(#f "(typeof x === 'number' ? Number.isInteger(x) : typeof x === 'bigint')")
+        (parts 'exact-integer? '(x))))
+
 ;; `+`, `-` and `*` of more than two operands are the two-operand expansion
 ;; folded from the left, where every operand is a JavaScript number or an
 ;; inexact integer's box and the name still the primitive's; otherwise the primitive, called with all of them, so an

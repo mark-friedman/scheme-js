@@ -2749,14 +2749,32 @@
     ;; `benchmarks/r7rs/src/bv2string.scm` spent nearly half its time calling
     ;; it. `+ 0` makes JavaScript's -0 exact zero; `modulo` takes the sign of
     ;; the divisor, adding it to a remainder of the other sign.
+    ;;
+    ;; A quotient is the division truncated. An integer a number holds exactly
+    ;; is below 2^53, so the division's rounding is less than the distance from
+    ;; the true quotient to the next integer, and truncating it is exact. As
+    ;; `(a - a % b) / b`, JavaScriptCore in Safari computed the `%` on doubles
+    ;; by calling `fmod`, a fifth of `benchmarks/r7rs/src/maze.scm`'s time
+    ;; there, which divides by 2 to emulate bitwise operations: truncated,
+    ;; `maze` ran 1.6 times faster in Safari, 1.36 on JavaScriptCore's shell
+    ;; and 1.04-1.07 on V8.
     (list 'quotient 2 exact-division-test
-          (lambda (ops) (let ((a (car ops)) (b (cadr ops)))
-                          (js "((" a " - " a " % " b ") / " b " + 0)"))))
+          (lambda (ops) (js "(Math.trunc(" (car ops) " / " (cadr ops) ") + 0)")))
     (list 'remainder 2 exact-division-test
           (lambda (ops) (js "(" (car ops) " % " (cadr ops) " + 0)")))
     (list 'modulo 2 exact-division-test
           (lambda (ops) (let ((a (car ops)) (b (cadr ops)))
                           (js "((" a " % " b ") * " b " < 0 ? " a " % " b " + " b " : " a " % " b " + 0)"))))
+    ;; An exact integer is a JavaScript number that is an integer, or a
+    ;; `BigInt` past the safe range, and an inexact integer is boxed, so the
+    ;; question is two of JavaScript's own, of any value. Called, it went
+    ;; through the generic call path to a wrapper that reads `arguments`,
+    ;; which SpiderMonkey makes an object for on every call:
+    ;; `benchmarks/r7rs/src/maze.scm`'s `div` and `mod` ask it of each operand.
+    (total 'exact-integer? 1
+           (lambda (ops)
+             (let ((x (car ops)))
+               (js "(typeof " x " === 'number' ? Number.isInteger(" x ") : typeof " x " === 'bigint')"))))
     ;; Only against a constant `===` is exact for. That is what `case` tests
     ;; its key with, one datum at a time; anything else calls the primitive.
     (list 'eqv? 2
