@@ -295,11 +295,23 @@
 ;;  * in the same body that refers to it -- the way mutually recursive internal
 ;;  * definitions are written -- would capture nothing.
 ;;  *
+;;  * A loop placed inside the procedure that enters it is no procedure: its
+;;  * parameters are the procedure's locals and its body the procedure's code
+;;  * (`letrec-placed?` in emit.scm), so what it refers to is referred to as by
+;;  * the procedure itself, and needs no box for it; a procedure created inside
+;;  * it still does. Boxed, a vector `benchmarks/r7rs/src/array1.scm`'s
+;;  * `create-x` defines and fills in a `do` loop was read from its box on
+;;  * each iteration, which cost a write to the vector inline 1.08 times the
+;;  * loop's time on V8 (`benchmarks/results/vector-writes-2026-11-29/`).
+;;  *
 ;;  * @param {list} ir - The unit's top-level lambda.
 ;;  * @returns {list} The names.
 ;;  */
 (define (defined-and-captured ir)
-  (let ((nested (ir-find (tagged? 'lambda) (lambda-body ir))))
+  (let* ((loops (append-map (lambda (group) (if (letrec-placed? group) (caddr group) '()))
+                            (ir-find (tagged? 'letrec) ir)))
+         (nested (remove (lambda (lam) (memq lam loops))
+                         (ir-find (tagged? 'lambda) (lambda-body ir)))))
     (filter (lambda (name) (any (lambda (lam) (mentions? lam name)) nested))
             (map cadr (ir-find (tagged? 'define) ir)))))
 

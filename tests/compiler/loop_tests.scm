@@ -49,6 +49,37 @@
   (count (lambda (node) (and (letrec-placed? node) (not (letrec-inline? node))))
          (ir-find (tagged? 'letrec) (lowered-definition definition))))
 
+;; /**
+;;  * Whether a definition's unit boxes nothing.
+;;  * @param {list} definition - A `define` form, as data.
+;;  * @returns {boolean}
+;;  */
+(define (boxes-nothing? definition)
+  (null? (plan-boxed (plan-lifting (lowered-definition definition)))))
+
+;; A loop placed inside the procedure is its code, so an internal definition
+;; only such a loop refers to is a local like any other; one a procedure
+;; created inside the loop refers to is still boxed, as one a procedure
+;; created anywhere else refers to.
+(test-group "loops - what a placed loop refers to is not boxed for it"
+  (test "a vector defined, then filled in a do loop" #t
+        (boxes-nothing? '(define (f n)
+                           (define v (make-vector n))
+                           (do ((i 0 (+ i 1))) ((= i n) v) (vector-set! v i i)))))
+  (test "a definition in a named let's own body" #t
+        (boxes-nothing? '(define (f n)
+                           (let loop ((i 0))
+                             (define x (* i i))
+                             (if (< i n) (loop (+ i 1)) x)))))
+  (test "but one a procedure created in the loop refers to" #f
+        (boxes-nothing? '(define (f n)
+                           (define v (make-vector n))
+                           (do ((i 0 (+ i 1))) ((= i n) v) (vector-set! v i (lambda () v))))))
+  (test "and one a procedure created outside it refers to" #f
+        (boxes-nothing? '(define (f n)
+                           (define v (make-vector n))
+                           (lambda () v)))))
+
 (test-group "loops - tail calls to the procedure itself"
   (test "a top-level procedure calling itself in tail position" '(global)
         (loop-tags '(define (f n) (if (= n 0) 'done (f (- n 1))))))
