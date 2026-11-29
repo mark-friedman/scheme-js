@@ -143,7 +143,24 @@
   (test "and asks nothing more where its entry asks nothing"
         '(#t #t)
         (map (lambda (ways-back?) (has? (unit-text ways-back? looping) "?.[$RAW] === $proc)"))
-             '(#f #t))))
+             '(#f #t)))
+  ;; Falling back, a procedure's entry only calls its way back, a function of
+  ;; the unit's: a branch that makes the closure and the call itself, never
+  ;; taken, still made V8 inline the procedure less, and cost `cpstak`
+  ;; compiled in the process 1.29 times its time.
+  (test "falling back, the procedure's entry calls its way back with what it holds"
+        '(#t #t)
+        (let ((text (unit-text 'fallback making)))
+          (list (has? text "if ($fb.which !== false) return $proc$back($proc$js, k);")
+                (has? text "if ($fb.which !== false) return $fn0$back($fn0, k, x);"))))
+  (test "a function of the unit's, which makes the closure over what it was passed and calls it"
+        '(#t #t #t)
+        (let ((text (unit-text 'fallback making)))
+          (list (has? text "function $fn0$back($p, k, x) { return $tailCall(R.wayBack($p, $fb, () => R.closureOver(E, K[")
+                (has? text "\"k_$")
+                (has? text "])), [x]); }"))))
+  (test "while compiling for DevTools the entry still asks the debugger, who may decline"
+        #t (has? (unit-text #t making) "if ($c !== null) return $tailCall($c, [x]); }")))
 
 (test-group "emit - JavaScript text"
   (test "a string is quoted" "\"abc\"" (js-string "abc"))
@@ -703,7 +720,7 @@
                (source (car (generate-unit (lowered-ir lowered) (lowered-globals lowered)
                                            (lowered-library-globals lowered) "fib" '(+ - * < > =) 'fallback))))
           (and (string-contains source "$proc$d")
-               (< (string-contains source "R.wayBack") (string-contains source "R.inexactReal($proc$d("))))))
+               (< (string-contains source "$fb.which !== false) return") (string-contains source "R.inexactReal($proc$d("))))))
 
 ;; The same copy of a loop holds its small integers, those in 32 bits: tested
 ;; as it is entered and at the head of each iteration, and added, subtracted

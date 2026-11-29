@@ -7711,7 +7711,10 @@
 ;; /**
 ;;  * The line that begins a procedure compiled code makes, with a way back to
 ;;  * an interpreted closure; none if the lambda it came from is not known, or
-;;  * a local it reads is not to hand, when it stays compiled.
+;;  * a local it reads is not to hand, when it stays compiled. The debugger
+;;  * may decline a closure (`wayBack` answers null), and then the procedure
+;;  * runs on compiled; falling back never declines, so there the line is only
+;;  * a call (`fallback-way-back`).
 ;;  * @param {form} form - The procedure's fast form's emission.
 ;;  * @param {list} lam - Its lambda IR node.
 ;;  * @param {string} proc - The name its fast form is bound to.
@@ -7721,16 +7724,62 @@
 (define (way-back form lam proc arguments)
   (let ((core (lambda-core lam))
         (frame (way-back-frame form lam)))
-    (if (not core)
-        (begin
-          (if (eq? (unit-ways-back? (form-unit form)) 'fallback) (set-unit-unbacked! (form-unit form) #t))
-          '())
-        (let ((dbg (runtime form (entry-way-back-cell form))))
-          (list (string-append
-                  "if (" dbg ".which !== false) { const $c = R.wayBack(" (procedure-value-name form) ", " dbg
-                  ", () => R.closureOver(E, " (constant (form-unit form) core) ", [" frame "])); "
-                  "if ($c !== null) return " (runtime form '$tailCall) "($c, [" (string-join arguments ", ")
-                  "]); }"))))))
+    (cond ((not core)
+           (if (eq? (unit-ways-back? (form-unit form)) 'fallback) (set-unit-unbacked! (form-unit form) #t))
+           '())
+          ((eq? (unit-ways-back? (form-unit form)) 'fallback)
+           (fallback-way-back form lam proc arguments core frame))
+          (else
+           (let ((dbg (runtime form (entry-way-back-cell form))))
+             (list (string-append
+                     "if (" dbg ".which !== false) { const $c = R.wayBack(" (procedure-value-name form) ", " dbg
+                     ", () => R.closureOver(E, " (constant (form-unit form) core) ", [" frame "])); "
+                     "if ($c !== null) return " (runtime form '$tailCall) "($c, [" (string-join arguments ", ")
+                     "]); }")))))))
+
+;; /**
+;;  * The line that begins a procedure of code that falls back, should an
+;;  * import it took for its primitive change: it calls the procedure's way
+;;  * back, a function of the unit's, with the procedure, what its closure's
+;;  * frame reads, and its arguments, and the function makes the closure, once,
+;;  * and calls it with them.
+;;  *
+;;  * Only a call, because every procedure of such code begins so, and a
+;;  * branch never taken still counts toward what V8 will inline: making the
+;;  * closure and the call in the procedure itself cost `cpstak` compiled in
+;;  * the process 1.29 times its time and `takl` 1.09, where the call alone
+;;  * costs what a branch that only throws does
+;;  * (`benchmarks/results/fallback-entry-2026-11-28/`).
+;;  *
+;;  * The function's parameters are named as the procedure names what its
+;;  * frame reads -- a variable it captured, the name a `letrec` gave it -- so
+;;  * the frame is written in it as in the procedure (`way-back-frame`); a
+;;  * constant it reads is the unit's.
+;;  * @param {form} form - The procedure's fast form's emission.
+;;  * @param {list} lam - Its lambda IR node.
+;;  * @param {string} proc - The name its fast form is bound to.
+;;  * @param {list} arguments - Its arguments, as JavaScript text.
+;;  * @param {list} core - The lambda's core form, which the closure is made of.
+;;  * @param {string} frame - The closure's frame (`way-back-frame`).
+;;  * @returns {list} Lines of JavaScript: one.
+;;  */
+(define (fallback-way-back form lam proc arguments core frame)
+  (let* ((u (form-unit form))
+         (plan (plan-of form))
+         (held (delete-duplicates
+                (map (lambda (v) (js-name form v)) (append (plan-free-of plan lam) (plan-self-of plan lam)))
+                string=?))
+         (back (string-append proc "$back"))
+         (fb (runtime form '$fb)))
+    (set-unit-factories!
+     u (cons (list (string-append "function " back "(" (string-join (cons "$p" (append held arguments)) ", ")
+                                  ") { return " (runtime form '$tailCall) "(R.wayBack($p, " fb
+                                  ", () => R.closureOver(E, " (constant u core) ", [" frame "])), ["
+                                  (string-join arguments ", ") "]); }"))
+             (unit-factories u)))
+    (list (string-append "if (" fb ".which !== false) return " back "("
+                         (string-join (cons (procedure-value-name form) (append held arguments)) ", ")
+                         ");"))))
 
 ;; /**
 ;;  * What the frame of a procedure's interpreted closure binds, as the
