@@ -21,61 +21,12 @@
 ;; =============================================================================
 ;; Numeric Predicates
 ;; =============================================================================
-
-;; /**
-;;  * Zero predicate.
-;;
-;;  * @param {number} x - Number to check.
-;;  * @returns {boolean} #t if x is zero.
-;;  */
-(define (zero? x)
-  (if (not (number? x))
-      (error "zero?: expected number" x))
-  (= x 0))
-
-;; /**
-;;  * Positive predicate.
-;;
-;;  * @param {number} x - Number to check.
-;;  * @returns {boolean} #t if x is positive.
-;;  */
-(define (positive? x)
-  (if (not (number? x))
-      (error "positive?: expected number" x))
-  (> x 0))
-
-;; /**
-;;  * Negative predicate.
-;;
-;;  * @param {number} x - Number to check.
-;;  * @returns {boolean} #t if x is negative.
-;;  */
-(define (negative? x)
-  (if (not (number? x))
-      (error "negative?: expected number" x))
-  (< x 0))
-
-;; /**
-;;  * Odd predicate.
-;;
-;;  * @param {number} x - Integer to check.
-;;  * @returns {boolean} #t if x is odd.
-;;  */
-(define (odd? x)
-  (if (not (integer? x))
-      (error "odd?: expected integer" x))
-  (not (= (modulo x 2) 0)))
-
-;; /**
-;;  * Even predicate.
-;;
-;;  * @param {number} x - Integer to check.
-;;  * @returns {boolean} #t if x is even.
-;;  */
-(define (even? x)
-  (if (not (integer? x))
-      (error "even?: expected integer" x))
-  (= (modulo x 2) 0))
+;; `zero?`, `positive?`, `negative?`, `odd?` and `even?` are primitives too
+;; (`signPredicate` and `parityPredicate` in `src/core/primitives/math.js`),
+;; so that compiled code answers them inline for a number. Defined here, over
+;; `=`, `<`, `>` and `modulo`, they were called by compiled code through the
+;; generic call path, as any procedure but a primitive is: `odd?` was 6% of
+;; `benchmarks/r7rs/src/maze.scm`'s time in Chrome.
 
 ;; =============================================================================
 ;; Min/Max

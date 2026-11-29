@@ -2182,3 +2182,53 @@ mathPrimitives['inexact?'] = directPredicate('inexact?',
 mathPrimitives['nan?'] = directPredicate('nan?', (x) => typeof x === 'number' && Number.isNaN(x));
 mathPrimitives['finite?'] = directPredicate('finite?', (x) => typeof x !== 'number' || Number.isFinite(x));
 mathPrimitives['infinite?'] = directPredicate('infinite?', (x) => x === Infinity || x === -Infinity);
+
+// The signs and parities of numbers. Each was a procedure of `(scheme base)`
+// in Scheme over `=`, `<`, `>` and `modulo`, which compiled code called
+// through the generic call path, as it calls any procedure but a primitive:
+// `odd?` was 6% of `benchmarks/r7rs/src/maze.scm`'s time in Chrome. Each
+// answers a real held as a number -- an exact integer, or an inexact real
+// that is not an integer -- with JavaScript's own operations, and any other
+// number with the primitives the Scheme called.
+
+/**
+ * A predicate on the sign of a number, `zero?`, `positive?` or `negative?`.
+ * @param {string} name - The primitive's name.
+ * @param {function(number): boolean} answer - The answer for a number.
+ * @param {string} compare - The primitive comparing any other with zero.
+ * @param {string} domain - The predicate its argument must satisfy, and what
+ *   its error calls it.
+ * @param {string} kind - What its error calls such an argument.
+ * @returns {Function}
+ */
+function signPredicate(name, answer, compare, domain, kind) {
+    return function (x) {
+        if (arguments.length !== 1) assertArity(name, arguments, 1);
+        if (typeof x === 'number') return answer(x);
+        if (!mathPrimitives[domain](x)) throw new SchemeTypeError(name, 1, kind, x);
+        return mathPrimitives[compare](x, 0);
+    };
+}
+
+/**
+ * A predicate on the parity of an integer, `odd?` or `even?`. Of an exact
+ * integer held as a number, its lowest bit: `& 1` takes it modulo 2^32,
+ * which keeps the parity of any integer a number holds exactly.
+ * @param {string} name - The primitive's name.
+ * @param {boolean} odd - Whether it asks for an odd integer.
+ * @returns {Function}
+ */
+function parityPredicate(name, odd) {
+    return function (x) {
+        if (arguments.length !== 1) assertArity(name, arguments, 1);
+        if (Number.isInteger(x)) return ((x & 1) !== 0) === odd;
+        if (!mathPrimitives['integer?'](x)) throw new SchemeTypeError(name, 1, 'integer', x);
+        return mathPrimitives['='](mathPrimitives['modulo'](x, 2), 0) !== odd;
+    };
+}
+
+mathPrimitives['zero?'] = signPredicate('zero?', (x) => x === 0, '=', 'number?', 'number');
+mathPrimitives['positive?'] = signPredicate('positive?', (x) => x > 0, '>', 'real?', 'real number');
+mathPrimitives['negative?'] = signPredicate('negative?', (x) => x < 0, '<', 'real?', 'real number');
+mathPrimitives['odd?'] = parityPredicate('odd?', true);
+mathPrimitives['even?'] = parityPredicate('even?', false);

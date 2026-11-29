@@ -505,6 +505,29 @@
         '(#f "(typeof x === 'number' ? Number.isInteger(x) : typeof x === 'bigint')")
         (parts 'exact-integer? '(x))))
 
+;; Signs and parities are inline for a real held as a JavaScript number, and
+;; parity for an exact integer held as one, its lowest bit; any other operand
+;; goes to the primitive. The answers are checked in both tiers by
+;; tests/tiers/numeric_predicate_tests.scm.
+(test-group "inline - signs and parities"
+  (define (entry-of name args)
+    (inline-expansion name (map (lambda (a) (list 'local a #f #f)) args)))
+  (define (parts name)
+    (let* ((entry (entry-of name '(x)))
+           (test ((caddr entry) (list (js "x")))))
+      (list (and test (expr->string test))
+            (expr->string ((cadddr entry) (list (js "x")))))))
+  (test "signs compare a number with zero"
+        '(("typeof x === 'number'" "x === 0") ("typeof x === 'number'" "x > 0") ("typeof x === 'number'" "x < 0"))
+        (map parts '(zero? positive? negative?)))
+  (test "parities read the lowest bit of an exact integer"
+        '(("Number.isInteger(x)" "(x & 1) !== 0") ("Number.isInteger(x)" "(x & 1) === 0"))
+        (map parts '(odd? even?)))
+  (test "any other operand calls the primitive" #t
+        (let ((source (car (generate-unit (lowered-ir (lower-lambda '(lambda (x) #f #f (app (var odd?) ((var x))))))
+                                          '(odd?) '() "f" '(odd?)))))
+          (and (string-contains source "(Number.isInteger(x)) ? ((x & 1) !== 0) : R.callBinding(") #t))))
+
 ;; `+`, `-` and `*` of more than two operands are the two-operand expansion
 ;; folded from the left, where every operand is a JavaScript number or an
 ;; inexact integer's box and the name still the primitive's; otherwise the primitive, called with all of them, so an

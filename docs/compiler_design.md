@@ -836,6 +836,13 @@ there. Taking a box inline in every generic operation was tried, for `fft`, whos
 (R121). Before 43 the two fast paths were two `bigint`s and two `number`s, and adding the second
 had made the flonum class 7.5x faster compiled.
 
+The signs and parities -- `zero?`, `positive?`, `negative?`, `odd?`, `even?` -- are primitives, so
+that they can be inline: a comparison with zero for a real held as a number, and for an exact
+integer held as one its lowest bit, `& 1`, which keeps the parity of any integer in the safe range;
+the primitive otherwise. Defined in Scheme over `=`, `<`, `>` and `modulo`, as procedures of
+`(scheme base)`, they were called through the generic call path, which the inline table cannot
+expand: `odd?` was 6% of `maze`'s time in Chrome (task 164).
+
 A sum or difference is first taken for two integers of 32 bits, `typeof x === 'number' && (x | 0)
 === x`, as an alternative within the same condition, since their sum or difference is a safe integer
 (`small-integers-test` in `inline.scm`). It is the test V8 types best: once it holds, V8 keeps the

@@ -355,6 +355,25 @@
       (total 'procedure? 1 (lambda (ops) (js "typeof " (car ops) " === 'function'"))))))
 
 ;; /**
+;;  * Whether an operand is a real held as a number: an exact integer, or an
+;;  * inexact real that is not an integer. An inexact integer is boxed, and a
+;;  * BigInt, a rational and a complex number are objects of their own.
+;;  * @param {list} ops - The operand, as an expression.
+;;  * @returns {list} An expression.
+;;  */
+(define (held-number-test ops)
+  (js "typeof " (car ops) " === 'number'"))
+
+;; /**
+;;  * Whether an operand is an exact integer held as a number, in the safe
+;;  * range.
+;;  * @param {list} ops - The operand, as an expression.
+;;  * @returns {list} An expression.
+;;  */
+(define (held-integer-test ops)
+  (js "Number.isInteger(" (car ops) ")"))
+
+;; /**
 ;;  * The test that a vector and an index are an array and an index inside it:
 ;;  * an exact integer, which is a JavaScript number, from zero to one less
 ;;  * than the length. An inexact integer is boxed, and so fails it; the
@@ -460,6 +479,18 @@
     (list 'vector-length 1
           (lambda (ops) (js "Array.isArray(" (car ops) ")"))
           (lambda (ops) (js (property-object (car ops)) ".length")))
+    ;; Signs and parities, inline for a real held as a number -- an exact
+    ;; integer, or an inexact real that is not an integer; an inexact integer
+    ;; is boxed -- and for parity an exact integer, its lowest bit, which `& 1`
+    ;; keeps for any integer a number holds; the primitive otherwise
+    ;; (`signPredicate` and `parityPredicate` in src/core/primitives/math.js).
+    ;; As procedures of `(scheme base)`, they were called through the generic
+    ;; call path: `odd?` 6% of `benchmarks/r7rs/src/maze.scm`'s time in Chrome.
+    (list 'zero? 1 held-number-test (lambda (ops) (js (car ops) " === 0")))
+    (list 'positive? 1 held-number-test (lambda (ops) (js (car ops) " > 0")))
+    (list 'negative? 1 held-number-test (lambda (ops) (js (car ops) " < 0")))
+    (list 'odd? 1 held-integer-test (lambda (ops) (js "(" (car ops) " & 1) !== 0")))
+    (list 'even? 1 held-integer-test (lambda (ops) (js "(" (car ops) " & 1) === 0")))
     ;; Exact division, inline on two integers and a divisor that is not zero,
     ;; as the primitives' own fast paths are (`dividingIntegers` in
     ;; src/core/primitives/math.js), the primitive otherwise: V8 in Node inlines
