@@ -2188,8 +2188,9 @@ mathPrimitives['infinite?'] = directPredicate('infinite?', (x) => x === Infinity
 // through the generic call path, as it calls any procedure but a primitive:
 // `odd?` was 6% of `benchmarks/r7rs/src/maze.scm`'s time in Chrome. Each
 // answers a real held as a number -- an exact integer, or an inexact real
-// that is not an integer -- with JavaScript's own operations, and any other
-// number with the primitives the Scheme called.
+// that is not an integer -- or an inexact integer's box with JavaScript's own
+// operations on its double, and any other number with the primitives the
+// Scheme called.
 
 /**
  * A predicate on the sign of a number, `zero?`, `positive?` or `negative?`.
@@ -2205,6 +2206,7 @@ function signPredicate(name, answer, compare, domain, kind) {
     return function (x) {
         if (arguments.length !== 1) assertArity(name, arguments, 1);
         if (typeof x === 'number') return answer(x);
+        if (x instanceof Flonum) return answer(x.value);
         if (!mathPrimitives[domain](x)) throw new SchemeTypeError(name, 1, kind, x);
         return mathPrimitives[compare](x, 0);
     };
@@ -2212,8 +2214,9 @@ function signPredicate(name, answer, compare, domain, kind) {
 
 /**
  * A predicate on the parity of an integer, `odd?` or `even?`. Of an exact
- * integer held as a number, its lowest bit: `& 1` takes it modulo 2^32,
- * which keeps the parity of any integer a number holds exactly.
+ * integer held as a number, or an inexact integer's box, its lowest bit:
+ * `& 1` takes it modulo 2^32, which keeps the parity of any integer a double
+ * holds, since one past 2^53 is even.
  * @param {string} name - The primitive's name.
  * @param {boolean} odd - Whether it asks for an odd integer.
  * @returns {Function}
@@ -2222,6 +2225,7 @@ function parityPredicate(name, odd) {
     return function (x) {
         if (arguments.length !== 1) assertArity(name, arguments, 1);
         if (Number.isInteger(x)) return ((x & 1) !== 0) === odd;
+        if (x instanceof Flonum) return ((x.value & 1) !== 0) === odd;
         if (!mathPrimitives['integer?'](x)) throw new SchemeTypeError(name, 1, 'integer', x);
         return mathPrimitives['='](mathPrimitives['modulo'](x, 2), 0) !== odd;
     };

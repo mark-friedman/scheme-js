@@ -505,9 +505,9 @@
         '(#f "(typeof x === 'number' ? Number.isInteger(x) : typeof x === 'bigint')")
         (parts 'exact-integer? '(x))))
 
-;; Signs and parities are inline for a real held as a JavaScript number, and
-;; parity for an exact integer held as one, its lowest bit; any other operand
-;; goes to the primitive. The answers are checked in both tiers by
+;; Signs and parities are inline for a real held as a JavaScript number or an
+;; inexact integer's box, on its double, and parity for an integer held either
+;; way, its lowest bit; any other operand goes to the primitive. The answers are checked in both tiers by
 ;; tests/tiers/numeric_predicate_tests.scm.
 (test-group "inline - signs and parities"
   (define (entry-of name args)
@@ -517,16 +517,22 @@
            (test ((caddr entry) (list (js "x")))))
       (list (and test (expr->string test))
             (expr->string ((cadddr entry) (list (js "x")))))))
-  (test "signs compare a number with zero"
-        '(("typeof x === 'number'" "x === 0") ("typeof x === 'number'" "x > 0") ("typeof x === 'number'" "x < 0"))
+  (define number-or-box "typeof x === 'number' || x instanceof R.Flonum")
+  (define integer-or-box "Number.isInteger(x) || x instanceof R.Flonum")
+  (define double "(typeof x === 'number' ? x : x.value)")
+  (test "signs compare a number's or a box's double with zero"
+        (list (list number-or-box (string-append double " === 0"))
+              (list number-or-box (string-append double " > 0"))
+              (list number-or-box (string-append double " < 0")))
         (map parts '(zero? positive? negative?)))
-  (test "parities read the lowest bit of an exact integer"
-        '(("Number.isInteger(x)" "(x & 1) !== 0") ("Number.isInteger(x)" "(x & 1) === 0"))
+  (test "parities read the lowest bit of an integer held as a number or a box"
+        (list (list integer-or-box (string-append "(" double " & 1) !== 0"))
+              (list integer-or-box (string-append "(" double " & 1) === 0")))
         (map parts '(odd? even?)))
   (test "any other operand calls the primitive" #t
         (let ((source (car (generate-unit (lowered-ir (lower-lambda '(lambda (x) #f #f (app (var odd?) ((var x))))))
                                           '(odd?) '() "f" '(odd?)))))
-          (and (string-contains source "(Number.isInteger(x)) ? ((x & 1) !== 0) : R.callBinding(") #t))))
+          (and (string-contains source "(Number.isInteger(x) || x instanceof R.Flonum) ? (((typeof x === 'number' ? x : x.value) & 1) !== 0) : R.callBinding(") #t))))
 
 ;; `+`, `-` and `*` of more than two operands are the two-operand expansion
 ;; folded from the left, where every operand is a JavaScript number or an

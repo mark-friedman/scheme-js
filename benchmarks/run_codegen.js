@@ -611,10 +611,10 @@ const GROUPS = [
   },
   {
     // The signs and parities are primitives, inline for a real held as a
-    // number and, for parity, an exact integer's lowest bit ("Signs and
-    // parities" in src/compiler/inline.scm).
+    // number or an inexact integer's box and, for parity, an integer's lowest
+    // bit ("Signs and parities" in src/compiler/inline.scm).
     name: 'signs and parities',
-    about: 'zero?, positive?, odd? and even? of exact integers and an inexact real (task 164)',
+    about: 'zero?, positive?, odd? and even? of exact integers, an inexact real and inexact integers (tasks 164, 166)',
     definitions: `
       (define (one x) 1)
       (define (odd x) (if (odd? x) 1 0))
@@ -624,13 +624,16 @@ const GROUPS = [
       (define seven 7)
       (define past-32-bits 12345678901)
       (define half .5)
+      (define two 2.)
       (define key-a 'a)`,
     workloads: [
       ['odd? of a small exact integer', '(odd seven)'],
       ['even? of one past 32 bits', '(even past-32-bits)'],
       ['zero? of an exact integer', '(zero seven)'],
       ['positive? of an exact integer', '(positive seven)'],
-      ['zero? of an inexact real', '(zero half)']
+      ['zero? of an inexact real', '(zero half)'],
+      ['positive? of an inexact integer, boxed', '(positive two)'],
+      ['odd? of an inexact integer, boxed', '(odd two)']
     ]
   },
   {

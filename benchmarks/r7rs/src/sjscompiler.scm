@@ -2646,23 +2646,33 @@
       (total 'procedure? 1 (lambda (ops) (js "typeof " (car ops) " === 'function'"))))))
 
 ;; /**
-;;  * Whether an operand is a real held as a number: an exact integer, or an
-;;  * inexact real that is not an integer. An inexact integer is boxed, and a
-;;  * BigInt, a rational and a complex number are objects of their own.
+;;  * Whether an operand is a real held as a number -- an exact integer, or an
+;;  * inexact real that is not an integer -- or an inexact integer, held in a
+;;  * box of its double. A BigInt, a rational and a complex number are objects
+;;  * of their own.
 ;;  * @param {list} ops - The operand, as an expression.
 ;;  * @returns {list} An expression.
 ;;  */
-(define (held-number-test ops)
-  (js "typeof " (car ops) " === 'number'"))
+(define (held-double-test ops)
+  (js "typeof " (car ops) " === 'number' || " (car ops) " instanceof R.Flonum"))
 
 ;; /**
-;;  * Whether an operand is an exact integer held as a number, in the safe
-;;  * range.
+;;  * Whether an operand is an integer held as a number -- an exact integer in
+;;  * the safe range -- or an inexact integer's box.
 ;;  * @param {list} ops - The operand, as an expression.
 ;;  * @returns {list} An expression.
 ;;  */
 (define (held-integer-test ops)
-  (js "Number.isInteger(" (car ops) ")"))
+  (js "Number.isInteger(" (car ops) ") || " (car ops) " instanceof R.Flonum"))
+
+;; /**
+;;  * The double an operand that passed `held-double-test` or
+;;  * `held-integer-test` holds: the number, or its box's.
+;;  * @param {list} op - The operand's expression.
+;;  * @returns {list} An expression.
+;;  */
+(define (held-double op)
+  (js "(typeof " op " === 'number' ? " op " : " op ".value)"))
 
 ;; /**
 ;;  * The test that a vector and an index are an array and an index inside it:
@@ -2770,18 +2780,23 @@
     (list 'vector-length 1
           (lambda (ops) (js "Array.isArray(" (car ops) ")"))
           (lambda (ops) (js (property-object (car ops)) ".length")))
-    ;; Signs and parities, inline for a real held as a number -- an exact
-    ;; integer, or an inexact real that is not an integer; an inexact integer
-    ;; is boxed -- and for parity an exact integer, its lowest bit, which `& 1`
-    ;; keeps for any integer a number holds; the primitive otherwise
-    ;; (`signPredicate` and `parityPredicate` in src/core/primitives/math.js).
-    ;; As procedures of `(scheme base)`, they were called through the generic
-    ;; call path: `odd?` 6% of `benchmarks/r7rs/src/maze.scm`'s time in Chrome.
-    (list 'zero? 1 held-number-test (lambda (ops) (js (car ops) " === 0")))
-    (list 'positive? 1 held-number-test (lambda (ops) (js (car ops) " > 0")))
-    (list 'negative? 1 held-number-test (lambda (ops) (js (car ops) " < 0")))
-    (list 'odd? 1 held-integer-test (lambda (ops) (js "(" (car ops) " & 1) !== 0")))
-    (list 'even? 1 held-integer-test (lambda (ops) (js "(" (car ops) " & 1) === 0")))
+    ;; Signs and parities, inline on the double of a real held as a number --
+    ;; an exact integer, or an inexact real that is not an integer -- or of an
+    ;; inexact integer's box, and for parity of an integer held either way,
+    ;; its lowest bit, which `& 1` keeps for any integer a double holds, since
+    ;; one past 2^53 is even; the primitive otherwise (`signPredicate` and
+    ;; `parityPredicate` in src/core/primitives/math.js). As procedures of
+    ;; `(scheme base)`, they were called through the generic call path: `odd?`
+    ;; 6% of `benchmarks/r7rs/src/maze.scm`'s time in Chrome. A box sent to
+    ;; the primitive, through `R.callBinding`, cost `simplex` and `ray`, whose
+    ;; reals are often integral, 1.04 times their time, where the Scheme
+    ;; procedures had compared it with zero through the runtime's `R.gt` and
+    ;; the rest (`benchmarks/results/followups-2026-11-29/`).
+    (list 'zero? 1 held-double-test (lambda (ops) (js (held-double (car ops)) " === 0")))
+    (list 'positive? 1 held-double-test (lambda (ops) (js (held-double (car ops)) " > 0")))
+    (list 'negative? 1 held-double-test (lambda (ops) (js (held-double (car ops)) " < 0")))
+    (list 'odd? 1 held-integer-test (lambda (ops) (js "(" (held-double (car ops)) " & 1) !== 0")))
+    (list 'even? 1 held-integer-test (lambda (ops) (js "(" (held-double (car ops)) " & 1) === 0")))
     ;; Exact division, inline on two integers and a divisor that is not zero,
     ;; as the primitives' own fast paths are (`dividingIntegers` in
     ;; src/core/primitives/math.js), the primitive otherwise: V8 in Node inlines

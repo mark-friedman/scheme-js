@@ -35768,7 +35768,7 @@ export const LIBRARIES = {
             } else {
               $t3 = ((typeof part === 'number' ? Number.isInteger(part) : typeof part === 'bigint'));
               if ($t3 !== false) {
-                $t5 = typeof part === 'number' ? (part < 0) : R.callBinding((C7.v ?? G7()), [part]);
+                $t5 = typeof part === 'number' || part instanceof R.Flonum ? ((typeof part === 'number' ? part : part.value) < 0) : R.callBinding((C7.v ?? G7()), [part]);
                 $t6 = ($t5 === false);
                 $t4 = $t6;
               } else {
@@ -41762,7 +41762,7 @@ export const LIBRARIES = {
                 if (x !== false) { $pc = 3; continue; } $pc = 4; continue;
               case 1:
                 $t6 = $r;
-                $t7 = typeof $t6 === 'number' ? ($t6 === 0) : R.callBinding((C4.v ?? G4()), [$t6]);
+                $t7 = typeof $t6 === 'number' || $t6 instanceof R.Flonum ? ((typeof $t6 === 'number' ? $t6 : $t6.value) === 0) : R.callBinding((C4.v ?? G4()), [$t6]);
                 $t8 = ($t7 === false);
                 $t3 = $t8;
                 $pc = 8; continue;
@@ -41836,7 +41836,7 @@ export const LIBRARIES = {
                 $t6 = $t5 === undefined ? ($t4[$PRIM] ? $t4(env) : $foreign($t4, [env])) : $t5(env);
                 while ($t6 instanceof $TailCall) { $stack.room = $d; $t6 = $step($t6); }
                 if ($t6 === $UNWIND) { R.reify($fn1$r, 1, new $S0(closure, record, which)); return $UNWIND; }
-                $t7 = typeof $t6 === 'number' ? ($t6 === 0) : R.callBinding((C4.v ?? G4()), [$t6]);
+                $t7 = typeof $t6 === 'number' || $t6 instanceof R.Flonum ? ((typeof $t6 === 'number' ? $t6 : $t6.value) === 0) : R.callBinding((C4.v ?? G4()), [$t6]);
                 $t8 = ($t7 === false);
                 $t3 = $t8;
               } else {
@@ -60965,12 +60965,12 @@ export const LIBRARIES = {
           if (arguments.length !== 2) R.wrongArity("%simplest", 2, false, arguments.length);
           const $d = $stack.room - 27;
           if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [lo, hi]);
-          $t0 = typeof lo === 'number' ? (lo > 0) : R.callBinding((C0.v ?? G0()), [lo]);
+          $t0 = typeof lo === 'number' || lo instanceof R.Flonum ? ((typeof lo === 'number' ? lo : lo.value) > 0) : R.callBinding((C0.v ?? G0()), [lo]);
           if ($t0 !== false) {
             $t1 = (C1.v ?? G1());
             if ($d > 0 && ($t2 = $t1?.[$RAW] ?? $t1)?.[$PRIM] !== undefined) { $stack.room = $d; return $t2(lo, hi); } return $tailCall($t1, [lo, hi]);
           } else {
-            $t3 = typeof hi === 'number' ? (hi < 0) : R.callBinding((C2.v ?? G2()), [hi]);
+            $t3 = typeof hi === 'number' || hi instanceof R.Flonum ? ((typeof hi === 'number' ? hi : hi.value) < 0) : R.callBinding((C2.v ?? G2()), [hi]);
             if ($t3 !== false) {
               $t4 = (C3.v ?? G3());
               $t5 = (C1.v ?? G1());
@@ -61008,7 +61008,7 @@ export const LIBRARIES = {
           const $d = $stack.room - 27;
           for (;;) switch ($pc) {
               case 0:
-                $t0 = typeof lo === 'number' ? (lo > 0) : R.callBinding((C0.v ?? G0()), [lo]);
+                $t0 = typeof lo === 'number' || lo instanceof R.Flonum ? ((typeof lo === 'number' ? lo : lo.value) > 0) : R.callBinding((C0.v ?? G0()), [lo]);
                 if ($t0 !== false) { $pc = 4; continue; } $pc = 5; continue;
               case 1:
                 $t8 = $r;
@@ -61040,7 +61040,7 @@ export const LIBRARIES = {
                 $t1 = (C1.v ?? G1());
                 return $tailCall($t1, [lo, hi]);
               case 5:
-                $t3 = typeof hi === 'number' ? (hi < 0) : R.callBinding((C2.v ?? G2()), [hi]);
+                $t3 = typeof hi === 'number' || hi instanceof R.Flonum ? ((typeof hi === 'number' ? hi : hi.value) < 0) : R.callBinding((C2.v ?? G2()), [hi]);
                 if ($t3 !== false) { $pc = 6; continue; } $pc = 7; continue;
               case 6:
                 $t4 = (C3.v ?? G3());
@@ -101256,7 +101256,7 @@ export const LIBRARIES = {
           $t12 = $t11 === undefined ? ($t10[$PRIM] ? $t10(i, $t9) : $foreign($t10, [i, $t9])) : $t11(i, $t9);
           while ($t12 instanceof $TailCall) { $stack.room = $d; $t12 = $step($t12); }
           if ($t12 === $UNWIND) { R.reify($proc$r, 4, new $S2()); return $UNWIND; }
-          $t13 = Number.isInteger($t12) ? (($t12 & 1) !== 0) : R.callBinding((C2.v ?? G2()), [$t12]);
+          $t13 = Number.isInteger($t12) || $t12 instanceof R.Flonum ? (((typeof $t12 === 'number' ? $t12 : $t12.value) & 1) !== 0) : R.callBinding((C2.v ?? G2()), [$t12]);
           return $t13;
         } }["bit-set?"];
         const $proc$r = { "bit-set?": function ($pc, $f, $r) {
@@ -101312,7 +101312,7 @@ export const LIBRARIES = {
                 $pc = 4; continue;
               case 4:
                 $t12 = $r;
-                $t13 = Number.isInteger($t12) ? (($t12 & 1) !== 0) : R.callBinding((C2.v ?? G2()), [$t12]);
+                $t13 = Number.isInteger($t12) || $t12 instanceof R.Flonum ? (((typeof $t12 === 'number' ? $t12 : $t12.value) & 1) !== 0) : R.callBinding((C2.v ?? G2()), [$t12]);
                 return $t13;
               default: throw new Error('$proc$r: bad resume point ' + $pc);
           }
@@ -101674,7 +101674,7 @@ export const LIBRARIES = {
           $t8 = $t7 === undefined ? ($t6[$PRIM] ? $t6(test_bits, i) : $foreign($t6, [test_bits, i])) : $t7(test_bits, i);
           while ($t8 instanceof $TailCall) { $stack.room = $d; $t8 = $step($t8); }
           if ($t8 === $UNWIND) { R.reify($proc$r, 3, new $S1()); return $UNWIND; }
-          $t9 = typeof $t8 === 'number' ? ($t8 === 0) : R.callBinding((C2.v ?? G2()), [$t8]);
+          $t9 = typeof $t8 === 'number' || $t8 instanceof R.Flonum ? ((typeof $t8 === 'number' ? $t8 : $t8.value) === 0) : R.callBinding((C2.v ?? G2()), [$t8]);
           $t10 = ($t9 === false);
           return $t10;
         } }["any-bit-set?"];
@@ -101719,7 +101719,7 @@ export const LIBRARIES = {
                 $pc = 3; continue;
               case 3:
                 $t8 = $r;
-                $t9 = typeof $t8 === 'number' ? ($t8 === 0) : R.callBinding((C2.v ?? G2()), [$t8]);
+                $t9 = typeof $t8 === 'number' || $t8 instanceof R.Flonum ? ((typeof $t8 === 'number' ? $t8 : $t8.value) === 0) : R.callBinding((C2.v ?? G2()), [$t8]);
                 $t10 = ($t9 === false);
                 return $t10;
               default: throw new Error('$proc$r: bad resume point ' + $pc);
@@ -102247,7 +102247,7 @@ export const LIBRARIES = {
           $t12 = $t11 === undefined ? ($t10[$PRIM] ? $t10(i, $t9) : $foreign($t10, [i, $t9])) : $t11(i, $t9);
           while ($t12 instanceof $TailCall) { $stack.room = $d; $t12 = $step($t12); }
           if ($t12 === $UNWIND) { R.reify($proc$r, 4, new $S2()); return $UNWIND; }
-          $t13 = typeof $t12 === 'number' ? ($t12 === 0) : R.callBinding((C3.v ?? G3()), [$t12]);
+          $t13 = typeof $t12 === 'number' || $t12 instanceof R.Flonum ? ((typeof $t12 === 'number' ? $t12 : $t12.value) === 0) : R.callBinding((C3.v ?? G3()), [$t12]);
           $t14 = ($t13 === false);
           return $t14;
         } }["bit-field-any?"];
@@ -102304,7 +102304,7 @@ export const LIBRARIES = {
                 $pc = 4; continue;
               case 4:
                 $t12 = $r;
-                $t13 = typeof $t12 === 'number' ? ($t12 === 0) : R.callBinding((C3.v ?? G3()), [$t12]);
+                $t13 = typeof $t12 === 'number' || $t12 instanceof R.Flonum ? ((typeof $t12 === 'number' ? $t12 : $t12.value) === 0) : R.callBinding((C3.v ?? G3()), [$t12]);
                 $t14 = ($t13 === false);
                 return $t14;
               default: throw new Error('$proc$r: bad resume point ' + $pc);
@@ -102998,7 +102998,7 @@ export const LIBRARIES = {
           $t8;
           $t9 = (((typeof end === 'number' && (end | 0) === end && typeof start === 'number' && (start | 0) === start) || (typeof end === 'number' && typeof start === 'number' && (!Number.isInteger((end - start)) || (Number.isSafeInteger((end - start)) && Number.isInteger(end) && Number.isInteger(start))))) ? (end - start) : $sub(end, start));
           width = $t9;
-          $t10 = typeof width === 'number' ? (width === 0) : R.callBinding((C3.v ?? G3()), [width]);
+          $t10 = typeof width === 'number' || width instanceof R.Flonum ? ((typeof width === 'number' ? width : width.value) === 0) : R.callBinding((C3.v ?? G3()), [width]);
           if ($t10 !== false) {
             return i;
           } else {
@@ -103108,7 +103108,7 @@ export const LIBRARIES = {
                 $t8;
                 $t9 = (((typeof end === 'number' && (end | 0) === end && typeof start === 'number' && (start | 0) === start) || (typeof end === 'number' && typeof start === 'number' && (!Number.isInteger((end - start)) || (Number.isSafeInteger((end - start)) && Number.isInteger(end) && Number.isInteger(start))))) ? (end - start) : $sub(end, start));
                 width = $t9;
-                $t10 = typeof width === 'number' ? (width === 0) : R.callBinding((C3.v ?? G3()), [width]);
+                $t10 = typeof width === 'number' || width instanceof R.Flonum ? ((typeof width === 'number' ? width : width.value) === 0) : R.callBinding((C3.v ?? G3()), [width]);
                 if ($t10 !== false) { $pc = 11; continue; } $pc = 12; continue;
               case 4:
                 $t14 = $r;
@@ -103265,7 +103265,7 @@ export const LIBRARIES = {
           field = $t9;
           reversed = 0;
           $loop1: for (;;) {
-          $t10 = typeof k === 'number' ? (k === 0) : R.callBinding((C2.v ?? G2()), [k]);
+          $t10 = typeof k === 'number' || k instanceof R.Flonum ? ((typeof k === 'number' ? k : k.value) === 0) : R.callBinding((C2.v ?? G2()), [k]);
           if ($t10 !== false) {
             $t11 = (C3.v ?? G3());
             $t12 = (C4.v ?? G4());
@@ -103406,7 +103406,7 @@ export const LIBRARIES = {
                 reversed = $t30;
                 $pc = 9; continue;
               case 9:
-                $t10 = typeof k === 'number' ? (k === 0) : R.callBinding((C2.v ?? G2()), [k]);
+                $t10 = typeof k === 'number' || k instanceof R.Flonum ? ((typeof k === 'number' ? k : k.value) === 0) : R.callBinding((C2.v ?? G2()), [k]);
                 if ($t10 !== false) { $pc = 10; continue; } $pc = 11; continue;
               case 10:
                 $t11 = (C3.v ?? G3());
@@ -103706,7 +103706,7 @@ export const LIBRARIES = {
             $t6 = $t5 === undefined ? ($t4[$PRIM] ? $t4(rest, -1) : $foreign($t4, [rest, -1])) : $t5(rest, -1);
             while ($t6 instanceof $TailCall) { $stack.room = $d; $t6 = $step($t6); }
             if ($t6 === $UNWIND) { R.reify($proc$r, 1, new $S0(rest, acc, $t3, len)); return $UNWIND; }
-            $t7 = Number.isInteger(rest) ? ((rest & 1) !== 0) : R.callBinding((C5.v ?? G5()), [rest]);
+            $t7 = Number.isInteger(rest) || rest instanceof R.Flonum ? (((typeof rest === 'number' ? rest : rest.value) & 1) !== 0) : R.callBinding((C5.v ?? G5()), [rest]);
             $t8 = (new R.Cons($t7, acc));
             k = $t3;
             rest = $t6;
@@ -103727,7 +103727,7 @@ export const LIBRARIES = {
                 $pc = 2; continue;
               case 1:
                 $t6 = $r;
-                $t7 = Number.isInteger(rest) ? ((rest & 1) !== 0) : R.callBinding((C5.v ?? G5()), [rest]);
+                $t7 = Number.isInteger(rest) || rest instanceof R.Flonum ? (((typeof rest === 'number' ? rest : rest.value) & 1) !== 0) : R.callBinding((C5.v ?? G5()), [rest]);
                 $t8 = (new R.Cons($t7, acc));
                 k = $t3;
                 rest = $t6;
@@ -104477,7 +104477,7 @@ export const LIBRARIES = {
           rest = i;
           acc = seed;
           $loop1: for (;;) {
-          $t9 = typeof k === 'number' ? (k === 0) : R.callBinding((C2.v ?? G2()), [k]);
+          $t9 = typeof k === 'number' || k instanceof R.Flonum ? ((typeof k === 'number' ? k : k.value) === 0) : R.callBinding((C2.v ?? G2()), [k]);
           if ($t9 !== false) {
             return acc;
           } else {
@@ -104489,7 +104489,7 @@ export const LIBRARIES = {
             $t13 = $t12 === undefined ? ($t11[$PRIM] ? $t11(rest, -1) : $foreign($t11, [rest, -1])) : $t12(rest, -1);
             while ($t13 instanceof $TailCall) { $stack.room = $d; $t13 = $step($t13); }
             if ($t13 === $UNWIND) { R.reify($proc$r, 4, new $S1(rest, acc, $t10, proc)); return $UNWIND; }
-            $t14 = Number.isInteger(rest) ? ((rest & 1) !== 0) : R.callBinding((C5.v ?? G5()), [rest]);
+            $t14 = Number.isInteger(rest) || rest instanceof R.Flonum ? (((typeof rest === 'number' ? rest : rest.value) & 1) !== 0) : R.callBinding((C5.v ?? G5()), [rest]);
             $t15 = proc;
             if (typeof $t15 !== 'function') $notProc($t15);
             $t16 = $t15[$RAW];
@@ -104551,7 +104551,7 @@ export const LIBRARIES = {
                 $pc = 6; continue;
               case 4:
                 $t13 = $r;
-                $t14 = Number.isInteger(rest) ? ((rest & 1) !== 0) : R.callBinding((C5.v ?? G5()), [rest]);
+                $t14 = Number.isInteger(rest) || rest instanceof R.Flonum ? (((typeof rest === 'number' ? rest : rest.value) & 1) !== 0) : R.callBinding((C5.v ?? G5()), [rest]);
                 $t15 = proc;
                 if (typeof $t15 !== 'function') $notProc($t15);
                 $t16 = $t15[$RAW];
@@ -104568,7 +104568,7 @@ export const LIBRARIES = {
                 acc = $t17;
                 $pc = 6; continue;
               case 6:
-                $t9 = typeof k === 'number' ? (k === 0) : R.callBinding((C2.v ?? G2()), [k]);
+                $t9 = typeof k === 'number' || k instanceof R.Flonum ? ((typeof k === 'number' ? k : k.value) === 0) : R.callBinding((C2.v ?? G2()), [k]);
                 if ($t9 !== false) { $pc = 7; continue; } $pc = 8; continue;
               case 7:
                 return acc;
@@ -104641,7 +104641,7 @@ export const LIBRARIES = {
           $loop1: for (;;) {
           $t9 = ((typeof k === 'number' && typeof 0 === 'number') ? k > 0 : $gt(k, 0));
           if ($t9 !== false) {
-            $t10 = Number.isInteger(rest) ? ((rest & 1) !== 0) : R.callBinding((C3.v ?? G3()), [rest]);
+            $t10 = Number.isInteger(rest) || rest instanceof R.Flonum ? (((typeof rest === 'number' ? rest : rest.value) & 1) !== 0) : R.callBinding((C3.v ?? G3()), [rest]);
             $t11 = proc;
             if (typeof $t11 !== 'function') $notProc($t11);
             $t12 = $t11[$RAW];
@@ -104732,7 +104732,7 @@ export const LIBRARIES = {
                 $t9 = ((typeof k === 'number' && typeof 0 === 'number') ? k > 0 : $gt(k, 0));
                 if ($t9 !== false) { $pc = 7; continue; } $pc = 8; continue;
               case 7:
-                $t10 = Number.isInteger(rest) ? ((rest & 1) !== 0) : R.callBinding((C3.v ?? G3()), [rest]);
+                $t10 = Number.isInteger(rest) || rest instanceof R.Flonum ? (((typeof rest === 'number' ? rest : rest.value) & 1) !== 0) : R.callBinding((C3.v ?? G3()), [rest]);
                 $t11 = proc;
                 if (typeof $t11 !== 'function') $notProc($t11);
                 $t12 = $t11[$RAW];
@@ -105001,7 +105001,7 @@ export const LIBRARIES = {
           for (;;) switch ($pc) {
               case 0:
                 $t0 = rest[0];
-                $t1 = Number.isInteger($t0) ? (($t0 & 1) !== 0) : R.callBinding((C1.v ?? G1()), [$t0]);
+                $t1 = Number.isInteger($t0) || $t0 instanceof R.Flonum ? (((typeof $t0 === 'number' ? $t0 : $t0.value) & 1) !== 0) : R.callBinding((C1.v ?? G1()), [$t0]);
                 bit = $t1;
                 $t2 = (C2.v ?? G2());
                 if (typeof $t2 !== 'function') $notProc($t2);
@@ -105027,7 +105027,7 @@ export const LIBRARIES = {
             const $d = $stack.room - 14;
             if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn3, []);
             $t0 = rest[0];
-            $t1 = Number.isInteger($t0) ? (($t0 & 1) !== 0) : R.callBinding((C1.v ?? G1()), [$t0]);
+            $t1 = Number.isInteger($t0) || $t0 instanceof R.Flonum ? (((typeof $t0 === 'number' ? $t0 : $t0.value) & 1) !== 0) : R.callBinding((C1.v ?? G1()), [$t0]);
             bit = $t1;
             $t2 = (C2.v ?? G2());
             if (typeof $t2 !== 'function') $notProc($t2);
