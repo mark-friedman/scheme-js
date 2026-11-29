@@ -17845,3 +17845,37 @@ Node 10,753 passed, 8 skipped, none failed; browser 10,193 passed, 41 skipped, n
 JavaScript under `src/` against `0659deb`: `math.js` +4 -1, the `quotient` primitive's fast path
 truncating the division, a primitive that does its work with JavaScript's own operations on a
 number; the rest Scheme, +31 -2.
+
+# 162: `vector-set!` inline (2026-11-29)
+
+`vector-ref` inline (160) had cost `triangl` 1.06-1.12 times its time, and `vector-set!` inline as
+well, tried then in a scratch copy, had made `triangl` and `fft` faster but `array1` 1.04-1.08
+slower, so the write had stayed a helper of the runtime. This task found where `array1` lost
+(`benchmarks/results/vector-writes-2026-11-29/`):
+
+- V8 deoptimized nothing, with the write inline or not, and TurboFan compiled both of `array1`'s
+  loops of writes in both; profiled, the time added was in `create-x`'s loop.
+- `create-x` defines its vector inside its body and fills it in a `do` loop. The compiler places
+  that loop inline as a JavaScript loop, but `defined-and-captured` in `lift.scm` still counts the
+  loop's lambda as a procedure referring to the vector, so the vector is held in a box, a
+  one-element array, read on each turn. `create-y`, which binds its vector with `let*`, lost
+  nothing.
+- Each build edited by hand: with the vector out of its box, the write inline was as fast as the
+  helper's, 1.24-1.25 s against 1.23; with the box an object rather than an array, half the loss
+  was left; with V8's middle tier, Maglev, turned off, none.
+
+So the write is inline (`9a46d3d`), a conditional expression as the read is, the runtime's
+`vectorSet` gone. On V8 in Node, A B B A against the tree after 161, A's time over B's: `triangl`
+1.08 under the tier, 1.12 up front, 1.16 built ahead of time; `fft` 1.02-1.10; `puzzle` 1.02-1.03;
+`simplex` 0.97-0.99; `array1` 0.84-0.87, its runs in the suite shorter than those above. The vector
+class 0.96-0.97 in every column, `array1`'s loss; every other class 0.99-1.01. In
+`run_codegen.js`, `vector-set!` 2.2-2.3 ns against 2.5, a loop filling a vector of 100 246 against
+281. On SpiderMonkey's shell `array1` 1.38 times faster and `fft` 1.09, `triangl` 1.03 slower; on
+JavaScriptCore's level.
+
+What `triangl` lost with the read inline is still not explained; the write inline more than makes
+it up on V8. What is left of `array1`'s loss is the box, task 165.
+
+Node 10,779 passed, 8 skipped, none failed; browser 10,219 passed, 41 skipped, none failed.
+JavaScript under `src/` against `26e8332`: `runtime.js` -24, the helper removed, none added; Scheme
++24 -31.
