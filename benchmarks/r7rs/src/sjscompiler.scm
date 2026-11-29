@@ -2729,11 +2729,13 @@
     ;; function has read, for every caller in the process, which inlining
     ;; the helper copies into each: the compiler's own reads of its vectors,
     ;; run in the process before the program, cost `puzzle` compiled there
-    ;; 1.07 times its time, and inline, where each site has a record of its
-    ;; own, `array1` and `quicksort` ran 1.04 times faster compiled in the
-    ;; process and `fft` 1.04 times built ahead of time, other programs as
-    ;; before (`benchmarks/results/up-front-gap-2026-11-28/`). A write inline
-    ;; is not so clear: `triangl` 1.12 times faster, `array1` 1.06 slower.
+    ;; 1.07 times its time. Inline, where each site has a record of its own,
+    ;; `puzzle` ran 1.07 times faster under the tier and compiled in the
+    ;; process, `array1` 1.08, `quicksort` 1.04-1.09, `fft` and `pnpoly`
+    ;; 1.03-1.07 in every column; but `triangl`, which reads a board through
+    ;; vectors of indices, 1.06-1.12 times slower, for no reason found
+    ;; (`benchmarks/results/up-front-gap-2026-11-28/`). A write inline is not
+    ;; so clear: `triangl` 1.12 times faster, `array1` 1.06 slower.
     (list 'vector-ref 2 vector-index-test
           (lambda (ops) (js (property-object (car ops)) "[" (cadr ops) "]")))
     (helper 'vector-set! 3 '$vectorSet)
@@ -5173,9 +5175,11 @@
 ;;  * A box is an inexact real whose value is an integer, so it comes of
 ;;  * arithmetic on inexact reals that are not: `(* 2. x)` is one where `x` is
 ;;  * 1.5, and with only JavaScript numbers taken, `(+ (* x x) (* 2. x) 1.)`
-;;  * took the call, 1.75 times slower than the call it replaced. A step
-;;  * sends a box, as any operand it has no operator for, to the runtime's
-;;  * operation, which takes every number.
+;;  * took the call, 1.75 times slower than the call it replaced; taking
+;;  * boxes, it is 1.69 times faster than that call, and `ray`, whose sums of
+;;  * products meet them, 1.06-1.13, for `nucleic` 1.03-1.05 slower than with
+;;  * the smaller test. A step sends a box, as any operand it has no operator
+;;  * for, to the runtime's operation, which takes every number.
 ;;  *
 ;;  * Where an operand is neither -- a BigInt, a rational, a complex number or
 ;;  * a wrong type -- or the name no longer the primitive's, the call is the

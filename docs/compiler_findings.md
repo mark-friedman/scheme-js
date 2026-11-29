@@ -4674,3 +4674,32 @@ were of two sloppy builds, so the gaps they showed stand in direction.
 it is strict however it is loaded. Strict, `arguments` still costs SpiderMonkey: `deriv` in Firefox
 takes 1.15 times as long as with no arity test. A rest parameter in its place gained Firefox
 1.12-1.26 but cost Chrome up to 1.04 and left `cpstak` unfinished in Chrome, so it was not taken.
+
+---
+
+**R185. A program compiled in the process took longer than the same program built ahead of time
+because the code generated for it differed: false. And a runtime helper every call site shares
+costs no more than its test written at each site, V8 inlining it: false.**
+
+Task 160 took the gap, up front over built ahead of time, to be in the code: in the process a
+program's globals are read through cells that a definition may change, and its imported
+primitives are fixed only where the environment is closed. Profiled, `puzzle`, `nucleic`, `equal`
+and `takl` each ran code the same, character for character but for the procedure's fallback entry
+and dead code, as the build's. What differed was what that code calls: the runtime's helpers, the
+primitives and the library procedures, which in the process the compiler had called first. V8
+keeps one record per function of the types and maps it has seen, for every caller in the process,
+and inlines a function with it. So `vectorRef`, the helper every `vector-ref` called, came into
+`puzzle`'s procedures with the record of the compiler's reads of its own vectors: given a second
+copy of the runtime of its own, `puzzle` took 2.49 s for 600 iterations against 2.67, built ahead
+of time 2.47. `nucleic`'s sums of three and four products called the variadic `+`, whose function
+for each pair V8 inlined there only built ahead of time: 611 ms of its time in `addReals` up front,
+3 ms built ahead of time. R180 had found the compiler's sharing of the program's library procedures
+not to be what `quicksort` cost under the tier; it is what `equal?` costs `equal`, 1.14 up front
+over built ahead of time.
+
+*Consequence:* `vector-ref` is inline, each site with its own record, and sums and products of more
+than two operands are folded two at a time (`benchmarks/results/up-front-gap-2026-11-28/`): `puzzle`
+up front over built ahead of time 1.06 from 1.13, `earley` 1.01 from 1.10, `array1` 0.99 from
+1.06, `nucleic` 1.21-1.28 times faster in every column. Inline, `vector-ref` cost `triangl`
+1.06-1.12 times its time, unexplained. `takl`, whose code is the build's, still takes 1.11 times as
+long up front, with no shared function found to blame.

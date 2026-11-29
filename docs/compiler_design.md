@@ -864,18 +864,22 @@ numbers (task 43), the test is cheap inline, and a helper has a cost of its own:
 of the arrays a function has read, for every caller in the process, and inlining the helper copies
 that record into each caller. Compiled in the process, a program shares the helper with the
 compiler, which reads its own vectors first, and `puzzle` took 1.07 times its time for it; so
-`vector-ref` is inline, each site with its own record. `vector-set!` inline was faster for
-`triangl` and `fft` but slower for `array1`, and stays the helper.
+`vector-ref` is inline, each site with its own record. That cost `triangl` 1.06-1.12 times its
+time, for a reason not found. `vector-set!` inline was faster for `triangl` and `fft` but slower
+for `array1`, and stays the helper.
 
 **Arithmetic of more than two operands is folded.** `(+ a b c)` called the variadic primitive,
 which takes a rest array and applies a function of its own to each pair at a site every caller
 shares, which V8 inlines only where nothing else in the process has called the primitive. Where
-every operand is a JavaScript number it is now the two-operand expansion folded from the left, as
-the primitive folds, each partial result in a temporary (`emit-folded-arithmetic!`); otherwise,
-or if the name is rebound, the primitive is called with every operand, so a wrong operand is named
-by its place among all of them, as the interpreter names it. In the resumable form the two arms
-are blocks, as an `if` whose value is wanted is. `nucleic`, whose transforms sum three and four
-products, is the program it was for.
+every operand is a JavaScript number or an inexact integer's box it is now the two-operand
+expansion folded from the left, as the primitive folds, each partial result in a temporary
+(`emit-folded-arithmetic!`); otherwise, or if the name is rebound, the primitive is called with
+every operand, so a wrong operand is named by its place among all of them, as the interpreter
+names it. Boxes are taken because arithmetic on inexact reals makes them -- `(* 2. x)` of 1.5 is
+one -- and the call, given its operands as an array, is slower than the call the fold replaced. In
+the resumable form the two arms are blocks, as an `if` whose value is wanted is. `nucleic`, whose
+transforms sum three and four products, is the program it was for: 1.21-1.28 times faster in every
+column, and `ray` 1.06-1.13 once boxes were taken.
 
 **Some expansions apply only to some operands.** `eqv?` is JavaScript `===` exactly when one
 operand is a constant whose identity is its value -- a symbol, a boolean, the empty list -- and is

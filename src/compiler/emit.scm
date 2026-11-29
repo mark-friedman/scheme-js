@@ -1767,9 +1767,11 @@
 ;;  * A box is an inexact real whose value is an integer, so it comes of
 ;;  * arithmetic on inexact reals that are not: `(* 2. x)` is one where `x` is
 ;;  * 1.5, and with only JavaScript numbers taken, `(+ (* x x) (* 2. x) 1.)`
-;;  * took the call, 1.75 times slower than the call it replaced. A step
-;;  * sends a box, as any operand it has no operator for, to the runtime's
-;;  * operation, which takes every number.
+;;  * took the call, 1.75 times slower than the call it replaced; taking
+;;  * boxes, it is 1.69 times faster than that call, and `ray`, whose sums of
+;;  * products meet them, 1.06-1.13, for `nucleic` 1.03-1.05 slower than with
+;;  * the smaller test. A step sends a box, as any operand it has no operator
+;;  * for, to the runtime's operation, which takes every number.
 ;;  *
 ;;  * Where an operand is neither -- a BigInt, a rational, a complex number or
 ;;  * a wrong type -- or the name no longer the primitive's, the call is the

@@ -17755,3 +17755,47 @@ the screen could not lock (`benchmarks/results/engine-gaps-2026-11-28/`), at cod
 JavaScript, `fibfp` 1.28 from 1.42, `cpstak` 2.21 times faster. Safari's three gaps are closed;
 Firefox's allocating programs are what is left of the task, and the rest of that needs the arity
 test without `arguments`, a change of the calling convention.
+
+# 160: up front in the process against built ahead of time (2026-11-28)
+
+In the sixth stocktake a program compiled in the process, as a page runs it, took longer than the
+same program built ahead of time: `cpstak` 1.35 times, `takl` 1.20, `nucleic` 1.17, `equal` 1.15,
+`mbrotZ` and `puzzle` 1.14, where most programs were within 1.05. Each profiled up front and built
+ahead of time, its generated code set beside the build's (`benchmarks/results/up-front-gap-2026-11-28/`):
+the code was the same but for the procedure's fallback entry. What differed was what it calls. The
+compiler runs first in the same process and calls the runtime's helpers, the primitives and the
+library procedures the program calls, and V8 keeps one record of what each function has seen, for
+every caller, and inlines the function with it (R185). Three changes:
+
+- **The fallback entry** (`f2f7e66`): a procedure that falls back begins with only a call of a
+  function of the unit's, `$proc$back`, where its body had a branch large enough to keep V8 from
+  inlining it. `cpstak` 1.01 up front over built ahead of time, `takl` 1.10
+  (`benchmarks/results/fallback-entry-2026-11-28/`).
+- **`vector-ref` inline** (`6cccc67`), each site reading the array itself where the vector is an
+  array and the index an exact integer inside it, and calling the primitive otherwise, so its
+  errors are its own; `R.vectorRef` is gone. `puzzle` 1.07 times faster under the tier and up front,
+  `array1` 1.08, `quicksort` 1.04-1.09, `earley` 1.03-1.07, `fft`, `pnpoly` and `simplex` 1.02-1.07
+  in every column; but `triangl` 1.06-1.12 slower, each pass alike, for no reason found (162).
+- **`+`, `-` and `*` of more than two operands folded** (`91ba2a7`, `dde346c`), the two-operand
+  expansion applied from the left while every operand is a JavaScript number or an inexact
+  integer's box, and the primitive called with every operand otherwise, so a wrong one is named by
+  its place among all. `nucleic` 1.27-1.34 times faster in every column; in `run_codegen.js` a sum
+  of four exact integers 21.6 ns against 6.9, of three products of inexact reals 24.1 against 13.1.
+  As first committed it took only JavaScript numbers, and `(+ (* x x) (* 2. x) 1.)`, where
+  `(* 2. x)` of 1.5 is a box, took the call: 47.3 ns against the 27.0 of the call it replaced.
+  Taking boxes too, timed in a second run (`run_boxes.sh`, C D D C): the polynomial 16.0 ns,
+  `ray`, whose sums of products of coordinates meet boxes, 1.06-1.13 times faster, and `nucleic`
+  1.03-1.05 slower than with the smaller test, so 1.21-1.28 times faster than before the fold.
+
+Up front over built ahead of time after all three (the first run's C): `puzzle` 1.06, `earley` 1.01,
+`array1` 0.99, `nucleic` 1.11, `cpstak` 1.02. Left, unexplained or unprofiled: `equal` 1.14, the compiler's sharing
+of `equal?`, which 137 chose; `takl` 1.11, its code the build's character for character; `mbrotZ`
+1.13, `maze` 1.12, `ray` 1.11, `divrec` and `diviter` 1.16-1.17.
+
+`vector-set!` inline as well was measured in a scratch copy and not taken: `triangl` 1.13 times
+faster, `fft` 1.11, `array1` 1.04-1.08 slower. It is 162, with `triangl`'s loss.
+
+Node 10,698 passed, 8 skipped, and one failure, `slatex` interpreted not finding an output file of
+its own to delete, which passed alone, 92 of 92; browser 10,139 passed, none failed. JavaScript under
+`src/` against `7adb087`: `runtime.js` +2 -15, `vectorRef` removed and `vectorSet`'s comment
+rewritten, the runtime being JavaScript's; the rest Scheme, +192 -18.
