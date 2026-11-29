@@ -26,13 +26,13 @@ import { Flonum } from '../core/interpreter/number_representation.js';
 /** @type {Object<string, {fingerprint: string, runtime: string, files: string[], procedures: Object<string, {params: string[], rest: (string|null), constants: Array<*>, span?: Object, make: Function}>, declaration?: string, restore?: Array<{procedure: string}|{core: string}|{form: string}>}>} */
 export const LIBRARIES = {
   "scheme-js.compiler": {
-    fingerprint: "905ca154",
+    fingerprint: "328b3e9f",
     runtime: "ad3ecc58",
     files: ["compiler.sld","ir.scm","lift.scm","inline.scm","liveness.scm","scopes.scm","emit.scm","sourcemap.scm","driver.scm","safety.scm","tier.scm"],
     declaration: "[\"l\",\"define-library\",[\"l\",\"scheme-js\",\"compiler\"],[\"l\",\"import\",[\"l\",\"scheme\",\"base\"],[\"l\",\"only\",[\"l\",\"scheme\",\"primitives\"],\"emergency-exit\",\"eval\",\"exit\",\"%record-procedure-kind\",\"%environment-strict?\",\"%environment-imported?\",\"%environment-assume-fixed!\",\"%fallen-back?\"],[\"l\",\"scheme\",\"char\"],[\"l\",\"scheme\",\"cxr\"],[\"l\",\"srfi\",1],[\"l\",\"srfi\",151],[\"l\",\"srfi\",152],[\"l\",\"scheme-js\",\"interop\"],[\"l\",\"scheme-js\",\"compiler\",\"host\"]],[\"l\",\"export\",\"lower-lambda\",\"control-globals\",\"generate-unit\",\"inline-expansion-names\",\"make-local-names\",\"local-name\",\"source-map\",\"compile-definition\",\"compile-expression\",\"compile-closure\",\"generate-environment\",\"compile-environment\",\"compile-program\",\"generate-lambda\",\"expression-thunk\",\"generating-ahead?\",\"program-unsafe-definitions\",\"generated?\",\"generated-name\",\"generated-closure\",\"generated-source\",\"generated-constants\",\"generated-globals\",\"generated-spans\",\"generated-env\",\"generated-library-globals\",\"compiled?\",\"compiled-name\",\"compiled-procedure\",\"compiled-source\",\"declined?\",\"declined-name\",\"declined-reason\",\"program-run-compiled\",\"program-run-declined\",\"program-run-unsafe\",\"program-run-expressions\",\"program-run-value\",\"take-compiler-failures!\",\"make-tier\",\"tier-bound!\",\"tier-due!\",\"tier-top-level-procedure\",\"tier-compile-eagerly!\",\"note-resume\",\"first-resume-to-ask\",\"make-late-twin\",\"check-resumable-frames!\"],[\"l\",\"include\",[\"s\",\"ir.scm\"],[\"s\",\"lift.scm\"],[\"s\",\"inline.scm\"],[\"s\",\"liveness.scm\"],[\"s\",\"scopes.scm\"],[\"s\",\"emit.scm\"],[\"s\",\"sourcemap.scm\"],[\"s\",\"driver.scm\"],[\"s\",\"safety.scm\"],[\"s\",\"tier.scm\"]]]",
     procedures: {
       "make-scope": {
-        params: ["parent_$1591"],
+        params: ["parent_$6547"],
         rest: null,
         constants: [],
         span: {"filename":"ir.scm","line":140,"column":1,"endLine":141,"endColumn":30},
@@ -84,7 +84,7 @@ export const LIBRARIES = {
         }
       },
       "scope-declare!": {
-        params: ["scope_$1592","name_$1593","callable_$1594"],
+        params: ["scope_$6548","name_$6549","callable_$6550"],
         rest: null,
         constants: [],
         span: {"filename":"ir.scm","line":153,"column":1,"endLine":155,"endColumn":77},
@@ -126,7 +126,7 @@ export const LIBRARIES = {
         }
       },
       "scope-lookup": {
-        params: ["scope_$1596","name_$1597"],
+        params: ["scope_$6552","name_$6553"],
         rest: null,
         constants: [],
         span: {"filename":"ir.scm","line":163,"column":1,"endLine":167,"endColumn":56},
@@ -216,7 +216,7 @@ export const LIBRARIES = {
         }
       },
       "scope-has?": {
-        params: ["scope_$1599","name_$1600"],
+        params: ["scope_$6555","name_$6556"],
         rest: null,
         constants: [],
         span: {"filename":"ir.scm","line":174,"column":1,"endLine":175,"endColumn":40},
@@ -273,7 +273,7 @@ export const LIBRARIES = {
         }
       },
       "assigned-names": {
-        params: ["form_$1604","found_$1605"],
+        params: ["form_$6560","found_$6561"],
         rest: null,
         constants: [intern("set"), intern("library-set"), intern("define"), intern("if"), intern("seq"), intern("app"), intern("lambda"), intern("letrec"), intern("set"), intern("library-set"), intern("define"), intern("if"), intern("seq"), intern("app"), intern("lambda"), intern("letrec"), {library: ["scheme","control"]}],
         span: {"filename":"ir.scm","line":201,"column":1,"endLine":211,"endColumn":19},
@@ -676,7 +676,7 @@ export const LIBRARIES = {
         }
       },
       "assigned-names-in": {
-        params: ["forms_$1607","found_$1608"],
+        params: ["forms_$6563","found_$6564"],
         rest: null,
         constants: [],
         span: {"filename":"ir.scm","line":219,"column":1,"endLine":220,"endColumn":37},
@@ -707,7 +707,7 @@ export const LIBRARIES = {
         }
       },
       "constant-binding": {
-        params: ["name_$1609","init_$1610","st_$1611"],
+        params: ["name_$6565","init_$6566","st_$6567"],
         rest: null,
         constants: [intern("lambda"), intern("const"), intern("const"), intern("lambda"), intern("const"), intern("const")],
         span: {"filename":"ir.scm","line":234,"column":1,"endLine":238,"endColumn":20},
@@ -858,7 +858,7 @@ export const LIBRARIES = {
         }
       },
       "state-globals": {
-        params: ["st_$1612"],
+        params: ["st_$6568"],
         rest: null,
         constants: [],
         span: {"filename":"ir.scm","line":283,"column":1,"endLine":283,"endColumn":46},
@@ -886,7 +886,7 @@ export const LIBRARIES = {
         }
       },
       "state-calls-unknown?": {
-        params: ["st_$1613"],
+        params: ["st_$6569"],
         rest: null,
         constants: [],
         span: {"filename":"ir.scm","line":284,"column":1,"endLine":284,"endColumn":53},
@@ -914,7 +914,7 @@ export const LIBRARIES = {
         }
       },
       "state-captures?": {
-        params: ["st_$1614"],
+        params: ["st_$6570"],
         rest: null,
         constants: [],
         span: {"filename":"ir.scm","line":285,"column":1,"endLine":285,"endColumn":48},
@@ -942,7 +942,7 @@ export const LIBRARIES = {
         }
       },
       "state-add-global!": {
-        params: ["st_$1615","name_$1616"],
+        params: ["st_$6571","name_$6572"],
         rest: null,
         constants: [],
         span: {"filename":"ir.scm","line":293,"column":1,"endLine":296,"endColumn":57},
@@ -1012,7 +1012,7 @@ export const LIBRARIES = {
         }
       },
       "library-global-key": {
-        params: ["st_$1617","name_$1618","env_$1619"],
+        params: ["st_$6573","name_$6574","env_$6575"],
         rest: null,
         constants: [],
         span: {"filename":"ir.scm","line":311,"column":1,"endLine":319,"endColumn":18},
@@ -1257,7 +1257,7 @@ export const LIBRARIES = {
         }
       },
       "library-key-of": {
-        params: ["env_$1623"],
+        params: ["env_$6579"],
         rest: null,
         constants: [],
         span: {"filename":"ir.scm","line":327,"column":1,"endLine":332,"endColumn":21},
@@ -1416,7 +1416,7 @@ export const LIBRARIES = {
         }
       },
       "state-calls-unknown!": {
-        params: ["st_$1628"],
+        params: ["st_$6584"],
         rest: null,
         constants: [],
         span: {"filename":"ir.scm","line":339,"column":1,"endLine":339,"endColumn":57},
@@ -1445,7 +1445,7 @@ export const LIBRARIES = {
         }
       },
       "state-captures!": {
-        params: ["st_$1629"],
+        params: ["st_$6585"],
         rest: null,
         constants: [],
         span: {"filename":"ir.scm","line":346,"column":1,"endLine":346,"endColumn":52},
@@ -1474,7 +1474,7 @@ export const LIBRARIES = {
         }
       },
       "state-suspends!": {
-        params: ["st_$1630"],
+        params: ["st_$6586"],
         rest: null,
         constants: [],
         span: {"filename":"ir.scm","line":354,"column":1,"endLine":354,"endColumn":52},
@@ -1503,7 +1503,7 @@ export const LIBRARIES = {
         }
       },
       "state-called-local!": {
-        params: ["st_$1631","name_$1632"],
+        params: ["st_$6587","name_$6588"],
         rest: null,
         constants: [],
         span: {"filename":"ir.scm","line":362,"column":1,"endLine":365,"endColumn":57},
@@ -1573,7 +1573,7 @@ export const LIBRARIES = {
         }
       },
       "state-assigned-local!": {
-        params: ["st_$1633","name_$1634"],
+        params: ["st_$6589","name_$6590"],
         rest: null,
         constants: [],
         span: {"filename":"ir.scm","line":373,"column":1,"endLine":376,"endColumn":57},
@@ -1643,7 +1643,7 @@ export const LIBRARIES = {
         }
       },
       "fail!": {
-        params: ["st_$1635","reason_$1636"],
+        params: ["st_$6591","reason_$6592"],
         rest: null,
         constants: [],
         span: {"filename":"ir.scm","line":386,"column":1,"endLine":387,"endColumn":54},
@@ -1680,7 +1680,7 @@ export const LIBRARIES = {
         }
       },
       "state-pending-self!": {
-        params: ["st_$1637","kind_$1638","name_$1639"],
+        params: ["st_$6593","kind_$6594","name_$6595"],
         rest: null,
         constants: [],
         span: {"filename":"ir.scm","line":435,"column":1,"endLine":436,"endColumn":39},
@@ -1712,7 +1712,7 @@ export const LIBRARIES = {
         }
       },
       "take-self!": {
-        params: ["st_$1640","node_$1641"],
+        params: ["st_$6596","node_$6597"],
         rest: null,
         constants: [],
         span: {"filename":"ir.scm","line":445,"column":1,"endLine":450,"endColumn":14},
@@ -1848,7 +1848,7 @@ export const LIBRARIES = {
         }
       },
       "loop-kind": {
-        params: ["fn_$1643","args_$1644","tail_$1645","st_$1646"],
+        params: ["fn_$6599","args_$6600","tail_$6601","st_$6602"],
         rest: null,
         constants: [],
         span: {"filename":"ir.scm","line":460,"column":1,"endLine":464,"endColumn":14},
@@ -1939,7 +1939,7 @@ export const LIBRARIES = {
         }
       },
       "calls-loop?": {
-        params: ["fn_$1648","args_$1649","self_$1650"],
+        params: ["fn_$6604","args_$6605","self_$6606"],
         rest: null,
         constants: [],
         span: {"filename":"ir.scm","line":474,"column":1,"endLine":477,"endColumn":40},
@@ -2077,7 +2077,7 @@ export const LIBRARIES = {
         }
       },
       "enclosing-loop": {
-        params: ["fn_$1651","args_$1652","tail_$1653","st_$1654"],
+        params: ["fn_$6607","args_$6608","tail_$6609","st_$6610"],
         rest: null,
         constants: [],
         span: {"filename":"ir.scm","line":489,"column":1,"endLine":490,"endColumn":83},
@@ -2135,7 +2135,7 @@ export const LIBRARIES = {
         }
       },
       "settle-enclosing-jumps!": {
-        params: ["st_$1656","calls_$1657","inline_$1658"],
+        params: ["st_$6612","calls_$6613","inline_$6614"],
         rest: null,
         constants: [intern("local"), intern("local")],
         span: {"filename":"ir.scm","line":506,"column":1,"endLine":518,"endColumn":22},
@@ -2370,7 +2370,7 @@ export const LIBRARIES = {
         }
       },
       "inline-loop?": {
-        params: ["names_$1664","inits_$1665","body_$1666","tail_$1667","st_$1668"],
+        params: ["names_$6620","inits_$6621","body_$6622","tail_$6623","st_$6624"],
         rest: null,
         constants: [intern("call"), intern("local"), intern("value"), intern("call"), intern("local"), intern("value")],
         span: {"filename":"ir.scm","line":549,"column":1,"endLine":564,"endColumn":29},
@@ -2865,7 +2865,7 @@ export const LIBRARIES = {
         }
       },
       "mentions": {
-        params: ["name_$1672","node_$1673","counts_$1674"],
+        params: ["name_$6628","node_$6629","counts_$6630"],
         rest: null,
         constants: [intern("const"), intern("global"), intern("local"), intern("call"), intern("local"), intern("if"), intern("seq"), intern("lambda"), intern("let"), intern("letrec"), intern("set"), intern("define"), intern("capture"), intern("const"), intern("global"), intern("local"), intern("call"), intern("local"), intern("if"), intern("seq"), intern("lambda"), intern("let"), intern("letrec"), intern("set"), intern("define"), intern("capture")],
         span: {"filename":"ir.scm","line":575,"column":1,"endLine":600,"endColumn":59},
@@ -3600,7 +3600,7 @@ export const LIBRARIES = {
         }
       },
       "mentions-all": {
-        params: ["name_$1677","nodes_$1678","counts_$1679"],
+        params: ["name_$6633","nodes_$6634","counts_$6635"],
         rest: null,
         constants: [],
         span: {"filename":"ir.scm","line":609,"column":1,"endLine":612,"endColumn":75},
@@ -3677,7 +3677,7 @@ export const LIBRARIES = {
         }
       },
       "looping-calls": {
-        params: ["name_$1680","lam_$1681"],
+        params: ["name_$6636","lam_$6637"],
         rest: null,
         constants: [intern("call"), intern("local"), intern("if"), intern("seq"), intern("let"), intern("letrec"), intern("call"), intern("local"), intern("if"), intern("seq"), intern("let"), intern("letrec")],
         span: {"filename":"ir.scm","line":623,"column":1,"endLine":641,"endColumn":25},
@@ -4226,7 +4226,7 @@ export const LIBRARIES = {
         }
       },
       "state-defined!": {
-        params: ["st_$1686","name_$1687"],
+        params: ["st_$6642","name_$6643"],
         rest: null,
         constants: [],
         span: {"filename":"ir.scm","line":650,"column":1,"endLine":651,"endColumn":54},
@@ -4261,7 +4261,7 @@ export const LIBRARIES = {
         }
       },
       "confirm-local-loops!": {
-        params: ["st_$1688"],
+        params: ["st_$6644"],
         rest: null,
         constants: [],
         span: {"filename":"ir.scm","line":660,"column":1,"endLine":675,"endColumn":28},
@@ -4625,7 +4625,7 @@ export const LIBRARIES = {
         }
       },
       "ast-tag": {
-        params: ["node_$1696"],
+        params: ["node_$6652"],
         rest: null,
         constants: [],
         span: {"filename":"ir.scm","line":681,"column":1,"endLine":681,"endColumn":35},
@@ -4653,7 +4653,7 @@ export const LIBRARIES = {
         }
       },
       "ast-1": {
-        params: ["node_$1697"],
+        params: ["node_$6653"],
         rest: null,
         constants: [],
         span: {"filename":"ir.scm","line":682,"column":1,"endLine":682,"endColumn":34},
@@ -4683,7 +4683,7 @@ export const LIBRARIES = {
         }
       },
       "ast-2": {
-        params: ["node_$1698"],
+        params: ["node_$6654"],
         rest: null,
         constants: [],
         span: {"filename":"ir.scm","line":683,"column":1,"endLine":683,"endColumn":35},
@@ -4713,7 +4713,7 @@ export const LIBRARIES = {
         }
       },
       "ast-3": {
-        params: ["node_$1699"],
+        params: ["node_$6655"],
         rest: null,
         constants: [],
         span: {"filename":"ir.scm","line":684,"column":1,"endLine":684,"endColumn":36},
@@ -4743,7 +4743,7 @@ export const LIBRARIES = {
         }
       },
       "ast-4": {
-        params: ["node_$1700"],
+        params: ["node_$6656"],
         rest: null,
         constants: [],
         span: {"filename":"ir.scm","line":685,"column":1,"endLine":685,"endColumn":42},
@@ -4795,7 +4795,7 @@ export const LIBRARIES = {
         }
       },
       "core-span": {
-        params: ["node_$1701"],
+        params: ["node_$6657"],
         rest: null,
         constants: [],
         span: {"filename":"ir.scm","line":693,"column":1,"endLine":695,"endColumn":61},
@@ -4908,7 +4908,7 @@ export const LIBRARIES = {
         }
       },
       "node-span": {
-        params: ["node_$1704"],
+        params: ["node_$6660"],
         rest: null,
         constants: [],
         span: {"filename":"ir.scm","line":710,"column":1,"endLine":710,"endColumn":59},
@@ -4939,7 +4939,7 @@ export const LIBRARIES = {
         }
       },
       "lambda-core": {
-        params: ["lam_$1705"],
+        params: ["lam_$6661"],
         rest: null,
         constants: [],
         span: {"filename":"ir.scm","line":727,"column":1,"endLine":727,"endColumn":61},
@@ -4970,7 +4970,7 @@ export const LIBRARIES = {
         }
       },
       "constant-origin": {
-        params: ["node_$1706"],
+        params: ["node_$6662"],
         rest: null,
         constants: [],
         span: {"filename":"ir.scm","line":735,"column":1,"endLine":735,"endColumn":71},
@@ -5001,7 +5001,7 @@ export const LIBRARIES = {
         }
       },
       "ir-callable?": {
-        params: ["node_$1707"],
+        params: ["node_$6663"],
         rest: null,
         constants: [intern("local"), intern("global"), intern("lambda"), intern("if"), intern("seq"), intern("let"), intern("letrec"), intern("local"), intern("global"), intern("lambda"), intern("if"), intern("seq"), intern("let"), intern("letrec")],
         span: {"filename":"ir.scm","line":749,"column":1,"endLine":758,"endColumn":23},
@@ -5214,7 +5214,7 @@ export const LIBRARIES = {
         }
       },
       "lower-node": {
-        params: ["node_$1709","scope_$1710","tail_$1711","st_$1712"],
+        params: ["node_$6665","scope_$6666","tail_$6667","st_$6668"],
         rest: null,
         constants: [intern("call"), intern("lambda"), intern("lambda"), intern("call"), intern("lambda"), intern("lambda")],
         span: {"filename":"ir.scm","line":774,"column":1,"endLine":783,"endColumn":9},
@@ -5452,7 +5452,7 @@ export const LIBRARIES = {
         }
       },
       "lower-core-form": {
-        params: ["node_$1715","scope_$1716","tail_$1717","st_$1718"],
+        params: ["node_$6671","scope_$6672","tail_$6673","st_$6674"],
         rest: null,
         constants: [intern("lit"), intern("const"), intern("var"), intern("this"), intern("global"), intern("const"), intern("local"), intern("if"), intern("if"), intern("seq"), intern("seq"), intern("lambda"), intern("lambda"), intern("let"), intern("let"), intern("letrec"), intern("letrec"), intern("library-var"), intern("global"), intern("library-set"), intern("set"), intern("set"), intern("set"), intern("define"), intern("lambda"), intern("local"), intern("lambda"), intern("define"), intern("app"), intern("not-this-shape"), intern("not-this-shape"), intern("not-this-shape"), intern("lit"), intern("const"), intern("var"), intern("this"), intern("global"), intern("const"), intern("local"), intern("if"), intern("if"), intern("seq"), intern("seq"), intern("lambda"), intern("lambda"), intern("let"), intern("let"), intern("letrec"), intern("letrec"), intern("library-var"), intern("global"), intern("library-set"), intern("set"), intern("set"), intern("set"), intern("define"), intern("lambda"), intern("local"), intern("lambda"), intern("define"), intern("app"), intern("not-this-shape"), intern("not-this-shape"), intern("not-this-shape")],
         span: {"filename":"ir.scm","line":793,"column":1,"endLine":935,"endColumn":58},
@@ -7996,7 +7996,7 @@ export const LIBRARIES = {
         }
       },
       "unsupported-form-reason": {
-        params: ["node_$1753"],
+        params: ["node_$6709"],
         rest: null,
         constants: [intern("other"), intern("scoped-var"), intern("other"), intern("scoped-var"), {library: ["scheme","control"]}],
         span: {"filename":"ir.scm","line":942,"column":1,"endLine":946,"endColumn":82},
@@ -8119,7 +8119,7 @@ export const LIBRARIES = {
         }
       },
       "lower-call-cc": {
-        params: ["node_$1755","scope_$1756","tail_$1757","st_$1758"],
+        params: ["node_$6711","scope_$6712","tail_$6713","st_$6714"],
         rest: null,
         constants: [new Cons(intern("var"), new Cons(intern("library-var"), null)), intern("not-this-shape"), intern("call/cc"), intern("call-with-current-continuation"), intern("not-this-shape"), intern("var"), intern("not-this-shape"), intern("not-this-shape"), intern("capture"), new Cons(intern("var"), new Cons(intern("library-var"), null)), intern("not-this-shape"), intern("call/cc"), intern("call-with-current-continuation"), intern("not-this-shape"), intern("var"), intern("not-this-shape"), intern("not-this-shape"), intern("capture")],
         span: {"filename":"ir.scm","line":964,"column":1,"endLine":985,"endColumn":59},
@@ -8536,7 +8536,7 @@ export const LIBRARIES = {
         }
       },
       "lower-call-with-values": {
-        params: ["node_$1761","scope_$1762","tail_$1763","st_$1764"],
+        params: ["node_$6717","scope_$6718","tail_$6719","st_$6720"],
         rest: null,
         constants: [new Cons(intern("var"), new Cons(intern("library-var"), null)), intern("call-with-values"), intern("var"), intern("not-this-shape"), intern("let"), intern("call"), intern("global"), intern("%apply"), intern("call"), intern("global"), intern("%values->list"), intern("call"), intern("local"), new Cons(intern("var"), new Cons(intern("library-var"), null)), intern("call-with-values"), intern("var"), intern("not-this-shape"), intern("let"), intern("call"), intern("global"), intern("%apply"), intern("call"), intern("global"), intern("%values->list"), intern("call"), intern("local")],
         span: {"filename":"ir.scm","line":1012,"column":1,"endLine":1039,"endColumn":32},
@@ -9139,7 +9139,7 @@ export const LIBRARIES = {
         }
       },
       "synthesized-name!": {
-        params: ["st_$1769"],
+        params: ["st_$6725"],
         rest: null,
         constants: [],
         span: {"filename":"ir.scm","line":1046,"column":1,"endLine":1049,"endColumn":65},
@@ -9230,7 +9230,7 @@ export const LIBRARIES = {
         }
       },
       "mentions-this?": {
-        params: ["form_$1771"],
+        params: ["form_$6727"],
         rest: null,
         constants: [intern("var"), intern("this"), intern("library-set"), intern("var"), intern("this"), intern("library-set"), {library: ["scheme","control"]}],
         span: {"filename":"ir.scm","line":1073,"column":1,"endLine":1077,"endColumn":50},
@@ -9381,7 +9381,7 @@ export const LIBRARIES = {
         }
       },
       "receiver-name!": {
-        params: ["st_$1773"],
+        params: ["st_$6729"],
         rest: null,
         constants: [],
         span: {"filename":"ir.scm","line":1084,"column":1,"endLine":1087,"endColumn":66},
@@ -9472,7 +9472,7 @@ export const LIBRARIES = {
         }
       },
       "receiver-binding": {
-        params: ["receiver_$1775","outer_$1776","body_$1777"],
+        params: ["receiver_$6731","outer_$6732","body_$6733"],
         rest: null,
         constants: [intern("let"), intern("call"), intern("global"), intern("%this-at"), intern("local"), intern("let"), intern("call"), intern("global"), intern("%this-at"), intern("local")],
         span: {"filename":"ir.scm","line":1099,"column":1,"endLine":1102,"endColumn":49},
@@ -9632,7 +9632,7 @@ export const LIBRARIES = {
         }
       },
       "receiver-read": {
-        params: ["receiver_$1778","tail_$1779","st_$1780"],
+        params: ["receiver_$6734","tail_$6735","st_$6736"],
         rest: null,
         constants: [intern("let"), intern("call"), intern("global"), intern("%this-of"), intern("local"), intern("local"), intern("let"), intern("call"), intern("global"), intern("%this-of"), intern("local"), intern("local")],
         span: {"filename":"ir.scm","line":1112,"column":1,"endLine":1115,"endColumn":46},
@@ -9787,7 +9787,7 @@ export const LIBRARIES = {
         }
       },
       "lower-direct-application": {
-        params: ["node_$1782","scope_$1783","tail_$1784","st_$1785"],
+        params: ["node_$6738","scope_$6739","tail_$6740","st_$6741"],
         rest: null,
         constants: [intern("lambda"), intern("not-this-shape"), intern("not-this-shape"), intern("not-this-shape"), intern("lambda"), intern("not-this-shape"), intern("not-this-shape"), intern("not-this-shape")],
         span: {"filename":"ir.scm","line":1137,"column":1,"endLine":1152,"endColumn":102},
@@ -10104,7 +10104,7 @@ export const LIBRARIES = {
         }
       },
       "declare-bindings!": {
-        params: ["scope_$1791","params_$1792","inits_$1793","st_$1794"],
+        params: ["scope_$6747","params_$6748","inits_$6749","st_$6750"],
         rest: null,
         constants: [],
         span: {"filename":"ir.scm","line":1163,"column":1,"endLine":1168,"endColumn":65},
@@ -10211,7 +10211,7 @@ export const LIBRARIES = {
         }
       },
       "wrap-bindings": {
-        params: ["params_$1795","inits_$1796","body_$1797","tail_$1798"],
+        params: ["params_$6751","inits_$6752","body_$6753","tail_$6754"],
         rest: null,
         constants: [intern("let"), intern("let")],
         span: {"filename":"ir.scm","line":1178,"column":1,"endLine":1183,"endColumn":50},
@@ -10323,7 +10323,7 @@ export const LIBRARIES = {
         }
       },
       "lower-ordinary-application": {
-        params: ["node_$1800","scope_$1801","tail_$1802","st_$1803"],
+        params: ["node_$6756","scope_$6757","tail_$6758","st_$6759"],
         rest: null,
         constants: [intern("local"), intern("call"), intern("outer"), intern("local"), intern("local"), intern("call"), intern("outer"), intern("local")],
         span: {"filename":"ir.scm","line":1194,"column":1,"endLine":1211,"endColumn":22},
@@ -10803,7 +10803,7 @@ export const LIBRARIES = {
         }
       },
       "named-let-operator?": {
-        params: ["fn_$1809"],
+        params: ["fn_$6765"],
         rest: null,
         constants: [intern("letrec"), intern("local"), intern("letrec"), intern("local")],
         span: {"filename":"ir.scm","line":1219,"column":1,"endLine":1223,"endColumn":50},
@@ -10973,7 +10973,7 @@ export const LIBRARIES = {
         }
       },
       "lower-named-let-call": {
-        params: ["fn_$1810","args_$1811","tail_$1812","span_$1813","st_$1814"],
+        params: ["fn_$6766","args_$6767","tail_$6768","span_$6769","st_$6770"],
         rest: null,
         constants: [intern("call"), intern("letrec"), intern("call"), intern("letrec")],
         span: {"filename":"ir.scm","line":1243,"column":1,"endLine":1255,"endColumn":56},
@@ -11282,7 +11282,7 @@ export const LIBRARIES = {
         }
       },
       "declare-all!": {
-        params: ["scope_$1821","names_$1822"],
+        params: ["scope_$6777","names_$6778"],
         rest: null,
         constants: [],
         span: {"filename":"ir.scm","line":1263,"column":1,"endLine":1267,"endColumn":49},
@@ -11361,7 +11361,7 @@ export const LIBRARIES = {
         }
       },
       "declare-all-callable!": {
-        params: ["scope_$1823","names_$1824"],
+        params: ["scope_$6779","names_$6780"],
         rest: null,
         constants: [],
         span: {"filename":"ir.scm","line":1275,"column":1,"endLine":1279,"endColumn":58},
@@ -11440,7 +11440,7 @@ export const LIBRARIES = {
         }
       },
       "last-of": {
-        params: ["lst_$1825"],
+        params: ["lst_$6781"],
         rest: null,
         constants: [],
         span: {"filename":"ir.scm","line":1285,"column":1,"endLine":1286,"endColumn":56},
@@ -11495,7 +11495,7 @@ export const LIBRARIES = {
         }
       },
       "lower-each": {
-        params: ["nodes_$1826","scope_$1827","st_$1828"],
+        params: ["nodes_$6782","scope_$6783","st_$6784"],
         rest: null,
         constants: [],
         span: {"filename":"ir.scm","line":1295,"column":1,"endLine":1299,"endColumn":57},
@@ -11590,7 +11590,7 @@ export const LIBRARIES = {
         }
       },
       "lower-letrec-inits": {
-        params: ["names_$1830","inits_$1831","scope_$1832","st_$1833"],
+        params: ["names_$6786","inits_$6787","scope_$6788","st_$6789"],
         rest: null,
         constants: [intern("local"), intern("local")],
         span: {"filename":"ir.scm","line":1310,"column":1,"endLine":1316,"endColumn":80},
@@ -11712,7 +11712,7 @@ export const LIBRARIES = {
         }
       },
       "lower-sequence": {
-        params: ["nodes_$1835","scope_$1836","tail_$1837","st_$1838"],
+        params: ["nodes_$6791","scope_$6792","tail_$6793","st_$6794"],
         rest: null,
         constants: [],
         span: {"filename":"ir.scm","line":1326,"column":1,"endLine":1331,"endColumn":66},
@@ -11826,7 +11826,7 @@ export const LIBRARIES = {
         }
       },
       "lower-body": {
-        params: ["node_$1841","scope_$1842","st_$1843"],
+        params: ["node_$6797","scope_$6798","st_$6799"],
         rest: null,
         constants: [],
         span: {"filename":"ir.scm","line":1346,"column":1,"endLine":1347,"endColumn":36},
@@ -11856,7 +11856,7 @@ export const LIBRARIES = {
         }
       },
       "lower-body-in": {
-        params: ["node_$1844","scope_$1845","st_$1846","tail_$1847"],
+        params: ["node_$6800","scope_$6801","st_$6802","tail_$6803"],
         rest: null,
         constants: [intern("seq"), intern("define"), intern("lambda"), intern("seq"), intern("define"), intern("lambda")],
         span: {"filename":"ir.scm","line":1361,"column":1,"endLine":1367,"endColumn":38},
@@ -12049,7 +12049,7 @@ export const LIBRARIES = {
         }
       },
       "predeclare-definitions!": {
-        params: ["exprs_$1849","scope_$1850"],
+        params: ["exprs_$6805","scope_$6806"],
         rest: null,
         constants: [intern("define"), intern("lambda"), intern("seq"), intern("define"), intern("lambda"), intern("seq"), {library: ["scheme","control"]}],
         span: {"filename":"ir.scm","line":1378,"column":1,"endLine":1383,"endColumn":20},
@@ -12221,7 +12221,7 @@ export const LIBRARIES = {
         }
       },
       "global-written-name": {
-        params: ["library-globals_$1853","global_$1854"],
+        params: ["library-globals_$6809","global_$6810"],
         rest: null,
         constants: [],
         span: {"filename":"ir.scm","line":1413,"column":1,"endLine":1415,"endColumn":37},
@@ -12283,7 +12283,7 @@ export const LIBRARIES = {
         }
       },
       "lower-lambda": {
-        params: ["node_$1856"],
+        params: ["node_$6812"],
         rest: null,
         constants: [intern("global"), intern("global")],
         span: {"filename":"ir.scm","line":1437,"column":1,"endLine":1445,"endColumn":33},
@@ -12461,7 +12461,7 @@ export const LIBRARIES = {
         }
       },
       "lower-top-lambda": {
-        params: ["node_$1858","st_$1859"],
+        params: ["node_$6814","st_$6815"],
         rest: null,
         constants: [],
         span: {"filename":"ir.scm","line":1453,"column":1,"endLine":1465,"endColumn":55},
@@ -12718,7 +12718,7 @@ export const LIBRARIES = {
         }
       },
       "any-assigned?": {
-        params: ["called_$1862","assigned_$1863"],
+        params: ["called_$6818","assigned_$6819"],
         rest: null,
         constants: [],
         span: {"filename":"ir.scm","line":1473,"column":1,"endLine":1478,"endColumn":51},
@@ -12803,7 +12803,7 @@ export const LIBRARIES = {
         }
       },
       "plan-free-of": {
-        params: ["plan_$1864","lam_$1865"],
+        params: ["plan_$6820","lam_$6821"],
         rest: null,
         constants: [],
         span: {"filename":"lift.scm","line":74,"column":1,"endLine":75,"endColumn":58},
@@ -12872,7 +12872,7 @@ export const LIBRARIES = {
         }
       },
       "plan-self-of": {
-        params: ["plan_$1867","lam_$1868"],
+        params: ["plan_$6823","lam_$6824"],
         rest: null,
         constants: [],
         span: {"filename":"lift.scm","line":83,"column":1,"endLine":84,"endColumn":58},
@@ -12941,7 +12941,7 @@ export const LIBRARIES = {
         }
       },
       "boxed?": {
-        params: ["plan_$1870","name_$1871"],
+        params: ["plan_$6826","name_$6827"],
         rest: null,
         constants: [],
         span: {"filename":"lift.scm","line":92,"column":1,"endLine":92,"endColumn":58},
@@ -12978,7 +12978,7 @@ export const LIBRARIES = {
         }
       },
       "ir-children": {
-        params: ["node_$1872"],
+        params: ["node_$6828"],
         rest: null,
         constants: [intern("if"), intern("seq"), intern("lambda"), intern("let"), intern("letrec"), intern("set"), intern("define"), intern("call"), intern("capture"), intern("if"), intern("seq"), intern("lambda"), intern("let"), intern("letrec"), intern("set"), intern("define"), intern("call"), intern("capture"), {library: ["scheme","control"]}],
         span: {"filename":"lift.scm","line":108,"column":1,"endLine":119,"endColumn":17},
@@ -13410,7 +13410,7 @@ export const LIBRARIES = {
         }
       },
       "lambda-params": {
-        params: ["lam_$1874"],
+        params: ["lam_$6830"],
         rest: null,
         constants: [],
         span: {"filename":"lift.scm","line":121,"column":1,"endLine":121,"endColumn":40},
@@ -13440,7 +13440,7 @@ export const LIBRARIES = {
         }
       },
       "lambda-rest": {
-        params: ["lam_$1875"],
+        params: ["lam_$6831"],
         rest: null,
         constants: [],
         span: {"filename":"lift.scm","line":122,"column":1,"endLine":122,"endColumn":39},
@@ -13470,7 +13470,7 @@ export const LIBRARIES = {
         }
       },
       "lambda-name": {
-        params: ["lam_$1876"],
+        params: ["lam_$6832"],
         rest: null,
         constants: [],
         span: {"filename":"lift.scm","line":123,"column":1,"endLine":123,"endColumn":40},
@@ -13500,7 +13500,7 @@ export const LIBRARIES = {
         }
       },
       "lambda-body": {
-        params: ["lam_$1877"],
+        params: ["lam_$6833"],
         rest: null,
         constants: [],
         span: {"filename":"lift.scm","line":124,"column":1,"endLine":124,"endColumn":46},
@@ -13552,7 +13552,7 @@ export const LIBRARIES = {
         }
       },
       "lambda-bound": {
-        params: ["lam_$1878"],
+        params: ["lam_$6834"],
         rest: null,
         constants: [],
         span: {"filename":"lift.scm","line":131,"column":1,"endLine":134,"endColumn":28},
@@ -13652,7 +13652,7 @@ export const LIBRARIES = {
         }
       },
       "ir-find": {
-        params: ["keep?_$1879","node_$1880"],
+        params: ["keep?_$6835","node_$6836"],
         rest: null,
         constants: [],
         span: {"filename":"lift.scm","line":142,"column":1,"endLine":144,"endColumn":48},
@@ -13770,7 +13770,7 @@ export const LIBRARIES = {
         }
       },
       "outermost-lambdas": {
-        params: ["node_$1883"],
+        params: ["node_$6839"],
         rest: null,
         constants: [intern("lambda"), intern("lambda")],
         span: {"filename":"lift.scm","line":152,"column":1,"endLine":155,"endColumn":58},
@@ -13844,7 +13844,7 @@ export const LIBRARIES = {
         }
       },
       "tagged?": {
-        params: ["tag_$1884"],
+        params: ["tag_$6840"],
         rest: null,
         constants: [],
         span: {"filename":"lift.scm","line":157,"column":1,"endLine":157,"endColumn":60},
@@ -13886,7 +13886,7 @@ export const LIBRARIES = {
         }
       },
       "mentions?": {
-        params: ["node_$1886","name_$1887"],
+        params: ["node_$6842","name_$6843"],
         rest: null,
         constants: [intern("local"), intern("set"), intern("local"), intern("set"), {library: ["scheme","control"]}],
         span: {"filename":"lift.scm","line":167,"column":1,"endLine":172,"endColumn":78},
@@ -14095,7 +14095,7 @@ export const LIBRARIES = {
         }
       },
       "free-variables": {
-        params: ["lam_$1891"],
+        params: ["lam_$6847"],
         rest: null,
         constants: [],
         span: {"filename":"lift.scm","line":184,"column":1,"endLine":185,"endColumn":64},
@@ -14191,7 +14191,7 @@ export const LIBRARIES = {
         }
       },
       "free-in": {
-        params: ["node_$1892","bound_$1893","found_$1894"],
+        params: ["node_$6848","bound_$6849","found_$6850"],
         rest: null,
         constants: [intern("local"), intern("set"), intern("lambda"), intern("let"), intern("letrec"), intern("seq"), intern("local"), intern("set"), intern("lambda"), intern("let"), intern("letrec"), intern("seq"), {library: ["scheme","control"]}],
         span: {"filename":"lift.scm","line":202,"column":1,"endLine":217,"endColumn":55},
@@ -14855,7 +14855,7 @@ export const LIBRARIES = {
         }
       },
       "sequence-definitions": {
-        params: ["nodes_$1905"],
+        params: ["nodes_$6861"],
         rest: null,
         constants: [intern("define"), intern("seq"), intern("define"), intern("seq"), {library: ["scheme","control"]}],
         span: {"filename":"lift.scm","line":228,"column":1,"endLine":234,"endColumn":22},
@@ -14984,7 +14984,7 @@ export const LIBRARIES = {
         }
       },
       "plan-lifting": {
-        params: ["ir_$1908"],
+        params: ["ir_$6864"],
         rest: null,
         constants: [intern("letrec"), intern("letrec")],
         span: {"filename":"lift.scm","line":250,"column":1,"endLine":257,"endColumn":63},
@@ -15211,7 +15211,7 @@ export const LIBRARIES = {
         }
       },
       "assigned-locals": {
-        params: ["ir_$1912"],
+        params: ["ir_$6868"],
         rest: null,
         constants: [intern("set"), intern("set")],
         span: {"filename":"lift.scm","line":271,"column":1,"endLine":272,"endColumn":57},
@@ -15315,7 +15315,7 @@ export const LIBRARIES = {
         }
       },
       "sibling-references": {
-        params: ["groups_$1913"],
+        params: ["groups_$6869"],
         rest: null,
         constants: [],
         span: {"filename":"lift.scm","line":280,"column":1,"endLine":288,"endColumn":13},
@@ -15453,7 +15453,7 @@ export const LIBRARIES = {
         }
       },
       "defined-and-captured": {
-        params: ["ir_$1920"],
+        params: ["ir_$6876"],
         rest: null,
         constants: [intern("lambda"), intern("define"), intern("lambda"), intern("define")],
         span: {"filename":"lift.scm","line":301,"column":1,"endLine":304,"endColumn":57},
@@ -15645,7 +15645,7 @@ export const LIBRARIES = {
         }
       },
       "self-bindings": {
-        params: ["groups_$1924","boxed_$1925"],
+        params: ["groups_$6880","boxed_$6881"],
         rest: null,
         constants: [intern("lambda"), intern("lambda")],
         span: {"filename":"lift.scm","line":314,"column":1,"endLine":320,"endColumn":13},
@@ -15805,7 +15805,7 @@ export const LIBRARIES = {
         }
       },
       "filter-pairs": {
-        params: ["keep?_$1929","names_$1930","inits_$1931"],
+        params: ["keep?_$6885","names_$6886","inits_$6887"],
         rest: null,
         constants: [],
         span: {"filename":"lift.scm","line":329,"column":1,"endLine":334,"endColumn":62},
@@ -15947,7 +15947,7 @@ export const LIBRARIES = {
         }
       },
       "factory-parameters": {
-        params: ["lam_$1932","self_$1933"],
+        params: ["lam_$6888","self_$6889"],
         rest: null,
         constants: [],
         span: {"filename":"lift.scm","line":343,"column":1,"endLine":349,"endColumn":44},
@@ -16168,7 +16168,7 @@ export const LIBRARIES = {
         }
       },
       "all-of": {
-        params: ["exprs_$1940"],
+        params: ["exprs_$6896"],
         rest: null,
         constants: [],
         span: {"filename":"inline.scm","line":55,"column":1,"endLine":58,"endColumn":74},
@@ -16234,7 +16234,7 @@ export const LIBRARIES = {
         }
       },
       "property-object": {
-        params: ["op_$2053"],
+        params: ["op_$7009"],
         rest: null,
         constants: [new Char(45), new Char(45)],
         span: {"filename":"inline.scm","line":401,"column":1,"endLine":408,"endColumn":14},
@@ -16407,7 +16407,7 @@ export const LIBRARIES = {
         }
       },
       "inline-expansion": {
-        params: ["name_$2081","args_$2082"],
+        params: ["name_$7037","args_$7038"],
         rest: null,
         constants: [],
         span: {"filename":"inline.scm","line":497,"column":1,"endLine":503,"endColumn":28},
@@ -16623,7 +16623,7 @@ export const LIBRARIES = {
         }
       },
       "local-bit": {
-        params: ["numbering_$2086","local_$2087"],
+        params: ["numbering_$7042","local_$7043"],
         rest: null,
         constants: [],
         span: {"filename":"liveness.scm","line":55,"column":1,"endLine":61,"endColumn":13},
@@ -16749,7 +16749,7 @@ export const LIBRARIES = {
         }
       },
       "set-of": {
-        params: ["numbering_$2090","locals_$2091"],
+        params: ["numbering_$7046","locals_$7047"],
         rest: null,
         constants: [],
         span: {"filename":"liveness.scm","line":69,"column":1,"endLine":71,"endColumn":19},
@@ -16850,7 +16850,7 @@ export const LIBRARIES = {
         }
       },
       "statement-transfer": {
-        params: ["st_$2094","numbering_$2095"],
+        params: ["st_$7050","numbering_$7051"],
         rest: null,
         constants: [intern("guarded"), intern("guarded"), intern("goto"), intern("return"), intern("tail"), intern("ends"), intern("guarded"), intern("guarded"), intern("goto"), intern("return"), intern("tail"), intern("ends"), {library: ["scheme","control"]}],
         span: {"filename":"liveness.scm","line":105,"column":1,"endLine":117,"endColumn":44},
@@ -17351,7 +17351,7 @@ export const LIBRARIES = {
         }
       },
       "live-in": {
-        params: ["blocks_$2100"],
+        params: ["blocks_$7056"],
         rest: null,
         constants: [],
         span: {"filename":"liveness.scm","line":146,"column":1,"endLine":174,"endColumn":64},
@@ -17858,7 +17858,7 @@ export const LIBRARIES = {
         }
       },
       "block-entry": {
-        params: ["transfers_$2118","exit_$2119","live_$2120"],
+        params: ["transfers_$7074","exit_$7075","live_$7076"],
         rest: null,
         constants: [intern("ends"), intern("ends")],
         span: {"filename":"liveness.scm","line":183,"column":1,"endLine":198,"endColumn":20},
@@ -18057,7 +18057,7 @@ export const LIBRARIES = {
         }
       },
       "numbered-locals": {
-        params: ["numbering_$2128","locals_$2129"],
+        params: ["numbering_$7084","locals_$7085"],
         rest: null,
         constants: [],
         span: {"filename":"liveness.scm","line":221,"column":1,"endLine":225,"endColumn":23},
@@ -18151,7 +18151,7 @@ export const LIBRARIES = {
         }
       },
       "members": {
-        params: ["numbered_$2132","set_$2133"],
+        params: ["numbered_$7088","set_$7089"],
         rest: null,
         constants: [],
         span: {"filename":"liveness.scm","line":233,"column":1,"endLine":234,"endColumn":87},
@@ -18241,7 +18241,7 @@ export const LIBRARIES = {
         }
       },
       "statement-def": {
-        params: ["st_$2137"],
+        params: ["st_$7093"],
         rest: null,
         constants: [intern("assign"), intern("assign")],
         span: {"filename":"liveness.scm","line":251,"column":1,"endLine":254,"endColumn":75},
@@ -18335,7 +18335,7 @@ export const LIBRARIES = {
         }
       },
       "statement-reads": {
-        params: ["st_$2139"],
+        params: ["st_$7095"],
         rest: null,
         constants: [intern("assign"), intern("eval"), intern("return"), intern("raw"), intern("branch"), intern("spill"), intern("guarded"), intern("tail"), intern("assign"), intern("eval"), intern("return"), intern("raw"), intern("branch"), intern("spill"), intern("guarded"), intern("tail"), {library: ["scheme","control"]}],
         span: {"filename":"liveness.scm","line":261,"column":1,"endLine":271,"endColumn":17},
@@ -18786,7 +18786,7 @@ export const LIBRARIES = {
         }
       },
       "statement-spill": {
-        params: ["st_$2141"],
+        params: ["st_$7097"],
         rest: null,
         constants: [intern("spill"), intern("spill")],
         span: {"filename":"liveness.scm","line":279,"column":1,"endLine":280,"endColumn":42},
@@ -18830,7 +18830,7 @@ export const LIBRARIES = {
         }
       },
       "block-successors": {
-        params: ["stmts_$2142","index_$2143"],
+        params: ["stmts_$7098","index_$7099"],
         rest: null,
         constants: [intern("goto"), intern("branch"), intern("return"), intern("tail"), intern("goto"), intern("branch"), intern("return"), intern("tail"), {library: ["scheme","control"]}],
         span: {"filename":"liveness.scm","line":292,"column":1,"endLine":298,"endColumn":35},
@@ -19085,7 +19085,7 @@ export const LIBRARIES = {
         }
       },
       "nested-statements": {
-        params: ["statements_$2146"],
+        params: ["statements_$7102"],
         rest: null,
         constants: [],
         span: {"filename":"liveness.scm","line":330,"column":1,"endLine":333,"endColumn":13},
@@ -19237,7 +19237,7 @@ export const LIBRARIES = {
         }
       },
       "nest-until-close": {
-        params: ["statements_$2149"],
+        params: ["statements_$7105"],
         rest: null,
         constants: [intern("close"), intern("open-loop"), intern("open-block"), intern("open-loop"), intern("loop"), intern("block"), intern("open-loop"), intern("loop"), intern("block"), intern("if"), intern("if"), intern("guarded"), intern("guarded"), intern("close"), intern("open-loop"), intern("open-block"), intern("if"), intern("if"), intern("guarded"), intern("guarded"), {library: ["scheme","control"]}],
         span: {"filename":"liveness.scm","line":342,"column":1,"endLine":358,"endColumn":55},
@@ -19866,7 +19866,7 @@ export const LIBRARIES = {
         }
       },
       "fast-frames": {
-        params: ["statements_$2157","loops?_$2158","slots_$2159","aliases_$2160"],
+        params: ["statements_$7113","loops?_$7114","slots_$7115","aliases_$7116"],
         rest: null,
         constants: [intern("assign"), intern("eval"), intern("raw"), intern("return"), intern("tail"), intern("break"), intern("continue"), intern("if"), intern("guarded"), intern("block"), intern("loop"), intern("suspend"), intern("assign"), intern("eval"), intern("raw"), intern("return"), intern("tail"), intern("break"), intern("continue"), intern("if"), intern("guarded"), intern("block"), intern("loop"), intern("suspend"), {library: ["scheme","control"]}],
         span: {"filename":"liveness.scm","line":373,"column":1,"endLine":446,"endColumn":51},
@@ -21943,7 +21943,7 @@ export const LIBRARIES = {
         }
       },
       "last-site": {
-        params: ["statements_$2203"],
+        params: ["statements_$7159"],
         rest: null,
         constants: [intern("suspend"), intern("if"), intern("guarded"), intern("suspend"), intern("if"), intern("guarded"), {library: ["scheme","control"]}],
         span: {"filename":"liveness.scm","line":454,"column":1,"endLine":462,"endColumn":21},
@@ -22188,7 +22188,7 @@ export const LIBRARIES = {
         }
       },
       "make-original-scope": {
-        params: ["kind_$2207","name_$2208","start_$2209","end_$2210","parent_$2211"],
+        params: ["kind_$7163","name_$7164","start_$7165","end_$7166","parent_$7167"],
         rest: null,
         constants: [],
         span: {"filename":"scopes.scm","line":69,"column":1,"endLine":70,"endColumn":65},
@@ -22219,7 +22219,7 @@ export const LIBRARIES = {
         }
       },
       "original-scope-stack-frame?": {
-        params: ["s_$2212"],
+        params: ["s_$7168"],
         rest: null,
         constants: [],
         span: {"filename":"scopes.scm","line":77,"column":1,"endLine":77,"endColumn":87},
@@ -22256,7 +22256,7 @@ export const LIBRARIES = {
         }
       },
       "original-scopes": {
-        params: ["lam_$2213","globals_$2214","library-globals_$2215"],
+        params: ["lam_$7169","globals_$7170","library-globals_$7171"],
         rest: null,
         constants: [new Cons(0, 0), new Cons(0, 0)],
         span: {"filename":"scopes.scm","line":104,"column":1,"endLine":115,"endColumn":68},
@@ -22541,7 +22541,7 @@ export const LIBRARIES = {
         }
       },
       "global-shown": {
-        params: ["g_$2222","library-globals_$2223"],
+        params: ["g_$7178","library-globals_$7179"],
         rest: null,
         constants: [],
         span: {"filename":"scopes.scm","line":124,"column":1,"endLine":126,"endColumn":53},
@@ -22630,7 +22630,7 @@ export const LIBRARIES = {
         }
       },
       "span-start": {
-        params: ["span_$2225"],
+        params: ["span_$7181"],
         rest: null,
         constants: [new Cons(0, 0), new Cons(0, 0)],
         span: {"filename":"scopes.scm","line":134,"column":1,"endLine":135,"endColumn":85},
@@ -22714,7 +22714,7 @@ export const LIBRARIES = {
         }
       },
       "span-end": {
-        params: ["span_$2226"],
+        params: ["span_$7182"],
         rest: null,
         constants: [],
         span: {"filename":"scopes.scm","line":143,"column":1,"endLine":146,"endColumn":26},
@@ -22857,7 +22857,7 @@ export const LIBRARIES = {
         }
       },
       "new-scope!": {
-        params: ["kind_$2227","name_$2228","span_$2229","parent_$2230","table_$2231","node_$2232"],
+        params: ["kind_$7183","name_$7184","span_$7185","parent_$7186","table_$7187","node_$7188"],
         rest: null,
         constants: [],
         span: {"filename":"scopes.scm","line":159,"column":1,"endLine":163,"endColumn":8},
@@ -23000,7 +23000,7 @@ export const LIBRARIES = {
         }
       },
       "add-local!": {
-        params: ["scope_$2234","local_$2235"],
+        params: ["scope_$7190","local_$7191"],
         rest: null,
         constants: [],
         span: {"filename":"scopes.scm","line":171,"column":1,"endLine":173,"endColumn":86},
@@ -23073,7 +23073,7 @@ export const LIBRARIES = {
         }
       },
       "system-name?": {
-        params: ["local_$2236"],
+        params: ["local_$7192"],
         rest: null,
         constants: [new Char(37), new Char(37)],
         span: {"filename":"scopes.scm","line":181,"column":1,"endLine":182,"endColumn":54},
@@ -23147,7 +23147,7 @@ export const LIBRARIES = {
         }
       },
       "finish-scope!": {
-        params: ["scope_$2237"],
+        params: ["scope_$7193"],
         rest: null,
         constants: [],
         span: {"filename":"scopes.scm","line":190,"column":1,"endLine":195,"endColumn":63},
@@ -23333,7 +23333,7 @@ export const LIBRARIES = {
         }
       },
       "scopes-within!": {
-        params: ["node_$2240","scope_$2241","table_$2242"],
+        params: ["node_$7196","scope_$7197","table_$7198"],
         rest: null,
         constants: [intern("lambda"), intern("let"), intern("letrec"), intern("define"), intern("lambda"), intern("let"), intern("letrec"), intern("define"), {library: ["scheme","control"]}],
         span: {"filename":"scopes.scm","line":204,"column":1,"endLine":211,"endColumn":95},
@@ -23529,8 +23529,8 @@ export const LIBRARIES = {
         }
       },
       "procedure-scope!": {
-        params: ["lam_$2245","parent_$2246","table_$2247"],
-        rest: "variable_$2248",
+        params: ["lam_$7201","parent_$7202","table_$7203"],
+        rest: "variable_$7204",
         constants: [],
         span: {"filename":"scopes.scm","line":222,"column":1,"endLine":225,"endColumn":53},
         make: (R, E, K) => {
@@ -23709,7 +23709,7 @@ export const LIBRARIES = {
         }
       },
       "shown-procedure-name": {
-        params: ["lam_$2251","variable_$2252"],
+        params: ["lam_$7207","variable_$7208"],
         rest: null,
         constants: [],
         span: {"filename":"scopes.scm","line":236,"column":1,"endLine":240,"endColumn":23},
@@ -23848,7 +23848,7 @@ export const LIBRARIES = {
         }
       },
       "value-scopes!": {
-        params: ["init_$2254","variable_$2255","scope_$2256","table_$2257"],
+        params: ["init_$7210","variable_$7211","scope_$7212","table_$7213"],
         rest: null,
         constants: [intern("lambda"), intern("lambda")],
         span: {"filename":"scopes.scm","line":251,"column":1,"endLine":254,"endColumn":42},
@@ -23895,7 +23895,7 @@ export const LIBRARIES = {
         }
       },
       "let-group": {
-        params: ["node_$2258"],
+        params: ["node_$7214"],
         rest: null,
         constants: [intern("let"), intern("let")],
         span: {"filename":"scopes.scm","line":264,"column":1,"endLine":269,"endColumn":22},
@@ -24083,7 +24083,7 @@ export const LIBRARIES = {
         }
       },
       "let-scope!": {
-        params: ["node_$2261","scope_$2262","table_$2263"],
+        params: ["node_$7217","scope_$7218","table_$7219"],
         rest: null,
         constants: [],
         span: {"filename":"scopes.scm","line":280,"column":1,"endLine":289,"endColumn":60},
@@ -24498,7 +24498,7 @@ export const LIBRARIES = {
         }
       },
       "letrec-scope!": {
-        params: ["node_$2269","scope_$2270","table_$2271"],
+        params: ["node_$7225","scope_$7226","table_$7227"],
         rest: null,
         constants: [],
         span: {"filename":"scopes.scm","line":301,"column":1,"endLine":308,"endColumn":54},
@@ -24859,7 +24859,7 @@ export const LIBRARIES = {
         }
       },
       "scope-of-node": {
-        params: ["scopes_$2278","node_$2279"],
+        params: ["scopes_$7234","node_$7235"],
         rest: null,
         constants: [],
         span: {"filename":"scopes.scm","line":316,"column":1,"endLine":317,"endColumn":69},
@@ -24904,7 +24904,7 @@ export const LIBRARIES = {
         }
       },
       "enclosing-scopes": {
-        params: ["scope_$2280"],
+        params: ["scope_$7236"],
         rest: null,
         constants: [],
         span: {"filename":"scopes.scm","line":324,"column":1,"endLine":328,"endColumn":57},
@@ -24986,7 +24986,7 @@ export const LIBRARIES = {
         }
       },
       "finished-range": {
-        params: ["open_$2285","line_$2286"],
+        params: ["open_$7241","line_$7242"],
         rest: null,
         constants: [],
         span: {"filename":"scopes.scm","line":426,"column":1,"endLine":431,"endColumn":66},
@@ -25099,7 +25099,7 @@ export const LIBRARIES = {
         }
       },
       "open-range-adding": {
-        params: ["open_$2288","child_$2289"],
+        params: ["open_$7244","child_$7245"],
         rest: null,
         constants: [],
         span: {"filename":"scopes.scm","line":439,"column":1,"endLine":442,"endColumn":61},
@@ -25163,7 +25163,7 @@ export const LIBRARIES = {
         }
       },
       "blocks-between": {
-        params: ["scope_$2290","function-scope_$2291"],
+        params: ["scope_$7246","function-scope_$7247"],
         rest: null,
         constants: [],
         span: {"filename":"scopes.scm","line":452,"column":1,"endLine":456,"endColumn":67},
@@ -25304,7 +25304,7 @@ export const LIBRARIES = {
         }
       },
       "local-name": {
-        params: ["names_$2295","local_$2296"],
+        params: ["names_$7251","local_$7252"],
         rest: null,
         constants: [],
         span: {"filename":"emit.scm","line":138,"column":1,"endLine":143,"endColumn":16},
@@ -25489,7 +25489,7 @@ export const LIBRARIES = {
         }
       },
       "untaken-name": {
-        params: ["names_$2299","wanted_$2300"],
+        params: ["names_$7255","wanted_$7256"],
         rest: null,
         constants: [],
         span: {"filename":"emit.scm","line":152,"column":1,"endLine":157,"endColumn":19},
@@ -25646,7 +25646,7 @@ export const LIBRARIES = {
         }
       },
       "readable-name": {
-        params: ["local_$2304"],
+        params: ["local_$7260"],
         rest: null,
         constants: [],
         span: {"filename":"emit.scm","line":167,"column":1,"endLine":174,"endColumn":16},
@@ -25916,7 +25916,7 @@ export const LIBRARIES = {
         }
       },
       "written-name": {
-        params: ["s_$2309"],
+        params: ["s_$7265"],
         rest: null,
         constants: [],
         span: {"filename":"emit.scm","line":182,"column":1,"endLine":188,"endColumn":13},
@@ -26083,7 +26083,7 @@ export const LIBRARIES = {
         }
       },
       "spell-identifier": {
-        params: ["s_$2311"],
+        params: ["s_$7267"],
         rest: null,
         constants: [new Char(45), new Char(62), new Char(45), new Char(62)],
         span: {"filename":"emit.scm","line":197,"column":1,"endLine":202,"endColumn":84},
@@ -26283,7 +26283,7 @@ export const LIBRARIES = {
         }
       },
       "spell-character": {
-        params: ["c_$2315"],
+        params: ["c_$7271"],
         rest: null,
         constants: [new Char(95), new Char(95)],
         span: {"filename":"emit.scm","line":218,"column":1,"endLine":223,"endColumn":75},
@@ -26478,7 +26478,7 @@ export const LIBRARIES = {
         }
       },
       "emitter-name?": {
-        params: ["name_$2319"],
+        params: ["name_$7275"],
         rest: null,
         constants: [],
         span: {"filename":"emit.scm","line":251,"column":1,"endLine":254,"endColumn":45},
@@ -26593,7 +26593,7 @@ export const LIBRARIES = {
         }
       },
       "function-names": {
-        params: ["u_$2320","lam_$2321"],
+        params: ["u_$7276","lam_$7277"],
         rest: null,
         constants: [],
         span: {"filename":"emit.scm","line":264,"column":1,"endLine":268,"endColumn":17},
@@ -26708,7 +26708,7 @@ export const LIBRARIES = {
         }
       },
       "local-names-for": {
-        params: ["u_$2324","lam_$2325"],
+        params: ["u_$7280","lam_$7281"],
         rest: null,
         constants: [],
         span: {"filename":"emit.scm","line":280,"column":1,"endLine":288,"endColumn":12},
@@ -26929,7 +26929,7 @@ export const LIBRARIES = {
         }
       },
       "parameters-in-order": {
-        params: ["lam_$2329"],
+        params: ["lam_$7285"],
         rest: null,
         constants: [],
         span: {"filename":"emit.scm","line":295,"column":1,"endLine":298,"endColumn":28},
@@ -27054,7 +27054,7 @@ export const LIBRARIES = {
         }
       },
       "bound-in-order": {
-        params: ["node_$2330"],
+        params: ["node_$7286"],
         rest: null,
         constants: [intern("lambda"), intern("let"), intern("define"), intern("letrec"), intern("lambda"), intern("let"), intern("define"), intern("letrec"), {library: ["scheme","control"]}],
         span: {"filename":"emit.scm","line":308,"column":1,"endLine":320,"endColumn":27},
@@ -27434,7 +27434,7 @@ export const LIBRARIES = {
         }
       },
       "js-name": {
-        params: ["form_$2334","name_$2335"],
+        params: ["form_$7290","name_$7291"],
         rest: null,
         constants: [],
         span: {"filename":"emit.scm","line":330,"column":1,"endLine":334,"endColumn":78},
@@ -27540,7 +27540,7 @@ export const LIBRARIES = {
         }
       },
       "js-local": {
-        params: ["form_$2337","name_$2338"],
+        params: ["form_$7293","name_$7294"],
         rest: null,
         constants: [],
         span: {"filename":"emit.scm","line":342,"column":1,"endLine":342,"endColumn":67},
@@ -27594,7 +27594,7 @@ export const LIBRARIES = {
         }
       },
       "js-string": {
-        params: ["s_$2339"],
+        params: ["s_$7295"],
         rest: null,
         constants: [new Char(34), new Char(34), new Char(92), new Char(48), new Char(34), new Char(92), new Char(48), new Char(34), new Char(34), new Char(34)],
         span: {"filename":"emit.scm","line":358,"column":1,"endLine":381,"endColumn":30},
@@ -28014,7 +28014,7 @@ export const LIBRARIES = {
         }
       },
       "js-number": {
-        params: ["x_$2343"],
+        params: ["x_$7299"],
         rest: null,
         constants: [new Flonum(1.0), new Flonum(-1.0), new Flonum(1.0), new Flonum(-1.0)],
         span: {"filename":"emit.scm","line":390,"column":1,"endLine":398,"endColumn":27},
@@ -28237,7 +28237,7 @@ export const LIBRARIES = {
       },
       "js": {
         params: [],
-        rest: "parts_$2346",
+        rest: "parts_$7302",
         constants: [],
         span: {"filename":"emit.scm","line":410,"column":1,"endLine":415,"endColumn":22},
         make: (R, E, K) => {
@@ -28374,7 +28374,7 @@ export const LIBRARIES = {
         }
       },
       "expr->string": {
-        params: ["expr_$2349"],
+        params: ["expr_$7305"],
         rest: null,
         constants: [],
         span: {"filename":"emit.scm","line":422,"column":1,"endLine":424,"endColumn":85},
@@ -28452,7 +28452,7 @@ export const LIBRARIES = {
         }
       },
       "expr-locals": {
-        params: ["expr_$2351"],
+        params: ["expr_$7307"],
         rest: null,
         constants: [],
         span: {"filename":"emit.scm","line":431,"column":1,"endLine":431,"endColumn":50},
@@ -28483,7 +28483,7 @@ export const LIBRARIES = {
         }
       },
       "repeatable?": {
-        params: ["expr_$2352"],
+        params: ["expr_$7308"],
         rest: null,
         constants: [],
         span: {"filename":"emit.scm","line":439,"column":1,"endLine":442,"endColumn":62},
@@ -28558,7 +28558,7 @@ export const LIBRARIES = {
         }
       },
       "settled?": {
-        params: ["expr_$2354"],
+        params: ["expr_$7310"],
         rest: null,
         constants: [],
         span: {"filename":"emit.scm","line":451,"column":1,"endLine":456,"endColumn":80},
@@ -28674,7 +28674,7 @@ export const LIBRARIES = {
         }
       },
       "temporary?": {
-        params: ["sym_$2356"],
+        params: ["sym_$7312"],
         rest: null,
         constants: [new Cons("$t", new Cons("$u", null)), new Cons("$t", new Cons("$u", null))],
         span: {"filename":"emit.scm","line":464,"column":1,"endLine":468,"endColumn":75},
@@ -28853,7 +28853,7 @@ export const LIBRARIES = {
         }
       },
       "literal-text?": {
-        params: ["s_$2358"],
+        params: ["s_$7314"],
         rest: null,
         constants: [new Cons("null", new Cons("true", new Cons("false", null))), new Char(45), new Char(110), new Char(93), new Cons("null", new Cons("true", new Cons("false", null))), new Char(45), new Char(110), new Char(93)],
         span: {"filename":"emit.scm","line":476,"column":1,"endLine":488,"endColumn":51},
@@ -29340,7 +29340,7 @@ export const LIBRARIES = {
         }
       },
       "render-statement": {
-        params: ["form_$2366","st_$2367"],
+        params: ["form_$7322","st_$7323"],
         rest: null,
         constants: [intern("$UNWIND"), intern("assign"), intern("eval"), intern("return"), intern("raw"), intern("text"), intern("open-loop"), intern("open-block"), intern("close"), intern("break"), intern("continue"), intern("goto"), intern("branch"), intern("spill"), intern("guarded"), intern("suspend"), intern("tail"), intern("$tailCall"), intern("$RAW"), intern("$PRIM"), intern("$stack"), intern("assign"), intern("eval"), intern("return"), intern("raw"), intern("text"), intern("open-loop"), intern("open-block"), intern("close"), intern("break"), intern("continue"), intern("goto"), intern("branch"), intern("spill"), intern("guarded"), intern("suspend"), intern("tail"), intern("$tailCall"), intern("$RAW"), intern("$PRIM"), intern("$stack"), {library: ["scheme","control"]}],
         span: {"filename":"emit.scm","line":498,"column":1,"endLine":552,"endColumn":53},
@@ -30977,7 +30977,7 @@ export const LIBRARIES = {
         }
       },
       "frame-size": {
-        params: ["form_$2379"],
+        params: ["form_$7335"],
         rest: null,
         constants: [],
         span: {"filename":"emit.scm","line":564,"column":1,"endLine":569,"endColumn":12},
@@ -31038,7 +31038,7 @@ export const LIBRARIES = {
           } else {
             $t20 = 0;
           }
-          if (typeof $t9 === 'number' && typeof $t16 === 'number' && typeof $t20 === 'number' !== false) {
+          if ((typeof $t9 === 'number' || $t9 instanceof R.Flonum) && (typeof $t16 === 'number' || $t16 instanceof R.Flonum) && (typeof $t20 === 'number' || $t20 instanceof R.Flonum) !== false) {
             $t22 = ((typeof $t9 === 'number' && ($t9 | 0) === $t9 && typeof $t16 === 'number' && ($t16 | 0) === $t16) || (typeof $t9 === 'number' && typeof $t16 === 'number' && (!Number.isInteger(($t9 + $t16)) || (Number.isSafeInteger(($t9 + $t16)) && Number.isInteger($t9) && Number.isInteger($t16))))) ? ($t9 + $t16) : $add($t9, $t16);
             $t23 = ((typeof $t22 === 'number' && ($t22 | 0) === $t22 && typeof $t20 === 'number' && ($t20 | 0) === $t20) || (typeof $t22 === 'number' && typeof $t20 === 'number' && (!Number.isInteger(($t22 + $t20)) || (Number.isSafeInteger(($t22 + $t20)) && Number.isInteger($t22) && Number.isInteger($t20))))) ? ($t22 + $t20) : $add($t22, $t20);
             $t21 = ((typeof $t23 === 'number' && ($t23 | 0) === $t23) || (typeof $t23 === 'number' && (!Number.isInteger(($t23 + 8)) || (Number.isSafeInteger(($t23 + 8)) && Number.isInteger($t23))))) ? ($t23 + 8) : $add($t23, 8);
@@ -31112,7 +31112,7 @@ export const LIBRARIES = {
                 $t20 = 0;
                 $pc = 7; continue;
               case 7:
-                if (typeof $t9 === 'number' && typeof $t16 === 'number' && typeof $t20 === 'number' !== false) { $pc = 8; continue; } $pc = 9; continue;
+                if ((typeof $t9 === 'number' || $t9 instanceof R.Flonum) && (typeof $t16 === 'number' || $t16 instanceof R.Flonum) && (typeof $t20 === 'number' || $t20 instanceof R.Flonum) !== false) { $pc = 8; continue; } $pc = 9; continue;
               case 8:
                 $t22 = ((typeof $t9 === 'number' && ($t9 | 0) === $t9 && typeof $t16 === 'number' && ($t16 | 0) === $t16) || (typeof $t9 === 'number' && typeof $t16 === 'number' && (!Number.isInteger(($t9 + $t16)) || (Number.isSafeInteger(($t9 + $t16)) && Number.isInteger($t9) && Number.isInteger($t16))))) ? ($t9 + $t16) : $add($t9, $t16);
                 $t23 = ((typeof $t22 === 'number' && ($t22 | 0) === $t22 && typeof $t20 === 'number' && ($t20 | 0) === $t20) || (typeof $t22 === 'number' && typeof $t20 === 'number' && (!Number.isInteger(($t22 + $t20)) || (Number.isSafeInteger(($t22 + $t20)) && Number.isInteger($t22) && Number.isInteger($t20))))) ? ($t22 + $t20) : $add($t22, $t20);
@@ -31132,7 +31132,7 @@ export const LIBRARIES = {
         }
       },
       "depth-entry": {
-        params: ["form_$2381","args_$2382"],
+        params: ["form_$7337","args_$7338"],
         rest: null,
         constants: [intern("$stack"), intern("$stack"), intern("call"), intern("$stack"), intern("$flush"), intern("call"), intern("$stack"), intern("$flush")],
         span: {"filename":"emit.scm","line":609,"column":1,"endLine":626,"endColumn":35},
@@ -31603,7 +31603,7 @@ export const LIBRARIES = {
         }
       },
       "goto-text": {
-        params: ["n_$2387"],
+        params: ["n_$7343"],
         rest: null,
         constants: [],
         span: {"filename":"emit.scm","line":628,"column":1,"endLine":628,"endColumn":81},
@@ -31659,7 +31659,7 @@ export const LIBRARIES = {
         }
       },
       "frame-object": {
-        params: ["form_$2388","slots_$2389"],
+        params: ["form_$7344","slots_$7345"],
         rest: null,
         constants: [],
         span: {"filename":"emit.scm","line":647,"column":1,"endLine":658,"endColumn":26},
@@ -31875,7 +31875,7 @@ export const LIBRARIES = {
         }
       },
       "frame-constructor": {
-        params: ["u_$2392","slots_$2393"],
+        params: ["u_$7348","slots_$7349"],
         rest: null,
         constants: [],
         span: {"filename":"emit.scm","line":668,"column":1,"endLine":673,"endColumn":60},
@@ -32026,7 +32026,7 @@ export const LIBRARIES = {
         }
       },
       "frame-constructors": {
-        params: ["u_$2397"],
+        params: ["u_$7353"],
         rest: null,
         constants: [],
         span: {"filename":"emit.scm","line":686,"column":1,"endLine":695,"endColumn":42},
@@ -32283,7 +32283,7 @@ export const LIBRARIES = {
         }
       },
       "statement-lines": {
-        params: ["form_$2403","st_$2404"],
+        params: ["form_$7359","st_$7360"],
         rest: null,
         constants: [intern("if"), intern("if")],
         span: {"filename":"emit.scm","line":723,"column":1,"endLine":734,"endColumn":62},
@@ -32797,7 +32797,7 @@ export const LIBRARIES = {
         }
       },
       "boolean-test?": {
-        params: ["form_$2409","test_$2410"],
+        params: ["form_$7365","test_$7366"],
         rest: null,
         constants: [],
         span: {"filename":"emit.scm","line":750,"column":1,"endLine":752,"endColumn":51},
@@ -32902,7 +32902,7 @@ export const LIBRARIES = {
         }
       },
       "spanned": {
-        params: ["text_$2411","span_$2412"],
+        params: ["text_$7367","span_$7368"],
         rest: null,
         constants: [],
         span: {"filename":"emit.scm","line":760,"column":1,"endLine":760,"endColumn":61},
@@ -32938,7 +32938,7 @@ export const LIBRARIES = {
         }
       },
       "render-items": {
-        params: ["items_$2413"],
+        params: ["items_$7369"],
         rest: null,
         constants: [],
         span: {"filename":"emit.scm","line":798,"column":1,"endLine":813,"endColumn":55},
@@ -33277,7 +33277,7 @@ export const LIBRARIES = {
         }
       },
       "render-items-with-ranges": {
-        params: ["items_$2425"],
+        params: ["items_$7381"],
         rest: null,
         constants: [intern("unknown"), intern("unknown")],
         span: {"filename":"emit.scm","line":820,"column":1,"endLine":843,"endColumn":101},
@@ -33880,7 +33880,7 @@ export const LIBRARIES = {
         }
       },
       "open-blocks": {
-        params: ["r_$2442"],
+        params: ["r_$7398"],
         rest: null,
         constants: [],
         span: {"filename":"emit.scm","line":850,"column":1,"endLine":851,"endColumn":62},
@@ -33944,7 +33944,7 @@ export const LIBRARIES = {
         }
       },
       "open-ranged": {
-        params: ["r_$2443","item_$2444","start_$2445"],
+        params: ["r_$7399","item_$7400","start_$7401"],
         rest: null,
         constants: [],
         span: {"filename":"emit.scm","line":861,"column":1,"endLine":867,"endColumn":91},
@@ -34056,7 +34056,7 @@ export const LIBRARIES = {
         }
       },
       "opening": {
-        params: ["r_$2449","scope_$2450","binder_$2451","frame?_$2452","block?_$2453","start_$2454"],
+        params: ["r_$7405","scope_$7406","binder_$7407","frame?_$7408","block?_$7409","start_$7410"],
         rest: null,
         constants: [intern("unknown"), intern("unknown")],
         span: {"filename":"emit.scm","line":879,"column":1,"endLine":882,"endColumn":50},
@@ -34120,7 +34120,7 @@ export const LIBRARIES = {
         }
       },
       "close-ranges": {
-        params: ["r_$2455","n_$2456"],
+        params: ["r_$7411","n_$7412"],
         rest: null,
         constants: [intern("unknown"), intern("unknown")],
         span: {"filename":"emit.scm","line":890,"column":1,"endLine":900,"endColumn":22},
@@ -34324,7 +34324,7 @@ export const LIBRARIES = {
         }
       },
       "enter-scope": {
-        params: ["r_$2459","scope_$2460"],
+        params: ["r_$7415","scope_$7416"],
         rest: null,
         constants: [],
         span: {"filename":"emit.scm","line":911,"column":1,"endLine":922,"endColumn":32},
@@ -34661,7 +34661,7 @@ export const LIBRARIES = {
         }
       },
       "runtime": {
-        params: ["form_$2473","name_$2474"],
+        params: ["form_$7429","name_$7430"],
         rest: null,
         constants: [],
         span: {"filename":"emit.scm","line":985,"column":1,"endLine":986,"endColumn":45},
@@ -34698,7 +34698,7 @@ export const LIBRARIES = {
         }
       },
       "unit-runtime-name": {
-        params: ["u_$2475","name_$2476"],
+        params: ["u_$7431","name_$7432"],
         rest: null,
         constants: [],
         span: {"filename":"emit.scm","line":995,"column":1,"endLine":998,"endColumn":25},
@@ -34787,7 +34787,7 @@ export const LIBRARIES = {
         }
       },
       "global-read": {
-        params: ["u_$2477","name_$2478"],
+        params: ["u_$7433","name_$7434"],
         rest: null,
         constants: [],
         span: {"filename":"emit.scm","line":1020,"column":1,"endLine":1023,"endColumn":61},
@@ -34875,7 +34875,7 @@ export const LIBRARIES = {
         }
       },
       "global-index": {
-        params: ["u_$2481","name_$2482"],
+        params: ["u_$7437","name_$7438"],
         rest: null,
         constants: [],
         span: {"filename":"emit.scm","line":1031,"column":1,"endLine":1033,"endColumn":55},
@@ -34944,7 +34944,7 @@ export const LIBRARIES = {
         }
       },
       "global-indices": {
-        params: ["globals_$2484"],
+        params: ["globals_$7440"],
         rest: null,
         constants: [],
         span: {"filename":"emit.scm","line":1042,"column":1,"endLine":1046,"endColumn":12},
@@ -35110,7 +35110,7 @@ export const LIBRARIES = {
         }
       },
       "constant": {
-        params: ["u_$2488","v_$2489"],
+        params: ["u_$7444","v_$7445"],
         rest: null,
         constants: [],
         span: {"filename":"emit.scm","line":1059,"column":1,"endLine":1077,"endColumn":63},
@@ -35462,7 +35462,7 @@ export const LIBRARIES = {
         }
       },
       "new-form": {
-        params: ["name_$2491","ir_$2492","u_$2493","mode_$2494","path_$2495"],
+        params: ["name_$7447","ir_$7448","u_$7449","mode_$7450","path_$7451"],
         rest: null,
         constants: [intern("fast"), intern("fast")],
         span: {"filename":"emit.scm","line":1157,"column":1,"endLine":1159,"endColumn":92},
@@ -35539,7 +35539,7 @@ export const LIBRARIES = {
         }
       },
       "twin?": {
-        params: ["form_$2496"],
+        params: ["form_$7452"],
         rest: null,
         constants: [intern("twin"), intern("twin")],
         span: {"filename":"emit.scm","line":1161,"column":1,"endLine":1161,"endColumn":51},
@@ -35573,7 +35573,7 @@ export const LIBRARIES = {
         }
       },
       "in-loop-copy?": {
-        params: ["form_$2497"],
+        params: ["form_$7453"],
         rest: null,
         constants: [],
         span: {"filename":"emit.scm","line":1169,"column":1,"endLine":1170,"endColumn":63},
@@ -35624,7 +35624,7 @@ export const LIBRARIES = {
         }
       },
       "plan-of": {
-        params: ["form_$2499"],
+        params: ["form_$7455"],
         rest: null,
         constants: [],
         span: {"filename":"emit.scm","line":1171,"column":1,"endLine":1171,"endColumn":53},
@@ -35660,7 +35660,7 @@ export const LIBRARIES = {
         }
       },
       "statement-span": {
-        params: ["st_$2500"],
+        params: ["st_$7456"],
         rest: null,
         constants: [],
         span: {"filename":"emit.scm","line":1188,"column":1,"endLine":1188,"endColumn":65},
@@ -35691,7 +35691,7 @@ export const LIBRARIES = {
         }
       },
       "statement-scope": {
-        params: ["st_$2501"],
+        params: ["st_$7457"],
         rest: null,
         constants: [],
         span: {"filename":"emit.scm","line":1202,"column":1,"endLine":1202,"endColumn":67},
@@ -35722,7 +35722,7 @@ export const LIBRARIES = {
         }
       },
       "emit!": {
-        params: ["form_$2502","st_$2503"],
+        params: ["form_$7458","st_$7459"],
         rest: null,
         constants: [new Cons(intern("text"), new Cons(intern("open-loop"), new Cons(intern("open-block"), new Cons(intern("close"), new Cons(intern("break"), new Cons(intern("continue"), null)))))), new Cons(intern("text"), new Cons(intern("open-loop"), new Cons(intern("open-block"), new Cons(intern("close"), new Cons(intern("break"), new Cons(intern("continue"), null))))))],
         span: {"filename":"emit.scm","line":1213,"column":1,"endLine":1219,"endColumn":50},
@@ -35934,7 +35934,7 @@ export const LIBRARIES = {
         }
       },
       "with-node-placed": {
-        params: ["form_$2507","node_$2508","emit_$2509"],
+        params: ["form_$7463","node_$7464","emit_$7465"],
         rest: null,
         constants: [],
         span: {"filename":"emit.scm","line":1234,"column":1,"endLine":1242,"endColumn":24},
@@ -36059,7 +36059,7 @@ export const LIBRARIES = {
         }
       },
       "with-call-span": {
-        params: ["form_$2513","node_$2514","emit_$2515"],
+        params: ["form_$7469","node_$7470","emit_$7471"],
         rest: null,
         constants: [],
         span: {"filename":"emit.scm","line":1254,"column":1,"endLine":1264,"endColumn":24},
@@ -36171,7 +36171,7 @@ export const LIBRARIES = {
         }
       },
       "with-scope-of": {
-        params: ["form_$2519","node_$2520","emit_$2521"],
+        params: ["form_$7475","node_$7476","emit_$7477"],
         rest: null,
         constants: [],
         span: {"filename":"emit.scm","line":1274,"column":1,"endLine":1282,"endColumn":24},
@@ -36288,7 +36288,7 @@ export const LIBRARIES = {
         }
       },
       "declare!": {
-        params: ["form_$2525","sym_$2526"],
+        params: ["form_$7481","sym_$7482"],
         rest: null,
         constants: [],
         span: {"filename":"emit.scm","line":1290,"column":1,"endLine":1292,"endColumn":66},
@@ -36367,7 +36367,7 @@ export const LIBRARIES = {
         }
       },
       "next-number!": {
-        params: ["form_$2527"],
+        params: ["form_$7483"],
         rest: null,
         constants: [],
         span: {"filename":"emit.scm","line":1300,"column":1,"endLine":1303,"endColumn":8},
@@ -36410,7 +36410,7 @@ export const LIBRARIES = {
         }
       },
       "temp!": {
-        params: ["form_$2529"],
+        params: ["form_$7485"],
         rest: null,
         constants: [],
         span: {"filename":"emit.scm","line":1314,"column":1,"endLine":1319,"endColumn":15},
@@ -36574,7 +36574,7 @@ export const LIBRARIES = {
         }
       },
       "unshared-temp!": {
-        params: ["form_$2531"],
+        params: ["form_$7487"],
         rest: null,
         constants: [],
         span: {"filename":"emit.scm","line":1332,"column":1,"endLine":1336,"endColumn":10},
@@ -36707,7 +36707,7 @@ export const LIBRARIES = {
         }
       },
       "copy-variable!": {
-        params: ["form_$2533","local_$2534","suffix_$2535"],
+        params: ["form_$7489","local_$7490","suffix_$7491"],
         rest: null,
         constants: [],
         span: {"filename":"emit.scm","line":1354,"column":1,"endLine":1359,"endColumn":11},
@@ -36928,7 +36928,7 @@ export const LIBRARIES = {
         }
       },
       "scratch!": {
-        params: ["form_$2538"],
+        params: ["form_$7494"],
         rest: null,
         constants: [],
         span: {"filename":"emit.scm","line":1370,"column":1,"endLine":1370,"endColumn":55},
@@ -36982,7 +36982,7 @@ export const LIBRARIES = {
         }
       },
       "nested-name!": {
-        params: ["form_$2539"],
+        params: ["form_$7495"],
         rest: null,
         constants: [],
         span: {"filename":"emit.scm","line":1381,"column":1,"endLine":1385,"endColumn":45},
@@ -37145,7 +37145,7 @@ export const LIBRARIES = {
         }
       },
       "collect-statements": {
-        params: ["form_$2542","thunk_$2543"],
+        params: ["form_$7498","thunk_$7499"],
         rest: null,
         constants: [],
         span: {"filename":"emit.scm","line":1395,"column":1,"endLine":1406,"endColumn":19},
@@ -37262,7 +37262,7 @@ export const LIBRARIES = {
         }
       },
       "boxed-local?": {
-        params: ["form_$2547","name_$2548"],
+        params: ["form_$7503","name_$7504"],
         rest: null,
         constants: [],
         span: {"filename":"emit.scm","line":1410,"column":1,"endLine":1410,"endColumn":63},
@@ -37316,7 +37316,7 @@ export const LIBRARIES = {
         }
       },
       "read-local": {
-        params: ["form_$2549","name_$2550"],
+        params: ["form_$7505","name_$7506"],
         rest: null,
         constants: [],
         span: {"filename":"emit.scm","line":1419,"column":1,"endLine":1422,"endColumn":43},
@@ -37440,7 +37440,7 @@ export const LIBRARIES = {
         }
       },
       "bind-local": {
-        params: ["form_$2551","name_$2552","value_$2553"],
+        params: ["form_$7507","name_$7508","value_$7509"],
         rest: null,
         constants: [intern("assign"), intern("assign")],
         span: {"filename":"emit.scm","line":1432,"column":1,"endLine":1435,"endColumn":65},
@@ -37611,7 +37611,7 @@ export const LIBRARIES = {
         }
       },
       "emit-define-boxes!": {
-        params: ["form_$2554","body_$2555"],
+        params: ["form_$7510","body_$7511"],
         rest: null,
         constants: [intern("assign"), intern("assign")],
         span: {"filename":"emit.scm","line":1448,"column":1,"endLine":1454,"endColumn":36},
@@ -37869,7 +37869,7 @@ export const LIBRARIES = {
         }
       },
       "definitions-in": {
-        params: ["node_$2558"],
+        params: ["node_$7514"],
         rest: null,
         constants: [intern("lambda"), intern("define"), intern("lambda"), intern("define"), {library: ["scheme","control"]}],
         span: {"filename":"emit.scm","line":1462,"column":1,"endLine":1466,"endColumn":60},
@@ -37996,7 +37996,7 @@ export const LIBRARIES = {
         }
       },
       "emit-value!": {
-        params: ["form_$2560","node_$2561"],
+        params: ["form_$7516","node_$7517"],
         rest: null,
         constants: [],
         span: {"filename":"emit.scm","line":1479,"column":1,"endLine":1480,"endColumn":71},
@@ -38041,7 +38041,7 @@ export const LIBRARIES = {
         }
       },
       "emit-value-of!": {
-        params: ["form_$2562","node_$2563"],
+        params: ["form_$7518","node_$7519"],
         rest: null,
         constants: [intern("const"), intern("local"), intern("global"), intern("lambda"), intern("set"), intern("define"), intern("seq"), intern("if"), intern("let"), intern("letrec"), intern("capture"), intern("call"), intern("const"), intern("local"), intern("global"), intern("lambda"), intern("set"), intern("define"), intern("seq"), intern("if"), intern("let"), intern("letrec"), intern("capture"), intern("call"), {library: ["scheme","control"]}],
         span: {"filename":"emit.scm","line":1488,"column":1,"endLine":1523,"endColumn":60},
@@ -39084,7 +39084,7 @@ export const LIBRARIES = {
         }
       },
       "emit-operands!": {
-        params: ["form_$2570","nodes_$2571"],
+        params: ["form_$7526","nodes_$7527"],
         rest: null,
         constants: [intern("assign"), intern("assign")],
         span: {"filename":"emit.scm","line":1546,"column":1,"endLine":1557,"endColumn":32},
@@ -39352,7 +39352,7 @@ export const LIBRARIES = {
         }
       },
       "effectful?": {
-        params: ["node_$2577"],
+        params: ["node_$7533"],
         rest: null,
         constants: [new Cons(intern("const"), new Cons(intern("local"), new Cons(intern("global"), new Cons(intern("lambda"), null)))), new Cons(intern("const"), new Cons(intern("local"), new Cons(intern("global"), new Cons(intern("lambda"), null))))],
         span: {"filename":"emit.scm","line":1565,"column":1,"endLine":1566,"endColumn":56},
@@ -39409,7 +39409,7 @@ export const LIBRARIES = {
         }
       },
       "emit-closure!": {
-        params: ["form_$2578","lam_$2579"],
+        params: ["form_$7534","lam_$7535"],
         rest: null,
         constants: [intern("assign"), intern("assign")],
         span: {"filename":"emit.scm","line":1574,"column":1,"endLine":1581,"endColumn":18},
@@ -39729,7 +39729,7 @@ export const LIBRARIES = {
         }
       },
       "join-exprs": {
-        params: ["exprs_$2585","separator_$2586"],
+        params: ["exprs_$7541","separator_$7542"],
         rest: null,
         constants: [],
         span: {"filename":"emit.scm","line":1589,"column":1,"endLine":1592,"endColumn":77},
@@ -39793,7 +39793,7 @@ export const LIBRARIES = {
         }
       },
       "emit-assignment!": {
-        params: ["form_$2589","node_$2590"],
+        params: ["form_$7545","node_$7546"],
         rest: null,
         constants: [intern("assign"), intern("eval"), intern("eval"), intern("assign"), intern("eval"), intern("eval")],
         span: {"filename":"emit.scm","line":1600,"column":1,"endLine":1610,"endColumn":23},
@@ -40270,7 +40270,7 @@ export const LIBRARIES = {
         }
       },
       "emit-definition!": {
-        params: ["form_$2595","node_$2596"],
+        params: ["form_$7551","node_$7552"],
         rest: null,
         constants: [intern("assign"), intern("assign")],
         span: {"filename":"emit.scm","line":1620,"column":1,"endLine":1629,"endColumn":23},
@@ -40609,7 +40609,7 @@ export const LIBRARIES = {
         }
       },
       "emit-letrec-bindings!": {
-        params: ["form_$2600","node_$2601"],
+        params: ["form_$7556","node_$7557"],
         rest: null,
         constants: [intern("assign"), intern("assign"), intern("assign"), intern("assign")],
         span: {"filename":"emit.scm","line":1643,"column":1,"endLine":1657,"endColumn":36},
@@ -41094,7 +41094,7 @@ export const LIBRARIES = {
         }
       },
       "emit-value-if!": {
-        params: ["form_$2608","node_$2609"],
+        params: ["form_$7564","node_$7565"],
         rest: null,
         constants: [intern("assign"), intern("assign"), intern("if"), intern("if")],
         span: {"filename":"emit.scm","line":1666,"column":1,"endLine":1677,"endColumn":18},
@@ -41422,7 +41422,7 @@ export const LIBRARIES = {
         }
       },
       "emit-inline!": {
-        params: ["form_$2617","node_$2618"],
+        params: ["form_$7573","node_$7574"],
         rest: null,
         constants: [intern("assign"), new Cons(intern("<"), new Cons(intern(">"), new Cons(intern("<="), new Cons(intern(">="), new Cons(intern("="), null))))), intern("assign"), new Cons(intern("<"), new Cons(intern(">"), new Cons(intern("<="), new Cons(intern(">="), new Cons(intern("="), null)))))],
         span: {"filename":"emit.scm","line":1695,"column":1,"endLine":1713,"endColumn":40},
@@ -41834,7 +41834,7 @@ export const LIBRARIES = {
         }
       },
       "emit-guarded-inline!": {
-        params: ["form_$2627","node_$2628"],
+        params: ["form_$7583","node_$7584"],
         rest: null,
         constants: [intern("global"), intern("assign"), intern("global"), intern("assign")],
         span: {"filename":"emit.scm","line":1722,"column":1,"endLine":1751,"endColumn":27},
@@ -42732,10 +42732,10 @@ export const LIBRARIES = {
         }
       },
       "emit-folded-arithmetic!": {
-        params: ["form_$2642","node_$2643"],
+        params: ["form_$7598","node_$7599"],
         rest: null,
         constants: [new Cons(intern("+"), new Cons(intern("-"), new Cons(intern("*"), null))), intern("const"), intern("const"), intern("const"), intern("assign"), intern("assign"), new Cons(intern("partial"), null), intern("assign"), intern("assign"), new Cons(intern("partial"), null), intern("assign"), intern("assign"), intern("branch"), intern("goto"), intern("goto"), intern("if"), new Cons(intern("+"), new Cons(intern("-"), new Cons(intern("*"), null))), intern("branch"), intern("goto"), intern("goto"), intern("if")],
-        span: {"filename":"emit.scm","line":1778,"column":1,"endLine":1828,"endColumn":27},
+        span: {"filename":"emit.scm","line":1783,"column":1,"endLine":1834,"endColumn":27},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $gt = R.gt, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "cadr")).v;
@@ -42964,7 +42964,7 @@ export const LIBRARIES = {
             $t2 = ($t1 === false);
             if ($t2 !== false) {
               $t3 = (C20.v ?? G20());
-              if ($d > 0 && ($t4 = $t3?.[$RAW] ?? $t3)?.[$PRIM] !== undefined) { $stack.room = $d; return $t4("typeof ", op, " === 'number'"); } return $tailCall($t3, ["typeof ", op, " === 'number'"]);
+              if ($d > 0 && ($t4 = $t3?.[$RAW] ?? $t3)?.[$PRIM] !== undefined) { $stack.room = $d; return $t4("(typeof ", op, " === 'number' || ", op, " instanceof R.Flonum)"); } return $tailCall($t3, ["(typeof ", op, " === 'number' || ", op, " instanceof R.Flonum)"]);
             } else {
               return false;
             }
@@ -44273,10 +44273,10 @@ export const LIBRARIES = {
         }
       },
       "primitive-guard": {
-        params: ["u_$2678","g_$2679"],
+        params: ["u_$7634","g_$7635"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":1839,"column":1,"endLine":1842,"endColumn":71},
+        span: {"filename":"emit.scm","line":1845,"column":1,"endLine":1848,"endColumn":71},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "not")).v;
@@ -44390,10 +44390,10 @@ export const LIBRARIES = {
         }
       },
       "emit-repeatable!": {
-        params: ["form_$2681","node_$2682"],
+        params: ["form_$7637","node_$7638"],
         rest: null,
         constants: [intern("assign"), intern("assign")],
-        span: {"filename":"emit.scm","line":1851,"column":1,"endLine":1857,"endColumn":21},
+        span: {"filename":"emit.scm","line":1857,"column":1,"endLine":1863,"endColumn":21},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "emit-value!")).v;
@@ -44558,10 +44558,10 @@ export const LIBRARIES = {
         }
       },
       "emit-record-access!": {
-        params: ["form_$2685","node_$2686"],
+        params: ["form_$7641","node_$7642"],
         rest: null,
         constants: [intern("global"), intern("assign"), intern("assign"), intern("accessor"), intern("modifier"), intern("predicate"), intern("global"), intern("assign"), intern("assign"), intern("accessor"), intern("modifier"), intern("predicate"), {library: ["scheme","control"]}],
-        span: {"filename":"emit.scm","line":1901,"column":1,"endLine":1920,"endColumn":30},
+        span: {"filename":"emit.scm","line":1907,"column":1,"endLine":1926,"endColumn":30},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $numEq = R.numEq, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "cadr")).v;
@@ -45321,10 +45321,10 @@ export const LIBRARIES = {
         }
       },
       "record-arity": {
-        params: ["kind_$2697"],
+        params: ["kind_$7653"],
         rest: null,
         constants: [intern("accessor"), intern("predicate"), intern("modifier"), intern("accessor"), intern("predicate"), intern("modifier"), {library: ["scheme","control"]}],
-        span: {"filename":"emit.scm","line":1927,"column":1,"endLine":1931,"endColumn":52},
+        span: {"filename":"emit.scm","line":1933,"column":1,"endLine":1937,"endColumn":52},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "car")).v;
@@ -45421,10 +45421,10 @@ export const LIBRARIES = {
         }
       },
       "field-key": {
-        params: ["field_$2699"],
+        params: ["field_$7655"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":1944,"column":1,"endLine":1944,"endColumn":62},
+        span: {"filename":"emit.scm","line":1950,"column":1,"endLine":1950,"endColumn":62},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "js-string")).v;
@@ -45475,10 +45475,10 @@ export const LIBRARIES = {
         }
       },
       "record-read": {
-        params: ["form_$2700","callee_$2701","record_$2702","key_$2703"],
+        params: ["form_$7656","callee_$7657","record_$7658","key_$7659"],
         rest: null,
         constants: [intern("$READS"), intern("$RTYPE"), intern("$READS"), intern("$RTYPE")],
-        span: {"filename":"emit.scm","line":1954,"column":1,"endLine":1960,"endColumn":56},
+        span: {"filename":"emit.scm","line":1960,"column":1,"endLine":1966,"endColumn":56},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "scratch!")).v;
@@ -45606,10 +45606,10 @@ export const LIBRARIES = {
         }
       },
       "record-write": {
-        params: ["form_$2705","callee_$2706","record_$2707","value_$2708","key_$2709"],
+        params: ["form_$7661","callee_$7662","record_$7663","value_$7664","key_$7665"],
         rest: null,
         constants: [intern("$WRITES"), intern("$RTYPE"), intern("$WRITES"), intern("$RTYPE")],
-        span: {"filename":"emit.scm","line":1971,"column":1,"endLine":1977,"endColumn":64},
+        span: {"filename":"emit.scm","line":1977,"column":1,"endLine":1983,"endColumn":64},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "js")).v;
@@ -45713,10 +45713,10 @@ export const LIBRARIES = {
         }
       },
       "record-test": {
-        params: ["form_$2710","callee_$2711","value_$2712"],
+        params: ["form_$7666","callee_$7667","value_$7668"],
         rest: null,
         constants: [intern("$TESTS"), intern("$RTYPE"), intern("$TESTS"), intern("$RTYPE")],
-        span: {"filename":"emit.scm","line":1986,"column":1,"endLine":1989,"endColumn":52},
+        span: {"filename":"emit.scm","line":1992,"column":1,"endLine":1995,"endColumn":52},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "js")).v;
@@ -45796,10 +45796,10 @@ export const LIBRARIES = {
         }
       },
       "record-make": {
-        params: ["form_$2713","callee_$2714","operands_$2715","made_$2716"],
+        params: ["form_$7669","callee_$7670","operands_$7671","made_$7672"],
         rest: null,
         constants: [intern("$MAKES"), intern("$RTYPE"), intern("$MAKES"), intern("$RTYPE")],
-        span: {"filename":"emit.scm","line":2004,"column":1,"endLine":2021,"endColumn":76},
+        span: {"filename":"emit.scm","line":2010,"column":1,"endLine":2027,"endColumn":76},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "scratch!")).v;
@@ -46226,10 +46226,10 @@ export const LIBRARIES = {
         }
       },
       "lazy-rest": {
-        params: ["lam_$2726","plan_$2727"],
+        params: ["lam_$7682","plan_$7683"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":2052,"column":1,"endLine":2058,"endColumn":17},
+        span: {"filename":"emit.scm","line":2058,"column":1,"endLine":2064,"endColumn":17},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "lambda-rest")).v;
@@ -46456,10 +46456,10 @@ export const LIBRARIES = {
         }
       },
       "rest-list": {
-        params: ["form_$2730"],
+        params: ["form_$7686"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":2071,"column":1,"endLine":2073,"endColumn":86},
+        span: {"filename":"emit.scm","line":2077,"column":1,"endLine":2079,"endColumn":86},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "symbol->string")).v;
@@ -46583,10 +46583,10 @@ export const LIBRARIES = {
         }
       },
       "guarded-primitive": {
-        params: ["u_$2732","fn_$2733"],
+        params: ["u_$7688","fn_$7689"],
         rest: null,
         constants: [intern("global"), intern("global")],
-        span: {"filename":"emit.scm","line":2082,"column":1,"endLine":2085,"endColumn":66},
+        span: {"filename":"emit.scm","line":2088,"column":1,"endLine":2091,"endColumn":66},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "eq?")).v;
@@ -46710,10 +46710,10 @@ export const LIBRARIES = {
         }
       },
       "rest-tail": {
-        params: ["u_$2734","node_$2735","rest_$2736"],
+        params: ["u_$7690","node_$7691","rest_$7692"],
         rest: null,
         constants: [intern("local"), intern("call"), intern("cdr"), intern("local"), intern("call"), intern("cdr"), {library: ["scheme","control"]}],
-        span: {"filename":"emit.scm","line":2096,"column":1,"endLine":2103,"endColumn":16},
+        span: {"filename":"emit.scm","line":2102,"column":1,"endLine":2109,"endColumn":16},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $numEq = R.numEq, $stack = R.stack, $flush = R.flush, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "car")).v;
@@ -46995,10 +46995,10 @@ export const LIBRARIES = {
         }
       },
       "emit-rest-view!": {
-        params: ["form_$2739","node_$2740"],
+        params: ["form_$7695","node_$7696"],
         rest: null,
         constants: [new Cons(intern("null?"), new Cons(intern("pair?"), new Cons(intern("car"), null))), intern("assign"), new Cons(intern("null?"), new Cons(intern("pair?"), new Cons(intern("car"), null))), intern("assign")],
-        span: {"filename":"emit.scm","line":2113,"column":1,"endLine":2129,"endColumn":48},
+        span: {"filename":"emit.scm","line":2119,"column":1,"endLine":2135,"endColumn":48},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $numEq = R.numEq, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "form-lazy-rest")).v;
@@ -47411,10 +47411,10 @@ export const LIBRARIES = {
         }
       },
       "rest-view": {
-        params: ["form_$2747","op_$2748","op-global_$2749","cdrs_$2750"],
+        params: ["form_$7703","op_$7704","op-global_$7705","cdrs_$7706"],
         rest: null,
         constants: [intern("null?"), intern("pair?"), intern("null?"), intern("pair?"), {library: ["scheme","control"]}],
-        span: {"filename":"emit.scm","line":2140,"column":1,"endLine":2158,"endColumn":73},
+        span: {"filename":"emit.scm","line":2146,"column":1,"endLine":2164,"endColumn":73},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "form-unit")).v;
@@ -48057,10 +48057,10 @@ export const LIBRARIES = {
         }
       },
       "emit-call!": {
-        params: ["form_$2763","node_$2764"],
+        params: ["form_$7719","node_$7720"],
         rest: null,
         constants: [intern("assign"), intern("raw"), intern("$notProc"), intern("assign"), intern("$RAW"), intern("call"), intern("text"), intern("$stack"), intern("assign"), intern("$PRIM"), intern("$foreign"), intern("raw"), intern("$TailCall"), intern("$stack"), intern("$step"), intern("assign"), intern("raw"), intern("$notProc"), intern("assign"), intern("$RAW"), intern("call"), intern("text"), intern("$stack"), intern("assign"), intern("$PRIM"), intern("$foreign"), intern("raw"), intern("$TailCall"), intern("$stack"), intern("$step")],
-        span: {"filename":"emit.scm","line":2193,"column":1,"endLine":2221,"endColumn":18},
+        span: {"filename":"emit.scm","line":2199,"column":1,"endLine":2227,"endColumn":18},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $WRITES = R.RECORD_WRITES, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "emit-operands!")).v;
@@ -48978,10 +48978,10 @@ export const LIBRARIES = {
         }
       },
       "emit-capture!": {
-        params: ["form_$2772","node_$2773"],
+        params: ["form_$7728","node_$7729"],
         rest: null,
         constants: [intern("eval"), intern("spill"), intern("return"), intern("$UNWIND"), intern("assign"), intern("eval"), intern("spill"), intern("return"), intern("$UNWIND"), intern("assign")],
-        span: {"filename":"emit.scm","line":2230,"column":1,"endLine":2242,"endColumn":18},
+        span: {"filename":"emit.scm","line":2236,"column":1,"endLine":2248,"endColumn":18},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "emit-value!")).v;
@@ -49477,10 +49477,10 @@ export const LIBRARIES = {
         }
       },
       "suspension": {
-        params: ["form_$2777","node_$2778","result_$2779","resumed_$2780"],
+        params: ["form_$7733","node_$7734","result_$7735","resumed_$7736"],
         rest: null,
         constants: [intern("suspend"), intern("suspend")],
-        span: {"filename":"emit.scm","line":2260,"column":1,"endLine":2263,"endColumn":42},
+        span: {"filename":"emit.scm","line":2266,"column":1,"endLine":2269,"endColumn":42},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $add = R.add, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $WRITES = R.RECORD_WRITES, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "+")).v;
@@ -49557,10 +49557,10 @@ export const LIBRARIES = {
         }
       },
       "emit-statement!": {
-        params: ["form_$2782","node_$2783"],
+        params: ["form_$7738","node_$7739"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":2277,"column":1,"endLine":2278,"endColumn":75},
+        span: {"filename":"emit.scm","line":2283,"column":1,"endLine":2284,"endColumn":75},
         make: (R, E, K) => {
         const $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "with-node-placed")).v;
@@ -49602,10 +49602,10 @@ export const LIBRARIES = {
         }
       },
       "emit-statement-of!": {
-        params: ["form_$2784","node_$2785"],
+        params: ["form_$7740","node_$7741"],
         rest: null,
         constants: [intern("eval"), intern("if"), intern("seq"), intern("let"), intern("letrec"), intern("call"), intern("eval"), intern("if"), intern("seq"), intern("let"), intern("letrec"), intern("call"), {library: ["scheme","control"]}],
-        span: {"filename":"emit.scm","line":2286,"column":1,"endLine":2311,"endColumn":62},
+        span: {"filename":"emit.scm","line":2292,"column":1,"endLine":2317,"endColumn":62},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "not")).v;
@@ -50382,10 +50382,10 @@ export const LIBRARIES = {
         }
       },
       "emit-return!": {
-        params: ["form_$2789","value_$2790"],
+        params: ["form_$7745","value_$7746"],
         rest: null,
         constants: [intern("assign"), intern("return"), intern("assign"), intern("return")],
-        span: {"filename":"emit.scm","line":2321,"column":1,"endLine":2326,"endColumn":45},
+        span: {"filename":"emit.scm","line":2327,"column":1,"endLine":2332,"endColumn":45},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "form-exit")).v;
@@ -50527,10 +50527,10 @@ export const LIBRARIES = {
         }
       },
       "node-tail?": {
-        params: ["node_$2792"],
+        params: ["node_$7748"],
         rest: null,
         constants: [intern("const"), intern("local"), intern("global"), intern("capture"), intern("call"), intern("set"), intern("define"), intern("if"), intern("seq"), intern("lambda"), intern("let"), intern("letrec"), intern("const"), intern("local"), intern("global"), intern("capture"), intern("call"), intern("set"), intern("define"), intern("if"), intern("seq"), intern("lambda"), intern("let"), intern("letrec"), {library: ["scheme","control"]}],
-        span: {"filename":"emit.scm","line":2334,"column":1,"endLine":2344,"endColumn":16},
+        span: {"filename":"emit.scm","line":2340,"column":1,"endLine":2350,"endColumn":16},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "car")).v;
@@ -50798,10 +50798,10 @@ export const LIBRARIES = {
         }
       },
       "letrec-inline?": {
-        params: ["node_$2794"],
+        params: ["node_$7750"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":2352,"column":1,"endLine":2352,"endColumn":58},
+        span: {"filename":"emit.scm","line":2358,"column":1,"endLine":2358,"endColumn":58},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "eq?")).v;
@@ -50850,10 +50850,10 @@ export const LIBRARIES = {
         }
       },
       "letrec-placed?": {
-        params: ["node_$2795"],
+        params: ["node_$7751"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":2361,"column":1,"endLine":2361,"endColumn":58},
+        span: {"filename":"emit.scm","line":2367,"column":1,"endLine":2367,"endColumn":58},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "list-ref")).v;
@@ -50907,10 +50907,10 @@ export const LIBRARIES = {
         }
       },
       "emit-tail-if!": {
-        params: ["form_$2796","node_$2797"],
+        params: ["form_$7752","node_$7753"],
         rest: null,
         constants: [intern("if"), intern("if")],
-        span: {"filename":"emit.scm","line":2370,"column":1,"endLine":2374,"endColumn":46},
+        span: {"filename":"emit.scm","line":2376,"column":1,"endLine":2380,"endColumn":46},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "emit-value!")).v;
@@ -51144,10 +51144,10 @@ export const LIBRARIES = {
         }
       },
       "emit-tail-call!": {
-        params: ["form_$2801","node_$2802"],
+        params: ["form_$7757","node_$7758"],
         rest: null,
         constants: [intern("local"), intern("local"), intern("guarded"), intern("local"), intern("local"), intern("guarded")],
-        span: {"filename":"emit.scm","line":2391,"column":1,"endLine":2424,"endColumn":55},
+        span: {"filename":"emit.scm","line":2397,"column":1,"endLine":2430,"endColumn":55},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $numEq = R.numEq, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $WRITES = R.RECORD_WRITES, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "emit-inline!")).v;
@@ -51817,10 +51817,10 @@ export const LIBRARIES = {
         }
       },
       "emit-transfer!": {
-        params: ["form_$2813","fn_$2814","args_$2815"],
+        params: ["form_$7769","fn_$7770","args_$7771"],
         rest: null,
         constants: [intern("tail"), intern("assign"), intern("tail"), intern("tail"), intern("assign"), intern("tail")],
-        span: {"filename":"emit.scm","line":2464,"column":1,"endLine":2469,"endColumn":60},
+        span: {"filename":"emit.scm","line":2470,"column":1,"endLine":2475,"endColumn":60},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $WRITES = R.RECORD_WRITES, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "not")).v;
@@ -52080,10 +52080,10 @@ export const LIBRARIES = {
         }
       },
       "procedure-name": {
-        params: ["form_$2818"],
+        params: ["form_$7774"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":2476,"column":1,"endLine":2480,"endColumn":16},
+        span: {"filename":"emit.scm","line":2482,"column":1,"endLine":2486,"endColumn":16},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $sub = R.sub, $gt = R.gt, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "form-name")).v;
@@ -52247,10 +52247,10 @@ export const LIBRARIES = {
         }
       },
       "procedure-value-name": {
-        params: ["form_$2821"],
+        params: ["form_$7777"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":2493,"column":1,"endLine":2496,"endColumn":30},
+        span: {"filename":"emit.scm","line":2499,"column":1,"endLine":2502,"endColumn":30},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "string=?")).v;
@@ -52338,10 +52338,10 @@ export const LIBRARIES = {
         }
       },
       "self-loop-test": {
-        params: ["form_$2822","fn_$2823"],
+        params: ["form_$7778","fn_$7779"],
         rest: null,
         constants: [intern("$RAW"), intern("$RAW")],
-        span: {"filename":"emit.scm","line":2520,"column":1,"endLine":2528,"endColumn":16},
+        span: {"filename":"emit.scm","line":2526,"column":1,"endLine":2534,"endColumn":16},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "entry-way-back-cell")).v;
@@ -52559,10 +52559,10 @@ export const LIBRARIES = {
         }
       },
       "entry-way-back-cell": {
-        params: ["form_$2826"],
+        params: ["form_$7782"],
         rest: null,
         constants: [intern("fallback"), intern("$fb"), intern("$dbg"), intern("fallback"), intern("$fb"), intern("$dbg")],
-        span: {"filename":"emit.scm","line":2539,"column":1,"endLine":2543,"endColumn":23},
+        span: {"filename":"emit.scm","line":2545,"column":1,"endLine":2549,"endColumn":23},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "unit-ways-back?")).v;
@@ -52662,10 +52662,10 @@ export const LIBRARIES = {
         }
       },
       "loop-target": {
-        params: ["form_$2828","node_$2829"],
+        params: ["form_$7784","node_$7785"],
         rest: null,
         constants: [intern("local"), intern("assign"), intern("assign"), intern("goto"), intern("continue"), intern("local"), intern("goto"), intern("continue")],
-        span: {"filename":"emit.scm","line":2578,"column":1,"endLine":2595,"endColumn":72},
+        span: {"filename":"emit.scm","line":2584,"column":1,"endLine":2601,"endColumn":72},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $MAKES = R.RECORD_MAKES, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "eq?")).v;
@@ -53101,10 +53101,10 @@ export const LIBRARIES = {
         }
       },
       "loop-back!": {
-        params: ["form_$2836","args_$2837","target_$2838"],
+        params: ["form_$7792","args_$7793","target_$7794"],
         rest: null,
         constants: [intern("assign"), intern("assign")],
-        span: {"filename":"emit.scm","line":2609,"column":1,"endLine":2623,"endColumn":84},
+        span: {"filename":"emit.scm","line":2615,"column":1,"endLine":2629,"endColumn":84},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "null?")).v;
@@ -53537,10 +53537,10 @@ export const LIBRARIES = {
         }
       },
       "call-loop": {
-        params: ["node_$2847"],
+        params: ["node_$7803"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":2631,"column":1,"endLine":2633,"endColumn":36},
+        span: {"filename":"emit.scm","line":2637,"column":1,"endLine":2639,"endColumn":36},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "cddddr")).v;
@@ -53602,10 +53602,10 @@ export const LIBRARIES = {
         }
       },
       "call-span": {
-        params: ["node_$2849"],
+        params: ["node_$7805"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":2641,"column":1,"endLine":2643,"endColumn":56},
+        span: {"filename":"emit.scm","line":2647,"column":1,"endLine":2649,"endColumn":56},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "cddddr")).v;
@@ -53680,10 +53680,10 @@ export const LIBRARIES = {
         }
       },
       "emit-inline-loop!": {
-        params: ["form_$2851","node_$2852","result_$2853"],
+        params: ["form_$7807","node_$7808","result_$7809"],
         rest: null,
         constants: [intern("assign"), intern("assign"), intern("assign"), intern("assign"), intern("close"), intern("close")],
-        span: {"filename":"emit.scm","line":2667,"column":1,"endLine":2709,"endColumn":51},
+        span: {"filename":"emit.scm","line":2673,"column":1,"endLine":2715,"endColumn":51},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $WRITES = R.RECORD_WRITES, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "car")).v;
@@ -54946,10 +54946,10 @@ export const LIBRARIES = {
         }
       },
       "enter-inline-loop!": {
-        params: ["form_$2871","name_$2872","params_$2873","join_$2874"],
+        params: ["form_$7827","name_$7828","params_$7829","join_$7830"],
         rest: null,
         constants: [intern("assign"), intern("assign"), intern("goto"), intern("goto"), intern("goto"), intern("open-loop"), intern("continue"), intern("break"), intern("goto"), intern("goto"), intern("goto"), intern("open-loop"), intern("continue"), intern("break")],
-        span: {"filename":"emit.scm","line":2725,"column":1,"endLine":2737,"endColumn":43},
+        span: {"filename":"emit.scm","line":2731,"column":1,"endLine":2743,"endColumn":43},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $add = R.add, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $WRITES = R.RECORD_WRITES, $MAKES = R.RECORD_MAKES, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "list")).v;
@@ -55376,10 +55376,10 @@ export const LIBRARIES = {
         }
       },
       "double-arithmetic?": {
-        params: ["name_$2880"],
+        params: ["name_$7836"],
         rest: null,
         constants: [new Cons(intern("+"), new Cons(intern("-"), new Cons(intern("*"), null))), new Cons(intern("+"), new Cons(intern("-"), new Cons(intern("*"), null)))],
-        span: {"filename":"emit.scm","line":2791,"column":1,"endLine":2792,"endColumn":33},
+        span: {"filename":"emit.scm","line":2797,"column":1,"endLine":2798,"endColumn":33},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "memq")).v;
@@ -55433,10 +55433,10 @@ export const LIBRARIES = {
         }
       },
       "operator-text": {
-        params: ["name_$2881"],
+        params: ["name_$7837"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":2799,"column":1,"endLine":2800,"endColumn":38},
+        span: {"filename":"emit.scm","line":2805,"column":1,"endLine":2806,"endColumn":38},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "cdr")).v;
@@ -55486,10 +55486,10 @@ export const LIBRARIES = {
         }
       },
       "inlined-operator": {
-        params: ["form_$2882","node_$2883"],
+        params: ["form_$7838","node_$7839"],
         rest: null,
         constants: [intern("global"), intern("global")],
-        span: {"filename":"emit.scm","line":2810,"column":1,"endLine":2816,"endColumn":63},
+        span: {"filename":"emit.scm","line":2816,"column":1,"endLine":2822,"endColumn":63},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "cadr")).v;
@@ -55710,10 +55710,10 @@ export const LIBRARIES = {
         }
       },
       "double-node?": {
-        params: ["form_$2887","node_$2888","doubles_$2889"],
+        params: ["form_$7843","node_$7844","doubles_$7845"],
         rest: null,
         constants: [intern("const"), intern("local"), intern("call"), intern("const"), intern("local"), intern("call"), {library: ["scheme","control"]}],
-        span: {"filename":"emit.scm","line":2828,"column":1,"endLine":2838,"endColumn":16},
+        span: {"filename":"emit.scm","line":2834,"column":1,"endLine":2844,"endColumn":16},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $numEq = R.numEq, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "car")).v;
@@ -56164,10 +56164,10 @@ export const LIBRARIES = {
         }
       },
       "real-operand?": {
-        params: ["form_$2895","node_$2896","doubles_$2897"],
+        params: ["form_$7851","node_$7852","doubles_$7853"],
         rest: null,
         constants: [intern("const"), intern("local"), intern("const"), intern("local")],
-        span: {"filename":"emit.scm","line":2850,"column":1,"endLine":2853,"endColumn":78},
+        span: {"filename":"emit.scm","line":2856,"column":1,"endLine":2859,"endColumn":78},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "double-node?")).v;
@@ -56359,10 +56359,10 @@ export const LIBRARIES = {
         }
       },
       "emit-double": {
-        params: ["form_$2900","node_$2901"],
+        params: ["form_$7856","node_$7857"],
         rest: null,
         constants: [intern("const"), intern("local"), intern("const"), intern("local"), {library: ["scheme","control"]}],
-        span: {"filename":"emit.scm","line":2863,"column":1,"endLine":2871,"endColumn":51},
+        span: {"filename":"emit.scm","line":2869,"column":1,"endLine":2877,"endColumn":51},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "car")).v;
@@ -56731,10 +56731,10 @@ export const LIBRARIES = {
         }
       },
       "double-let?": {
-        params: ["form_$2905","node_$2906"],
+        params: ["form_$7861","node_$7862"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":2880,"column":1,"endLine":2882,"endColumn":62},
+        span: {"filename":"emit.scm","line":2886,"column":1,"endLine":2888,"endColumn":62},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "pair?")).v;
@@ -56805,10 +56805,10 @@ export const LIBRARIES = {
         }
       },
       "with-double": {
-        params: ["form_$2907","name_$2908","init_$2909","thunk_$2910"],
+        params: ["form_$7863","name_$7864","init_$7865","thunk_$7866"],
         rest: null,
         constants: [intern("assign"), intern("assign")],
-        span: {"filename":"emit.scm","line":2894,"column":1,"endLine":2904,"endColumn":19},
+        span: {"filename":"emit.scm","line":2900,"column":1,"endLine":2910,"endColumn":19},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $WRITES = R.RECORD_WRITES, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "copy-variable!")).v;
@@ -57010,10 +57010,10 @@ export const LIBRARIES = {
         }
       },
       "emit-double-inline": {
-        params: ["form_$2915","node_$2916"],
+        params: ["form_$7871","node_$7872"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":2914,"column":1,"endLine":2927,"endColumn":23},
+        span: {"filename":"emit.scm","line":2920,"column":1,"endLine":2933,"endColumn":23},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $numEq = R.numEq, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "form-doubles")).v;
@@ -57581,10 +57581,10 @@ export const LIBRARIES = {
         }
       },
       "small-integer?": {
-        params: ["value_$2923"],
+        params: ["value_$7879"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":2943,"column":1,"endLine":2944,"endColumn":66},
+        span: {"filename":"emit.scm","line":2949,"column":1,"endLine":2950,"endColumn":66},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "exact-integer?")).v;
@@ -57641,10 +57641,10 @@ export const LIBRARIES = {
         }
       },
       "small-depth": {
-        params: ["form_$2924","node_$2925","smalls_$2926"],
+        params: ["form_$7880","node_$7881","smalls_$7882"],
         rest: null,
         constants: [intern("local"), intern("const"), intern("call"), new Cons(intern("+"), new Cons(intern("-"), null)), intern("local"), intern("const"), intern("call"), new Cons(intern("+"), new Cons(intern("-"), null)), {library: ["scheme","control"]}],
-        span: {"filename":"emit.scm","line":2956,"column":1,"endLine":2968,"endColumn":16},
+        span: {"filename":"emit.scm","line":2962,"column":1,"endLine":2974,"endColumn":16},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $add = R.add, $lt = R.lt, $numEq = R.numEq, $stack = R.stack, $flush = R.flush, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "car")).v;
@@ -58078,10 +58078,10 @@ export const LIBRARIES = {
         }
       },
       "emit-small": {
-        params: ["form_$2932","node_$2933"],
+        params: ["form_$7888","node_$7889"],
         rest: null,
         constants: [intern("const"), intern("local"), intern("const"), intern("local"), {library: ["scheme","control"]}],
-        span: {"filename":"emit.scm","line":2977,"column":1,"endLine":2984,"endColumn":50},
+        span: {"filename":"emit.scm","line":2983,"column":1,"endLine":2990,"endColumn":50},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "car")).v;
@@ -58365,10 +58365,10 @@ export const LIBRARIES = {
         }
       },
       "small-operation": {
-        params: ["form_$2936","node_$2937","smalls_$2938"],
+        params: ["form_$7892","node_$7893","smalls_$7894"],
         rest: null,
         constants: [intern("*"), new Cons(intern("+"), new Cons(intern("-"), null)), intern("*"), new Cons(intern("+"), new Cons(intern("-"), null))],
-        span: {"filename":"emit.scm","line":2995,"column":1,"endLine":3005,"endColumn":15},
+        span: {"filename":"emit.scm","line":3001,"column":1,"endLine":3011,"endColumn":15},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $numEq = R.numEq, $stack = R.stack, $flush = R.flush, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "caddr")).v;
@@ -58697,10 +58697,10 @@ export const LIBRARIES = {
         }
       },
       "emit-small-inline": {
-        params: ["form_$2942","node_$2943"],
+        params: ["form_$7898","node_$7899"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":3014,"column":1,"endLine":3018,"endColumn":114},
+        span: {"filename":"emit.scm","line":3020,"column":1,"endLine":3024,"endColumn":114},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "small-operation")).v;
@@ -58882,10 +58882,10 @@ export const LIBRARIES = {
         }
       },
       "small-loop-variables": {
-        params: ["form_$2946","params_$2947","entries_$2948","body_$2949","doubles_$2950"],
+        params: ["form_$7902","params_$7903","entries_$7904","body_$7905","doubles_$7906"],
         rest: null,
         constants: [intern("const"), intern("const")],
-        span: {"filename":"emit.scm","line":3040,"column":1,"endLine":3053,"endColumn":15},
+        span: {"filename":"emit.scm","line":3046,"column":1,"endLine":3059,"endColumn":15},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "not")).v;
@@ -59321,10 +59321,10 @@ export const LIBRARIES = {
         }
       },
       "other-arithmetic?": {
-        params: ["form_$2961","node_$2962","smalls_$2963"],
+        params: ["form_$7917","node_$7918","smalls_$7919"],
         rest: null,
         constants: [intern("if"), intern("seq"), intern("let"), intern("call"), intern("if"), intern("seq"), intern("let"), intern("call"), {library: ["scheme","control"]}],
-        span: {"filename":"emit.scm","line":3064,"column":1,"endLine":3073,"endColumn":19},
+        span: {"filename":"emit.scm","line":3070,"column":1,"endLine":3079,"endColumn":19},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "car")).v;
@@ -59774,10 +59774,10 @@ export const LIBRARIES = {
         }
       },
       "small-operand-locals": {
-        params: ["form_$2970","node_$2971","bound_$2972"],
+        params: ["form_$7926","node_$7927","bound_$7928"],
         rest: null,
         constants: [intern("if"), intern("seq"), intern("let"), intern("call"), intern("*"), intern("local"), intern("local"), intern("if"), intern("seq"), intern("let"), intern("call"), intern("*"), {library: ["scheme","control"]}],
-        span: {"filename":"emit.scm","line":3085,"column":1,"endLine":3101,"endColumn":23},
+        span: {"filename":"emit.scm","line":3091,"column":1,"endLine":3107,"endColumn":23},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "delete-duplicates")).v;
@@ -60431,10 +60431,10 @@ export const LIBRARIES = {
         }
       },
       "small-operands": {
-        params: ["form_$2983","node_$2984","smalls_$2985"],
+        params: ["form_$7939","node_$7940","smalls_$7941"],
         rest: null,
         constants: [intern("if"), intern("seq"), intern("let"), intern("call"), intern("local"), intern("if"), intern("seq"), intern("let"), intern("call"), {library: ["scheme","control"]}],
-        span: {"filename":"emit.scm","line":3111,"column":1,"endLine":3121,"endColumn":20},
+        span: {"filename":"emit.scm","line":3117,"column":1,"endLine":3127,"endColumn":20},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "car")).v;
@@ -60862,10 +60862,10 @@ export const LIBRARIES = {
         }
       },
       "small-fixed-point": {
-        params: ["form_$2990","params_$2991","body_$2992","candidates_$2993"],
+        params: ["form_$7946","params_$7947","body_$7948","candidates_$7949"],
         rest: null,
         constants: [intern("if"), intern("seq"), intern("let"), intern("call"), intern("if"), intern("seq"), intern("let"), intern("call"), {library: ["scheme","control"]}],
-        span: {"filename":"emit.scm","line":3138,"column":1,"endLine":3162,"endColumn":22},
+        span: {"filename":"emit.scm","line":3144,"column":1,"endLine":3168,"endColumn":22},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $numEq = R.numEq, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "small-operands")).v;
@@ -61669,10 +61669,10 @@ export const LIBRARIES = {
         }
       },
       "inexact-constant?": {
-        params: ["node_$3006"],
+        params: ["node_$7962"],
         rest: null,
         constants: [intern("const"), intern("if"), intern("seq"), intern("let"), intern("call"), intern("const"), intern("if"), intern("seq"), intern("let"), intern("call"), {library: ["scheme","control"]}],
-        span: {"filename":"emit.scm","line":3172,"column":1,"endLine":3179,"endColumn":16},
+        span: {"filename":"emit.scm","line":3178,"column":1,"endLine":3185,"endColumn":16},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "car")).v;
@@ -62023,10 +62023,10 @@ export const LIBRARIES = {
         }
       },
       "pure-loop-body?": {
-        params: ["form_$3010","node_$3011","name_$3012"],
+        params: ["form_$7966","node_$7967","name_$7968"],
         rest: null,
         constants: [intern("const"), intern("local"), intern("global"), intern("if"), intern("seq"), intern("let"), intern("call"), intern("local"), intern("const"), intern("local"), intern("global"), intern("if"), intern("seq"), intern("let"), intern("call"), intern("local"), {library: ["scheme","control"]}],
-        span: {"filename":"emit.scm","line":3189,"column":1,"endLine":3202,"endColumn":16},
+        span: {"filename":"emit.scm","line":3195,"column":1,"endLine":3208,"endColumn":16},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "pure-loop-body?")).v;
@@ -62508,10 +62508,10 @@ export const LIBRARIES = {
         }
       },
       "double-loop-variables": {
-        params: ["form_$3015","params_$3016","entries_$3017","body_$3018"],
+        params: ["form_$7971","params_$7972","entries_$7973","body_$7974"],
         rest: null,
         constants: [intern("const"), intern("const")],
-        span: {"filename":"emit.scm","line":3218,"column":1,"endLine":3240,"endColumn":28},
+        span: {"filename":"emit.scm","line":3224,"column":1,"endLine":3246,"endColumn":28},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "filter")).v;
@@ -63048,10 +63048,10 @@ export const LIBRARIES = {
         }
       },
       "double-fixed-point": {
-        params: ["form_$3032","params_$3033","body_$3034","candidates_$3035"],
+        params: ["form_$7988","params_$7989","body_$7990","candidates_$7991"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":3252,"column":1,"endLine":3257,"endColumn":94},
+        span: {"filename":"emit.scm","line":3258,"column":1,"endLine":3263,"endColumn":94},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "loop-back-failures")).v;
@@ -63186,10 +63186,10 @@ export const LIBRARIES = {
         }
       },
       "operand-locals": {
-        params: ["form_$3038","node_$3039","bound_$3040"],
+        params: ["form_$7994","node_$7995","bound_$7996"],
         rest: null,
         constants: [intern("if"), intern("seq"), intern("let"), intern("call"), intern("local"), intern("local"), intern("if"), intern("seq"), intern("let"), intern("call"), {library: ["scheme","control"]}],
-        span: {"filename":"emit.scm","line":3267,"column":1,"endLine":3283,"endColumn":23},
+        span: {"filename":"emit.scm","line":3273,"column":1,"endLine":3289,"endColumn":23},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "delete-duplicates")).v;
@@ -63825,10 +63825,10 @@ export const LIBRARIES = {
         }
       },
       "double-partners": {
-        params: ["form_$3051","params_$3052","body_$3053","doubles_$3054","smalls_$3055"],
+        params: ["form_$8007","params_$8008","body_$8009","doubles_$8010","smalls_$8011"],
         rest: null,
         constants: [intern("if"), intern("seq"), intern("let"), intern("call"), intern("local"), intern("local"), intern("if"), intern("seq"), intern("let"), intern("call"), {library: ["scheme","control"]}],
-        span: {"filename":"emit.scm","line":3305,"column":1,"endLine":3331,"endColumn":23},
+        span: {"filename":"emit.scm","line":3311,"column":1,"endLine":3337,"endColumn":23},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $numEq = R.numEq, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "delete-duplicates")).v;
@@ -64802,10 +64802,10 @@ export const LIBRARIES = {
         }
       },
       "loop-back-failures": {
-        params: ["form_$3071","params_$3072","candidates_$3073","node_$3074"],
+        params: ["form_$8027","params_$8028","candidates_$8029","node_$8030"],
         rest: null,
         constants: [intern("if"), intern("seq"), intern("let"), intern("call"), intern("if"), intern("seq"), intern("let"), intern("call"), {library: ["scheme","control"]}],
-        span: {"filename":"emit.scm","line":3343,"column":1,"endLine":3362,"endColumn":20},
+        span: {"filename":"emit.scm","line":3349,"column":1,"endLine":3368,"endColumn":20},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $numEq = R.numEq, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "car")).v;
@@ -65450,10 +65450,10 @@ export const LIBRARIES = {
         }
       },
       "operator-indices": {
-        params: ["form_$3085","node_$3086"],
+        params: ["form_$8041","node_$8042"],
         rest: null,
         constants: [intern("if"), intern("seq"), intern("let"), intern("call"), intern("if"), intern("seq"), intern("let"), intern("call"), {library: ["scheme","control"]}],
-        span: {"filename":"emit.scm","line":3372,"column":1,"endLine":3384,"endColumn":17},
+        span: {"filename":"emit.scm","line":3378,"column":1,"endLine":3390,"endColumn":17},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "car")).v;
@@ -66083,10 +66083,10 @@ export const LIBRARIES = {
         }
       },
       "emit-loop-copy!": {
-        params: ["form_$3092","name_$3093","params_$3094","doubles_$3095","smalls_$3096","reals_$3097","body_$3098"],
+        params: ["form_$8048","name_$8049","params_$8050","doubles_$8051","smalls_$8052","reals_$8053","body_$8054"],
         rest: null,
         constants: [intern("assign"), intern("assign"), intern("continue"), intern("continue"), intern("assign"), intern("assign"), intern("assign"), intern("assign"), intern("assign"), intern("assign"), intern("open-block"), intern("open-loop"), intern("guarded"), intern("break"), intern("close"), intern("close"), intern("assign"), intern("assign"), intern("assign"), intern("assign"), intern("if"), intern("open-block"), intern("open-loop"), intern("guarded"), intern("break"), intern("close"), intern("close"), intern("if")],
-        span: {"filename":"emit.scm","line":3425,"column":1,"endLine":3532,"endColumn":47},
+        span: {"filename":"emit.scm","line":3431,"column":1,"endLine":3538,"endColumn":47},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $add = R.add, $gt = R.gt, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $WRITES = R.RECORD_WRITES, $MAKES = R.RECORD_MAKES, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "map")).v;
@@ -68443,10 +68443,10 @@ export const LIBRARIES = {
         }
       },
       "return-count": {
-        params: ["statements_$3138"],
+        params: ["statements_$8094"],
         rest: null,
         constants: [intern("return"), intern("if"), intern("guarded"), intern("return"), intern("if"), intern("guarded"), {library: ["scheme","control"]}],
-        span: {"filename":"emit.scm","line":3540,"column":1,"endLine":3548,"endColumn":21},
+        span: {"filename":"emit.scm","line":3546,"column":1,"endLine":3554,"endColumn":21},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $add = R.add, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "fold")).v;
@@ -68676,10 +68676,10 @@ export const LIBRARIES = {
         }
       },
       "deferred-exits": {
-        params: ["statements_$3142","label_$3143","note_$3144"],
+        params: ["statements_$8098","label_$8099","note_$8100"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":3562,"column":1,"endLine":3564,"endColumn":42},
+        span: {"filename":"emit.scm","line":3568,"column":1,"endLine":3570,"endColumn":42},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "deferred-exits-in")).v;
@@ -68815,10 +68815,10 @@ export const LIBRARIES = {
         }
       },
       "deferred-exits-in": {
-        params: ["statements_$3147","label_$3148","note_$3149","found_$3150"],
+        params: ["statements_$8103","label_$8104","note_$8105","found_$8106"],
         rest: null,
         constants: [intern("return"), intern("break"), intern("break"), intern("if"), intern("if"), intern("if"), intern("guarded"), intern("guarded"), intern("guarded"), intern("return"), intern("break"), intern("break"), intern("if"), intern("guarded"), {library: ["scheme","control"]}],
-        span: {"filename":"emit.scm","line":3575,"column":1,"endLine":3600,"endColumn":61},
+        span: {"filename":"emit.scm","line":3581,"column":1,"endLine":3606,"endColumn":61},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "null?")).v;
@@ -69618,10 +69618,10 @@ export const LIBRARIES = {
         }
       },
       "exit-statements": {
-        params: ["note_$3163","returns_$3164"],
+        params: ["note_$8119","returns_$8120"],
         rest: null,
         constants: [intern("guarded"), intern("guarded")],
-        span: {"filename":"emit.scm","line":3610,"column":1,"endLine":3615,"endColumn":56},
+        span: {"filename":"emit.scm","line":3616,"column":1,"endLine":3621,"endColumn":56},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $add = R.add, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "null?")).v;
@@ -69816,10 +69816,10 @@ export const LIBRARIES = {
         }
       },
       "with-span-of": {
-        params: ["old_$3168","new_$3169"],
+        params: ["old_$8124","new_$8125"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":3623,"column":1,"endLine":3628,"endColumn":10},
+        span: {"filename":"emit.scm","line":3629,"column":1,"endLine":3634,"endColumn":10},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "statement-span")).v;
@@ -69960,10 +69960,10 @@ export const LIBRARIES = {
         }
       },
       "new-block!": {
-        params: ["form_$3172"],
+        params: ["form_$8128"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":3639,"column":1,"endLine":3642,"endColumn":8},
+        span: {"filename":"emit.scm","line":3645,"column":1,"endLine":3648,"endColumn":8},
         make: (R, E, K) => {
         const $add = R.add, $READS = R.RECORD_READS, $WRITES = R.RECORD_WRITES, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "form-block-count")).v;
@@ -70003,10 +70003,10 @@ export const LIBRARIES = {
         }
       },
       "switch-to!": {
-        params: ["form_$3174","n_$3175"],
+        params: ["form_$8130","n_$8131"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":3651,"column":1,"endLine":3655,"endColumn":28},
+        span: {"filename":"emit.scm","line":3657,"column":1,"endLine":3661,"endColumn":28},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $WRITES = R.RECORD_WRITES, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "set-form-blocks!")).v;
@@ -70093,10 +70093,10 @@ export const LIBRARIES = {
         }
       },
       "note-resume-site!": {
-        params: ["form_$3176","node_$3177","block_$3178"],
+        params: ["form_$8132","node_$8133","block_$8134"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":3665,"column":1,"endLine":3666,"endColumn":69},
+        span: {"filename":"emit.scm","line":3671,"column":1,"endLine":3672,"endColumn":69},
         make: (R, E, K) => {
         const $READS = R.RECORD_READS, $WRITES = R.RECORD_WRITES, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "set-form-sites!")).v;
@@ -70134,10 +70134,10 @@ export const LIBRARIES = {
         }
       },
       "resume-block!": {
-        params: ["form_$3179","node_$3180"],
+        params: ["form_$8135","node_$8136"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":3678,"column":1,"endLine":3680,"endColumn":26},
+        span: {"filename":"emit.scm","line":3684,"column":1,"endLine":3686,"endColumn":26},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "weak-table-ref")).v;
@@ -70208,10 +70208,10 @@ export const LIBRARIES = {
         }
       },
       "resume-after!": {
-        params: ["form_$3182","node_$3183","result_$3184"],
+        params: ["form_$8138","node_$8139","result_$8140"],
         rest: null,
         constants: [intern("spill"), intern("assign"), intern("goto"), intern("assign"), intern("spill"), intern("assign"), intern("goto"), intern("assign")],
-        span: {"filename":"emit.scm","line":3691,"column":1,"endLine":3698,"endColumn":56},
+        span: {"filename":"emit.scm","line":3697,"column":1,"endLine":3704,"endColumn":56},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "resume-block!")).v;
@@ -70553,10 +70553,10 @@ export const LIBRARIES = {
         }
       },
       "emit-twin-tail-if!": {
-        params: ["form_$3186","node_$3187"],
+        params: ["form_$8142","node_$8143"],
         rest: null,
         constants: [intern("branch"), intern("branch")],
-        span: {"filename":"emit.scm","line":3706,"column":1,"endLine":3714,"endColumn":43},
+        span: {"filename":"emit.scm","line":3712,"column":1,"endLine":3720,"endColumn":43},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "emit-value!")).v;
@@ -70822,10 +70822,10 @@ export const LIBRARIES = {
         }
       },
       "emit-twin-value-if!": {
-        params: ["form_$3191","node_$3192"],
+        params: ["form_$8147","node_$8148"],
         rest: null,
         constants: [intern("assign"), intern("goto"), intern("assign"), intern("goto"), intern("branch"), intern("branch")],
-        span: {"filename":"emit.scm","line":3725,"column":1,"endLine":3740,"endColumn":18},
+        span: {"filename":"emit.scm","line":3731,"column":1,"endLine":3746,"endColumn":18},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "emit-value!")).v;
@@ -71285,10 +71285,10 @@ export const LIBRARIES = {
         }
       },
       "arity-guard": {
-        params: ["ir_$3202"],
+        params: ["ir_$8158"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":3759,"column":1,"endLine":3767,"endColumn":57},
+        span: {"filename":"emit.scm","line":3765,"column":1,"endLine":3773,"endColumn":57},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $numEq = R.numEq, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "length")).v;
@@ -71561,10 +71561,10 @@ export const LIBRARIES = {
         }
       },
       "named-function": {
-        params: ["form_$3206","binding_$3207","key_$3208","header_$3209","body_$3210"],
+        params: ["form_$8162","binding_$8163","key_$8164","header_$8165","body_$8166"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":3795,"column":1,"endLine":3800,"endColumn":48},
+        span: {"filename":"emit.scm","line":3801,"column":1,"endLine":3806,"endColumn":48},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "string-append")).v;
@@ -71741,10 +71741,10 @@ export const LIBRARIES = {
         }
       },
       "in-procedure-scope": {
-        params: ["form_$3212","column_$3213","items_$3214"],
+        params: ["form_$8168","column_$8169","items_$8170"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":3810,"column":1,"endLine":3814,"endColumn":17},
+        span: {"filename":"emit.scm","line":3816,"column":1,"endLine":3820,"endColumn":17},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $MAKES = R.RECORD_MAKES, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "scope-of-node")).v;
@@ -71876,10 +71876,10 @@ export const LIBRARIES = {
         }
       },
       "in-enclosing-scopes": {
-        params: ["u_$3216","lam_$3217","items_$3218"],
+        params: ["u_$8172","lam_$8173","items_$8174"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":3826,"column":1,"endLine":3831,"endColumn":17},
+        span: {"filename":"emit.scm","line":3832,"column":1,"endLine":3837,"endColumn":17},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $MAKES = R.RECORD_MAKES, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "scope-of-node")).v;
@@ -72009,10 +72009,10 @@ export const LIBRARIES = {
         }
       },
       "local-binder": {
-        params: ["u_$3221","lam_$3222"],
+        params: ["u_$8177","lam_$8178"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":3841,"column":1,"endLine":3846,"endColumn":80},
+        span: {"filename":"emit.scm","line":3847,"column":1,"endLine":3852,"endColumn":80},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "function-names")).v;
@@ -72159,10 +72159,10 @@ export const LIBRARIES = {
         }
       },
       "with-entry-placed": {
-        params: ["items_$3227"],
+        params: ["items_$8183"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":3858,"column":1,"endLine":3860,"endColumn":60},
+        span: {"filename":"emit.scm","line":3864,"column":1,"endLine":3866,"endColumn":60},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "first-span")).v;
@@ -72241,10 +72241,10 @@ export const LIBRARIES = {
         }
       },
       "first-span": {
-        params: ["items_$3229"],
+        params: ["items_$8185"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":3867,"column":1,"endLine":3872,"endColumn":15},
+        span: {"filename":"emit.scm","line":3873,"column":1,"endLine":3878,"endColumn":15},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "any")).v;
@@ -72345,10 +72345,10 @@ export const LIBRARIES = {
         }
       },
       "place-until-span": {
-        params: ["items_$3231","span_$3232"],
+        params: ["items_$8187","span_$8188"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":3881,"column":1,"endLine":3894,"endColumn":103},
+        span: {"filename":"emit.scm","line":3887,"column":1,"endLine":3900,"endColumn":103},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "null?")).v;
@@ -72593,10 +72593,10 @@ export const LIBRARIES = {
         }
       },
       "group-items": {
-        params: ["item_$3237"],
+        params: ["item_$8193"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":3901,"column":1,"endLine":3904,"endColumn":43},
+        span: {"filename":"emit.scm","line":3907,"column":1,"endLine":3910,"endColumn":43},
         make: (R, E, K) => {
         const $READS = R.RECORD_READS, $TESTS = R.RECORD_TESTS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "vector?")).v;
@@ -72656,10 +72656,10 @@ export const LIBRARIES = {
         }
       },
       "group-with-items": {
-        params: ["item_$3238","items_$3239"],
+        params: ["item_$8194","items_$8195"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":3912,"column":1,"endLine":3916,"endColumn":97},
+        span: {"filename":"emit.scm","line":3918,"column":1,"endLine":3922,"endColumn":97},
         make: (R, E, K) => {
         const $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $READS = R.RECORD_READS, $TESTS = R.RECORD_TESTS, $MAKES = R.RECORD_MAKES, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "vector?")).v;
@@ -72750,10 +72750,10 @@ export const LIBRARIES = {
         }
       },
       "procedure-self": {
-        params: ["ir_$3240"],
+        params: ["ir_$8196"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":3952,"column":1,"endLine":3953,"endColumn":70},
+        span: {"filename":"emit.scm","line":3958,"column":1,"endLine":3959,"endColumn":70},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "string?")).v;
@@ -72834,10 +72834,10 @@ export const LIBRARIES = {
         }
       },
       "self-call?": {
-        params: ["node_$3241","self_$3242","arity_$3243"],
+        params: ["node_$8197","self_$8198","arity_$8199"],
         rest: null,
         constants: [intern("call"), intern("global"), intern("call"), intern("global")],
-        span: {"filename":"emit.scm","line":3963,"column":1,"endLine":3967,"endColumn":41},
+        span: {"filename":"emit.scm","line":3969,"column":1,"endLine":3973,"endColumn":41},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $numEq = R.numEq, $stack = R.stack, $flush = R.flush, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "eq?")).v;
@@ -73003,10 +73003,10 @@ export const LIBRARIES = {
         }
       },
       "two-operand-double-operator": {
-        params: ["form_$3244","node_$3245"],
+        params: ["form_$8200","node_$8201"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":3976,"column":1,"endLine":3978,"endColumn":73},
+        span: {"filename":"emit.scm","line":3982,"column":1,"endLine":3984,"endColumn":73},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $numEq = R.numEq, $stack = R.stack, $flush = R.flush, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "not")).v;
@@ -73180,10 +73180,10 @@ export const LIBRARIES = {
         }
       },
       "raw-double-value?": {
-        params: ["form_$3247","node_$3248","raw_$3249","self_$3250","arity_$3251"],
+        params: ["form_$8203","node_$8204","raw_$8205","self_$8206","arity_$8207"],
         rest: null,
         constants: [intern("const"), intern("local"), intern("if"), intern("call"), intern("const"), intern("local"), intern("if"), intern("call"), {library: ["scheme","control"]}],
-        span: {"filename":"emit.scm","line":3993,"column":1,"endLine":4010,"endColumn":16},
+        span: {"filename":"emit.scm","line":3999,"column":1,"endLine":4016,"endColumn":16},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "car")).v;
@@ -73765,10 +73765,10 @@ export const LIBRARIES = {
         }
       },
       "raw-real-operand?": {
-        params: ["form_$3258","node_$3259","raw_$3260","self_$3261","arity_$3262"],
+        params: ["form_$8214","node_$8215","raw_$8216","self_$8217","arity_$8218"],
         rest: null,
         constants: [intern("const"), intern("const")],
-        span: {"filename":"emit.scm","line":4023,"column":1,"endLine":4025,"endColumn":67},
+        span: {"filename":"emit.scm","line":4029,"column":1,"endLine":4031,"endColumn":67},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "raw-double-value?")).v;
@@ -73863,10 +73863,10 @@ export const LIBRARIES = {
         }
       },
       "raw-double-test?": {
-        params: ["form_$3264","node_$3265","raw_$3266","self_$3267","arity_$3268"],
+        params: ["form_$8220","node_$8221","raw_$8222","self_$8223","arity_$8224"],
         rest: null,
         constants: [intern("call"), intern("call")],
-        span: {"filename":"emit.scm","line":4037,"column":1,"endLine":4046,"endColumn":75},
+        span: {"filename":"emit.scm","line":4043,"column":1,"endLine":4052,"endColumn":75},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "eq?")).v;
@@ -74153,10 +74153,10 @@ export const LIBRARIES = {
         }
       },
       "raw-double-body?": {
-        params: ["form_$3272","node_$3273","raw_$3274","self_$3275","arity_$3276"],
+        params: ["form_$8228","node_$8229","raw_$8230","self_$8231","arity_$8232"],
         rest: null,
         constants: [intern("if"), intern("let"), intern("if"), intern("let"), {library: ["scheme","control"]}],
-        span: {"filename":"emit.scm","line":4059,"column":1,"endLine":4067,"endColumn":58},
+        span: {"filename":"emit.scm","line":4065,"column":1,"endLine":4073,"endColumn":58},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "car")).v;
@@ -74483,10 +74483,10 @@ export const LIBRARIES = {
         }
       },
       "calls-itself?": {
-        params: ["node_$3278","self_$3279","arity_$3280"],
+        params: ["node_$8234","self_$8235","arity_$8236"],
         rest: null,
         constants: [intern("if"), intern("let"), intern("call"), intern("if"), intern("let"), intern("call"), {library: ["scheme","control"]}],
-        span: {"filename":"emit.scm","line":4076,"column":1,"endLine":4082,"endColumn":16},
+        span: {"filename":"emit.scm","line":4082,"column":1,"endLine":4088,"endColumn":16},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "car")).v;
@@ -74793,10 +74793,10 @@ export const LIBRARIES = {
         }
       },
       "double-procedure?": {
-        params: ["form_$3286"],
+        params: ["form_$8242"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":4100,"column":1,"endLine":4115,"endColumn":71},
+        span: {"filename":"emit.scm","line":4106,"column":1,"endLine":4121,"endColumn":71},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "form-ir")).v;
@@ -75196,10 +75196,10 @@ export const LIBRARIES = {
         }
       },
       "let-count": {
-        params: ["node_$3293"],
+        params: ["node_$8249"],
         rest: null,
         constants: [intern("if"), intern("let"), intern("call"), intern("if"), intern("let"), intern("call"), {library: ["scheme","control"]}],
-        span: {"filename":"emit.scm","line":4122,"column":1,"endLine":4127,"endColumn":15},
+        span: {"filename":"emit.scm","line":4128,"column":1,"endLine":4133,"endColumn":15},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $add = R.add, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "car")).v;
@@ -75276,7 +75276,7 @@ export const LIBRARIES = {
             $t22 = $t21 === undefined ? ($t20[$PRIM] ? $t20($t19) : $foreign($t20, [$t19])) : $t21($t19);
             while ($t22 instanceof $TailCall) { $stack.room = $d; $t22 = $step($t22); }
             if ($t22 === $UNWIND) { R.reify($proc$r, 6, new $S5($t8, $t15)); return $UNWIND; }
-            if (typeof $t8 === 'number' && typeof $t15 === 'number' && typeof $t22 === 'number' !== false) {
+            if ((typeof $t8 === 'number' || $t8 instanceof R.Flonum) && (typeof $t15 === 'number' || $t15 instanceof R.Flonum) && (typeof $t22 === 'number' || $t22 instanceof R.Flonum) !== false) {
               $t24 = ((typeof $t8 === 'number' && ($t8 | 0) === $t8 && typeof $t15 === 'number' && ($t15 | 0) === $t15) || (typeof $t8 === 'number' && typeof $t15 === 'number' && (!Number.isInteger(($t8 + $t15)) || (Number.isSafeInteger(($t8 + $t15)) && Number.isInteger($t8) && Number.isInteger($t15))))) ? ($t8 + $t15) : $add($t8, $t15);
               $t23 = ((typeof $t24 === 'number' && ($t24 | 0) === $t24 && typeof $t22 === 'number' && ($t22 | 0) === $t22) || (typeof $t24 === 'number' && typeof $t22 === 'number' && (!Number.isInteger(($t24 + $t22)) || (Number.isSafeInteger(($t24 + $t22)) && Number.isInteger($t24) && Number.isInteger($t22))))) ? ($t24 + $t22) : $add($t24, $t22);
             } else {
@@ -75316,7 +75316,7 @@ export const LIBRARIES = {
               $t39 = $t38 === undefined ? ($t37[$PRIM] ? $t37($t36) : $foreign($t37, [$t36])) : $t38($t36);
               while ($t39 instanceof $TailCall) { $stack.room = $d; $t39 = $step($t39); }
               if ($t39 === $UNWIND) { R.reify($proc$r, 10, new $S8($t32)); return $UNWIND; }
-              if (typeof $t32 === 'number' && typeof $t39 === 'number' !== false) {
+              if ((typeof $t32 === 'number' || $t32 instanceof R.Flonum) && (typeof $t39 === 'number' || $t39 instanceof R.Flonum) !== false) {
                 $t41 = ((typeof $t32 === 'number' && ($t32 | 0) === $t32) || (typeof $t32 === 'number' && (!Number.isInteger((1 + $t32)) || (Number.isSafeInteger((1 + $t32)) && Number.isInteger($t32))))) ? (1 + $t32) : $add(1, $t32);
                 $t40 = ((typeof $t41 === 'number' && ($t41 | 0) === $t41 && typeof $t39 === 'number' && ($t39 | 0) === $t39) || (typeof $t41 === 'number' && typeof $t39 === 'number' && (!Number.isInteger(($t41 + $t39)) || (Number.isSafeInteger(($t41 + $t39)) && Number.isInteger($t41) && Number.isInteger($t39))))) ? ($t41 + $t39) : $add($t41, $t39);
               } else {
@@ -75421,7 +75421,7 @@ export const LIBRARIES = {
                 $pc = 6; continue;
               case 6:
                 $t22 = $r;
-                if (typeof $t8 === 'number' && typeof $t15 === 'number' && typeof $t22 === 'number' !== false) { $pc = 15; continue; } $pc = 16; continue;
+                if ((typeof $t8 === 'number' || $t8 instanceof R.Flonum) && (typeof $t15 === 'number' || $t15 instanceof R.Flonum) && (typeof $t22 === 'number' || $t22 instanceof R.Flonum) !== false) { $pc = 15; continue; } $pc = 16; continue;
               case 7:
                 $t29 = $r;
                 $t30 = $t26;
@@ -75458,7 +75458,7 @@ export const LIBRARIES = {
                 $pc = 10; continue;
               case 10:
                 $t39 = $r;
-                if (typeof $t32 === 'number' && typeof $t39 === 'number' !== false) { $pc = 20; continue; } $pc = 21; continue;
+                if ((typeof $t32 === 'number' || $t32 instanceof R.Flonum) && (typeof $t39 === 'number' || $t39 instanceof R.Flonum) !== false) { $pc = 20; continue; } $pc = 21; continue;
               case 11:
                 $t49 = $r;
                 $t50 = $t45;
@@ -75545,10 +75545,10 @@ export const LIBRARIES = {
         }
       },
       "raw-double-text": {
-        params: ["form_$3295","node_$3296","self_$3297","arity_$3298","size_$3299"],
+        params: ["form_$8251","node_$8252","self_$8253","arity_$8254","size_$8255"],
         rest: null,
         constants: [intern("const"), intern("local"), intern("if"), intern("const"), intern("local"), intern("if"), {library: ["scheme","control"]}],
-        span: {"filename":"emit.scm","line":4141,"column":1,"endLine":4153,"endColumn":55},
+        span: {"filename":"emit.scm","line":4147,"column":1,"endLine":4159,"endColumn":55},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "raw-double-text")).v;
@@ -76056,10 +76056,10 @@ export const LIBRARIES = {
         }
       },
       "raw-double-lines": {
-        params: ["form_$3303","node_$3304","self_$3305","arity_$3306","size_$3307"],
+        params: ["form_$8259","node_$8260","self_$8261","arity_$8262","size_$8263"],
         rest: null,
         constants: [intern("if"), intern("let"), intern("if"), intern("let"), {library: ["scheme","control"]}],
-        span: {"filename":"emit.scm","line":4167,"column":1,"endLine":4187,"endColumn":62},
+        span: {"filename":"emit.scm","line":4173,"column":1,"endLine":4193,"endColumn":62},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "raw-double-text")).v;
@@ -76872,10 +76872,10 @@ export const LIBRARIES = {
         }
       },
       "raw-double-function": {
-        params: ["form_$3317"],
+        params: ["form_$8273"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":4196,"column":1,"endLine":4208,"endColumn":18},
+        span: {"filename":"emit.scm","line":4202,"column":1,"endLine":4214,"endColumn":18},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $add = R.add, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "form-ir")).v;
@@ -76969,7 +76969,7 @@ export const LIBRARIES = {
           $t20 = $t19 === undefined ? ($t18[$PRIM] ? $t18($t17) : $foreign($t18, [$t17])) : $t19($t17);
           while ($t20 instanceof $TailCall) { $stack.room = $d; $t20 = $step($t20); }
           if ($t20 === $UNWIND) { R.reify($proc$r, 5, new $S4(ir, self, arity, $t13, form)); return $UNWIND; }
-          if (typeof arity === 'number' && typeof $t20 === 'number' !== false) {
+          if ((typeof arity === 'number' || arity instanceof R.Flonum) && (typeof $t20 === 'number' || $t20 instanceof R.Flonum) !== false) {
             $t22 = ((typeof arity === 'number' && (arity | 0) === arity && typeof $t20 === 'number' && ($t20 | 0) === $t20) || (typeof arity === 'number' && typeof $t20 === 'number' && (!Number.isInteger((arity + $t20)) || (Number.isSafeInteger((arity + $t20)) && Number.isInteger(arity) && Number.isInteger($t20))))) ? (arity + $t20) : $add(arity, $t20);
             $t21 = ((typeof $t22 === 'number' && ($t22 | 0) === $t22) || (typeof $t22 === 'number' && (!Number.isInteger(($t22 + 8)) || (Number.isSafeInteger(($t22 + 8)) && Number.isInteger($t22))))) ? ($t22 + 8) : $add($t22, 8);
           } else {
@@ -77138,7 +77138,7 @@ export const LIBRARIES = {
                 $pc = 5; continue;
               case 5:
                 $t20 = $r;
-                if (typeof arity === 'number' && typeof $t20 === 'number' !== false) { $pc = 17; continue; } $pc = 18; continue;
+                if ((typeof arity === 'number' || arity instanceof R.Flonum) && (typeof $t20 === 'number' || $t20 instanceof R.Flonum) !== false) { $pc = 17; continue; } $pc = 18; continue;
               case 6:
                 $t25 = $r;
                 size = $t25;
@@ -77293,10 +77293,10 @@ export const LIBRARIES = {
         }
       },
       "raw-double-entry": {
-        params: ["form_$3323"],
+        params: ["form_$8279"],
         rest: null,
         constants: [intern("$RAW"), intern("$stack"), intern("$RAW"), intern("$stack")],
-        span: {"filename":"emit.scm","line":4221,"column":1,"endLine":4239,"endColumn":17},
+        span: {"filename":"emit.scm","line":4227,"column":1,"endLine":4245,"endColumn":17},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "form-ir")).v;
@@ -77903,10 +77903,10 @@ export const LIBRARIES = {
         }
       },
       "fast-form": {
-        params: ["name_$3336","shown_$3337","ir_$3338","u_$3339","path_$3340"],
+        params: ["name_$8292","shown_$8293","ir_$8294","u_$8295","path_$8296"],
         rest: null,
         constants: [intern("fast"), intern("fast")],
-        span: {"filename":"emit.scm","line":4264,"column":1,"endLine":4306,"endColumn":91},
+        span: {"filename":"emit.scm","line":4270,"column":1,"endLine":4312,"endColumn":91},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "new-form")).v;
@@ -79400,10 +79400,10 @@ export const LIBRARIES = {
         }
       },
       "note-fast-sites!": {
-        params: ["form_$3359"],
+        params: ["form_$8315"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":4326,"column":1,"endLine":4343,"endColumn":46},
+        span: {"filename":"emit.scm","line":4332,"column":1,"endLine":4349,"endColumn":46},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $WRITES = R.RECORD_WRITES, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "form-ir")).v;
@@ -79955,10 +79955,10 @@ export const LIBRARIES = {
         }
       },
       "captured-by-frames": {
-        params: ["form_$3368"],
+        params: ["form_$8324"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":4363,"column":1,"endLine":4370,"endColumn":66},
+        span: {"filename":"emit.scm","line":4369,"column":1,"endLine":4376,"endColumn":66},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "string=?")).v;
@@ -80214,10 +80214,10 @@ export const LIBRARIES = {
         }
       },
       "unshared-temporary?": {
-        params: ["sym_$3372"],
+        params: ["sym_$8328"],
         rest: null,
         constants: [new Char(117), new Char(117)],
-        span: {"filename":"emit.scm","line":4378,"column":1,"endLine":4380,"endColumn":59},
+        span: {"filename":"emit.scm","line":4384,"column":1,"endLine":4386,"endColumn":59},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "symbol->string")).v;
@@ -80316,10 +80316,10 @@ export const LIBRARIES = {
         }
       },
       "check-temporaries!": {
-        params: ["form_$3374"],
+        params: ["form_$8330"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":4397,"column":1,"endLine":4403,"endColumn":50},
+        span: {"filename":"emit.scm","line":4403,"column":1,"endLine":4409,"endColumn":50},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $numEq = R.numEq, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "weak-table-ref")).v;
@@ -80488,10 +80488,10 @@ export const LIBRARIES = {
         }
       },
       "way-back": {
-        params: ["form_$3377","lam_$3378","proc_$3379","arguments_$3380"],
+        params: ["form_$8333","lam_$8334","proc_$8335","arguments_$8336"],
         rest: null,
         constants: [intern("fallback"), intern("fallback"), intern("$tailCall"), intern("fallback"), intern("fallback"), intern("$tailCall")],
-        span: {"filename":"emit.scm","line":4442,"column":1,"endLine":4456,"endColumn":36},
+        span: {"filename":"emit.scm","line":4448,"column":1,"endLine":4462,"endColumn":36},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $WRITES = R.RECORD_WRITES, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "lambda-core")).v;
@@ -80802,10 +80802,10 @@ export const LIBRARIES = {
         }
       },
       "fallback-way-back": {
-        params: ["form_$3384","lam_$3385","proc_$3386","arguments_$3387","core_$3388","frame_$3389"],
+        params: ["form_$8340","lam_$8341","proc_$8342","arguments_$8343","core_$8344","frame_$8345"],
         rest: null,
         constants: [intern("$fb"), intern("$tailCall"), intern("$fb"), intern("$tailCall")],
-        span: {"filename":"emit.scm","line":4484,"column":1,"endLine":4500,"endColumn":34},
+        span: {"filename":"emit.scm","line":4490,"column":1,"endLine":4506,"endColumn":34},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $WRITES = R.RECORD_WRITES, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "form-unit")).v;
@@ -81296,10 +81296,10 @@ export const LIBRARIES = {
         }
       },
       "way-back-frame": {
-        params: ["form_$3396","lam_$3397"],
+        params: ["form_$8352","lam_$8353"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":4513,"column":1,"endLine":4522,"endColumn":57},
+        span: {"filename":"emit.scm","line":4519,"column":1,"endLine":4528,"endColumn":57},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "plan-of")).v;
@@ -81798,10 +81798,10 @@ export const LIBRARIES = {
         }
       },
       "constants-read-within": {
-        params: ["lam_$3410"],
+        params: ["lam_$8366"],
         rest: null,
         constants: [intern("const")],
-        span: {"filename":"emit.scm","line":4529,"column":1,"endLine":4536,"endColumn":106},
+        span: {"filename":"emit.scm","line":4535,"column":1,"endLine":4542,"endColumn":106},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "append-map")).v;
@@ -82127,10 +82127,10 @@ export const LIBRARIES = {
         }
       },
       "binding-node?": {
-        params: ["node_$3417"],
+        params: ["node_$8373"],
         rest: null,
         constants: [new Cons(intern("lambda"), new Cons(intern("let"), new Cons(intern("letrec"), new Cons(intern("define"), null)))), new Cons(intern("lambda"), new Cons(intern("let"), new Cons(intern("letrec"), new Cons(intern("define"), null))))],
-        span: {"filename":"emit.scm","line":4543,"column":1,"endLine":4543,"endColumn":85},
+        span: {"filename":"emit.scm","line":4549,"column":1,"endLine":4549,"endColumn":85},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "memq")).v;
@@ -82189,10 +82189,10 @@ export const LIBRARIES = {
         }
       },
       "names-bound-by": {
-        params: ["node_$3418"],
+        params: ["node_$8374"],
         rest: null,
         constants: [intern("lambda"), intern("let"), intern("define"), intern("letrec"), intern("lambda"), intern("let"), intern("define"), intern("letrec"), {library: ["scheme","control"]}],
-        span: {"filename":"emit.scm","line":4550,"column":1,"endLine":4555,"endColumn":17},
+        span: {"filename":"emit.scm","line":4556,"column":1,"endLine":4561,"endColumn":17},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "car")).v;
@@ -82299,10 +82299,10 @@ export const LIBRARIES = {
         }
       },
       "twin-form": {
-        params: ["name_$3420","shown_$3421","ir_$3422","u_$3423","path_$3424"],
-        rest: "late_$3425",
+        params: ["name_$8376","shown_$8377","ir_$8378","u_$8379","path_$8380"],
+        rest: "late_$8381",
         constants: [intern("twin"), intern("twin")],
-        span: {"filename":"emit.scm","line":4587,"column":1,"endLine":4628,"endColumn":35},
+        span: {"filename":"emit.scm","line":4593,"column":1,"endLine":4634,"endColumn":35},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $add = R.add, $ge = R.ge, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $WRITES = R.RECORD_WRITES, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "new-form")).v;
@@ -83472,10 +83472,10 @@ export const LIBRARIES = {
         }
       },
       "form-frame": {
-        params: ["form_$3441","block_$3442"],
+        params: ["form_$8397","block_$8398"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":4636,"column":1,"endLine":4637,"endColumn":62},
+        span: {"filename":"emit.scm","line":4642,"column":1,"endLine":4643,"endColumn":62},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "assv")).v;
@@ -83541,10 +83541,10 @@ export const LIBRARIES = {
         }
       },
       "check-frames!": {
-        params: ["form_$3444","blocks_$3445","slots_$3446"],
+        params: ["form_$8400","blocks_$8401","slots_$8402"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":4652,"column":1,"endLine":4665,"endColumn":35},
+        span: {"filename":"emit.scm","line":4658,"column":1,"endLine":4671,"endColumn":35},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "live-in")).v;
@@ -83866,7 +83866,7 @@ export const LIBRARIES = {
         params: [],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":4681,"column":1,"endLine":4682,"endColumn":29},
+        span: {"filename":"emit.scm","line":4687,"column":1,"endLine":4688,"endColumn":29},
         make: (R, E, K) => {
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "frames-checked?")).v;
         const $proc = { "check-resumable-frames!": function () {
@@ -83888,10 +83888,10 @@ export const LIBRARIES = {
         }
       },
       "sort-blocks": {
-        params: ["name_$3454","blocks_$3455"],
+        params: ["name_$8410","blocks_$8411"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":4691,"column":1,"endLine":4700,"endColumn":16},
+        span: {"filename":"emit.scm","line":4697,"column":1,"endLine":4706,"endColumn":16},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $vectorSet = R.vectorSet, $ge = R.ge, $stack = R.stack, $flush = R.flush, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "make-vector")).v;
@@ -84132,10 +84132,10 @@ export const LIBRARIES = {
         }
       },
       "factory-for!": {
-        params: ["u_$3459","proc_$3460","path_$3461","lam_$3462"],
+        params: ["u_$8415","proc_$8416","path_$8417","lam_$8418"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":4717,"column":1,"endLine":4723,"endColumn":19},
+        span: {"filename":"emit.scm","line":4723,"column":1,"endLine":4729,"endColumn":19},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $WRITES = R.RECORD_WRITES, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "assq")).v;
@@ -84289,10 +84289,10 @@ export const LIBRARIES = {
         }
       },
       "render-factory": {
-        params: ["u_$3467","factory_$3468","proc_$3469","path_$3470","lam_$3471"],
+        params: ["u_$8423","factory_$8424","proc_$8425","path_$8426","lam_$8427"],
         rest: null,
         constants: [intern("$RAW"), intern("$PRIM"), intern("$RAW"), intern("$PRIM")],
-        span: {"filename":"emit.scm","line":4754,"column":1,"endLine":4782,"endColumn":72},
+        span: {"filename":"emit.scm","line":4760,"column":1,"endLine":4788,"endColumn":72},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $WRITES = R.RECORD_WRITES, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "unit-plan")).v;
@@ -85246,10 +85246,10 @@ export const LIBRARIES = {
         }
       },
       "runtime-prelude": {
-        params: ["used_$3485"],
+        params: ["used_$8441"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":4818,"column":1,"endLine":4826,"endColumn":31},
+        span: {"filename":"emit.scm","line":4824,"column":1,"endLine":4832,"endColumn":31},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "filter")).v;
@@ -85433,10 +85433,10 @@ export const LIBRARIES = {
         }
       },
       "generate-unit": {
-        params: ["ir_$3489","globals_$3490","library-globals_$3491","name_$3492","guarded_$3493"],
-        rest: "options_$3494",
+        params: ["ir_$8445","globals_$8446","library-globals_$8447","name_$8448","guarded_$8449"],
+        rest: "options_$8450",
         constants: [],
-        span: {"filename":"emit.scm","line":4864,"column":1,"endLine":4911,"endColumn":32},
+        span: {"filename":"emit.scm","line":4870,"column":1,"endLine":4917,"endColumn":32},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $WRITES = R.RECORD_WRITES, $MAKES = R.RECORD_MAKES, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "pair?")).v;
@@ -86793,10 +86793,10 @@ export const LIBRARIES = {
         }
       },
       "global-accessors": {
-        params: ["u_$3511"],
+        params: ["u_$8467"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":4921,"column":1,"endLine":4934,"endColumn":23},
+        span: {"filename":"emit.scm","line":4927,"column":1,"endLine":4940,"endColumn":23},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "append-map")).v;
@@ -87186,10 +87186,10 @@ export const LIBRARIES = {
         }
       },
       "late-stub": {
-        params: ["u_$3517","proc_$3518","shown_$3519","lam_$3520","path_$3521"],
+        params: ["u_$8473","proc_$8474","shown_$8475","lam_$8476","path_$8477"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":5002,"column":1,"endLine":5011,"endColumn":75},
+        span: {"filename":"emit.scm","line":5008,"column":1,"endLine":5017,"endColumn":75},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $WRITES = R.RECORD_WRITES, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "unit-late")).v;
@@ -87502,10 +87502,10 @@ export const LIBRARIES = {
         }
       },
       "late-declarations": {
-        params: ["u_$3526"],
+        params: ["u_$8482"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":5020,"column":1,"endLine":5027,"endColumn":97},
+        span: {"filename":"emit.scm","line":5026,"column":1,"endLine":5033,"endColumn":97},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "length")).v;
@@ -87830,10 +87830,10 @@ export const LIBRARIES = {
         }
       },
       "late-twin-code": {
-        params: ["late_$3529","index_$3530"],
+        params: ["late_$8485","index_$8486"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":5041,"column":1,"endLine":5064,"endColumn":76},
+        span: {"filename":"emit.scm","line":5047,"column":1,"endLine":5070,"endColumn":76},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $sub = R.sub, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $MAKES = R.RECORD_MAKES, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "late-unit-procedures")).v;
@@ -87916,7 +87916,7 @@ export const LIBRARIES = {
           $t6 = $t5 === undefined ? ($t4[$PRIM] ? $t4(entries) : $foreign($t4, [entries])) : $t5(entries);
           while ($t6 instanceof $TailCall) { $stack.room = $d; $t6 = $step($t6); }
           if ($t6 === $UNWIND) { R.reify($proc$r, 1, new $S0(entries, $t3, late, index)); return $UNWIND; }
-          if (typeof $t6 === 'number' && typeof index === 'number' !== false) {
+          if ((typeof $t6 === 'number' || $t6 instanceof R.Flonum) && (typeof index === 'number' || index instanceof R.Flonum) !== false) {
             $t8 = ((typeof $t6 === 'number' && ($t6 | 0) === $t6) || (typeof $t6 === 'number' && (!Number.isInteger(($t6 - 1)) || (Number.isSafeInteger(($t6 - 1)) && Number.isInteger($t6))))) ? ($t6 - 1) : $sub($t6, 1);
             $t7 = ((typeof $t8 === 'number' && ($t8 | 0) === $t8 && typeof index === 'number' && (index | 0) === index) || (typeof $t8 === 'number' && typeof index === 'number' && (!Number.isInteger(($t8 - index)) || (Number.isSafeInteger(($t8 - index)) && Number.isInteger($t8) && Number.isInteger(index))))) ? ($t8 - index) : $sub($t8, index);
           } else {
@@ -88182,7 +88182,7 @@ export const LIBRARIES = {
                 $pc = 1; continue;
               case 1:
                 $t6 = $r;
-                if (typeof $t6 === 'number' && typeof index === 'number' !== false) { $pc = 25; continue; } $pc = 26; continue;
+                if ((typeof $t6 === 'number' || $t6 instanceof R.Flonum) && (typeof index === 'number' || index instanceof R.Flonum) !== false) { $pc = 25; continue; } $pc = 26; continue;
               case 2:
                 $t11 = $r;
                 entry = $t11;
@@ -88539,10 +88539,10 @@ export const LIBRARIES = {
         }
       },
       "in-file-scope": {
-        params: ["u_$3541","items_$3542"],
+        params: ["u_$8497","items_$8498"],
         rest: null,
         constants: [],
-        span: {"filename":"emit.scm","line":5073,"column":1,"endLine":5077,"endColumn":17},
+        span: {"filename":"emit.scm","line":5079,"column":1,"endLine":5083,"endColumn":17},
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $tailCall = R.tailCall, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign, $READS = R.RECORD_READS, $MAKES = R.RECORD_MAKES, $RTYPE = R.RECORD_TYPE;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "unit-source-scopes")).v;
@@ -88634,7 +88634,7 @@ export const LIBRARIES = {
         }
       },
       "encode-vlq": {
-        params: ["n_$3545"],
+        params: ["n_$8501"],
         rest: null,
         constants: [],
         span: {"filename":"sourcemap.scm","line":40,"column":1,"endLine":41,"endColumn":60},
@@ -88709,7 +88709,7 @@ export const LIBRARIES = {
         }
       },
       "unsigned-vlq": {
-        params: ["n_$3546"],
+        params: ["n_$8502"],
         rest: null,
         constants: [],
         span: {"filename":"sourcemap.scm","line":51,"column":1,"endLine":56,"endColumn":78},
@@ -88869,7 +88869,7 @@ export const LIBRARIES = {
         }
       },
       "vlq": {
-        params: ["n_$3552"],
+        params: ["n_$8508"],
         rest: null,
         constants: [],
         span: {"filename":"sourcemap.scm","line":70,"column":1,"endLine":77,"endColumn":23},
@@ -88977,7 +88977,7 @@ export const LIBRARIES = {
         }
       },
       "url-path-special?": {
-        params: ["c_$3556"],
+        params: ["c_$8512"],
         rest: null,
         constants: [new Char(37), new Char(63), new Char(35), new Char(32), new Char(37), new Char(63), new Char(35), new Char(32), {library: ["scheme","control"]}],
         span: {"filename":"sourcemap.scm","line":85,"column":1,"endLine":86,"endColumn":49},
@@ -89060,7 +89060,7 @@ export const LIBRARIES = {
         }
       },
       "url-path-escape": {
-        params: ["text_$3558"],
+        params: ["text_$8514"],
         rest: null,
         constants: [new Char(37), new Char(63), new Char(35), new Char(32), {library: ["scheme","control"]}],
         span: {"filename":"sourcemap.scm","line":95,"column":1,"endLine":103,"endColumn":13},
@@ -89202,7 +89202,7 @@ export const LIBRARIES = {
         }
       },
       "span-file": {
-        params: ["span_$3561"],
+        params: ["span_$8517"],
         rest: null,
         constants: [],
         span: {"filename":"sourcemap.scm","line":115,"column":1,"endLine":117,"endColumn":66},
@@ -89295,8 +89295,8 @@ export const LIBRARIES = {
         }
       },
       "source-map": {
-        params: ["spans_$3563","offset_$3564","text-of_$3565"],
-        rest: "options_$3566",
+        params: ["spans_$8519","offset_$8520","text-of_$8521"],
+        rest: "options_$8522",
         constants: [new Char(59), new Char(59)],
         span: {"filename":"sourcemap.scm","line":153,"column":1,"endLine":217,"endColumn":71},
         make: (R, E, K) => {
@@ -90713,7 +90713,7 @@ export const LIBRARIES = {
         }
       },
       "source-map-url": {
-        params: ["json_$3599"],
+        params: ["json_$8555"],
         rest: null,
         constants: [],
         span: {"filename":"sourcemap.scm","line":225,"column":1,"endLine":226,"endColumn":81},
@@ -90769,7 +90769,7 @@ export const LIBRARIES = {
         }
       },
       "optional": {
-        params: ["options_$3600","n_$3601","default_$3602"],
+        params: ["options_$8556","n_$8557","default_$8558"],
         rest: null,
         constants: [],
         span: {"filename":"sourcemap.scm","line":236,"column":1,"endLine":237,"endColumn":60},
@@ -90832,7 +90832,7 @@ export const LIBRARIES = {
         }
       },
       "scopes-field": {
-        params: ["roots_$3603","ranges_$3604","offset_$3605"],
+        params: ["roots_$8559","ranges_$8560","offset_$8561"],
         rest: null,
         constants: [],
         span: {"filename":"sourcemap.scm","line":273,"column":1,"endLine":287,"endColumn":25},
@@ -91210,7 +91210,7 @@ export const LIBRARIES = {
         }
       },
       "indexed-names": {
-        params: ["items_$3621"],
+        params: ["items_$8577"],
         rest: null,
         constants: [],
         span: {"filename":"sourcemap.scm","line":298,"column":1,"endLine":304,"endColumn":81},
@@ -91446,7 +91446,7 @@ export const LIBRARIES = {
         }
       },
       "scope-numbers": {
-        params: ["roots_$3627"],
+        params: ["roots_$8583"],
         rest: null,
         constants: [],
         span: {"filename":"sourcemap.scm","line":313,"column":1,"endLine":321,"endColumn":14},
@@ -91679,7 +91679,7 @@ export const LIBRARIES = {
         }
       },
       "scope-items": {
-        params: ["scope_$3634","file?_$3635"],
+        params: ["scope_$8590","file?_$8591"],
         rest: null,
         constants: [intern("start"), intern("variables"), intern("end"), intern("start"), intern("variables"), intern("end")],
         span: {"filename":"sourcemap.scm","line":330,"column":1,"endLine":336,"endColumn":37},
@@ -91903,7 +91903,7 @@ export const LIBRARIES = {
         }
       },
       "range-items": {
-        params: ["range_$3637"],
+        params: ["range_$8593"],
         rest: null,
         constants: [intern("range-start"), intern("bindings"), intern("range-end"), intern("range-start"), intern("bindings"), intern("range-end")],
         span: {"filename":"sourcemap.scm","line":343,"column":1,"endLine":349,"endColumn":43},
@@ -92115,7 +92115,7 @@ export const LIBRARIES = {
         }
       },
       "item-names": {
-        params: ["item_$3638"],
+        params: ["item_$8594"],
         rest: null,
         constants: [intern("start"), intern("variables"), intern("bindings"), intern("start"), intern("variables"), intern("bindings"), {library: ["scheme","control"]}],
         span: {"filename":"sourcemap.scm","line":357,"column":1,"endLine":363,"endColumn":17},
@@ -92269,7 +92269,7 @@ export const LIBRARIES = {
         }
       },
       "preorder": {
-        params: ["scope_$3641"],
+        params: ["scope_$8597"],
         rest: null,
         constants: [],
         span: {"filename":"sourcemap.scm","line":371,"column":1,"endLine":372,"endColumn":70},
@@ -92331,7 +92331,7 @@ export const LIBRARIES = {
         }
       },
       "cursor-at-scope": {
-        params: ["at_$3642","position_$3643","name_$3644","kind_$3645"],
+        params: ["at_$8598","position_$8599","name_$8600","kind_$8601"],
         rest: null,
         constants: [],
         span: {"filename":"sourcemap.scm","line":401,"column":1,"endLine":402,"endColumn":113},
@@ -92377,7 +92377,7 @@ export const LIBRARIES = {
         }
       },
       "cursor-at-variable": {
-        params: ["at_$3646","variable_$3647"],
+        params: ["at_$8602","variable_$8603"],
         rest: null,
         constants: [],
         span: {"filename":"sourcemap.scm","line":410,"column":1,"endLine":412,"endColumn":73},
@@ -92433,7 +92433,7 @@ export const LIBRARIES = {
         }
       },
       "cursor-at-range": {
-        params: ["at_$3648","position_$3649","definition_$3650"],
+        params: ["at_$8604","position_$8605","definition_$8606"],
         rest: null,
         constants: [],
         span: {"filename":"sourcemap.scm","line":421,"column":1,"endLine":423,"endColumn":43},
@@ -92484,7 +92484,7 @@ export const LIBRARIES = {
         }
       },
       "scope-item-text": {
-        params: ["item_$3651","at_$3652","indices_$3653","numbers_$3654","offset_$3655"],
+        params: ["item_$8607","at_$8608","indices_$8609","numbers_$8610","offset_$8611"],
         rest: null,
         constants: [intern("start"), new Cons(0, 0), intern("variables"), intern("end"), intern("range-start"), intern("bindings"), intern("range-end"), intern("start"), new Cons(0, 0), intern("variables"), intern("end"), intern("range-start"), intern("bindings"), intern("range-end"), {library: ["scheme","control"]}],
         span: {"filename":"sourcemap.scm","line":435,"column":1,"endLine":470,"endColumn":69},
@@ -92860,7 +92860,7 @@ export const LIBRARIES = {
                   } else {
                     $t108 = 0;
                   }
-                  if (typeof $t104 === 'number' && typeof $t108 === 'number' !== false) {
+                  if ((typeof $t104 === 'number' || $t104 instanceof R.Flonum) && (typeof $t108 === 'number' || $t108 instanceof R.Flonum) !== false) {
                     $t110 = ((typeof $t104 === 'number' && ($t104 | 0) === $t104) || (typeof $t104 === 'number' && (!Number.isInteger(($t104 + 2)) || (Number.isSafeInteger(($t104 + 2)) && Number.isInteger($t104))))) ? ($t104 + 2) : $add($t104, 2);
                     $t109 = ((typeof $t110 === 'number' && ($t110 | 0) === $t110 && typeof $t108 === 'number' && ($t108 | 0) === $t108) || (typeof $t110 === 'number' && typeof $t108 === 'number' && (!Number.isInteger(($t110 + $t108)) || (Number.isSafeInteger(($t110 + $t108)) && Number.isInteger($t110) && Number.isInteger($t108))))) ? ($t110 + $t108) : $add($t110, $t108);
                   } else {
@@ -93419,7 +93419,7 @@ export const LIBRARIES = {
                 $t108 = 0;
                 $pc = 49; continue;
               case 49:
-                if (typeof $t104 === 'number' && typeof $t108 === 'number' !== false) { $pc = 50; continue; } $pc = 51; continue;
+                if ((typeof $t104 === 'number' || $t104 instanceof R.Flonum) && (typeof $t108 === 'number' || $t108 instanceof R.Flonum) !== false) { $pc = 50; continue; } $pc = 51; continue;
               case 50:
                 $t110 = ((typeof $t104 === 'number' && ($t104 | 0) === $t104) || (typeof $t104 === 'number' && (!Number.isInteger(($t104 + 2)) || (Number.isSafeInteger(($t104 + 2)) && Number.isInteger($t104))))) ? ($t104 + 2) : $add($t104, 2);
                 $t109 = ((typeof $t110 === 'number' && ($t110 | 0) === $t110 && typeof $t108 === 'number' && ($t108 | 0) === $t108) || (typeof $t110 === 'number' && typeof $t108 === 'number' && (!Number.isInteger(($t110 + $t108)) || (Number.isSafeInteger(($t110 + $t108)) && Number.isInteger($t110) && Number.isInteger($t108))))) ? ($t110 + $t108) : $add($t110, $t108);
@@ -93480,7 +93480,7 @@ export const LIBRARIES = {
         }
       },
       "definition-text": {
-        params: ["definition_$3671","last_$3672"],
+        params: ["definition_$8627","last_$8628"],
         rest: null,
         constants: [],
         span: {"filename":"sourcemap.scm","line":480,"column":1,"endLine":485,"endColumn":59},
@@ -93628,7 +93628,7 @@ export const LIBRARIES = {
         }
       },
       "scope-start-text": {
-        params: ["scope_$3674","at_$3675","index-of_$3676"],
+        params: ["scope_$8630","at_$8631","index-of_$8632"],
         rest: null,
         constants: [],
         span: {"filename":"sourcemap.scm","line":494,"column":1,"endLine":504,"endColumn":84},
@@ -93719,7 +93719,7 @@ export const LIBRARIES = {
           } else {
             $t24 = 0;
           }
-          if (typeof $t20 === 'number' && typeof $t24 === 'number' !== false) {
+          if ((typeof $t20 === 'number' || $t20 instanceof R.Flonum) && (typeof $t24 === 'number' || $t24 instanceof R.Flonum) !== false) {
             $t26 = ((typeof $t20 === 'number' && ($t20 | 0) === $t20) || (typeof $t20 === 'number' && (!Number.isInteger(($t20 + 2)) || (Number.isSafeInteger(($t20 + 2)) && Number.isInteger($t20))))) ? ($t20 + 2) : $add($t20, 2);
             $t25 = ((typeof $t26 === 'number' && ($t26 | 0) === $t26 && typeof $t24 === 'number' && ($t24 | 0) === $t24) || (typeof $t26 === 'number' && typeof $t24 === 'number' && (!Number.isInteger(($t26 + $t24)) || (Number.isSafeInteger(($t26 + $t24)) && Number.isInteger($t26) && Number.isInteger($t24))))) ? ($t26 + $t24) : $add($t26, $t24);
           } else {
@@ -93919,7 +93919,7 @@ export const LIBRARIES = {
                 $t24 = 0;
                 $pc = 19; continue;
               case 19:
-                if (typeof $t20 === 'number' && typeof $t24 === 'number' !== false) { $pc = 20; continue; } $pc = 21; continue;
+                if ((typeof $t20 === 'number' || $t20 instanceof R.Flonum) && (typeof $t24 === 'number' || $t24 instanceof R.Flonum) !== false) { $pc = 20; continue; } $pc = 21; continue;
               case 20:
                 $t26 = ((typeof $t20 === 'number' && ($t20 | 0) === $t20) || (typeof $t20 === 'number' && (!Number.isInteger(($t20 + 2)) || (Number.isSafeInteger(($t20 + 2)) && Number.isInteger($t20))))) ? ($t20 + 2) : $add($t20, 2);
                 $t25 = ((typeof $t26 === 'number' && ($t26 | 0) === $t26 && typeof $t24 === 'number' && ($t24 | 0) === $t24) || (typeof $t26 === 'number' && typeof $t24 === 'number' && (!Number.isInteger(($t26 + $t24)) || (Number.isSafeInteger(($t26 + $t24)) && Number.isInteger($t26) && Number.isInteger($t24))))) ? ($t26 + $t24) : $add($t26, $t24);
@@ -93998,7 +93998,7 @@ export const LIBRARIES = {
         }
       },
       "not-before": {
-        params: ["position_$3684","at_$3685"],
+        params: ["position_$8640","at_$8641"],
         rest: null,
         constants: [],
         span: {"filename":"sourcemap.scm","line":515,"column":1,"endLine":519,"endColumn":20},
@@ -94089,7 +94089,7 @@ export const LIBRARIES = {
         }
       },
       "scope-position-text": {
-        params: ["position_$3688","at_$3689"],
+        params: ["position_$8644","at_$8645"],
         rest: null,
         constants: [],
         span: {"filename":"sourcemap.scm","line":528,"column":1,"endLine":532,"endColumn":101},
@@ -94223,7 +94223,7 @@ export const LIBRARIES = {
         }
       },
       "range-position-text": {
-        params: ["position_$3692","at_$3693"],
+        params: ["position_$8648","at_$8649"],
         rest: null,
         constants: [],
         span: {"filename":"sourcemap.scm","line":542,"column":1,"endLine":547,"endColumn":56},
@@ -94339,7 +94339,7 @@ export const LIBRARIES = {
         }
       },
       "generated-position": {
-        params: ["position_$3696","offset_$3697"],
+        params: ["position_$8652","offset_$8653"],
         rest: null,
         constants: [],
         span: {"filename":"sourcemap.scm","line":556,"column":1,"endLine":557,"endColumn":51},
@@ -94377,8 +94377,8 @@ export const LIBRARIES = {
         }
       },
       "control-global-in": {
-        params: ["globals_$3698"],
-        rest: "library-globals_$3699",
+        params: ["globals_$8654"],
+        rest: "library-globals_$8655",
         constants: [],
         span: {"filename":"driver.scm","line":104,"column":1,"endLine":106,"endColumn":81},
         make: (R, E, K) => {
@@ -94432,7 +94432,7 @@ export const LIBRARIES = {
         }
       },
       "control-global-among": {
-        params: ["controls_$3700","globals_$3701","library-globals_$3702"],
+        params: ["controls_$8656","globals_$8657","library-globals_$8658"],
         rest: null,
         constants: [],
         span: {"filename":"driver.scm","line":117,"column":1,"endLine":119,"endColumn":87},
@@ -94516,8 +94516,8 @@ export const LIBRARIES = {
         }
       },
       "lowering-decline": {
-        params: ["lowered_$3705","decline-captures?_$3706"],
-        rest: "ordinary_$3707",
+        params: ["lowered_$8661","decline-captures?_$8662"],
+        rest: "ordinary_$8663",
         constants: [],
         span: {"filename":"driver.scm","line":144,"column":1,"endLine":154,"endColumn":16},
         make: (R, E, K) => {
@@ -94708,7 +94708,7 @@ export const LIBRARIES = {
         }
       },
       "subforms": {
-        params: ["form_$3710"],
+        params: ["form_$8666"],
         rest: null,
         constants: [intern("if"), intern("seq"), intern("lambda"), intern("let"), intern("letrec"), intern("set"), intern("define"), intern("app"), intern("if"), intern("seq"), intern("lambda"), intern("let"), intern("letrec"), intern("set"), intern("define"), intern("app"), {library: ["scheme","control"]}],
         span: {"filename":"driver.scm","line":171,"column":1,"endLine":180,"endColumn":17},
@@ -95080,7 +95080,7 @@ export const LIBRARIES = {
         }
       },
       "contains-kind?": {
-        params: ["tags_$3712","form_$3713"],
+        params: ["tags_$8668","form_$8669"],
         rest: null,
         constants: [],
         span: {"filename":"driver.scm","line":188,"column":1,"endLine":191,"endColumn":40},
@@ -95227,7 +95227,7 @@ export const LIBRARIES = {
         }
       },
       "makes-procedures-or-loops?": {
-        params: ["form_$3717"],
+        params: ["form_$8673"],
         rest: null,
         constants: [new Cons(intern("lambda"), new Cons(intern("letrec"), null)), new Cons(intern("lambda"), new Cons(intern("letrec"), null))],
         span: {"filename":"driver.scm","line":200,"column":1,"endLine":200,"endColumn":82},
@@ -95257,7 +95257,7 @@ export const LIBRARIES = {
         }
       },
       "contains-loop?": {
-        params: ["form_$3718"],
+        params: ["form_$8674"],
         rest: null,
         constants: [new Cons(intern("letrec"), null), new Cons(intern("letrec"), null)],
         span: {"filename":"driver.scm","line":207,"column":1,"endLine":207,"endColumn":63},
@@ -95287,7 +95287,7 @@ export const LIBRARIES = {
         }
       },
       "defines-at-top-level?": {
-        params: ["form_$3719"],
+        params: ["form_$8675"],
         rest: null,
         constants: [intern("define"), intern("seq"), intern("define"), intern("seq"), {library: ["scheme","control"]}],
         span: {"filename":"driver.scm","line":215,"column":1,"endLine":219,"endColumn":16},
@@ -95387,7 +95387,7 @@ export const LIBRARIES = {
         }
       },
       "procedure-definition?": {
-        params: ["form_$3721"],
+        params: ["form_$8677"],
         rest: null,
         constants: [intern("define"), intern("lambda"), intern("define"), intern("lambda")],
         span: {"filename":"driver.scm","line":226,"column":1,"endLine":227,"endColumn":75},
@@ -95490,7 +95490,7 @@ export const LIBRARIES = {
         }
       },
       "source-too-large": {
-        params: ["source_$3722"],
+        params: ["source_$8678"],
         rest: null,
         constants: [],
         span: {"filename":"driver.scm","line":254,"column":1,"endLine":259,"endColumn":83},
@@ -95603,7 +95603,7 @@ export const LIBRARIES = {
         }
       },
       "guarded-globals": {
-        params: ["globals_$3724","library-globals_$3725","env_$3726"],
+        params: ["globals_$8680","library-globals_$8681","env_$8682"],
         rest: null,
         constants: [],
         span: {"filename":"driver.scm","line":279,"column":1,"endLine":285,"endColumn":20},
@@ -95801,7 +95801,7 @@ export const LIBRARIES = {
         }
       },
       "fixed-primitives": {
-        params: ["guarded_$3730","library-globals_$3731","env_$3732","for-devtools?_$3733"],
+        params: ["guarded_$8686","library-globals_$8687","env_$8688","for-devtools?_$8689"],
         rest: null,
         constants: [],
         span: {"filename":"driver.scm","line":321,"column":1,"endLine":332,"endColumn":12},
@@ -96108,7 +96108,7 @@ export const LIBRARIES = {
         }
       },
       "assume-fixed!": {
-        params: ["fixed_$3740","library-globals_$3741","env_$3742"],
+        params: ["fixed_$8696","library-globals_$8697","env_$8698"],
         rest: null,
         constants: [],
         span: {"filename":"driver.scm","line":342,"column":1,"endLine":347,"endColumn":20},
@@ -96277,7 +96277,7 @@ export const LIBRARIES = {
         }
       },
       "global-value": {
-        params: ["g_$3745","library-globals_$3746","env_$3747"],
+        params: ["g_$8701","library-globals_$8702","env_$8703"],
         rest: null,
         constants: [],
         span: {"filename":"driver.scm","line":359,"column":1,"endLine":362,"endColumn":93},
@@ -96431,7 +96431,7 @@ export const LIBRARIES = {
         }
       },
       "debugger-stop-among": {
-        params: ["globals_$3750","value-of_$3751"],
+        params: ["globals_$8706","value-of_$8707"],
         rest: null,
         constants: [],
         span: {"filename":"driver.scm","line":374,"column":1,"endLine":378,"endColumn":18},
@@ -96539,7 +96539,7 @@ export const LIBRARIES = {
         }
       },
       "debugger-stop-decline": {
-        params: ["globals_$3754","value-of_$3755"],
+        params: ["globals_$8710","value-of_$8711"],
         rest: null,
         constants: [],
         span: {"filename":"driver.scm","line":394,"column":1,"endLine":396,"endColumn":105},
@@ -96625,7 +96625,7 @@ export const LIBRARIES = {
         }
       },
       "record-globals": {
-        params: ["globals_$3757","library-globals_$3758","env_$3759"],
+        params: ["globals_$8713","library-globals_$8714","env_$8715"],
         rest: null,
         constants: [],
         span: {"filename":"driver.scm","line":411,"column":1,"endLine":416,"endColumn":24},
@@ -96746,7 +96746,7 @@ export const LIBRARIES = {
         }
       },
       "emit-lowered": {
-        params: ["lowered_$3763","name_$3764","closure_$3765","env_$3766","span_$3767","for-devtools?_$3768","late?_$3769"],
+        params: ["lowered_$8719","name_$8720","closure_$8721","env_$8722","span_$8723","for-devtools?_$8724","late?_$8725"],
         rest: null,
         constants: [intern("fallback"), intern("fallback")],
         span: {"filename":"driver.scm","line":439,"column":1,"endLine":466,"endColumn":67},
@@ -97314,8 +97314,8 @@ export const LIBRARIES = {
         }
       },
       "lower-and-emit": {
-        params: ["node_$3795","name_$3796","closure_$3797","env_$3798","span_$3799","decline-captures?_$3800","for-devtools?_$3801","late?_$3802"],
-        rest: "ordinary_$3803",
+        params: ["node_$8751","name_$8752","closure_$8753","env_$8754","span_$8755","decline-captures?_$8756","for-devtools?_$8757","late?_$8758"],
+        rest: "ordinary_$8759",
         constants: [],
         span: {"filename":"driver.scm","line":558,"column":1,"endLine":566,"endColumn":76},
         make: (R, E, K) => {
@@ -97465,8 +97465,8 @@ export const LIBRARIES = {
         }
       },
       "generate-lambda": {
-        params: ["node_$3808","name_$3809","closure_$3810","env_$3811","span_$3812","decline-captures?_$3813"],
-        rest: "ordinary_$3814",
+        params: ["node_$8764","name_$8765","closure_$8766","env_$8767","span_$8768","decline-captures?_$8769"],
+        rest: "ordinary_$8770",
         constants: [],
         span: {"filename":"driver.scm","line":572,"column":1,"endLine":574,"endColumn":101},
         make: (R, E, K) => {
@@ -97512,7 +97512,7 @@ export const LIBRARIES = {
         }
       },
       "file-place": {
-        params: ["file_$3815"],
+        params: ["file_$8771"],
         rest: null,
         constants: [new Char(47)],
         span: {"filename":"driver.scm","line":583,"column":1,"endLine":587,"endColumn":73},
@@ -97651,7 +97651,7 @@ export const LIBRARIES = {
         }
       },
       "source-url": {
-        params: ["code_$3819"],
+        params: ["code_$8775"],
         rest: null,
         constants: [],
         span: {"filename":"driver.scm","line":598,"column":1,"endLine":606,"endColumn":103},
@@ -97894,7 +97894,7 @@ export const LIBRARIES = {
         }
       },
       "script-of": {
-        params: ["code_$3824"],
+        params: ["code_$8780"],
         rest: null,
         constants: [],
         span: {"filename":"driver.scm","line":623,"column":1,"endLine":628,"endColumn":97},
@@ -98073,7 +98073,7 @@ export const LIBRARIES = {
         }
       },
       "instantiate-generated": {
-        params: ["code_$3828"],
+        params: ["code_$8784"],
         rest: null,
         constants: [],
         span: {"filename":"driver.scm","line":636,"column":1,"endLine":643,"endColumn":66},
@@ -98264,7 +98264,7 @@ export const LIBRARIES = {
         }
       },
       "make-late-twin": {
-        params: ["late_$3832","index_$3833","env_$3834","factories_$3835"],
+        params: ["late_$8788","index_$8789","env_$8790","factories_$8791"],
         rest: null,
         constants: [],
         span: {"filename":"driver.scm","line":656,"column":1,"endLine":666,"endColumn":16},
@@ -98553,7 +98553,7 @@ export const LIBRARIES = {
         }
       },
       "compile-lambda": {
-        params: ["node_$3842","name_$3843","closure_$3844","env_$3845","span_$3846","decline-captures?_$3847","for-devtools?_$3848"],
+        params: ["node_$8798","name_$8799","closure_$8800","env_$8801","span_$8802","decline-captures?_$8803","for-devtools?_$8804"],
         rest: null,
         constants: [],
         span: {"filename":"driver.scm","line":675,"column":1,"endLine":680,"endColumn":75},
@@ -98653,7 +98653,7 @@ export const LIBRARIES = {
         }
       },
       "compile-definition": {
-        params: ["node_$3850","env_$3851","decline-captures?_$3852"],
+        params: ["node_$8806","env_$8807","decline-captures?_$8808"],
         rest: null,
         constants: [intern("define"), intern("lambda"), intern("define"), intern("lambda")],
         span: {"filename":"driver.scm","line":693,"column":1,"endLine":700,"endColumn":77},
@@ -98929,7 +98929,7 @@ export const LIBRARIES = {
         }
       },
       "expression-thunk": {
-        params: ["form_$3854"],
+        params: ["form_$8810"],
         rest: null,
         constants: [intern("lambda"), intern("lambda")],
         span: {"filename":"driver.scm","line":707,"column":1,"endLine":707,"endColumn":72},
@@ -98959,7 +98959,7 @@ export const LIBRARIES = {
         }
       },
       "compile-expression": {
-        params: ["node_$3855","env_$3856","name_$3857","decline-captures?_$3858"],
+        params: ["node_$8811","env_$8812","name_$8813","decline-captures?_$8814"],
         rest: null,
         constants: [],
         span: {"filename":"driver.scm","line":731,"column":1,"endLine":732,"endColumn":91},
@@ -99033,7 +99033,7 @@ export const LIBRARIES = {
         }
       },
       "compile-expression-form": {
-        params: ["form_$3859","env_$3860","span_$3861","name_$3862","decline-captures?_$3863"],
+        params: ["form_$8815","env_$8816","span_$8817","name_$8818","decline-captures?_$8819"],
         rest: null,
         constants: [],
         span: {"filename":"driver.scm","line":743,"column":1,"endLine":748,"endColumn":64},
@@ -99136,7 +99136,7 @@ export const LIBRARIES = {
         }
       },
       "compile-thunk": {
-        params: ["form_$3864","env_$3865","span_$3866","decline-captures?_$3867","for-devtools?_$3868"],
+        params: ["form_$8820","env_$8821","span_$8822","decline-captures?_$8823","for-devtools?_$8824"],
         rest: null,
         constants: [],
         span: {"filename":"driver.scm","line":761,"column":1,"endLine":762,"endColumn":100},
@@ -99190,7 +99190,7 @@ export const LIBRARIES = {
         }
       },
       "compile-closure": {
-        params: ["closure_$3869","name_$3870","decline-captures?_$3871","for-devtools?_$3872"],
+        params: ["closure_$8825","name_$8826","decline-captures?_$8827","for-devtools?_$8828"],
         rest: null,
         constants: [],
         span: {"filename":"driver.scm","line":774,"column":1,"endLine":778,"endColumn":61},
@@ -99319,7 +99319,7 @@ export const LIBRARIES = {
         }
       },
       "defined-within?": {
-        params: ["closure_$3873","env_$3874"],
+        params: ["closure_$8829","env_$8830"],
         rest: null,
         constants: [],
         span: {"filename":"driver.scm","line":792,"column":1,"endLine":794,"endColumn":73},
@@ -99416,7 +99416,7 @@ export const LIBRARIES = {
         }
       },
       "made-at-top-level?": {
-        params: ["closure_$3878"],
+        params: ["closure_$8834"],
         rest: null,
         constants: [],
         span: {"filename":"driver.scm","line":806,"column":1,"endLine":808,"endColumn":83},
@@ -99532,7 +99532,7 @@ export const LIBRARIES = {
         }
       },
       "environment-closures": {
-        params: ["env_$3881","own-only?_$3882"],
+        params: ["env_$8837","own-only?_$8838"],
         rest: null,
         constants: [],
         span: {"filename":"driver.scm","line":820,"column":1,"endLine":826,"endColumn":43},
@@ -99717,7 +99717,7 @@ export const LIBRARIES = {
         }
       },
       "generate-environment": {
-        params: ["env_$3886","own-only?_$3887","decline-captures?_$3888","strict?_$3889"],
+        params: ["env_$8842","own-only?_$8843","decline-captures?_$8844","strict?_$8845"],
         rest: null,
         constants: [],
         span: {"filename":"driver.scm","line":847,"column":1,"endLine":863,"endColumn":88},
@@ -100128,7 +100128,7 @@ export const LIBRARIES = {
         }
       },
       "compile-environment": {
-        params: ["env_$3897","strict?_$3898"],
+        params: ["env_$8853","strict?_$8854"],
         rest: null,
         constants: [],
         span: {"filename":"driver.scm","line":883,"column":1,"endLine":900,"endColumn":101},
@@ -100444,7 +100444,7 @@ export const LIBRARIES = {
         }
       },
       "run-top-level": {
-        params: ["node_$3907","env_$3908","interpreter_$3909","unsafe_$3910","decline-captures?_$3911"],
+        params: ["node_$8863","env_$8864","interpreter_$8865","unsafe_$8866","decline-captures?_$8867"],
         rest: null,
         constants: [intern("define"), intern("procedure"), intern("interpreted"), intern("expression"), intern("expression"), intern("define"), intern("procedure"), intern("interpreted"), intern("expression"), intern("expression")],
         span: {"filename":"driver.scm","line":956,"column":1,"endLine":984,"endColumn":108},
@@ -101105,7 +101105,7 @@ export const LIBRARIES = {
         }
       },
       "compile-program": {
-        params: ["nodes_$3919","env_$3920","interpreter_$3921","decline-captures?_$3922","strict?_$3923"],
+        params: ["nodes_$8875","env_$8876","interpreter_$8877","decline-captures?_$8878","strict?_$8879"],
         rest: null,
         constants: [intern("procedure"), intern("expression")],
         span: {"filename":"driver.scm","line":999,"column":1,"endLine":1015,"endColumn":67},
@@ -101547,7 +101547,7 @@ export const LIBRARIES = {
         }
       },
       "lambda-facts": {
-        params: ["node_$3934"],
+        params: ["node_$8890"],
         rest: null,
         constants: [],
         span: {"filename":"safety.scm","line":60,"column":1,"endLine":66,"endColumn":100},
@@ -101660,7 +101660,7 @@ export const LIBRARIES = {
         }
       },
       "closure-facts": {
-        params: ["closure_$3938","name_$3939"],
+        params: ["closure_$8894","name_$8895"],
         rest: null,
         constants: [],
         span: {"filename":"safety.scm","line":74,"column":1,"endLine":75,"endColumn":65},
@@ -101736,7 +101736,7 @@ export const LIBRARIES = {
         }
       },
       "environment-facts": {
-        params: ["env_$3940"],
+        params: ["env_$8896"],
         rest: null,
         constants: [],
         span: {"filename":"safety.scm","line":84,"column":1,"endLine":87,"endColumn":71},
@@ -101861,7 +101861,7 @@ export const LIBRARIES = {
         }
       },
       "unsafe-from-facts": {
-        params: ["local_$3943","external_$3944","strict?_$3945"],
+        params: ["local_$8899","external_$8900","strict?_$8901"],
         rest: null,
         constants: [],
         span: {"filename":"safety.scm","line":102,"column":1,"endLine":171,"endColumn":68},
@@ -103096,7 +103096,7 @@ export const LIBRARIES = {
         }
       },
       "unsafe-definitions": {
-        params: ["forms_$3977","env_$3978","strict?_$3979"],
+        params: ["forms_$8933","env_$8934","strict?_$8935"],
         rest: null,
         constants: [],
         span: {"filename":"safety.scm","line":181,"column":1,"endLine":189,"endColumn":14},
@@ -103296,7 +103296,7 @@ export const LIBRARIES = {
         }
       },
       "program-unsafe-definitions": {
-        params: ["nodes_$3982","env_$3983","strict?_$3984"],
+        params: ["nodes_$8938","env_$8939","strict?_$8940"],
         rest: null,
         constants: [],
         span: {"filename":"safety.scm","line":197,"column":1,"endLine":198,"endColumn":75},
@@ -103375,7 +103375,7 @@ export const LIBRARIES = {
         }
       },
       "unsafe-closures": {
-        params: ["closures_$3985","env_$3986","strict?_$3987"],
+        params: ["closures_$8941","env_$8942","strict?_$8943"],
         rest: null,
         constants: [],
         span: {"filename":"safety.scm","line":210,"column":1,"endLine":217,"endColumn":14},
@@ -103516,7 +103516,7 @@ export const LIBRARIES = {
         }
       },
       "compiled-when-bound?": {
-        params: ["body_$3990"],
+        params: ["body_$8946"],
         rest: null,
         constants: [],
         span: {"filename":"tier.scm","line":77,"column":1,"endLine":77,"endColumn":71},
@@ -103546,7 +103546,7 @@ export const LIBRARIES = {
         }
       },
       "make-tier": {
-        params: ["interpreter_$3991","env_$3992","prebuilt?_$3993","decline-captures?_$3994","outcomes_$3995","eager?_$3996","applied-in-program?_$3997"],
+        params: ["interpreter_$8947","env_$8948","prebuilt?_$8949","decline-captures?_$8950","outcomes_$8951","eager?_$8952","applied-in-program?_$8953"],
         rest: null,
         constants: [],
         span: {"filename":"tier.scm","line":193,"column":1,"endLine":206,"endColumn":17},
@@ -103845,7 +103845,7 @@ export const LIBRARIES = {
         }
       },
       "programs-own?": {
-        params: ["closure_$4008","env_$4009"],
+        params: ["closure_$8964","env_$8965"],
         rest: null,
         constants: [],
         span: {"filename":"tier.scm","line":216,"column":1,"endLine":220,"endColumn":91},
@@ -103973,7 +103973,7 @@ export const LIBRARIES = {
         }
       },
       "program-environment?": {
-        params: ["tier_$4013","env_$4014"],
+        params: ["tier_$8969","env_$8970"],
         rest: null,
         constants: [],
         span: {"filename":"tier.scm","line":231,"column":1,"endLine":233,"endColumn":72},
@@ -104071,7 +104071,7 @@ export const LIBRARIES = {
         }
       },
       "tier-manages?": {
-        params: ["tier_$4016","env_$4017"],
+        params: ["tier_$8972","env_$8973"],
         rest: null,
         constants: [],
         span: {"filename":"tier.scm","line":243,"column":1,"endLine":247,"endColumn":73},
@@ -104195,7 +104195,7 @@ export const LIBRARIES = {
         }
       },
       "tier-deferring?": {
-        params: ["tier_$4020"],
+        params: ["tier_$8976"],
         rest: null,
         constants: [],
         span: {"filename":"tier.scm","line":260,"column":1,"endLine":261,"endColumn":78},
@@ -104264,7 +104264,7 @@ export const LIBRARIES = {
         }
       },
       "tier-bound!": {
-        params: ["tier_$4022","name_$4023","closure_$4024","env_$4025"],
+        params: ["tier_$8978","name_$8979","closure_$8980","env_$8981"],
         rest: null,
         constants: [],
         span: {"filename":"tier.scm","line":273,"column":1,"endLine":281,"endColumn":65},
@@ -104514,7 +104514,7 @@ export const LIBRARIES = {
         }
       },
       "tier-due!": {
-        params: ["tier_$4027","closure_$4028"],
+        params: ["tier_$8983","closure_$8984"],
         rest: null,
         constants: [],
         span: {"filename":"tier.scm","line":289,"column":1,"endLine":292,"endColumn":37},
@@ -104577,7 +104577,7 @@ export const LIBRARIES = {
         }
       },
       "tier-compile-eagerly!": {
-        params: ["tier_$4029","eager?_$4030"],
+        params: ["tier_$8985","eager?_$8986"],
         rest: null,
         constants: [],
         span: {"filename":"tier.scm","line":304,"column":1,"endLine":311,"endColumn":56},
@@ -104772,7 +104772,7 @@ export const LIBRARIES = {
         }
       },
       "tier-compile!": {
-        params: ["tier_$4033","closure_$4034"],
+        params: ["tier_$8989","closure_$8990"],
         rest: null,
         constants: [],
         span: {"filename":"tier.scm","line":321,"column":1,"endLine":335,"endColumn":47},
@@ -105110,7 +105110,7 @@ export const LIBRARIES = {
         }
       },
       "outermost-environment": {
-        params: ["env_$4039"],
+        params: ["env_$8995"],
         rest: null,
         constants: [],
         span: {"filename":"tier.scm","line":343,"column":1,"endLine":345,"endColumn":53},
@@ -105176,7 +105176,7 @@ export const LIBRARIES = {
         }
       },
       "compile-unnamed!": {
-        params: ["tier_$4041","closure_$4042"],
+        params: ["tier_$8997","closure_$8998"],
         rest: null,
         constants: [],
         span: {"filename":"tier.scm","line":355,"column":1,"endLine":362,"endColumn":119},
@@ -105395,7 +105395,7 @@ export const LIBRARIES = {
         }
       },
       "compile-waiting": {
-        params: ["tier_$4047","closure_$4048","name_$4049","env_$4050"],
+        params: ["tier_$9003","closure_$9004","name_$9005","env_$9006"],
         rest: null,
         constants: [],
         span: {"filename":"tier.scm","line":371,"column":1,"endLine":376,"endColumn":92},
@@ -105561,7 +105561,7 @@ export const LIBRARIES = {
         }
       },
       "install-compiled!": {
-        params: ["tier_$4052","closure_$4053","procedure_$4054","name_$4055","env_$4056"],
+        params: ["tier_$9008","closure_$9009","procedure_$9010","name_$9011","env_$9012"],
         rest: null,
         constants: [],
         span: {"filename":"tier.scm","line":388,"column":1,"endLine":390,"endColumn":75},
@@ -105647,7 +105647,7 @@ export const LIBRARIES = {
         }
       },
       "tier-top-level-procedure": {
-        params: ["tier_$4057","node_$4058","env_$4059"],
+        params: ["tier_$9013","node_$9014","env_$9015"],
         rest: null,
         constants: [intern("define"), intern("lambda"), intern("define"), intern("lambda")],
         span: {"filename":"tier.scm","line":417,"column":1,"endLine":438,"endColumn":50},
@@ -106180,7 +106180,7 @@ export const LIBRARIES = {
         }
       },
       "re-entered?": {
-        params: ["saved_$4062","resumed_$4063"],
+        params: ["saved_$9018","resumed_$9019"],
         rest: null,
         constants: [],
         span: {"filename":"tier.scm","line":484,"column":1,"endLine":485,"endColumn":75},
@@ -106228,7 +106228,7 @@ export const LIBRARIES = {
         }
       },
       "next-resume-to-ask": {
-        params: ["saved_$4064","resumed_$4065"],
+        params: ["saved_$9020","resumed_$9021"],
         rest: null,
         constants: [],
         span: {"filename":"tier.scm","line":495,"column":1,"endLine":496,"endColumn":63},
@@ -106302,7 +106302,7 @@ export const LIBRARIES = {
         }
       },
       "note-resume": {
-        params: ["twin_$4066","saved_$4067","resumed_$4068"],
+        params: ["twin_$9022","saved_$9023","resumed_$9024"],
         rest: null,
         constants: [],
         span: {"filename":"tier.scm","line":515,"column":1,"endLine":518,"endColumn":43},
@@ -106390,7 +106390,7 @@ export const LIBRARIES = {
       {procedure: "scope-declare!"},
       {procedure: "scope-lookup"},
       {procedure: "scope-has?"},
-      {core: "[\"l\",\"define\",\"scope-callable?\",[\"l\",\"lambda\",[\"l\",\"scope_$1601\",\"name_$1602\"],false,[\"s\",\"scope-callable?\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"hit_$1603\"],false,[\"s\",\"let\"],[\"l\",\"if\",[\"l\",\"var\",\"hit_$1603\"],[\"l\",\"app\",[\"l\",\"var\",\"eq?\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"cdr\"],[\"l\",[\"l\",\"var\",\"hit_$1603\"]]],[\"l\",\"lit\",true]]],[\"l\",\"lit\",false]],[\"l\",\"hit\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"scope-lookup\"],[\"l\",[\"l\",\"var\",\"scope_$1601\"],[\"l\",\"var\",\"name_$1602\"]]]]],[\"l\",\"scope\",\"name\"],false]]"},
+      {core: "[\"l\",\"define\",\"scope-callable?\",[\"l\",\"lambda\",[\"l\",\"scope_$6557\",\"name_$6558\"],false,[\"s\",\"scope-callable?\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"hit_$6559\"],false,[\"s\",\"let\"],[\"l\",\"if\",[\"l\",\"var\",\"hit_$6559\"],[\"l\",\"app\",[\"l\",\"var\",\"eq?\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"cdr\"],[\"l\",[\"l\",\"var\",\"hit_$6559\"]]],[\"l\",\"lit\",true]]],[\"l\",\"lit\",false]],[\"l\",\"hit\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"scope-lookup\"],[\"l\",[\"l\",\"var\",\"scope_$6557\"],[\"l\",\"var\",\"name_$6558\"]]]]],[\"l\",\"scope\",\"name\"],false]]"},
       {procedure: "assigned-names"},
       {procedure: "assigned-names-in"},
       {procedure: "constant-binding"},
@@ -106487,31 +106487,31 @@ export const LIBRARIES = {
       {procedure: "self-bindings"},
       {procedure: "filter-pairs"},
       {procedure: "factory-parameters"},
-      {core: "[\"l\",\"define\",\"inexact-literal\",[\"l\",\"lambda\",[\"l\",\"node_$1938\"],false,[\"s\",\"inexact-literal\"],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"eq?\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"node_$1938\"]]],[\"l\",\"lit\",\"const\"]]],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"v_$1939\"],false,[\"s\",\"let\"],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"real?\"],[\"l\",[\"l\",\"var\",\"v_$1939\"]]],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"inexact?\"],[\"l\",[\"l\",\"var\",\"v_$1939\"]]],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"lit\",[\"s\",\"(\"]],[\"l\",\"app\",[\"l\",\"var\",\"js-number\"],[\"l\",[\"l\",\"var\",\"v_$1939\"]]],[\"l\",\"lit\",[\"s\",\")\"]]]],[\"l\",\"lit\",false]],[\"l\",\"lit\",false]],[\"l\",\"v\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"cadr\"],[\"l\",[\"l\",\"var\",\"node_$1938\"]]]]],[\"l\",\"lit\",false]],[\"l\",\"node\"],false]]"},
+      {core: "[\"l\",\"define\",\"inexact-literal\",[\"l\",\"lambda\",[\"l\",\"node_$6894\"],false,[\"s\",\"inexact-literal\"],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"eq?\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"node_$6894\"]]],[\"l\",\"lit\",\"const\"]]],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"v_$6895\"],false,[\"s\",\"let\"],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"real?\"],[\"l\",[\"l\",\"var\",\"v_$6895\"]]],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"inexact?\"],[\"l\",[\"l\",\"var\",\"v_$6895\"]]],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"lit\",[\"s\",\"(\"]],[\"l\",\"app\",[\"l\",\"var\",\"js-number\"],[\"l\",[\"l\",\"var\",\"v_$6895\"]]],[\"l\",\"lit\",[\"s\",\")\"]]]],[\"l\",\"lit\",false]],[\"l\",\"lit\",false]],[\"l\",\"v\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"cadr\"],[\"l\",[\"l\",\"var\",\"node_$6894\"]]]]],[\"l\",\"lit\",false]],[\"l\",\"node\"],false]]"},
       {procedure: "all-of"},
-      {core: "[\"l\",\"define\",\"against-inexact-constant\",[\"l\",\"lambda\",[\"l\",\"ops_$1943\",\"nodes_$1944\",\"op_$1945\",\"helper_$1946\",\"finish_$1947\"],false,[\"s\",\"against-inexact-constant\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"ka_$1948\"],false,[\"s\",\"let\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"kb_$1949\"],false,[\"s\",\"let\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"on_$1950\"],false,[\"s\",\"let\"],[\"l\",\"app\",[\"l\",\"lambda\",null,false,[\"s\",\"let\"],[\"l\",\"if\",[\"l\",\"if\",[\"l\",\"var\",\"ka_$1948\"],[\"l\",\"var\",\"kb_$1949\"],[\"l\",\"lit\",false]],[\"l\",\"app\",[\"l\",\"var\",\"on_$1950\"],[\"l\",[\"l\",\"var\",\"ka_$1948\"],[\"l\",\"var\",\"kb_$1949\"]]],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"x_$1955\",\"on-x_$1956\"],false,[\"s\",\"let\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"lit\",[\"s\",\"(typeof \"]],[\"l\",\"var\",\"x_$1955\"],[\"l\",\"lit\",[\"s\",\" === 'number' ? \"]],[\"l\",\"app\",[\"l\",\"var\",\"on-x_$1956\"],[\"l\",[\"l\",\"var\",\"x_$1955\"]]],[\"l\",\"lit\",[\"s\",\" : \"]],[\"l\",\"var\",\"x_$1955\"],[\"l\",\"lit\",[\"s\",\" instanceof R.Flonum ? \"]],[\"l\",\"app\",[\"l\",\"var\",\"on-x_$1956\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"var\",\"x_$1955\"],[\"l\",\"lit\",[\"s\",\".value\"]]]]]],[\"l\",\"lit\",[\"s\",\" : \"]],[\"l\",\"var\",\"helper_$1946\"],[\"l\",\"lit\",[\"s\",\"(\"]],[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$1943\"]]],[\"l\",\"lit\",[\"s\",\", \"]],[\"l\",\"app\",[\"l\",\"var\",\"cadr\"],[\"l\",[\"l\",\"var\",\"ops_$1943\"]]],[\"l\",\"lit\",[\"s\",\"))\"]]]],[\"l\",\"x\",\"on-x\"],false],[\"l\",[\"l\",\"if\",[\"l\",\"var\",\"ka_$1948\"],[\"l\",\"app\",[\"l\",\"var\",\"cadr\"],[\"l\",[\"l\",\"var\",\"ops_$1943\"]]],[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$1943\"]]]],[\"l\",\"lambda\",[\"l\",\"v_$1957\"],false,[\"s\",\"anonymous\"],[\"l\",\"if\",[\"l\",\"var\",\"ka_$1948\"],[\"l\",\"app\",[\"l\",\"var\",\"on_$1950\"],[\"l\",[\"l\",\"var\",\"ka_$1948\"],[\"l\",\"var\",\"v_$1957\"]]],[\"l\",\"app\",[\"l\",\"var\",\"on_$1950\"],[\"l\",[\"l\",\"var\",\"v_$1957\"],[\"l\",\"var\",\"kb_$1949\"]]]],[\"l\",\"v\"],false]]]],null,false],null],[\"l\",\"on\"],false],[\"l\",[\"l\",\"lambda\",[\"l\",\"a_$1951\",\"b_$1952\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"finish_$1947\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"x_$1953\"],false,[\"s\",\"let\"],[\"l\",\"if\",[\"l\",\"var\",\"x_$1953\"],[\"l\",\"var\",\"x_$1953\"],[\"l\",\"var\",\"a_$1951\"]],[\"l\",\"x\"],false],[\"l\",[\"l\",\"var\",\"ka_$1948\"]]],[\"l\",\"lit\",[\"s\",\" \"]],[\"l\",\"var\",\"op_$1945\"],[\"l\",\"lit\",[\"s\",\" \"]],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"x_$1954\"],false,[\"s\",\"let\"],[\"l\",\"if\",[\"l\",\"var\",\"x_$1954\"],[\"l\",\"var\",\"x_$1954\"],[\"l\",\"var\",\"b_$1952\"]],[\"l\",\"x\"],false],[\"l\",[\"l\",\"var\",\"kb_$1949\"]]]]]]],[\"l\",\"a\",\"b\"],false]]],[\"l\",\"kb\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"inexact-literal\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"cadr\"],[\"l\",[\"l\",\"var\",\"nodes_$1944\"]]]]]]],[\"l\",\"ka\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"inexact-literal\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"nodes_$1944\"]]]]]]],[\"l\",\"ops\",\"nodes\",\"op\",\"helper\",\"finish\"],false]]"},
-      {core: "[\"l\",\"define\",\"inexact-constant-operand?\",[\"l\",\"lambda\",[\"l\",\"nodes_$1958\"],false,[\"s\",\"inexact-constant-operand?\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"x_$1959\"],false,[\"s\",\"let\"],[\"l\",\"if\",[\"l\",\"var\",\"x_$1959\"],[\"l\",\"var\",\"x_$1959\"],[\"l\",\"app\",[\"l\",\"var\",\"inexact-literal\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"cadr\"],[\"l\",[\"l\",\"var\",\"nodes_$1958\"]]]]]],[\"l\",\"x\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"inexact-literal\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"nodes_$1958\"]]]]]]],[\"l\",\"nodes\"],false]]"},
-      {core: "[\"l\",\"define\",\"numeric-arithmetic\",[\"l\",\"lambda\",[\"l\",\"name_$1960\",\"op_$1961\",\"local_$1962\"],false,[\"s\",\"numeric-arithmetic\"],[\"l\",\"app\",[\"l\",\"var\",\"list\"],[\"l\",[\"l\",\"var\",\"name_$1960\"],[\"l\",\"lit\",2],[\"l\",\"lambda\",[\"l\",\"ops_$1963\"],false,[\"s\",\"anonymous\"],[\"l\",\"lit\",false],[\"l\",\"ops\"],false],[\"l\",\"app\",[\"l\",\"var\",\"cons\"],[\"l\",[\"l\",\"var\",\"local_$1962\"],[\"l\",\"lambda\",[\"l\",\"ops_$1964\",\"helper_$1965\",\"nodes_$1966\"],false,[\"s\",\"anonymous\"],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"inexact-constant-operand?\"],[\"l\",[\"l\",\"var\",\"nodes_$1966\"]]],[\"l\",\"app\",[\"l\",\"var\",\"against-inexact-constant\"],[\"l\",[\"l\",\"var\",\"ops_$1964\"],[\"l\",\"var\",\"nodes_$1966\"],[\"l\",\"var\",\"op_$1961\"],[\"l\",\"var\",\"helper_$1965\"],[\"l\",\"lambda\",[\"l\",\"e_$1967\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"lit\",[\"s\",\"R.inexactReal(\"]],[\"l\",\"var\",\"e_$1967\"],[\"l\",\"lit\",[\"s\",\")\"]]]],[\"l\",\"e\"],false]]],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"a_$1968\"],false,[\"s\",\"let\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"b_$1969\"],false,[\"s\",\"let\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"r_$1970\"],false,[\"s\",\"let\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"general_$1971\"],false,[\"s\",\"let\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"small_$1972\"],false,[\"s\",\"let\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"otherwise_$1973\"],false,[\"s\",\"let\"],[\"l\",\"app\",[\"l\",\"lambda\",null,false,[\"s\",\"let\"],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"eq?\"],[\"l\",[\"l\",\"var\",\"small_$1972\"],[\"l\",\"lit\",\"always\"]]],[\"l\",\"var\",\"r_$1970\"],[\"l\",\"if\",[\"l\",\"var\",\"small_$1972\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"lit\",[\"s\",\"((\"]],[\"l\",\"var\",\"small_$1972\"],[\"l\",\"lit\",[\"s\",\") || (\"]],[\"l\",\"var\",\"general_$1971\"],[\"l\",\"lit\",[\"s\",\"))\"]],[\"l\",\"var\",\"otherwise_$1973\"]]],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"lit\",[\"s\",\"(\"]],[\"l\",\"var\",\"general_$1971\"],[\"l\",\"lit\",[\"s\",\")\"]],[\"l\",\"var\",\"otherwise_$1973\"]]]]],null,false],null],[\"l\",\"otherwise\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"lit\",[\"s\",\" ? \"]],[\"l\",\"var\",\"r_$1970\"],[\"l\",\"lit\",[\"s\",\" : \"]],[\"l\",\"var\",\"helper_$1965\"],[\"l\",\"lit\",[\"s\",\"(\"]],[\"l\",\"var\",\"a_$1968\"],[\"l\",\"lit\",[\"s\",\", \"]],[\"l\",\"var\",\"b_$1969\"],[\"l\",\"lit\",[\"s\",\")\"]]]]]],[\"l\",\"small\"],false],[\"l\",[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"member\"],[\"l\",[\"l\",\"var\",\"op_$1961\"],[\"l\",\"lit\",[\"l\",[\"s\",\"+\"],[\"s\",\"-\"]]]]],[\"l\",\"app\",[\"l\",\"var\",\"small-integers-test\"],[\"l\",[\"l\",\"var\",\"ops_$1964\"],[\"l\",\"var\",\"nodes_$1966\"]]],[\"l\",\"lit\",false]]]],[\"l\",\"general\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"general-arithmetic-test\"],[\"l\",[\"l\",\"var\",\"op_$1961\"],[\"l\",\"var\",\"ops_$1964\"],[\"l\",\"var\",\"nodes_$1966\"],[\"l\",\"var\",\"r_$1970\"]]]]],[\"l\",\"r\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"lit\",[\"s\",\"(\"]],[\"l\",\"var\",\"a_$1968\"],[\"l\",\"lit\",[\"s\",\" \"]],[\"l\",\"var\",\"op_$1961\"],[\"l\",\"lit\",[\"s\",\" \"]],[\"l\",\"var\",\"b_$1969\"],[\"l\",\"lit\",[\"s\",\")\"]]]]]],[\"l\",\"b\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"cadr\"],[\"l\",[\"l\",\"var\",\"ops_$1964\"]]]]],[\"l\",\"a\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$1964\"]]]]]],[\"l\",\"ops\",\"helper\",\"nodes\"],false]]]]],[\"l\",\"name\",\"op\",\"local\"],false]]"},
-      {core: "[\"l\",\"define\",\"general-arithmetic-test\",[\"l\",\"lambda\",[\"l\",\"op_$1974\",\"ops_$1975\",\"nodes_$1976\",\"r_$1977\"],false,[\"s\",\"general-arithmetic-test\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"variable_$1978\"],false,[\"s\",\"let\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"numbers_$1981\"],false,[\"s\",\"let\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"integers_$1983\"],false,[\"s\",\"let\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"exact_$1985\"],false,[\"s\",\"let\"],[\"l\",\"app\",[\"l\",\"lambda\",null,false,[\"s\",\"let\"],[\"l\",\"app\",[\"l\",\"var\",\"all-of\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"append\"],[\"l\",[\"l\",\"var\",\"numbers_$1981\"],[\"l\",\"app\",[\"l\",\"var\",\"list\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"lit\",[\"s\",\"(!Number.isInteger(\"]],[\"l\",\"var\",\"r_$1977\"],[\"l\",\"lit\",[\"s\",\") || (\"]],[\"l\",\"var\",\"exact_$1985\"],[\"l\",\"lit\",[\"s\",\"))\"]]]]]]]]]],null,false],null],[\"l\",\"exact\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"all-of\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"append\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"list\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"lit\",[\"s\",\"Number.isSafeInteger(\"]],[\"l\",\"var\",\"r_$1977\"],[\"l\",\"lit\",[\"s\",\")\"]]]]]],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"string=?\"],[\"l\",[\"l\",\"var\",\"op_$1974\"],[\"l\",\"lit\",[\"s\",\"*\"]]]],[\"l\",\"app\",[\"l\",\"var\",\"list\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"var\",\"r_$1977\"],[\"l\",\"lit\",[\"s\",\" !== 0\"]]]]]],[\"l\",\"lit\",null]],[\"l\",\"var\",\"integers_$1983\"]]]]]]],[\"l\",\"integers\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"map\"],[\"l\",[\"l\",\"lambda\",[\"l\",\"x_$1984\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"lit\",[\"s\",\"Number.isInteger(\"]],[\"l\",\"var\",\"x_$1984\"],[\"l\",\"lit\",[\"s\",\")\"]]]],[\"l\",\"x\"],false],[\"l\",\"var\",\"variable_$1978\"]]]]],[\"l\",\"numbers\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"map\"],[\"l\",[\"l\",\"lambda\",[\"l\",\"x_$1982\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"lit\",[\"s\",\"typeof \"]],[\"l\",\"var\",\"x_$1982\"],[\"l\",\"lit\",[\"s\",\" === 'number'\"]]]],[\"l\",\"x\"],false],[\"l\",\"var\",\"variable_$1978\"]]]]],[\"l\",\"variable\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"filter-map\"],[\"l\",[\"l\",\"lambda\",[\"l\",\"op_$1979\",\"node_$1980\"],false,[\"s\",\"anonymous\"],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"not\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"safe-integer-constant?\"],[\"l\",[\"l\",\"var\",\"node_$1980\"]]]]],[\"l\",\"var\",\"op_$1979\"],[\"l\",\"lit\",false]],[\"l\",\"op\",\"node\"],false],[\"l\",\"var\",\"ops_$1975\"],[\"l\",\"var\",\"nodes_$1976\"]]]]],[\"l\",\"op\",\"ops\",\"nodes\",\"r\"],false]]"},
-      {core: "[\"l\",\"define\",\"safe-integer-constant?\",[\"l\",\"lambda\",[\"l\",\"node_$1986\"],false,[\"s\",\"safe-integer-constant?\"],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"eq?\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"node_$1986\"]]],[\"l\",\"lit\",\"const\"]]],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"exact-integer?\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"cadr\"],[\"l\",[\"l\",\"var\",\"node_$1986\"]]]]],[\"l\",\"app\",[\"l\",\"var\",\"<=\"],[\"l\",[\"l\",\"lit\",-9007199254740991],[\"l\",\"app\",[\"l\",\"var\",\"cadr\"],[\"l\",[\"l\",\"var\",\"node_$1986\"]]],[\"l\",\"lit\",9007199254740991]]],[\"l\",\"lit\",false]],[\"l\",\"lit\",false]],[\"l\",\"node\"],false]]"},
-      {core: "[\"l\",\"define\",\"small-integers-test\",[\"l\",\"lambda\",[\"l\",\"ops_$1987\",\"nodes_$1988\"],false,[\"s\",\"small-integers-test\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"tests_$1989\"],false,[\"s\",\"let\"],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"memq\"],[\"l\",[\"l\",\"lit\",false],[\"l\",\"var\",\"tests_$1989\"]]],[\"l\",\"lit\",false],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"every\"],[\"l\",[\"l\",\"lambda\",[\"l\",\"t_$1993\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"eq?\"],[\"l\",[\"l\",\"var\",\"t_$1993\"],[\"l\",\"lit\",\"always\"]]],[\"l\",\"t\"],false],[\"l\",\"var\",\"tests_$1989\"]]],[\"l\",\"lit\",\"always\"],[\"l\",\"app\",[\"l\",\"var\",\"all-of\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"remove\"],[\"l\",[\"l\",\"lambda\",[\"l\",\"t_$1994\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"eq?\"],[\"l\",[\"l\",\"var\",\"t_$1994\"],[\"l\",\"lit\",\"always\"]]],[\"l\",\"t\"],false],[\"l\",\"var\",\"tests_$1989\"]]]]]]],[\"l\",\"tests\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"map\"],[\"l\",[\"l\",\"lambda\",[\"l\",\"op_$1990\",\"node_$1991\"],false,[\"s\",\"anonymous\"],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"eq?\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"node_$1991\"]]],[\"l\",\"lit\",\"const\"]]],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"v_$1992\"],false,[\"s\",\"let\"],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"exact-integer?\"],[\"l\",[\"l\",\"var\",\"v_$1992\"]]],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"<=\"],[\"l\",[\"l\",\"lit\",-2147483648],[\"l\",\"var\",\"v_$1992\"],[\"l\",\"lit\",2147483647]]],[\"l\",\"lit\",\"always\"],[\"l\",\"lit\",false]],[\"l\",\"lit\",false]],[\"l\",\"v\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"cadr\"],[\"l\",[\"l\",\"var\",\"node_$1991\"]]]]],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"lit\",[\"s\",\"typeof \"]],[\"l\",\"var\",\"op_$1990\"],[\"l\",\"lit\",[\"s\",\" === 'number' && (\"]],[\"l\",\"var\",\"op_$1990\"],[\"l\",\"lit\",[\"s\",\" | 0) === \"]],[\"l\",\"var\",\"op_$1990\"]]]],[\"l\",\"op\",\"node\"],false],[\"l\",\"var\",\"ops_$1987\"],[\"l\",\"var\",\"nodes_$1988\"]]]]],[\"l\",\"ops\",\"nodes\"],false]]"},
-      {core: "[\"l\",\"define\",\"numeric-comparison\",[\"l\",\"lambda\",[\"l\",\"name_$1995\",\"op_$1996\",\"local_$1997\"],false,[\"s\",\"numeric-comparison\"],[\"l\",\"app\",[\"l\",\"var\",\"list\"],[\"l\",[\"l\",\"var\",\"name_$1995\"],[\"l\",\"lit\",2],[\"l\",\"lambda\",[\"l\",\"ops_$1998\"],false,[\"s\",\"anonymous\"],[\"l\",\"lit\",false],[\"l\",\"ops\"],false],[\"l\",\"app\",[\"l\",\"var\",\"cons\"],[\"l\",[\"l\",\"var\",\"local_$1997\"],[\"l\",\"lambda\",[\"l\",\"ops_$1999\",\"helper_$2000\",\"nodes_$2001\"],false,[\"s\",\"anonymous\"],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"inexact-constant-operand?\"],[\"l\",[\"l\",\"var\",\"nodes_$2001\"]]],[\"l\",\"app\",[\"l\",\"var\",\"against-inexact-constant\"],[\"l\",[\"l\",\"var\",\"ops_$1999\"],[\"l\",\"var\",\"nodes_$2001\"],[\"l\",\"var\",\"op_$1996\"],[\"l\",\"var\",\"helper_$2000\"],[\"l\",\"lambda\",[\"l\",\"e_$2002\"],false,[\"s\",\"anonymous\"],[\"l\",\"var\",\"e_$2002\"],[\"l\",\"e\"],false]]],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"a_$2003\",\"b_$2004\"],false,[\"s\",\"let\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"lit\",[\"s\",\"(typeof \"]],[\"l\",\"var\",\"a_$2003\"],[\"l\",\"lit\",[\"s\",\" === 'number' && typeof \"]],[\"l\",\"var\",\"b_$2004\"],[\"l\",\"lit\",[\"s\",\" === 'number') ? \"]],[\"l\",\"var\",\"a_$2003\"],[\"l\",\"lit\",[\"s\",\" \"]],[\"l\",\"var\",\"op_$1996\"],[\"l\",\"lit\",[\"s\",\" \"]],[\"l\",\"var\",\"b_$2004\"],[\"l\",\"lit\",[\"s\",\" : \"]],[\"l\",\"var\",\"helper_$2000\"],[\"l\",\"lit\",[\"s\",\"(\"]],[\"l\",\"var\",\"a_$2003\"],[\"l\",\"lit\",[\"s\",\", \"]],[\"l\",\"var\",\"b_$2004\"],[\"l\",\"lit\",[\"s\",\")\"]]]],[\"l\",\"a\",\"b\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$1999\"]]],[\"l\",\"app\",[\"l\",\"var\",\"cadr\"],[\"l\",[\"l\",\"var\",\"ops_$1999\"]]]]]],[\"l\",\"ops\",\"helper\",\"nodes\"],false]]]]],[\"l\",\"name\",\"op\",\"local\"],false]]"},
-      {core: "[\"l\",\"define\",\"total\",[\"l\",\"lambda\",[\"l\",\"name_$2005\",\"arity_$2006\",\"value_$2007\"],false,[\"s\",\"total\"],[\"l\",\"app\",[\"l\",\"var\",\"list\"],[\"l\",[\"l\",\"var\",\"name_$2005\"],[\"l\",\"var\",\"arity_$2006\"],[\"l\",\"lambda\",[\"l\",\"ops_$2008\"],false,[\"s\",\"anonymous\"],[\"l\",\"lit\",false],[\"l\",\"ops\"],false],[\"l\",\"var\",\"value_$2007\"]]],[\"l\",\"name\",\"arity\",\"value\"],false]]"},
-      {core: "[\"l\",\"define\",\"helper\",[\"l\",\"lambda\",[\"l\",\"name_$2009\",\"arity_$2010\",\"local_$2011\"],false,[\"s\",\"helper\"],[\"l\",\"app\",[\"l\",\"var\",\"total\"],[\"l\",[\"l\",\"var\",\"name_$2009\"],[\"l\",\"var\",\"arity_$2010\"],[\"l\",\"var\",\"local_$2011\"]]],[\"l\",\"name\",\"arity\",\"local\"],false]]"},
-      {core: "[\"l\",\"define\",\"inexact-complex-test\",[\"l\",\"lambda\",[\"l\",\"ops_$2012\"],false,[\"s\",\"inexact-complex-test\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$2012\"]]],[\"l\",\"lit\",[\"s\",\" instanceof R.Complex && \"]],[\"l\",\"app\",[\"l\",\"var\",\"property-object\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$2012\"]]]]],[\"l\",\"lit\",[\"s\",\".exact === false\"]]]],[\"l\",\"ops\"],false]]"},
-      {core: "[\"l\",\"define\",\"exact-division-test\",[\"l\",\"lambda\",[\"l\",\"ops_$2013\"],false,[\"s\",\"exact-division-test\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"a_$2014\",\"b_$2015\"],false,[\"s\",\"let\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"lit\",[\"s\",\"typeof \"]],[\"l\",\"var\",\"a_$2014\"],[\"l\",\"lit\",[\"s\",\" === 'number' && typeof \"]],[\"l\",\"var\",\"b_$2015\"],[\"l\",\"lit\",[\"s\",\" === 'number'\"]],[\"l\",\"lit\",[\"s\",\" && Number.isInteger(\"]],[\"l\",\"var\",\"a_$2014\"],[\"l\",\"lit\",[\"s\",\") && Number.isInteger(\"]],[\"l\",\"var\",\"b_$2015\"],[\"l\",\"lit\",[\"s\",\") && \"]],[\"l\",\"var\",\"b_$2015\"],[\"l\",\"lit\",[\"s\",\" !== 0\"]]]],[\"l\",\"a\",\"b\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$2013\"]]],[\"l\",\"app\",[\"l\",\"var\",\"cadr\"],[\"l\",[\"l\",\"var\",\"ops_$2013\"]]]]],[\"l\",\"ops\"],false]]"},
-      {core: "[\"l\",\"define\",\"identity-constant?\",[\"l\",\"lambda\",[\"l\",\"node_$2016\"],false,[\"s\",\"identity-constant?\"],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"eq?\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"node_$2016\"]]],[\"l\",\"lit\",\"const\"]]],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"value_$2017\"],false,[\"s\",\"let\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"x_$2018\"],false,[\"s\",\"let\"],[\"l\",\"if\",[\"l\",\"var\",\"x_$2018\"],[\"l\",\"var\",\"x_$2018\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"x_$2019\"],false,[\"s\",\"let\"],[\"l\",\"if\",[\"l\",\"var\",\"x_$2019\"],[\"l\",\"var\",\"x_$2019\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"x_$2020\"],false,[\"s\",\"let\"],[\"l\",\"if\",[\"l\",\"var\",\"x_$2020\"],[\"l\",\"var\",\"x_$2020\"],[\"l\",\"app\",[\"l\",\"var\",\"char?\"],[\"l\",[\"l\",\"var\",\"value_$2017\"]]]],[\"l\",\"x\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"null?\"],[\"l\",[\"l\",\"var\",\"value_$2017\"]]]]]],[\"l\",\"x\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"boolean?\"],[\"l\",[\"l\",\"var\",\"value_$2017\"]]]]]],[\"l\",\"x\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"symbol?\"],[\"l\",[\"l\",\"var\",\"value_$2017\"]]]]],[\"l\",\"value\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"cadr\"],[\"l\",[\"l\",\"var\",\"node_$2016\"]]]]],[\"l\",\"lit\",false]],[\"l\",\"node\"],false]]"},
-      {core: "[\"l\",\"define\",\"eqv-by-identity?\",[\"l\",\"lambda\",[\"l\",\"node_$2021\"],false,[\"s\",\"eqv-by-identity?\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"x_$2022\"],false,[\"s\",\"let\"],[\"l\",\"if\",[\"l\",\"var\",\"x_$2022\"],[\"l\",\"var\",\"x_$2022\"],[\"l\",\"app\",[\"l\",\"var\",\"safe-integer-constant?\"],[\"l\",[\"l\",\"var\",\"node_$2021\"]]]],[\"l\",\"x\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"identity-constant?\"],[\"l\",[\"l\",\"var\",\"node_$2021\"]]]]],[\"l\",\"node\"],false]]"},
-      {core: "[\"l\",\"define\",\"all-characters\",[\"l\",\"lambda\",[\"l\",\"ops_$2023\"],false,[\"s\",\"all-characters\"],[\"l\",\"app\",[\"l\",\"var\",\"all-of\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"map\"],[\"l\",[\"l\",\"lambda\",[\"l\",\"op_$2024\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"var\",\"op_$2024\"],[\"l\",\"lit\",[\"s\",\" instanceof R.Char\"]]]],[\"l\",\"op\"],false],[\"l\",\"var\",\"ops_$2023\"]]]]],[\"l\",\"ops\"],false]]"},
-      {core: "[\"l\",\"define\",\"each-to-next\",[\"l\",\"lambda\",[\"l\",\"ops_$2025\",\"relation_$2026\"],false,[\"s\",\"each-to-next\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"pairs_$2027\"],false,[\"s\",\"let\"],[\"l\",\"app\",[\"l\",\"var\",\"fold\"],[\"l\",[\"l\",\"lambda\",[\"l\",\"r_$2028\",\"acc_$2029\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"var\",\"acc_$2029\"],[\"l\",\"lit\",[\"s\",\" && \"]],[\"l\",\"var\",\"r_$2028\"]]],[\"l\",\"r\",\"acc\"],false],[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"pairs_$2027\"]]],[\"l\",\"app\",[\"l\",\"var\",\"cdr\"],[\"l\",[\"l\",\"var\",\"pairs_$2027\"]]]]],[\"l\",\"pairs\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"map\"],[\"l\",[\"l\",\"var\",\"relation_$2026\"],[\"l\",\"app\",[\"l\",\"var\",\"drop-right\"],[\"l\",[\"l\",\"var\",\"ops_$2025\"],[\"l\",\"lit\",1]]],[\"l\",\"app\",[\"l\",\"var\",\"cdr\"],[\"l\",[\"l\",\"var\",\"ops_$2025\"]]]]]]],[\"l\",\"ops\",\"relation\"],false]]"},
-      {core: "[\"l\",\"define\",\"character-comparison\",[\"l\",\"lambda\",[\"l\",\"name_$2030\",\"arity_$2031\",\"relation_$2032\"],false,[\"s\",\"character-comparison\"],[\"l\",\"app\",[\"l\",\"var\",\"list\"],[\"l\",[\"l\",\"var\",\"name_$2030\"],[\"l\",\"var\",\"arity_$2031\"],[\"l\",\"var\",\"all-characters\"],[\"l\",\"lambda\",[\"l\",\"ops_$2033\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"each-to-next\"],[\"l\",[\"l\",\"var\",\"ops_$2033\"],[\"l\",\"var\",\"relation_$2032\"]]],[\"l\",\"ops\"],false]]],[\"l\",\"name\",\"arity\",\"relation\"],false]]"},
-      {core: "[\"l\",\"define\",\"character-comparisons\",[\"l\",\"lambda\",[\"l\",\"name_$2034\",\"relation_$2035\"],false,[\"s\",\"character-comparisons\"],[\"l\",\"app\",[\"l\",\"var\",\"list\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"character-comparison\"],[\"l\",[\"l\",\"var\",\"name_$2034\"],[\"l\",\"lit\",2],[\"l\",\"var\",\"relation_$2035\"]]],[\"l\",\"app\",[\"l\",\"var\",\"character-comparison\"],[\"l\",[\"l\",\"var\",\"name_$2034\"],[\"l\",\"lit\",3],[\"l\",\"var\",\"relation_$2035\"]]]]],[\"l\",\"name\",\"relation\"],false]]"},
-      {core: "[\"l\",\"define\",\"by-code-point\",[\"l\",\"lambda\",[\"l\",\"op_$2036\"],false,[\"s\",\"by-code-point\"],[\"l\",\"lambda\",[\"l\",\"a_$2037\",\"b_$2038\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"var\",\"a_$2037\"],[\"l\",\"lit\",[\"s\",\".codePoint \"]],[\"l\",\"var\",\"op_$2036\"],[\"l\",\"lit\",[\"s\",\" \"]],[\"l\",\"var\",\"b_$2038\"],[\"l\",\"lit\",[\"s\",\".codePoint\"]]]],[\"l\",\"a\",\"b\"],false],[\"l\",\"op\"],false]]"},
-      {core: "[\"l\",\"define\",\"character-expansions\",[\"l\",\"app\",[\"l\",\"var\",\"append\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"character-comparisons\"],[\"l\",[\"l\",\"lit\",\"char=?\"],[\"l\",\"lambda\",[\"l\",\"a_$2039\",\"b_$2040\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"var\",\"a_$2039\"],[\"l\",\"lit\",[\"s\",\" === \"]],[\"l\",\"var\",\"b_$2040\"]]],[\"l\",\"a\",\"b\"],false]]],[\"l\",\"app\",[\"l\",\"var\",\"character-comparisons\"],[\"l\",[\"l\",\"lit\",\"char<?\"],[\"l\",\"app\",[\"l\",\"var\",\"by-code-point\"],[\"l\",[\"l\",\"lit\",[\"s\",\"<\"]]]]]],[\"l\",\"app\",[\"l\",\"var\",\"character-comparisons\"],[\"l\",[\"l\",\"lit\",\"char>?\"],[\"l\",\"app\",[\"l\",\"var\",\"by-code-point\"],[\"l\",[\"l\",\"lit\",[\"s\",\">\"]]]]]],[\"l\",\"app\",[\"l\",\"var\",\"character-comparisons\"],[\"l\",[\"l\",\"lit\",\"char<=?\"],[\"l\",\"app\",[\"l\",\"var\",\"by-code-point\"],[\"l\",[\"l\",\"lit\",[\"s\",\"<=\"]]]]]],[\"l\",\"app\",[\"l\",\"var\",\"character-comparisons\"],[\"l\",[\"l\",\"lit\",\"char>=?\"],[\"l\",\"app\",[\"l\",\"var\",\"by-code-point\"],[\"l\",[\"l\",\"lit\",[\"s\",\">=\"]]]]]],[\"l\",\"app\",[\"l\",\"var\",\"list\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"list\"],[\"l\",[\"l\",\"lit\",\"char->integer\"],[\"l\",\"lit\",1],[\"l\",\"var\",\"all-characters\"],[\"l\",\"lambda\",[\"l\",\"ops_$2041\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$2041\"]]],[\"l\",\"lit\",[\"s\",\".codePoint\"]]]],[\"l\",\"ops\"],false]]],[\"l\",\"app\",[\"l\",\"var\",\"total\"],[\"l\",[\"l\",\"lit\",\"char?\"],[\"l\",\"lit\",1],[\"l\",\"lambda\",[\"l\",\"ops_$2042\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$2042\"]]],[\"l\",\"lit\",[\"s\",\" instanceof R.Char\"]]]],[\"l\",\"ops\"],false]]],[\"l\",\"app\",[\"l\",\"var\",\"total\"],[\"l\",[\"l\",\"lit\",\"symbol?\"],[\"l\",\"lit\",1],[\"l\",\"lambda\",[\"l\",\"ops_$2043\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$2043\"]]],[\"l\",\"lit\",[\"s\",\" instanceof R.SchemeSymbol\"]]]],[\"l\",\"ops\"],false]]],[\"l\",\"app\",[\"l\",\"var\",\"total\"],[\"l\",[\"l\",\"lit\",\"string?\"],[\"l\",\"lit\",1],[\"l\",\"lambda\",[\"l\",\"ops_$2044\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"lit\",[\"s\",\"typeof \"]],[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$2044\"]]],[\"l\",\"lit\",[\"s\",\" === 'string' || \"]],[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$2044\"]]],[\"l\",\"lit\",[\"s\",\" instanceof R.SchemeString\"]]]],[\"l\",\"ops\"],false]]],[\"l\",\"app\",[\"l\",\"var\",\"total\"],[\"l\",[\"l\",\"lit\",\"vector?\"],[\"l\",\"lit\",1],[\"l\",\"lambda\",[\"l\",\"ops_$2045\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"lit\",[\"s\",\"Array.isArray(\"]],[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$2045\"]]],[\"l\",\"lit\",[\"s\",\")\"]]]],[\"l\",\"ops\"],false]]],[\"l\",\"app\",[\"l\",\"var\",\"total\"],[\"l\",[\"l\",\"lit\",\"boolean?\"],[\"l\",\"lit\",1],[\"l\",\"lambda\",[\"l\",\"ops_$2046\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"lit\",[\"s\",\"typeof \"]],[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$2046\"]]],[\"l\",\"lit\",[\"s\",\" === 'boolean'\"]]]],[\"l\",\"ops\"],false]]],[\"l\",\"app\",[\"l\",\"var\",\"total\"],[\"l\",[\"l\",\"lit\",\"procedure?\"],[\"l\",\"lit\",1],[\"l\",\"lambda\",[\"l\",\"ops_$2047\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"lit\",[\"s\",\"typeof \"]],[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$2047\"]]],[\"l\",\"lit\",[\"s\",\" === 'function'\"]]]],[\"l\",\"ops\"],false]]]]]]]]"},
-      {core: "[\"l\",\"define\",\"vector-index-test\",[\"l\",\"lambda\",[\"l\",\"ops_$2048\"],false,[\"s\",\"vector-index-test\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"v_$2049\",\"i_$2050\"],false,[\"s\",\"let\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"lit\",[\"s\",\"Array.isArray(\"]],[\"l\",\"var\",\"v_$2049\"],[\"l\",\"lit\",[\"s\",\") && \"]],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"natural-literal?\"],[\"l\",[\"l\",\"var\",\"i_$2050\"]]],[\"l\",\"lit\",null],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"lit\",[\"s\",\"Number.isInteger(\"]],[\"l\",\"var\",\"i_$2050\"],[\"l\",\"lit\",[\"s\",\") && \"]],[\"l\",\"var\",\"i_$2050\"],[\"l\",\"lit\",[\"s\",\" >= 0 && \"]]]]],[\"l\",\"var\",\"i_$2050\"],[\"l\",\"lit\",[\"s\",\" < \"]],[\"l\",\"app\",[\"l\",\"var\",\"property-object\"],[\"l\",[\"l\",\"var\",\"v_$2049\"]]],[\"l\",\"lit\",[\"s\",\".length\"]]]],[\"l\",\"v\",\"i\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$2048\"]]],[\"l\",\"app\",[\"l\",\"var\",\"cadr\"],[\"l\",[\"l\",\"var\",\"ops_$2048\"]]]]],[\"l\",\"ops\"],false]]"},
-      {core: "[\"l\",\"define\",\"natural-literal?\",[\"l\",\"lambda\",[\"l\",\"op_$2051\"],false,[\"s\",\"natural-literal?\"],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"pair?\"],[\"l\",[\"l\",\"var\",\"op_$2051\"]]],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"null?\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"cdr\"],[\"l\",[\"l\",\"var\",\"op_$2051\"]]]]],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"string?\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"op_$2051\"]]]]],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"n_$2052\"],false,[\"s\",\"let\"],[\"l\",\"if\",[\"l\",\"var\",\"n_$2052\"],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"exact-integer?\"],[\"l\",[\"l\",\"var\",\"n_$2052\"]]],[\"l\",\"app\",[\"l\",\"var\",\">=\"],[\"l\",[\"l\",\"var\",\"n_$2052\"],[\"l\",\"lit\",0]]],[\"l\",\"lit\",false]],[\"l\",\"lit\",false]],[\"l\",\"n\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"string->number\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"op_$2051\"]]]]]]],[\"l\",\"lit\",false]],[\"l\",\"lit\",false]],[\"l\",\"lit\",false]],[\"l\",\"op\"],false]]"},
+      {core: "[\"l\",\"define\",\"against-inexact-constant\",[\"l\",\"lambda\",[\"l\",\"ops_$6899\",\"nodes_$6900\",\"op_$6901\",\"helper_$6902\",\"finish_$6903\"],false,[\"s\",\"against-inexact-constant\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"ka_$6904\"],false,[\"s\",\"let\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"kb_$6905\"],false,[\"s\",\"let\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"on_$6906\"],false,[\"s\",\"let\"],[\"l\",\"app\",[\"l\",\"lambda\",null,false,[\"s\",\"let\"],[\"l\",\"if\",[\"l\",\"if\",[\"l\",\"var\",\"ka_$6904\"],[\"l\",\"var\",\"kb_$6905\"],[\"l\",\"lit\",false]],[\"l\",\"app\",[\"l\",\"var\",\"on_$6906\"],[\"l\",[\"l\",\"var\",\"ka_$6904\"],[\"l\",\"var\",\"kb_$6905\"]]],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"x_$6911\",\"on-x_$6912\"],false,[\"s\",\"let\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"lit\",[\"s\",\"(typeof \"]],[\"l\",\"var\",\"x_$6911\"],[\"l\",\"lit\",[\"s\",\" === 'number' ? \"]],[\"l\",\"app\",[\"l\",\"var\",\"on-x_$6912\"],[\"l\",[\"l\",\"var\",\"x_$6911\"]]],[\"l\",\"lit\",[\"s\",\" : \"]],[\"l\",\"var\",\"x_$6911\"],[\"l\",\"lit\",[\"s\",\" instanceof R.Flonum ? \"]],[\"l\",\"app\",[\"l\",\"var\",\"on-x_$6912\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"var\",\"x_$6911\"],[\"l\",\"lit\",[\"s\",\".value\"]]]]]],[\"l\",\"lit\",[\"s\",\" : \"]],[\"l\",\"var\",\"helper_$6902\"],[\"l\",\"lit\",[\"s\",\"(\"]],[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$6899\"]]],[\"l\",\"lit\",[\"s\",\", \"]],[\"l\",\"app\",[\"l\",\"var\",\"cadr\"],[\"l\",[\"l\",\"var\",\"ops_$6899\"]]],[\"l\",\"lit\",[\"s\",\"))\"]]]],[\"l\",\"x\",\"on-x\"],false],[\"l\",[\"l\",\"if\",[\"l\",\"var\",\"ka_$6904\"],[\"l\",\"app\",[\"l\",\"var\",\"cadr\"],[\"l\",[\"l\",\"var\",\"ops_$6899\"]]],[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$6899\"]]]],[\"l\",\"lambda\",[\"l\",\"v_$6913\"],false,[\"s\",\"anonymous\"],[\"l\",\"if\",[\"l\",\"var\",\"ka_$6904\"],[\"l\",\"app\",[\"l\",\"var\",\"on_$6906\"],[\"l\",[\"l\",\"var\",\"ka_$6904\"],[\"l\",\"var\",\"v_$6913\"]]],[\"l\",\"app\",[\"l\",\"var\",\"on_$6906\"],[\"l\",[\"l\",\"var\",\"v_$6913\"],[\"l\",\"var\",\"kb_$6905\"]]]],[\"l\",\"v\"],false]]]],null,false],null],[\"l\",\"on\"],false],[\"l\",[\"l\",\"lambda\",[\"l\",\"a_$6907\",\"b_$6908\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"finish_$6903\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"x_$6909\"],false,[\"s\",\"let\"],[\"l\",\"if\",[\"l\",\"var\",\"x_$6909\"],[\"l\",\"var\",\"x_$6909\"],[\"l\",\"var\",\"a_$6907\"]],[\"l\",\"x\"],false],[\"l\",[\"l\",\"var\",\"ka_$6904\"]]],[\"l\",\"lit\",[\"s\",\" \"]],[\"l\",\"var\",\"op_$6901\"],[\"l\",\"lit\",[\"s\",\" \"]],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"x_$6910\"],false,[\"s\",\"let\"],[\"l\",\"if\",[\"l\",\"var\",\"x_$6910\"],[\"l\",\"var\",\"x_$6910\"],[\"l\",\"var\",\"b_$6908\"]],[\"l\",\"x\"],false],[\"l\",[\"l\",\"var\",\"kb_$6905\"]]]]]]],[\"l\",\"a\",\"b\"],false]]],[\"l\",\"kb\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"inexact-literal\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"cadr\"],[\"l\",[\"l\",\"var\",\"nodes_$6900\"]]]]]]],[\"l\",\"ka\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"inexact-literal\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"nodes_$6900\"]]]]]]],[\"l\",\"ops\",\"nodes\",\"op\",\"helper\",\"finish\"],false]]"},
+      {core: "[\"l\",\"define\",\"inexact-constant-operand?\",[\"l\",\"lambda\",[\"l\",\"nodes_$6914\"],false,[\"s\",\"inexact-constant-operand?\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"x_$6915\"],false,[\"s\",\"let\"],[\"l\",\"if\",[\"l\",\"var\",\"x_$6915\"],[\"l\",\"var\",\"x_$6915\"],[\"l\",\"app\",[\"l\",\"var\",\"inexact-literal\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"cadr\"],[\"l\",[\"l\",\"var\",\"nodes_$6914\"]]]]]],[\"l\",\"x\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"inexact-literal\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"nodes_$6914\"]]]]]]],[\"l\",\"nodes\"],false]]"},
+      {core: "[\"l\",\"define\",\"numeric-arithmetic\",[\"l\",\"lambda\",[\"l\",\"name_$6916\",\"op_$6917\",\"local_$6918\"],false,[\"s\",\"numeric-arithmetic\"],[\"l\",\"app\",[\"l\",\"var\",\"list\"],[\"l\",[\"l\",\"var\",\"name_$6916\"],[\"l\",\"lit\",2],[\"l\",\"lambda\",[\"l\",\"ops_$6919\"],false,[\"s\",\"anonymous\"],[\"l\",\"lit\",false],[\"l\",\"ops\"],false],[\"l\",\"app\",[\"l\",\"var\",\"cons\"],[\"l\",[\"l\",\"var\",\"local_$6918\"],[\"l\",\"lambda\",[\"l\",\"ops_$6920\",\"helper_$6921\",\"nodes_$6922\"],false,[\"s\",\"anonymous\"],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"inexact-constant-operand?\"],[\"l\",[\"l\",\"var\",\"nodes_$6922\"]]],[\"l\",\"app\",[\"l\",\"var\",\"against-inexact-constant\"],[\"l\",[\"l\",\"var\",\"ops_$6920\"],[\"l\",\"var\",\"nodes_$6922\"],[\"l\",\"var\",\"op_$6917\"],[\"l\",\"var\",\"helper_$6921\"],[\"l\",\"lambda\",[\"l\",\"e_$6923\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"lit\",[\"s\",\"R.inexactReal(\"]],[\"l\",\"var\",\"e_$6923\"],[\"l\",\"lit\",[\"s\",\")\"]]]],[\"l\",\"e\"],false]]],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"a_$6924\"],false,[\"s\",\"let\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"b_$6925\"],false,[\"s\",\"let\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"r_$6926\"],false,[\"s\",\"let\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"general_$6927\"],false,[\"s\",\"let\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"small_$6928\"],false,[\"s\",\"let\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"otherwise_$6929\"],false,[\"s\",\"let\"],[\"l\",\"app\",[\"l\",\"lambda\",null,false,[\"s\",\"let\"],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"eq?\"],[\"l\",[\"l\",\"var\",\"small_$6928\"],[\"l\",\"lit\",\"always\"]]],[\"l\",\"var\",\"r_$6926\"],[\"l\",\"if\",[\"l\",\"var\",\"small_$6928\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"lit\",[\"s\",\"((\"]],[\"l\",\"var\",\"small_$6928\"],[\"l\",\"lit\",[\"s\",\") || (\"]],[\"l\",\"var\",\"general_$6927\"],[\"l\",\"lit\",[\"s\",\"))\"]],[\"l\",\"var\",\"otherwise_$6929\"]]],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"lit\",[\"s\",\"(\"]],[\"l\",\"var\",\"general_$6927\"],[\"l\",\"lit\",[\"s\",\")\"]],[\"l\",\"var\",\"otherwise_$6929\"]]]]],null,false],null],[\"l\",\"otherwise\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"lit\",[\"s\",\" ? \"]],[\"l\",\"var\",\"r_$6926\"],[\"l\",\"lit\",[\"s\",\" : \"]],[\"l\",\"var\",\"helper_$6921\"],[\"l\",\"lit\",[\"s\",\"(\"]],[\"l\",\"var\",\"a_$6924\"],[\"l\",\"lit\",[\"s\",\", \"]],[\"l\",\"var\",\"b_$6925\"],[\"l\",\"lit\",[\"s\",\")\"]]]]]],[\"l\",\"small\"],false],[\"l\",[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"member\"],[\"l\",[\"l\",\"var\",\"op_$6917\"],[\"l\",\"lit\",[\"l\",[\"s\",\"+\"],[\"s\",\"-\"]]]]],[\"l\",\"app\",[\"l\",\"var\",\"small-integers-test\"],[\"l\",[\"l\",\"var\",\"ops_$6920\"],[\"l\",\"var\",\"nodes_$6922\"]]],[\"l\",\"lit\",false]]]],[\"l\",\"general\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"general-arithmetic-test\"],[\"l\",[\"l\",\"var\",\"op_$6917\"],[\"l\",\"var\",\"ops_$6920\"],[\"l\",\"var\",\"nodes_$6922\"],[\"l\",\"var\",\"r_$6926\"]]]]],[\"l\",\"r\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"lit\",[\"s\",\"(\"]],[\"l\",\"var\",\"a_$6924\"],[\"l\",\"lit\",[\"s\",\" \"]],[\"l\",\"var\",\"op_$6917\"],[\"l\",\"lit\",[\"s\",\" \"]],[\"l\",\"var\",\"b_$6925\"],[\"l\",\"lit\",[\"s\",\")\"]]]]]],[\"l\",\"b\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"cadr\"],[\"l\",[\"l\",\"var\",\"ops_$6920\"]]]]],[\"l\",\"a\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$6920\"]]]]]],[\"l\",\"ops\",\"helper\",\"nodes\"],false]]]]],[\"l\",\"name\",\"op\",\"local\"],false]]"},
+      {core: "[\"l\",\"define\",\"general-arithmetic-test\",[\"l\",\"lambda\",[\"l\",\"op_$6930\",\"ops_$6931\",\"nodes_$6932\",\"r_$6933\"],false,[\"s\",\"general-arithmetic-test\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"variable_$6934\"],false,[\"s\",\"let\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"numbers_$6937\"],false,[\"s\",\"let\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"integers_$6939\"],false,[\"s\",\"let\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"exact_$6941\"],false,[\"s\",\"let\"],[\"l\",\"app\",[\"l\",\"lambda\",null,false,[\"s\",\"let\"],[\"l\",\"app\",[\"l\",\"var\",\"all-of\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"append\"],[\"l\",[\"l\",\"var\",\"numbers_$6937\"],[\"l\",\"app\",[\"l\",\"var\",\"list\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"lit\",[\"s\",\"(!Number.isInteger(\"]],[\"l\",\"var\",\"r_$6933\"],[\"l\",\"lit\",[\"s\",\") || (\"]],[\"l\",\"var\",\"exact_$6941\"],[\"l\",\"lit\",[\"s\",\"))\"]]]]]]]]]],null,false],null],[\"l\",\"exact\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"all-of\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"append\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"list\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"lit\",[\"s\",\"Number.isSafeInteger(\"]],[\"l\",\"var\",\"r_$6933\"],[\"l\",\"lit\",[\"s\",\")\"]]]]]],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"string=?\"],[\"l\",[\"l\",\"var\",\"op_$6930\"],[\"l\",\"lit\",[\"s\",\"*\"]]]],[\"l\",\"app\",[\"l\",\"var\",\"list\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"var\",\"r_$6933\"],[\"l\",\"lit\",[\"s\",\" !== 0\"]]]]]],[\"l\",\"lit\",null]],[\"l\",\"var\",\"integers_$6939\"]]]]]]],[\"l\",\"integers\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"map\"],[\"l\",[\"l\",\"lambda\",[\"l\",\"x_$6940\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"lit\",[\"s\",\"Number.isInteger(\"]],[\"l\",\"var\",\"x_$6940\"],[\"l\",\"lit\",[\"s\",\")\"]]]],[\"l\",\"x\"],false],[\"l\",\"var\",\"variable_$6934\"]]]]],[\"l\",\"numbers\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"map\"],[\"l\",[\"l\",\"lambda\",[\"l\",\"x_$6938\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"lit\",[\"s\",\"typeof \"]],[\"l\",\"var\",\"x_$6938\"],[\"l\",\"lit\",[\"s\",\" === 'number'\"]]]],[\"l\",\"x\"],false],[\"l\",\"var\",\"variable_$6934\"]]]]],[\"l\",\"variable\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"filter-map\"],[\"l\",[\"l\",\"lambda\",[\"l\",\"op_$6935\",\"node_$6936\"],false,[\"s\",\"anonymous\"],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"not\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"safe-integer-constant?\"],[\"l\",[\"l\",\"var\",\"node_$6936\"]]]]],[\"l\",\"var\",\"op_$6935\"],[\"l\",\"lit\",false]],[\"l\",\"op\",\"node\"],false],[\"l\",\"var\",\"ops_$6931\"],[\"l\",\"var\",\"nodes_$6932\"]]]]],[\"l\",\"op\",\"ops\",\"nodes\",\"r\"],false]]"},
+      {core: "[\"l\",\"define\",\"safe-integer-constant?\",[\"l\",\"lambda\",[\"l\",\"node_$6942\"],false,[\"s\",\"safe-integer-constant?\"],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"eq?\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"node_$6942\"]]],[\"l\",\"lit\",\"const\"]]],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"exact-integer?\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"cadr\"],[\"l\",[\"l\",\"var\",\"node_$6942\"]]]]],[\"l\",\"app\",[\"l\",\"var\",\"<=\"],[\"l\",[\"l\",\"lit\",-9007199254740991],[\"l\",\"app\",[\"l\",\"var\",\"cadr\"],[\"l\",[\"l\",\"var\",\"node_$6942\"]]],[\"l\",\"lit\",9007199254740991]]],[\"l\",\"lit\",false]],[\"l\",\"lit\",false]],[\"l\",\"node\"],false]]"},
+      {core: "[\"l\",\"define\",\"small-integers-test\",[\"l\",\"lambda\",[\"l\",\"ops_$6943\",\"nodes_$6944\"],false,[\"s\",\"small-integers-test\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"tests_$6945\"],false,[\"s\",\"let\"],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"memq\"],[\"l\",[\"l\",\"lit\",false],[\"l\",\"var\",\"tests_$6945\"]]],[\"l\",\"lit\",false],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"every\"],[\"l\",[\"l\",\"lambda\",[\"l\",\"t_$6949\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"eq?\"],[\"l\",[\"l\",\"var\",\"t_$6949\"],[\"l\",\"lit\",\"always\"]]],[\"l\",\"t\"],false],[\"l\",\"var\",\"tests_$6945\"]]],[\"l\",\"lit\",\"always\"],[\"l\",\"app\",[\"l\",\"var\",\"all-of\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"remove\"],[\"l\",[\"l\",\"lambda\",[\"l\",\"t_$6950\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"eq?\"],[\"l\",[\"l\",\"var\",\"t_$6950\"],[\"l\",\"lit\",\"always\"]]],[\"l\",\"t\"],false],[\"l\",\"var\",\"tests_$6945\"]]]]]]],[\"l\",\"tests\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"map\"],[\"l\",[\"l\",\"lambda\",[\"l\",\"op_$6946\",\"node_$6947\"],false,[\"s\",\"anonymous\"],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"eq?\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"node_$6947\"]]],[\"l\",\"lit\",\"const\"]]],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"v_$6948\"],false,[\"s\",\"let\"],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"exact-integer?\"],[\"l\",[\"l\",\"var\",\"v_$6948\"]]],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"<=\"],[\"l\",[\"l\",\"lit\",-2147483648],[\"l\",\"var\",\"v_$6948\"],[\"l\",\"lit\",2147483647]]],[\"l\",\"lit\",\"always\"],[\"l\",\"lit\",false]],[\"l\",\"lit\",false]],[\"l\",\"v\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"cadr\"],[\"l\",[\"l\",\"var\",\"node_$6947\"]]]]],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"lit\",[\"s\",\"typeof \"]],[\"l\",\"var\",\"op_$6946\"],[\"l\",\"lit\",[\"s\",\" === 'number' && (\"]],[\"l\",\"var\",\"op_$6946\"],[\"l\",\"lit\",[\"s\",\" | 0) === \"]],[\"l\",\"var\",\"op_$6946\"]]]],[\"l\",\"op\",\"node\"],false],[\"l\",\"var\",\"ops_$6943\"],[\"l\",\"var\",\"nodes_$6944\"]]]]],[\"l\",\"ops\",\"nodes\"],false]]"},
+      {core: "[\"l\",\"define\",\"numeric-comparison\",[\"l\",\"lambda\",[\"l\",\"name_$6951\",\"op_$6952\",\"local_$6953\"],false,[\"s\",\"numeric-comparison\"],[\"l\",\"app\",[\"l\",\"var\",\"list\"],[\"l\",[\"l\",\"var\",\"name_$6951\"],[\"l\",\"lit\",2],[\"l\",\"lambda\",[\"l\",\"ops_$6954\"],false,[\"s\",\"anonymous\"],[\"l\",\"lit\",false],[\"l\",\"ops\"],false],[\"l\",\"app\",[\"l\",\"var\",\"cons\"],[\"l\",[\"l\",\"var\",\"local_$6953\"],[\"l\",\"lambda\",[\"l\",\"ops_$6955\",\"helper_$6956\",\"nodes_$6957\"],false,[\"s\",\"anonymous\"],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"inexact-constant-operand?\"],[\"l\",[\"l\",\"var\",\"nodes_$6957\"]]],[\"l\",\"app\",[\"l\",\"var\",\"against-inexact-constant\"],[\"l\",[\"l\",\"var\",\"ops_$6955\"],[\"l\",\"var\",\"nodes_$6957\"],[\"l\",\"var\",\"op_$6952\"],[\"l\",\"var\",\"helper_$6956\"],[\"l\",\"lambda\",[\"l\",\"e_$6958\"],false,[\"s\",\"anonymous\"],[\"l\",\"var\",\"e_$6958\"],[\"l\",\"e\"],false]]],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"a_$6959\",\"b_$6960\"],false,[\"s\",\"let\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"lit\",[\"s\",\"(typeof \"]],[\"l\",\"var\",\"a_$6959\"],[\"l\",\"lit\",[\"s\",\" === 'number' && typeof \"]],[\"l\",\"var\",\"b_$6960\"],[\"l\",\"lit\",[\"s\",\" === 'number') ? \"]],[\"l\",\"var\",\"a_$6959\"],[\"l\",\"lit\",[\"s\",\" \"]],[\"l\",\"var\",\"op_$6952\"],[\"l\",\"lit\",[\"s\",\" \"]],[\"l\",\"var\",\"b_$6960\"],[\"l\",\"lit\",[\"s\",\" : \"]],[\"l\",\"var\",\"helper_$6956\"],[\"l\",\"lit\",[\"s\",\"(\"]],[\"l\",\"var\",\"a_$6959\"],[\"l\",\"lit\",[\"s\",\", \"]],[\"l\",\"var\",\"b_$6960\"],[\"l\",\"lit\",[\"s\",\")\"]]]],[\"l\",\"a\",\"b\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$6955\"]]],[\"l\",\"app\",[\"l\",\"var\",\"cadr\"],[\"l\",[\"l\",\"var\",\"ops_$6955\"]]]]]],[\"l\",\"ops\",\"helper\",\"nodes\"],false]]]]],[\"l\",\"name\",\"op\",\"local\"],false]]"},
+      {core: "[\"l\",\"define\",\"total\",[\"l\",\"lambda\",[\"l\",\"name_$6961\",\"arity_$6962\",\"value_$6963\"],false,[\"s\",\"total\"],[\"l\",\"app\",[\"l\",\"var\",\"list\"],[\"l\",[\"l\",\"var\",\"name_$6961\"],[\"l\",\"var\",\"arity_$6962\"],[\"l\",\"lambda\",[\"l\",\"ops_$6964\"],false,[\"s\",\"anonymous\"],[\"l\",\"lit\",false],[\"l\",\"ops\"],false],[\"l\",\"var\",\"value_$6963\"]]],[\"l\",\"name\",\"arity\",\"value\"],false]]"},
+      {core: "[\"l\",\"define\",\"helper\",[\"l\",\"lambda\",[\"l\",\"name_$6965\",\"arity_$6966\",\"local_$6967\"],false,[\"s\",\"helper\"],[\"l\",\"app\",[\"l\",\"var\",\"total\"],[\"l\",[\"l\",\"var\",\"name_$6965\"],[\"l\",\"var\",\"arity_$6966\"],[\"l\",\"var\",\"local_$6967\"]]],[\"l\",\"name\",\"arity\",\"local\"],false]]"},
+      {core: "[\"l\",\"define\",\"inexact-complex-test\",[\"l\",\"lambda\",[\"l\",\"ops_$6968\"],false,[\"s\",\"inexact-complex-test\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$6968\"]]],[\"l\",\"lit\",[\"s\",\" instanceof R.Complex && \"]],[\"l\",\"app\",[\"l\",\"var\",\"property-object\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$6968\"]]]]],[\"l\",\"lit\",[\"s\",\".exact === false\"]]]],[\"l\",\"ops\"],false]]"},
+      {core: "[\"l\",\"define\",\"exact-division-test\",[\"l\",\"lambda\",[\"l\",\"ops_$6969\"],false,[\"s\",\"exact-division-test\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"a_$6970\",\"b_$6971\"],false,[\"s\",\"let\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"lit\",[\"s\",\"typeof \"]],[\"l\",\"var\",\"a_$6970\"],[\"l\",\"lit\",[\"s\",\" === 'number' && typeof \"]],[\"l\",\"var\",\"b_$6971\"],[\"l\",\"lit\",[\"s\",\" === 'number'\"]],[\"l\",\"lit\",[\"s\",\" && Number.isInteger(\"]],[\"l\",\"var\",\"a_$6970\"],[\"l\",\"lit\",[\"s\",\") && Number.isInteger(\"]],[\"l\",\"var\",\"b_$6971\"],[\"l\",\"lit\",[\"s\",\") && \"]],[\"l\",\"var\",\"b_$6971\"],[\"l\",\"lit\",[\"s\",\" !== 0\"]]]],[\"l\",\"a\",\"b\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$6969\"]]],[\"l\",\"app\",[\"l\",\"var\",\"cadr\"],[\"l\",[\"l\",\"var\",\"ops_$6969\"]]]]],[\"l\",\"ops\"],false]]"},
+      {core: "[\"l\",\"define\",\"identity-constant?\",[\"l\",\"lambda\",[\"l\",\"node_$6972\"],false,[\"s\",\"identity-constant?\"],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"eq?\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"node_$6972\"]]],[\"l\",\"lit\",\"const\"]]],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"value_$6973\"],false,[\"s\",\"let\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"x_$6974\"],false,[\"s\",\"let\"],[\"l\",\"if\",[\"l\",\"var\",\"x_$6974\"],[\"l\",\"var\",\"x_$6974\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"x_$6975\"],false,[\"s\",\"let\"],[\"l\",\"if\",[\"l\",\"var\",\"x_$6975\"],[\"l\",\"var\",\"x_$6975\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"x_$6976\"],false,[\"s\",\"let\"],[\"l\",\"if\",[\"l\",\"var\",\"x_$6976\"],[\"l\",\"var\",\"x_$6976\"],[\"l\",\"app\",[\"l\",\"var\",\"char?\"],[\"l\",[\"l\",\"var\",\"value_$6973\"]]]],[\"l\",\"x\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"null?\"],[\"l\",[\"l\",\"var\",\"value_$6973\"]]]]]],[\"l\",\"x\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"boolean?\"],[\"l\",[\"l\",\"var\",\"value_$6973\"]]]]]],[\"l\",\"x\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"symbol?\"],[\"l\",[\"l\",\"var\",\"value_$6973\"]]]]],[\"l\",\"value\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"cadr\"],[\"l\",[\"l\",\"var\",\"node_$6972\"]]]]],[\"l\",\"lit\",false]],[\"l\",\"node\"],false]]"},
+      {core: "[\"l\",\"define\",\"eqv-by-identity?\",[\"l\",\"lambda\",[\"l\",\"node_$6977\"],false,[\"s\",\"eqv-by-identity?\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"x_$6978\"],false,[\"s\",\"let\"],[\"l\",\"if\",[\"l\",\"var\",\"x_$6978\"],[\"l\",\"var\",\"x_$6978\"],[\"l\",\"app\",[\"l\",\"var\",\"safe-integer-constant?\"],[\"l\",[\"l\",\"var\",\"node_$6977\"]]]],[\"l\",\"x\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"identity-constant?\"],[\"l\",[\"l\",\"var\",\"node_$6977\"]]]]],[\"l\",\"node\"],false]]"},
+      {core: "[\"l\",\"define\",\"all-characters\",[\"l\",\"lambda\",[\"l\",\"ops_$6979\"],false,[\"s\",\"all-characters\"],[\"l\",\"app\",[\"l\",\"var\",\"all-of\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"map\"],[\"l\",[\"l\",\"lambda\",[\"l\",\"op_$6980\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"var\",\"op_$6980\"],[\"l\",\"lit\",[\"s\",\" instanceof R.Char\"]]]],[\"l\",\"op\"],false],[\"l\",\"var\",\"ops_$6979\"]]]]],[\"l\",\"ops\"],false]]"},
+      {core: "[\"l\",\"define\",\"each-to-next\",[\"l\",\"lambda\",[\"l\",\"ops_$6981\",\"relation_$6982\"],false,[\"s\",\"each-to-next\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"pairs_$6983\"],false,[\"s\",\"let\"],[\"l\",\"app\",[\"l\",\"var\",\"fold\"],[\"l\",[\"l\",\"lambda\",[\"l\",\"r_$6984\",\"acc_$6985\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"var\",\"acc_$6985\"],[\"l\",\"lit\",[\"s\",\" && \"]],[\"l\",\"var\",\"r_$6984\"]]],[\"l\",\"r\",\"acc\"],false],[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"pairs_$6983\"]]],[\"l\",\"app\",[\"l\",\"var\",\"cdr\"],[\"l\",[\"l\",\"var\",\"pairs_$6983\"]]]]],[\"l\",\"pairs\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"map\"],[\"l\",[\"l\",\"var\",\"relation_$6982\"],[\"l\",\"app\",[\"l\",\"var\",\"drop-right\"],[\"l\",[\"l\",\"var\",\"ops_$6981\"],[\"l\",\"lit\",1]]],[\"l\",\"app\",[\"l\",\"var\",\"cdr\"],[\"l\",[\"l\",\"var\",\"ops_$6981\"]]]]]]],[\"l\",\"ops\",\"relation\"],false]]"},
+      {core: "[\"l\",\"define\",\"character-comparison\",[\"l\",\"lambda\",[\"l\",\"name_$6986\",\"arity_$6987\",\"relation_$6988\"],false,[\"s\",\"character-comparison\"],[\"l\",\"app\",[\"l\",\"var\",\"list\"],[\"l\",[\"l\",\"var\",\"name_$6986\"],[\"l\",\"var\",\"arity_$6987\"],[\"l\",\"var\",\"all-characters\"],[\"l\",\"lambda\",[\"l\",\"ops_$6989\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"each-to-next\"],[\"l\",[\"l\",\"var\",\"ops_$6989\"],[\"l\",\"var\",\"relation_$6988\"]]],[\"l\",\"ops\"],false]]],[\"l\",\"name\",\"arity\",\"relation\"],false]]"},
+      {core: "[\"l\",\"define\",\"character-comparisons\",[\"l\",\"lambda\",[\"l\",\"name_$6990\",\"relation_$6991\"],false,[\"s\",\"character-comparisons\"],[\"l\",\"app\",[\"l\",\"var\",\"list\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"character-comparison\"],[\"l\",[\"l\",\"var\",\"name_$6990\"],[\"l\",\"lit\",2],[\"l\",\"var\",\"relation_$6991\"]]],[\"l\",\"app\",[\"l\",\"var\",\"character-comparison\"],[\"l\",[\"l\",\"var\",\"name_$6990\"],[\"l\",\"lit\",3],[\"l\",\"var\",\"relation_$6991\"]]]]],[\"l\",\"name\",\"relation\"],false]]"},
+      {core: "[\"l\",\"define\",\"by-code-point\",[\"l\",\"lambda\",[\"l\",\"op_$6992\"],false,[\"s\",\"by-code-point\"],[\"l\",\"lambda\",[\"l\",\"a_$6993\",\"b_$6994\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"var\",\"a_$6993\"],[\"l\",\"lit\",[\"s\",\".codePoint \"]],[\"l\",\"var\",\"op_$6992\"],[\"l\",\"lit\",[\"s\",\" \"]],[\"l\",\"var\",\"b_$6994\"],[\"l\",\"lit\",[\"s\",\".codePoint\"]]]],[\"l\",\"a\",\"b\"],false],[\"l\",\"op\"],false]]"},
+      {core: "[\"l\",\"define\",\"character-expansions\",[\"l\",\"app\",[\"l\",\"var\",\"append\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"character-comparisons\"],[\"l\",[\"l\",\"lit\",\"char=?\"],[\"l\",\"lambda\",[\"l\",\"a_$6995\",\"b_$6996\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"var\",\"a_$6995\"],[\"l\",\"lit\",[\"s\",\" === \"]],[\"l\",\"var\",\"b_$6996\"]]],[\"l\",\"a\",\"b\"],false]]],[\"l\",\"app\",[\"l\",\"var\",\"character-comparisons\"],[\"l\",[\"l\",\"lit\",\"char<?\"],[\"l\",\"app\",[\"l\",\"var\",\"by-code-point\"],[\"l\",[\"l\",\"lit\",[\"s\",\"<\"]]]]]],[\"l\",\"app\",[\"l\",\"var\",\"character-comparisons\"],[\"l\",[\"l\",\"lit\",\"char>?\"],[\"l\",\"app\",[\"l\",\"var\",\"by-code-point\"],[\"l\",[\"l\",\"lit\",[\"s\",\">\"]]]]]],[\"l\",\"app\",[\"l\",\"var\",\"character-comparisons\"],[\"l\",[\"l\",\"lit\",\"char<=?\"],[\"l\",\"app\",[\"l\",\"var\",\"by-code-point\"],[\"l\",[\"l\",\"lit\",[\"s\",\"<=\"]]]]]],[\"l\",\"app\",[\"l\",\"var\",\"character-comparisons\"],[\"l\",[\"l\",\"lit\",\"char>=?\"],[\"l\",\"app\",[\"l\",\"var\",\"by-code-point\"],[\"l\",[\"l\",\"lit\",[\"s\",\">=\"]]]]]],[\"l\",\"app\",[\"l\",\"var\",\"list\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"list\"],[\"l\",[\"l\",\"lit\",\"char->integer\"],[\"l\",\"lit\",1],[\"l\",\"var\",\"all-characters\"],[\"l\",\"lambda\",[\"l\",\"ops_$6997\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$6997\"]]],[\"l\",\"lit\",[\"s\",\".codePoint\"]]]],[\"l\",\"ops\"],false]]],[\"l\",\"app\",[\"l\",\"var\",\"total\"],[\"l\",[\"l\",\"lit\",\"char?\"],[\"l\",\"lit\",1],[\"l\",\"lambda\",[\"l\",\"ops_$6998\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$6998\"]]],[\"l\",\"lit\",[\"s\",\" instanceof R.Char\"]]]],[\"l\",\"ops\"],false]]],[\"l\",\"app\",[\"l\",\"var\",\"total\"],[\"l\",[\"l\",\"lit\",\"symbol?\"],[\"l\",\"lit\",1],[\"l\",\"lambda\",[\"l\",\"ops_$6999\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$6999\"]]],[\"l\",\"lit\",[\"s\",\" instanceof R.SchemeSymbol\"]]]],[\"l\",\"ops\"],false]]],[\"l\",\"app\",[\"l\",\"var\",\"total\"],[\"l\",[\"l\",\"lit\",\"string?\"],[\"l\",\"lit\",1],[\"l\",\"lambda\",[\"l\",\"ops_$7000\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"lit\",[\"s\",\"typeof \"]],[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$7000\"]]],[\"l\",\"lit\",[\"s\",\" === 'string' || \"]],[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$7000\"]]],[\"l\",\"lit\",[\"s\",\" instanceof R.SchemeString\"]]]],[\"l\",\"ops\"],false]]],[\"l\",\"app\",[\"l\",\"var\",\"total\"],[\"l\",[\"l\",\"lit\",\"vector?\"],[\"l\",\"lit\",1],[\"l\",\"lambda\",[\"l\",\"ops_$7001\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"lit\",[\"s\",\"Array.isArray(\"]],[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$7001\"]]],[\"l\",\"lit\",[\"s\",\")\"]]]],[\"l\",\"ops\"],false]]],[\"l\",\"app\",[\"l\",\"var\",\"total\"],[\"l\",[\"l\",\"lit\",\"boolean?\"],[\"l\",\"lit\",1],[\"l\",\"lambda\",[\"l\",\"ops_$7002\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"lit\",[\"s\",\"typeof \"]],[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$7002\"]]],[\"l\",\"lit\",[\"s\",\" === 'boolean'\"]]]],[\"l\",\"ops\"],false]]],[\"l\",\"app\",[\"l\",\"var\",\"total\"],[\"l\",[\"l\",\"lit\",\"procedure?\"],[\"l\",\"lit\",1],[\"l\",\"lambda\",[\"l\",\"ops_$7003\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"lit\",[\"s\",\"typeof \"]],[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$7003\"]]],[\"l\",\"lit\",[\"s\",\" === 'function'\"]]]],[\"l\",\"ops\"],false]]]]]]]]"},
+      {core: "[\"l\",\"define\",\"vector-index-test\",[\"l\",\"lambda\",[\"l\",\"ops_$7004\"],false,[\"s\",\"vector-index-test\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"v_$7005\",\"i_$7006\"],false,[\"s\",\"let\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"lit\",[\"s\",\"Array.isArray(\"]],[\"l\",\"var\",\"v_$7005\"],[\"l\",\"lit\",[\"s\",\") && \"]],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"natural-literal?\"],[\"l\",[\"l\",\"var\",\"i_$7006\"]]],[\"l\",\"lit\",null],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"lit\",[\"s\",\"Number.isInteger(\"]],[\"l\",\"var\",\"i_$7006\"],[\"l\",\"lit\",[\"s\",\") && \"]],[\"l\",\"var\",\"i_$7006\"],[\"l\",\"lit\",[\"s\",\" >= 0 && \"]]]]],[\"l\",\"var\",\"i_$7006\"],[\"l\",\"lit\",[\"s\",\" < \"]],[\"l\",\"app\",[\"l\",\"var\",\"property-object\"],[\"l\",[\"l\",\"var\",\"v_$7005\"]]],[\"l\",\"lit\",[\"s\",\".length\"]]]],[\"l\",\"v\",\"i\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$7004\"]]],[\"l\",\"app\",[\"l\",\"var\",\"cadr\"],[\"l\",[\"l\",\"var\",\"ops_$7004\"]]]]],[\"l\",\"ops\"],false]]"},
+      {core: "[\"l\",\"define\",\"natural-literal?\",[\"l\",\"lambda\",[\"l\",\"op_$7007\"],false,[\"s\",\"natural-literal?\"],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"pair?\"],[\"l\",[\"l\",\"var\",\"op_$7007\"]]],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"null?\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"cdr\"],[\"l\",[\"l\",\"var\",\"op_$7007\"]]]]],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"string?\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"op_$7007\"]]]]],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"n_$7008\"],false,[\"s\",\"let\"],[\"l\",\"if\",[\"l\",\"var\",\"n_$7008\"],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"exact-integer?\"],[\"l\",[\"l\",\"var\",\"n_$7008\"]]],[\"l\",\"app\",[\"l\",\"var\",\">=\"],[\"l\",[\"l\",\"var\",\"n_$7008\"],[\"l\",\"lit\",0]]],[\"l\",\"lit\",false]],[\"l\",\"lit\",false]],[\"l\",\"n\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"string->number\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"op_$7007\"]]]]]]],[\"l\",\"lit\",false]],[\"l\",\"lit\",false]],[\"l\",\"lit\",false]],[\"l\",\"op\"],false]]"},
       {procedure: "property-object"},
-      {core: "[\"l\",\"define\",\"inline-expansions\",[\"l\",\"app\",[\"l\",\"var\",\"cons*\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"numeric-arithmetic\"],[\"l\",[\"l\",\"lit\",\"+\"],[\"l\",\"lit\",[\"s\",\"+\"]],[\"l\",\"lit\",\"$add\"]]],[\"l\",\"app\",[\"l\",\"var\",\"numeric-arithmetic\"],[\"l\",[\"l\",\"lit\",\"-\"],[\"l\",\"lit\",[\"s\",\"-\"]],[\"l\",\"lit\",\"$sub\"]]],[\"l\",\"app\",[\"l\",\"var\",\"numeric-arithmetic\"],[\"l\",[\"l\",\"lit\",\"*\"],[\"l\",\"lit\",[\"s\",\"*\"]],[\"l\",\"lit\",\"$mul\"]]],[\"l\",\"app\",[\"l\",\"var\",\"numeric-comparison\"],[\"l\",[\"l\",\"lit\",\"<\"],[\"l\",\"lit\",[\"s\",\"<\"]],[\"l\",\"lit\",\"$lt\"]]],[\"l\",\"app\",[\"l\",\"var\",\"numeric-comparison\"],[\"l\",[\"l\",\"lit\",\">\"],[\"l\",\"lit\",[\"s\",\">\"]],[\"l\",\"lit\",\"$gt\"]]],[\"l\",\"app\",[\"l\",\"var\",\"numeric-comparison\"],[\"l\",[\"l\",\"lit\",\"<=\"],[\"l\",\"lit\",[\"s\",\"<=\"]],[\"l\",\"lit\",\"$le\"]]],[\"l\",\"app\",[\"l\",\"var\",\"numeric-comparison\"],[\"l\",[\"l\",\"lit\",\">=\"],[\"l\",\"lit\",[\"s\",\">=\"]],[\"l\",\"lit\",\"$ge\"]]],[\"l\",\"app\",[\"l\",\"var\",\"numeric-comparison\"],[\"l\",[\"l\",\"lit\",\"=\"],[\"l\",\"lit\",[\"s\",\"===\"]],[\"l\",\"lit\",\"$numEq\"]]],[\"l\",\"app\",[\"l\",\"var\",\"list\"],[\"l\",[\"l\",\"lit\",\"real-part\"],[\"l\",\"lit\",1],[\"l\",\"var\",\"inexact-complex-test\"],[\"l\",\"lambda\",[\"l\",\"ops_$2057\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"lit\",[\"s\",\"R.inexactReal(\"]],[\"l\",\"app\",[\"l\",\"var\",\"property-object\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$2057\"]]]]],[\"l\",\"lit\",[\"s\",\".real)\"]]]],[\"l\",\"ops\"],false]]],[\"l\",\"app\",[\"l\",\"var\",\"list\"],[\"l\",[\"l\",\"lit\",\"imag-part\"],[\"l\",\"lit\",1],[\"l\",\"var\",\"inexact-complex-test\"],[\"l\",\"lambda\",[\"l\",\"ops_$2058\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"lit\",[\"s\",\"R.inexactReal(\"]],[\"l\",\"app\",[\"l\",\"var\",\"property-object\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$2058\"]]]]],[\"l\",\"lit\",[\"s\",\".imag)\"]]]],[\"l\",\"ops\"],false]]],[\"l\",\"app\",[\"l\",\"var\",\"list\"],[\"l\",[\"l\",\"lit\",\"car\"],[\"l\",\"lit\",1],[\"l\",\"lambda\",[\"l\",\"ops_$2059\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$2059\"]]],[\"l\",\"lit\",[\"s\",\" instanceof R.Cons\"]]]],[\"l\",\"ops\"],false],[\"l\",\"lambda\",[\"l\",\"ops_$2060\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"property-object\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$2060\"]]]]],[\"l\",\"lit\",[\"s\",\".car\"]]]],[\"l\",\"ops\"],false]]],[\"l\",\"app\",[\"l\",\"var\",\"list\"],[\"l\",[\"l\",\"lit\",\"cdr\"],[\"l\",\"lit\",1],[\"l\",\"lambda\",[\"l\",\"ops_$2061\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$2061\"]]],[\"l\",\"lit\",[\"s\",\" instanceof R.Cons\"]]]],[\"l\",\"ops\"],false],[\"l\",\"lambda\",[\"l\",\"ops_$2062\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"property-object\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$2062\"]]]]],[\"l\",\"lit\",[\"s\",\".cdr\"]]]],[\"l\",\"ops\"],false]]],[\"l\",\"app\",[\"l\",\"var\",\"total\"],[\"l\",[\"l\",\"lit\",\"cons\"],[\"l\",\"lit\",2],[\"l\",\"lambda\",[\"l\",\"ops_$2063\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"lit\",[\"s\",\"new R.Cons(\"]],[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$2063\"]]],[\"l\",\"lit\",[\"s\",\", \"]],[\"l\",\"app\",[\"l\",\"var\",\"cadr\"],[\"l\",[\"l\",\"var\",\"ops_$2063\"]]],[\"l\",\"lit\",[\"s\",\")\"]]]],[\"l\",\"ops\"],false]]],[\"l\",\"app\",[\"l\",\"var\",\"total\"],[\"l\",[\"l\",\"lit\",\"pair?\"],[\"l\",\"lit\",1],[\"l\",\"lambda\",[\"l\",\"ops_$2064\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$2064\"]]],[\"l\",\"lit\",[\"s\",\" instanceof R.Cons\"]]]],[\"l\",\"ops\"],false]]],[\"l\",\"app\",[\"l\",\"var\",\"total\"],[\"l\",[\"l\",\"lit\",\"null?\"],[\"l\",\"lit\",1],[\"l\",\"lambda\",[\"l\",\"ops_$2065\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$2065\"]]],[\"l\",\"lit\",[\"s\",\" === null\"]]]],[\"l\",\"ops\"],false]]],[\"l\",\"app\",[\"l\",\"var\",\"total\"],[\"l\",[\"l\",\"lit\",\"not\"],[\"l\",\"lit\",1],[\"l\",\"lambda\",[\"l\",\"ops_$2066\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$2066\"]]],[\"l\",\"lit\",[\"s\",\" === false\"]]]],[\"l\",\"ops\"],false]]],[\"l\",\"app\",[\"l\",\"var\",\"total\"],[\"l\",[\"l\",\"lit\",\"eq?\"],[\"l\",\"lit\",2],[\"l\",\"lambda\",[\"l\",\"ops_$2067\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$2067\"]]],[\"l\",\"lit\",[\"s\",\" === \"]],[\"l\",\"app\",[\"l\",\"var\",\"cadr\"],[\"l\",[\"l\",\"var\",\"ops_$2067\"]]]]],[\"l\",\"ops\"],false]]],[\"l\",\"app\",[\"l\",\"var\",\"list\"],[\"l\",[\"l\",\"lit\",\"vector-ref\"],[\"l\",\"lit\",2],[\"l\",\"var\",\"vector-index-test\"],[\"l\",\"lambda\",[\"l\",\"ops_$2068\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"property-object\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$2068\"]]]]],[\"l\",\"lit\",[\"s\",\"[\"]],[\"l\",\"app\",[\"l\",\"var\",\"cadr\"],[\"l\",[\"l\",\"var\",\"ops_$2068\"]]],[\"l\",\"lit\",[\"s\",\"]\"]]]],[\"l\",\"ops\"],false]]],[\"l\",\"app\",[\"l\",\"var\",\"helper\"],[\"l\",[\"l\",\"lit\",\"vector-set!\"],[\"l\",\"lit\",3],[\"l\",\"lit\",\"$vectorSet\"]]],[\"l\",\"app\",[\"l\",\"var\",\"list\"],[\"l\",[\"l\",\"lit\",\"vector-length\"],[\"l\",\"lit\",1],[\"l\",\"lambda\",[\"l\",\"ops_$2069\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"lit\",[\"s\",\"Array.isArray(\"]],[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$2069\"]]],[\"l\",\"lit\",[\"s\",\")\"]]]],[\"l\",\"ops\"],false],[\"l\",\"lambda\",[\"l\",\"ops_$2070\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"property-object\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$2070\"]]]]],[\"l\",\"lit\",[\"s\",\".length\"]]]],[\"l\",\"ops\"],false]]],[\"l\",\"app\",[\"l\",\"var\",\"list\"],[\"l\",[\"l\",\"lit\",\"quotient\"],[\"l\",\"lit\",2],[\"l\",\"var\",\"exact-division-test\"],[\"l\",\"lambda\",[\"l\",\"ops_$2071\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"a_$2072\",\"b_$2073\"],false,[\"s\",\"let\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"lit\",[\"s\",\"((\"]],[\"l\",\"var\",\"a_$2072\"],[\"l\",\"lit\",[\"s\",\" - \"]],[\"l\",\"var\",\"a_$2072\"],[\"l\",\"lit\",[\"s\",\" % \"]],[\"l\",\"var\",\"b_$2073\"],[\"l\",\"lit\",[\"s\",\") / \"]],[\"l\",\"var\",\"b_$2073\"],[\"l\",\"lit\",[\"s\",\" + 0)\"]]]],[\"l\",\"a\",\"b\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$2071\"]]],[\"l\",\"app\",[\"l\",\"var\",\"cadr\"],[\"l\",[\"l\",\"var\",\"ops_$2071\"]]]]],[\"l\",\"ops\"],false]]],[\"l\",\"app\",[\"l\",\"var\",\"list\"],[\"l\",[\"l\",\"lit\",\"remainder\"],[\"l\",\"lit\",2],[\"l\",\"var\",\"exact-division-test\"],[\"l\",\"lambda\",[\"l\",\"ops_$2074\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"lit\",[\"s\",\"(\"]],[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$2074\"]]],[\"l\",\"lit\",[\"s\",\" % \"]],[\"l\",\"app\",[\"l\",\"var\",\"cadr\"],[\"l\",[\"l\",\"var\",\"ops_$2074\"]]],[\"l\",\"lit\",[\"s\",\" + 0)\"]]]],[\"l\",\"ops\"],false]]],[\"l\",\"app\",[\"l\",\"var\",\"list\"],[\"l\",[\"l\",\"lit\",\"modulo\"],[\"l\",\"lit\",2],[\"l\",\"var\",\"exact-division-test\"],[\"l\",\"lambda\",[\"l\",\"ops_$2075\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"a_$2076\",\"b_$2077\"],false,[\"s\",\"let\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"lit\",[\"s\",\"((\"]],[\"l\",\"var\",\"a_$2076\"],[\"l\",\"lit\",[\"s\",\" % \"]],[\"l\",\"var\",\"b_$2077\"],[\"l\",\"lit\",[\"s\",\") * \"]],[\"l\",\"var\",\"b_$2077\"],[\"l\",\"lit\",[\"s\",\" < 0 ? \"]],[\"l\",\"var\",\"a_$2076\"],[\"l\",\"lit\",[\"s\",\" % \"]],[\"l\",\"var\",\"b_$2077\"],[\"l\",\"lit\",[\"s\",\" + \"]],[\"l\",\"var\",\"b_$2077\"],[\"l\",\"lit\",[\"s\",\" : \"]],[\"l\",\"var\",\"a_$2076\"],[\"l\",\"lit\",[\"s\",\" % \"]],[\"l\",\"var\",\"b_$2077\"],[\"l\",\"lit\",[\"s\",\" + 0)\"]]]],[\"l\",\"a\",\"b\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$2075\"]]],[\"l\",\"app\",[\"l\",\"var\",\"cadr\"],[\"l\",[\"l\",\"var\",\"ops_$2075\"]]]]],[\"l\",\"ops\"],false]]],[\"l\",\"app\",[\"l\",\"var\",\"list\"],[\"l\",[\"l\",\"lit\",\"eqv?\"],[\"l\",\"lit\",2],[\"l\",\"lambda\",[\"l\",\"ops_$2078\"],false,[\"s\",\"anonymous\"],[\"l\",\"lit\",false],[\"l\",\"ops\"],false],[\"l\",\"lambda\",[\"l\",\"ops_$2079\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$2079\"]]],[\"l\",\"lit\",[\"s\",\" === \"]],[\"l\",\"app\",[\"l\",\"var\",\"cadr\"],[\"l\",[\"l\",\"var\",\"ops_$2079\"]]]]],[\"l\",\"ops\"],false],[\"l\",\"lambda\",[\"l\",\"args_$2080\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"any\"],[\"l\",[\"l\",\"var\",\"eqv-by-identity?\"],[\"l\",\"var\",\"args_$2080\"]]],[\"l\",\"args\"],false]]],[\"l\",\"var\",\"character-expansions\"]]]]"},
+      {core: "[\"l\",\"define\",\"inline-expansions\",[\"l\",\"app\",[\"l\",\"var\",\"cons*\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"numeric-arithmetic\"],[\"l\",[\"l\",\"lit\",\"+\"],[\"l\",\"lit\",[\"s\",\"+\"]],[\"l\",\"lit\",\"$add\"]]],[\"l\",\"app\",[\"l\",\"var\",\"numeric-arithmetic\"],[\"l\",[\"l\",\"lit\",\"-\"],[\"l\",\"lit\",[\"s\",\"-\"]],[\"l\",\"lit\",\"$sub\"]]],[\"l\",\"app\",[\"l\",\"var\",\"numeric-arithmetic\"],[\"l\",[\"l\",\"lit\",\"*\"],[\"l\",\"lit\",[\"s\",\"*\"]],[\"l\",\"lit\",\"$mul\"]]],[\"l\",\"app\",[\"l\",\"var\",\"numeric-comparison\"],[\"l\",[\"l\",\"lit\",\"<\"],[\"l\",\"lit\",[\"s\",\"<\"]],[\"l\",\"lit\",\"$lt\"]]],[\"l\",\"app\",[\"l\",\"var\",\"numeric-comparison\"],[\"l\",[\"l\",\"lit\",\">\"],[\"l\",\"lit\",[\"s\",\">\"]],[\"l\",\"lit\",\"$gt\"]]],[\"l\",\"app\",[\"l\",\"var\",\"numeric-comparison\"],[\"l\",[\"l\",\"lit\",\"<=\"],[\"l\",\"lit\",[\"s\",\"<=\"]],[\"l\",\"lit\",\"$le\"]]],[\"l\",\"app\",[\"l\",\"var\",\"numeric-comparison\"],[\"l\",[\"l\",\"lit\",\">=\"],[\"l\",\"lit\",[\"s\",\">=\"]],[\"l\",\"lit\",\"$ge\"]]],[\"l\",\"app\",[\"l\",\"var\",\"numeric-comparison\"],[\"l\",[\"l\",\"lit\",\"=\"],[\"l\",\"lit\",[\"s\",\"===\"]],[\"l\",\"lit\",\"$numEq\"]]],[\"l\",\"app\",[\"l\",\"var\",\"list\"],[\"l\",[\"l\",\"lit\",\"real-part\"],[\"l\",\"lit\",1],[\"l\",\"var\",\"inexact-complex-test\"],[\"l\",\"lambda\",[\"l\",\"ops_$7013\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"lit\",[\"s\",\"R.inexactReal(\"]],[\"l\",\"app\",[\"l\",\"var\",\"property-object\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$7013\"]]]]],[\"l\",\"lit\",[\"s\",\".real)\"]]]],[\"l\",\"ops\"],false]]],[\"l\",\"app\",[\"l\",\"var\",\"list\"],[\"l\",[\"l\",\"lit\",\"imag-part\"],[\"l\",\"lit\",1],[\"l\",\"var\",\"inexact-complex-test\"],[\"l\",\"lambda\",[\"l\",\"ops_$7014\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"lit\",[\"s\",\"R.inexactReal(\"]],[\"l\",\"app\",[\"l\",\"var\",\"property-object\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$7014\"]]]]],[\"l\",\"lit\",[\"s\",\".imag)\"]]]],[\"l\",\"ops\"],false]]],[\"l\",\"app\",[\"l\",\"var\",\"list\"],[\"l\",[\"l\",\"lit\",\"car\"],[\"l\",\"lit\",1],[\"l\",\"lambda\",[\"l\",\"ops_$7015\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$7015\"]]],[\"l\",\"lit\",[\"s\",\" instanceof R.Cons\"]]]],[\"l\",\"ops\"],false],[\"l\",\"lambda\",[\"l\",\"ops_$7016\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"property-object\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$7016\"]]]]],[\"l\",\"lit\",[\"s\",\".car\"]]]],[\"l\",\"ops\"],false]]],[\"l\",\"app\",[\"l\",\"var\",\"list\"],[\"l\",[\"l\",\"lit\",\"cdr\"],[\"l\",\"lit\",1],[\"l\",\"lambda\",[\"l\",\"ops_$7017\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$7017\"]]],[\"l\",\"lit\",[\"s\",\" instanceof R.Cons\"]]]],[\"l\",\"ops\"],false],[\"l\",\"lambda\",[\"l\",\"ops_$7018\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"property-object\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$7018\"]]]]],[\"l\",\"lit\",[\"s\",\".cdr\"]]]],[\"l\",\"ops\"],false]]],[\"l\",\"app\",[\"l\",\"var\",\"total\"],[\"l\",[\"l\",\"lit\",\"cons\"],[\"l\",\"lit\",2],[\"l\",\"lambda\",[\"l\",\"ops_$7019\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"lit\",[\"s\",\"new R.Cons(\"]],[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$7019\"]]],[\"l\",\"lit\",[\"s\",\", \"]],[\"l\",\"app\",[\"l\",\"var\",\"cadr\"],[\"l\",[\"l\",\"var\",\"ops_$7019\"]]],[\"l\",\"lit\",[\"s\",\")\"]]]],[\"l\",\"ops\"],false]]],[\"l\",\"app\",[\"l\",\"var\",\"total\"],[\"l\",[\"l\",\"lit\",\"pair?\"],[\"l\",\"lit\",1],[\"l\",\"lambda\",[\"l\",\"ops_$7020\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$7020\"]]],[\"l\",\"lit\",[\"s\",\" instanceof R.Cons\"]]]],[\"l\",\"ops\"],false]]],[\"l\",\"app\",[\"l\",\"var\",\"total\"],[\"l\",[\"l\",\"lit\",\"null?\"],[\"l\",\"lit\",1],[\"l\",\"lambda\",[\"l\",\"ops_$7021\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$7021\"]]],[\"l\",\"lit\",[\"s\",\" === null\"]]]],[\"l\",\"ops\"],false]]],[\"l\",\"app\",[\"l\",\"var\",\"total\"],[\"l\",[\"l\",\"lit\",\"not\"],[\"l\",\"lit\",1],[\"l\",\"lambda\",[\"l\",\"ops_$7022\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$7022\"]]],[\"l\",\"lit\",[\"s\",\" === false\"]]]],[\"l\",\"ops\"],false]]],[\"l\",\"app\",[\"l\",\"var\",\"total\"],[\"l\",[\"l\",\"lit\",\"eq?\"],[\"l\",\"lit\",2],[\"l\",\"lambda\",[\"l\",\"ops_$7023\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$7023\"]]],[\"l\",\"lit\",[\"s\",\" === \"]],[\"l\",\"app\",[\"l\",\"var\",\"cadr\"],[\"l\",[\"l\",\"var\",\"ops_$7023\"]]]]],[\"l\",\"ops\"],false]]],[\"l\",\"app\",[\"l\",\"var\",\"list\"],[\"l\",[\"l\",\"lit\",\"vector-ref\"],[\"l\",\"lit\",2],[\"l\",\"var\",\"vector-index-test\"],[\"l\",\"lambda\",[\"l\",\"ops_$7024\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"property-object\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$7024\"]]]]],[\"l\",\"lit\",[\"s\",\"[\"]],[\"l\",\"app\",[\"l\",\"var\",\"cadr\"],[\"l\",[\"l\",\"var\",\"ops_$7024\"]]],[\"l\",\"lit\",[\"s\",\"]\"]]]],[\"l\",\"ops\"],false]]],[\"l\",\"app\",[\"l\",\"var\",\"helper\"],[\"l\",[\"l\",\"lit\",\"vector-set!\"],[\"l\",\"lit\",3],[\"l\",\"lit\",\"$vectorSet\"]]],[\"l\",\"app\",[\"l\",\"var\",\"list\"],[\"l\",[\"l\",\"lit\",\"vector-length\"],[\"l\",\"lit\",1],[\"l\",\"lambda\",[\"l\",\"ops_$7025\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"lit\",[\"s\",\"Array.isArray(\"]],[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$7025\"]]],[\"l\",\"lit\",[\"s\",\")\"]]]],[\"l\",\"ops\"],false],[\"l\",\"lambda\",[\"l\",\"ops_$7026\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"property-object\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$7026\"]]]]],[\"l\",\"lit\",[\"s\",\".length\"]]]],[\"l\",\"ops\"],false]]],[\"l\",\"app\",[\"l\",\"var\",\"list\"],[\"l\",[\"l\",\"lit\",\"quotient\"],[\"l\",\"lit\",2],[\"l\",\"var\",\"exact-division-test\"],[\"l\",\"lambda\",[\"l\",\"ops_$7027\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"a_$7028\",\"b_$7029\"],false,[\"s\",\"let\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"lit\",[\"s\",\"((\"]],[\"l\",\"var\",\"a_$7028\"],[\"l\",\"lit\",[\"s\",\" - \"]],[\"l\",\"var\",\"a_$7028\"],[\"l\",\"lit\",[\"s\",\" % \"]],[\"l\",\"var\",\"b_$7029\"],[\"l\",\"lit\",[\"s\",\") / \"]],[\"l\",\"var\",\"b_$7029\"],[\"l\",\"lit\",[\"s\",\" + 0)\"]]]],[\"l\",\"a\",\"b\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$7027\"]]],[\"l\",\"app\",[\"l\",\"var\",\"cadr\"],[\"l\",[\"l\",\"var\",\"ops_$7027\"]]]]],[\"l\",\"ops\"],false]]],[\"l\",\"app\",[\"l\",\"var\",\"list\"],[\"l\",[\"l\",\"lit\",\"remainder\"],[\"l\",\"lit\",2],[\"l\",\"var\",\"exact-division-test\"],[\"l\",\"lambda\",[\"l\",\"ops_$7030\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"lit\",[\"s\",\"(\"]],[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$7030\"]]],[\"l\",\"lit\",[\"s\",\" % \"]],[\"l\",\"app\",[\"l\",\"var\",\"cadr\"],[\"l\",[\"l\",\"var\",\"ops_$7030\"]]],[\"l\",\"lit\",[\"s\",\" + 0)\"]]]],[\"l\",\"ops\"],false]]],[\"l\",\"app\",[\"l\",\"var\",\"list\"],[\"l\",[\"l\",\"lit\",\"modulo\"],[\"l\",\"lit\",2],[\"l\",\"var\",\"exact-division-test\"],[\"l\",\"lambda\",[\"l\",\"ops_$7031\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"a_$7032\",\"b_$7033\"],false,[\"s\",\"let\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"lit\",[\"s\",\"((\"]],[\"l\",\"var\",\"a_$7032\"],[\"l\",\"lit\",[\"s\",\" % \"]],[\"l\",\"var\",\"b_$7033\"],[\"l\",\"lit\",[\"s\",\") * \"]],[\"l\",\"var\",\"b_$7033\"],[\"l\",\"lit\",[\"s\",\" < 0 ? \"]],[\"l\",\"var\",\"a_$7032\"],[\"l\",\"lit\",[\"s\",\" % \"]],[\"l\",\"var\",\"b_$7033\"],[\"l\",\"lit\",[\"s\",\" + \"]],[\"l\",\"var\",\"b_$7033\"],[\"l\",\"lit\",[\"s\",\" : \"]],[\"l\",\"var\",\"a_$7032\"],[\"l\",\"lit\",[\"s\",\" % \"]],[\"l\",\"var\",\"b_$7033\"],[\"l\",\"lit\",[\"s\",\" + 0)\"]]]],[\"l\",\"a\",\"b\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$7031\"]]],[\"l\",\"app\",[\"l\",\"var\",\"cadr\"],[\"l\",[\"l\",\"var\",\"ops_$7031\"]]]]],[\"l\",\"ops\"],false]]],[\"l\",\"app\",[\"l\",\"var\",\"list\"],[\"l\",[\"l\",\"lit\",\"eqv?\"],[\"l\",\"lit\",2],[\"l\",\"lambda\",[\"l\",\"ops_$7034\"],false,[\"s\",\"anonymous\"],[\"l\",\"lit\",false],[\"l\",\"ops\"],false],[\"l\",\"lambda\",[\"l\",\"ops_$7035\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"js\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"car\"],[\"l\",[\"l\",\"var\",\"ops_$7035\"]]],[\"l\",\"lit\",[\"s\",\" === \"]],[\"l\",\"app\",[\"l\",\"var\",\"cadr\"],[\"l\",[\"l\",\"var\",\"ops_$7035\"]]]]],[\"l\",\"ops\"],false],[\"l\",\"lambda\",[\"l\",\"args_$7036\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"any\"],[\"l\",[\"l\",\"var\",\"eqv-by-identity?\"],[\"l\",\"var\",\"args_$7036\"]]],[\"l\",\"args\"],false]]],[\"l\",\"var\",\"character-expansions\"]]]]"},
       {procedure: "inline-expansion"},
       {procedure: "inline-expansion-names"},
       {core: "[\"l\",\"seq\",[\"l\",[\"l\",\"define\",\"numbering\",[\"l\",\"app\",[\"l\",\"library-var\",\"make-record-type\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"lit\",\"numbering\"],[\"l\",\"lit\",[\"l\",\"bits\",\"count\",\"locals\"]]]]],[\"l\",\"define\",\"make-numbering\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-constructor\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"numbering\"],[\"l\",\"lit\",[\"l\",\"bits\",\"count\",\"locals\"]],[\"l\",\"lit\",\"make-numbering\"]]]],[\"l\",\"define\",\"numbering?\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-predicate\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"numbering\"]]]],[\"l\",\"define\",\"numbering-bits\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-accessor\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"numbering\"],[\"l\",\"lit\",\"bits\"]]]],[\"l\",\"seq\",[\"l\",[\"l\",\"define\",\"numbering-count\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-accessor\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"numbering\"],[\"l\",\"lit\",\"count\"]]]],[\"l\",\"define\",\"set-numbering-count!\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-modifier\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"numbering\"],[\"l\",\"lit\",\"count\"]]]]]],[\"l\",\"seq\",[\"l\",[\"l\",\"define\",\"numbering-locals\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-accessor\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"numbering\"],[\"l\",\"lit\",\"locals\"]]]],[\"l\",\"define\",\"set-numbering-locals!\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-modifier\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"numbering\"],[\"l\",\"lit\",\"locals\"]]]]]]]]"},
@@ -106522,10 +106522,10 @@ export const LIBRARIES = {
       {core: "[\"l\",\"seq\",[\"l\",[\"l\",\"define\",\"liveness\",[\"l\",\"app\",[\"l\",\"library-var\",\"make-record-type\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"lit\",\"liveness\"],[\"l\",\"lit\",[\"l\",\"numbering\",\"live\"]]]]],[\"l\",\"define\",\"make-liveness\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-constructor\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"liveness\"],[\"l\",\"lit\",[\"l\",\"numbering\",\"live\"]],[\"l\",\"lit\",\"make-liveness\"]]]],[\"l\",\"define\",\"liveness?\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-predicate\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"liveness\"]]]],[\"l\",\"define\",\"liveness-numbering\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-accessor\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"liveness\"],[\"l\",\"lit\",\"numbering\"]]]],[\"l\",\"define\",\"liveness-live\",[\"l\",\"app\",[\"l\",\"library-var\",\"record-accessor\",[\"e\",\"scheme\",\"core\"]],[\"l\",[\"l\",\"var\",\"liveness\"],[\"l\",\"lit\",\"live\"]]]]]]"},
       {procedure: "live-in"},
       {procedure: "block-entry"},
-      {core: "[\"l\",\"define\",\"live-among\",[\"l\",\"lambda\",[\"l\",\"liveness_$2125\",\"block_$2126\",\"locals_$2127\"],false,[\"s\",\"live-among\"],[\"l\",\"app\",[\"l\",\"var\",\"members\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"numbered-locals\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"liveness-numbering\"],[\"l\",[\"l\",\"var\",\"liveness_$2125\"]]],[\"l\",\"var\",\"locals_$2127\"]]],[\"l\",\"app\",[\"l\",\"var\",\"vector-ref\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"liveness-live\"],[\"l\",[\"l\",\"var\",\"liveness_$2125\"]]],[\"l\",\"var\",\"block_$2126\"]]]]],[\"l\",\"liveness\",\"block\",\"locals\"],false]]"},
+      {core: "[\"l\",\"define\",\"live-among\",[\"l\",\"lambda\",[\"l\",\"liveness_$7081\",\"block_$7082\",\"locals_$7083\"],false,[\"s\",\"live-among\"],[\"l\",\"app\",[\"l\",\"var\",\"members\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"numbered-locals\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"liveness-numbering\"],[\"l\",[\"l\",\"var\",\"liveness_$7081\"]]],[\"l\",\"var\",\"locals_$7083\"]]],[\"l\",\"app\",[\"l\",\"var\",\"vector-ref\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"liveness-live\"],[\"l\",[\"l\",\"var\",\"liveness_$7081\"]]],[\"l\",\"var\",\"block_$7082\"]]]]],[\"l\",\"liveness\",\"block\",\"locals\"],false]]"},
       {procedure: "numbered-locals"},
       {procedure: "members"},
-      {core: "[\"l\",\"define\",\"live-locals\",[\"l\",\"lambda\",[\"l\",\"liveness_$2135\",\"block_$2136\"],false,[\"s\",\"live-locals\"],[\"l\",\"app\",[\"l\",\"var\",\"live-among\"],[\"l\",[\"l\",\"var\",\"liveness_$2135\"],[\"l\",\"var\",\"block_$2136\"],[\"l\",\"app\",[\"l\",\"var\",\"reverse\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"numbering-locals\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"liveness-numbering\"],[\"l\",[\"l\",\"var\",\"liveness_$2135\"]]]]]]]]],[\"l\",\"liveness\",\"block\"],false]]"},
+      {core: "[\"l\",\"define\",\"live-locals\",[\"l\",\"lambda\",[\"l\",\"liveness_$7091\",\"block_$7092\"],false,[\"s\",\"live-locals\"],[\"l\",\"app\",[\"l\",\"var\",\"live-among\"],[\"l\",[\"l\",\"var\",\"liveness_$7091\"],[\"l\",\"var\",\"block_$7092\"],[\"l\",\"app\",[\"l\",\"var\",\"reverse\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"numbering-locals\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"liveness-numbering\"],[\"l\",[\"l\",\"var\",\"liveness_$7091\"]]]]]]]]],[\"l\",\"liveness\",\"block\"],false]]"},
       {procedure: "statement-def"},
       {procedure: "statement-reads"},
       {procedure: "statement-spill"},
@@ -106849,9 +106849,9 @@ export const LIBRARIES = {
       {procedure: "emit-lowered"},
       {core: "[\"l\",\"define\",\"compiler-failures\",[\"l\",\"lit\",null]]"},
       {core: "[\"l\",\"define\",\"compiler-warning-port\",[\"l\",\"app\",[\"l\",\"var\",\"make-parameter\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"current-error-port\"],null]]]]"},
-      {core: "[\"l\",\"define\",\"failure-message\",[\"l\",\"lambda\",[\"l\",\"e_$3783\"],false,[\"s\",\"failure-message\"],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"error-object?\"],[\"l\",[\"l\",\"var\",\"e_$3783\"]]],[\"l\",\"app\",[\"l\",\"var\",\"error-object-message\"],[\"l\",[\"l\",\"var\",\"e_$3783\"]]],[\"l\",\"lit\",[\"s\",\"an object that is not an error was raised\"]]],[\"l\",\"e\"],false]]"},
-      {core: "[\"l\",\"define\",\"compiler-failed\",[\"l\",\"lambda\",[\"l\",\"name_$3784\",\"e_$3785\"],false,[\"s\",\"compiler-failed\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"message_$3786\",\"port_$3787\",\"named_$3788\"],false,[\"s\",\"let\"],[\"l\",\"seq\",[\"l\",[\"l\",\"set\",\"compiler-failures\",[\"l\",\"app\",[\"l\",\"var\",\"cons\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"cons\"],[\"l\",[\"l\",\"var\",\"named_$3788\"],[\"l\",\"var\",\"message_$3786\"]]],[\"l\",\"var\",\"compiler-failures\"]]]],[\"l\",\"app\",[\"l\",\"var\",\"write-string\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"string-append\"],[\"l\",[\"l\",\"lit\",[\"s\",\"scheme-js: the compiler failed on \"]],[\"l\",\"var\",\"named_$3788\"],[\"l\",\"lit\",[\"s\",\", which runs interpreted instead. This is a bug in the compiler: \"]],[\"l\",\"var\",\"message_$3786\"],[\"l\",\"lit\",[\"s\",\"\\n\"]]]],[\"l\",\"var\",\"port_$3787\"]]],[\"l\",\"app\",[\"l\",\"var\",\"flush-output-port\"],[\"l\",[\"l\",\"var\",\"port_$3787\"]]],[\"l\",\"app\",[\"l\",\"var\",\"make-declined\"],[\"l\",[\"l\",\"var\",\"name_$3784\"],[\"l\",\"app\",[\"l\",\"var\",\"string-append\"],[\"l\",[\"l\",\"lit\",[\"s\",\"the compiler failed: \"]],[\"l\",\"var\",\"message_$3786\"]]],[\"l\",\"lit\",false]]]]],[\"l\",\"message\",\"port\",\"named\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"failure-message\"],[\"l\",[\"l\",\"var\",\"e_$3785\"]]],[\"l\",\"app\",[\"l\",\"var\",\"compiler-warning-port\"],null],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"string?\"],[\"l\",[\"l\",\"var\",\"name_$3784\"]]],[\"l\",\"var\",\"name_$3784\"],[\"l\",\"lit\",[\"s\",\"an expression\"]]]]],[\"l\",\"name\",\"e\"],false]]"},
-      {core: "[\"l\",\"define\",\"unless-failing\",[\"l\",\"lambda\",[\"l\",\"name_$3789\",\"thunk_$3790\"],false,[\"s\",\"unless-failing\"],[\"l\",\"app\",[\"l\",\"library-var\",\"call/cc\",[\"e\",\"scheme\",\"control\"]],[\"l\",[\"l\",\"lambda\",[\"l\",\"guard-exit_$3791\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"library-var\",\"with-exception-handler\",[\"e\",\"scheme\",\"control\"]],[\"l\",[\"l\",\"lambda\",[\"l\",\"condition_$3792\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"e_$3793\"],false,[\"s\",\"let\"],[\"l\",\"if\",[\"l\",\"lit\",true],[\"l\",\"app\",[\"l\",\"var\",\"guard-exit_$3791\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"compiler-failed\"],[\"l\",[\"l\",\"var\",\"name_$3789\"],[\"l\",\"var\",\"e_$3793\"]]]]],[\"l\",\"app\",[\"l\",\"library-var\",\"raise\",[\"e\",\"scheme\",\"control\"]],[\"l\",[\"l\",\"var\",\"e_$3793\"]]]],[\"l\",\"e\"],false],[\"l\",[\"l\",\"var\",\"condition_$3792\"]]],[\"l\",\"condition\"],false],[\"l\",\"lambda\",null,false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"thunk_$3790\"],null],null,false]]],[\"l\",\"guard-exit\"],false]]],[\"l\",\"name\",\"thunk\"],false]]"},
+      {core: "[\"l\",\"define\",\"failure-message\",[\"l\",\"lambda\",[\"l\",\"e_$8739\"],false,[\"s\",\"failure-message\"],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"error-object?\"],[\"l\",[\"l\",\"var\",\"e_$8739\"]]],[\"l\",\"app\",[\"l\",\"var\",\"error-object-message\"],[\"l\",[\"l\",\"var\",\"e_$8739\"]]],[\"l\",\"lit\",[\"s\",\"an object that is not an error was raised\"]]],[\"l\",\"e\"],false]]"},
+      {core: "[\"l\",\"define\",\"compiler-failed\",[\"l\",\"lambda\",[\"l\",\"name_$8740\",\"e_$8741\"],false,[\"s\",\"compiler-failed\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"message_$8742\",\"port_$8743\",\"named_$8744\"],false,[\"s\",\"let\"],[\"l\",\"seq\",[\"l\",[\"l\",\"set\",\"compiler-failures\",[\"l\",\"app\",[\"l\",\"var\",\"cons\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"cons\"],[\"l\",[\"l\",\"var\",\"named_$8744\"],[\"l\",\"var\",\"message_$8742\"]]],[\"l\",\"var\",\"compiler-failures\"]]]],[\"l\",\"app\",[\"l\",\"var\",\"write-string\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"string-append\"],[\"l\",[\"l\",\"lit\",[\"s\",\"scheme-js: the compiler failed on \"]],[\"l\",\"var\",\"named_$8744\"],[\"l\",\"lit\",[\"s\",\", which runs interpreted instead. This is a bug in the compiler: \"]],[\"l\",\"var\",\"message_$8742\"],[\"l\",\"lit\",[\"s\",\"\\n\"]]]],[\"l\",\"var\",\"port_$8743\"]]],[\"l\",\"app\",[\"l\",\"var\",\"flush-output-port\"],[\"l\",[\"l\",\"var\",\"port_$8743\"]]],[\"l\",\"app\",[\"l\",\"var\",\"make-declined\"],[\"l\",[\"l\",\"var\",\"name_$8740\"],[\"l\",\"app\",[\"l\",\"var\",\"string-append\"],[\"l\",[\"l\",\"lit\",[\"s\",\"the compiler failed: \"]],[\"l\",\"var\",\"message_$8742\"]]],[\"l\",\"lit\",false]]]]],[\"l\",\"message\",\"port\",\"named\"],false],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"failure-message\"],[\"l\",[\"l\",\"var\",\"e_$8741\"]]],[\"l\",\"app\",[\"l\",\"var\",\"compiler-warning-port\"],null],[\"l\",\"if\",[\"l\",\"app\",[\"l\",\"var\",\"string?\"],[\"l\",[\"l\",\"var\",\"name_$8740\"]]],[\"l\",\"var\",\"name_$8740\"],[\"l\",\"lit\",[\"s\",\"an expression\"]]]]],[\"l\",\"name\",\"e\"],false]]"},
+      {core: "[\"l\",\"define\",\"unless-failing\",[\"l\",\"lambda\",[\"l\",\"name_$8745\",\"thunk_$8746\"],false,[\"s\",\"unless-failing\"],[\"l\",\"app\",[\"l\",\"library-var\",\"call/cc\",[\"e\",\"scheme\",\"control\"]],[\"l\",[\"l\",\"lambda\",[\"l\",\"guard-exit_$8747\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"library-var\",\"with-exception-handler\",[\"e\",\"scheme\",\"control\"]],[\"l\",[\"l\",\"lambda\",[\"l\",\"condition_$8748\"],false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"lambda\",[\"l\",\"e_$8749\"],false,[\"s\",\"let\"],[\"l\",\"if\",[\"l\",\"lit\",true],[\"l\",\"app\",[\"l\",\"var\",\"guard-exit_$8747\"],[\"l\",[\"l\",\"app\",[\"l\",\"var\",\"compiler-failed\"],[\"l\",[\"l\",\"var\",\"name_$8745\"],[\"l\",\"var\",\"e_$8749\"]]]]],[\"l\",\"app\",[\"l\",\"library-var\",\"raise\",[\"e\",\"scheme\",\"control\"]],[\"l\",[\"l\",\"var\",\"e_$8749\"]]]],[\"l\",\"e\"],false],[\"l\",[\"l\",\"var\",\"condition_$8748\"]]],[\"l\",\"condition\"],false],[\"l\",\"lambda\",null,false,[\"s\",\"anonymous\"],[\"l\",\"app\",[\"l\",\"var\",\"thunk_$8746\"],null],null,false]]],[\"l\",\"guard-exit\"],false]]],[\"l\",\"name\",\"thunk\"],false]]"},
       {procedure: "take-compiler-failures!"},
       {procedure: "lower-and-emit"},
       {procedure: "generate-lambda"},

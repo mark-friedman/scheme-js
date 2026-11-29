@@ -2,7 +2,8 @@
 ;; operands, in either tier.
 ;;
 ;; Compiled code folds such a call from the left through the two-operand
-;; expansion while every operand is a JavaScript number, and otherwise calls
+;; expansion while every operand is a JavaScript number or an inexact
+;; integer's box, and otherwise calls
 ;; the primitive with all of them (`emit-folded-arithmetic!` in
 ;; src/compiler/emit.scm). These check that the answers are the
 ;; interpreter's: exactness, which an inexact integer's box and an exact sum
@@ -93,14 +94,20 @@
   (test "an inexact product" 12. (prod3 1.5 2 4))
   (test "constants among the operands" '(4.5 #t) (let ((r (with-constants 1))) (list r (inexact? r))))
   (test "with a box as the variable operand" 5.5 (with-constants 2.))
+  (test "boxes among the operands, each an inexact integer" '(6.25 6. 3. 6.5)
+        (list (sum3 2.25 3. 1.) (sum3 1. 2. 3.) (prod3 2. .5 3.) (diff4 10. 1 2. .5)))
+  (test "a sum of boxes is inexact" #t (inexact? (sum3 1. 2. 3.)))
+  (test "a box with a BigInt, which the primitive takes" 1.1805916207174113e21 (sum3 1. (expt 2 70) 1))
   (test "a wrong type, named by its place among all the operands"
         '(("+: expected number at argument 3, got symbol" (x))
           ("+: expected number at argument 2, got symbol" (x))
           ("+: expected number at argument 1, got symbol" (x))
           ("-: expected number at argument 4, got symbol" (y))
-          ("*: expected number at argument 2, got symbol" (z)))
+          ("*: expected number at argument 2, got symbol" (z))
+          ("+: expected number at argument 3, got symbol" (x)))
         (list (outcome (lambda () (sum3 1 2 'x)))
               (outcome (lambda () (sum3 1 'x 2)))
               (outcome (lambda () (sum3 'x 1 2)))
               (outcome (lambda () (diff4 1 2 3 'y)))
-              (outcome (lambda () (prod3 2 'z 3))))))
+              (outcome (lambda () (prod3 2 'z 3)))
+              (outcome (lambda () (sum3 1. 2. 'x))))))

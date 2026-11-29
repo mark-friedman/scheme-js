@@ -468,8 +468,8 @@
           (and (string-contains source "const $vectorSet = R.vectorSet") #t))))
 
 ;; `+`, `-` and `*` of more than two operands are the two-operand expansion
-;; folded from the left, where every operand is a number and the name still
-;; the primitive's; otherwise the primitive, called with all of them, so an
+;; folded from the left, where every operand is a JavaScript number or an
+;; inexact integer's box and the name still the primitive's; otherwise the primitive, called with all of them, so an
 ;; error names a wrong operand by its place among all. The answers are checked
 ;; in both tiers by tests/tiers/variadic_arithmetic_tests.scm.
 (test-group "inline - arithmetic of more than two operands"
@@ -478,8 +478,8 @@
                         (list operator) '() "f" (list operator) #f #f '() fixed)))
   (define (contains? text part) (and (string-contains text part) #t))
   (define abc '((var a) (var b) (var c)))
-  (test "folded where every operand is a number" #t
-        (contains? (source-of '+ abc '()) "typeof a === 'number' && typeof b === 'number' && typeof c === 'number'"))
+  (test "folded where every operand is a number or a box" #t
+        (contains? (source-of '+ abc '()) "(typeof a === 'number' || a instanceof R.Flonum) && (typeof b === 'number' || b instanceof R.Flonum) && (typeof c === 'number' || c instanceof R.Flonum)"))
   (test "and the name still the primitive's" #t
         (contains? (source-of '+ abc '()) "(W0.intact || "))
   (test "otherwise the primitive, with every operand" #t
@@ -487,17 +487,17 @@
   (test "where the name is fixed, only the operands are tested" '(#f #t #t)
         (let ((text (source-of '+ abc '(+))))
           (list (contains? text "W0.intact")
-                (contains? text "typeof a === 'number' && typeof b === 'number' && typeof c === 'number'")
+                (contains? text "(typeof a === 'number' || a instanceof R.Flonum) && (typeof b === 'number' || b instanceof R.Flonum) && (typeof c === 'number' || c instanceof R.Flonum)")
                 (contains? text "R.callBinding("))))
   (test "a difference of four" #t
         (contains? (source-of '- '((var a) (var b) (var c) (var d)) '(-)) "[a, b, c, d]"))
   (test "and a product" #t
-        (contains? (source-of '* abc '(*)) "typeof a === 'number' && typeof b === 'number' && typeof c === 'number'"))
+        (contains? (source-of '* abc '(*)) "(typeof a === 'number' || a instanceof R.Flonum) && (typeof b === 'number' || b instanceof R.Flonum) && (typeof c === 'number' || c instanceof R.Flonum)"))
   (test "a number constant is not tested" '(#t #f)
         (let ((text (source-of '+ '((var a) (lit 1) (lit 2.5)) '(+))))
           (list (contains? text "typeof a === 'number'") (contains? text "typeof 1"))))
   (test "an operand that is a constant but no number is not folded" #f
-        (contains? (source-of '+ '((var a) (lit x) (var b)) '(+)) "typeof a === 'number' && typeof b === 'number'"))
+        (contains? (source-of '+ '((var a) (lit x) (var b)) '(+)) "typeof a === 'number'"))
   (test "two operands are the expansion as before, with no call" #f
         (contains? (source-of '+ '((var a) (var b)) '(+)) "R.callBinding("))
   ;; The resumable form resumes after a call among the operands into the

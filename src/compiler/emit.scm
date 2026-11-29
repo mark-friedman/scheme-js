@@ -1752,9 +1752,9 @@
 
 ;; /**
 ;;  * `+`, `-` or `*` of more than two operands, inline where every operand is
-;;  * a JavaScript number: the two-operand expansion folded from the left, as
-;;  * the primitive folds, each partial result in a temporary; or #f
-;;  * (`emit-inline!`).
+;;  * a JavaScript number or an inexact integer's box: the two-operand
+;;  * expansion folded from the left, as the primitive folds, each partial
+;;  * result in a temporary; or #f (`emit-inline!`).
 ;;  *
 ;;  * Called, the primitive takes its operands as a rest array and applies a
 ;;  * function of its own to each pair, at one site every caller in the process
@@ -1764,13 +1764,18 @@
 ;;  * times compiled in the process with its sums written out two operands at
 ;;  * a time (`benchmarks/results/up-front-gap-2026-11-28/`).
 ;;  *
-;;  * Where an operand is not a number -- a box, a BigInt, a rational, a
-;;  * complex number or a wrong type -- or the name no longer the primitive's,
-;;  * the call is the primitive's with every operand, so its value is as
-;;  * called, and an error names a wrong operand by its place among all of
-;;  * them. A partial result that is a box or a BigInt goes to the runtime's
-;;  * operation in the next step, as the two-operand expansion sends any. A
-;;  * constant operand that is no number is left to the call.
+;;  * A box is an inexact real whose value is an integer, so it comes of
+;;  * arithmetic on inexact reals that are not: `(* 2. x)` is one where `x` is
+;;  * 1.5, and with only JavaScript numbers taken, `(+ (* x x) (* 2. x) 1.)`
+;;  * took the call, 1.75 times slower than the call it replaced. A step
+;;  * sends a box, as any operand it has no operator for, to the runtime's
+;;  * operation, which takes every number.
+;;  *
+;;  * Where an operand is neither -- a BigInt, a rational, a complex number or
+;;  * a wrong type -- or the name no longer the primitive's, the call is the
+;;  * primitive's with every operand, so its value is as called, and an error
+;;  * names a wrong operand by its place among all of them: no step meets a
+;;  * wrong type. A constant operand that is no number is left to the call.
 ;;  * @param {form} form - The emission.
 ;;  * @param {list} node - A `call` IR node.
 ;;  * @returns {list|boolean} The expression holding the value, or #f.
@@ -1788,7 +1793,8 @@
                 (helper (runtime form (car value)))
                 (step (lambda (a b a-node b-node) ((cdr value) (list a b) helper (list a-node b-node))))
                 (numbers (filter-map (lambda (op arg)
-                                       (and (not (eq? (car arg) 'const)) (js "typeof " op " === 'number'")))
+                                       (and (not (eq? (car arg) 'const))
+                                            (js "(typeof " op " === 'number' || " op " instanceof R.Flonum)")))
                                      operands args))
                 (binding (primitive-guard u (cadr fn)))
                 (test (all-of (append (if binding (list (js binding)) '()) numbers)))
