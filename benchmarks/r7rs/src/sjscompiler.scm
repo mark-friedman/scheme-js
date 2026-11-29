@@ -352,7 +352,7 @@
 ;;  */
 (define-record-type unit
   (make-unit plan globals library-globals global-indices guarded fixed constants factories emitted sites
-             runtime names ways-back? source-scopes records unbacked? frame-shapes late)
+             runtime names ways-back? source-scopes records unbacked? frame-shapes late assigned)
   unit?
   (plan unit-plan)
   (globals unit-globals)
@@ -380,7 +380,10 @@
   ;; The unit's procedures whose resumable forms are made when first needed,
   ;; or #f if it makes them with their fast forms (see "Resumable forms made
   ;; when first needed").
-  (late unit-late))
+  (late unit-late)
+  ;; The globals the unit assigns, each through a function made on its first
+  ;; assignment (`global-accessors`).
+  (assigned unit-assigned))
 
 ;; /**
 ;;  * The state of one emission -- one form of one procedure.
@@ -5023,7 +5026,10 @@
       (fold (lambda (e acc) (js acc separator e)) (car exprs) (cdr exprs))))
 
 ;; /**
-;;  * Emits `set!`, whose value is unspecified.
+;;  * Emits `set!`, whose value is unspecified. A global is assigned through
+;;  * its assigner, made on the first assignment and kept by the unit
+;;  * (`global-accessors`), which finds the frame holding it and its cell once
+;;  * rather than on every assignment.
 ;;  * @param {form} form - The emission.
 ;;  * @param {list} node - A `set` IR node.
 ;;  * @returns {list} The expression for its value.
@@ -5031,14 +5037,26 @@
 (define (emit-assignment! form node)
   (let* ((value (emit-value! form (cadddr node)))
          (name (cadr node))
-         (u (form-unit form))
-         (library (assq name (unit-library-globals u))))
-    (emit! form (cond ((caddr node) (list 'assign (read-local form name) value))
-                      (library
-                       (list 'eval (js (constant u (cddr library)) ".set("
-                                       (js-string (symbol->string (cadr library))) ", " value ")")))
-                      (else (list 'eval (js "E.set(" (js-string (symbol->string name)) ", " value ")")))))
+         (u (form-unit form)))
+    (emit! form (if (caddr node)
+                    (list 'assign (read-local form name) value)
+                    (let* ((i (global-index u name))
+                           (library (assq name (unit-library-globals u)))
+                           (holder (if library (constant u (cddr library)) "E"))
+                           (literal (js-string (symbol->string (if library (cadr library) name)))))
+                      (list 'eval (js "(S" i " ?? (S" i " = R.globalAssigner(" holder ", " literal ")))("
+                                      value ")")))))
     (js "undefined")))
+
+;; /**
+;;  * The globals a unit assigns.
+;;  * @param {list} ir - The unit's top-level lambda IR node.
+;;  * @returns {list} The globals, as symbols, each once.
+;;  */
+(define (assigned-globals ir)
+  (delete-duplicates (filter-map (lambda (node) (and (not (caddr node)) (cadr node)))
+                                 (ir-find (tagged? 'set) ir))
+                     eq?))
 
 ;; /**
 ;;  * Emits an internal definition. A boxed name's box already exists -- made
@@ -8303,7 +8321,7 @@
          (u (make-unit (plan-lifting ir) globals library-globals (global-indices globals) guarded fixed
                        '() '() '() (make-weak-table) '() (make-weak-table) ways-back?
                        (and scopes? (original-scopes ir globals library-globals))
-                       records #f '() late))
+                       records #f '() late (assigned-globals ir)))
          ;; The fast form first: it numbers the points it suspends at and
          ;; finds what a frame saves at each, and the twin resumes them.
          (key (js-string name))
@@ -8341,9 +8359,10 @@
 
 ;; /**
 ;;  * The declarations of the cells and accessors of a unit's globals: a
-;;  * global's cell, which its resolver `G` finds on the first read, and for one
-;;  * whose primitive an expansion guards, the primitive's cell and the
-;;  * primitive (`generate-unit`).
+;;  * global's cell, which its resolver `G` finds on the first read; for one
+;;  * the unit assigns, its assigner `S`, made on the first assignment
+;;  * (`R.globalAssigner`); and for one whose primitive an expansion guards,
+;;  * the primitive's cell and the primitive (`generate-unit`).
 ;;  * @param {unit} u - The unit.
 ;;  * @returns {list} Lines of JavaScript.
 ;;  */
@@ -8355,7 +8374,8 @@
              (literal (js-string (symbol->string (if library (cadr library) g))))
              (holder (if library (constant u (cddr library)) "E")))
         (cons (string-append "let C" i " = R.UNRESOLVED; const G" i
-                             " = () => (C" i " = R.globalCell(" holder ", " literal ")).v;")
+                             " = () => (C" i " = R.globalCell(" holder ", " literal ")).v;"
+                             (if (memq g (unit-assigned u)) (string-append " let S" i " = null;") ""))
               (if (and (memq g (unit-guarded u)) (not (memq g (unit-fixed u))))
                   (list (string-append "const W" i " = R.primitiveCell(" literal "), P" i
                                        " = W" i ".primitive;"))
@@ -8456,7 +8476,8 @@
          (base (late-unit-unit late))
          (u (make-unit (unit-plan base) (unit-globals base) (unit-library-globals base) (unit-global-indices base)
                        (unit-guarded base) (unit-fixed base) '() '() (unit-emitted base) (unit-sites base) '()
-                       (unit-names base) (unit-ways-back? base) #f (unit-records base) #f '() #f))
+                       (unit-names base) (unit-ways-back? base) #f (unit-records base) #f '() #f
+                       (unit-assigned base)))
          (lam (car entry))
          (proc (cadr entry))
          (twin (twin-form (string-append proc "$r") (caddr entry) lam u (cadddr entry)

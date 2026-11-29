@@ -186,6 +186,18 @@ export async function runPrimitiveBindingTests(logger) {
       run(interpreter, env, "(empty? '())"), 'assigned');
   }
   {
+    // Compiled code's own assignment, which writes the frame and the cell
+    // itself, rather than through the frame's `set`, and must turn the
+    // shortcut off as that does.
+    const { interpreter, env } = createInterpreter();
+    compile("(define (pairs? l) (pair? l))", env);
+    compile("(define (rebind!) (set! pair? (lambda (x) 'assigned)))", env);
+    assert(logger, 'an inlined primitive before compiled code assigns it', run(interpreter, env, "(pairs? '(1))"), 'true');
+    run(interpreter, env, '(rebind!)');
+    assert(logger, 'a primitive assigned by compiled code is obeyed',
+      run(interpreter, env, "(pairs? '(1))"), 'assigned');
+  }
+  {
     // The redefinition happens part-way through a compiled loop, inside a
     // procedure the loop calls, so the loop's own earlier uses of `eq?` have
     // already run the fast path.

@@ -225,7 +225,7 @@
         (let ((assigning (lower-lambda `(lambda (x) #f "f" (library-set count ,library (var x)) (x) #f))))
           (and (string-contains (car (generate-unit (lowered-ir assigning) (lowered-globals assigning)
                                                     (lowered-library-globals assigning) "f" '()))
-                                ".set(\"count\", ")
+                                "(S0 ?? (S0 = R.globalAssigner(K[0], \"count\")))(x)")
                #t)))
   (test "a control global reached so is one, by its name"
         "references control global 'eval'"

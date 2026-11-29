@@ -184,6 +184,46 @@ export async function runGlobalCellTests(logger) {
       run(pair, '(car (car (values-of)))'), 1n);
   }
   {
+    // Compiled code assigns a global through a function made on its first
+    // assignment, which writes the frame holding the name and its cell.
+    const pair = freshCompiledLibrary();
+    const { compiled } = compileAndRun(pair, `
+      (define total 0)
+      (define (add! x) (set! total (+ total x)))
+      (define (read-total) total)`);
+    assert(logger, 'setup: the assigning procedure compiled', compiled.includes('add!'), true);
+    run(pair, '(add! 5) (add! 6)');
+    assert(logger, 'a global compiled code assigns is seen by compiled code', run(pair, '(read-total)'), 11n);
+    assert(logger, 'and by the interpreter', run(pair, 'total'), 11n);
+    run(pair, '(define total 100) (add! 1)');
+    assert(logger, 'and assigned again after it is redefined', run(pair, '(read-total)'), 101n);
+  }
+  {
+    const pair = freshCompiledLibrary();
+    compileAndRun(pair, '(define (set-later! v) (set! not-yet v))');
+    let unbound = null;
+    try {
+      run(pair, '(set-later! 1)');
+    } catch (e) {
+      unbound = e.message;
+    }
+    assert(logger, 'assigning a global that is still unbound is an error', /not-yet/.test(unbound || ''), true);
+    run(pair, '(define not-yet 0) (set-later! 3)');
+    assert(logger, 'and once it is defined, the same procedure assigns it', run(pair, 'not-yet'), 3n);
+  }
+  {
+    const pair = freshCompiledLibrary();
+    globalThis.sjsAssignedByCompiledCode = 1;
+    try {
+      const { compiled } = compileAndRun(pair, '(define (set-js! v) (set! sjsAssignedByCompiledCode v))');
+      assert(logger, 'setup: the JavaScript-global assigner compiled', compiled, ['set-js!']);
+      run(pair, '(set-js! 42) (set-js! 43)');
+      assert(logger, 'compiled code assigns a JavaScript global', Number(globalThis.sjsAssignedByCompiledCode), 43);
+    } finally {
+      delete globalThis.sjsAssignedByCompiledCode;
+    }
+  }
+  {
     const pair = freshCompiledLibrary();
     const { compiled } = compileAndRun(pair, "(define (js-pi) (js-ref Math \"PI\"))");
     assert(logger, 'setup: the JavaScript-global reader compiled', compiled, ['js-pi']);

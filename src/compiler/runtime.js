@@ -651,6 +651,43 @@ export function globalCell(env, name) {
 }
 
 /**
+ * Makes the function compiled code assigns a global with, on the global's
+ * first assignment, for its later ones too.
+ *
+ * `Environment.set` finds the frame holding the name, notes the binding for
+ * the primitive of the same name, writes the frame's map and brings the
+ * name's cell up to date: four lookups in maps on every assignment, about 2%
+ * of `benchmarks/r7rs/src/maze.scm`'s time, which conses each character it
+ * writes onto a global. This makes them once, the frame and the cell
+ * (`globalCell`, whose frame it is) and the primitive's cell, and leaves the
+ * map's write alone on each assignment: the interpreter reads the map.
+ *
+ * @param {Object} env - The environment the compiled procedure closes over.
+ * @param {string} name - The global's name.
+ * @returns {function(*): *} The assigner: it takes the value, and returns it.
+ *   For a JavaScript global, which has no frame, it is `Environment.set`
+ *   each time, so a Scheme definition of the name made later is found.
+ * @throws {SchemeUnboundError} If the name is bound nowhere, in Scheme or as a
+ *   JavaScript global; the site then has no assigner, so a later definition
+ *   is picked up.
+ */
+export function globalAssigner(env, name) {
+  const holder = env.findEnv(name);
+  if (holder === null) {
+    if (!Reflect.has(globalThis, name)) throw new SchemeUnboundError(name, true);
+    return (value) => env.set(name, value);
+  }
+  const cell = holder.cellFor(name);
+  const primitive = primitiveCell(name);
+  return (value) => {
+    holder.bindings.set(name, value);
+    cell.v = value;
+    if (primitive.intact && value !== primitive.primitive) primitive.intact = false;
+    return value;
+  };
+}
+
+/**
  * Returns the value a name is bound to right now, or null if it is unbound.
  *
  * Used at compile time to decide whether a global still denotes the primitive
