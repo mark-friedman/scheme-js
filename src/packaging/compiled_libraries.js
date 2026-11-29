@@ -10172,7 +10172,7 @@ export const LIBRARIES = {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "memq")).v;
         let C1 = R.UNRESOLVED; const G1 = () => (C1 = R.globalCell(E, "error")).v;
-        let C2 = R.UNRESOLVED; const G2 = () => (C2 = R.globalCell(E, "display-mode")).v; let S2 = null;
+        let C2 = R.UNRESOLVED; const G2 = () => (C2 = R.globalCell(E, "display-mode")).v; let S2 = null; const A2 = () => (S2 = R.globalAssigner(E, "display-mode"));
         function $S0(mode) { this.mode = mode; }
         const $proc = { "set-devtools-display!": function (mode) {
           let $t0, $t1, $t2, $t3, $t4, $t5, $t6;
@@ -10199,7 +10199,7 @@ export const LIBRARIES = {
             $t3 = $t6;
           }
           $t3;
-          (S2 ?? (S2 = R.globalAssigner(E, "display-mode")))(mode);
+          (S2 ?? A2())(mode);
           undefined;
           return mode;
         } }["set-devtools-display!"];
@@ -10240,7 +10240,7 @@ export const LIBRARIES = {
                 $pc = 2; continue;
               case 5:
                 $t3;
-                (S2 ?? (S2 = R.globalAssigner(E, "display-mode")))(mode);
+                (S2 ?? A2())(mode);
                 undefined;
                 return mode;
               default: throw new Error('$proc$r: bad resume point ' + $pc);
@@ -98386,7 +98386,7 @@ export const LIBRARIES = {
         make: (R, E, K) => {
         const $TailCall = R.TailCall, $step = R.step, $UNWIND = R.UNWIND, $RAW = R.SCHEME_RAW_CALL, $stack = R.stack, $flush = R.flush, $PRIM = R.SCHEME_PRIMITIVE, $notProc = R.notAProcedure, $foreign = R.callForeign;
         let C0 = R.UNRESOLVED; const G0 = () => (C0 = R.globalCell(E, "append")).v;
-        let C1 = R.UNRESOLVED; const G1 = () => (C1 = R.globalCell(E, "registered")).v; let S1 = null;
+        let C1 = R.UNRESOLVED; const G1 = () => (C1 = R.globalCell(E, "registered")).v; let S1 = null; const A1 = () => (S1 = R.globalAssigner(E, "registered"));
         let C2 = R.UNRESOLVED; const G2 = () => (C2 = R.globalCell(E, "list")).v;
         function $S0($t0, $t1) { this.$t0 = $t0; this.$t1 = $t1; }
         function $S1() { }
@@ -98411,7 +98411,7 @@ export const LIBRARIES = {
           $t7 = $t6 === undefined ? ($t5[$PRIM] ? $t5($t1, $t4) : $foreign($t5, [$t1, $t4])) : $t6($t1, $t4);
           while ($t7 instanceof $TailCall) { $stack.room = $d; $t7 = $step($t7); }
           if ($t7 === $UNWIND) { R.reify($proc$r, 2, new $S1()); return $UNWIND; }
-          (S1 ?? (S1 = R.globalAssigner(E, "registered")))($t7);
+          (S1 ?? A1())($t7);
           return undefined;
         } }["comparator-register-default!"];
         const $proc$r = { "comparator-register-default!": function ($pc, $f, $r) {
@@ -98444,7 +98444,7 @@ export const LIBRARIES = {
                 $pc = 2; continue;
               case 2:
                 $t7 = $r;
-                (S1 ?? (S1 = R.globalAssigner(E, "registered")))($t7);
+                (S1 ?? A1())($t7);
                 return undefined;
               default: throw new Error('$proc$r: bad resume point ' + $pc);
           }

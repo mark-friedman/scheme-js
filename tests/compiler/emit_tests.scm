@@ -247,15 +247,17 @@
 
 ;; A global is assigned through a function made on its first assignment,
 ;; which finds the frame holding the name and the cell compiled code reads once
-;; (`globalAssigner` in src/compiler/runtime.js), and which the unit keeps.
+;; (`globalAssigner` in src/compiler/runtime.js), and which the unit keeps,
+;; made and kept by a function of the unit's, as a global's cell is.
 (test-group "emit - assigning a global"
   (define (source-of ast)
     (let ((lowered (lower-lambda ast)))
       (car (generate-unit (lowered-ir lowered) (lowered-globals lowered) (lowered-library-globals lowered) "f" '()))))
   (define assigning (source-of '(lambda (x) #f "f" (set count (var x)) (x) #f)))
   (test "through a function made on the first assignment" #t
-        (and (string-contains assigning "(S0 ?? (S0 = R.globalAssigner(E, \"count\")))(x)") #t))
-  (test "which the unit declares" #t (and (string-contains assigning "let S0 = null;") #t))
+        (and (string-contains assigning "(S0 ?? A0())(x)") #t))
+  (test "which the unit declares, with what makes it" #t
+        (and (string-contains assigning "let S0 = null; const A0 = () => (S0 = R.globalAssigner(E, \"count\"));") #t))
   (test "with no other way of assigning it" #f (and (string-contains assigning "E.set(") #t))
   (test "and a global only read has none" #f
         (and (string-contains (source-of '(lambda () #f "f" (var count) () #f)) "let S0") #t)))

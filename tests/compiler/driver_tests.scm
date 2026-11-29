@@ -221,12 +221,12 @@
                                                   (lowered-library-globals lowered) "f" '()))
                               "R.globalCell(K[0], \"helper\")")
              #t))
-  (test "an assignment to it writes the library's environment" #t
-        (let ((assigning (lower-lambda `(lambda (x) #f "f" (library-set count ,library (var x)) (x) #f))))
-          (and (string-contains (car (generate-unit (lowered-ir assigning) (lowered-globals assigning)
-                                                    (lowered-library-globals assigning) "f" '()))
-                                "(S0 ?? (S0 = R.globalAssigner(K[0], \"count\")))(x)")
-               #t)))
+  (test "an assignment to it writes the library's environment" '(#t #t)
+        (let* ((assigning (lower-lambda `(lambda (x) #f "f" (library-set count ,library (var x)) (x) #f)))
+               (source (car (generate-unit (lowered-ir assigning) (lowered-globals assigning)
+                                           (lowered-library-globals assigning) "f" '()))))
+          (list (and (string-contains source "(S0 ?? A0())(x)") #t)
+                (and (string-contains source "const A0 = () => (S0 = R.globalAssigner(K[0], \"count\"));") #t))))
   (test "a control global reached so is one, by its name"
         "references control global 'eval'"
         (lowering-decline

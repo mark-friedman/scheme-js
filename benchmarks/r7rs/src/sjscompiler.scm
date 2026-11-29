@@ -5098,12 +5098,8 @@
          (u (form-unit form)))
     (emit! form (if (caddr node)
                     (list 'assign (read-local form name) value)
-                    (let* ((i (global-index u name))
-                           (library (assq name (unit-library-globals u)))
-                           (holder (if library (constant u (cddr library)) "E"))
-                           (literal (js-string (symbol->string (if library (cadr library) name)))))
-                      (list 'eval (js "(S" i " ?? (S" i " = R.globalAssigner(" holder ", " literal ")))("
-                                      value ")")))))
+                    (let ((i (global-index u name)))
+                      (list 'eval (js "(S" i " ?? A" i "())(" value ")")))))
     (js "undefined")))
 
 ;; /**
@@ -8418,9 +8414,18 @@
 ;; /**
 ;;  * The declarations of the cells and accessors of a unit's globals: a
 ;;  * global's cell, which its resolver `G` finds on the first read; for one
-;;  * the unit assigns, its assigner `S`, made on the first assignment
-;;  * (`R.globalAssigner`); and for one whose primitive an expansion guards,
-;;  * the primitive's cell and the primitive (`generate-unit`).
+;;  * the unit assigns, its assigner `S`, which `A` makes on the first
+;;  * assignment (`R.globalAssigner`); and for one whose primitive an
+;;  * expansion guards, the primitive's cell and the primitive
+;;  * (`generate-unit`).
+;;  *
+;;  * The assigner is kept by a function of the unit's, as the cell is, and
+;;  * not by the procedure assigning: written by the procedure itself, on a
+;;  * branch taken once an iteration, the unit's variable made the rest of
+;;  * the procedure slower on V8 -- `attempt` in
+;;  * benchmarks/r7rs/src/triangl.scm, which assigns its answer, built ahead
+;;  * of time 96.5 ms an iteration against 88.3 with the write in a function
+;;  * (`benchmarks/results/followups-2026-11-29/`).
 ;;  * @param {unit} u - The unit.
 ;;  * @returns {list} Lines of JavaScript.
 ;;  */
@@ -8433,7 +8438,10 @@
              (holder (if library (constant u (cddr library)) "E")))
         (cons (string-append "let C" i " = R.UNRESOLVED; const G" i
                              " = () => (C" i " = R.globalCell(" holder ", " literal ")).v;"
-                             (if (memq g (unit-assigned u)) (string-append " let S" i " = null;") ""))
+                             (if (memq g (unit-assigned u))
+                                 (string-append " let S" i " = null; const A" i " = () => (S" i
+                                                " = R.globalAssigner(" holder ", " literal "));")
+                                 ""))
               (if (and (memq g (unit-guarded u)) (not (memq g (unit-fixed u))))
                   (list (string-append "const W" i " = R.primitiveCell(" literal "), P" i
                                        " = W" i ".primitive;"))
