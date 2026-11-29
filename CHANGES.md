@@ -17879,3 +17879,76 @@ it up on V8. What is left of `array1`'s loss is the box, task 165.
 Node 10,779 passed, 8 skipped, none failed; browser 10,219 passed, 41 skipped, none failed.
 JavaScript under `src/` against `26e8332`: `runtime.js` -24, the helper removed, none added; Scheme
 +24 -31.
+
+# 163 to 167: a global `set!`, the numeric predicates, a loop's definitions (2026-11-29)
+
+Three follow-ups of 161 and 162, committed one by one and timed together on V8 in Node, each
+against the tree before it, A B C D D C B A; then two things that run found, timed against 165,
+D E F F E D (`benchmarks/results/followups-2026-11-29/`, its README). From 165 to 167 every class
+moved 0.99-1.02 in every column. Ratios are the earlier tree's
+time over the later's, above 1 the later faster.
+
+- **163, a global `set!` without four lookups** (`259474b`). Compiled code assigned a global with
+  `E.set(name, value)`: find the environment holding it, note the binding, set the map, sync the
+  cell compiled code reads. It now assigns through an assigner made on its first assignment and
+  kept by the unit (`R.globalAssigner` in `src/compiler/runtime.js`), which finds the frame, its
+  cell and the primitive's cell once; each assignment writes the frame's map and the cell. A
+  JavaScript global is still `Environment.set`, and a name bound nowhere still an error, the site
+  left without an assigner until it is defined. In `run_codegen.js` a global assigned 16.3 ns to
+  5.0; `maze` 1.04-1.05 faster in every column. But `triangl` 0.89-0.90 under the tier and up
+  front and 0.96 built ahead of time.
+- **164, `zero?`, `positive?`, `negative?`, `odd?` and `even?` inline** (`00ece81`). They were
+  Scheme procedures of `(scheme base)`, over `=`, `<`, `>` and `modulo`, called through the generic
+  path: `odd?` was 6% of `maze`'s time in Chrome. Now primitives (`signPredicate` and
+  `parityPredicate` in `math.js`), and inline: a comparison with zero for a real held as a number,
+  and for an exact integer its lowest bit, `(x & 1)`. Compiled, `odd?` of a small exact integer
+  12.9 ns to 1.2, `even?` of one past 32 bits 45.1 to 1.5, `zero?` of an inexact real 8.1 to 1.2.
+  In the suite, every column, `maze` 1.22-1.25, `destruc` 1.22-1.24, `puzzle` and `fibc` 1.08, the
+  fixnum class 1.02, list 1.02-1.03, continuation 1.03. But `ray` 0.95-0.96 and `simplex` 0.96
+  under the tier and up front: their reals are often integral, an integral inexact real is a box,
+  and a box went to the primitive through `R.callBinding`.
+- **165, a definition only a placed loop refers to, not boxed** (`d87b479`). `defined-and-captured`
+  in `lift.scm` counted the lambda of a loop placed inline in its own procedure as a procedure
+  referring to an internal definition, so `array1`'s `create-x` held its vector in a box, read on
+  each turn, which V8's Maglev made slower with `vector-set!` inline (162). A placed loop's lambda
+  is no procedure: its parameters are the procedure's locals. Closures inside it still count.
+  `array1` 1.10-1.13 faster under the tier and up front and 1.21-1.23 built ahead of time, more
+  than 162 had cost it; the vector class 1.03-1.05. Under the tier only, `triangl` 0.95-0.96 and
+  `sjscompiler` and `slatex` 0.97, programs whose code 165 does not change: under the tier the
+  compiler runs in the program's process, and its own changed code changes what V8 records of the
+  helpers both call, as 160 found.
+- **166, the signs and parities inline for an inexact integer's box** (`3427dcb`). The inline test
+  takes the box too, `typeof x === 'number' || x instanceof R.Flonum` for the signs and
+  `Number.isInteger(x) || x instanceof R.Flonum` for the parities, and the answer is computed on
+  the box's double; `& 1` keeps the parity of any integral double, since every double past 2^53 is
+  even. The primitives take a box directly as well. Compiled, `positive?` of a boxed inexact integer
+  24.2 ns to 2.8 and `odd?` of one 113.2 to 3.1; but `even?` of an exact integer past 32 bits 1.5
+  to 1.8, the body testing the number's type again where the test before it has decided it. In
+  the suite `simplex` 1.05-1.07 and `ray` 1.04-1.08 faster in every column, about 1.03 faster than
+  before 164 under the tier and up front.
+- **167, 163's assigner made by a function of the unit's** (`49d3ff7`). Built ahead of time,
+  `triangl`'s `attempt` differed from the tree before 163 only in its one assignment, of the answer
+  once an iteration, and the unit's `let S5`. Edited by hand three ways and timed in turns
+  (`time_triangl.sh`): `attempt` as before 163 ran 91-95 ms an iteration, as 163 built it 92-99,
+  and with the assigner made by a function of the unit's, as a global's resolver `G` finds its
+  cell, 88-90. So the build's loss was the procedure writing the unit's variable itself, even on
+  a branch run once an iteration. A global `set!` is now `(S<i> ?? A<i>())(value)`, `A<i>` declared beside
+  the global's cell. Built ahead of time `triangl` ran 93-95 ms an iteration against 165's
+  102-103, as fast as before 163, and `slatex` 1.04 faster. But in the process `triangl` was
+  only 1.00-1.03 faster, still 1.09-1.10 times its time before 163, its runs ranging over 10-15%
+  where they had been within 2% (R187): what 163 cost it there is not, or not only, the procedure
+  writing the unit's variable. Left as task 168.
+
+Two commits beside them. `19a8e01`: the correctness pass of the Node suite runs each program
+interpreted and compiled at once, and `slatex`, which writes files, ran both in one directory, so
+one could delete a file the other had just found, which failed one full run with `ENOENT`; each
+run now has a directory of its own. `9b29b2a`: `run_codegen.js` groups for a global assigned, the
+signs and parities, and an internal definition a loop fills, each beside a construct to compare
+with; 166 added a boxed inexact integer to the signs and parities.
+
+Node: 163 10,811 passed; 164 10,844; 165 10,847, one failure the race `19a8e01` fixes, the programs
+then 92 passed; 166 and 167 10,855; 8 skipped, none failed. Browser: 163 10,251 passed; 164
+10,284; 165 10,288; 166 and 167 10,292; 41 skipped, none failed. JavaScript under `src/` against
+`59293a2`: `runtime.js` +37, `globalAssigner`, the runtime of compiled code; `math.js` +54, the
+sign and parity primitives, which check their argument and do their work with JavaScript's own
+operations on a number; Scheme +110 -72.

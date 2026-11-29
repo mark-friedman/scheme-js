@@ -4729,3 +4729,25 @@ dividing doubles where it had divided integers. The benchmark's quotients divide
 division, of others `Math.trunc(a / b)`: `maze` 1.8-1.9 times faster in Safari than with `%`, 1.6
 on JavaScriptCore's shell, 1.1 on V8 in Node; `bv2string` as fast in Node, 1.2 times faster in
 Chrome, 1.04 in Safari. A program slow in one browser alone is profiled in that browser.
+
+---
+
+**R187. What task 163 cost `triangl` was `attempt` writing the unit's variable, in every column:
+true built ahead of time, false in the process.**
+
+163 assigned a global through an assigner the assigning procedure made and kept in a variable of
+the unit's. `triangl`, whose `attempt` assigns its answer once an iteration, took 1.10-1.12 times
+its time under the tier and up front and 1.04 built ahead of time. Built ahead of time, `attempt`'s
+code differed from the tree before only there, and edited by hand so that a function of the unit's
+made and kept the assigner, as a global's resolver finds its cell, `attempt` ran 88-90 ms an
+iteration against 92-99 as built: the procedure writing the unit's variable itself had made the
+rest of it slower. That was taken to be the whole loss, and 167 made the change in the emitter.
+
+Timed (`benchmarks/results/followups-2026-11-29/`, its second run), built ahead of time `triangl`
+ran 93-95 ms an iteration, as fast as before 163, and its runs as steady. Under the tier and up
+front it ran 99-104, 1.00-1.03 faster than without 167 and 1.09-1.10 times its time before 163,
+when its runs were within 2% of each other; since 163 they range over 10-15%. The build had stood
+for the process, and for this program's loss it did not.
+
+*Consequence:* a change of code generation found by editing a build is timed in the process as
+well before it is taken to explain a loss there; what is left in the process is task 168.
