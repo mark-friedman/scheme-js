@@ -467,6 +467,50 @@
                                           '(vector-set!) '() "f" '(vector-set!)))))
           (and (string-contains source "const $vectorSet = R.vectorSet") #t))))
 
+;; `+`, `-` and `*` of more than two operands are the two-operand expansion
+;; folded from the left, where every operand is a number and the name still
+;; the primitive's; otherwise the primitive, called with all of them, so an
+;; error names a wrong operand by its place among all. The answers are checked
+;; in both tiers by tests/tiers/variadic_arithmetic_tests.scm.
+(test-group "inline - arithmetic of more than two operands"
+  (define (source-of operator operands fixed)
+    (car (generate-unit (lowered-ir (lower-lambda `(lambda (a b c d) #f #f (app (var ,operator) ,operands))))
+                        (list operator) '() "f" (list operator) #f #f '() fixed)))
+  (define (contains? text part) (and (string-contains text part) #t))
+  (define abc '((var a) (var b) (var c)))
+  (test "folded where every operand is a number" #t
+        (contains? (source-of '+ abc '()) "typeof a === 'number' && typeof b === 'number' && typeof c === 'number'"))
+  (test "and the name still the primitive's" #t
+        (contains? (source-of '+ abc '()) "(W0.intact || "))
+  (test "otherwise the primitive, with every operand" #t
+        (contains? (source-of '+ abc '()) "R.callBinding((C0.v ?? G0()), [a, b, c])"))
+  (test "where the name is fixed, only the operands are tested" '(#f #t #t)
+        (let ((text (source-of '+ abc '(+))))
+          (list (contains? text "W0.intact")
+                (contains? text "typeof a === 'number' && typeof b === 'number' && typeof c === 'number'")
+                (contains? text "R.callBinding("))))
+  (test "a difference of four" #t
+        (contains? (source-of '- '((var a) (var b) (var c) (var d)) '(-)) "[a, b, c, d]"))
+  (test "and a product" #t
+        (contains? (source-of '* abc '(*)) "typeof a === 'number' && typeof b === 'number' && typeof c === 'number'"))
+  (test "a number constant is not tested" '(#t #f)
+        (let ((text (source-of '+ '((var a) (lit 1) (lit 2.5)) '(+))))
+          (list (contains? text "typeof a === 'number'") (contains? text "typeof 1"))))
+  (test "an operand that is a constant but no number is not folded" #f
+        (contains? (source-of '+ '((var a) (lit x) (var b)) '(+)) "typeof a === 'number' && typeof b === 'number'"))
+  (test "two operands are the expansion as before, with no call" #f
+        (contains? (source-of '+ '((var a) (var b)) '(+)) "R.callBinding("))
+  ;; The resumable form resumes after a call among the operands into the
+  ;; fold, whose arms are blocks of its own there; the frames the fast form
+  ;; saves must hold what they read, which the build checks of every
+  ;; procedure, and this checks from here on.
+  (check-resumable-frames!)
+  (test "a call among the operands, its frames holding what the fold reads" #t
+        (string? (car (generate-unit (lowered-ir (lower-lambda '(lambda (a) #f #f
+                                                                  (app (var +) ((lit 1) (app (var g) ((var a)))
+                                                                                (app (var g) ((var a))))))))
+                                     '(+ g) '() "f" '(+))))))
+
 ;; A tail call to anything but the procedure itself is made directly while
 ;; compiled frames have room left on the stack, and returned to the trampoline as
 ;; a `TailCall` otherwise. Room is in stack rather than calls: each procedure

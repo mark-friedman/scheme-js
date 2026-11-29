@@ -5115,6 +5115,7 @@
             (else #f))
       (emit-rest-view! form node)
       (emit-guarded-inline! form node)
+      (emit-folded-arithmetic! form node)
       (emit-record-access! form node)))
 
 ;; /**
@@ -5153,6 +5154,83 @@
                                  (js test " ? (" fast ") : R.callBinding(" read ", ["
                                      (join-exprs operands ", ") "])")
                                  (js "(" fast ")"))))
+           (js result)))))
+
+;; /**
+;;  * `+`, `-` or `*` of more than two operands, inline where every operand is
+;;  * a JavaScript number: the two-operand expansion folded from the left, as
+;;  * the primitive folds, each partial result in a temporary; or #f
+;;  * (`emit-inline!`).
+;;  *
+;;  * Called, the primitive takes its operands as a rest array and applies a
+;;  * function of its own to each pair, at one site every caller in the process
+;;  * shares, so V8 inlines that function there only where nothing else in the
+;;  * process has called the primitive: `nucleic`, whose transforms sum three
+;;  * and four products, ran 1.19 times faster built ahead of time and 1.29
+;;  * times compiled in the process with its sums written out two operands at
+;;  * a time (`benchmarks/results/up-front-gap-2026-11-28/`).
+;;  *
+;;  * Where an operand is not a number -- a box, a BigInt, a rational, a
+;;  * complex number or a wrong type -- or the name no longer the primitive's,
+;;  * the call is the primitive's with every operand, so its value is as
+;;  * called, and an error names a wrong operand by its place among all of
+;;  * them. A partial result that is a box or a BigInt goes to the runtime's
+;;  * operation in the next step, as the two-operand expansion sends any. A
+;;  * constant operand that is no number is left to the call.
+;;  * @param {form} form - The emission.
+;;  * @param {list} node - A `call` IR node.
+;;  * @returns {list|boolean} The expression holding the value, or #f.
+;;  */
+(define (emit-folded-arithmetic! form node)
+  (let* ((fn (cadr node))
+         (u (form-unit form))
+         (args (caddr node))
+         (name (and (> (length args) 2) (guarded-primitive u fn)))
+         (entry (and (memq name '(+ - *)) (inline-expansion name (list (car args) (cadr args))))))
+    (and entry
+         (every (lambda (arg) (or (not (eq? (car arg) 'const)) (number? (cadr arg)))) args)
+         (let* ((operands (map-in-order (lambda (arg) (emit-repeatable! form arg)) args))
+                (value (cadddr entry))
+                (helper (runtime form (car value)))
+                (step (lambda (a b a-node b-node) ((cdr value) (list a b) helper (list a-node b-node))))
+                (numbers (filter-map (lambda (op arg)
+                                       (and (not (eq? (car arg) 'const)) (js "typeof " op " === 'number'")))
+                                     operands args))
+                (binding (primitive-guard u (cadr fn)))
+                (test (all-of (append (if binding (list (js binding)) '()) numbers)))
+                (result (temp! form))
+                (fold! (lambda ()
+                         ;; A partial result's node is no constant, so each
+                         ;; step tests it as it would a variable.
+                         (let loop ((acc (car operands)) (acc-node (car args))
+                                    (rest (cdr operands)) (nodes (cdr args)))
+                           (let ((e (step acc (car rest) acc-node (car nodes))))
+                             (if (null? (cdr rest))
+                                 (emit! form (list 'assign (js result) e))
+                                 (let ((partial (temp! form)))
+                                   (emit! form (list 'assign (js partial) e))
+                                   (loop (js partial) '(partial) (cdr rest) (cdr nodes))))))))
+                (call! (lambda ()
+                         (emit! form (list 'assign (js result)
+                                           (js "R.callBinding(" (global-read u (cadr fn)) ", ["
+                                               (join-exprs operands ", ") "])"))))))
+           (cond ((and (not binding) (null? numbers)) (fold!))
+                 ;; The twin's statements are blocks a liveness of its own
+                 ;; reads (`check-frames!`): an arm is a block, as for an
+                 ;; `if` whose value is wanted (`emit-twin-value-if!`).
+                 ((twin? form)
+                  (let ((then (new-block! form))
+                        (other (new-block! form))
+                        (join (new-block! form)))
+                    (emit! form (list 'branch test then other))
+                    (switch-to! form then)
+                    (fold!)
+                    (emit! form (list 'goto join))
+                    (switch-to! form other)
+                    (call!)
+                    (emit! form (list 'goto join))
+                    (switch-to! form join)))
+                 (else (emit! form (list 'if test (collect-statements form fold!) (collect-statements form call!)))))
            (js result)))))
 
 ;; /**

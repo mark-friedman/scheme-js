@@ -867,6 +867,16 @@ compiler, which reads its own vectors first, and `puzzle` took 1.07 times its ti
 `vector-ref` is inline, each site with its own record. `vector-set!` inline was faster for
 `triangl` and `fft` but slower for `array1`, and stays the helper.
 
+**Arithmetic of more than two operands is folded.** `(+ a b c)` called the variadic primitive,
+which takes a rest array and applies a function of its own to each pair at a site every caller
+shares, which V8 inlines only where nothing else in the process has called the primitive. Where
+every operand is a JavaScript number it is now the two-operand expansion folded from the left, as
+the primitive folds, each partial result in a temporary (`emit-folded-arithmetic!`); otherwise,
+or if the name is rebound, the primitive is called with every operand, so a wrong operand is named
+by its place among all of them, as the interpreter names it. In the resumable form the two arms
+are blocks, as an `if` whose value is wanted is. `nucleic`, whose transforms sum three and four
+products, is the program it was for.
+
 **Some expansions apply only to some operands.** `eqv?` is JavaScript `===` exactly when one
 operand is a constant whose identity is its value -- a symbol, a boolean, the empty list -- and is
 not for numbers, which compare by value and exactness, or characters, which compare by code point.

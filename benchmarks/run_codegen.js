@@ -95,12 +95,15 @@ const GROUPS = [
   },
   {
     name: 'arithmetic',
-    about: 'two exact integers or two flonums are one JavaScript operator; other pairs take the tower',
+    about: 'two exact integers or two flonums are one JavaScript operator; other pairs take the tower; more than two operands, of numbers, are folded two at a time',
     definitions: `
       (define (one x) 1)
       (define (add a b) (if (= (+ a b) 0) 0 1))
       (define (multiply-subtract a b) (if (< (- (* a b) a) b) 1 1))
       (define (polynomial x) (if (> (+ (* x x) (* 2.0 x) 1.0) -1.0) 1 0))
+      (define (sum-of-products x y z) (if (> (+ (* x y) (* y z) (* z x)) 1e300) 0 1))
+      (define (product-of-three x y z) (if (> (* x y z) 1e300) 0 1))
+      (define (sum-of-four a b c d) (if (= (+ a b c d) 0) 0 1))
       (define key-a 'a)
       (define exact-1 3)
       (define exact-2 4)
@@ -112,6 +115,9 @@ const GROUPS = [
       ['flonums: + and =', '(add flonum-1 flonum-2)'],
       ['flonums: *, - and <', '(multiply-subtract flonum-1 flonum-2)'],
       ['flonum polynomial: 3 ops, 2 constants, >', '(polynomial flonum-1)'],
+      ['flonums: + of three products', '(sum-of-products flonum-1 flonum-2 flonum-1)'],
+      ['flonums: * of three', '(product-of-three flonum-1 flonum-2 flonum-1)'],
+      ['exact integers: + of four', '(sum-of-four exact-1 exact-2 exact-1 exact-2)'],
       ['exact integer and flonum: + and =', '(add exact-1 flonum-2)'],
       ['rational and flonum: + and =', '(add rational flonum-2)']
     ]
