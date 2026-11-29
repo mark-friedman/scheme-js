@@ -423,11 +423,11 @@
         (string-append "(typeof s_a === 'number' && typeof s_b === 'number') ? s_a < s_b : $h(s_a, s_b)")
         (caddr (expansion '< '((local a #f #f) (const 2))))))
 
-;; Vectors are JavaScript arrays. An access calls a runtime helper, which reads or
-;; writes the array when the vector is an array and the index an exact integer in
-;; range, and passes any other operand to the primitive -- so every error is still
-;; the primitive's. The helper is the whole fast path, so there is no run-time
-;; test beside the binding guard.
+;; Vectors are JavaScript arrays. A read is inline where the vector is an array
+;; and the index an exact integer inside it, each site reading with V8's record
+;; of its own arrays; a write calls a runtime helper, which writes the array in
+;; that case. Any other operand goes to the primitive, so every error is still
+;; the primitive's.
 (test-group "inline - vector access"
   (define (entry-of name args)
     (inline-expansion name (map (lambda (a) (list 'local a #f #f)) args)))
@@ -436,15 +436,21 @@
            (test ((caddr entry) (map js args))))
       (list (and test (expr->string test))
             (expr->string ((cadddr entry) (map js args))))))
-  (test "vector-ref is the helper, with no test" '(#f $vectorRef)
-        (let ((entry (entry-of 'vector-ref '(v i)))) (list ((caddr entry) (map js '(v i))) (cadddr entry))))
-  (test "and so is vector-set!" '(#f $vectorSet)
+  (test "vector-ref reads the array, where it is one and the index inside it"
+        '("Array.isArray(v) && Number.isInteger(i) && i >= 0 && i < v.length" "v[i]")
+        (parts 'vector-ref '(v i)))
+  (test "vector-set! is the helper, with no test" '(#f $vectorSet)
         (let ((entry (entry-of 'vector-set! '(v i x)))) (list ((caddr entry) (map js '(v i x))) (cadddr entry))))
-  (test "a helper is called with the operands"
+  (test "a read calls the primitive with the operands where the test fails"
         #t
         (let ((source (car (generate-unit (lowered-ir (lower-lambda '(lambda (v) #f #f (app (var vector-ref) ((var v) (lit 0))))))
                                           '(vector-ref) '() "f" '(vector-ref)))))
-          (and (string-contains source "$vectorRef(v, 0)") #t)))
+          (and (string-contains source "Array.isArray(v) && 0 < v.length") #t)))
+  (test "a helper is called with the operands"
+        #t
+        (let ((source (car (generate-unit (lowered-ir (lower-lambda '(lambda (v) #f #f (app (var vector-set!) ((var v) (lit 0) (lit 1))))))
+                                          '(vector-set!) '() "f" '(vector-set!)))))
+          (and (string-contains source "$vectorSet(v, 0, 1)") #t)))
   (test "vector-length needs an array and is inline" '("Array.isArray(v)" "v.length")
         (parts 'vector-length '(v)))
   ;; `1.car` does not parse, and a JavaScript rejection is no procedure.
@@ -457,9 +463,9 @@
              '(car cdr vector-length) '(1 -2 5) '("car" "cdr" "length")))
   (test "a procedure using the helper declares it"
         #t
-        (let ((source (car (generate-unit (lowered-ir (lower-lambda '(lambda (v) #f #f (app (var vector-ref) ((var v) (lit 0))))))
-                                          '(vector-ref) '() "f" '(vector-ref)))))
-          (and (string-contains source "const $vectorRef = R.vectorRef") #t))))
+        (let ((source (car (generate-unit (lowered-ir (lower-lambda '(lambda (v) #f #f (app (var vector-set!) ((var v) (lit 0) (lit 1))))))
+                                          '(vector-set!) '() "f" '(vector-set!)))))
+          (and (string-contains source "const $vectorSet = R.vectorSet") #t))))
 
 ;; A tail call to anything but the procedure itself is made directly while
 ;; compiled frames have room left on the stack, and returned to the trampoline as

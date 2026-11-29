@@ -367,6 +367,31 @@
       (total 'procedure? 1 (lambda (ops) (js "typeof " (car ops) " === 'function'"))))))
 
 ;; /**
+;;  * The test that a vector and an index are an array and an index inside it:
+;;  * an exact integer, which is a JavaScript number, from zero to one less
+;;  * than the length. An inexact integer is boxed, and so fails it; the
+;;  * primitive takes one. An index written as a natural number needs only
+;;  * the bound.
+;;  * @param {list} ops - The vector and the index, as expressions.
+;;  * @returns {list} An expression.
+;;  */
+(define (vector-index-test ops)
+  (let ((v (car ops)) (i (cadr ops)))
+    (js "Array.isArray(" v ") && "
+        (if (natural-literal? i) '() (js "Number.isInteger(" i ") && " i " >= 0 && "))
+        i " < " (property-object v) ".length")))
+
+;; /**
+;;  * Whether an operand is a natural number written out.
+;;  * @param {list} op - The operand's expression.
+;;  * @returns {boolean}
+;;  */
+(define (natural-literal? op)
+  (and (pair? op) (null? (cdr op)) (string? (car op))
+       (let ((n (string->number (car op))))
+         (and n (exact-integer? n) (>= n 0)))))
+
+;; /**
 ;;  * An operand as what a property is read of: in parentheses if it is a
 ;;  * number written out, since JavaScript reads `1.car` as a malformed number
 ;;  * and `-2.cdr` as the negation of a property of 2.
@@ -417,12 +442,24 @@
     (total 'null? 1 (lambda (ops) (js (car ops) " === null")))
     (total 'not 1 (lambda (ops) (js (car ops) " === false")))
     (total 'eq? 2 (lambda (ops) (js (car ops) " === " (cadr ops))))
-    ;; Vectors are JavaScript arrays. An access calls a runtime helper rather
-    ;; than the primitive through the generic call path, which cost
-    ;; vector-heavy programs up to half their time; the helper checks the
-    ;; common case and passes everything else to the primitive, so every error
-    ;; is its own.
-    (helper 'vector-ref 2 '$vectorRef)
+    ;; Vectors are JavaScript arrays. A read is the array's, inline where the
+    ;; vector is an array and the index an exact integer inside it, and the
+    ;; primitive's otherwise, so every error is its own (`vector-index-test`).
+    ;; A write calls a runtime helper, which makes the same test, rather than
+    ;; the primitive through the generic call path, which cost vector-heavy
+    ;; programs up to half their time.
+    ;;
+    ;; A read was the helper too, and V8 keeps one record of the arrays a
+    ;; function has read, for every caller in the process, which inlining
+    ;; the helper copies into each: the compiler's own reads of its vectors,
+    ;; run in the process before the program, cost `puzzle` compiled there
+    ;; 1.07 times its time, and inline, where each site has a record of its
+    ;; own, `array1` and `quicksort` ran 1.04 times faster compiled in the
+    ;; process and `fft` 1.04 times built ahead of time, other programs as
+    ;; before (`benchmarks/results/up-front-gap-2026-11-28/`). A write inline
+    ;; is not so clear: `triangl` 1.12 times faster, `array1` 1.06 slower.
+    (list 'vector-ref 2 vector-index-test
+          (lambda (ops) (js (property-object (car ops)) "[" (cadr ops) "]")))
     (helper 'vector-set! 3 '$vectorSet)
     (list 'vector-length 1
           (lambda (ops) (js "Array.isArray(" (car ops) ")"))

@@ -4714,7 +4714,7 @@
 (define runtime-constants
   '(($TailCall . "R.TailCall") ($step . "R.step")
     ($UNWIND . "R.UNWIND") ($RAW . "R.SCHEME_RAW_CALL")
-    ($vectorRef . "R.vectorRef") ($vectorSet . "R.vectorSet")
+    ($vectorSet . "R.vectorSet")
     ($add . "R.add") ($sub . "R.sub") ($mul . "R.mul")
     ($lt . "R.lt") ($gt . "R.gt") ($le . "R.le") ($ge . "R.ge") ($numEq . "R.numEq")
     ($stack . "R.stack") ($flush . "R.flush") ($tailCall . "R.tailCall") ($PRIM . "R.SCHEME_PRIMITIVE")

@@ -176,29 +176,16 @@ export function callBinding(fn, args) {
 }
 
 /**
- * `vector-ref` for an inline expansion, whose guard has established that the
+ * `vector-set!` for an inline expansion, whose guard has established that the
  * name is still bound to the primitive.
  *
  * The common case -- an array and an index inside it, an exact integer, which
  * is a JavaScript number (src/core/interpreter/number_representation.js) --
- * indexes the array; calling the primitive through the generic call path cost
+ * writes the array; calling the primitive through the generic call path cost
  * vector-heavy programs up to half their time, measured as a ceiling. Every
  * other case, and so every error, is the primitive's own: an index that is not
  * an integer is not inside the array.
  *
- * @param {*} vector - The vector operand.
- * @param {*} index - The index operand.
- * @returns {*} The element.
- */
-export function vectorRef(vector, index) {
-  if (Array.isArray(vector) && Number.isInteger(index) && index >= 0 && index < vector.length) {
-    return vector[index];
-  }
-  return primitiveCell('vector-ref').primitive(vector, index);
-}
-
-/**
- * `vector-set!` for an inline expansion, as `vectorRef` is for `vector-ref`.
  * @param {*} vector - The vector operand.
  * @param {*} index - The index operand.
  * @param {*} value - The value to store.
