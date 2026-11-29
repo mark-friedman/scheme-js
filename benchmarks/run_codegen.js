@@ -591,6 +591,69 @@ const GROUPS = [
       ['bit-set? up to 2^53', '(bit? seven wide)'],
       ['bitwise-ior beyond 2^53', '(union huge three)']
     ]
+  },
+  {
+    // Compiled code assigns a global through an assigner made on the first
+    // assignment, which finds the frame holding it and its cell once rather
+    // than on every assignment (`globalAssigner` in src/compiler/runtime.js).
+    name: 'globals',
+    about: 'a global assigned, beside one read (task 163)',
+    definitions: `
+      (define (one x) 1)
+      (define counter 0)
+      (define (bump x) (set! counter x) 1)
+      (define (read-counter x) (if (eq? counter 'never) 0 1))
+      (define key-a 'a)`,
+    workloads: [
+      ['a global assigned', '(bump key-a)'],
+      ['a global read, for comparison', '(read-counter key-a)']
+    ]
+  },
+  {
+    // The signs and parities are primitives, inline for a real held as a
+    // number and, for parity, an exact integer's lowest bit ("Signs and
+    // parities" in src/compiler/inline.scm).
+    name: 'signs and parities',
+    about: 'zero?, positive?, odd? and even? of exact integers and an inexact real (task 164)',
+    definitions: `
+      (define (one x) 1)
+      (define (odd x) (if (odd? x) 1 0))
+      (define (even x) (if (even? x) 0 1))
+      (define (zero x) (if (zero? x) 0 1))
+      (define (positive x) (if (positive? x) 1 0))
+      (define seven 7)
+      (define past-32-bits 12345678901)
+      (define half .5)
+      (define key-a 'a)`,
+    workloads: [
+      ['odd? of a small exact integer', '(odd seven)'],
+      ['even? of one past 32 bits', '(even past-32-bits)'],
+      ['zero? of an exact integer', '(zero seven)'],
+      ['positive? of an exact integer', '(positive seven)'],
+      ['zero? of an inexact real', '(zero half)']
+    ]
+  },
+  {
+    // An internal definition that only a loop placed inline in its procedure
+    // refers to is a local, not a box (`defined-and-captured` in
+    // src/compiler/lift.scm), as `benchmarks/r7rs/src/array1.scm`'s
+    // `create-x` defines the vector it fills.
+    name: 'internal definitions',
+    about: 'a vector defined inside a procedure and filled by its loop, beside one bound by let (task 165)',
+    definitions: `
+      (define (one x) 1)
+      (define (filled n)
+        (define v (make-vector n 0))
+        (do ((i 0 (+ i 1))) ((= i n) (if (eq? (vector-ref v 0) 'never) 0 1)) (vector-set! v i i)))
+      (define (filled-by-let n)
+        (let ((v (make-vector n 0)))
+          (do ((i 0 (+ i 1))) ((= i n) (if (eq? (vector-ref v 0) 'never) 0 1)) (vector-set! v i i))))
+      (define hundred 100)
+      (define key-a 'a)`,
+    workloads: [
+      ['a vector defined inside, filled by a do loop of 100', '(filled hundred)'],
+      ['the same, bound by let, for comparison', '(filled-by-let hundred)']
+    ]
   }
 ];
 
