@@ -476,14 +476,25 @@
     ;;
     ;; A quotient is the division truncated. An integer a number holds exactly
     ;; is below 2^53, so the division's rounding is less than the distance from
-    ;; the true quotient to the next integer, and truncating it is exact. As
-    ;; `(a - a % b) / b`, JavaScriptCore in Safari computed the `%` on doubles
-    ;; by calling `fmod`, a fifth of `benchmarks/r7rs/src/maze.scm`'s time
-    ;; there, which divides by 2 to emulate bitwise operations: truncated,
-    ;; `maze` ran 1.6 times faster in Safari, 1.36 on JavaScriptCore's shell
-    ;; and 1.04-1.07 on V8.
+    ;; the true quotient to the next integer, and truncating it is exact. Of
+    ;; two 32-bit integers it is truncated by `| 0`, JavaScript's idiom for
+    ;; integer division, but for -2^31 over -1, whose quotient 32 bits cannot
+    ;; hold; of others by `Math.trunc`, whose -0 `+ 0` makes zero.
+    ;;
+    ;; As `(a - a % b) / b`, JavaScriptCore in Safari computed the `%` on
+    ;; doubles by calling `fmod`, a fifth of `benchmarks/r7rs/src/maze.scm`'s
+    ;; time there, which divides by 2 to emulate bitwise operations. With
+    ;; `Math.trunc` alone, V8 in Node ran `benchmarks/r7rs/src/bv2string.scm`,
+    ;; whose random numbers divide by 8 and 16384, 1.09 times slower,
+    ;; presumably dividing doubles where it had divided integers. As they are,
+    ;; against `%`: `maze` 1.8-1.9 times faster in Safari, 1.6 on
+    ;; JavaScriptCore's shell, 1.1 on V8 in Node; `bv2string` 1.04 in Safari,
+    ;; 1.2 in Chrome and as fast in Node.
     (list 'quotient 2 exact-division-test
-          (lambda (ops) (js "(Math.trunc(" (car ops) " / " (cadr ops) ") + 0)")))
+          (lambda (ops)
+            (let ((a (car ops)) (b (cadr ops)))
+              (js "((" a " | 0) === " a " && (" b " | 0) === " b " && " a " !== -2147483648 ? ("
+                  a " / " b ") | 0 : Math.trunc(" a " / " b ") + 0)"))))
     (list 'remainder 2 exact-division-test
           (lambda (ops) (js "(" (car ops) " % " (cadr ops) " + 0)")))
     (list 'modulo 2 exact-division-test

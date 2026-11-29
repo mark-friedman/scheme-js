@@ -469,9 +469,10 @@
 
 ;; Exact division divides two integers held as numbers inline, the quotient as
 ;; their division truncated rather than with `%`, which JavaScriptCore in
-;; Safari computes on doubles by calling `fmod`; and `exact-integer?` is two
-;; of JavaScript's own questions, of any value. The answers are checked in
-;; both tiers by tests/tiers/exact_division_tests.scm and
+;; Safari computes on doubles by calling `fmod`: by `| 0` where both are 32-bit
+;; integers and the quotient fits, by `Math.trunc` otherwise. `exact-integer?`
+;; is two of JavaScript's own questions, of any value. The answers are checked
+;; in both tiers by tests/tiers/exact_division_tests.scm and
 ;; tests/tiers/exact_integer_tests.scm.
 (test-group "inline - exact division, and exact-integer?"
   (define (entry-of name args)
@@ -483,7 +484,7 @@
             (expr->string ((cadddr entry) (map js args))))))
   (test "a quotient is the division truncated, with no %"
         '("typeof a === 'number' && typeof b === 'number' && Number.isInteger(a) && Number.isInteger(b) && b !== 0"
-          "(Math.trunc(a / b) + 0)")
+          "((a | 0) === a && (b | 0) === b && a !== -2147483648 ? (a / b) | 0 : Math.trunc(a / b) + 0)")
         (parts 'quotient '(a b)))
   (test "exact-integer? needs no test and calls nothing"
         '(#f "(typeof x === 'number' ? Number.isInteger(x) : typeof x === 'bigint')")
