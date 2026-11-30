@@ -4773,3 +4773,31 @@ tree before 163, as slowly as with it (`benchmarks/results/triangl-context-2026-
 *Consequence:* a change that adds variables to a unit changes where every later one falls in its
 closure context, and with it the cost of reading them, in code it does not otherwise touch; what a
 procedure reads most is declared first (task 169).
+
+*Annotated 2026-11-30:* the cost of reading a later variable is superseded by R189. Read past the
+edge, it costs a small procedure nothing measurable, and 169 moved no program of the suite but
+`triangl`; what the layout cost `attempt` is not the extra instruction alone.
+
+**R189. A cell past what one ARM64 load reaches costs a procedure each time it is read, so that a
+unit's later cells make any procedure reading them slower: false; five such reads a call cost a small
+procedure nothing measurable, and of the suite only `triangl` was slower for them.**
+
+R188's consequence held that a change adding variables to a unit changes the cost of reading every
+later one. Task 169 declares a unit's cells before its resolvers, and added a group to
+`run_codegen.js` that measures that cost alone, 'later cells': `last-eight` names fourteen globals
+and reads the last eight on each call. In the tree before 169, its TurboFan code reads five of the
+eight from slots 32 to 40 of its unit's context, each a `movz` of the offset and a register-offset
+`ldr`, on every call, the timed loop not inlining it; with 169 all eight are slots 18 to 25, an
+`ldur` each (`benchmarks/results/cells-first-2026-11-30/later_cells_code.mjs`). 7.0 and 7.1 ns a call
+less the baseline's against 7.2 and 6.9, the group's noise. In the suite, A B B A on V8 in the three
+compiled columns and on SpiderMonkey and JavaScriptCore in two each, no program but `triangl` moved
+more than 3% in both passes: 1.11 times faster under the tier and 1.08 up front, now as fast as
+built ahead of time, which 169 does not change. What makes nine such loads cost `attempt`'s loop a
+tenth of its time is not known; the instructions they add do not, alone
+(`benchmarks/results/cells-first-2026-11-30/`).
+
+*Consequence:* the order 169 gives a unit's declarations is worth keeping, but how many of a
+procedure's reads fall past the edge does not say what they cost it: a change to the layout is
+judged by timing programs, and a construct-level group shows nothing. Declaring the cells of a
+unit's guarded primitives, read only when a primitive has been replaced, after those read on every
+use, to bring more within reach, waits for a program that needs it.

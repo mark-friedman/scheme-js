@@ -18038,3 +18038,36 @@ columns, 1,113 cells, at `ac0b719`.
   `tests/unit/r7rs_compare_tests.js` has the case. No other cell of any records file is such.
 
 JavaScript under `src/`: none.
+
+# 169: a unit's cells before its resolvers (2026-11-30)
+
+What 163 cost `triangl` in the process, which task 168 traced to where `attempt`'s cells fall in its
+unit's closure context (R188), is recovered.
+
+- **The order.** `global-accessors` in `src/compiler/emit.scm` declares what a unit's procedures
+  read on every use first: every global's cell, the assigner's variable of one the unit assigns, and
+  the primitive's cell of one an expansion guards. Then come the resolvers `G` and the assigner makers
+  `A`, called only the first time. Each global had been declared whole, its resolver beside its
+  cell, so the later cells of a unit naming a dozen globals fell past what one ARM64 load reaches.
+  The runtime's aliases stay first. `tests/compiler/emit_tests.scm` checks the order.
+- **Timed** A B B A against `674285e` (`benchmarks/results/cells-first-2026-11-30/`, 01:50 to 05:29,
+  no sleep, a load of about 2.4).
+  - On V8 `triangl` is 1.11 times faster under the tier and 1.08 up front, 93-95 ms an iteration,
+    as built ahead of time, which is unchanged. No other program moved more than 3% in both passes
+    in any of the three compiled columns, and every class is 0.98-1.01.
+  - On SpiderMonkey and JavaScriptCore nothing moved, `triangl` included. JavaScriptCore's call
+    class in the second pass was `diviter`'s two levels, and `ray` built ahead of time was its own
+    run-to-run levels; A's code had run it faster on 11-29.
+- **A construct-level group, 'later cells'** in `benchmarks/run_codegen.js`: a procedure naming
+  fourteen globals and reading eight on each call, the first eight or the last. It is level in both
+  trees, 6.9-7.3 ns a call. Before 169 the procedure's TurboFan code read five of its cells through
+  a register offset on every call, uninlined, which `later_cells_code.mjs` there shows. So the extra
+  instruction costs a small procedure nothing measurable, and what the layout cost `attempt` is
+  not that alone (R189, annotated onto R188). Moving the cells ahead of the runtime's aliases too,
+  and the guarded primitives' cells after the hot ones, were left undone for it.
+- **`sjscompiler` rebuilt** (`npm run build:sjscompiler`), the compiler having changed, and the
+  prebuilt tables regenerated.
+
+Tests: Node 10,858 passed, 0 failed, 9 skipped after the rebuild; browser 10,301 passed, 0 failed, 41 skipped,
+the new tests shown. JavaScript under `src/`: none (`npm run audit:languages -- 674285e`: Scheme +39
+-17).
