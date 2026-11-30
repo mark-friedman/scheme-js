@@ -17952,3 +17952,32 @@ then 92 passed; 166 and 167 10,855; 8 skipped, none failed. Browser: 163 10,251 
 `59293a2`: `runtime.js` +37, `globalAssigner`, the runtime of compiled code; `math.js` +54, the
 sign and parity primitives, which check their argument and do their work with JavaScript's own
 operations on a number; Scheme +110 -72.
+
+# Taking stock, seventh time (2026-11-29)
+
+Every program of the suite under every column of `benchmarks/lib/r7rs_columns.js`, at commit aa9511b,
+after tasks 156 to 167 and the end of 150, from 14:16 on 2026-11-29 for four hours and a third, on
+mains power and awake throughout (the one-minute load 2.5 at the median run's end, 3.2 or less for
+nine runs in ten). Records, report and charts are `benchmarks/results/stock-2026-11-29.{jsonl,md,html}`;
+the section *Taking stock, 2026-11-29* at the top of `docs/r7rs_benchmark_results.md` has every table.
+
+- **Since 2026-11-27, ours compiled**, by class: the tier 0.99-1.07 times faster, up front 0.97-1.06,
+  built ahead of time 0.99-1.08, continuations and floats the most. Of programs, `maze` 1.44-1.60
+  (161, 164, 163), `nucleic` 1.23-1.31 (160), `cpstak` 1.30 in the process (160), `destruc` 1.21-1.22
+  (164), `matrix` and `dynamic` 1.11-1.15 (159). Interpreted within 3%, but nothing compiled's `fibc`
+  1.56 faster, `zero?` a primitive since 164. Every other Scheme within 2% in every class but three
+  cells, each a program unsteady both times or Kawa's `sum` back near its 2026-11-24 time.
+- **Slower**: `triangl` 0.94-0.95 in the process, 1.03 faster built ahead of time, task 168's loss;
+  `slatex` up front 0.93, which raises the load itself.
+- **The groups.** Built ahead of time is faster than Gambit's JavaScript and Hoot in every class, as
+  before, and closer to Chez, Racket and Gambit's C in fixnums, floats, lists, vectors and
+  continuations; against plain JavaScript as before. The tier is closer to Racket's JIT in every class
+  but strings, further ahead of compiled Guile on fixnums, floats and continuations. Up front over
+  built ahead of time within 1.06 in every class, calls from 1.13 (`cpstak` 1.03 from 1.35).
+- **Measured again**: `ctak`, which follows `slatex`'s load, and `cpstak` and `nboyer`, which saw load
+  to 4.2 and 6.7; each within 3% of the first in every column. Every cell ran or failed as on
+  2026-11-27 but LIPS's `mbrot`, over the 180 s budget, which it was just under (177.5 s).
+
+The ROADMAP's compiler row now gives this stocktake's standings: under the tier faster than Gambit's
+JavaScript in every class, and per class against the interpreter `fixnum` 369x to `string` 4.1x.
+Code: none.

@@ -1,0 +1,779 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scheme-JS Benchmark Stocktake</title>
+<!--
+  The canonical R7RS suite under every configuration of Scheme-JS and every other Scheme measured,
+  2026-11-29 to 2026-11-30, as one page that opens in any browser. Its data are the cells of stock-2026-11-29.jsonl, beside
+  it: each program's median time under each column, what each cell came to, the columns, and how it
+  was measured. Its charts are the stocktake dashboard's page, run on a small stand-in for the
+  dashboard's `dash` interface, below. d3 is loaded from cdnjs. Made by the r7rs-stocktake skill
+  (.claude/skills/r7rs-stocktake/scripts/build_page.mjs); edit its assets, not this file.
+-->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<style>
+  /* Neutral paper and ink with a cool blue accent; system faces. */
+  :root {
+    color-scheme: light;
+    --color-bg: #f5f5f2; --color-panel: #ffffff; --color-fg: #1c1d1f; --color-fg-muted: #64666b;
+    --color-border-line: #dfe0dc; --color-ok: #2e7d32; --color-warn: #a35f00; --color-bad: #c62828;
+    --cds-chart-muted: #c3c5c2; --cds-chart-status-critical: #d33a2c; --cds-chart-grid: #ebebe7;
+    --cds-chart-axis: #9a9c98; --cds-chart-reference: #6f716d; --cds-surface-popover: #ffffff;
+    --cds-border: #d8d9d5; --cds-shadow-popover: 0 4px 14px rgba(20, 22, 26, .14); --cds-text-secondary: #64666b;
+    --series-1: #2f6fd1; --series-2: #12907c; --series-3: #c98400; --series-4: #c8463d;
+    --series-5: #7a5bbf; --series-6: #4f8f3a; --series-7: #b5683b; --series-8: #44619e;
+    --cds-font-size-caption: 12px; --cds-font-size-body: 15px; --cds-font-size-heading: 16px;
+    --cds-font-size-title: 30px; --cds-font-weight-medium: 550;
+    --cds-gap-xs: 4px; --cds-gap-sm: 8px; --cds-gap-md: 14px; --cds-gap-lg: 22px; --cds-gap-xl: 32px;
+    --cds-pad-xs: 4px; --cds-pad-sm: 8px; --cds-pad-md: 12px; --cds-pad-lg: 18px; --cds-pad-xl: 28px;
+    --cds-radius: 10px; --cds-dur-slow: 300ms;
+    --font-anthropic-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-anthropic-serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --color-bg: #111213; --color-panel: #1b1c1e; --color-fg: #ecedea; --color-fg-muted: #9fa19d;
+      --color-border-line: #2e3032; --color-ok: #7bc47f; --color-warn: #e0a54a; --color-bad: #ef7a72;
+      --cds-chart-muted: #4b4e51; --cds-chart-status-critical: #ef6a5d; --cds-chart-grid: #26282a;
+      --cds-chart-axis: #6c6f72; --cds-chart-reference: #8d908c; --cds-surface-popover: #232527;
+      --cds-border: #383a3d; --cds-shadow-popover: 0 4px 14px rgba(0, 0, 0, .5); --cds-text-secondary: #a3a5a1;
+      --series-1: #6c9cf0; --series-2: #3fbfa8; --series-3: #e6a93a; --series-4: #ec7a70;
+      --series-5: #a690e0; --series-6: #7fbf68; --series-7: #d4936a; --series-8: #8aa3d8;
+    }
+  }
+  html, body { margin: 0; background: var(--color-bg); }
+  #dash-root { color: var(--color-fg); font-size: 14px; line-height: 1.45; max-width: 1280px; margin-inline: auto;
+    padding-inline: clamp(16px, 4vw, 40px); padding-block: 28px 48px; }
+  #dash-root svg { display: block; max-width: 100%; }
+  code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: .92em; }
+</style>
+<script>
+  // The stand-in for the dashboard's `dash`: datasets from the data below, calculations worked
+  // out when read, a filter kept in the page, and every drawing run again when the filter or the
+  // window changes. A blank CSV cell is null, as the dashboard gives it.
+  (() => {
+    const RAW = {"times":"program,class,sjs-main,sjs-pure,sjs-interp,sjs-tier,sjs-upfront,sjs-ahead,gambit-gsi,gambit-js,gambit-c,racket,racket-jit,racket-interp,chez,petite,chibi,guile,guile-interp,kawa,hoot,biwascheme,lips,plain-js\nfib,call,576,179.7,176.3,1.173,1.171,1.172,15.35,1.801,0.3086,0.4046,0.4037,28.94,0.3873,3.493,7.47,0.9339,17.83,2.46,11.46,428.9,1346,0.9284\ntak,call,167,58.71,56.81,0.3038,0.3014,0.296,4.715,0.6237,0.1094,0.1094,0.1089,11.91,0.1038,1.071,2.917,0.1868,6.486,0.712,2.419,89.96,490.5,0.2518\ntakl,call,1314,804,812,1.947,1.938,1.771,41.35,7.764,0.3999,0.724,0.797,122.4,0.4756,9.3,62.25,1.02,65.93,5.621,6.68,4448,52310,\nack,call,605,151.7,151.5,1.113,1.101,1.05,12.64,1.799,0.2336,0.2491,0.2481,26.33,0.2071,3.108,5.564,0.8004,15.58,2.72,3.901,380.3,46210,1.025\ncpstak,call,221,84.25,82.6,1.407,1.403,1.367,7.708,3.256,0.2467,0.1747,0.3329,19.98,0.1378,3.044,9.729,0.6912,15.06,4.205,0.3886,105.8,776.5,\nderiv,call,0.09976,0.05271,0.0308,0.0007573,0.0007545,0.0006939,0.002058,0.0008861,0.0001127,0.00009925,0.0001225,0.004293,0.00007819,0.0005115,0.005681,0.0003824,0.002985,0.001636,0.001604,0.02516,11.15,\ndivrec,call,1.193,0.6804,0.4924,0.008307,0.008892,0.008118,0.03576,0.007618,0.00184,0.001706,0.001666,0.08391,0.001292,0.006534,0.03435,0.005982,0.04476,0.005667,0.02301,0.3482,183.7,\ndiviter,call,1.422,0.7973,0.62,0.00343,0.003766,0.003296,0.03824,0.005974,0.001653,0.001344,0.00134,0.09867,0.001031,0.007451,0.03433,0.002205,0.05544,0.002196,0.00395,0.3535,88.81,\nsum,fixnum,26.73,9.619,9.493,0.005216,0.005232,0.005214,0.7102,0.04412,0.008716,0.01243,0.01241,1.762,0.01147,0.1566,0.3128,0.01476,1.011,0.2833,0.03812,22.04,75.48,0.005682\nprimes,fixnum,72.54,30.73,31.76,0.2794,0.2782,0.2745,2.248,0.598,0.05766,0.0693,0.06923,4.14,0.06054,0.4928,1.321,0.2099,2.877,0.3243,0.7397,36.5,1353,\nnqueens,fixnum,630,302,300.3,1.348,1.348,1.26,21.15,4.444,0.5005,0.4645,0.4787,53.36,0.4188,5.039,12.4,0.8026,25.66,2.039,3.345,401.7,9744,0.7711\npuzzle,fixnum,3846,1540,1551,3.849,3.866,3.636,92.14,72.25,2.009,2.046,2.345,266,1.695,29.3,152.4,4.482,174.7,8.397,10.86,,,\npi,bignum,550.5,4.252,4.496,2.136,2.126,2.139,5.198,278.9,4.803,4.272,4.306,4.604,3.493,3.532,5543,0.5945,0.8401,4046,523,,5067,\nchudnovsky,bignum,16.24,3.803,3.32,0.1856,0.1855,0.1864,0.3841,7.266,0.1912,0.1704,0.1717,0.5528,0.1455,0.2124,77.53,0.0771,0.3072,53.12,10.24,,1592,\nfibfp,flonum,577,185.2,181.6,0.7785,0.773,0.7643,16.62,9.381,0.776,1.769,1.766,30.6,1.268,4.522,20.94,5.666,23.25,2.928,14.05,435.3,1376,0.9381\nsumfp,flonum,2599,985,975,0.9403,0.9405,0.9433,77.41,48.1,4.74,5.99,5.935,182.8,4.565,18.99,99.4,23.73,124.3,51.23,11.34,2293,6798,0.9416\nmbrot,flonum,2558,842,841,0.8021,0.8061,0.8019,55.9,25.08,3.198,4.371,4.357,120.1,4.501,21.77,108.2,12.99,80.13,20.17,6.318,1665,,\nmbrotZ,flonum,2840,1067,1061,11.4,11.23,9.767,57.29,73.85,5.684,3.677,3.712,102.7,3.302,25.88,234.8,12.53,82.44,18.78,4.686,,,\nfft,flonum,2620,979,973,7.903,7.805,7.316,70.02,26.15,5.814,2.689,2.553,95.86,2.668,18.69,72.79,5.503,78.3,129.8,3.268,1622,51880,\nsimplex,flonum,2.265,1.128,1.16,0.007107,0.007088,0.007277,0.07288,0.03083,0.001055,0.00165,0.00191,0.1303,0.001501,0.02154,0.1074,0.003824,0.1294,0.01541,0.004833,1.874,33.79,\npnpoly,flonum,3.235,1.164,1.152,0.006909,0.006931,0.006577,0.05943,0.02895,0.002038,0.003455,0.003563,0.189,0.003215,0.0213,0.1467,0.009636,0.119,0.01302,0.009227,5.584,85.48,\nray,flonum,15710,8314,7937,181.5,177,174.7,647.9,740,19.42,62.36,81,1457,32.93,223.4,2275,88.26,876,321.9,542.4,,,\nnucleic,flonum,11730,6094,6059,77.12,68.62,62.64,668.9,382,19.52,27.88,50.1,1336,26.22,120.1,895,67.53,733.6,299.1,210.8,,,\nbrowse,list,148.9,420,345.7,2.697,2.693,2.596,21.49,6.447,0.4633,0.92,1.024,54.65,0.4182,6.413,431.8,1.327,38.33,3.264,6.166,35540,,\ndestruc,list,1050,396,222.2,1.648,1.649,1.609,13.67,4.276,0.408,0.4479,0.4851,32.63,0.2831,3.647,13.25,0.543,27.27,33.34,3.975,246.8,39010,\npeval,list,1282,754,438,4.71,4.492,4.293,28.68,11.35,0.7142,0.812,1.323,68,0.6243,7.215,51.14,1.94,42.44,15.28,15.97,,,\nscheme,list,22.86,13.16,5.234,0.1269,0.1247,0.1165,0.5994,0.4533,0.02845,0.02631,0.0338,1.021,0.016,0.1141,0.6606,0.05898,0.7696,0.3212,0.4043,,2873,\nmaze,list,121.9,41.61,43.19,0.2237,0.2195,0.2158,3.882,0.7447,0.03869,0.06795,0.1293,5.733,0.05982,0.9746,4.907,0.1592,5.616,1.198,1.791,,93050,\nmazefun,list,261,105.8,77.55,0.5914,0.5819,0.54,6.362,2.029,0.1572,0.1924,0.2123,14.47,0.1335,1.74,6.383,0.359,8.109,1.618,2.414,123.9,33450,\nquicksort,list,1679,574,541,3.027,3.015,2.859,40.73,,1.18,2.988,3.139,73.38,1.102,15.94,85.24,2.017,66.89,10.21,32.45,,,\nconform,list,6163,3652,1634,20.37,19.78,18.41,148,69.25,4.139,6.784,14.6,340,2.652,35.5,170.6,8.804,309.4,,71.35,,,\nearley,list,3143,1442,1463,7.883,7.814,7.768,100.2,35.75,3.278,2.808,5.497,324.4,1.685,48.36,284.6,4.126,253.5,12.04,25,,,\ngraphs,list,1442,419.5,430,2.53,2.532,2.425,33.17,,0.6865,0.5477,1.072,76.5,0.3945,15.49,86.5,1.343,81.77,5.831,3.675,652.7,,\nlattice,list,24.64,5.495,4.604,0.06155,0.04368,0.04066,0.2713,0.1079,0.009207,0.00745,0.01187,0.7635,0.005297,0.1266,0.9008,0.01927,0.7215,0.07471,0.1311,2.967,,\nnboyer,list,37920,23260,19240,148.5,150.3,149.2,1436,431.5,44.43,60.93,77.17,3373,31,371.4,1238,72.74,1858,205.3,692.5,14120,,\nsboyer,list,43450,26610,22950,145.3,146.6,143,1809,410,24.69,33.33,55.76,3872,24.11,453.7,1160,78.3,2253,198.7,642.2,15900,,\nparaffins,list,165.7,123,100.9,0.8677,0.8682,0.8732,6.1,1.956,0.2408,0.2631,0.272,13.73,0.1948,1.302,32.43,0.4937,7.387,0.503,1.819,39.35,,\ncompiler,list,,304.5,180.4,16.87,6.81,7.786,18.33,30,1.173,0.796,1.973,38,0.5663,7.933,32.21,0.9518,28.99,,15.85,,,\nsjscompiler,list,,4413,2351,65.62,49.38,58.22,140.4,1399,31.8,20.06,27.42,369,14.09,61.84,12950,27.83,155.8,13560,27970,,,\ntriangl,list,52790,16960,16400,99.56,101.7,93,1120,787,28.57,32.9,83.44,3003,35.05,395.6,1093,84.52,1957,118.4,380.9,37850,,\nequal,list,,,2200,1805,1774,1564,232.7,,187.9,1598,1581,1650,427.6,435.7,24580,,,2195,7500,,,\narray1,vector,31360,232.8,227.2,0.6499,0.6469,0.6314,19.01,7.393,0.4874,0.4776,0.497,36.35,0.4119,4.519,8.483,0.7055,26.55,27.24,10.83,555.7,3523,\nbv2string,vector,444,165,167.3,2.138,2.168,1.956,11.7,9.754,0.8366,1.276,1.344,38.6,0.5326,2.976,6.687,1.11,19.34,5.12,3.428,,,\nmatrix,vector,,319.3,274.7,2.155,1.979,1.963,21.65,,0.4529,0.381,0.6967,54.59,0.3101,8.825,50.13,1.091,49.68,4.35,5.46,,,\ngcbench,vector,,102500,105800,1251,1256,1268,32300,7125,4733,1014,1107,19400,461.6,5598,,1071,36580,2732,9011,,,\nstring,string,3.955,1.946,1.984,1.335,1.306,1.295,4.632,559.8,4.417,10.16,10.29,10.28,8.32,8.436,51.11,0.8763,0.9619,20.56,131.5,4.246,1879,\nread1,string,3.618,437.2,4.004,3.899,3.919,3.736,0.3396,10.74,0.3334,4.955,4.954,4.94,0.2242,0.2251,51.43,4.957,5.001,1.037,37.39,,73.01,\nparsing,string,,430,372,16.96,17.52,16.21,17.33,7.476,0.5666,0.6126,0.7199,64.22,0.7082,5.646,381.6,1.934,31.38,,2918,,,\nslatex,string,,421.5,256.7,30.88,29.75,31.21,37.14,144.2,16.81,26.35,27.84,65.43,14.77,28.71,152,25.69,67.14,43.81,292.7,,,\nctak,continuation,281,120.5,119.7,23.64,23.59,21.29,11.23,25.32,2.185,1.849,2.179,26.23,0.6024,3.203,103.8,62.64,69.29,86.76,167.3,144.2,1137,\nfibc,continuation,373.3,100.4,103.1,10.52,10.51,9.516,7.897,11.35,0.8795,0.808,1.121,23.93,0.2536,1.732,33.56,24.2,31.67,36.79,64.22,165.8,1173,\ndynamic,continuation,5041,2908,581,35.36,31.63,33,43.24,73,5.287,18.38,20.14,111.3,2.288,15.17,299,18.54,66.32,46.17,154.5,,,\n","outcomes":"program,class,column,status,reason,samples,spread\nfib,call,sjs-main,ran,,5,1.030\nfib,call,sjs-pure,ran,,5,1.030\nfib,call,sjs-interp,ran,,5,1.018\nfib,call,sjs-tier,ran,,5,1.032\nfib,call,sjs-upfront,ran,,5,1.004\nfib,call,sjs-ahead,ran,,5,1.003\nfib,call,gambit-gsi,ran,,5,1.004\nfib,call,gambit-js,ran,,5,1.019\nfib,call,gambit-c,ran,,5,1.002\nfib,call,racket,ran,,5,1.011\nfib,call,racket-jit,ran,,5,1.036\nfib,call,racket-interp,ran,,5,1.005\nfib,call,chez,ran,,5,1.014\nfib,call,petite,ran,,5,1.011\nfib,call,chibi,ran,,5,1.007\nfib,call,guile,ran,,5,1.007\nfib,call,guile-interp,ran,,5,1.011\nfib,call,kawa,ran,,5,1.014\nfib,call,hoot,ran,,5,1.026\nfib,call,biwascheme,ran,,5,1.018\nfib,call,lips,ran,,5,1.046\nfib,call,plain-js,ran,,5,1.002\ntak,call,sjs-main,ran,,5,1.036\ntak,call,sjs-pure,ran,,5,1.037\ntak,call,sjs-interp,ran,,5,1.018\ntak,call,sjs-tier,ran,,5,1.021\ntak,call,sjs-upfront,ran,,5,1.010\ntak,call,sjs-ahead,ran,,5,1.018\ntak,call,gambit-gsi,ran,,5,1.003\ntak,call,gambit-js,ran,,5,1.076\ntak,call,gambit-c,ran,,5,1.001\ntak,call,racket,ran,,5,1.000\ntak,call,racket-jit,ran,,5,1.019\ntak,call,racket-interp,ran,,5,1.007\ntak,call,chez,ran,,5,1.002\ntak,call,petite,ran,,5,1.001\ntak,call,chibi,ran,,5,1.002\ntak,call,guile,ran,,5,1.005\ntak,call,guile-interp,ran,,5,1.007\ntak,call,kawa,ran,,5,1.087\ntak,call,hoot,ran,,5,1.010\ntak,call,biwascheme,ran,,5,1.036\ntak,call,lips,ran,,5,1.062\ntak,call,plain-js,ran,,5,1.002\ntakl,call,sjs-main,ran,,5,1.022\ntakl,call,sjs-pure,ran,,5,1.041\ntakl,call,sjs-interp,ran,,5,1.033\ntakl,call,sjs-tier,ran,,5,1.018\ntakl,call,sjs-upfront,ran,,5,1.010\ntakl,call,sjs-ahead,ran,,5,1.017\ntakl,call,gambit-gsi,ran,,5,1.020\ntakl,call,gambit-js,ran,,5,1.021\ntakl,call,gambit-c,ran,,5,1.013\ntakl,call,racket,ran,,5,1.022\ntakl,call,racket-jit,ran,,5,1.009\ntakl,call,racket-interp,ran,,5,1.009\ntakl,call,chez,ran,,5,1.002\ntakl,call,petite,ran,,5,1.009\ntakl,call,chibi,ran,,5,1.002\ntakl,call,guile,ran,,5,1.002\ntakl,call,guile-interp,ran,,5,1.009\ntakl,call,kawa,ran,,5,1.015\ntakl,call,hoot,ran,,5,1.024\ntakl,call,biwascheme,ran,,5,1.015\ntakl,call,lips,ran,,3,1.016\nack,call,sjs-main,ran,,5,1.008\nack,call,sjs-pure,ran,,5,1.058\nack,call,sjs-interp,ran,,5,1.066\nack,call,sjs-tier,ran,,5,1.025\nack,call,sjs-upfront,ran,,5,1.010\nack,call,sjs-ahead,ran,,5,1.002\nack,call,gambit-gsi,ran,,5,1.015\nack,call,gambit-js,ran,,5,1.021\nack,call,gambit-c,ran,,5,1.009\nack,call,racket,ran,,5,1.024\nack,call,racket-jit,ran,,5,1.021\nack,call,racket-interp,ran,,5,1.015\nack,call,chez,ran,,5,1.015\nack,call,petite,ran,,5,1.013\nack,call,chibi,ran,,5,1.002\nack,call,guile,ran,,5,1.003\nack,call,guile-interp,ran,,5,1.007\nack,call,kawa,ran,,5,1.010\nack,call,hoot,ran,,5,1.013\nack,call,biwascheme,ran,,5,1.030\nack,call,lips,ran,,3,1.009\nack,call,plain-js,ran,,5,1.029\ncpstak,call,sjs-main,ran,,5,1.010\ncpstak,call,sjs-pure,ran,,5,1.040\ncpstak,call,sjs-interp,ran,,5,1.020\ncpstak,call,sjs-tier,ran,,5,1.013\ncpstak,call,sjs-upfront,ran,,5,1.008\ncpstak,call,sjs-ahead,ran,,5,1.016\ncpstak,call,gambit-gsi,ran,,5,1.003\ncpstak,call,gambit-js,ran,,5,1.121\ncpstak,call,gambit-c,ran,,5,1.002\ncpstak,call,racket,ran,,5,1.043\ncpstak,call,racket-jit,ran,,5,1.056\ncpstak,call,racket-interp,ran,,5,1.011\ncpstak,call,chez,ran,,5,1.016\ncpstak,call,petite,ran,,5,1.010\ncpstak,call,chibi,ran,,5,1.025\ncpstak,call,guile,ran,,5,1.022\ncpstak,call,guile-interp,ran,,5,1.008\ncpstak,call,kawa,ran,,5,1.022\ncpstak,call,hoot,ran,,5,1.022\ncpstak,call,biwascheme,ran,,5,1.014\ncpstak,call,lips,ran,,5,1.038\nderiv,call,sjs-main,ran,,5,1.024\nderiv,call,sjs-pure,ran,,5,1.020\nderiv,call,sjs-interp,ran,,5,1.014\nderiv,call,sjs-tier,ran,,5,1.006\nderiv,call,sjs-upfront,ran,,5,1.004\nderiv,call,sjs-ahead,ran,,5,1.007\nderiv,call,gambit-gsi,ran,,5,1.007\nderiv,call,gambit-js,ran,,5,1.106\nderiv,call,gambit-c,ran,,5,1.010\nderiv,call,racket,ran,,5,1.005\nderiv,call,racket-jit,ran,,5,1.016\nderiv,call,racket-interp,ran,,5,1.004\nderiv,call,chez,ran,,5,1.001\nderiv,call,petite,ran,,5,1.013\nderiv,call,chibi,ran,,5,1.005\nderiv,call,guile,ran,,5,1.002\nderiv,call,guile-interp,ran,,5,1.006\nderiv,call,kawa,ran,,5,1.161\nderiv,call,hoot,ran,,5,1.015\nderiv,call,biwascheme,ran,,5,1.014\nderiv,call,lips,ran,,3,1.014\ndivrec,call,sjs-main,ran,,5,1.049\ndivrec,call,sjs-pure,ran,,5,1.013\ndivrec,call,sjs-interp,ran,,5,1.024\ndivrec,call,sjs-tier,ran,,5,1.038\ndivrec,call,sjs-upfront,ran,,5,1.102\ndivrec,call,sjs-ahead,ran,,5,1.107\ndivrec,call,gambit-gsi,ran,,5,1.001\ndivrec,call,gambit-js,ran,,5,1.035\ndivrec,call,gambit-c,ran,,5,1.023\ndivrec,call,racket,ran,,5,1.018\ndivrec,call,racket-jit,ran,,5,1.048\ndivrec,call,racket-interp,ran,,5,1.017\ndivrec,call,chez,ran,,5,1.009\ndivrec,call,petite,ran,,5,1.004\ndivrec,call,chibi,ran,,5,1.017\ndivrec,call,guile,ran,,5,1.008\ndivrec,call,guile-interp,ran,,5,1.006\ndivrec,call,kawa,ran,,5,1.057\ndivrec,call,hoot,ran,,5,1.013\ndivrec,call,biwascheme,ran,,5,1.019\ndivrec,call,lips,ran,,1,\ndiviter,call,sjs-main,ran,,5,1.044\ndiviter,call,sjs-pure,ran,,5,1.030\ndiviter,call,sjs-interp,ran,,5,1.027\ndiviter,call,sjs-tier,ran,,5,1.034\ndiviter,call,sjs-upfront,ran,,5,1.334\ndiviter,call,sjs-ahead,ran,,5,1.013\ndiviter,call,gambit-gsi,ran,,5,1.001\ndiviter,call,gambit-js,ran,,5,1.262\ndiviter,call,gambit-c,ran,,5,1.004\ndiviter,call,racket,ran,,5,1.014\ndiviter,call,racket-jit,ran,,5,1.115\ndiviter,call,racket-interp,ran,,5,1.021\ndiviter,call,chez,ran,,5,1.004\ndiviter,call,petite,ran,,5,1.017\ndiviter,call,chibi,ran,,5,1.021\ndiviter,call,guile,ran,,5,1.020\ndiviter,call,guile-interp,ran,,5,1.024\ndiviter,call,kawa,ran,,5,1.027\ndiviter,call,hoot,ran,,5,1.008\ndiviter,call,biwascheme,ran,,5,1.019\ndiviter,call,lips,ran,,3,1.010\nsum,fixnum,sjs-main,ran,,5,1.020\nsum,fixnum,sjs-pure,ran,,5,1.023\nsum,fixnum,sjs-interp,ran,,5,1.019\nsum,fixnum,sjs-tier,ran,,5,1.002\nsum,fixnum,sjs-upfront,ran,,5,1.002\nsum,fixnum,sjs-ahead,ran,,5,1.002\nsum,fixnum,gambit-gsi,ran,,5,1.016\nsum,fixnum,gambit-js,ran,,5,1.010\nsum,fixnum,gambit-c,ran,,5,1.029\nsum,fixnum,racket,ran,,5,1.064\nsum,fixnum,racket-jit,ran,,5,1.022\nsum,fixnum,racket-interp,ran,,5,1.008\nsum,fixnum,chez,ran,,5,1.001\nsum,fixnum,petite,ran,,5,1.015\nsum,fixnum,chibi,ran,,5,1.007\nsum,fixnum,guile,ran,,5,1.017\nsum,fixnum,guile-interp,ran,,5,1.005\nsum,fixnum,kawa,ran,,5,1.040\nsum,fixnum,hoot,ran,,5,1.001\nsum,fixnum,biwascheme,ran,,5,1.003\nsum,fixnum,lips,ran,,5,1.009\nsum,fixnum,plain-js,ran,,5,1.001\nprimes,fixnum,sjs-main,ran,,5,1.016\nprimes,fixnum,sjs-pure,ran,,5,1.026\nprimes,fixnum,sjs-interp,ran,,5,1.018\nprimes,fixnum,sjs-tier,ran,,5,1.018\nprimes,fixnum,sjs-upfront,ran,,5,1.014\nprimes,fixnum,sjs-ahead,ran,,5,1.103\nprimes,fixnum,gambit-gsi,ran,,5,1.019\nprimes,fixnum,gambit-js,ran,,5,1.565\nprimes,fixnum,gambit-c,ran,,5,1.014\nprimes,fixnum,racket,ran,,5,1.025\nprimes,fixnum,racket-jit,ran,,5,1.011\nprimes,fixnum,racket-interp,ran,,5,1.010\nprimes,fixnum,chez,ran,,5,1.008\nprimes,fixnum,petite,ran,,5,1.007\nprimes,fixnum,chibi,ran,,5,1.002\nprimes,fixnum,guile,ran,,5,1.005\nprimes,fixnum,guile-interp,ran,,5,1.012\nprimes,fixnum,kawa,ran,,5,1.009\nprimes,fixnum,hoot,ran,,5,1.014\nprimes,fixnum,biwascheme,ran,,5,1.011\nprimes,fixnum,lips,ran,,5,1.013\nnqueens,fixnum,sjs-main,ran,,5,1.030\nnqueens,fixnum,sjs-pure,ran,,5,1.017\nnqueens,fixnum,sjs-interp,ran,,5,1.024\nnqueens,fixnum,sjs-tier,ran,,5,1.008\nnqueens,fixnum,sjs-upfront,ran,,5,1.008\nnqueens,fixnum,sjs-ahead,ran,,5,1.017\nnqueens,fixnum,gambit-gsi,ran,,5,1.006\nnqueens,fixnum,gambit-js,ran,,5,1.059\nnqueens,fixnum,gambit-c,ran,,5,1.024\nnqueens,fixnum,racket,ran,,5,1.034\nnqueens,fixnum,racket-jit,ran,,5,1.049\nnqueens,fixnum,racket-interp,ran,,5,1.008\nnqueens,fixnum,chez,ran,,5,1.002\nnqueens,fixnum,petite,ran,,5,1.021\nnqueens,fixnum,chibi,ran,,5,1.002\nnqueens,fixnum,guile,ran,,5,1.005\nnqueens,fixnum,guile-interp,ran,,5,1.010\nnqueens,fixnum,kawa,ran,,5,1.021\nnqueens,fixnum,hoot,ran,,5,1.091\nnqueens,fixnum,biwascheme,ran,,5,1.012\nnqueens,fixnum,lips,ran,,5,1.024\nnqueens,fixnum,plain-js,ran,,5,1.021\npuzzle,fixnum,sjs-main,ran,,5,1.028\npuzzle,fixnum,sjs-pure,ran,,5,1.024\npuzzle,fixnum,sjs-interp,ran,,5,1.021\npuzzle,fixnum,sjs-tier,ran,,5,1.016\npuzzle,fixnum,sjs-upfront,ran,,5,1.015\npuzzle,fixnum,sjs-ahead,ran,,5,1.007\npuzzle,fixnum,gambit-gsi,ran,,5,1.002\npuzzle,fixnum,gambit-js,ran,,5,1.033\npuzzle,fixnum,gambit-c,ran,,5,1.002\npuzzle,fixnum,racket,ran,,5,1.003\npuzzle,fixnum,racket-jit,ran,,5,1.012\npuzzle,fixnum,racket-interp,ran,,5,1.005\npuzzle,fixnum,chez,ran,,5,1.003\npuzzle,fixnum,petite,ran,,5,1.010\npuzzle,fixnum,chibi,ran,,5,1.002\npuzzle,fixnum,guile,ran,,5,1.007\npuzzle,fixnum,guile-interp,ran,,5,1.017\npuzzle,fixnum,kawa,ran,,5,1.023\npuzzle,fixnum,hoot,ran,,5,1.016\npuzzle,fixnum,biwascheme,wrong answer,the program rejected its result,0,\npuzzle,fixnum,lips,wrong answer,the program rejected its result,0,\npi,bignum,sjs-main,ran,,3,1.002\npi,bignum,sjs-pure,ran,,5,1.007\npi,bignum,sjs-interp,ran,,5,1.033\npi,bignum,sjs-tier,ran,,5,1.031\npi,bignum,sjs-upfront,ran,,5,1.027\npi,bignum,sjs-ahead,ran,,5,1.006\npi,bignum,gambit-gsi,ran,,5,1.002\npi,bignum,gambit-js,ran,,5,1.515\npi,bignum,gambit-c,ran,,5,1.009\npi,bignum,racket,ran,,5,1.015\npi,bignum,racket-jit,ran,,5,1.003\npi,bignum,racket-interp,ran,,5,1.005\npi,bignum,chez,ran,,5,1.003\npi,bignum,petite,ran,,5,1.001\npi,bignum,chibi,ran,,3,1.003\npi,bignum,guile,ran,,5,1.011\npi,bignum,guile-interp,ran,,5,1.036\npi,bignum,kawa,ran,,5,1.008\npi,bignum,hoot,ran,,5,1.017\npi,bignum,biwascheme,failed,\"Error: execute: unbound symbol: \"\"square\"\"\",0,\npi,bignum,lips,ran,,5,1.011\nchudnovsky,bignum,sjs-main,ran,,5,1.007\nchudnovsky,bignum,sjs-pure,ran,,5,1.013\nchudnovsky,bignum,sjs-interp,ran,,5,1.020\nchudnovsky,bignum,sjs-tier,ran,,5,1.011\nchudnovsky,bignum,sjs-upfront,ran,,5,1.020\nchudnovsky,bignum,sjs-ahead,ran,,5,1.010\nchudnovsky,bignum,gambit-gsi,ran,,5,1.005\nchudnovsky,bignum,gambit-js,ran,,5,1.186\nchudnovsky,bignum,gambit-c,ran,,5,1.004\nchudnovsky,bignum,racket,ran,,5,1.009\nchudnovsky,bignum,racket-jit,ran,,5,1.010\nchudnovsky,bignum,racket-interp,ran,,5,1.012\nchudnovsky,bignum,chez,ran,,5,1.026\nchudnovsky,bignum,petite,ran,,5,1.028\nchudnovsky,bignum,chibi,ran,,5,1.008\nchudnovsky,bignum,guile,ran,,5,1.027\nchudnovsky,bignum,guile-interp,ran,,5,1.024\nchudnovsky,bignum,kawa,ran,,5,1.175\nchudnovsky,bignum,hoot,ran,,5,1.014\nchudnovsky,bignum,biwascheme,failed,\"Error: execute: unbound symbol: \"\"exact\"\"\",0,\nchudnovsky,bignum,lips,ran,,5,1.011\nfibfp,flonum,sjs-main,ran,,5,1.028\nfibfp,flonum,sjs-pure,ran,,5,1.026\nfibfp,flonum,sjs-interp,ran,,5,1.014\nfibfp,flonum,sjs-tier,ran,,5,1.005\nfibfp,flonum,sjs-upfront,ran,,5,1.016\nfibfp,flonum,sjs-ahead,ran,,5,1.015\nfibfp,flonum,gambit-gsi,ran,,5,1.031\nfibfp,flonum,gambit-js,ran,,5,1.005\nfibfp,flonum,gambit-c,ran,,5,1.011\nfibfp,flonum,racket,ran,,5,1.032\nfibfp,flonum,racket-jit,ran,,5,1.048\nfibfp,flonum,racket-interp,ran,,5,1.002\nfibfp,flonum,chez,ran,,5,1.015\nfibfp,flonum,petite,ran,,5,1.019\nfibfp,flonum,chibi,ran,,5,1.005\nfibfp,flonum,guile,ran,,5,1.004\nfibfp,flonum,guile-interp,ran,,5,1.017\nfibfp,flonum,kawa,ran,,5,1.016\nfibfp,flonum,hoot,ran,,5,1.017\nfibfp,flonum,biwascheme,ran,,5,1.008\nfibfp,flonum,lips,ran,,5,1.033\nfibfp,flonum,plain-js,ran,,5,1.017\nsumfp,flonum,sjs-main,ran,,5,1.029\nsumfp,flonum,sjs-pure,ran,,5,1.033\nsumfp,flonum,sjs-interp,ran,,5,1.061\nsumfp,flonum,sjs-tier,ran,,5,1.001\nsumfp,flonum,sjs-upfront,ran,,5,1.001\nsumfp,flonum,sjs-ahead,ran,,5,1.003\nsumfp,flonum,gambit-gsi,ran,,5,1.009\nsumfp,flonum,gambit-js,ran,,5,1.013\nsumfp,flonum,gambit-c,ran,,5,1.017\nsumfp,flonum,racket,ran,,5,1.024\nsumfp,flonum,racket-jit,ran,,5,1.000\nsumfp,flonum,racket-interp,ran,,5,1.009\nsumfp,flonum,chez,ran,,5,1.003\nsumfp,flonum,petite,ran,,5,1.004\nsumfp,flonum,chibi,ran,,5,1.004\nsumfp,flonum,guile,ran,,5,1.011\nsumfp,flonum,guile-interp,ran,,5,1.009\nsumfp,flonum,kawa,ran,,5,1.014\nsumfp,flonum,hoot,ran,,5,1.041\nsumfp,flonum,biwascheme,ran,,5,1.015\nsumfp,flonum,lips,ran,,5,1.032\nsumfp,flonum,plain-js,ran,,5,1.005\nmbrot,flonum,sjs-main,ran,,5,1.011\nmbrot,flonum,sjs-pure,ran,,5,1.026\nmbrot,flonum,sjs-interp,ran,,5,1.011\nmbrot,flonum,sjs-tier,ran,,5,1.004\nmbrot,flonum,sjs-upfront,ran,,5,1.004\nmbrot,flonum,sjs-ahead,ran,,5,1.002\nmbrot,flonum,gambit-gsi,ran,,5,1.001\nmbrot,flonum,gambit-js,ran,,5,1.247\nmbrot,flonum,gambit-c,ran,,5,1.009\nmbrot,flonum,racket,ran,,5,1.014\nmbrot,flonum,racket-jit,ran,,5,1.016\nmbrot,flonum,racket-interp,ran,,5,1.018\nmbrot,flonum,chez,ran,,5,1.014\nmbrot,flonum,petite,ran,,5,1.019\nmbrot,flonum,chibi,ran,,5,1.022\nmbrot,flonum,guile,ran,,5,1.016\nmbrot,flonum,guile-interp,ran,,5,1.024\nmbrot,flonum,kawa,ran,,5,1.010\nmbrot,flonum,hoot,ran,,5,1.016\nmbrot,flonum,biwascheme,ran,,5,1.012\nmbrot,flonum,lips,over budget,exceeded the 180s budget,0,\nmbrotZ,flonum,sjs-main,ran,,5,1.010\nmbrotZ,flonum,sjs-pure,ran,,5,1.014\nmbrotZ,flonum,sjs-interp,ran,,5,1.017\nmbrotZ,flonum,sjs-tier,ran,,5,1.033\nmbrotZ,flonum,sjs-upfront,ran,,5,1.018\nmbrotZ,flonum,sjs-ahead,ran,,5,1.027\nmbrotZ,flonum,gambit-gsi,ran,,5,1.031\nmbrotZ,flonum,gambit-js,ran,,5,1.100\nmbrotZ,flonum,gambit-c,ran,,5,1.013\nmbrotZ,flonum,racket,ran,,5,1.021\nmbrotZ,flonum,racket-jit,ran,,5,1.013\nmbrotZ,flonum,racket-interp,ran,,5,1.009\nmbrotZ,flonum,chez,ran,,5,1.001\nmbrotZ,flonum,petite,ran,,5,1.007\nmbrotZ,flonum,chibi,ran,,5,1.010\nmbrotZ,flonum,guile,ran,,5,1.002\nmbrotZ,flonum,guile-interp,ran,,5,1.015\nmbrotZ,flonum,kawa,ran,,5,1.030\nmbrotZ,flonum,hoot,ran,,5,1.015\nmbrotZ,flonum,biwascheme,failed,\"Error: execute: unbound symbol: \"\"-1.0-0.5i\"\" []\",0,\nmbrotZ,flonum,lips,over budget,exceeded the 180s budget,0,\nfft,flonum,sjs-main,ran,,5,1.013\nfft,flonum,sjs-pure,ran,,5,1.051\nfft,flonum,sjs-interp,ran,,5,1.056\nfft,flonum,sjs-tier,ran,,5,1.012\nfft,flonum,sjs-upfront,ran,,5,1.015\nfft,flonum,sjs-ahead,ran,,5,1.016\nfft,flonum,gambit-gsi,ran,,5,1.001\nfft,flonum,gambit-js,ran,,5,1.054\nfft,flonum,gambit-c,ran,,5,1.007\nfft,flonum,racket,ran,,5,1.013\nfft,flonum,racket-jit,ran,,5,1.013\nfft,flonum,racket-interp,ran,,5,1.029\nfft,flonum,chez,ran,,5,1.023\nfft,flonum,petite,ran,,5,1.013\nfft,flonum,chibi,ran,,5,1.011\nfft,flonum,guile,ran,,5,1.002\nfft,flonum,guile-interp,ran,,5,1.015\nfft,flonum,kawa,ran,,5,1.003\nfft,flonum,hoot,ran,,5,1.006\nfft,flonum,biwascheme,ran,,5,1.006\nfft,flonum,lips,ran,,3,1.009\nsimplex,flonum,sjs-main,ran,,5,1.015\nsimplex,flonum,sjs-pure,ran,,5,1.057\nsimplex,flonum,sjs-interp,ran,,5,1.022\nsimplex,flonum,sjs-tier,ran,,5,1.034\nsimplex,flonum,sjs-upfront,ran,,5,1.056\nsimplex,flonum,sjs-ahead,ran,,5,1.017\nsimplex,flonum,gambit-gsi,ran,,5,1.026\nsimplex,flonum,gambit-js,ran,,5,1.051\nsimplex,flonum,gambit-c,ran,,5,1.011\nsimplex,flonum,racket,ran,,5,1.020\nsimplex,flonum,racket-jit,ran,,5,1.028\nsimplex,flonum,racket-interp,ran,,5,1.014\nsimplex,flonum,chez,ran,,5,1.001\nsimplex,flonum,petite,ran,,5,1.009\nsimplex,flonum,chibi,ran,,5,1.035\nsimplex,flonum,guile,ran,,5,1.012\nsimplex,flonum,guile-interp,ran,,5,1.023\nsimplex,flonum,kawa,ran,,5,1.011\nsimplex,flonum,hoot,ran,,5,1.010\nsimplex,flonum,biwascheme,ran,,5,1.033\nsimplex,flonum,lips,ran,,5,1.035\npnpoly,flonum,sjs-main,ran,,5,1.011\npnpoly,flonum,sjs-pure,ran,,5,1.019\npnpoly,flonum,sjs-interp,ran,,5,1.024\npnpoly,flonum,sjs-tier,ran,,5,1.007\npnpoly,flonum,sjs-upfront,ran,,5,1.005\npnpoly,flonum,sjs-ahead,ran,,5,1.009\npnpoly,flonum,gambit-gsi,ran,,5,1.010\npnpoly,flonum,gambit-js,ran,,5,1.065\npnpoly,flonum,gambit-c,ran,,5,1.008\npnpoly,flonum,racket,ran,,5,1.010\npnpoly,flonum,racket-jit,ran,,5,1.006\npnpoly,flonum,racket-interp,ran,,5,1.012\npnpoly,flonum,chez,ran,,5,1.004\npnpoly,flonum,petite,ran,,5,1.016\npnpoly,flonum,chibi,ran,,5,1.009\npnpoly,flonum,guile,ran,,5,1.003\npnpoly,flonum,guile-interp,ran,,5,1.010\npnpoly,flonum,kawa,ran,,5,1.014\npnpoly,flonum,hoot,ran,,5,1.018\npnpoly,flonum,biwascheme,ran,,5,1.017\npnpoly,flonum,lips,ran,,5,1.011\nray,flonum,sjs-main,ran,,3,1.002\nray,flonum,sjs-pure,ran,,5,1.010\nray,flonum,sjs-interp,ran,,5,1.014\nray,flonum,sjs-tier,ran,,5,1.007\nray,flonum,sjs-upfront,ran,,5,1.010\nray,flonum,sjs-ahead,ran,,5,1.004\nray,flonum,gambit-gsi,ran,,5,1.002\nray,flonum,gambit-js,ran,,5,1.055\nray,flonum,gambit-c,ran,,5,1.008\nray,flonum,racket,ran,,5,1.029\nray,flonum,racket-jit,ran,,5,1.019\nray,flonum,racket-interp,ran,,5,1.006\nray,flonum,chez,ran,,5,1.003\nray,flonum,petite,ran,,5,1.010\nray,flonum,chibi,ran,,5,1.005\nray,flonum,guile,ran,,5,1.005\nray,flonum,guile-interp,ran,,5,1.028\nray,flonum,kawa,ran,,5,1.017\nray,flonum,hoot,ran,,5,1.005\nray,flonum,biwascheme,failed,\"Error: execute: unbound symbol: \"\"call-with-output-file\"\"\",0,\nray,flonum,lips,over budget,exceeded the 180s budget,0,\nnucleic,flonum,sjs-main,ran,,3,1.006\nnucleic,flonum,sjs-pure,ran,,5,1.022\nnucleic,flonum,sjs-interp,ran,,5,1.030\nnucleic,flonum,sjs-tier,ran,,5,1.008\nnucleic,flonum,sjs-upfront,ran,,5,1.004\nnucleic,flonum,sjs-ahead,ran,,5,1.003\nnucleic,flonum,gambit-gsi,ran,,5,1.004\nnucleic,flonum,gambit-js,ran,,5,1.038\nnucleic,flonum,gambit-c,ran,,5,1.006\nnucleic,flonum,racket,ran,,5,1.024\nnucleic,flonum,racket-jit,ran,,5,1.022\nnucleic,flonum,racket-interp,ran,,5,1.005\nnucleic,flonum,chez,ran,,5,1.001\nnucleic,flonum,petite,ran,,5,1.003\nnucleic,flonum,chibi,ran,,5,1.020\nnucleic,flonum,guile,ran,,5,1.013\nnucleic,flonum,guile-interp,ran,,5,1.020\nnucleic,flonum,kawa,ran,,5,1.007\nnucleic,flonum,hoot,ran,,5,1.047\nnucleic,flonum,biwascheme,failed,Error: Invalid `define': (define tfo-id;; the identity transformation matrix (vector 1 0 0 0 1 0 0 0 1 0 0 0)) [],0,\nnucleic,flonum,lips,failed,Runtime Error: Unbound variable `the',0,\nbrowse,list,sjs-main,ran,,5,1.014\nbrowse,list,sjs-pure,ran,,5,1.030\nbrowse,list,sjs-interp,ran,,5,1.014\nbrowse,list,sjs-tier,ran,,5,1.057\nbrowse,list,sjs-upfront,ran,,5,1.014\nbrowse,list,sjs-ahead,ran,,5,1.011\nbrowse,list,gambit-gsi,ran,,5,1.002\nbrowse,list,gambit-js,ran,,5,1.020\nbrowse,list,gambit-c,ran,,5,1.019\nbrowse,list,racket,ran,,5,1.022\nbrowse,list,racket-jit,ran,,5,1.014\nbrowse,list,racket-interp,ran,,5,1.012\nbrowse,list,chez,ran,,5,1.032\nbrowse,list,petite,ran,,5,1.032\nbrowse,list,chibi,ran,,3,1.007\nbrowse,list,guile,ran,,5,1.015\nbrowse,list,guile-interp,ran,,5,1.003\nbrowse,list,kawa,ran,,5,1.026\nbrowse,list,hoot,ran,,5,1.022\nbrowse,list,biwascheme,ran,,3,1.044\nbrowse,list,lips,failed,Runtime Error: Expecting nil or pair got void in expression `append!`,0,\ndestruc,list,sjs-main,ran,,5,1.010\ndestruc,list,sjs-pure,ran,,5,1.019\ndestruc,list,sjs-interp,ran,,5,1.029\ndestruc,list,sjs-tier,ran,,5,1.027\ndestruc,list,sjs-upfront,ran,,5,1.020\ndestruc,list,sjs-ahead,ran,,5,1.017\ndestruc,list,gambit-gsi,ran,,5,1.015\ndestruc,list,gambit-js,ran,,5,1.051\ndestruc,list,gambit-c,ran,,5,1.018\ndestruc,list,racket,ran,,5,1.042\ndestruc,list,racket-jit,ran,,5,1.033\ndestruc,list,racket-interp,ran,,5,1.021\ndestruc,list,chez,ran,,5,1.002\ndestruc,list,petite,ran,,5,1.014\ndestruc,list,chibi,ran,,5,1.004\ndestruc,list,guile,ran,,5,1.005\ndestruc,list,guile-interp,ran,,5,1.007\ndestruc,list,kawa,ran,,5,1.012\ndestruc,list,hoot,ran,,5,1.021\ndestruc,list,biwascheme,ran,,5,1.012\ndestruc,list,lips,ran,,3,1.019\npeval,list,sjs-main,ran,,5,1.024\npeval,list,sjs-pure,ran,,5,1.027\npeval,list,sjs-interp,ran,,5,1.007\npeval,list,sjs-tier,ran,,5,1.007\npeval,list,sjs-upfront,ran,,5,1.031\npeval,list,sjs-ahead,ran,,5,1.021\npeval,list,gambit-gsi,ran,,5,1.002\npeval,list,gambit-js,ran,,5,1.055\npeval,list,gambit-c,ran,,5,1.016\npeval,list,racket,ran,,5,1.019\npeval,list,racket-jit,ran,,5,1.014\npeval,list,racket-interp,ran,,5,1.008\npeval,list,chez,ran,,5,1.008\npeval,list,petite,ran,,5,1.020\npeval,list,chibi,ran,,5,1.007\npeval,list,guile,ran,,5,1.005\npeval,list,guile-interp,ran,,5,1.014\npeval,list,kawa,ran,,5,1.102\npeval,list,hoot,ran,,5,1.017\npeval,list,biwascheme,failed,\"Error: execute: unbound symbol: \"\"constant\"\"\",0,\npeval,list,lips,failed,Runtime Error: Unbound variable `beta-subst;;',0,\nscheme,list,sjs-main,ran,,5,1.026\nscheme,list,sjs-pure,ran,,5,1.014\nscheme,list,sjs-interp,ran,,5,1.036\nscheme,list,sjs-tier,ran,,5,1.011\nscheme,list,sjs-upfront,ran,,5,1.008\nscheme,list,sjs-ahead,ran,,5,1.018\nscheme,list,gambit-gsi,ran,,5,1.016\nscheme,list,gambit-js,ran,,5,1.028\nscheme,list,gambit-c,ran,,5,1.003\nscheme,list,racket,ran,,5,1.022\nscheme,list,racket-jit,ran,,5,1.033\nscheme,list,racket-interp,ran,,5,1.034\nscheme,list,chez,ran,,5,1.029\nscheme,list,petite,ran,,5,1.025\nscheme,list,chibi,ran,,5,1.024\nscheme,list,guile,ran,,5,1.010\nscheme,list,guile-interp,ran,,5,1.015\nscheme,list,kawa,ran,,5,1.010\nscheme,list,hoot,ran,,5,1.006\nscheme,list,biwascheme,failed,\"Error: execute: unbound symbol: \"\"exact?\"\" []\",0,\nscheme,list,lips,ran,,5,1.014\nmaze,list,sjs-main,ran,,5,1.042\nmaze,list,sjs-pure,ran,,5,1.009\nmaze,list,sjs-interp,ran,,5,1.013\nmaze,list,sjs-tier,ran,,5,1.017\nmaze,list,sjs-upfront,ran,,5,1.003\nmaze,list,sjs-ahead,ran,,5,1.013\nmaze,list,gambit-gsi,ran,,5,1.002\nmaze,list,gambit-js,ran,,5,1.034\nmaze,list,gambit-c,ran,,5,1.003\nmaze,list,racket,ran,,5,1.012\nmaze,list,racket-jit,ran,,5,1.016\nmaze,list,racket-interp,ran,,5,1.010\nmaze,list,chez,ran,,5,1.013\nmaze,list,petite,ran,,5,1.013\nmaze,list,chibi,ran,,5,1.010\nmaze,list,guile,ran,,5,1.006\nmaze,list,guile-interp,ran,,5,1.006\nmaze,list,kawa,ran,,5,1.029\nmaze,list,hoot,ran,,5,1.026\nmaze,list,biwascheme,failed,\"Error: execute: unbound symbol: \"\"exact-integer?\"\" [run-benchmark, (anon), (anon), (anon), (anon), (anon), (anon), (anon), (anon), run-r7rs-be\",0,\nmaze,list,lips,ran,,1,\nmazefun,list,sjs-main,ran,,5,1.019\nmazefun,list,sjs-pure,ran,,5,1.023\nmazefun,list,sjs-interp,ran,,5,1.019\nmazefun,list,sjs-tier,ran,,5,1.014\nmazefun,list,sjs-upfront,ran,,5,1.010\nmazefun,list,sjs-ahead,ran,,5,1.009\nmazefun,list,gambit-gsi,ran,,5,1.009\nmazefun,list,gambit-js,ran,,5,1.072\nmazefun,list,gambit-c,ran,,5,1.026\nmazefun,list,racket,ran,,5,1.020\nmazefun,list,racket-jit,ran,,5,1.027\nmazefun,list,racket-interp,ran,,5,1.017\nmazefun,list,chez,ran,,5,1.014\nmazefun,list,petite,ran,,5,1.034\nmazefun,list,chibi,ran,,5,1.026\nmazefun,list,guile,ran,,5,1.023\nmazefun,list,guile-interp,ran,,5,1.021\nmazefun,list,kawa,ran,,5,1.033\nmazefun,list,hoot,ran,,5,1.029\nmazefun,list,biwascheme,ran,,5,1.017\nmazefun,list,lips,ran,,3,1.010\nquicksort,list,sjs-main,ran,,5,1.016\nquicksort,list,sjs-pure,ran,,5,1.019\nquicksort,list,sjs-interp,ran,,5,1.015\nquicksort,list,sjs-tier,ran,,5,1.332\nquicksort,list,sjs-upfront,ran,,5,1.006\nquicksort,list,sjs-ahead,ran,,5,1.004\nquicksort,list,gambit-gsi,ran,,5,1.003\nquicksort,list,gambit-js,failed,RangeError: Maximum call stack size exceeded,0,\nquicksort,list,gambit-c,ran,,5,1.010\nquicksort,list,racket,ran,,5,1.021\nquicksort,list,racket-jit,ran,,5,1.029\nquicksort,list,racket-interp,ran,,5,1.014\nquicksort,list,chez,ran,,5,1.013\nquicksort,list,petite,ran,,5,1.019\nquicksort,list,chibi,ran,,5,1.006\nquicksort,list,guile,ran,,5,1.013\nquicksort,list,guile-interp,ran,,5,1.015\nquicksort,list,kawa,ran,,5,1.096\nquicksort,list,hoot,ran,,5,1.014\nquicksort,list,biwascheme,failed,\"Error: vector required, but got 1\",0,\nquicksort,list,lips,over budget,exceeded the 180s budget,0,\nconform,list,sjs-main,ran,,5,1.019\nconform,list,sjs-pure,ran,,5,1.015\nconform,list,sjs-interp,ran,,5,1.034\nconform,list,sjs-tier,ran,,5,1.011\nconform,list,sjs-upfront,ran,,5,1.019\nconform,list,sjs-ahead,ran,,5,1.030\nconform,list,gambit-gsi,ran,,5,1.004\nconform,list,gambit-js,ran,,5,1.033\nconform,list,gambit-c,ran,,5,1.016\nconform,list,racket,ran,,5,1.012\nconform,list,racket-jit,ran,,5,1.019\nconform,list,racket-interp,ran,,5,1.012\nconform,list,chez,ran,,5,1.007\nconform,list,petite,ran,,5,1.003\nconform,list,chibi,ran,,5,1.018\nconform,list,guile,ran,,5,1.006\nconform,list,guile-interp,ran,,5,1.028\nconform,list,kawa,failed,\"Exception in thread \"\"main\"\" java.lang.VerifyError: Bad type on operand stack\",0,\nconform,list,hoot,ran,,5,1.034\nconform,list,biwascheme,wrong answer,the program rejected its result,0,\nconform,list,lips,failed,Runtime Error: Maximum call stack size exceeded,0,\nearley,list,sjs-main,ran,,5,1.011\nearley,list,sjs-pure,ran,,5,1.022\nearley,list,sjs-interp,ran,,5,1.013\nearley,list,sjs-tier,ran,,5,1.015\nearley,list,sjs-upfront,ran,,5,1.010\nearley,list,sjs-ahead,ran,,5,1.005\nearley,list,gambit-gsi,ran,,5,1.011\nearley,list,gambit-js,ran,,5,1.038\nearley,list,gambit-c,ran,,5,1.002\nearley,list,racket,ran,,5,1.011\nearley,list,racket-jit,ran,,5,1.006\nearley,list,racket-interp,ran,,5,1.007\nearley,list,chez,ran,,5,1.002\nearley,list,petite,ran,,5,1.002\nearley,list,chibi,ran,,5,1.025\nearley,list,guile,ran,,5,1.006\nearley,list,guile-interp,ran,,5,1.006\nearley,list,kawa,ran,,5,1.182\nearley,list,hoot,ran,,5,1.004\nearley,list,biwascheme,failed,\"Error: execute: unbound symbol: \"\"name;;\"\"\",0,\nearley,list,lips,failed,Runtime Error: Unbound variable `name;;',0,\ngraphs,list,sjs-main,ran,,5,1.030\ngraphs,list,sjs-pure,ran,,5,1.017\ngraphs,list,sjs-interp,ran,,5,1.025\ngraphs,list,sjs-tier,ran,,5,1.003\ngraphs,list,sjs-upfront,ran,,5,1.003\ngraphs,list,sjs-ahead,ran,,5,1.005\ngraphs,list,gambit-gsi,ran,,5,1.003\ngraphs,list,gambit-js,failed,\"*** ERROR IN make-minimal? -- (Argument 1, kons) PROCEDURE expected\",0,\ngraphs,list,gambit-c,ran,,5,1.002\ngraphs,list,racket,ran,,5,1.003\ngraphs,list,racket-jit,ran,,5,1.009\ngraphs,list,racket-interp,ran,,5,1.011\ngraphs,list,chez,ran,,5,1.007\ngraphs,list,petite,ran,,5,1.006\ngraphs,list,chibi,ran,,5,1.013\ngraphs,list,guile,ran,,5,1.008\ngraphs,list,guile-interp,ran,,5,1.011\ngraphs,list,kawa,ran,,5,1.026\ngraphs,list,hoot,ran,,5,1.010\ngraphs,list,biwascheme,ran,,5,1.022\ngraphs,list,lips,failed,Runtime Error: Duplicated let variable state,0,\nlattice,list,sjs-main,ran,,5,1.007\nlattice,list,sjs-pure,ran,,5,1.015\nlattice,list,sjs-interp,ran,,5,1.014\nlattice,list,sjs-tier,ran,,5,1.012\nlattice,list,sjs-upfront,ran,,5,1.031\nlattice,list,sjs-ahead,ran,,5,1.016\nlattice,list,gambit-gsi,ran,,5,1.002\nlattice,list,gambit-js,ran,,5,1.046\nlattice,list,gambit-c,ran,,5,1.006\nlattice,list,racket,ran,,5,1.007\nlattice,list,racket-jit,ran,,5,1.016\nlattice,list,racket-interp,ran,,5,1.009\nlattice,list,chez,ran,,5,1.008\nlattice,list,petite,ran,,5,1.006\nlattice,list,chibi,ran,,5,1.004\nlattice,list,guile,ran,,5,1.006\nlattice,list,guile-interp,ran,,5,1.009\nlattice,list,kawa,ran,,5,1.034\nlattice,list,hoot,ran,,5,1.008\nlattice,list,biwascheme,ran,,5,1.041\nlattice,list,lips,over budget,exceeded the 180s budget,0,\nnboyer,list,sjs-main,ran,,3,1.009\nnboyer,list,sjs-pure,ran,,3,1.031\nnboyer,list,sjs-interp,ran,,3,1.038\nnboyer,list,sjs-tier,ran,,5,1.011\nnboyer,list,sjs-upfront,ran,,5,1.009\nnboyer,list,sjs-ahead,ran,,5,1.025\nnboyer,list,gambit-gsi,ran,,5,1.018\nnboyer,list,gambit-js,ran,,5,1.083\nnboyer,list,gambit-c,ran,,5,1.052\nnboyer,list,racket,ran,,5,1.010\nnboyer,list,racket-jit,ran,,5,1.017\nnboyer,list,racket-interp,ran,,5,1.005\nnboyer,list,chez,ran,,5,1.007\nnboyer,list,petite,ran,,5,1.009\nnboyer,list,chibi,ran,,5,1.003\nnboyer,list,guile,ran,,5,1.004\nnboyer,list,guile-interp,ran,,5,1.004\nnboyer,list,kawa,ran,,5,1.086\nnboyer,list,hoot,ran,,5,1.113\nnboyer,list,biwascheme,ran,,3,1.009\nnboyer,list,lips,failed,Runtime Error: Maximum call stack size exceeded,0,\nsboyer,list,sjs-main,ran,,3,1.023\nsboyer,list,sjs-pure,ran,,3,1.013\nsboyer,list,sjs-interp,ran,,3,1.019\nsboyer,list,sjs-tier,ran,,5,1.017\nsboyer,list,sjs-upfront,ran,,5,1.018\nsboyer,list,sjs-ahead,ran,,5,1.014\nsboyer,list,gambit-gsi,ran,,5,1.018\nsboyer,list,gambit-js,ran,,5,1.040\nsboyer,list,gambit-c,ran,,5,1.017\nsboyer,list,racket,ran,,5,1.026\nsboyer,list,racket-jit,ran,,5,1.019\nsboyer,list,racket-interp,ran,,5,1.014\nsboyer,list,chez,ran,,5,1.017\nsboyer,list,petite,ran,,5,1.015\nsboyer,list,chibi,ran,,5,1.006\nsboyer,list,guile,ran,,5,1.004\nsboyer,list,guile-interp,ran,,5,1.008\nsboyer,list,kawa,ran,,5,1.300\nsboyer,list,hoot,ran,,5,1.012\nsboyer,list,biwascheme,ran,,3,1.024\nsboyer,list,lips,failed,Runtime Error: Maximum call stack size exceeded,0,\nparaffins,list,sjs-main,ran,,5,1.014\nparaffins,list,sjs-pure,ran,,5,1.020\nparaffins,list,sjs-interp,ran,,5,1.030\nparaffins,list,sjs-tier,ran,,5,1.012\nparaffins,list,sjs-upfront,ran,,5,1.005\nparaffins,list,sjs-ahead,ran,,5,1.006\nparaffins,list,gambit-gsi,ran,,5,1.010\nparaffins,list,gambit-js,ran,,5,1.042\nparaffins,list,gambit-c,ran,,5,1.009\nparaffins,list,racket,ran,,5,1.009\nparaffins,list,racket-jit,ran,,5,1.011\nparaffins,list,racket-interp,ran,,5,1.009\nparaffins,list,chez,ran,,5,1.015\nparaffins,list,petite,ran,,5,1.009\nparaffins,list,chibi,ran,,5,1.006\nparaffins,list,guile,ran,,5,1.051\nparaffins,list,guile-interp,ran,,5,1.030\nparaffins,list,kawa,ran,,5,1.025\nparaffins,list,hoot,ran,,5,1.016\nparaffins,list,biwascheme,ran,,5,1.004\nparaffins,list,lips,failed,Runtime Error: Maximum call stack size exceeded,0,\ncompiler,list,sjs-main,failed,string-set!: strings are immutable in this implementation for JavaScript interoperability,0,\ncompiler,list,sjs-pure,ran,,5,1.005\ncompiler,list,sjs-interp,ran,,5,1.018\ncompiler,list,sjs-tier,ran,,5,1.022\ncompiler,list,sjs-upfront,ran,,5,1.004\ncompiler,list,sjs-ahead,ran,,5,1.011\ncompiler,list,gambit-gsi,ran,,5,1.006\ncompiler,list,gambit-js,ran,,5,1.004\ncompiler,list,gambit-c,ran,,5,1.015\ncompiler,list,racket,ran,,5,1.028\ncompiler,list,racket-jit,ran,,5,1.010\ncompiler,list,racket-interp,ran,,5,1.017\ncompiler,list,chez,ran,,5,1.018\ncompiler,list,petite,ran,,5,1.017\ncompiler,list,chibi,ran,,5,1.030\ncompiler,list,guile,ran,,5,1.040\ncompiler,list,guile-interp,ran,,5,1.014\ncompiler,list,kawa,failed,java.lang.ClassCastException: class gnu.mapping.Values$FromTreeList cannot be cast to class gnu.math.Numeric (gnu.mapping.Values$FromTreeLis,0,\ncompiler,list,hoot,ran,,5,1.038\ncompiler,list,biwascheme,failed,\"Error: execute: unbound symbol: \"\"open-input-file\"\" []\",0,\ncompiler,list,lips,failed,Syntax Error: expecting datum at line 1235 and column 27 in lips-compiler.scm,0,\nsjscompiler,list,sjs-main,failed,Unexpected token '-',0,\nsjscompiler,list,sjs-pure,ran,,5,1.030\nsjscompiler,list,sjs-interp,ran,,5,1.092\nsjscompiler,list,sjs-tier,ran,,5,1.050\nsjscompiler,list,sjs-upfront,ran,,5,1.057\nsjscompiler,list,sjs-ahead,ran,,5,1.044\nsjscompiler,list,gambit-gsi,ran,,5,1.026\nsjscompiler,list,gambit-js,ran,,5,1.089\nsjscompiler,list,gambit-c,ran,,5,1.065\nsjscompiler,list,racket,ran,,5,1.032\nsjscompiler,list,racket-jit,ran,,5,1.035\nsjscompiler,list,racket-interp,ran,,5,1.040\nsjscompiler,list,chez,ran,,5,1.034\nsjscompiler,list,petite,ran,,5,1.070\nsjscompiler,list,chibi,ran,,3,1.011\nsjscompiler,list,guile,ran,,5,1.024\nsjscompiler,list,guile-interp,ran,,5,1.019\nsjscompiler,list,kawa,ran,,3,1.032\nsjscompiler,list,hoot,ran,,3,1.010\nsjscompiler,list,biwascheme,failed,Error: define-record-type: unknown clause `make-lowered-lambda' [],0,\nsjscompiler,list,lips,failed,Runtime Error: Expecting object or function got nil in expression `set-object!`,0,\ntriangl,list,sjs-main,ran,,3,1.007\ntriangl,list,sjs-pure,ran,,3,1.013\ntriangl,list,sjs-interp,ran,,3,1.015\ntriangl,list,sjs-tier,ran,,5,1.067\ntriangl,list,sjs-upfront,ran,,5,1.028\ntriangl,list,sjs-ahead,ran,,5,1.055\ntriangl,list,gambit-gsi,ran,,5,1.026\ntriangl,list,gambit-js,ran,,5,1.137\ntriangl,list,gambit-c,ran,,5,1.002\ntriangl,list,racket,ran,,5,1.004\ntriangl,list,racket-jit,ran,,5,1.020\ntriangl,list,racket-interp,ran,,5,1.009\ntriangl,list,chez,ran,,5,1.004\ntriangl,list,petite,ran,,5,1.011\ntriangl,list,chibi,ran,,5,1.002\ntriangl,list,guile,ran,,5,1.001\ntriangl,list,guile-interp,ran,,5,1.011\ntriangl,list,kawa,ran,,5,1.013\ntriangl,list,hoot,ran,,5,1.010\ntriangl,list,biwascheme,ran,,3,1.009\ntriangl,list,lips,over budget,exceeded the 180s budget,0,\nequal,list,sjs-main,over budget,exceeded the 180s budget,0,\nequal,list,sjs-pure,over budget,exceeded the 180s budget,0,\nequal,list,sjs-interp,ran,,5,1.029\nequal,list,sjs-tier,ran,,5,1.020\nequal,list,sjs-upfront,ran,,5,1.028\nequal,list,sjs-ahead,ran,,5,1.029\nequal,list,gambit-gsi,ran,,5,1.022\nequal,list,gambit-js,over budget,exceeded the 180s budget,0,\nequal,list,gambit-c,ran,,5,1.096\nequal,list,racket,ran,,5,1.037\nequal,list,racket-jit,ran,,5,1.072\nequal,list,racket-interp,ran,,5,1.116\nequal,list,chez,ran,,5,1.066\nequal,list,petite,ran,,5,1.055\nequal,list,chibi,ran,,3,1.008\nequal,list,guile,over budget,exceeded the 180s budget,0,\nequal,list,guile-interp,over budget,exceeded the 180s budget,0,\nequal,list,kawa,ran,,5,1.017\nequal,list,hoot,ran,,5,1.005\nequal,list,biwascheme,over budget,exceeded the 180s budget,0,\nequal,list,lips,over budget,exceeded the 180s budget,0,\narray1,vector,sjs-main,ran,,3,1.006\narray1,vector,sjs-pure,ran,,5,1.028\narray1,vector,sjs-interp,ran,,5,1.023\narray1,vector,sjs-tier,ran,,5,1.014\narray1,vector,sjs-upfront,ran,,5,1.039\narray1,vector,sjs-ahead,ran,,5,1.077\narray1,vector,gambit-gsi,ran,,5,1.004\narray1,vector,gambit-js,ran,,5,1.071\narray1,vector,gambit-c,ran,,5,1.045\narray1,vector,racket,ran,,5,1.003\narray1,vector,racket-jit,ran,,5,1.023\narray1,vector,racket-interp,ran,,5,1.004\narray1,vector,chez,ran,,5,1.001\narray1,vector,petite,ran,,5,1.009\narray1,vector,chibi,ran,,5,1.002\narray1,vector,guile,ran,,5,1.003\narray1,vector,guile-interp,ran,,5,1.005\narray1,vector,kawa,ran,,5,1.014\narray1,vector,hoot,ran,,5,1.018\narray1,vector,biwascheme,ran,,5,1.016\narray1,vector,lips,ran,,5,1.042\nbv2string,vector,sjs-main,ran,,5,1.039\nbv2string,vector,sjs-pure,ran,,5,1.043\nbv2string,vector,sjs-interp,ran,,5,1.041\nbv2string,vector,sjs-tier,ran,,5,1.010\nbv2string,vector,sjs-upfront,ran,,5,1.022\nbv2string,vector,sjs-ahead,ran,,5,1.032\nbv2string,vector,gambit-gsi,ran,,5,1.001\nbv2string,vector,gambit-js,ran,,5,1.111\nbv2string,vector,gambit-c,ran,,5,1.009\nbv2string,vector,racket,ran,,5,1.008\nbv2string,vector,racket-jit,ran,,5,1.012\nbv2string,vector,racket-interp,ran,,5,1.005\nbv2string,vector,chez,ran,,5,1.006\nbv2string,vector,petite,ran,,5,1.006\nbv2string,vector,chibi,ran,,5,1.069\nbv2string,vector,guile,ran,,5,1.036\nbv2string,vector,guile-interp,ran,,5,1.013\nbv2string,vector,kawa,ran,,5,1.077\nbv2string,vector,hoot,ran,,5,1.019\nbv2string,vector,biwascheme,failed,\"Error: execute: unbound symbol: \"\"string->utf8\"\"\",0,\nbv2string,vector,lips,over budget,exceeded the 180s budget,0,\nmatrix,vector,sjs-main,failed,lambda: parameter must be a symbol,0,\nmatrix,vector,sjs-pure,ran,,5,1.031\nmatrix,vector,sjs-interp,ran,,5,1.022\nmatrix,vector,sjs-tier,ran,,5,1.008\nmatrix,vector,sjs-upfront,ran,,5,1.006\nmatrix,vector,sjs-ahead,ran,,5,1.039\nmatrix,vector,gambit-gsi,ran,,5,1.024\nmatrix,vector,gambit-js,failed,\"*** ERROR IN go -- (Argument 1, kons) PROCEDURE expected\",0,\nmatrix,vector,gambit-c,ran,,5,1.010\nmatrix,vector,racket,ran,,5,1.038\nmatrix,vector,racket-jit,ran,,5,1.008\nmatrix,vector,racket-interp,ran,,5,1.002\nmatrix,vector,chez,ran,,5,1.022\nmatrix,vector,petite,ran,,5,1.027\nmatrix,vector,chibi,ran,,5,1.003\nmatrix,vector,guile,ran,,5,1.003\nmatrix,vector,guile-interp,ran,,5,1.008\nmatrix,vector,kawa,ran,,5,1.032\nmatrix,vector,hoot,ran,,5,1.022\nmatrix,vector,biwascheme,failed,\"Error: execute: unbound symbol: \"\"exact-integer?\"\"\",0,\nmatrix,vector,lips,failed,Runtime Error: Unbound variable `0;;',0,\ngcbench,vector,sjs-main,failed,let*: Error expanding macro: let: Error expanding macro: let*: Error expanding macro: let: Error expanding macro: let*: Error expanding macr,0,\ngcbench,vector,sjs-pure,ran,,1,\ngcbench,vector,sjs-interp,ran,,1,\ngcbench,vector,sjs-tier,ran,,5,1.009\ngcbench,vector,sjs-upfront,ran,,5,1.025\ngcbench,vector,sjs-ahead,ran,,5,1.007\ngcbench,vector,gambit-gsi,ran,,3,1.003\ngcbench,vector,gambit-js,ran,,5,1.094\ngcbench,vector,gambit-c,ran,,5,1.004\ngcbench,vector,racket,ran,,5,1.040\ngcbench,vector,racket-jit,ran,,5,1.018\ngcbench,vector,racket-interp,ran,,3,1.001\ngcbench,vector,chez,ran,,5,1.017\ngcbench,vector,petite,ran,,5,1.019\ngcbench,vector,chibi,over budget,exceeded the 180s budget,0,\ngcbench,vector,guile,ran,,5,1.006\ngcbench,vector,guile-interp,ran,,3,1.003\ngcbench,vector,kawa,ran,,5,1.023\ngcbench,vector,hoot,ran,,5,1.034\ngcbench,vector,biwascheme,failed,Error: define-record-type: unknown clause `make-node-raw' [],0,\ngcbench,vector,lips,over budget,exceeded the 180s budget,0,\nstring,string,sjs-main,ran,,5,1.058\nstring,string,sjs-pure,ran,,5,1.012\nstring,string,sjs-interp,ran,,5,1.016\nstring,string,sjs-tier,ran,,5,1.005\nstring,string,sjs-upfront,ran,,5,1.009\nstring,string,sjs-ahead,ran,,5,1.008\nstring,string,gambit-gsi,ran,,5,1.011\nstring,string,gambit-js,ran,,5,1.069\nstring,string,gambit-c,ran,,5,1.013\nstring,string,racket,ran,,5,1.034\nstring,string,racket-jit,ran,,5,1.012\nstring,string,racket-interp,ran,,5,1.009\nstring,string,chez,ran,,5,1.042\nstring,string,petite,ran,,5,1.004\nstring,string,chibi,ran,,5,1.003\nstring,string,guile,ran,,5,1.015\nstring,string,guile-interp,ran,,5,1.013\nstring,string,kawa,ran,,5,1.004\nstring,string,hoot,ran,,5,1.002\nstring,string,biwascheme,ran,,5,1.065\nstring,string,lips,ran,,3,1.007\nread1,string,sjs-main,ran,,5,1.030\nread1,string,sjs-pure,ran,,3,1.020\nread1,string,sjs-interp,ran,,5,1.044\nread1,string,sjs-tier,ran,,5,1.010\nread1,string,sjs-upfront,ran,,5,1.022\nread1,string,sjs-ahead,ran,,5,1.012\nread1,string,gambit-gsi,ran,,5,1.009\nread1,string,gambit-js,ran,,5,1.057\nread1,string,gambit-c,ran,,5,1.003\nread1,string,racket,ran,,5,1.014\nread1,string,racket-jit,ran,,5,1.018\nread1,string,racket-interp,ran,,5,1.018\nread1,string,chez,ran,,5,1.014\nread1,string,petite,ran,,5,1.023\nread1,string,chibi,ran,,5,1.016\nread1,string,guile,ran,,5,1.022\nread1,string,guile-interp,ran,,5,1.008\nread1,string,kawa,ran,,5,1.022\nread1,string,hoot,ran,,5,1.014\nread1,string,biwascheme,failed,\"Error: execute: unbound symbol: \"\"call-with-input-file\"\"\",0,\nread1,string,lips,ran,,5,1.033\nparsing,string,sjs-main,failed,list->string: element 1 is not a character,0,\nparsing,string,sjs-pure,ran,,5,1.038\nparsing,string,sjs-interp,ran,,5,1.040\nparsing,string,sjs-tier,ran,,5,1.015\nparsing,string,sjs-upfront,ran,,5,1.079\nparsing,string,sjs-ahead,ran,,5,1.006\nparsing,string,gambit-gsi,ran,,5,1.002\nparsing,string,gambit-js,ran,,5,1.091\nparsing,string,gambit-c,ran,,5,1.022\nparsing,string,racket,ran,,5,1.009\nparsing,string,racket-jit,ran,,5,1.008\nparsing,string,racket-interp,ran,,5,1.003\nparsing,string,chez,ran,,5,1.003\nparsing,string,petite,ran,,5,1.004\nparsing,string,chibi,ran,,5,1.008\nparsing,string,guile,ran,,5,1.010\nparsing,string,guile-interp,ran,,5,1.017\nparsing,string,kawa,failed,\"Exception in thread \"\"main\"\" java.lang.VerifyError: Inconsistent stackmap frames at branch target 5108\",0,\nparsing,string,hoot,ran,,5,1.001\nparsing,string,biwascheme,failed,\"Error: execute: unbound symbol: \"\"call-with-input-file\"\"\",0,\nparsing,string,lips,failed,Syntax Error: expecting datum at line 161 and column 13 in lips-parsing.scm,0,\nslatex,string,sjs-main,failed,lambda: parameter must be a symbol,0,\nslatex,string,sjs-pure,ran,,5,1.019\nslatex,string,sjs-interp,ran,,5,1.307\nslatex,string,sjs-tier,ran,,5,1.033\nslatex,string,sjs-upfront,ran,,5,1.049\nslatex,string,sjs-ahead,ran,,5,1.078\nslatex,string,gambit-gsi,ran,,5,1.320\nslatex,string,gambit-js,ran,,5,1.037\nslatex,string,gambit-c,ran,,5,1.082\nslatex,string,racket,ran,,5,1.027\nslatex,string,racket-jit,ran,,5,1.243\nslatex,string,racket-interp,ran,,5,1.286\nslatex,string,chez,ran,,5,1.081\nslatex,string,petite,ran,,5,1.034\nslatex,string,chibi,ran,,5,1.007\nslatex,string,guile,ran,,5,1.049\nslatex,string,guile-interp,ran,,5,1.076\nslatex,string,kawa,ran,,5,1.254\nslatex,string,hoot,ran,,5,1.014\nslatex,string,biwascheme,failed,\"Error: execute: unbound symbol: \"\"call-with-input-file\"\"\",0,\nslatex,string,lips,failed,Syntax Error: expecting datum at line 1221 and column 28 in lips-slatex.scm,0,\nctak,continuation,sjs-main,ran,,5,1.025\nctak,continuation,sjs-pure,ran,,5,1.064\nctak,continuation,sjs-interp,ran,,5,1.023\nctak,continuation,sjs-tier,ran,,5,1.015\nctak,continuation,sjs-upfront,ran,,5,1.021\nctak,continuation,sjs-ahead,ran,,5,1.051\nctak,continuation,gambit-gsi,ran,,5,1.003\nctak,continuation,gambit-js,ran,,5,1.049\nctak,continuation,gambit-c,ran,,5,1.014\nctak,continuation,racket,ran,,5,1.006\nctak,continuation,racket-jit,ran,,5,1.004\nctak,continuation,racket-interp,ran,,5,1.034\nctak,continuation,chez,ran,,5,1.007\nctak,continuation,petite,ran,,5,1.012\nctak,continuation,chibi,ran,,5,1.003\nctak,continuation,guile,ran,,5,1.010\nctak,continuation,guile-interp,ran,,5,1.007\nctak,continuation,kawa,ran,,5,1.008\nctak,continuation,hoot,ran,,5,1.010\nctak,continuation,biwascheme,ran,,5,1.009\nctak,continuation,lips,ran,,5,1.033\nfibc,continuation,sjs-main,ran,,5,1.024\nfibc,continuation,sjs-pure,ran,,5,1.019\nfibc,continuation,sjs-interp,ran,,5,1.017\nfibc,continuation,sjs-tier,ran,,5,1.011\nfibc,continuation,sjs-upfront,ran,,5,1.013\nfibc,continuation,sjs-ahead,ran,,5,1.019\nfibc,continuation,gambit-gsi,ran,,5,1.005\nfibc,continuation,gambit-js,ran,,5,1.047\nfibc,continuation,gambit-c,ran,,5,1.008\nfibc,continuation,racket,ran,,5,1.014\nfibc,continuation,racket-jit,ran,,5,1.013\nfibc,continuation,racket-interp,ran,,5,1.015\nfibc,continuation,chez,ran,,5,1.012\nfibc,continuation,petite,ran,,5,1.010\nfibc,continuation,chibi,ran,,5,1.019\nfibc,continuation,guile,ran,,5,1.030\nfibc,continuation,guile-interp,ran,,5,1.005\nfibc,continuation,kawa,ran,,5,1.012\nfibc,continuation,hoot,ran,,5,1.014\nfibc,continuation,biwascheme,ran,,5,1.007\nfibc,continuation,lips,ran,,5,1.023\ndynamic,continuation,sjs-main,ran,,5,1.035\ndynamic,continuation,sjs-pure,ran,,5,1.009\ndynamic,continuation,sjs-interp,ran,,5,1.035\ndynamic,continuation,sjs-tier,ran,,5,1.009\ndynamic,continuation,sjs-upfront,ran,,5,1.027\ndynamic,continuation,sjs-ahead,ran,,5,1.010\ndynamic,continuation,gambit-gsi,ran,,5,1.010\ndynamic,continuation,gambit-js,ran,,5,1.052\ndynamic,continuation,gambit-c,ran,,5,1.033\ndynamic,continuation,racket,ran,,5,1.040\ndynamic,continuation,racket-jit,ran,,5,1.012\ndynamic,continuation,racket-interp,ran,,5,1.015\ndynamic,continuation,chez,ran,,5,1.026\ndynamic,continuation,petite,ran,,5,1.013\ndynamic,continuation,chibi,ran,,5,1.034\ndynamic,continuation,guile,ran,,5,1.051\ndynamic,continuation,guile-interp,ran,,5,1.021\ndynamic,continuation,kawa,ran,,5,1.037\ndynamic,continuation,hoot,ran,,5,1.052\ndynamic,continuation,biwascheme,failed,\"Error: execute: unbound symbol: \"\"open-input-file\"\"\",0,\ndynamic,continuation,lips,failed,Runtime Error: Maximum call stack size exceeded,0,\n","columns":"column,label,family,kind,host,order\nsjs-main,Scheme-JS: main's interpreter,ours,interpreter,V8,0\nsjs-pure,Scheme-JS: nothing compiled,ours,interpreter,V8,1\nsjs-interp,Scheme-JS: program interpreted,ours,interpreter,V8,2\nsjs-tier,Scheme-JS: compiler tier,ours,adaptive,V8,3\nsjs-upfront,Scheme-JS: compiled up front,ours,compiled,V8,4\nsjs-ahead,Scheme-JS: built ahead of time,ours,compiled,V8,5\ngambit-gsi,Gambit: interpreter (gsi),other,interpreter,native,6\ngambit-js,Gambit: compiled to JavaScript,other,compiled,V8,7\ngambit-c,Gambit: compiled to C,other,compiled,native,8\nracket,Racket CS: machine code,other,compiled,native,9\nracket-jit,Racket CS: JIT mode,other,adaptive,native,10\nracket-interp,Racket CS: interpreter mode,other,interpreter,native,11\nchez,Chez Scheme: compiled,other,compiled,native,12\npetite,Petite Chez: interpreter,other,interpreter,native,13\nchibi,Chibi: interpreter,other,interpreter,native,14\nguile,Guile: compiled (-O3),other,adaptive,native,15\nguile-interp,Guile: interpreter,other,interpreter,native,16\nkawa,Kawa: compiled to JVM bytecode,other,adaptive,JVM,17\nhoot,Hoot: compiled to WebAssembly,other,compiled,V8,18\nbiwascheme,BiwaScheme: interpreter,other,interpreter,V8,19\nlips,LIPS: interpreter,other,interpreter,V8,20\nplain-js,Plain JavaScript,other,compiled,V8,21\n","setup":[{"key":"measured","value":"2026-11-29 to 2026-11-30"},{"key":"machine","value":"Apple M1 Pro, 10 cores, 16 GB, Darwin 25.6.0"},{"key":"host","value":"Node v24.11.1"},{"key":"suite","value":"ecraven/r7rs-benchmarks, 51 programs, and Scheme-JS's compiler as one more (full profile), the manifest's sizes"},{"key":"runs","value":"6413"},{"key":"method","value":"Each cell is the median of up to five runs, each calibrated to take about a second, the columns taking turns"},{"key":"conditions","value":"One machine, at a one-minute load average of 2.5 as the median run finished, 3.1 or less for nine runs in ten; 3 programs were measured again, the later cells replacing the earlier"},{"key":"commits","value":"scheme-js aa9511b; main 00e8359"}]};
+    const blanks = (rows) => Object.assign(
+      rows.map((r) => Object.fromEntries(Object.entries(r).map(([k, v]) => [k, v === '' ? null : v]))),
+      { columns: rows.columns });
+    const datasets = {
+      times: blanks(d3.csvParse(RAW.times)), outcomes: blanks(d3.csvParse(RAW.outcomes)),
+      columns: blanks(d3.csvParse(RAW.columns)), setup: RAW.setup
+    };
+    const calcs = {};
+    const memo = {};
+    const drawings = [];
+    let params = { cls: 'call' };
+    const redraw = () => drawings.forEach((fn) => fn());
+    window.dash = {
+      colors: [1, 2, 3, 4, 5, 6, 7, 8].map((i) => `var(--series-${i})`),
+      calc(id, spec) { calcs[id] = spec; },
+      data(id) {
+        if (datasets[id]) return { status: 'ok', data: datasets[id], columns: datasets[id].columns, meta: [] };
+        if (!calcs[id]) return { status: 'missing', data: [], meta: [] };
+        if (!(id in memo)) memo[id] = calcs[id].fn(...calcs[id].inputs.map((input) => dash.data(input).data));
+        return { status: 'ok', data: memo[id], meta: [] };
+      },
+      onData(fn) { drawings.push(fn); fn(); },
+      params() { return params; },
+      setParams(next) { params = { ...params, ...next }; redraw(); },
+      resetParams() { params = { cls: 'call' }; redraw(); },
+      setLink(name) { if (name) history.replaceState(null, '', `#${name}`); },
+      refresh() {}
+    };
+    window.addEventListener('resize', redraw);
+  })();
+</script>
+</head>
+<body>
+<div id="dash-root">
+<style>
+  /* A finding read top to bottom: a takeaway, then one card per question, then every program. */
+  .sx { display: flex; flex-direction: column; gap: var(--cds-gap-lg); font-family: var(--font-anthropic-sans); color: var(--color-fg); }
+  .sx-head { display: flex; flex-direction: column; gap: var(--cds-gap-sm); }
+  .sx-title { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; text-wrap: balance; }
+  .sx-take { font-size: var(--cds-font-size-body); margin: 0; max-width: 72ch; line-height: 1.5; }
+  .sx-take b, .sx-num { font-weight: 600; font-variant-numeric: tabular-nums; }
+  .sx-setup { display: flex; flex-wrap: wrap; gap: var(--cds-gap-xs) var(--cds-gap-md); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: 0; padding: 0; list-style: none; }
+  .sx-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 30rem), 1fr)); gap: var(--cds-gap-md); }
+  .sx-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); display: flex; flex-direction: column; gap: var(--cds-gap-sm); min-width: 0; position: relative; }
+  .sx-card h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0; text-wrap: balance; }
+  .sx-note { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: 0; line-height: 1.45; max-width: 80ch; }
+  .sx-chips { display: flex; flex-wrap: wrap; gap: var(--cds-gap-xs); }
+  .sx-chip { font: inherit; font-size: var(--cds-font-size-caption); padding: var(--cds-pad-xs) var(--cds-pad-sm); border-radius: 999px; border: 1px solid var(--color-border-line); background: transparent; color: var(--color-fg); cursor: pointer; }
+  .sx-chip[aria-pressed="true"] { background: var(--color-fg); color: var(--color-bg); border-color: var(--color-fg); }
+  .sx-chip:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px; }
+  .sx-chart { width: 100%; min-height: 220px; }
+  .sx-chart svg { display: block; overflow: visible; }
+  .sx-chart text { fill: var(--color-fg-muted); font-size: var(--cds-font-size-caption); font-family: var(--font-anthropic-sans); }
+  .sx-chart .sx-strong { fill: var(--color-fg); }
+  .sx-chart .sx-halo { paint-order: stroke; stroke: var(--color-panel); stroke-width: 4px; stroke-linejoin: round; }
+  .sx-legend { display: flex; flex-wrap: wrap; gap: var(--cds-gap-xs) var(--cds-gap-md); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+  .sx-legend span { display: inline-flex; align-items: center; gap: var(--cds-gap-xs); }
+  .sx-swatch { width: .75rem; height: .75rem; border-radius: 3px; display: inline-block; }
+  .sx-tip { position: absolute; z-index: 5; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); border-radius: var(--cds-radius); box-shadow: var(--cds-shadow-popover); padding: var(--cds-pad-xs) var(--cds-pad-sm); font-size: var(--cds-font-size-caption); pointer-events: none; max-width: 22rem; line-height: 1.4; }
+  .sx-tip .sx-tip-head { color: var(--cds-text-secondary); }
+  .sx-table-wrap { overflow: auto; max-height: 34rem; border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); }
+  .sx-table { border-collapse: separate; border-spacing: 0; font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; width: max-content; min-width: 100%; }
+  .sx-table th, .sx-table td { padding: 3px 6px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--color-border-line); }
+  .sx-table th { position: sticky; top: 0; background: var(--color-panel); font-weight: var(--cds-font-weight-medium); z-index: 2; vertical-align: bottom; }
+  .sx-table th:first-child, .sx-table td:first-child { position: sticky; left: 0; text-align: left; background: var(--color-panel); z-index: 1; }
+  .sx-table th:first-child { z-index: 3; }
+  .sx-table td:nth-child(2), .sx-table th:nth-child(2) { text-align: left; color: var(--color-fg-muted); }
+  .sx-table th.sx-ours { color: var(--color-fg); }
+  .sx-table td.sx-none { color: var(--color-fg-muted); }
+  .sx-small { width: 100%; border-collapse: collapse; font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
+  .sx-small th, .sx-small td { text-align: right; padding: 4px 6px; border-bottom: 1px solid var(--color-border-line); }
+  .sx-small th:first-child, .sx-small td:first-child, .sx-small th:nth-child(2), .sx-small td:nth-child(2) { text-align: left; }
+  .sx-small th { font-weight: var(--cds-font-weight-medium); }
+  .sx-small td.sx-empty { text-align: left; color: var(--color-fg-muted); }
+  .sx-list { margin: 0; padding-left: 1.1rem; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); line-height: 1.5; display: flex; flex-direction: column; gap: 2px; max-width: 80ch; }
+  [data-dash-source-state=empty] { color: transparent; }
+  [data-dash-source-state=refreshing] { opacity: .5; transition: opacity var(--cds-dur-slow); }
+</style>
+
+<div class="sx">
+  <header class="sx-head" id="top">
+    <h1 class="sx-title">Scheme-JS benchmark stocktake</h1>
+    <p class="sx-take" id="takeaway">
+      Built ahead of time, Scheme-JS runs
+      <b data-source="headline" data-field="mainToAheadMin" data-row="0">—</b>× to
+      <b data-source="headline" data-field="mainToAheadMax" data-row="0">—</b>× faster than <code>main</code>'s
+      interpreter, class by class, and is faster than Gambit compiled to JavaScript in
+      <b data-source="headline" data-field="beatsGambitJs" data-row="0">—</b> of
+      <b data-source="headline" data-field="classes" data-row="0">—</b> workload classes.
+      <span id="takeaway-tier">The compiler tier, what a program gets by default, still takes at least half as
+      long again as compiling everything up front on
+      <b data-source="headline" data-field="tierLagging" data-row="0">—</b> <span id="takeaway-tier-noun">programs</span>.</span>
+    </p>
+    <ul class="sx-setup">
+      <li><span data-source="setup" data-field="value" data-where="key=measured">—</span></li>
+      <li><span data-source="setup" data-field="value" data-where="key=machine">—</span></li>
+      <li><span data-source="setup" data-field="value" data-where="key=host">—</span></li>
+      <li><span data-source="setup" data-field="value" data-where="key=suite">—</span></li>
+      <li><span data-source="setup" data-field="value" data-where="key=runs">—</span> runs recorded</li>
+    </ul>
+  </header>
+
+  <section class="sx-card" id="standing">
+    <h2>Where each Scheme stands</h2>
+    <p class="sx-note">Time per iteration against Scheme-JS built ahead of time (1×), for one workload class at a time: a bar to the left is faster than ours, to the right slower. Each is the geometric mean over the class's programs both ran, how many in parentheses. Classes are never averaged together.</p>
+    <div class="sx-chips" id="class-chips" role="group" aria-label="Workload class" data-source="times"></div>
+    <div class="sx-chart dash-skeleton" id="standing-chart" data-source="standing columns" style="min-height: 460px"></div>
+    <div class="sx-legend" id="standing-legend" data-source="columns"></div>
+  </section>
+
+  <div class="sx-grid">
+    <section class="sx-card" id="progression">
+      <h2>How far Scheme-JS has come</h2>
+      <p class="sx-note">How many times faster each configuration is than <code>main</code>'s interpreter, from before the compiler, by class: nothing compiled, the system compiled with the program interpreted, the compiler tier, everything compiled up front, built ahead of time.</p>
+      <div class="sx-chart dash-skeleton" id="progression-chart" data-source="progression" style="min-height: 320px"></div>
+    </section>
+
+    <section class="sx-card" id="tier-gap">
+      <h2>Where the tier lags compiling up front</h2>
+      <p class="sx-note">The programs on which the compiler tier, as <code>node repl.js</code> runs a program, takes at least half as long again per iteration as with every definition compiled before the clock starts.</p>
+      <table class="sx-small" data-source="tier_gap" data-row-key="program">
+        <thead><tr>
+          <th data-field="program">Program</th><th data-field="class">Class</th>
+          <th data-field="tier">Tier, ms</th><th data-field="upfront">Up front, ms</th><th data-field="ratio">Ratio</th>
+        </tr></thead>
+        <tbody id="tier-gap-body"></tbody>
+      </table>
+    </section>
+  </div>
+
+  <section class="sx-card" id="programs">
+    <h2>Every program</h2>
+    <p class="sx-note">Milliseconds per iteration, the median of each cell's runs. Shading compares each time with Scheme-JS built ahead of time in the same row: warm where it is slower, cool where it is faster, stronger the further off. A dash is a program that did not run there; hover it for why.</p>
+    <div class="sx-legend" id="programs-legend">
+      <span><i class="sx-swatch" id="swatch-faster"></i>faster than ours built ahead of time</span>
+      <span><i class="sx-swatch" id="swatch-slower"></i>slower</span>
+    </div>
+    <div class="sx-table-wrap" id="programs-wrap">
+      <table class="sx-table" id="programs-table" data-source="times" data-row-key="program">
+        <thead><tr id="programs-head"></tr></thead>
+        <tbody id="programs-body"></tbody>
+      </table>
+    </div>
+    <div class="sx-tip" id="programs-tip" data-source="outcomes" hidden></div>
+  </section>
+
+  <div class="sx-grid">
+    <section class="sx-card" id="coverage">
+      <h2>What ran</h2>
+      <p class="sx-note">For each column, how many of the programs it was given ran and answered correctly, answered wrongly, failed, ran past the three-minute budget, or could not be built.</p>
+      <div class="sx-chart dash-skeleton" id="coverage-chart" data-source="coverage" style="min-height: 440px"></div>
+      <div class="sx-legend" id="coverage-legend"></div>
+    </section>
+
+    <section class="sx-card" id="method">
+      <h2>How it was measured</h2>
+      <p class="sx-note"><span data-source="setup" data-field="value" data-where="key=method">—</span>. Each column was calibrated to its own repetition count and timed inside the program with R7RS <code>current-jiffy</code>, as the suite's authors time every Scheme.</p>
+      <ul class="sx-list">
+        <li><span data-source="setup" data-field="value" data-where="key=conditions">—</span>.</li>
+        <li>Every Scheme ran the same programs at the same sizes, the suite manifest's, smaller than upstream's for some programs.</li>
+        <li>The compiler tier's times include its compiling, spread over each run's iterations.</li>
+        <li>Chez and Petite Chez ran on upstream's Petite Chez wrapper, since Chez has no R7RS libraries; BiwaScheme and LIPS on preludes written for this comparison, their input given as data; Kawa on one that only names it, with <code>--full-tailcalls</code> for R7RS's proper tail calls.</li>
+        <li>Gambit, Racket, Chibi and Guile ran with upstream's own preludes and commands.</li>
+        <li id="caveat-sjscompiler" hidden><code>sjscompiler</code> is Scheme-JS's own compiler, compiling its lowering pass to JavaScript, made from the compiler's source. Each Scheme gave it the procedures of SRFI 1, 151 and 152 it calls from its own libraries where they work, and otherwise from Scheme-JS's portable ones.</li>
+        <li>Every run, the calibrating ones too, is kept in the repository under <code>benchmarks/results/</code>, with the commits <span data-source="setup" data-field="value" data-where="key=commits">—</span>.</li>
+      </ul>
+    </section>
+  </div>
+</div>
+
+<script>
+  // Calculations, each from the datasets as they are: times arrive as text, a blank where no time.
+  dash.calc('standing', {
+    title: 'Time against ours built ahead of time',
+    description: 'Per class and column, the geometric mean over the programs both ran of the column’s time per iteration over Scheme-JS built ahead of time.',
+    inputs: ['times', 'columns'],
+    fn: (times, columns) => {
+      // A blank cell, a program that did not run there, is no time.
+      const time = (v) => (v === '' || v === null || v === undefined ? null : Number(v));
+      const rows = [];
+      for (const cls of [...new Set(times.map((t) => t.class))]) {
+        for (const c of columns) {
+          const ratios = times
+            .filter((t) => t.class === cls && time(t[c.column]) > 0 && time(t['sjs-ahead']) > 0)
+            .map((t) => time(t[c.column]) / time(t['sjs-ahead']));
+          if (ratios.length === 0) continue;
+          const ratio = Math.exp(ratios.reduce((sum, r) => sum + Math.log(r), 0) / ratios.length);
+          rows.push({ class: cls, column: c.column, ratio, programs: ratios.length });
+        }
+      }
+      return rows;
+    }
+  });
+
+  dash.calc('progression', {
+    title: 'Faster than main’s interpreter',
+    description: 'Per class and configuration of ours, the geometric mean over the programs both ran of main’s interpreter’s time over the configuration’s.',
+    inputs: ['times'],
+    fn: (times) => {
+      const time = (v) => (v === '' || v === null || v === undefined ? null : Number(v));
+      const ours = ['sjs-main', 'sjs-pure', 'sjs-interp', 'sjs-tier', 'sjs-upfront', 'sjs-ahead'];
+      const rows = [];
+      for (const cls of [...new Set(times.map((t) => t.class))]) {
+        for (const column of ours) {
+          const ratios = times
+            .filter((t) => t.class === cls && time(t[column]) > 0 && time(t['sjs-main']) > 0)
+            .map((t) => time(t['sjs-main']) / time(t[column]));
+          if (ratios.length === 0) continue;
+          const speedup = Math.exp(ratios.reduce((sum, r) => sum + Math.log(r), 0) / ratios.length);
+          rows.push({ class: cls, column, speedup, programs: ratios.length });
+        }
+      }
+      return rows;
+    }
+  });
+
+  dash.calc('tier_gap', {
+    title: 'Tier against compiling up front',
+    description: 'The programs whose time per iteration under the compiler tier is at least one and a half times their time compiled up front.',
+    inputs: ['times'],
+    fn: (times) => times
+      .filter((t) => Number(t['sjs-tier']) > 0 && Number(t['sjs-upfront']) > 0)
+      .map((t) => ({ program: t.program, class: t.class, tier: Number(t['sjs-tier']),
+        upfront: Number(t['sjs-upfront']), ratio: Number(t['sjs-tier']) / Number(t['sjs-upfront']) }))
+      .filter((r) => r.ratio >= 1.5)
+      .sort((a, b) => b.ratio - a.ratio)
+  });
+
+  dash.calc('coverage', {
+    title: 'What ran, by column',
+    description: 'For each column, how many programs had each outcome.',
+    inputs: ['outcomes'],
+    fn: (outcomes) => {
+      const byColumn = new Map();
+      for (const o of outcomes) {
+        const row = byColumn.get(o.column) ?? { column: o.column, ran: 0, 'wrong answer': 0, failed: 0, 'over budget': 0, 'no build': 0 };
+        row[o.status] += 1;
+        byColumn.set(o.column, row);
+      }
+      return [...byColumn.values()];
+    }
+  });
+
+  dash.calc('headline', {
+    title: 'The takeaway’s figures',
+    description: 'From the two calculations above: the least and greatest class speedup of ours built ahead of time over main’s interpreter; in how many classes Gambit compiled to JavaScript is slower than ours; how many programs the tier lags on.',
+    inputs: ['progression', 'standing', 'tier_gap'],
+    fn: (progression, standing, tier_gap) => {
+      const ahead = progression.filter((r) => r.column === 'sjs-ahead').map((r) => r.speedup);
+      const gambit = standing.filter((r) => r.column === 'gambit-js');
+      return [{
+        mainToAheadMin: ahead.length ? Math.min(...ahead) : null, mainToAheadMax: ahead.length ? Math.max(...ahead) : null,
+        beatsGambitJs: gambit.filter((r) => r.ratio > 1).length, classes: gambit.length,
+        tierLagging: tier_gap.length
+      }];
+    }
+  });
+</script>
+
+<script>
+  // Shared helpers, on window for the scripts below.
+  window.sxFormat = (x) => (x >= 100 ? d3.format(',.0f')(x) : x >= 10 ? d3.format('.1f')(x) : x >= 1 ? d3.format('.2f')(x) : d3.format('.2~g')(x));
+  window.sxShort = {
+    'sjs-main': 'main', 'sjs-pure': 'pure', 'sjs-interp': 'interp', 'sjs-tier': 'tier', 'sjs-upfront': 'up front',
+    'sjs-ahead': 'ahead', 'gambit-gsi': 'gsi', 'gambit-js': 'Gambit JS', 'gambit-c': 'Gambit C', 'racket': 'Racket',
+    'racket-jit': 'Racket JIT', 'racket-interp': 'Racket int.', 'chez': 'Chez', 'petite': 'Petite', 'chibi': 'Chibi',
+    'guile': 'Guile', 'guile-interp': 'Guile int.', 'kawa': 'Kawa', 'hoot': 'Hoot', 'biwascheme': 'BiwaScheme', 'lips': 'LIPS',
+    'plain-js': 'plain JS'
+  };
+  // Each Scheme on JavaScript on each engine: its short name and the engine's.
+  for (const [engine, host] of [['node', 'V8'], ['sm', 'SM'], ['jsc', 'JSC']]) {
+    for (const family of ['sjs-interp', 'sjs-tier', 'sjs-ahead', 'gambit-js', 'hoot', 'biwascheme', 'lips', 'plain-js']) {
+      window.sxShort[`${family}-${engine}`] = `${window.sxShort[family]} ${host}`;
+    }
+  }
+  window.sxTip = (tip, box, event, html) => {
+    tip.replaceChildren(...html);
+    tip.hidden = false;
+    const r = box.getBoundingClientRect();
+    let x = event.clientX - r.left + 14;
+    let y = event.clientY - r.top + 14;
+    const w = tip.offsetWidth;
+    if (x + w > box.clientWidth) x = Math.max(0, event.clientX - r.left - w - 14);
+    tip.style.left = `${x}px`;
+    tip.style.top = `${y}px`;
+  };
+  window.sxLine = (cls, text) => {
+    const el = document.createElement('div');
+    if (cls) el.className = cls;
+    el.textContent = text;
+    return el;
+  };
+</script>
+
+<script>
+  // Takeaway figures.
+  dash.onData(() => {
+    const h = dash.data('headline');
+    const row = h.status === 'ok' ? h.data[0] : null;
+    for (const el of document.querySelectorAll('#takeaway [data-source="headline"]')) {
+      const v = row ? row[el.dataset.field] : null;
+      el.textContent = v === null || v === undefined ? '—'
+        : el.dataset.field.startsWith('mainTo') ? sxFormat(v) : String(v);
+    }
+    // The tier's sentence says what this run found, the case of none included.
+    const lagging = row ? row.tierLagging : null;
+    const tier = document.getElementById('takeaway-tier');
+    if (lagging === 0) {
+      tier.textContent = 'The compiler tier, what a program gets by default, is within half as long again as '
+        + 'compiling everything up front on every program both ran.';
+    } else {
+      document.getElementById('takeaway-tier-noun').textContent = lagging === 1 ? 'program' : 'programs';
+    }
+    // What sjscompiler is, said only where it ran.
+    const times = dash.data('times');
+    document.getElementById('caveat-sjscompiler').hidden =
+      !(times.status === 'ok' && times.data.some((r) => r.program === 'sjscompiler'));
+    const s = dash.data('setup');
+    for (const el of document.querySelectorAll('[data-source="setup"]')) {
+      const key = el.dataset.where.split('=')[1];
+      const found = s.status === 'ok' ? s.data.find((r) => r.key === key) : null;
+      el.textContent = found ? found.value : '—';
+    }
+  });
+</script>
+
+<script>
+  // Drawing helpers shared by the charts: each chart draws from its box's own width, and draws
+  // again when that width changes or the page's font arrives, since its layout is measured text.
+  window.sxWhenSized = (el, draw) => {
+    let last = 0;
+    const run = () => {
+      const w = el.clientWidth;
+      if (w > 0) { last = w; draw(w); }
+    };
+    new ResizeObserver(() => { if (el.clientWidth > 0 && el.clientWidth !== last) run(); }).observe(el);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(run);
+    return run;
+  };
+  // The widths of some texts as the chart's text style draws them.
+  window.sxMeasure = (svg, texts, cls) => {
+    const g = svg.append('g').attr('visibility', 'hidden');
+    const widths = texts.map((t) => {
+      const n = g.append('text').attr('class', cls ?? null).text(t).node();
+      return n.getComputedTextLength() || t.length * 7;
+    });
+    g.remove();
+    return widths;
+  };
+  // Of some ticks, those whose labels do not meet their neighbours'.
+  window.sxSpaced = (ticks, at, widths, gap = 10) => {
+    const kept = [];
+    let edge = -Infinity;
+    ticks.forEach((t, i) => {
+      const left = at(t) - widths[i] / 2;
+      if (left >= edge + gap) { kept.push(t); edge = at(t) + widths[i] / 2; }
+    });
+    return kept;
+  };
+</script>
+
+<script>
+  // Where each Scheme stands: one class at a time, every column against ours built ahead of time.
+  (() => {
+    const el = document.getElementById('standing-chart');
+    const chips = document.getElementById('class-chips');
+    const legend = document.getElementById('standing-legend');
+    const tip = document.createElement('div');
+    tip.className = 'sx-tip';
+    tip.hidden = true;
+    el.parentElement.appendChild(tip);
+
+    const key = (color, text) => {
+      const s = document.createElement('span');
+      const i = document.createElement('i');
+      i.className = 'sx-swatch';
+      i.style.background = color;
+      s.append(i, text);
+      return s;
+    };
+    legend.replaceChildren(key(dash.colors[0], 'Scheme-JS'), key('var(--cds-chart-muted)', 'other Schemes and plain JavaScript'));
+
+    const draw = (width) => {
+      const standing = dash.data('standing');
+      const columns = dash.data('columns');
+      const cls = dash.params().cls ?? 'call';
+      el.replaceChildren();
+      if (standing.status !== 'ok' || columns.status !== 'ok') return;
+      el.classList.remove('dash-skeleton');
+      const label = new Map(columns.data.map((c) => [c.column, c.label]));
+      const rows = standing.data.filter((r) => r.class === cls).sort((a, b) => a.ratio - b.ratio);
+      if (rows.length === 0) return;
+      const svg = d3.create('svg').attr('width', '100%');
+      el.appendChild(svg.node());
+      const names = rows.map((d) => label.get(d.column) ?? d.column);
+      const values = rows.map((d) => `${sxFormat(d.ratio)}× (${d.programs})`);
+      const nameW = d3.max(sxMeasure(svg, names, 'sx-strong'));
+      const valueW = d3.max(sxMeasure(svg, values));
+      // Names beside their bars where there is room for both, above them where there is not.
+      const beside = nameW + 12 <= width * 0.4;
+      const left = beside ? nameW + 12 : 0;
+      const right = valueW + 8;
+      const barH = 14;
+      const rowH = beside ? 22 : 36;
+      const top = 22;
+      const height = top + rows.length * rowH + 4;
+      svg.attr('viewBox', `0 0 ${width} ${height}`).attr('height', height).style('height', `${height}px`);
+      const lo = Math.min(d3.min(rows, (d) => d.ratio), 1) / 1.4;
+      const hi = Math.max(d3.max(rows, (d) => d.ratio), 1) * 1.4;
+      const x = d3.scaleLog([lo, hi], [left + 4, width - right]);
+      const decades = d3.range(Math.ceil(Math.log10(lo)), Math.floor(Math.log10(hi)) + 1).map((e) => 10 ** e);
+      const tickText = (t) => `${d3.format('~g')(t)}×`;
+      const ticks = sxSpaced(decades, x, sxMeasure(svg, decades.map(tickText)));
+      svg.append('g').selectAll('line').data(decades).join('line')
+        .attr('x1', (t) => x(t)).attr('x2', (t) => x(t)).attr('y1', top - 6).attr('y2', height)
+        .attr('stroke', 'var(--cds-chart-grid)');
+      svg.append('g').selectAll('text').data(ticks).join('text')
+        .attr('x', (t) => x(t)).attr('y', top - 10).attr('text-anchor', 'middle').text(tickText);
+      svg.append('line').attr('x1', x(1)).attr('x2', x(1)).attr('y1', top - 6).attr('y2', height)
+        .attr('stroke', 'var(--cds-chart-reference)').attr('stroke-dasharray', '3 3');
+      const barY = (i) => top + i * rowH + (beside ? (rowH - barH) / 2 : rowH - barH - 3);
+      svg.append('g').selectAll('text').data(rows).join('text')
+        .attr('class', (d) => `${d.column.startsWith('sjs-') ? 'sx-strong' : ''}${beside ? '' : ' sx-halo'}`.trim() || null)
+        .attr('x', beside ? left - 8 : 0).attr('text-anchor', beside ? 'end' : 'start')
+        .attr('y', (d, i) => (beside ? barY(i) + barH / 2 + 4 : top + i * rowH + 12))
+        .text((d, i) => names[i]);
+      svg.append('g').selectAll('rect').data(rows).join('rect')
+        .attr('x', (d) => Math.min(x(d.ratio), x(1)))
+        .attr('width', (d) => Math.max(2, Math.abs(x(d.ratio) - x(1))))
+        .attr('y', (d, i) => barY(i)).attr('height', barH).attr('rx', 4)
+        .attr('fill', (d) => (d.column.startsWith('sjs-') ? dash.colors[0] : 'var(--cds-chart-muted)'))
+        .on('mousemove', (event, d) => sxTip(tip, el.parentElement, event, [
+          sxLine('sx-tip-head', `${label.get(d.column) ?? d.column} · ${cls}`),
+          sxLine(null, `${sxFormat(d.ratio)}× ours built ahead of time, over ${d.programs} program${d.programs === 1 ? '' : 's'}`)]))
+        .on('mouseleave', () => { tip.hidden = true; });
+      svg.append('g').selectAll('text').data(rows).join('text')
+        .attr('x', (d) => Math.max(x(d.ratio), x(1)) + 6).attr('y', (d, i) => barY(i) + barH / 2 + 4)
+        .text((d, i) => values[i]);
+    };
+    const run = sxWhenSized(el, draw);
+
+    dash.onData(() => {
+      const times = dash.data('times');
+      const cls = dash.params().cls ?? 'call';
+      const classes = times.status === 'ok' ? [...new Set(times.data.map((t) => t.class))] : [];
+      chips.replaceChildren(...classes.map((c) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'sx-chip';
+        b.textContent = c;
+        b.setAttribute('aria-pressed', String(c === cls));
+        b.addEventListener('click', () => dash.setParams({ cls: c }));
+        return b;
+      }));
+      run();
+    });
+  })();
+</script>
+
+<script>
+  // How far Scheme-JS has come: speedup over main's interpreter, a line per class.
+  (() => {
+    const el = document.getElementById('progression-chart');
+    const order = ['sjs-main', 'sjs-pure', 'sjs-interp', 'sjs-tier', 'sjs-upfront', 'sjs-ahead'];
+    const names = { 'sjs-main': 'main', 'sjs-pure': 'nothing compiled', 'sjs-interp': 'interpreted', 'sjs-tier': 'tier', 'sjs-upfront': 'up front', 'sjs-ahead': 'ahead of time' };
+    const tip = document.createElement('div');
+    tip.className = 'sx-tip';
+    tip.hidden = true;
+    el.parentElement.appendChild(tip);
+
+    const draw = (width) => {
+      const p = dash.data('progression');
+      el.replaceChildren();
+      if (p.status !== 'ok') return;
+      el.classList.remove('dash-skeleton');
+      const classes = [...new Set(p.data.map((r) => r.class))];
+      const series = classes.map((cls, i) => ({
+        cls, color: dash.colors[i % dash.colors.length],
+        points: order.map((c) => p.data.find((r) => r.class === cls && r.column === c)).filter(Boolean)
+      }));
+      const svg = d3.create('svg').attr('width', '100%');
+      el.appendChild(svg.node());
+      const endText = (s) => `${s.cls} ${sxFormat(s.points[s.points.length - 1].speedup)}×`;
+      const endW = d3.max(sxMeasure(svg, series.map(endText)));
+      const all = p.data.map((r) => r.speedup);
+      const yDomain = [Math.min(d3.min(all), 1) / 1.5, d3.max(all) * 1.5];
+      const yTicks = d3.range(Math.ceil(Math.log10(yDomain[0])), Math.floor(Math.log10(yDomain[1])) + 1).map((e) => 10 ** e);
+      const yText = (t) => `${d3.format('~g')(t)}×`;
+      const left = d3.max(sxMeasure(svg, yTicks.map(yText))) + 10;
+      // The configurations' names in full where they fit, shortened where they do not, and on two
+      // staggered rows where even those would meet.
+      const x = d3.scalePoint(order, [left + 10, width - endW - 18]);
+      const fits = (texts) => {
+        const w = sxMeasure(svg, texts);
+        return w.every((wi, i) => i === 0 || (w[i - 1] + wi) / 2 + 8 <= x.step());
+      };
+      const full = order.map((c) => names[c]);
+      const short = order.map((c) => sxShort[c]);
+      const xTexts = fits(full) ? full : short;
+      const stagger = !fits(xTexts);
+      const bottom = stagger ? 36 : 22;
+      const height = 300;
+      svg.attr('viewBox', `0 0 ${width} ${height}`).attr('height', height).style('height', `${height}px`);
+      const y = d3.scaleLog(yDomain, [height - bottom - 6, 10]);
+      svg.append('g').selectAll('line').data(yTicks).join('line')
+        .attr('x1', left).attr('x2', width - endW - 12).attr('y1', (t) => y(t)).attr('y2', (t) => y(t))
+        .attr('stroke', (t) => (t === 1 ? 'var(--cds-chart-reference)' : 'var(--cds-chart-grid)'));
+      svg.append('g').selectAll('text').data(yTicks).join('text')
+        .attr('x', left - 6).attr('y', (t) => y(t) + 4).attr('text-anchor', 'end').text(yText);
+      svg.append('g').selectAll('text').data(order).join('text')
+        .attr('x', (c) => x(c)).attr('y', (c, i) => height - 6 - (stagger && i % 2 === 0 ? 14 : 0))
+        .attr('text-anchor', 'middle').text((c, i) => xTexts[i]);
+      const line = d3.line().x((d) => x(d.column)).y((d) => y(d.speedup));
+      svg.append('g').selectAll('path').data(series).join('path')
+        .attr('d', (s) => line(s.points)).attr('fill', 'none').attr('stroke', (s) => s.color)
+        .attr('stroke-width', 2).attr('stroke-linecap', 'round').attr('stroke-linejoin', 'round');
+      // End labels, moved apart where they would meet, and kept inside the chart.
+      const placed = series.map((s) => ({ s, y: y(s.points[s.points.length - 1].speedup) + 4 })).sort((a, b) => a.y - b.y);
+      for (let i = 1; i < placed.length; i++) placed[i].y = Math.max(placed[i].y, placed[i - 1].y + 13);
+      const overflow = placed.length ? placed[placed.length - 1].y - (height - bottom) : 0;
+      if (overflow > 0) placed.forEach((pl) => { pl.y -= overflow; });
+      svg.append('g').selectAll('text').data(placed).join('text')
+        .attr('x', width - endW - 6).attr('y', (pl) => pl.y).attr('fill', (pl) => pl.s.color)
+        .text((pl) => endText(pl.s));
+      // Hover a configuration for every class's figure there.
+      svg.append('g').selectAll('rect').data(order).join('rect')
+        .attr('x', (c) => x(c) - x.step() / 2).attr('width', x.step()).attr('y', 0).attr('height', height - bottom)
+        .attr('fill', 'transparent')
+        .on('mousemove', (event, c) => sxTip(tip, el.parentElement, event, [
+          sxLine('sx-tip-head', names[c]),
+          ...series.map((s) => {
+            const pt = s.points.find((d) => d.column === c);
+            return sxLine(null, `${s.cls}: ${pt ? `${sxFormat(pt.speedup)}× (${pt.programs})` : '—'}`);
+          })]))
+        .on('mouseleave', () => { tip.hidden = true; });
+    };
+    const run = sxWhenSized(el, draw);
+    dash.onData(run);
+  })();
+</script>
+
+<script>
+  // Where the tier lags compiling up front.
+  dash.onData(() => {
+    const g = dash.data('tier_gap');
+    const body = document.getElementById('tier-gap-body');
+    body.replaceChildren();
+    if (g.status !== 'ok') return;
+    if (g.data.length === 0) {
+      const td = document.createElement('td');
+      td.colSpan = 5;
+      td.className = 'sx-empty';
+      td.textContent = 'None: on every program both ran, the tier is within half as long again.';
+      body.appendChild(document.createElement('tr')).appendChild(td);
+      return;
+    }
+    for (const r of g.data) {
+      const tr = document.createElement('tr');
+      for (const v of [r.program, r.class, d3.format('.4~r')(r.tier), d3.format('.4~r')(r.upfront), `${d3.format('.2f')(r.ratio)}×`]) {
+        const td = document.createElement('td');
+        td.textContent = v;
+        tr.appendChild(td);
+      }
+      body.appendChild(tr);
+    }
+  });
+</script>
+
+<script>
+  // Every program: times, shaded against ours built ahead of time in the same row.
+  (() => {
+    const head = document.getElementById('programs-head');
+    const body = document.getElementById('programs-body');
+    const wrap = document.getElementById('programs-wrap');
+    const tip = document.getElementById('programs-tip');
+    const card = document.getElementById('programs');
+    const slower = dash.colors[3];
+    const faster = dash.colors[1];
+    document.getElementById('swatch-faster').style.background = `color-mix(in srgb, ${faster} 55%, transparent)`;
+    document.getElementById('swatch-slower').style.background = `color-mix(in srgb, ${slower} 55%, transparent)`;
+    dash.onData(() => {
+      const times = dash.data('times');
+      const columns = dash.data('columns');
+      const outcomes = dash.data('outcomes');
+      head.replaceChildren();
+      body.replaceChildren();
+      if (times.status !== 'ok' || columns.status !== 'ok') return;
+      const cols = columns.data.map((c) => c.column);
+      const label = new Map(columns.data.map((c) => [c.column, c.label]));
+      const why = new Map((outcomes.status === 'ok' ? outcomes.data : []).map((o) => [`${o.program}/${o.column}`, o]));
+      for (const field of ['program', 'class', ...cols]) {
+        const th = document.createElement('th');
+        th.dataset.field = field;
+        th.textContent = field === 'program' ? 'Program' : field === 'class' ? 'Class' : sxShort[field] ?? field;
+        if (field.startsWith('sjs-')) th.className = 'sx-ours';
+        if (label.has(field)) th.title = label.get(field);
+        head.appendChild(th);
+      }
+      for (const t of times.data) {
+        const tr = document.createElement('tr');
+        const missing = (v) => v === '' || v === null || v === undefined;
+        const ours = missing(t['sjs-ahead']) ? null : Number(t['sjs-ahead']);
+        for (const field of ['program', 'class', ...cols]) {
+          const td = document.createElement('td');
+          const raw = t[field];
+          if (field === 'program' || field === 'class') {
+            td.textContent = raw;
+          } else if (missing(raw)) {
+            td.textContent = '—';
+            td.className = 'sx-none';
+            td.dataset.column = field;
+          } else {
+            td.textContent = String(raw);
+            td.dataset.column = field;
+            if (ours !== null) {
+              const r = Number(raw) / ours;
+              const strength = Math.min(Math.abs(Math.log10(r)) / 3, 1);
+              if (Math.abs(Math.log10(r)) > 0.04) {
+                td.style.background = `color-mix(in srgb, ${r > 1 ? slower : faster} ${Math.round(8 + strength * 52)}%, transparent)`;
+              }
+            }
+          }
+          tr.appendChild(td);
+        }
+        body.appendChild(tr);
+      }
+    });
+    wrap.addEventListener('mousemove', (event) => {
+      const td = event.target.closest('td[data-column]');
+      if (!td) { tip.hidden = true; return; }
+      const program = td.parentElement.firstChild.textContent;
+      const column = td.dataset.column;
+      const columns = dash.data('columns');
+      const outcomes = dash.data('outcomes');
+      const name = columns.status === 'ok' ? columns.data.find((c) => c.column === column)?.label ?? column : column;
+      const o = outcomes.status === 'ok' ? outcomes.data.find((r) => r.program === program && r.column === column) : null;
+      const lines = [sxLine('sx-tip-head', `${program} · ${name}`)];
+      if (td.classList.contains('sx-none')) {
+        lines.push(sxLine(null, o ? `${o.status}${o.reason ? `: ${o.reason}` : ''}` : 'not run: no version of this program for it'));
+      } else {
+        lines.push(sxLine(null, `${td.textContent} ms per iteration`));
+        if (o && Number(o.samples) > 0) lines.push(sxLine(null, `median of ${o.samples} run${Number(o.samples) === 1 ? '' : 's'}${Number(o.spread) > 0 ? `, spread ${d3.format('.2f')(Number(o.spread))}` : ''}`));
+      }
+      sxTip(tip, card, event, lines);
+    });
+    wrap.addEventListener('mouseleave', () => { tip.hidden = true; });
+  })();
+</script>
+
+<script>
+  // What ran: a stacked bar per column.
+  (() => {
+    const el = document.getElementById('coverage-chart');
+    const legend = document.getElementById('coverage-legend');
+    const kinds = [
+      ['ran', dash.colors[0]], ['wrong answer', 'var(--cds-chart-status-critical)'], ['failed', dash.colors[4]],
+      ['over budget', dash.colors[2]], ['no build', dash.colors[6]]
+    ];
+    legend.replaceChildren(...kinds.map(([k, color]) => {
+      const s = document.createElement('span');
+      const i = document.createElement('i');
+      i.className = 'sx-swatch';
+      i.style.background = color;
+      s.append(i, k);
+      return s;
+    }));
+    const tip = document.createElement('div');
+    tip.className = 'sx-tip';
+    tip.hidden = true;
+    el.parentElement.appendChild(tip);
+    const draw = (width) => {
+      const cov = dash.data('coverage');
+      const columns = dash.data('columns');
+      el.replaceChildren();
+      if (cov.status !== 'ok' || columns.status !== 'ok') return;
+      el.classList.remove('dash-skeleton');
+      const byColumn = new Map(cov.data.map((r) => [r.column, r]));
+      const rows = columns.data.map((c) => ({ c, r: byColumn.get(c.column) })).filter((d) => d.r);
+      const rowH = 20;
+      const height = rows.length * rowH + 8;
+      const svg = d3.create('svg').attr('width', '100%').attr('viewBox', `0 0 ${width} ${height}`).attr('height', height)
+        .style('height', `${height}px`);
+      el.appendChild(svg.node());
+      const names = svg.append('g');
+      names.selectAll('text').data(rows).join('text').text((d) => sxShort[d.c.column] ?? d.c.column)
+        .attr('class', (d) => (d.c.column.startsWith('sjs-') ? 'sx-strong' : null));
+      const nameW = d3.max(names.selectAll('text').nodes(), (n) => n.getComputedTextLength()) ?? 0;
+      const total = d3.max(rows, (d) => kinds.reduce((s, [k]) => s + d.r[k], 0));
+      const x = d3.scaleLinear([0, total], [nameW + 10, width - 34]);
+      names.selectAll('text').attr('x', nameW + 4).attr('y', (d, i) => i * rowH + rowH / 2 + 4).attr('text-anchor', 'end');
+      rows.forEach((d, i) => {
+        let at = 0;
+        for (const [k, color] of kinds) {
+          const n = d.r[k];
+          if (!n) continue;
+          svg.append('rect').attr('x', x(at)).attr('width', Math.max(1, x(at + n) - x(at) - 1))
+            .attr('y', i * rowH + 3).attr('height', rowH - 6).attr('fill', color)
+            .on('mousemove', (event) => sxTip(tip, el.parentElement, event, [
+              sxLine('sx-tip-head', d.c.label), sxLine(null, `${k}: ${n}`)]))
+            .on('mouseleave', () => { tip.hidden = true; });
+          at += n;
+        }
+        svg.append('text').attr('x', x(at) + 4).attr('y', i * rowH + rowH / 2 + 4).text(String(at));
+      });
+    };
+    const run = sxWhenSized(el, draw);
+    dash.onData(run);
+  })();
+</script>
+
+<script>
+  // A link to a section opens it in view.
+  dash.onData(() => {
+    const named = location.hash && document.getElementById(location.hash.slice(1));
+    if (named && !window.sxLinked) { window.sxLinked = true; named.scrollIntoView(); dash.setLink(named.id); }
+  });
+</script>
+
+</div>
+</body>
+</html>

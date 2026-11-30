@@ -605,7 +605,15 @@ had cost `ray` and `simplex` 4-5% under the tier and up front, a box going to th
 166 takes inline; 163 had cost `triangl` 10-12% under the tier and up front and 4% built ahead of
 time, which 167 recovers built ahead of time and not in the process (R187), so 168. The user then
 dropped the comparison on three engines for now, to have the stocktake sooner: the stocktake next,
-and then a new dashboard, the user's request; 168 after, at the user's word.
+and then a new dashboard, the user's request; 168 after, at the user's word. The user has since
+given it: 168 after the stocktake and its dashboard, and then the comparison on three engines.
+
+**2026-11-29, the seventh stocktake** (`docs/r7rs_benchmark_results.md`, *Taking stock, 2026-11-29*).
+Ours compiled 0.97-1.08 times faster by class than on 2026-11-27, the tasks' own measurements again,
+and nothing for a new row: `triangl` 0.94-0.95 in the process and 1.03 faster built ahead of time is
+168's loss, measured by another method. Up front over built ahead of time is within 1.06 in every
+class, `cpstak` 1.03 from 1.35 (160); what is left of the gap is `mbrotZ` 1.15, `diviter` 1.14
+(unsteady) and `equal` 1.13. Next, the dashboard, then 168, then the comparison on three engines.
 
 | # | Task | Depends on | Why here | Evidence |
 |---|---|---|---|---|
