@@ -132,6 +132,66 @@
   (test "and reads back as itself" #\x1F600
     (let ((s (make-string 2 #\a))) (string-set! s 0 #\x1F600) (string-ref s 0))))
 
+(test-group "a range of a changed string"
+
+  ;; A range shorter than half a changed string is read from its characters
+  ;; alone, and a longer one from the whole string, joined again; both are
+  ;; tested, and each must hold the characters as they are now.
+
+  (define (changed text)
+    (let ((s (string-copy text)))
+      (string-set! s 0 (char-upcase (string-ref s 0)))
+      s))
+
+  (test "substring, a short range and a long one" '("Ab" "bcdefg")
+    (list (substring (changed "abcdefgh") 0 2) (substring (changed "abcdefgh") 1 7)))
+  (test "string-copy, a short range and a long one" '("cd" "Abcdefgh")
+    (list (string-copy (changed "abcdefgh") 2 4) (string-copy (changed "abcdefgh"))))
+  (test "string-copy!, from a short range and a long one" '("Ab------" "Abcdefg-")
+    (let ((short (make-string 8 #\-))
+          (long (make-string 8 #\-)))
+      (string-copy! short 0 (changed "abcdefgh") 0 2)
+      (string-copy! long 0 (changed "abcdefgh") 0 7)
+      (list short long)))
+  (test "string-copy! within a changed string, a short range" "AbAbefgh"
+    (let ((s (changed "abcdefgh"))) (string-copy! s 2 s 0 2) s))
+  (test "string->list, a short range and a long one" '((#\A #\b) (#\b #\c #\d #\e #\f))
+    (list (string->list (changed "abcdefgh") 0 2) (string->list (changed "abcdefgh") 1 6)))
+  (test "string->vector, a short range and a long one" '(#(#\A) #(#\A #\b #\c #\d #\e #\f #\g #\h))
+    (list (string->vector (changed "abcdefgh") 0 1) (string->vector (changed "abcdefgh"))))
+  (test "string->utf8, a short range and a long one" '(#u8(65 98) #u8(99 100 101 102 103))
+    (list (string->utf8 (changed "abcdefgh") 0 2) (string->utf8 (changed "abcdefgh") 2 7)))
+
+  (test "each change is seen by the next range, short or long"
+    '("Ab" "Abcdefgh" "Xb" "Xbcdefgh" "XY")
+    (let* ((s (changed "abcdefgh"))
+           (a (substring s 0 2))
+           (b (substring s 0 8)))
+      (string-set! s 0 #\X)
+      (let* ((c (substring s 0 2))
+             (d (substring s 0 8)))
+        (string-set! s 1 #\Y)
+        (list a b c d (substring s 0 2)))))
+
+  ;; parsing.scm's shape: each token's characters written into a buffer much
+  ;; longer than any token, and the token then taken from its start.
+  (test "tokens taken one by one from a buffer" '("one" "three" "two")
+    (let ((buffer (make-string 64 #\space)))
+      (map (lambda (word)
+             (do ((i 0 (+ i 1))) ((= i (string-length word)))
+               (string-set! buffer i (string-ref word i)))
+             (substring buffer 0 (string-length word)))
+           '("one" "three" "two"))))
+
+  (test "a range around a character beyond the Basic Multilingual Plane"
+    '(2 #\x1F600 #t)
+    (let ((s (make-string 4 #\a)))
+      (string-set! s 1 #\x1F600)
+      (let ((short (substring s 1 3)))
+        (list (string-length short)
+              (string-ref short 0)
+              (string=? (substring s 0 5) (string #\a #\x1F600 #\a #\a)))))))
+
 (test-group "a changed string as a table key"
 
   (define (key)

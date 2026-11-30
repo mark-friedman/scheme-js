@@ -44,6 +44,7 @@ export const unitTests = [
     { path: 'unit/record_code_tests.js', fn: 'runRecordCodeTests', needsInterpreter: false },
     { path: 'unit/page_libraries_tests.js', fn: 'runPageLibrariesTests', needsInterpreter: false },
     { path: 'unit/stack_budget_tests.js', fn: 'runStackBudgetTests', needsInterpreter: false },
+    { path: 'unit/string_class_tests.js', fn: 'runStringClassTests', needsInterpreter: false },
 ];
 
 // Functional Tests (all need interpreter)

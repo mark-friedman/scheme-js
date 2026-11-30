@@ -13,7 +13,8 @@
  * that never is -- nearly all of them -- costs one small object and keeps V8's
  * representation of it, which makes `string-append` close to free. The first
  * change splits it into an array of UTF-16 code units, and the string is joined
- * again only when it is next needed whole.
+ * again only when it is next needed whole. A range of it is read as `slice`
+ * says, so that what a range costs follows the range, not the whole string.
  *
  * Literals, the strings `symbol->string` returns, and strings that come from
  * JavaScript stay JavaScript strings, which R7RS allows to be immutable: a
@@ -64,6 +65,29 @@ export class SchemeString {
             this.stale = false;
         }
         return this.text;
+    }
+
+    /**
+     * The characters in a range, as a JavaScript string.
+     *
+     * Changed since it was last joined, the string is joined whole only for a
+     * range of half of it or more, and kept so; a shorter range joins its own
+     * code units alone. Joining the whole for every range made a program that
+     * writes each token into a long buffer and takes it out with `substring`
+     * pay for the whole buffer at every token (`parsing`, in
+     * `benchmarks/r7rs/src/parsing.scm`, 1,024 characters a token); joining
+     * only the range would make a program that copies a changed string whole
+     * again and again join it every time. Either way a range costs at most
+     * twice its length.
+     * @param {number} start - The first position.
+     * @param {number} end - The position after the last.
+     * @returns {string}
+     */
+    slice(start, end) {
+        if (this.stale && 2 * (end - start) < this.units.length) {
+            return this.units.slice(start, end).join('');
+        }
+        return this.toString().slice(start, end);
     }
 
     /**
@@ -148,6 +172,19 @@ export function isString(x) {
  */
 export function stringValue(s) {
     return typeof s === 'string' ? s : s.toString();
+}
+
+/**
+ * The characters in a range of a Scheme string, as a JavaScript string,
+ * without joining all of a changed one for a short range
+ * (`SchemeString.prototype.slice`).
+ * @param {string|SchemeString} s - A Scheme string.
+ * @param {number} start - The first position.
+ * @param {number} end - The position after the last.
+ * @returns {string}
+ */
+export function stringSlice(s, start, end) {
+    return s.slice(start, end);
 }
 
 /**

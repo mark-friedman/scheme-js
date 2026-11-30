@@ -4,7 +4,7 @@
  * Provides vector (array) operations per R7RS §6.8.
  */
 
-import { stringValue, freshString } from './string_class.js';
+import { stringSlice, freshString } from './string_class.js';
 import { Cons, toArray } from '../interpreter/cons.js';
 import {
     assertVector,
@@ -283,7 +283,6 @@ export const vectorPrimitives = {
      */
     'string->vector': (str, start, end) => {
         assertString('string->vector', 1, str);
-        str = stringValue(str);
         let s = start === undefined ? 0 : start;
         let e = end === undefined ? str.length : end;
 
@@ -297,7 +296,7 @@ export const vectorPrimitives = {
             throw new SchemeRangeError('string->vector', 'end', s, str.length, e);
         }
 
-        const substr = str.slice(s, e);
+        const substr = stringSlice(str, s, e);
         const chars = [];
         for (const char of substr) {
             chars.push(new Char(char.codePointAt(0)));

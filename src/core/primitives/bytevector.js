@@ -5,7 +5,7 @@
  * Bytevectors are represented as Uint8Array instances.
  */
 
-import { stringValue, freshString } from './string_class.js';
+import { stringSlice, freshString } from './string_class.js';
 import {
     assertArity,
     assertInteger,
@@ -296,7 +296,6 @@ export const bytevectorPrimitives = {
      */
     'string->utf8': (str, start, end) => {
         assertString('string->utf8', 1, str);
-        str = stringValue(str);
         // Convert BigInt to Number for indexing
         let s = start === undefined ? 0 : (typeof start === 'bigint' ? Number(start) : start);
         let e = end === undefined ? str.length : (typeof end === 'bigint' ? Number(end) : end);
@@ -308,7 +307,7 @@ export const bytevectorPrimitives = {
             throw new SchemeRangeError('string->utf8', 'end', s, str.length, e);
         }
 
-        return UTF8_ENCODER.encode(str.slice(s, e));
+        return UTF8_ENCODER.encode(stringSlice(str, s, e));
     }
 };
 

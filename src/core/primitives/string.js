@@ -16,7 +16,7 @@ import { Values } from '../interpreter/values.js';
 import { parseNumber } from '../interpreter/reader/number_parser.js';
 import { Char } from './char_class.js';
 import { foldString } from './char.js';
-import { SchemeString, stringValue, freshString } from './string_class.js';
+import { SchemeString, stringValue, stringSlice, freshString } from './string_class.js';
 import {
     assertType,
     assertString,
@@ -325,7 +325,7 @@ export const stringPrimitives = {
         assertInteger('substring', 2, start);
         assertInteger('substring', 3, end);
         const [s, e] = validateRange('substring', str, start, end);
-        return freshString(stringValue(str).slice(s, e));
+        return freshString(stringSlice(str, s, e));
     },
 
     /**
@@ -350,7 +350,7 @@ export const stringPrimitives = {
     'string-copy': (str, start, end) => {
         assertString('string-copy', 1, str);
         const [s, e] = validateRange('string-copy', str, start, end);
-        return freshString(stringValue(str).slice(s, e));
+        return freshString(stringSlice(str, s, e));
     },
 
     /**
@@ -392,7 +392,7 @@ export const stringPrimitives = {
         }
         // Read out first, so that copying within one string is not disturbed
         // by the positions it writes.
-        const units = stringValue(from).slice(s, e).split('');
+        const units = stringSlice(from, s, e).split('');
         const target = to.unitsForChange();
         for (let i = 0; i < units.length; i++) target[a + i] = units[i];
         return undefined;
@@ -412,7 +412,7 @@ export const stringPrimitives = {
     'string->list': (str, start, end) => {
         assertString('string->list', 1, str);
         const [s, e] = validateRange('string->list', str, start, end);
-        const chars = Array.from(stringValue(str).slice(s, e));
+        const chars = Array.from(stringSlice(str, s, e));
         // Built from the end, pair by pair: passed to `list` as arguments, a
         // long string's characters would overflow the call stack.
         let result = null;
