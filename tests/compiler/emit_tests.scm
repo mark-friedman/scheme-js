@@ -256,11 +256,40 @@
   (define assigning (source-of '(lambda (x) #f "f" (set count (var x)) (x) #f)))
   (test "through a function made on the first assignment" #t
         (and (string-contains assigning "(S0 ?? A0())(x)") #t))
-  (test "which the unit declares, with what makes it" #t
-        (and (string-contains assigning "let S0 = null; const A0 = () => (S0 = R.globalAssigner(E, \"count\"));") #t))
+  (test "which the unit declares" #t (and (string-contains assigning "let S0 = null;") #t))
+  (test "with what makes it" #t
+        (and (string-contains assigning "const A0 = () => (S0 = R.globalAssigner(E, \"count\"));") #t))
   (test "with no other way of assigning it" #f (and (string-contains assigning "E.set(") #t))
   (test "and a global only read has none" #f
         (and (string-contains (source-of '(lambda () #f "f" (var count) () #f)) "let S0") #t)))
+
+;; A unit's variables the procedure reads -- each global's cell, and the
+;; assigner of one it assigns -- are declared ahead of those it calls only the
+;; first time, the resolvers and what makes each assigner. V8 gives each
+;; captured variable a slot of the unit's context in the order they are
+;; declared, and on ARM64 a slot more than about 29 in takes an instruction
+;; more to read: `triangl`'s cells, behind 163's assigner and its maker, ran
+;; 1.09-1.12 times slower in the process
+;; (benchmarks/results/triangl-context-2026-11-29/).
+(test-group "emit - a unit's cells before its resolvers"
+  (define (source-of ast)
+    (let ((lowered (lower-lambda ast)))
+      (car (generate-unit (lowered-ir lowered) (lowered-globals lowered) (lowered-library-globals lowered) "f" '()))))
+  ;; (lambda (x) (set! count x) (g (h x) (k x)))
+  (define unit
+    (source-of '(lambda (x) #f "f"
+                  (seq ((set count (var x))
+                        (app (var g) ((app (var h) ((var x))) (app (var k) ((var x))))))) (x) #f)))
+  (define (positions needle)
+    (let loop ((from 0) (found '()))
+      (let ((at (string-contains unit needle from)))
+        (if at (loop (+ at 1) (cons at found)) (reverse found)))))
+  (define read-by-the-procedure (append (positions "let C") (positions "let S")))
+  (define called-once (append (positions "const G") (positions "const A")))
+  (test "a cell for each of its four globals" 4 (length (positions "let C")))
+  (test "a resolver for each" 4 (length (positions "const G")))
+  (test "every cell and assigner declared before every resolver and maker" #t
+        (< (apply max read-by-the-procedure) (apply min called-once))))
 
 ;; /**
 ;;  * Lowers a lambda written as analyzed-AST data, for the lifting tests.

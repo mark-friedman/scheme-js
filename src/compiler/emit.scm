@@ -4939,6 +4939,19 @@
 ;;  * expansion guards, the primitive's cell and the primitive
 ;;  * (`generate-unit`).
 ;;  *
+;;  * What the unit's procedures read on every use -- the cells, the
+;;  * assigners, the primitives' cells -- is declared first, and what they
+;;  * call only the first time, the resolvers and what makes each assigner,
+;;  * after all of it. V8 gives each variable an inner function uses a slot of
+;;  * the unit's context, in the order they are declared, and on ARM64 a slot
+;;  * more than about 29 in takes an instruction more to read, its offset put
+;;  * in a register first. Each global declared whole, its resolver and maker
+;;  * beside its cell, put the later cells of a unit that names a dozen
+;;  * globals past that: `triangl`'s `attempt`, two slots further on behind
+;;  * the assigner of the global it assigns and its maker, ran 1.09-1.12
+;;  * times slower in the process, where a unit also begins with the
+;;  * runtime's aliases (benchmarks/results/triangl-context-2026-11-29/).
+;;  *
 ;;  * The assigner is kept by a function of the unit's, as the cell is, and
 ;;  * not by the procedure assigning: written by the procedure itself, on a
 ;;  * branch taken once an iteration, the unit's variable made the rest of
@@ -4950,23 +4963,32 @@
 ;;  * @returns {list} Lines of JavaScript.
 ;;  */
 (define (global-accessors u)
-  (append-map
-    (lambda (g)
-      (let* ((i (global-index u g))
-             (library (assq g (unit-library-globals u)))
-             (literal (js-string (symbol->string (if library (cadr library) g))))
-             (holder (if library (constant u (cddr library)) "E")))
-        (cons (string-append "let C" i " = R.UNRESOLVED; const G" i
-                             " = () => (C" i " = R.globalCell(" holder ", " literal ")).v;"
-                             (if (memq g (unit-assigned u))
-                                 (string-append " let S" i " = null; const A" i " = () => (S" i
-                                                " = R.globalAssigner(" holder ", " literal "));")
-                                 ""))
-              (if (and (memq g (unit-guarded u)) (not (memq g (unit-fixed u))))
-                  (list (string-append "const W" i " = R.primitiveCell(" literal "), P" i
-                                       " = W" i ".primitive;"))
-                  '()))))
-    (unit-globals u)))
+  (define (assigned? g) (memq g (unit-assigned u)))
+  (define (literal g)
+    (let ((library (assq g (unit-library-globals u))))
+      (js-string (symbol->string (if library (cadr library) g)))))
+  (define (holder g)
+    (let ((library (assq g (unit-library-globals u))))
+      (if library (constant u (cddr library)) "E")))
+  (define (read-each-use g)
+    (let ((i (global-index u g)))
+      (cons (string-append "let C" i " = R.UNRESOLVED;"
+                           (if (assigned? g) (string-append " let S" i " = null;") ""))
+            (if (and (memq g (unit-guarded u)) (not (memq g (unit-fixed u))))
+                (list (string-append "const W" i " = R.primitiveCell(" (literal g) "), P" i
+                                     " = W" i ".primitive;"))
+                '()))))
+  (define (called-first-time g)
+    (let ((i (global-index u g))
+          (in (holder g))
+          (name (literal g)))
+      (string-append "const G" i " = () => (C" i " = R.globalCell(" in ", " name ")).v;"
+                     (if (assigned? g)
+                         (string-append " const A" i " = () => (S" i " = R.globalAssigner(" in ", "
+                                        name "));")
+                         ""))))
+  (append (append-map read-each-use (unit-globals u))
+          (map called-first-time (unit-globals u))))
 
 ;; ---------------------------------------------------------------------------
 ;; Resumable forms made when first needed

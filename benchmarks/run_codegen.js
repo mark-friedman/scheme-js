@@ -657,6 +657,42 @@ const GROUPS = [
       ['a vector defined inside, filled by a do loop of 100', '(filled hundred)'],
       ['the same, bound by let, for comparison', '(filled-by-let hundred)']
     ]
+  },
+  {
+    // A unit's variables take slots of its context in the order they are
+    // declared, and on ARM64 a slot more than about 29 in takes an
+    // instruction more to read; since task 169 the cells come before the
+    // resolvers (`global-accessors` in src/compiler/emit.scm), and in the
+    // process a unit begins with the runtime's aliases. Each procedure names
+    // fourteen globals and reads eight of them each call: the first eight it
+    // names, or the last eight, whose cells had their resolvers between them
+    // before 169. A loop that reads a global and calls nothing reads its cell
+    // once, before the loop, so the reads here are a call's.
+    name: 'later cells',
+    about: 'eight of the fourteen globals a procedure names read each call, the last eight beside the first (task 169)',
+    definitions: `
+      (define (one x) 1)
+      (define g1 1)
+      (define g2 1)
+      (define g3 1)
+      (define g4 1)
+      (define g5 1)
+      (define g6 1)
+      (define g7 1)
+      (define g8 1)
+      (define g9 1)
+      (define g10 1)
+      (define g11 1)
+      (define g12 1)
+      (define g13 1)
+      (define g14 1)
+      (define (first-eight x) (if (eq? x 'a) (+ g1 g2 g3 g4 g5 g6 g7 g8) (+ g9 g10 g11 g12 g13 g14)))
+      (define (last-eight x) (if (eq? x 'never) (+ g1 g2 g3 g4 g5 g6) (+ g7 g8 g9 g10 g11 g12 g13 g14)))
+      (define key-a 'a)`,
+    workloads: [
+      ['the last eight of fourteen globals named', '(last-eight key-a)'],
+      ['the first eight, for comparison', '(first-eight key-a)']
+    ]
   }
 ];
 
