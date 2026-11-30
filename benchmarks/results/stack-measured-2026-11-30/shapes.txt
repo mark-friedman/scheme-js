@@ -1,0 +1,18 @@
+# node
+0 parameters, 2 temporaries, a call of none (10 slots): 8867 frames, 88670 slots
+1 parameter, 2 temporaries, a call of one (11 slots): 8866 frames, 97526 slots
+1 parameter, 2 temporaries, a call of four (11 slots): 5641 frames, 62051 slots
+4 parameters, 6 temporaries, a call of four (18 slots): 4773 frames, 85914 slots
+2 parameters, 20 temporaries, a call of two (30 slots): 3650 frames, 109500 slots
+# sm
+0 parameters, 2 temporaries, a call of none (10 slots): 5884 frames, 58840 slots
+1 parameter, 2 temporaries, a call of one (11 slots): 5393 frames, 59323 slots
+1 parameter, 2 temporaries, a call of four (11 slots): 4316 frames, 47476 slots
+4 parameters, 6 temporaries, a call of four (18 slots): 3809 frames, 68562 slots
+2 parameters, 20 temporaries, a call of two (30 slots): 2946 frames, 88380 slots
+# jsc
+0 parameters, 2 temporaries, a call of none (10 slots): 45626 frames, 456260 slots
+1 parameter, 2 temporaries, a call of one (11 slots): 39921 frames, 439131 slots
+1 parameter, 2 temporaries, a call of four (11 slots): 35485 frames, 390335 slots
+4 parameters, 6 temporaries, a call of four (18 slots): 29033 frames, 522594 slots
+2 parameters, 20 temporaries, a call of two (30 slots): 18786 frames, 563580 slots

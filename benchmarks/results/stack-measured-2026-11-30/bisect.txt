@@ -1,0 +1,7 @@
+269e2bb: Running cpstak:18:12:6:3 Error executing <build>: too much recursion 
+33f8432: Running cpstak:18:12:6:3 Error executing <build>: too much recursion 
+9c49795: Running cpstak:18:12:6:3 Elapsed time: 0.052 seconds (0.052) for cpstak:18:12:6:3 +!CSVLINE!+scheme-js-4-ahead,cpstak:18:12:6:3,0.052 
+ee75893: Running cpstak:18:12:6:3 Elapsed time: 0.053 seconds (0.053) for cpstak:18:12:6:3 +!CSVLINE!+scheme-js-4-ahead,cpstak:18:12:6:3,0.053 
+a3b45dd: Running cpstak:18:12:6:3 Elapsed time: 0.056 seconds (0.056) for cpstak:18:12:6:3 +!CSVLINE!+scheme-js-4-ahead,cpstak:18:12:6:3,0.056 
+f5530c3: Running cpstak:18:12:6:3 Error executing <build>: too much recursion 
+8f4eb58: Running cpstak:18:12:6:3 Elapsed time: 0.053 seconds (0.053) for cpstak:18:12:6:3 +!CSVLINE!+scheme-js-4-ahead,cpstak:18:12:6:3,0.053 

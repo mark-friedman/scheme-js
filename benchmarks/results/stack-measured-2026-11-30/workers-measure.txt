@@ -1,0 +1,27 @@
+# node workers.mjs measure chrome
+chrome Chrome/158.0.8127.37
+page: rings: 85608 slots, budget 64206; one function: 87395 slots
+Worker: rings: 43758 slots, budget 32818; one function: 49676 slots
+Worker: rings: 43758 slots, budget 32818; one function: 49676 slots
+Worker: rings: 43758 slots, budget 32818; one function: 49676 slots
+Worker: rings: 43758 slots, budget 32818; one function: 49676 slots
+Worker: rings: 43758 slots, budget 32818; one function: 55550 slots
+
+# JS_FLAGS="--no-maglev --no-turbofan" node workers.mjs measure chrome
+chrome Chrome/158.0.8127.37
+page: rings: 85608 slots, budget 64206; one function: 85608 slots
+Worker: rings: 43758 slots, budget 32818; one function: 43758 slots
+Worker: rings: 43758 slots, budget 32818; one function: 43758 slots
+Worker: rings: 43758 slots, budget 32818; one function: 43758 slots
+Worker: rings: 43758 slots, budget 32818; one function: 43758 slots
+Worker: rings: 43758 slots, budget 32818; one function: 43758 slots
+
+# node workers.mjs measure firefox
+firefox firefox/160.0.1
+page: rings: 87395 slots, budget 65536; one function: 87395 slots
+Worker: rings: 56177 slots, budget 42132; one function: 59477 slots
+Worker: rings: 56177 slots, budget 42132; one function: 59477 slots
+Worker: rings: 56177 slots, budget 42132; one function: 59477 slots
+Worker: rings: 56177 slots, budget 42132; one function: 59477 slots
+Worker: rings: 56177 slots, budget 42132; one function: 59477 slots
+

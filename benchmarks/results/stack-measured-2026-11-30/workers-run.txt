@@ -1,0 +1,27 @@
+# node workers.mjs run <browser> <build> measured[,measured,measured]: cpstak built ahead of time
+# from 4082cdf (a-) and 93244f4 (b-), and (count-up 100000) (deep.scm, as in
+# tests/functional/small_stack_tests.js) built with each tree's repl.js --build
+== chrome a-cpstak
+measured: Error executing a-cpstak.scm: Maximum call stack
+measured: Error executing a-cpstak.scm: Maximum call stack
+measured: Error executing a-cpstak.scm: Maximum call stack
+== chrome a-deep
+measured: Elapsed time:  | Error executing deep.scm: Maxim
+== chrome b-cpstak
+measured: Elapsed time: 0.007 seconds (0.007) for cpstak:18:12:6:1 | +!CSVLINE!+scheme-js-4-ahead,cpstak:18:12:6:1,0.007
+measured: Elapsed time: 0.006 seconds (0.006) for cpstak:18:12:6:1 | +!CSVLINE!+scheme-js-4-ahead,cpstak:18:12:6:1,0.006
+measured: Elapsed time: 0.007 seconds (0.007) for cpstak:18:12:6:1 | +!CSVLINE!+scheme-js-4-ahead,cpstak:18:12:6:1,0.007
+== chrome b-deep
+measured: Elapsed time: 100000
+== firefox a-cpstak
+measured: Error executing a-cpstak.scm: too much recursion
+measured: Error executing a-cpstak.scm: too much recursion
+measured: Error executing a-cpstak.scm: too much recursion
+== firefox a-deep
+measured: Elapsed time: 100000
+== firefox b-cpstak
+measured: Elapsed time: 0.008 seconds (0.008) for cpstak:18:12:6:1 | +!CSVLINE!+scheme-js-4-ahead,cpstak:18:12:6:1,0.008
+measured: Elapsed time: 0.008 seconds (0.009) for cpstak:18:12:6:1 | +!CSVLINE!+scheme-js-4-ahead,cpstak:18:12:6:1,0.008
+measured: Elapsed time: 0.007 seconds (0.007) for cpstak:18:12:6:1 | +!CSVLINE!+scheme-js-4-ahead,cpstak:18:12:6:1,0.007
+== firefox b-deep
+measured: Elapsed time: 100000

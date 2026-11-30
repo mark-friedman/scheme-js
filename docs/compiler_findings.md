@@ -2408,6 +2408,10 @@ interpreted procedure took a second on 20,000 elements and ran out of memory on 
 linked. A change that deepens the interpreter's frame stack is measured with compiled code calling
 interpreted code, since every nested run copies that stack.
 
+*Annotated 2026-11-30:* "half the stack" is superseded by R190. The estimate understates frames
+rather than overstating them, so 65,536 slots was about three quarters of V8's main thread, and more
+than some engines' stacks hold; the limit is now measured on the engine (task 170).
+
 **R76. The capture the tier refuses was believed unreachable until user code compiled. The compiled
 standard library already reaches it.**
 
@@ -4801,3 +4805,37 @@ procedure's reads fall past the edge does not say what they cost it: a change to
 judged by timing programs, and a construct-level group shows nothing. Declaring the cells of a
 unit's guarded primitives, read only when a primitive has been replaced, after those read on every
 use, to bring more within reach, waits for a program that needs it.
+
+---
+
+**R190. The compiled-code stack budget, 65,536 slots of the emitter's estimate, was half of V8's
+stack, the estimate overstating frames, and one size held wherever it mattered: false. The estimate
+understates frames, and 65,536 slots was three quarters of V8's main thread and more than
+SpiderMonkey's shell or a Web Worker's stack in Chrome or Firefox holds.**
+
+R75 set the limit at half the stack, and the budget's comment held that the emitter's estimate of a
+frame (`frame-size` in `emit.scm`: its locals and parameters, and 8) overstates it, so that the
+frames held less. Task 146 kept one size on every engine, since Firefox ran what SpiderMonkey's shell
+could not. Recursions shaped as compiled procedures, run until the engine stops them, say otherwise.
+A frame of one parameter and two temporaries, 11 slots by the estimate, takes about 14 words of V8's
+stack and 24 of SpiderMonkey's; one of four parameters and six temporaries that passes four
+arguments, 18 slots, about 26 and 34. Of the costlier shape, V8's main thread holds 85,914 slots in
+Node and 85,608 in Chrome, a Worker's in Chrome 43,758, SpiderMonkey's shell 56,000 and a Worker's in
+Firefox 56,177. So `cpstak` built ahead of time ran out of the stack at a budget of 74,719 on V8,
+59,674 in SpiderMonkey's shell and between 35,000 and 40,000 in a Chrome Worker. It had run in the
+shell only by 2%: its limit there was 67,069 before task 142, 65,029 after, and 59,674 at task 169.
+In a Chrome Worker it had failed on 2026-11-24 already, and there any compiled recursion a few
+thousand deep fails, `(count-up 100000)` included (`benchmarks/results/stack-measured-2026-11-30/`).
+
+Measuring that is harder than recursing until the engine stops. A function that recurses a few
+thousand deep is optimized partway down, after 400 calls in V8 and about 1,500 in SpiderMonkey,
+concurrently, and its frames then shrink: one function's measure in a Chrome Worker ranged from
+43,700 to 60,600 slots from one Worker to the next, where with optimization turned off it is 43,758,
+and a budget made from the larger figure ran `cpstak` out of stack. A ring of 32 functions, none
+called more than 261 times, measured 43,758 in every Worker, and 56,177 in every Worker in Firefox.
+Each is written out separately, since both engines count a function's calls, and keep its optimized
+code, by its place in the source.
+
+*Consequence:* the budget is measured as the runtime loads: three quarters of the lesser depth of two
+such rings, one narrow and one wide, and at most 65,536 (task 170).
+

@@ -18071,3 +18071,47 @@ unit's closure context (R188), is recovered.
 Tests: Node 10,858 passed, 0 failed, 9 skipped after the rebuild; browser 10,301 passed, 0 failed, 41 skipped,
 the new tests shown. JavaScript under `src/`: none (`npm run audit:languages -- 674285e`: Scheme +39
 -17).
+
+# 170: the compiled stack budget measured on the engine (2026-11-30)
+
+`cpstak` ran out of stack in SpiderMonkey's shell in both compiled columns. Compiled frames had a
+budget of 65,536 slots of the JavaScript stack on every engine before moving to the heap, sized on
+V8's main thread; it is now measured on the engine that runs them
+(`benchmarks/results/stack-measured-2026-11-30/`).
+
+- **Why it failed.** Bisected, the first build to fail in the shell is task 142's, but `cpstak` had
+  run there only by 2%: its limit was 67,069 slots before 142, 65,029 after it and 59,674 at 169.
+  The emitter's estimate of a frame understates it, so 65,536 slots was three quarters of V8's main
+  thread rather than half, as the budget's comment held, and more than SpiderMonkey's shell holds
+  (R190, annotated onto R75).
+- **Wider than the shell.** A Web Worker's stack in Chrome holds half of what V8's main thread
+  does, and in Firefox about two thirds. Built ahead of time, `cpstak` failed in both browsers'
+  Workers, and `(count-up 100000)`, a recursion that is not a tail call, in Chrome's. `cpstak` had
+  failed in a Chrome Worker on 2026-11-24 already. Every other program of the suite stays well inside the
+  shell's stack, but `equal`, 3% inside it.
+- **The measure.** As the runtime loads, `stackCapacity` (`src/core/interpreter/stack_capacity.js`)
+  runs two recursions shaped as compiled procedures, a narrow frame and a wide one passing four
+  arguments, until the engine stops them or they have shown enough, and takes the lesser in slots;
+  `stackBudget` in `unwind.js` gives compiled code three quarters of it, at most 65,536. Each
+  recursion is a ring of 32 functions, written out, so that none is optimized partway down: one
+  function, optimized after a few hundred calls, measured anything from 43,758 to 60,642 slots from
+  one Chrome Worker to the next, where the ring measures 43,758 every time; and each is called a
+  dozen times first, past SpiderMonkey's interpreter that takes no native stack for a call. The
+  budgets: 64,422 on V8 in Node, 64,206 on a page in Chrome, 32,818 in a Chrome Worker, 42,017 in
+  SpiderMonkey's shell, 42,132 in a Firefox Worker, 65,536 on a page in Firefox and in
+  JavaScriptCore's shell. It costs 1.3 ms at load in Node, 1.8-3.5 in the shells.
+- **Timed** A B B A against `4082cdf`, on the eleven programs that recurse deepest or that 146
+  found moving with the budget. On V8 nothing moved; `sjscompiler` took levels of its own, measured
+  again quiet. In SpiderMonkey's shell `cpstak` runs, 3.37 ms built ahead of time and 3.71 under
+  the tier, where on 11-24 it took 17.5 built ahead of time; `dynamic`, whose frames go past the
+  shell's smaller budget, is 1.04-1.06 times slower.
+- **The rings survive rollup**, which drops a parameter whose value is only passed on: each of the
+  wide ring's arguments reaches what the innermost call returns.
+
+Tests: `tests/unit/stack_budget_tests.js`, the budget's bounds, in both environments;
+`tests/functional/small_stack_tests.js`, `cpstak` and a recursion 100,000 deep built ahead of time
+and under the tier on a 500 KB stack, which failed before 170. Node 10,876 passed, 0 failed, 8 skipped; browser 10,305
+passed, 0 failed, 42 skipped, the new test shown. JavaScript under `src/`: 280 lines added and 10
+removed, `unwind.js` and the new `stack_capacity.js`, all of it the save-and-resume protocol: the
+budget at which compiled frames move to the heap, measured by catching the engine's own stack
+overflow, which only JavaScript can do, before any Scheme runs.
