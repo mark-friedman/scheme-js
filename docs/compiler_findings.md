@@ -4751,3 +4751,25 @@ for the process, and for this program's loss it did not.
 
 *Consequence:* a change of code generation found by editing a build is timed in the process as
 well before it is taken to explain a loss there; what is left in the process is task 168.
+
+**R188. What task 163 cost `triangl` in the process was V8's one record of the assigner, made by one
+closure literal for every global the process assigns: false; it was where the unit's cells fall in
+its closure context.**
+
+168 set out from that hypothesis, after R185: the compiler's own code and the libraries' assign
+globals through `R.globalAssigner` in the same process, and V8 had been found to keep one record of
+a function for every caller. Every assigner given a function of its own, by `new Function`, ran as
+slowly; so did an assigner that only called `Environment.set`, and `attempt` with its assignment
+written back as `Environment.set`, so neither the assigner nor the call at the site. 163's libraries
+with the compiler before it were as fast as before. `attempt`'s machine code was the same but for
+its unit's context, two slots larger, and nine more loads of a context slot through a register:
+an ARM64 load reaches 255 bytes in one instruction, about 29 variables into a context, and the two
+variables 163 declares beside `*answer*`'s cell had moved the cells `attempt` reads in its loop
+past it. In the process each unit begins with thirteen aliases of the runtime and two cells a build
+leaves out, which is why the build had not shown it. The two declarations moved after the cells,
+`triangl` ran as before 163, its runs as steady; two unused variables put ahead of the cells in the
+tree before 163, as slowly as with it (`benchmarks/results/triangl-context-2026-11-29/`).
+
+*Consequence:* a change that adds variables to a unit changes where every later one falls in its
+closure context, and with it the cost of reading them, in code it does not otherwise touch; what a
+procedure reads most is declared first (task 169).

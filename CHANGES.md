@@ -17981,3 +17981,29 @@ the section *Taking stock, 2026-11-29* at the top of `docs/r7rs_benchmark_result
 The ROADMAP's compiler row now gives this stocktake's standings: under the tier faster than Gambit's
 JavaScript in every class, and per class against the interpreter `fixnum` 369x to `string` 4.1x.
 Code: none.
+
+# 168: `triangl` in the process, the unit's closure context (2026-11-29)
+
+Since 163 `triangl` compiled in the process, under the tier and up front, took 1.09-1.12 times its
+time, its runs ranging over 10-15%; 167 had recovered it built ahead of time only. Found, in copies
+of the trees before 163 (`9a46d3d`), at 163 (`259474b`) and at 167 (`49d3ff7`), the generated code
+rewritten before V8 compiled it (`benchmarks/results/triangl-context-2026-11-29/`, its README and
+scripts):
+
+- **All of the loss is `attempt`'s own time**, 911 ms of a 1,420 ms profile before 163 against 1,102
+  of 1,612, with the same optimizations and deoptimizations in the same order, the same inlining.
+- **Not the assigner.** Every assigner a function of its own, so that no record of V8's is shared
+  (168's hypothesis); an assigner calling `Environment.set`; `attempt`'s assignment, or all three of
+  the program's, written back as `Environment.set` with the declarations kept: each as slow as 167.
+  163's libraries with the compiler before it: as fast as before.
+- **The unit's closure context.** `attempt`'s machine code is the same but for its context, 54 slots
+  against 52, and nine more loads through a register: on ARM64 a load reaches about 29 variables into
+  a context in one instruction, and 163's `let S5; const A5`, beside `*answer*`'s cell, moved the
+  cells `attempt` reads in its loop past that. In the process each unit begins with thirteen aliases
+  of the runtime and two cells a build leaves out, which is why the build had not shown it. The two
+  declarations moved after the cells: `triangl` 0.90-0.92 s for ten iterations up front and under the
+  tier, as before 163, against 0.93-1.05, and as steady; two unused variables put ahead of the cells
+  before 163: 0.98-1.01 (R188).
+
+Task 169 in the plan is the remedy: the assigners after every cell, and perhaps the cells ahead of
+their resolvers and the aliases. Code: none; the patches for looking were in the copies only.

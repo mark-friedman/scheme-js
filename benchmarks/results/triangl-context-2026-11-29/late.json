@@ -1,0 +1,1 @@
+[[" let S5 = null; const A5 = () => (S5 = R.globalAssigner(E, \"*answer*\"));", ""], ["const G12 = () => (C12 = R.globalCell(E, \"attempt\")).v;", "const G12 = () => (C12 = R.globalCell(E, \"attempt\")).v; let S5 = null; const A5 = () => (S5 = R.globalAssigner(E, \"*answer*\"));"]]
