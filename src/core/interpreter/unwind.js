@@ -57,6 +57,7 @@
 
 import { ANS, CTL, ENV, FSTACK } from './stepables_base.js';
 import { SchemeError } from './errors.js';
+import { stackCapacity } from './stack_capacity.js';
 
 /**
  * Returned by compiled code whose callee began capturing a continuation.
@@ -257,15 +258,14 @@ export function beginCapture(pending) {
  * since the unwind cannot move its caller's frame: without it the call goes to
  * a trampoline instead.
  *
- * `limit`, the room at the bottom of a segment, is half of V8's default stack,
- * about 984 KB in Node and Chrome, in 8-byte slots; the size compiled code
- * gives its frames overestimates them, so the stack those frames really hold
- * is less. It is no lower because moving frames is not free: each frame moved
- * finishes in its procedure's resumable form, which is slower. Over the
- * canonical suite on V8, a sixteenth of this limit made the programs that
- * recurse move their frames often enough to run the suite 12% slower under the
- * tier, `ack` and `divrec` nearly seven times slower, and a quarter of it made `primes`
- * a quarter slower (`benchmarks/results/stack-budget-2026-11-25/`).
+ * `limit`, the room at the bottom of a segment, is what `stackBudget` measured
+ * as this module loaded: three quarters of what this engine's stack holds, in
+ * slots, and never more than `STACK_BUDGET`. It is measured rather than fixed
+ * because stacks differ more than engines do: a Web Worker's in Chrome holds
+ * about half of what V8's main thread does in Node, and SpiderMonkey's shell
+ * and a Worker's in Firefox about two thirds, where a page's in Firefox or
+ * Safari holds more. A fixed budget sized on V8's main thread ran `cpstak` out
+ * of the stack in all three before the budget was spent.
  *
  * `flushable` is true only while the unwind can reach an interpreter frame that
  * will finish it: in compiled code the interpreter called. Anywhere else,
@@ -298,7 +298,39 @@ export function beginCapture(pending) {
  *
  * @type {{room: number, limit: number, flushable: boolean, refusesCapture: boolean}}
  */
-export const compiledStack = { room: 65536, limit: 65536, flushable: false, refusesCapture: false };
+export const compiledStack = { room: 0, limit: 0, flushable: false, refusesCapture: false };
+
+/**
+ * The most room a segment of compiled frames is given, in slots, however much
+ * more the stack would hold: 65,536, about three quarters of what V8's main
+ * thread holds in Node. No more, because more has not been shown to help
+ * and a longer chain of direct tail calls is slower: `cpstak`, whose every call
+ * is one, ran faster with less. No less, because moving frames is not free:
+ * each frame moved finishes in its procedure's resumable form, which is
+ * slower. Over the canonical suite on V8, a sixteenth of this made the
+ * programs that recurse move their frames often enough to run the suite 12%
+ * slower under the tier, `ack` and `divrec` nearly seven times slower, and a
+ * quarter of it made `primes` a quarter slower
+ * (`benchmarks/results/stack-budget-2026-11-25/`).
+ * @type {number}
+ */
+export const STACK_BUDGET = 65536;
+
+/**
+ * The room at the bottom of a segment on this engine: three quarters of what
+ * its stack holds above the caller (`stackCapacity`), and at most
+ * `STACK_BUDGET`. The quarter left is for what lies beneath the segment -- the
+ * host's frames, the interpreter's run -- and above its deepest frame -- the
+ * runtime's helpers and the primitives compiled code calls -- and for frames
+ * that cost more than the measure's: `cpstak`'s, on V8, which ran out of the
+ * stack at 0.87 of what the measure gives.
+ * @returns {number} Slots.
+ */
+export function stackBudget() {
+  return Math.min(STACK_BUDGET, Math.floor(stackCapacity(STACK_BUDGET * 4 / 3) * 3 / 4));
+}
+
+compiledStack.room = compiledStack.limit = stackBudget();
 
 /**
  * Why a capture beneath a redefined primitive is refused, for `call/cc` in

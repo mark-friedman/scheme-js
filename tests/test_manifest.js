@@ -43,6 +43,7 @@ export const unitTests = [
     { path: 'unit/summarize_profile_tests.js', fn: 'runSummarizeProfileTests', needsInterpreter: false, nodeOnly: true },
     { path: 'unit/record_code_tests.js', fn: 'runRecordCodeTests', needsInterpreter: false },
     { path: 'unit/page_libraries_tests.js', fn: 'runPageLibrariesTests', needsInterpreter: false },
+    { path: 'unit/stack_budget_tests.js', fn: 'runStackBudgetTests', needsInterpreter: false },
 ];
 
 // Functional Tests (all need interpreter)
@@ -104,6 +105,7 @@ export const functionalTests = [
     { path: 'functional/native_unwind_tests.js', fn: 'runNativeUnwindTests', async: true, needsInterpreter: false },
     { path: 'functional/runtime_separation_tests.js', fn: 'runRuntimeSeparationTests', async: true, needsInterpreter: false, nodeOnly: true },
     { path: 'functional/ahead_program_tests.js', fn: 'runAheadProgramTests', async: true, needsInterpreter: false, nodeOnly: true },
+    { path: 'functional/small_stack_tests.js', fn: 'runSmallStackTests', async: true, needsInterpreter: false, nodeOnly: true },
     { path: 'devtools/stepping_tests.js', fn: 'runDevToolsSteppingTests', async: true, needsInterpreter: false, nodeOnly: true },
     { path: 'functional/primitive_binding_tests.js', fn: 'runPrimitiveBindingTests', async: true, needsInterpreter: false },
     { path: 'debug/async_trampoline_tests.js', fn: 'runAsyncTrampolineTests', async: true },

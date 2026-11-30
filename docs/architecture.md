@@ -251,6 +251,7 @@ compile the page's own code as it runs (`src/compiler/tier.scm`, attached by `sr
 │       │   ├── ast_nodes.js        # AST node classes (Literal, If, Lambda...)
 │       │   ├── frames.js           # Continuation frame classes, incl. CompiledFrame
 │       │   ├── unwind.js           # Capturing a continuation across compiled code, and moving deep compiled frames to the heap, through nested runs; the driver that finishes compiled code's captures itself; the winds and handlers a program compiled ahead of time keeps, travelling the winds as a continuation is invoked, and handing a handler what JavaScript throws
+│       │   ├── stack_capacity.js   # How much of the JavaScript stack compiled frames may take, measured on the engine as the runtime loads
 │       │   ├── ast.js              # Legacy barrel file
 │       │   ├── frame_registry.js   # Frame factory functions
 │       │   ├── winders.js          # Dynamic-wind utilities

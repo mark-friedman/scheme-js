@@ -711,7 +711,21 @@ a continuation shares it and may be resumed more than once.
   call and taking the frame once on entry, 1-4% -- and comparing room with zero, rather than depth
   with a limit read from a second field, took `tak` from 7% to under 4%. A procedure that calls
   nothing cannot deepen the stack and pays nothing.
-- **The limit is half the stack**, in the emitter's estimate of frame sizes, which overstates them.
+- **The limit is measured, three quarters of the stack**, in the emitter's estimate of frame sizes,
+  and at most 65,536 slots (`stackBudget` in `unwind.js`, `stackCapacity` in `stack_capacity.js`).
+  Stacks differ more than engines: V8's main thread holds about 86,000 slots of small frames in Node
+  and Chrome, a Worker's in Chrome 43,758, SpiderMonkey's shell and a Worker's in Firefox about
+  56,000, a page's in Firefox and Safari more than enough. A fixed 65,536, sized on Node, ran `cpstak`
+  out of the stack in the last three before the room was spent, and in a Worker in Chrome any
+  compiled recursion a few thousand deep. As the runtime loads, two recursions shaped as compiled
+  procedures -- a narrow frame, which costs SpiderMonkey most for its slots, and a wide one passing
+  four arguments, which costs V8 most -- run until the engine stops them or they have shown enough,
+  and the lesser depth is counted. Each is a ring of 32 functions written out separately, so that
+  none is called often enough to be optimized: a deep recursion's first frames are the
+  interpreter's, larger than optimized code's, and one function recursing a few thousand deep is
+  optimized partway down, which made a Worker's measure in Chrome vary from 43,700 to 60,600 where
+  the ring's is 43,758 every time. The quarter left is for what lies beneath and above a segment,
+  and for frames costlier than the measure's: `cpstak`'s on V8 ran out at 0.87 of it.
   Moving is not free, because a moved frame finishes in its resumable form. Swept over the canonical
   suite on V8 (`benchmarks/results/stack-budget-2026-11-25/`), a quarter of the limit was level
   overall, 0.99 in both tiers, but for `primes`, 0.73 under the tier; a sixteenth was 0.88 under the
