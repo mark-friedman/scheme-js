@@ -144,7 +144,10 @@ export function spread(values) {
  * column's latest record -- a run resumed measures a cell again only when it
  * had none, but a cell measured twice keeps the later. A row is kept out of
  * the means when one of its latest cells says so: a program measured again,
- * once it measures something, is back in them.
+ * once it measures something, is back in them. A cell whose first runs were
+ * timed and a later one failed keeps its samples and its error in the record,
+ * and is failed in the table, its time null: a program that cannot finish its
+ * runs on a column has no time there.
  * @param {Array<Object>} records - The records; those not of a cell are skipped.
  * @returns {Array<{name: string, workload: string, inMeans: boolean,
  *   cells: Object<string, Object>}>}
@@ -156,7 +159,8 @@ export function rowsFromRecords(records) {
     if (!rows.has(record.program)) {
       rows.set(record.program, { name: record.program, workload: record.workload, cells: {} });
     }
-    rows.get(record.program).cells[record.column] = record;
+    rows.get(record.program).cells[record.column] =
+      record.error && record.seconds != null ? { ...record, seconds: null } : record;
   }
   for (const row of rows.values()) row.inMeans = !Object.values(row.cells).some((cell) => cell.inMeans === false);
   return [...rows.values()];

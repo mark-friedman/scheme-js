@@ -18007,3 +18007,34 @@ scripts):
 
 Task 169 in the plan is the remedy: the assigners after every cell, and perhaps the cells ahead of
 their resolvers and the aliases. Code: none; the patches for looking were in the copies only.
+
+# The suite on three engines, again (2026-11-30)
+
+The comparison of 2026-11-24 again, after tasks 146 to 167: `docs/r7rs_benchmark_results.md`, *On
+three engines, 2026-11-29*; `benchmarks/results/engines-2026-11-29.jsonl` and `.md`, 52 programs, 24
+columns, 1,113 cells, at `ac0b719`.
+
+- **What 146-167 gained on V8 holds elsewhere.** Built ahead of time against itself on 11-24, by
+  class outside bignums and strings: V8 1.16-1.52 times faster, SpiderMonkey 1.04-1.52,
+  JavaScriptCore 1.16-1.95, floats most (`fibfp` 3.3, 4.5 and 4.1; on JavaScriptCore `sum` 6.25 and
+  `sumfp` 4.04). The other Schemes within 1% of 11-24.
+- **Where we stand.** Built ahead of time is faster than Gambit's JavaScript in every class on V8
+  (0.013-0.84 its time) and in all but continuations on SpiderMonkey (1.43) and JavaScriptCore
+  (1.09), where `ctak` and `fibc` are 1.2-2.0 times Gambit's on every engine; faster than Hoot in
+  every class on all three. Against plain JavaScript, `sum` 0.85-0.94 of its time on all three and
+  `sumfp` level on V8 and SpiderMonkey; calls are the gap left, `fib` 1.26, 2.08 and 2.35.
+- **Two things for the plan.** 170: `cpstak` runs out of SpiderMonkey's stack built ahead of time,
+  where on 11-24 it ran, as well as under the tier. 171: `fft` and `simplex` 0.89-0.91 of their
+  11-24 speed on JavaScriptCore where V8 and SpiderMonkey have them 1.10-1.64 times faster. And `sumfp`
+  under the tier on JavaScriptCore is a third of plain JavaScript's time, not looked into.
+- **Load.** No engine was left running. The nine programs whose runs saw load above the quiet level
+  were measured again on every column: their first cells 1.002 times the second at the median, so
+  the load moved nothing this time. `ctak`, after `slatex`'s own load of 8-15, measured alone a
+  third time, within 2%.
+- **A cell timed and then failing was counted as run.** `cpstak` under the tier on SpiderMonkey
+  finished its calibration, one timed run, and then ran out of stack; the harness keeps such a
+  cell's samples and its error, and the report took its one time. `rowsFromRecords` in
+  `benchmarks/lib/r7rs_compare.js` now gives a cell with an error no time, the records as written;
+  `tests/unit/r7rs_compare_tests.js` has the case. No other cell of any records file is such.
+
+JavaScript under `src/`: none.

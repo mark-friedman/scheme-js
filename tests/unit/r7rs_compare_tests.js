@@ -153,6 +153,23 @@ export function runR7rsCompareTests(logger) {
       pairs.length, 1);
   }
   {
+    // A cell whose first runs were timed and a later one failed: the record keeps
+    // the samples and the error, and the tables count it as failed.
+    const records = [
+      { type: 'cell', program: 'cpstak', workload: 'call', column: 'sjs-tier', seconds: 0.004, samples: [0.004],
+        error: 'InternalError: too much recursion' },
+      { type: 'cell', program: 'cpstak', workload: 'call', column: 'racket', seconds: 0.001, samples: [0.001],
+        error: null }
+    ];
+    const rows = rowsFromRecords(records);
+    assert(logger, 'a cell with a time and an error has no time in the table',
+      rows[0].cells['sjs-tier'].seconds, null);
+    assert(logger, 'and keeps its error', rows[0].cells['sjs-tier'].error, 'InternalError: too much recursion');
+    assert(logger, 'and its samples', rows[0].cells['sjs-tier'].samples.length, 1);
+    assert(logger, 'so no ratio is made with it', summarizeColumns(rows, ['sjs-tier'], ['racket']).length, 0);
+    assert(logger, 'a cell with a time and no error keeps its time', rows[0].cells.racket.seconds, 0.001);
+  }
+  {
     // Two programs of one class, ours against theirs; the interval comes from
     // each cell's own samples, resampled.
     const cell = (program, column, samples) => ({
