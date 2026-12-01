@@ -179,8 +179,13 @@ The first answer, the same day, recommended JavaScript source and ruled out the 
   - Allowed to, V8 gained `nboyer` 1.5% and lost `deriv` 3% and `earley` 12%.
   - Our inliner could add only what V8 cannot prove, worth about 2% each in stack room and capture
     checks (R153).
+- **Partly wrong, found 2026-11-30 (R191).** The library's higher-order procedures, placed at a call
+  with a `lambda` written there, its body in the procedure's loop, gained `deriv` 1.18x, `sjscompiler`
+  1.14-1.16x and `peval` 1.08-1.12x. V8 does not do this itself even where each call site has a loop of
+  its own (1.014x). Over the suite it is 1.035x, so the rejection stands for inlining in general.
 - **Reopen if:** a program whose procedures, inlined, would let the compiler remove something more
-  ([../compiler_plan.md](../compiler_plan.md), 121).
+  ([../compiler_plan.md](../compiler_plan.md), 121). Met by task 172 for those procedures; building
+  it is not yet decided.
 
 ### 2.4 Lazy basic block versioning
 

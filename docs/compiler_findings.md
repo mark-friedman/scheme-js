@@ -4839,3 +4839,32 @@ code, by its place in the source.
 *Consequence:* the budget is measured as the runtime loads: three quarters of the lesser depth of two
 such rings, one narrow and one wide, and at most 65,536 (task 170).
 
+
+---
+
+**R191. An inliner of ours could add to V8's only what V8 cannot prove, the stack room and capture
+checks, about 2% each: false for the library's higher-order procedures called with a `lambda`
+written at the call, whose body placed in the procedure's loop gains up to 1.18x, and which V8 does
+not do even where each call site has a loop of its own.**
+
+R154 concluded it from V8 allowed to inline our large procedures, which gained `nboyer` 1.5% and cost
+`deriv` 3% and `earley` 12%, and task 121 was demoted on it. Task 172 measured what an inliner of ours
+would make of calls of `map`, `for-each`, SRFI 1's higher-order procedures and the list searches,
+written as macros over each program's text so that one compiler compiled every variant: each call
+the library procedure's loop placed at the call, the library's checks kept, and a `lambda` written at
+the call placed in the loop, its body bound to the element, with no closure made and no call. Built
+ahead of time and timed at equal counts, it gained `deriv` 1.18x, `sjscompiler` 1.14-1.16x, `peval`
+1.08-1.12x and `lattice` 1.04-1.08x, against 1.02-1.05 for `fib`, whose builds were the same. V8
+already had what it needed to do part of it itself: with a loop of each call site's own, whose call of
+the procedure argument meets only that site's closures, and the `lambda` still made and called,
+`deriv` gained 1.03x and `peval` 1.00x (`benchmarks/results/inline-ceiling-2026-11-30/`). What gains
+is the closure not made and the call not made, which V8 does not do from a site's records; only
+`sjscompiler`, whose library procedures are called from many places, gained half of its 1.14x from the
+copies alone, as task 95 found for a program's own copy of its libraries.
+
+What R154 measured still holds: V8 inlining our procedures into each other gains nothing, and over the
+suite the library's procedures placed at their calls gain 1.035x, the searches 1.013x of it.
+
+*Consequence:* 121's condition for reopening is met for one kind of procedure, the library's
+higher-order procedures at calls with a `lambda`, on programs whose time is in them -- the compiler
+itself among them -- and not for inlining in general. Whether to build it is open.

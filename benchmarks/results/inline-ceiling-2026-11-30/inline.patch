@@ -1,0 +1,412 @@
+diff --git a/benchmarks/lib/r7rs_protocol.js b/benchmarks/lib/r7rs_protocol.js
+index 624b2d3..9652d64 100644
+--- a/benchmarks/lib/r7rs_protocol.js
++++ b/benchmarks/lib/r7rs_protocol.js
+@@ -417,6 +417,9 @@ const EMBEDDED_READ = `(define %bench-read read)
+  */
+ export function assembleAhead(name, params, count, implName, dir = R7RS_DIR, options = {}) {
+   const imports = importsOf(programSource(name, dir));
++  const ceiling = inlineCeiling(name, imports, programGlue(name, options.scheme === undefined ? 'scheme-js' : options.scheme, dir),
++    readProgram(name, dir), process.env.SJS_CEILING, dir);
++  if (ceiling) return assembleAheadInlined(name, params, count, implName, dir, options, imports, ceiling);
+   const input = buildInput(name, params, options.countFromEnvironment || options.countFromGlobal ? 1 : count, dir);
+   const data = options.countFromEnvironment
+     ? `(define %bench-input (cons (string->number (%bench-getenv "R7RS_COUNT")) (cdr '(${input}\n))))`
+@@ -621,3 +624,104 @@ export function checkResolution(seconds, jiffiesPerSecond) {
+       + `(${jiffiesPerSecond} jiffies/s); raise the repetition count`
+   };
+ }
++
++/**
++ * The names `SJS_CEILING` inlines at their call sites, by switch: `ho` the
++ * procedures that take a procedure, `search` the searches of a list, `all`
++ * both. Each with the library it is imported from.
++ * @type {Object<string, Array<[string, string]>>}
++ */
++const INLINE_SETS = (() => {
++  const base = (names) => names.map((n) => [n, '(scheme base)']);
++  const srfi1 = (names) => names.map((n) => [n, '(srfi 1)']);
++  const ho = [...base(['map', 'for-each']),
++    ...srfi1(['fold', 'reduce', 'filter', 'remove', 'any', 'every', 'map-in-order', 'append-map', 'filter-map', 'find'])];
++  const search = base(['assq', 'assv', 'assoc', 'memq', 'memv', 'member']);
++  return { ho, search, all: [...ho, ...search], hocopy: ho };
++})();
++
++/** What each name's macro hands calls to besides the name itself. @type {Object<string, string[]>} */
++const INLINE_ALSO = { 'append-map': ['concatenate'] };
++
++/**
++ * Names a program must not have inlined, as values: a macro's name may not be
++ * used as a variable. Found by building each program with `all`.
++ * @type {Object<string, string[]>}
++ */
++const INLINE_EXCLUDED = {};
++
++/**
++ * Task 172's ceiling: the import declaration and the macros that inline a
++ * switch's names at a program's call sites (`r7rs/inline_ceiling.scm`), or
++ * null with no switch. A name is inlined where the program imports it -- every
++ * one of `(scheme base)`, those of `(srfi 1)` its import or glue names -- and
++ * defines no procedure of that name itself.
++ * @param {string} name - Program name.
++ * @param {string} imports - Its import declaration.
++ * @param {string} glue - Its glue.
++ * @param {string} program - Its source, without the import declaration.
++ * @param {string|undefined} which - The switch.
++ * @param {string} dir - Suite directory.
++ * @returns {{imports: string, macros: string, names: string[]}|null}
++ */
++export function inlineCeiling(name, imports, glue, program, which, dir) {
++  if (!which || !INLINE_SETS[which]) return null;
++  const srfi1 = /\(only \(srfi 1\)([^)]*)\)/.exec(imports + glue);
++  const wholeSrfi1 = /\(srfi 1\)/.test(imports + glue) && !srfi1;
++  const defines = (n) => new RegExp(`\\(define(-syntax)?\\s+\\(?${n.replace(/[?!-]/g, '\\$&')}[\\s)]`).test(program + glue);
++  const chosen = INLINE_SETS[which].filter(([n, lib]) =>
++    (lib === '(scheme base)' || wholeSrfi1 || (srfi1 && srfi1[1].split(/\s+/).includes(n)))
++    && !defines(n) && !(INLINE_EXCLUDED[name] || []).includes(n));
++  if (chosen.length === 0) return null;
++  const byLib = {};
++  for (const [n, lib] of chosen) {
++    for (const m of [n, ...(INLINE_ALSO[n] || [])]) (byLib[lib] ||= new Set()).add(m);
++  }
++  const importDecl = `(import ${Object.entries(byLib).map(([lib, ns]) =>
++    `(rename (only ${lib} ${[...ns].join(' ')}) ${[...ns].map((m) => `(${m} %lib-${m})`).join(' ')})`).join(' ')})`;
++  const text = fs.readFileSync(path.join(dir, 'inline_ceiling.scm'), 'utf8');
++  const blocks = {};
++  for (const part of text.split(/^;;@/m).slice(1)) {
++    const [head, ...rest] = part.split('\n');
++    blocks[head.trim()] = rest.join('\n');
++  }
++  // `hocopy`: the loops copied to each call site, but a `lambda` written there
++  // still made as a closure and called, to tell the copy's gain from placing the body.
++  const helpers = which === 'hocopy'
++    ? blocks.helpers.split('\n').filter((line) => !/^ {4}\(\(_ \(lambda /.test(line)).join('\n')
++    : blocks.helpers;
++  const macros = [helpers, ...chosen.map(([n]) => blocks[`name ${n}`])].join('\n');
++  return { imports: importDecl, macros, names: chosen.map(([n]) => n) };
++}
++
++/**
++ * `assembleAhead` with a ceiling's macros: its import declaration after the
++ * program's, before the glue, whose own import comes before its definitions,
++ * and the macros after the glue.
++ * @returns {string} Complete Scheme source.
++ */
++function assembleAheadInlined(name, params, count, implName, dir, options, imports, ceiling) {
++  const input = buildInput(name, params, options.countFromEnvironment || options.countFromGlobal ? 1 : count, dir);
++  const data = options.countFromEnvironment
++    ? `(define %bench-input (cons (string->number (%bench-getenv "R7RS_COUNT")) (cdr '(${input}\n))))`
++    : options.countFromGlobal
++      ? `(define %bench-input (cons R7RS_COUNT (cdr '(${input}\n))))`
++      : `(define %bench-input '(${input}\n))`;
++  const glue = programGlue(name, options.scheme === undefined ? 'scheme-js' : options.scheme, dir);
++  const glueImport = /^\(import\b/m.exec(glue) ? importsOf(glue) : '';
++  return [
++    imports,
++    ...(options.countFromEnvironment
++      ? ['(import (rename (only (scheme process-context) get-environment-variable) (get-environment-variable %bench-getenv)))']
++      : []),
++    glueImport,
++    ceiling.imports,
++    glueImport ? withoutImports(glue) : glue,
++    ceiling.macros,
++    '#!no-dot-notation',
++    data,
++    EMBEDDED_READ,
++    `(define (this-scheme-implementation-name) ${schemeStringLiteral(implName)})`,
++    readProgram(name, dir), suiteFile('common.scm', dir), '(run-benchmark)'
++  ].join('\n');
++}
+diff --git a/benchmarks/r7rs/inline_ceiling.scm b/benchmarks/r7rs/inline_ceiling.scm
+new file mode 100644
+index 0000000..b67a6c8
+--- /dev/null
++++ b/benchmarks/r7rs/inline_ceiling.scm
+@@ -0,0 +1,287 @@
++;;; inline_ceiling.scm -- library procedures inlined at their call sites, a ceiling.
++;;;
++;;; What an inliner of the compiler's own would make of a call of `map`,
++;;; `for-each`, `assq` and the rest: the library procedure's loop, placed at
++;;; the call, and, where the procedure argument is a `lambda` written there,
++;;; its body in the loop with no closure made and no call. Each call site gets
++;;; a loop of its own, so V8 records what that site meets and nothing else,
++;;; where the library procedure's one copy records what every caller passes.
++;;;
++;;; Written as macros over the program's own text, after its imports, so that
++;;; the same compiler compiles both variants. The loops keep the library's
++;;; checks and the order in which it calls the procedure; a check a `lambda`
++;;; written at the call makes needless -- that it is a procedure -- is left out,
++;;; as an inliner would leave it out. What would raise an error hands the call
++;;; to the library procedure, which raises it.
++;;;
++;;; The harness (`inlineCeiling` in benchmarks/lib/r7rs_protocol.js) defines
++;;; each name's macro, below `;;@name`, only where the program imports the
++;;; name and does not define it, and imports the library procedure as
++;;; `%lib-<name>` for the macro to hand calls to.
++
++;;@helpers
++;; A procedure argument as the loop may name it more than once: a `lambda`
++;; written at the call, kept for `%inl-call` to place; an identifier as it is;
++;; anything else evaluated once, into a variable.
++(define-syntax %inl-with-proc
++  (syntax-rules (lambda)
++    ((_ (lambda formals body ...) (k arg ...)) (k (lambda formals body ...) arg ...))
++    ((_ (op . operands) (k arg ...)) (let ((p (op . operands))) (k p arg ...)))
++    ((_ f (k arg ...)) (k f arg ...))))
++
++;; A call of the procedure argument: a `lambda`'s body bound to the arguments,
++;; or a call.
++(define-syntax %inl-call
++  (syntax-rules (lambda)
++    ((_ (lambda (formal ...) body ...) arg ...) (let ((formal arg) ...) body ...))
++    ((_ f arg ...) (f arg ...))))
++
++;; The library's test that its argument is a procedure, which a `lambda`
++;; needs no test for.
++(define-syntax %inl-checked
++  (syntax-rules (lambda)
++    ((_ (lambda . rest) fallback body) body)
++    ((_ f fallback body) (if (procedure? f) body fallback))))
++
++;; The library's search of a list (`search-list` in src/core/scheme/list.scm):
++;; the first 32 pairs probed, the rest of a longer list left to the library
++;; procedure, which checks that it is a list first.
++(define-syntax %inl-search
++  (syntax-rules ()
++    ((_ lib key lst (k e) found? result)
++     (let ((k key) (whole lst))
++       (let probe ((e whole) (left 32))
++         (if (pair? e)
++             (if found?
++                 result
++                 (if (> left 0) (probe (cdr e) (- left 1)) (lib k e)))
++             (if (null? e) #f (lib k whole))))))))
++
++(define-syntax %inl-map*
++  (syntax-rules ()
++    ((_ f lst)
++     (let ((whole lst))
++       (%inl-checked f (%lib-map f whole)
++         (let loop ((l whole))
++           (if (pair? l)
++               (cons (%inl-call f (car l)) (loop (cdr l)))
++               (if (null? l) '() (%lib-map f l)))))))))
++
++(define-syntax %inl-for-each*
++  (syntax-rules ()
++    ((_ f lst)
++     (let ((whole lst))
++       (%inl-checked f (%lib-for-each f whole)
++         (let loop ((l whole))
++           (if (pair? l)
++               (begin (%inl-call f (car l)) (loop (cdr l)))
++               (if (null? l) (if #f #f) (%lib-for-each f l)))))))))
++
++(define-syntax %inl-fold-loop
++  (syntax-rules ()
++    ((_ f init lst)
++     (let loop ((l lst) (acc init))
++       (if (pair? l) (loop (cdr l) (%inl-call f (car l) acc)) acc)))))
++
++(define-syntax %inl-fold*
++  (syntax-rules ()
++    ((_ f knil lst)
++     (let ((init knil) (whole lst))
++       (%inl-checked f (%lib-fold f init whole) (%inl-fold-loop f init whole))))))
++
++(define-syntax %inl-reduce*
++  (syntax-rules ()
++    ((_ f ridentity lst)
++     (let ((r ridentity) (whole lst))
++       (%inl-checked f (%lib-reduce f r whole)
++         (if (pair? whole) (%inl-fold-loop f (car whole) (cdr whole)) r))))))
++
++(define-syntax %inl-filter-loop
++  (syntax-rules ()
++    ((_ keep? f lst)
++     (let loop ((l lst) (acc '()))
++       (cond ((not (pair? l)) (reverse acc))
++             ((keep? (%inl-call f (car l))) (loop (cdr l) (cons (car l) acc)))
++             (else (loop (cdr l) acc)))))))
++
++(define-syntax %inl-true
++  (syntax-rules () ((_ x) x)))
++
++(define-syntax %inl-filter*
++  (syntax-rules ()
++    ((_ f lst)
++     (let ((whole lst))
++       (%inl-checked f (%lib-filter f whole) (%inl-filter-loop %inl-true f whole))))))
++
++(define-syntax %inl-remove*
++  (syntax-rules ()
++    ((_ f lst)
++     (let ((whole lst))
++       (%inl-checked f (%lib-remove f whole) (%inl-filter-loop not f whole))))))
++
++(define-syntax %inl-any*
++  (syntax-rules ()
++    ((_ f lst)
++     (let ((whole lst))
++       (%inl-checked f (%lib-any f whole)
++         (and (pair? whole)
++              (let loop ((l whole))
++                (if (pair? (cdr l))
++                    (or (%inl-call f (car l)) (loop (cdr l)))
++                    (%inl-call f (car l))))))))))
++
++(define-syntax %inl-every*
++  (syntax-rules ()
++    ((_ f lst)
++     (let ((whole lst))
++       (%inl-checked f (%lib-every f whole)
++         (or (not (pair? whole))
++             (let loop ((l whole))
++               (if (pair? (cdr l))
++                   (and (%inl-call f (car l)) (loop (cdr l)))
++                   (%inl-call f (car l))))))))))
++
++(define-syntax %inl-map-in-order-loop
++  (syntax-rules ()
++    ((_ f lst)
++     (let loop ((l lst) (acc '()))
++       (if (pair? l)
++           (let ((y (%inl-call f (car l)))) (loop (cdr l) (cons y acc)))
++           (reverse acc))))))
++
++(define-syntax %inl-map-in-order*
++  (syntax-rules ()
++    ((_ f lst)
++     (let ((whole lst))
++       (%inl-checked f (%lib-map-in-order f whole) (%inl-map-in-order-loop f whole))))))
++
++(define-syntax %inl-append-map*
++  (syntax-rules ()
++    ((_ f lst)
++     (let ((whole lst))
++       (%inl-checked f (%lib-append-map f whole)
++         (%lib-concatenate (%inl-map-in-order-loop f whole)))))))
++
++(define-syntax %inl-filter-map*
++  (syntax-rules ()
++    ((_ f lst)
++     (let ((whole lst))
++       (%inl-checked f (%lib-filter-map f whole)
++         (%inl-filter-loop %inl-true (lambda (x) x) (%inl-map-in-order-loop f whole)))))))
++
++(define-syntax %inl-find*
++  (syntax-rules ()
++    ((_ f lst)
++     (let ((whole lst))
++       (%inl-checked f (%lib-find f whole)
++         (let loop ((l whole))
++           (and (pair? l)
++                (if (%inl-call f (car l)) (car l) (loop (cdr l))))))))))
++
++;;@name map
++(define-syntax map
++  (syntax-rules ()
++    ((_ f lst) (%inl-with-proc f (%inl-map* lst)))
++    ((_ . args) (%lib-map . args))))
++
++;;@name for-each
++(define-syntax for-each
++  (syntax-rules ()
++    ((_ f lst) (%inl-with-proc f (%inl-for-each* lst)))
++    ((_ . args) (%lib-for-each . args))))
++
++;;@name assq
++(define-syntax assq
++  (syntax-rules ()
++    ((_ key lst) (%inl-search %lib-assq key lst (k e) (eq? k (car (car e))) (car e)))
++    ((_ . args) (%lib-assq . args))))
++
++;;@name assv
++(define-syntax assv
++  (syntax-rules ()
++    ((_ key lst) (%inl-search %lib-assv key lst (k e) (eqv? k (car (car e))) (car e)))
++    ((_ . args) (%lib-assv . args))))
++
++;;@name assoc
++(define-syntax assoc
++  (syntax-rules ()
++    ((_ key lst) (%inl-search %lib-assoc key lst (k e) (equal? k (car (car e))) (car e)))
++    ((_ . args) (%lib-assoc . args))))
++
++;;@name memq
++(define-syntax memq
++  (syntax-rules ()
++    ((_ key lst) (%inl-search %lib-memq key lst (k e) (eq? k (car e)) e))
++    ((_ . args) (%lib-memq . args))))
++
++;;@name memv
++(define-syntax memv
++  (syntax-rules ()
++    ((_ key lst) (%inl-search %lib-memv key lst (k e) (eqv? k (car e)) e))
++    ((_ . args) (%lib-memv . args))))
++
++;;@name member
++(define-syntax member
++  (syntax-rules ()
++    ((_ key lst) (%inl-search %lib-member key lst (k e) (equal? k (car e)) e))
++    ((_ . args) (%lib-member . args))))
++
++;;@name fold
++(define-syntax fold
++  (syntax-rules ()
++    ((_ f knil lst) (%inl-with-proc f (%inl-fold* knil lst)))
++    ((_ . args) (%lib-fold . args))))
++
++;;@name reduce
++(define-syntax reduce
++  (syntax-rules ()
++    ((_ f ridentity lst) (%inl-with-proc f (%inl-reduce* ridentity lst)))
++    ((_ . args) (%lib-reduce . args))))
++
++;;@name filter
++(define-syntax filter
++  (syntax-rules ()
++    ((_ f lst) (%inl-with-proc f (%inl-filter* lst)))
++    ((_ . args) (%lib-filter . args))))
++
++;;@name remove
++(define-syntax remove
++  (syntax-rules ()
++    ((_ f lst) (%inl-with-proc f (%inl-remove* lst)))
++    ((_ . args) (%lib-remove . args))))
++
++;;@name any
++(define-syntax any
++  (syntax-rules ()
++    ((_ f lst) (%inl-with-proc f (%inl-any* lst)))
++    ((_ . args) (%lib-any . args))))
++
++;;@name every
++(define-syntax every
++  (syntax-rules ()
++    ((_ f lst) (%inl-with-proc f (%inl-every* lst)))
++    ((_ . args) (%lib-every . args))))
++
++;;@name map-in-order
++(define-syntax map-in-order
++  (syntax-rules ()
++    ((_ f lst) (%inl-with-proc f (%inl-map-in-order* lst)))
++    ((_ . args) (%lib-map-in-order . args))))
++
++;;@name append-map
++(define-syntax append-map
++  (syntax-rules ()
++    ((_ f lst) (%inl-with-proc f (%inl-append-map* lst)))
++    ((_ . args) (%lib-append-map . args))))
++
++;;@name filter-map
++(define-syntax filter-map
++  (syntax-rules ()
++    ((_ f lst) (%inl-with-proc f (%inl-filter-map* lst)))
++    ((_ . args) (%lib-filter-map . args))))
++
++;;@name find
++(define-syntax find
++  (syntax-rules ()
++    ((_ f lst) (%inl-with-proc f (%inl-find* lst)))
++    ((_ . args) (%lib-find . args))))

@@ -18150,3 +18150,43 @@ JavaScript can see. Node 10,894 passed, 0 failed, 8 skipped; browser 10,323 pass
 skipped, the new tests shown. JavaScript under `src/`: 47 lines added and 12 removed
 (`npm run audit:languages -- b5acf31`), in `string_class.js` and the primitives that read a range:
 the value representation of a mutable string and the primitives that operate on it.
+
+# 172: library procedures inlined at their call sites, a ceiling (2026-11-30)
+
+Asked for by the user. The stocktake puts our compiled programs 4-14 times Chez's time on the larger
+programs, and the user asked whether the analyses native Scheme compilers make of higher-order
+procedures had been considered. The record had none of that literature. The candidate most likely to
+pay on V8 was placing the library's higher-order procedures at their calls, as Chez's source-level
+inliner and the flow-directed inliners do. V8 records what each call site meets, but `map`'s one
+copy meets every closure the program passes it. It was measured as a ceiling first, as 138 and 139 were.
+
+- **The prototype** (`benchmarks/results/inline-ceiling-2026-11-30/inline.patch`, applying to
+  `3d558ff`) is macros over each program's text, not a pass of the compiler's, so that one compiler
+  compiles every variant (`benchmarks/r7rs/inline_ceiling.scm`, added by `inlineCeiling` in
+  `benchmarks/lib/r7rs_protocol.js` when `SJS_CEILING` names a set). Each call of `map`, `for-each`,
+  SRFI 1's `fold`, `reduce`, `filter`, `remove`, `any`, `every`, `map-in-order`, `append-map`,
+  `filter-map` and `find`, and `assq`, `assv`, `assoc`, `memq`, `memv` and `member`, becomes the
+  library procedure's loop at the call. A `lambda` written at the call is placed in the loop, with no
+  closure and no call. The library's checks are kept, and what would raise an error is handed to the
+  library procedure. Only the program's own calls are inlined, not the libraries'.
+- **Timed** built ahead of time, every variant at one count, five rounds, the variants of a program
+  one after another in rotated order (`run.mjs`). The control was `fib`, which calls none of them and
+  whose builds were byte-identical; it moved 1.02-1.05, so a single program's 5% is noise here.
+  Over nineteen programs, everything inlined gained 1.035x in geometric mean: the higher-order
+  procedures 1.024x, the searches 1.013x. `deriv` gained 1.18x, `sjscompiler` 1.14-1.16x, `peval`
+  1.08-1.12x and `lattice` 1.04-1.08x; the rest were within 5%. Every run answered rightly.
+- **Where the gain is.** A variant with a loop of each call site's own, but the `lambda` still made
+  and called, gained 1.014x over the six that moved most. `deriv` gained 1.03x against 1.18x with the
+  body placed, and `peval` 1.00x against 1.08x. So V8 does not inline a call site's closure into the
+  loop even when that site meets only its own closures; the gain is the closure and the call not
+  made. Only `sjscompiler` gained half its 1.14x from the copies alone.
+- **What it falsified** (R191): R154's conclusion, on which 121 was demoted, that an inliner of ours
+  could add to V8's only stack room and capture checks, about 2% each. That conclusion still holds
+  for inlining in general.
+- **Not built.** It meets 121's condition for reopening for these procedures, the compiler itself
+  among the programs that gain. Whether to build it is the user's decision. A build would also have
+  to weigh the tier's compiling time, since the code grew 0-18% (`sjscompiler` 18%), and the
+  libraries' own calls.
+
+No source under `src/` changed; the prototype stays in the results directory as a patch.
+`docs/research/considered_and_rejected.md` §2.3 notes what this found.
