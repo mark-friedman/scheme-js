@@ -1,0 +1,67 @@
+Canonical R7RS suite across implementations -- profile 'full', 4 programs
+  sjs-pure       scheme-js, nothing compiled: clock 1,000 jiffies/s
+  sjs-interp     scheme-js, system compiled, program interpreted: clock 1,000 jiffies/s
+  sjs-tier       scheme-js, compiler tier: clock 1,000 jiffies/s
+  sjs-upfront    scheme-js, compiled before the clock: clock 1,000 jiffies/s
+  sjs-ahead      scheme-js, compiled ahead of time: clock 1,000 jiffies/s
+
+  program      class              sjs-pure    sjs-interp      sjs-tier   sjs-upfront     sjs-ahead   (ms per iteration)
+  scheme       list                  13.40         5.333        0.1291        0.1275        0.1185
+  compiler     list                 316.00        186.40         19.14         7.071         8.324
+  parsing      string              488.00*        366.00         5.084         5.052         4.463
+  slatex       string               439.00        264.25         35.55         32.78         34.06
+
+## Setup
+
+- 2026-12-01T00:11:00.356Z: Apple M1 Pro, 10 cores, 16 GB, Darwin 25.6.0, load 3.56 3.72 3.41; profile full, target 1 s, budget 180 s; commit 3d558ff
+
+- node: v24.11.1
+- gambit: v4.9.8 20260809131432 aarch64-apple-darwin25.6.0 "./configure '--prefix=/opt/homebrew/Cellar/gambit-scheme/4.9.8' '--docdir=/opt/homebrew/Cellar/gambit-scheme/4.9.8/share/doc/gambit-scheme' '--infodir=/opt/homebrew/Cellar/gambit-scheme/4.9.8/share/info' '--enable-single-host' '--enable-default-runtime-options=f8,-8,t8' '--enable-openssl' 'CC=gcc-16' 'CXX=g++-16'"
+- racket: Welcome to Racket v8.6 [cs].
+- racketR7rs: r7rs dfe5a961eb6f305a84a086af788a6fd0f603e5da catalog...=r7rs#master
+- chez: 10.4.1
+- chibi: chibi-scheme 0.12.0 "magnesium" (chibi chibi-0.12.0 r7rs ratios complex mini-float uvector threads full-unicode modules dynamic-loading darwin bsd macosx arm64 little-endian)
+- guile: guile (GNU Guile) 3.0.11
+- kawa: Kawa 3.1.1 (git describe: 3.1.1-0-gc47de33ad)
+- kawaJvm: Java 26.0.1, OpenJDK 64-Bit Server VM
+- biwascheme: BiwaScheme version 0.7.5
+- lips: (release "1.0.0-beta.23.1")
+- hoot: 0.10.0 (/Users/mark/.cache/guile-hoot/guile-hoot-0.10.0)
+- sm: JavaScript-C162.0 (/Users/mark/.jsvu/engines/spidermonkey/spidermonkey)
+- jsc: (/Users/mark/.jsvu/bin/jsc)
+- jsvu: { "os": "mac64arm", "engines": [ "spidermonkey", "javascriptcore" ], "spidermonkey": "162.0b1", "javascriptcore": "327649" }
+
+- clocks (jiffies/s): sjs-pure 1000, sjs-interp 1000, sjs-tier 1000, sjs-upfront 1000, sjs-ahead 1000
+
+## Coverage
+
+Of the programs each column was given: run, answered wrongly, failed, over the budget, refused by a build or not built, and how many runs were unsteady (spread above 1.15) or below the clock's resolution.
+
+| column | what | ran | wrong | failed | over | refused | unsteady |
+|---|---|---|---|---|---|---|---|
+| sjs-pure | scheme-js, nothing compiled | 4 | 0 | 0 | 0 | 0 | 1 |
+| sjs-interp | scheme-js, system compiled, program interpreted | 4 | 0 | 0 | 0 | 0 | 0 |
+| sjs-tier | scheme-js, compiler tier | 4 | 0 | 0 | 0 | 0 | 0 |
+| sjs-upfront | scheme-js, compiled before the clock | 4 | 0 | 0 | 0 | 0 | 0 |
+| sjs-ahead | scheme-js, compiled ahead of time | 4 | 0 | 0 | 0 | 0 | 0 |
+
+## Our progression
+
+How many times faster each configuration is than the one before it, by class: the earlier time over the later, with a 95% interval from the cells' samples.
+
+| class | sjs-pure -> sjs-interp | sjs-interp -> sjs-tier | sjs-tier -> sjs-upfront | sjs-upfront -> sjs-ahead | sjs-pure -> sjs-ahead |
+|---|---|---|---|---|---|
+| list | 2.06x [2.04-2.10] (2) | 20.1x [19.2-20.5] (2) | 1.66x [1.62-1.73] (2) | 0.96x [0.94-0.98] (2) | 65.5x [64.7-67.1] (2) |
+| string | 1.49x [1.47-1.52] (2) | 23.1x [22.5-23.4] (2) | 1.04x [1.02-1.07] (2) | 1.04x [1.03-1.06] (2) | 37.5x [36.9-38.2] (2) |
+
+## Every program
+
+Milliseconds per iteration, the median of each cell's samples; `*` marks a cell whose samples spread more than 1.15 or whose run its clock could not resolve. A program kept out of the means is in italics.
+
+| program | class | sjs-pure | sjs-interp | sjs-tier | sjs-upfront | sjs-ahead |
+|---|---|---|---|---|---|---|
+| scheme | list | 13.40 | 5.333 | 0.1291 | 0.1275 | 0.1185 |
+| compiler | list | 316.00 | 186.40 | 19.14 | 7.071 | 8.324 |
+| parsing | string | 488.00* | 366.00 | 5.084 | 5.052 | 4.463 |
+| slatex | string | 439.00 | 264.25 | 35.55 | 32.78 | 34.06 |
+

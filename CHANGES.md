@@ -18115,3 +18115,38 @@ passed, 0 failed, 42 skipped, the new test shown. JavaScript under `src/`: 280 l
 removed, `unwind.js` and the new `stack_capacity.js`, all of it the save-and-resume protocol: the
 budget at which compiled frames move to the heap, measured by catching the engine's own stack
 overflow, which only JavaScript can do, before any Scheme runs.
+
+# A range of a changed string joins only the range (2026-11-30)
+
+`parsing` spent three quarters of its time compiled joining one string. A string changed with
+`string-set!`, `string-fill!` or `string-copy!` keeps its code units in an array and is joined into a
+JavaScript string when next needed whole (`SchemeString`, `src/core/primitives/string_class.js`); but
+`substring`, `string-copy`, `string-copy!`'s source, `string->list`, `string->vector` and
+`string->utf8` asked for the whole string to take a range of it. `parsing` writes each token into a
+buffer of 1,024 characters and takes it out with `(substring buffer 0 length)`, so it joined 1,024
+characters a token. Found in another session, from a profile of `parsing`.
+
+- **The fix.** `SchemeString.prototype.slice` joins a range shorter than half the string from its
+  own code units, and for a longer one joins the whole string and keeps it, as before; the six
+  procedures read their range through `stringSlice`. Joining only the range every time would have
+  made a program copying a changed string whole again and again join it every time; this way a
+  range costs at most twice its length.
+- **Timed** A B B A against `b5acf31` on the four programs that change strings, every configuration
+  of ours on V8 (`benchmarks/results/string-range-2026-11-30/`). `parsing` is 3.8 times faster built
+  ahead of time, 17.1 ms to 4.5, 3.6 compiled up front and 3.4 under the tier, in both passes; 1.06
+  with the program interpreted. `scheme` is level; `compiler` and `slatex`, which take no range of a
+  long changed string where they spend their time, moved only in cells the two passes disagree on,
+  under another session's benchmark running beside the second half.
+- **Not the reader.** The stocktake of 2026-11-29 counted `parsing`, 22.9 times Chez's time built
+  ahead of time, among the programs furthest from the native compilers, with the continuations and
+  the reader; most of that distance was this. Chez took 0.71 ms there, so at 4.5 ms it is about
+  6.3 times.
+
+Tests: in `tests/core/scheme/string_mutation_tests.scm`, a range of a changed string through each of
+the six procedures, short and long, a buffer filled token by token, each change seen by the next
+range, and a range around a character of two code units; `tests/unit/string_class_tests.js`, that a
+short range leaves the whole string unjoined and a long one joins and keeps it, which only
+JavaScript can see. Node 10,894 passed, 0 failed, 8 skipped; browser 10,323 passed, 0 failed, 42
+skipped, the new tests shown. JavaScript under `src/`: 47 lines added and 12 removed
+(`npm run audit:languages -- b5acf31`), in `string_class.js` and the primitives that read a range:
+the value representation of a mutable string and the primitives that operate on it.
