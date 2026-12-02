@@ -1,0 +1,3 @@
+a body of 20,000 expressions: 157.0 ms
+an ellipsis matching 20,000 forms: 10.0 ms
+a procedure of 3,000 calls, defined and compiled: 2141.0 ms

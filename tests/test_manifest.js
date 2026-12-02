@@ -178,6 +178,7 @@ export const tieredSchemeTestFiles = [
     'tests/tiers/record_tests.scm',
     'tests/tiers/rest_list_tests.scm',
     'tests/tiers/placed_loop_tests.scm',
+    'tests/tiers/list_building_tests.scm',
     'tests/tiers/late_twin_tests.scm',
     'tests/tiers/nested_procedure_tests.scm',
 ];
@@ -191,6 +192,7 @@ export const compilerSchemeTestFiles = [
     'tests/compiler/driver_tests.scm',
     'tests/compiler/sourcemap_tests.scm',
     'tests/compiler/scopes_tests.scm',
+    'tests/compiler/lowering_walk_tests.scm',
 ];
 
 // Scheme Test Files (paths relative to project root, used by file loader)
@@ -210,6 +212,7 @@ export const schemeTestFiles = [
     'tests/core/scheme/exception_tests.scm',
     'tests/core/scheme/error_tests.scm',
     'tests/core/scheme/list_walk_tests.scm',
+    'tests/core/scheme/list_building_tests.scm',
     'tests/core/scheme/equal_large_tests.scm',
     'tests/core/scheme/repl_tests.scm',
     'tests/core/scheme/parameter_tests.scm',

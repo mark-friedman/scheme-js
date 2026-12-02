@@ -1,0 +1,26 @@
+quiet 13:11:56 load { 2.02 2.44 3.09 } 65%; discharging
+=== v8 A-1 13:11:56 load { 2.02 2.44 3.09 } 65%; discharging
+    exit 0 13:37:05
+=== v8 B-1 13:37:05 load { 3.88 3.73 3.49 } 52%; discharging
+    exit 0 14:02:35
+=== v8 B-2 14:02:35 load { 3.45 3.41 3.41 } 38%; discharging
+    exit 0 14:27:43
+=== v8 A-2 14:27:43 load { 2.59 2.85 3.21 } 59%; charging
+    exit 0 14:52:20
+=== micro A-1 14:52:20 load { 2.29 2.42 2.52 } 89%; charging
+    exit 0 14:52:50
+=== micro B-1 14:52:50 load { 2.66 2.49 2.54 } 90%; charging
+    exit 0 14:52:56
+=== micro B-2 14:52:56 load { 2.61 2.48 2.53 } 90%; charging
+    exit 0 14:53:01
+=== micro A-2 14:53:01 load { 3.04 2.57 2.57 } 90%; charging
+    exit 0 14:53:31
+=== expand A-1 14:53:31 load { 2.77 2.55 2.56 } 90%; charging
+    exit 0 14:53:38
+=== expand B-1 14:53:38 load { 2.71 2.54 2.55 } 90%; charging
+    exit 0 14:53:46
+=== expand B-2 14:53:46 load { 2.68 2.54 2.55 } 90%; charging
+    exit 0 14:53:53
+=== expand A-2 14:53:53 load { 3.42 2.70 2.61 } 90%; charging
+    exit 0 14:54:01
+=== done 14:54:01 load { 3.21 2.67 2.60 } 90%; charging

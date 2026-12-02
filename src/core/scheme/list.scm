@@ -12,10 +12,10 @@
 (define (native-report-test-result . args) #f)
 
 ;; /**
-;;  * Applies a function to corresponding elements of one or more lists.
-;;  * Returns a new list of results. When multiple lists are given,
-;;  * the result is the same length as the shortest list (R7RS).
-;;  * Supports circular lists when used with multiple lists (stops at shortest).
+;;  * Applies a function to corresponding elements of one or more lists, first
+;;  * to last. Returns a new list of results. When multiple lists are given,
+;;  * the result is the same length as the shortest list (R7RS), which may be
+;;  * circular if another is not.
 ;;
 ;;  * @param {procedure} proc - The function to apply.
 ;;  * @param {list} lst - First list.
@@ -25,49 +25,43 @@
 (define (map proc lst . lsts)
   (if (not (procedure? proc))
       (error "map: expected procedure" proc))
-  ;; For proper error messages, check that first arg is a list or null
-  ;; But for circular list support, we only check pair-ness during iteration
+  ;; The first list is checked to be a list or empty before anything is
+  ;; applied; an improper tail is an error where it is reached, and a single
+  ;; circular list is mapped for ever. Each loop is a `letrec` of a lambda
+  ;; written here, so that a debugger shows its frame at its place in this
+  ;; file, which a named `let`'s does not. The results are gathered in a
+  ;; loop and reversed at the end (*Building lists in loops*, below).
   (if (and (not (null? lst)) (not (pair? lst)))
       (error "map: expected list" lst))
-  (if (null? lsts)
-      ;; Single list case - works with proper lists
-      ;; (circular single list would loop forever - that's expected behavior)
-      (letrec ((loop (lambda (l)
-                       (if (null? l)
-                           '()
-                           (cons (proc (car l))
-                                 (loop (cdr l)))))))
-        (loop lst))
-      ;; Multiple lists case - stop at shortest (works with circular lists)
-      (begin
-        (for-each (lambda (l)
-                    (if (and (not (null? l)) (not (pair? l)))
-                        (error "map: expected list" l)))
-                  lsts)
-        (letrec ((any-null? (lambda (lists)
-                              (if (null? lists)
-                                  #f
-                                  (or (null? (car lists))
-                                      (any-null? (cdr lists))))))
-                 (all-cars (lambda (lists)
-                             (if (null? lists)
-                                 '()
-                                 (cons (caar lists) (all-cars (cdr lists))))))
-                 (all-cdrs (lambda (lists)
-                             (if (null? lists)
-                                 '()
-                                 (cons (cdar lists) (all-cdrs (cdr lists))))))
-                 (loop (lambda (first-list rest-lists)
-                         (if (or (null? first-list) (any-null? rest-lists))
-                             '()
-                             (cons (apply proc (cons (car first-list) (all-cars rest-lists)))
-                                   (loop (cdr first-list) (all-cdrs rest-lists)))))))
-          (loop lst lsts)))))
+  (cond ((null? lsts)
+         (letrec ((loop (lambda (l results)
+                          (if (null? l)
+                              (reverse results)
+                              (loop (cdr l) (cons (proc (car l)) results))))))
+           (loop lst '())))
+        ;; Two lists, the commonest of several, without a list of each
+        ;; step's elements made to apply the procedure to.
+        ((null? (cdr lsts))
+         (check-more-lists "map" lsts)
+         (letrec ((loop (lambda (a b results)
+                          (if (or (null? a) (null? b))
+                              (reverse results)
+                              (loop (cdr a) (cdr b) (cons (proc (car a) (car b)) results))))))
+           (loop lst (car lsts) '())))
+        (else
+         (check-more-lists "map" lsts)
+         (letrec ((loop (lambda (first-list rest-lists results)
+                          (if (or (null? first-list) (any-empty? rest-lists))
+                              (reverse results)
+                              (loop (cdr first-list)
+                                    (cdrs-of rest-lists)
+                                    (cons (apply proc (car first-list) (cars-of rest-lists)) results))))))
+           (loop lst lsts '())))))
 
 ;; /**
-;;  * Applies a procedure to each element of one or more lists for side effects.
-;;  * When multiple lists are given, iterates until the shortest is exhausted (R7RS).
-;;  * Supports circular lists when used with multiple lists.
+;;  * Applies a procedure to each element of one or more lists for side
+;;  * effects, first to last. When multiple lists are given, iterates until the
+;;  * shortest is exhausted (R7RS), which may be circular if another is not.
 ;;
 ;;  * @param {procedure} proc - The procedure to apply.
 ;;  * @param {list} lst - First list.
@@ -80,34 +74,86 @@
   ;; Check first arg - allow circular lists (pair? but not list?)
   (if (and (not (null? lst)) (not (pair? lst)))
       (error "for-each: expected list" lst))
-  (if (null? lsts)
-      ;; Single list case
-      (letrec ((loop (lambda (l)
-                       (if (not (null? l))
-                           (begin
-                             (proc (car l))
-                             (loop (cdr l)))))))
-        (loop lst))
-      ;; Multiple lists case - stop at shortest (works with circular lists)
-      (letrec ((any-null? (lambda (lists)
-                            (if (null? lists)
-                                #f
-                                (or (null? (car lists))
-                                    (any-null? (cdr lists))))))
-               (all-cars (lambda (lists)
-                           (if (null? lists)
-                               '()
-                               (cons (caar lists) (all-cars (cdr lists))))))
-               (all-cdrs (lambda (lists)
-                           (if (null? lists)
-                               '()
-                               (cons (cdar lists) (all-cdrs (cdr lists))))))
-               (loop (lambda (first-list rest-lists)
-                       (if (not (or (null? first-list) (any-null? rest-lists)))
-                           (begin
-                             (apply proc (cons (car first-list) (all-cars rest-lists)))
-                             (loop (cdr first-list) (all-cdrs rest-lists)))))))
-        (loop lst lsts))))
+  (cond ((null? lsts)
+         (letrec ((loop (lambda (l)
+                          (if (not (null? l))
+                              (begin
+                                (proc (car l))
+                                (loop (cdr l)))))))
+           (loop lst)))
+        ((null? (cdr lsts))
+         (letrec ((loop (lambda (a b)
+                          (if (not (or (null? a) (null? b)))
+                              (begin
+                                (proc (car a) (car b))
+                                (loop (cdr a) (cdr b)))))))
+           (loop lst (car lsts))))
+        (else
+         (letrec ((loop (lambda (first-list rest-lists)
+                          (if (not (or (null? first-list) (any-empty? rest-lists)))
+                              (begin
+                                (apply proc (car first-list) (cars-of rest-lists))
+                                (loop (cdr first-list) (cdrs-of rest-lists)))))))
+           (loop lst lsts)))))
+
+;; =============================================================================
+;; Building lists in loops
+;; =============================================================================
+;;
+;; A procedure here that builds a list builds it in a loop: it conses each
+;; result onto those before, reversed, and reverses them once at the end. A
+;; recursion `(cons (proc x) (loop rest))` is a call that is not a tail call
+;; for each element, and compiled, each such call pays all of a call's
+;; checks; built ahead of time, the loop took half the time an element on a
+;; list of ten, and a fifth on a list of ten thousand, past which the
+;; recursion's frames no longer fit on the stack and move to the heap. The
+;; reversed list is new pairs no one else holds, so a continuation taken in
+;; the procedure that returns again builds a new list and leaves the one
+;; returned before as it was, as R7RS requires of `map`; filling in each new
+;; pair's tail as the list is built would change it.
+
+;; /**
+;;  * The first element of each list, in order.
+;;  * @param {list} lists - Lists, none of them empty.
+;;  * @returns {list}
+;;  */
+(define (cars-of lists)
+  (let loop ((lists lists) (cars '()))
+    (if (null? lists)
+        (reverse cars)
+        (loop (cdr lists) (cons (car (car lists)) cars)))))
+
+;; /**
+;;  * The rest of each list, in order.
+;;  * @param {list} lists - Lists, none of them empty.
+;;  * @returns {list}
+;;  */
+(define (cdrs-of lists)
+  (let loop ((lists lists) (cdrs '()))
+    (if (null? lists)
+        (reverse cdrs)
+        (loop (cdr lists) (cons (cdr (car lists)) cdrs)))))
+
+;; /**
+;;  * Whether any of the lists is empty.
+;;  * @param {list} lists - The lists.
+;;  * @returns {boolean}
+;;  */
+(define (any-empty? lists)
+  (and (pair? lists)
+       (or (null? (car lists)) (any-empty? (cdr lists)))))
+
+;; /**
+;;  * Raises a procedure's error for each of its lists after the first that is
+;;  * neither a pair nor empty.
+;;  * @param {string} who - The procedure.
+;;  * @param {list} lists - The lists.
+;;  */
+(define (check-more-lists who lists)
+  (for-each (lambda (l)
+              (if (and (not (null? l)) (not (pair? l)))
+                  (error (string-append who ": expected list") l)))
+            lists))
 
 ;; /**
 ;;  * Applies a procedure to corresponding characters of strings.
@@ -502,9 +548,15 @@
 ;;  * @returns {*} Copy of the object.
 ;;  */
 (define (list-copy obj)
-  (if (not (pair? obj))
-      obj
-      (cons (car obj) (list-copy (cdr obj)))))
+  ;; The pairs' elements gathered reversed, then consed back in order onto the
+  ;; last tail, which an improper list keeps.
+  (let gather ((x obj) (reversed '()))
+    (if (pair? x)
+        (gather (cdr x) (cons (car x) reversed))
+        (let rebuild ((reversed reversed) (copy x))
+          (if (null? reversed)
+              copy
+              (rebuild (cdr reversed) (cons (car reversed) copy)))))))
 
 ;; /**
 ;;  * Creates a list of k elements, each initialized to fill (default is #f).
@@ -519,11 +571,11 @@
   (if (< k 0)
       (error "make-list: expected non-negative integer" k))
   (let ((fill (if (null? rest) #f (car rest))))
-    (letrec ((loop (lambda (n)
-                     (if (= n 0)
-                         '()
-                         (cons fill (loop (- n 1)))))))
-      (loop k))))
+    ;; Every element is the same, so the list is built back to front.
+    (let loop ((n k) (lst '()))
+      (if (= n 0)
+          lst
+          (loop (- n 1) (cons fill lst))))))
 
 ;; /**
 ;;  * Stores obj in element k of list.

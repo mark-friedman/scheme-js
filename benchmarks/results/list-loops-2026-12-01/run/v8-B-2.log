@@ -1,0 +1,98 @@
+Canonical R7RS suite across implementations -- profile 'full', 18 programs
+  sjs-pure       scheme-js, nothing compiled: clock 1,000 jiffies/s
+  sjs-interp     scheme-js, system compiled, program interpreted: clock 1,000 jiffies/s
+  sjs-tier       scheme-js, compiler tier: clock 1,000 jiffies/s
+  sjs-ahead      scheme-js, compiled ahead of time: clock 1,000 jiffies/s
+
+  program      class              sjs-pure    sjs-interp      sjs-tier     sjs-ahead   (ms per iteration)
+  fib          call                 183.80        180.40         1.205         1.194
+  tak          call                  59.06         58.38        0.3052        0.3003
+  deriv        call                 0.0755        0.0309        0.0006        0.0006
+  browse       list                 427.00        355.67         2.765         2.641
+  peval        list                 806.00        444.50         4.685         4.011
+  scheme       list                  13.38         5.620        0.1317        0.1181
+  mazefun      list                 106.60         79.55        0.6007        0.5407
+  conform      list                   3691          1618         20.68         17.94
+  earley       list                   1450          1476         8.186         7.780
+  graphs       list                 423.00        438.00         2.569         2.416
+  (load 9.74 is above 5: the next figures may be slow)
+  lattice      list                  5.790         4.559       0.0609*        0.0407
+  (load 7.14 is above 5: the next figures may be slow)
+  nboyer       list                  23021         19380        148.67        146.00
+  sboyer       list                  26509         22696        144.14        140.00
+  compiler     list                 302.00        177.40         15.26         6.559
+  sjscompiler  list                   4459          2359         55.64         49.23
+  matrix       vector               312.00        273.33         1.829         1.575
+  slatex       string               412.50        254.00         32.91         28.72
+  dynamic      continuation           2842        565.00         31.92         27.34
+
+## Setup
+
+- 2026-12-01T22:02:35.315Z: Apple M1 Pro, 10 cores, 16 GB, Darwin 25.6.0, load 3.45 3.41 3.41; profile full, target 1 s, budget 180 s; commit fd31cc2
+
+- node: v24.11.1
+- gambit: v4.9.8 20260809131432 aarch64-apple-darwin25.6.0 "./configure '--prefix=/opt/homebrew/Cellar/gambit-scheme/4.9.8' '--docdir=/opt/homebrew/Cellar/gambit-scheme/4.9.8/share/doc/gambit-scheme' '--infodir=/opt/homebrew/Cellar/gambit-scheme/4.9.8/share/info' '--enable-single-host' '--enable-default-runtime-options=f8,-8,t8' '--enable-openssl' 'CC=gcc-16' 'CXX=g++-16'"
+- racket: Welcome to Racket v8.6 [cs].
+- racketR7rs: r7rs dfe5a961eb6f305a84a086af788a6fd0f603e5da catalog...=r7rs#master
+- chez: 10.4.1
+- chibi: chibi-scheme 0.12.0 "magnesium" (chibi chibi-0.12.0 r7rs ratios complex mini-float uvector threads full-unicode modules dynamic-loading darwin bsd macosx arm64 little-endian)
+- guile: guile (GNU Guile) 3.0.11
+- kawa: Kawa 3.1.1 (git describe: 3.1.1-0-gc47de33ad)
+- kawaJvm: Java 26.0.1, OpenJDK 64-Bit Server VM
+- biwascheme: BiwaScheme version 0.7.5
+- lips: (release "1.0.0-beta.23.1")
+- hoot: 0.10.0 (/Users/mark/.cache/guile-hoot/guile-hoot-0.10.0)
+- sm: JavaScript-C162.0 (/Users/mark/.jsvu/engines/spidermonkey/spidermonkey)
+- jsc: (/Users/mark/.jsvu/bin/jsc)
+- jsvu: { "os": "mac64arm", "engines": [ "spidermonkey", "javascriptcore" ], "spidermonkey": "162.0b1", "javascriptcore": "327649" }
+
+- clocks (jiffies/s): sjs-pure 1000, sjs-interp 1000, sjs-tier 1000, sjs-ahead 1000
+
+## Coverage
+
+Of the programs each column was given: run, answered wrongly, failed, over the budget, refused by a build or not built, and how many runs were unsteady (spread above 1.15) or below the clock's resolution.
+
+| column | what | ran | wrong | failed | over | refused | unsteady |
+|---|---|---|---|---|---|---|---|
+| sjs-pure | scheme-js, nothing compiled | 18 | 0 | 0 | 0 | 0 | 0 |
+| sjs-interp | scheme-js, system compiled, program interpreted | 18 | 0 | 0 | 0 | 0 | 0 |
+| sjs-tier | scheme-js, compiler tier | 18 | 0 | 0 | 0 | 0 | 1 |
+| sjs-ahead | scheme-js, compiled ahead of time | 18 | 0 | 0 | 0 | 0 | 0 |
+
+## Our progression
+
+How many times faster each configuration is than the one before it, by class: the earlier time over the later, with a 95% interval from the cells' samples.
+
+| class | sjs-pure -> sjs-interp | sjs-interp -> sjs-tier | sjs-tier -> sjs-ahead | sjs-pure -> sjs-ahead |
+|---|---|---|---|---|
+| call | 1.36x [1.35-1.39] (3) | 110.9x [109.3-112.1] (3) | 1.06x [1.05-1.07] (3) | 159.6x [158.9-163.4] (3) |
+| list | 1.45x [1.44-1.46] (12) | 84.1x [83.5-86.0] (12) | 1.19x [1.16-1.20] (12) | 145.0x [144.1-146.0] (12) |
+| vector | 1.14x [1.11-1.15] (1) | 149.5x [148.4-153.3] (1) | 1.16x [1.16-1.17] (1) | 198.1x [197.7-199.3] (1) |
+| string | 1.62x [1.60-1.65] (1) | 7.72x [7.48-7.97] (1) | 1.15x [1.12-1.18] (1) | 14.4x [14.3-14.6] (1) |
+| continuation | 5.03x [4.97-5.07] (1) | 17.7x [17.5-17.8] (1) | 1.17x [1.16-1.18] (1) | 103.9x [102.7-104.2] (1) |
+
+## Every program
+
+Milliseconds per iteration, the median of each cell's samples; `*` marks a cell whose samples spread more than 1.15 or whose run its clock could not resolve. A program kept out of the means is in italics.
+
+| program | class | sjs-pure | sjs-interp | sjs-tier | sjs-ahead |
+|---|---|---|---|---|---|
+| fib | call | 183.80 | 180.40 | 1.205 | 1.194 |
+| tak | call | 59.06 | 58.38 | 0.3052 | 0.3003 |
+| deriv | call | 0.0755 | 0.0309 | 0.0006 | 0.0006 |
+| browse | list | 427.00 | 355.67 | 2.765 | 2.641 |
+| peval | list | 806.00 | 444.50 | 4.685 | 4.011 |
+| scheme | list | 13.38 | 5.620 | 0.1317 | 0.1181 |
+| mazefun | list | 106.60 | 79.55 | 0.6007 | 0.5407 |
+| conform | list | 3691 | 1618 | 20.68 | 17.94 |
+| earley | list | 1450 | 1476 | 8.186 | 7.780 |
+| graphs | list | 423.00 | 438.00 | 2.569 | 2.416 |
+| lattice | list | 5.790 | 4.559 | 0.0609* | 0.0407 |
+| nboyer | list | 23021 | 19380 | 148.67 | 146.00 |
+| sboyer | list | 26509 | 22696 | 144.14 | 140.00 |
+| compiler | list | 302.00 | 177.40 | 15.26 | 6.559 |
+| sjscompiler | list | 4459 | 2359 | 55.64 | 49.23 |
+| matrix | vector | 312.00 | 273.33 | 1.829 | 1.575 |
+| slatex | string | 412.50 | 254.00 | 32.91 | 28.72 |
+| dynamic | continuation | 2842 | 565.00 | 31.92 | 27.34 |
+

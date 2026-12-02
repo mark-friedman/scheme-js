@@ -1293,10 +1293,13 @@
 ;;  * @returns {list} IR nodes.
 ;;  */
 (define (lower-each nodes scope st)
-  (if (null? nodes)
-      '()
-      (let ((head (lower-node (car nodes) scope #f st)))
-        (cons head (lower-each (cdr nodes) scope st)))))
+  ;; A loop, first to last -- the order the lowering numbers what it makes in,
+  ;; which `map` does not promise on every Scheme the compiler runs on -- since
+  ;; a call may have as many operands as a program gives it.
+  (let loop ((nodes nodes) (lowered '()))
+    (if (null? nodes)
+        (reverse lowered)
+        (loop (cdr nodes) (cons (lower-node (car nodes) scope #f st) lowered)))))
 
 ;; /**
 ;;  * Lowers a `letrec` group's initializers, each knowing the name it is bound
@@ -1324,11 +1327,13 @@
 ;;  * @returns {list} IR nodes.
 ;;  */
 (define (lower-sequence nodes scope tail st)
-  (if (null? nodes)
-      '()
-      (let* ((last? (null? (cdr nodes)))
-             (head (lower-node (car nodes) scope (if last? tail #f) st)))
-        (cons head (lower-sequence (cdr nodes) scope tail st)))))
+  ;; A loop, first to last, as `lower-each` is, since a body may be as long as
+  ;; a program writes it.
+  (let loop ((nodes nodes) (lowered '()))
+    (if (null? nodes)
+        (reverse lowered)
+        (let ((last? (null? (cdr nodes))))
+          (loop (cdr nodes) (cons (lower-node (car nodes) scope (if last? tail #f) st) lowered))))))
 
 ;; /**
 ;;  * Lowers a procedure body, which is in tail position by definition.

@@ -203,7 +203,10 @@
 ;;  * How many pairs a list or improper list has.
 ;;  */
 (define (pair-count x)
-  (if (pair? x) (+ 1 (pair-count (cdr x))) 0))
+  ;; A loop: what an ellipsis matches is the macro's input, as long as a
+  ;; program writes it.
+  (let count ((x x) (n 0))
+    (if (pair? x) (count (cdr x) (+ n 1)) n)))
 
 ;; /**
 ;;  * A list past its first `n` pairs.
@@ -404,11 +407,11 @@
 ;;  * sequences it uses, which must all be as long, before `rest`.
 ;;  */
 (define (transcribe-repeated item rest bindings x)
-  (let ((repeated (let keep ((variables (template-variables item bindings)))
-                    (cond ((null? variables) '())
+  (let ((repeated (let keep ((variables (template-variables item bindings)) (kept '()))
+                    (cond ((null? variables) (reverse kept))
                           ((sequence? (cdr (assq (car variables) bindings)))
-                           (cons (car variables) (keep (cdr variables))))
-                          (else (keep (cdr variables)))))))
+                           (keep (cdr variables) (cons (car variables) kept)))
+                          (else (keep (cdr variables) kept))))))
     (if (null? repeated)
         (raise-syntax-error "Ellipsis template must contain at least one pattern variable bound to a list"
                             '() 'syntax-rules))

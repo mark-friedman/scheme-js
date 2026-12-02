@@ -18190,3 +18190,71 @@ copy meets every closure the program passes it. It was measured as a ceiling fir
 
 No source under `src/` changed; the prototype stays in the results directory as a patch.
 `docs/research/considered_and_rejected.md` §2.3 notes what this found.
+
+# 173: lists built in loops (2026-12-01)
+
+Asked for by the user, after 172 found that `map`'s loop was still a procedure that recursed through
+the call protocol for every element: every procedure a user's program reaches whose recursion depth
+the user controls -- the length of a list, of a body, of a template -- rewritten as a loop that
+gathers its results reversed and reverses them once. A loop that filled in its last pair's tail
+would build no list twice, but `map` must not change a list it has already returned when a
+continuation captured in its procedure is called again (R7RS 6.10).
+
+- **`src/core/scheme/list.scm`.** `map`, `for-each` over several lists, `list-copy` and `make-list`.
+  `map` and `for-each` have a case of their own for two lists, which makes no list of each step's
+  elements to apply the procedure to; three or more share private helpers (*Building lists in
+  loops*). Each loop of `map` and `for-each` is a `letrec` of a `lambda` written in place, not a named
+  `let`, so that the debugger shows its frame at its place in the file: a named `let`'s lambda is
+  built by the expander and has no source location. `map` keeps its line, which the compiled
+  debugger's tests name. Both still apply the procedure first to last.
+- **The expander** (`expander.scm`): `expand-each`, over a body's forms; `quasi` and `list-items`,
+  over a quasiquoted list. This found a bug: `quasi` built a list as `cons` within `cons`, one per
+  element, and the passes after expansion walk that nesting as deep, so a quasiquoted list of about
+  three thousand elements overflowed the JavaScript stack. One of more than 32 elements is now built
+  by flat calls of `list` and `append`; a shorter one as before, since the compiler makes a `cons`
+  inline.
+- **`syntax-rules`** (`syntax_rules.scm`): `pair-count`, over the input an ellipsis matches, and the
+  template variables `transcribe-repeated` keeps. Its loop over the ellipsis's matches was a loop
+  already.
+- **The lowering** (`ir.scm`): `lower-each` and `lower-sequence`, as loops rather than `map`, since
+  the lowering numbers what it makes and the compiler's passes run on other Schemes as
+  `sjscompiler`, where `map`'s order is not promised. `lower-letrec-inits` is unchanged.
+
+**Tests**, written first: `tests/core/scheme/list_building_tests.scm` (`map`, `for-each`,
+`list-copy` and `make-list` at 100,000 elements, their order and errors, circular lists, a second
+return through a continuation captured in `map`'s procedure leaving the first result alone; a body
+of 20,000 expressions, a call of 20,000 operands, quasiquoted lists of 20,000 elements, an ellipsis
+over 20,000 forms); `tests/compiler/lowering_walk_tests.scm` (a body and a call of 3,000 lowered in
+order, only the last in tail position); `tests/tiers/list_building_tests.scm` (the same procedures
+compiled by the tier, answering as interpreted). Node: 10,980 passed, none failed (`npm test`);
+browser 10,409, none failed.
+
+**Timed** (`benchmarks/results/list-loops-2026-12-01/`), A `031e20f` against B, each a clone:
+
+- **The constructs**, built ahead of time: `map` over one list 1.6x faster at three elements and
+  5-6x from ten thousand, where the recursion's frames had moved to the heap; over two lists and
+  `for-each` over two, 4-16x; `list-copy` 1.3-8.5x; `make-list` 2.9-30x. An ellipsis matching
+  20,000 forms expanded in half the time.
+- **The suite at equal counts**, three rounds: `deriv` 1.23x faster built ahead of time and 1.20x
+  under the tier, `matrix` 1.20x and 1.17x, `dynamic` 1.10x and 1.09x, `peval` 1.07x and 1.06x; the
+  rest within 2% but `slatex`, noise either way; `fib` and `tak` 1.000. Over sixteen programs, 1.036x
+  in geometric mean built ahead of time.
+- **`lattice` under the tier is slower, 0.76.** It is bimodal in both copies, 0.044 or 0.058 ms an
+  iteration, and B lands in the slow state in 9 rounds of 10 where A did in 2. Built ahead of time B
+  is 1.03x faster. Under `--trace-deopt` or `--cpu-prof` both copies ran fast every time. Not found:
+  task 174.
+- **Interpreted**: with the libraries compiled, as shipped, level or faster (`deriv` 1.04x). With
+  nothing compiled, `map` itself is interpreted, and its `reverse` is extra work a recursion did not
+  cost the interpreter: `deriv`, over lists of two and three elements, 0.70; `peval` and `lattice`
+  0.95 (task 175).
+- **Programs run as a page runs them** (`run_tier.js --set all`, A B B A, 172 programs): 1.036x in
+  geometric mean for the whole run, 1.036x for compiling alone, 1.024x without the tier; every set
+  faster, none wrong. A copy's two runs differed by up to 2%. `datum_label_literal_tests` 2.1x and
+  `rest_list_tests` 1.9x, each building lists of 20,000-100,000 elements with `make-list`.
+
+The first comparison, by `compare_r7rs.js`, ran under a load of up to 10 with each copy calibrating
+its own counts, and its suite figures are superseded by the equal-count runs; the README says how.
+
+Scheme under `src/`: 255 lines added, 111 removed. JavaScript: none.
+
+---

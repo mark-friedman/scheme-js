@@ -499,11 +499,13 @@
 ;;  * @returns {list}
 ;;  */
 (define (expand-each forms env)
-  (cond ((pair? forms)
-         (let ((first (expand-form (car forms) env)))
-           (cons first (expand-each (cdr forms) env))))
-        ((null? forms) '())
-        (else (raise-syntax-error "forms are not a proper list" forms 'analyze))))
+  ;; A loop, since a body may be as long as a program makes it; the forms'
+  ;; core forms are gathered reversed and reversed once at the end.
+  (let loop ((forms forms) (expanded '()))
+    (cond ((pair? forms)
+           (loop (cdr forms) (cons (expand-form (car forms) env) expanded)))
+          ((null? forms) (reverse expanded))
+          (else (raise-syntax-error "forms are not a proper list" forms 'analyze)))))
 
 ;; /**
 ;;  * Whether a datum holds a syntax object anywhere, as data a macro's
@@ -1115,24 +1117,105 @@
          (if (= depth 0)
              (raise-syntax-error "unquote-splicing not allowed at top level" template 'quasiquote)
              (call-of 'list (list (list 'lit 'unquote-splicing) (quasi (cadr template) env (- depth 1))))))
-        ((pair? template)
-         (if (and (= depth 0) (tagged? (car template) 'unquote-splicing))
-             (let* ((spliced (expand-form (cadr (car template)) env))
-                    (rest (quasi (cdr template) env depth)))
-               (call-of 'append (list spliced rest)))
-             (let* ((head (quasi (car template) env depth))
-                    (rest (quasi (cdr template) env depth)))
-               (call-of 'cons (list head rest)))))
+        ((pair? template) (quasi-list template env depth))
         ((vector? template)
          (let ((items (vector->list template)))
            (if (and (= depth 0) (spliced-in? items))
                (call-of 'list->vector (list (quasi items env depth)))
-               (call-of 'vector (let each ((items items))
+               (call-of 'vector (let each ((items items) (forms '()))
                                   (if (null? items)
-                                      '()
-                                      (let ((first (quasi (car items) env depth)))
-                                        (cons first (each (cdr items))))))))))
+                                      (reverse forms)
+                                      (each (cdr items) (cons (quasi (car items) env depth) forms))))))))
         (else (list 'lit (syntax->datum template)))))
+
+;; /**
+;;  * Whether a template is itself a `quasiquote`, `unquote` or
+;;  * `unquote-splicing` form, which ends a list's spine when it is a list's
+;;  * tail: `(a . ,b)` is `(a unquote b)`.
+;;  */
+(define (quasi-form? template)
+  (or (tagged? template 'quasiquote)
+      (tagged? template 'unquote)
+      (tagged? template 'unquote-splicing)))
+
+;; The most elements a quasiquoted list is built from by `cons` and `append`
+;; nested one in another, an element in each. The compiler makes a `cons`
+;; inline, and a short list is the common case, in code that runs often; but
+;; the nesting is as deep as the list is long, and the passes after
+;; expansion walk it as deep, which overflowed the JavaScript stack at about
+;; three thousand elements. A longer list is built by flat calls of `list` and
+;; `append`.
+(define longest-nested-quasi-list 32)
+
+;; /**
+;;  * The core form building a quasiquoted list, `depth` quasiquotes inside the
+;;  * outermost. Its spine is walked in a loop, each element's form made in
+;;  * order, first to last, and its tail's last -- what ends the spine: the
+;;  * empty list, another datum, or an unquoted form. A short list is built as
+;;  * `(cons e1 (cons e2 ... tail))`, an element spliced in by `append`; a long
+;;  * one as `(list e1 ... en)`, or, with elements spliced in or a tail that is
+;;  * not empty, `(append (list ...) spliced ... tail)`. Either way the pairs of
+;;  * the spine are new, the tail is shared, and a spliced list is copied, as
+;;  * `append` copies every list but its last.
+;;  * @param {pair} template - The list, not itself a `quasi-form?`.
+;;  * @param {syntactic-env} env - Where it is.
+;;  * @param {number} depth - How deep.
+;;  * @returns {list}
+;;  */
+(define (quasi-list template env depth)
+  ;; Each element as (item . form) or (splice . form), last first.
+  (let walk ((t template) (parts '()) (count 0))
+    (if (and (pair? t) (not (quasi-form? t)))
+        (let ((element (car t)))
+          (walk (cdr t)
+                (cons (if (and (= depth 0) (tagged? element 'unquote-splicing))
+                          (cons 'splice (expand-form (cadr element) env))
+                          (cons 'item (quasi element env depth)))
+                      parts)
+                (+ count 1)))
+        (let ((tail (quasi t env depth)))
+          (if (<= count longest-nested-quasi-list)
+              (nested-quasi-list parts tail)
+              (flat-quasi-list (reverse parts) tail (null? t)))))))
+
+;; /**
+;;  * `(cons e1 (cons e2 ... tail))`, an element spliced in by `append`.
+;;  * @param {list} parts - The elements, last first.
+;;  * @param {list} tail - The tail's core form.
+;;  * @returns {list}
+;;  */
+(define (nested-quasi-list parts tail)
+  (let build ((parts parts) (built tail))
+    (if (null? parts)
+        built
+        (build (cdr parts)
+               (call-of (if (eq? (caar parts) 'splice) 'append 'cons)
+                        (list (cdar parts) built))))))
+
+;; /**
+;;  * `(list e1 ... en)`, or `(append (list ...) spliced ... tail)` where an
+;;  * element is spliced in or the tail is not empty: each run of elements
+;;  * between splices one call of `list`.
+;;  * @param {list} parts - The elements, first first.
+;;  * @param {list} tail - The tail's core form.
+;;  * @param {boolean} empty-tail? - Whether the tail is the empty list.
+;;  * @returns {list}
+;;  */
+(define (flat-quasi-list parts tail empty-tail?)
+  ;; `run` is the forms of the elements since the last splice, last first;
+  ;; `segments` the `list` calls and spliced forms before them, last first.
+  (let gather ((parts parts) (run '()) (segments '()))
+    (cond ((null? parts)
+           (let ((segments (if (null? run) segments (cons (call-of 'list (reverse run)) segments))))
+             (if (and empty-tail? (pair? run) (null? (cdr segments)))
+                 (car segments)
+                 (call-of 'append (reverse (cons tail segments))))))
+          ((eq? (caar parts) 'splice)
+           (gather (cdr parts)
+                   '()
+                   (cons (cdar parts)
+                         (if (null? run) segments (cons (call-of 'list (reverse run)) segments)))))
+          (else (gather (cdr parts) (cons (cdar parts) run) segments)))))
 
 ;; /**
 ;;  * Whether a vector template's items splice anything in.
@@ -1149,7 +1232,8 @@
 ;;  * A list's items up to its end or the first thing not a pair.
 ;;  */
 (define (list-items x)
-  (if (pair? x) (cons (car x) (list-items (cdr x))) '()))
+  (let loop ((x x) (items '()))
+    (if (pair? x) (loop (cdr x) (cons (car x) items)) (reverse items))))
 
 ;; /**
 ;;  * A `syntax-rules`'s clauses, each as `(pattern . template)`.
