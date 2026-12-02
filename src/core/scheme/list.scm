@@ -36,7 +36,7 @@
   (cond ((null? lsts)
          (letrec ((loop (lambda (l results)
                           (if (null? l)
-                              (reverse-onto results '())
+                              (reverse results)
                               (loop (cdr l) (cons (proc (car l)) results))))))
            (loop lst '())))
         ;; Two lists, the commonest of several, without a list of each
@@ -45,14 +45,14 @@
          (check-more-lists "map" lsts)
          (letrec ((loop (lambda (a b results)
                           (if (or (null? a) (null? b))
-                              (reverse-onto results '())
+                              (reverse results)
                               (loop (cdr a) (cdr b) (cons (proc (car a) (car b)) results))))))
            (loop lst (car lsts) '())))
         (else
          (check-more-lists "map" lsts)
          (letrec ((loop (lambda (first-list rest-lists results)
                           (if (or (null? first-list) (any-empty? rest-lists))
-                              (reverse-onto results '())
+                              (reverse results)
                               (loop (cdr first-list)
                                     (cdrs-of rest-lists)
                                     (cons (apply proc (car first-list) (cars-of rest-lists)) results))))))
@@ -110,29 +110,20 @@
 ;; reversed list is new pairs no one else holds, so a continuation taken in
 ;; the procedure that returns again builds a new list and leaves the one
 ;; returned before as it was, as R7RS requires of `map`; filling in each new
-;; pair's tail as the list is built would change it.
-
-;; /**
-;;  * The elements of a proper list, reversed, consed onto a tail: `reverse`
-;;  * when the tail is empty, without its check that the list is proper, for
-;;  * the lists built here, which are; SRFI 1's `append-reverse`, unchecked.
-;;  * `map` reverses its results with it for the interpreter's sake, where a
-;;  * recursion costs no more than a loop and the reversal is a second pass:
-;;  * over two elements, interpreted, `map` took 3.8 us an element calling it,
-;;  * 4.5 calling `reverse`, whose check and inner loop's closure are the
-;;  * difference, and 4.2 with the reversal a named `let` in its own body. Built
-;;  * ahead of time those were 12, 15 and 10 ns: the named `let`, compiled
-;;  * into `map`'s own function, saves a call. `list-copy` keeps its own loop
-;;  * for that reason: 9.3 ns an element on a list of three, against 12.2
-;;  * calling this.
-;;  * @param {list} reversed - A proper list.
-;;  * @param {*} tail - What the result ends in.
-;;  * @returns {*} The elements of `reversed`, last first, then `tail`.
-;;  */
-(define (reverse-onto reversed tail)
-  (if (null? reversed)
-      tail
-      (reverse-onto (cdr reversed) (cons (car reversed) tail))))
+;; pair's tail as the list is built would change it. `reverse` copies, so the
+;; list returned shares no pair with the one gathered, which a continuation
+;; taken before the end goes on from: reversed in place, a change made to the
+;; list returned would show in the list a second return gives.
+;;
+;; The reversal is `reverse`, which is JavaScript (src/core/primitives/list.js)
+;; so that it is one loop the interpreter does not step through. With nothing
+;; compiled, a recursion costs the interpreter no more than a loop, and a
+;; reversal written here was a second interpreted pass as dear as the first:
+;; over two elements, `map`'s loop took 2.5 us an element interpreted with
+;; `reverse`, 3.8 with an unchecked reversal of this file's own, and 2.4 as
+;; the recursion; built ahead of time, 12 ns with either reversal and 25 as
+;; the recursion. `list-copy` keeps a loop of its own, since it reverses onto
+;; the tail an improper list ends in, which `reverse` does not take.
 
 ;; /**
 ;;  * The first element of each list, in order.
@@ -142,7 +133,7 @@
 (define (cars-of lists)
   (let loop ((lists lists) (cars '()))
     (if (null? lists)
-        (reverse-onto cars '())
+        (reverse cars)
         (loop (cdr lists) (cons (car (car lists)) cars)))))
 
 ;; /**
@@ -153,7 +144,7 @@
 (define (cdrs-of lists)
   (let loop ((lists lists) (cdrs '()))
     (if (null? lists)
-        (reverse-onto cdrs '())
+        (reverse cdrs)
         (loop (cdr lists) (cons (cdr (car lists)) cdrs)))))
 
 ;; /**
@@ -342,9 +333,10 @@
 ;;
 ;; A search given a list checks the list as it walks it, not by walking all of
 ;; it first with `list?`: one that finds its element near the front of a long
-;; list stops there. (`length` and `reverse`, which walk all of a list
-;; anyway, check it first with `list?`, a primitive's walk being the quicker.) A tail that is neither a pair nor
-;; the empty list is an error where it is reached. A circular list would keep a
+;; list stops there. (`length`, which walks all of a list anyway, checks it
+;; first with `list?`, a primitive's walk being the quicker; `reverse` is a
+;; primitive.) A tail that is neither a pair nor the empty list is an error
+;; where it is reached. A circular list would keep a
 ;; search that never finds its element walking for ever, so once a walk has
 ;; passed a list's first 32 pairs, the rest of the list is checked at once with
 ;; `list?` and then walked unchecked: `list?`'s walk is a primitive's, quicker
@@ -547,21 +539,6 @@
                      ((not (pair? l)) (error "list-tail: improper list" l))
                      (else (loop (cdr l) (- i 1)))))))
     (loop lst k)))
-
-;; /**
-;;  * Reverses a proper list.
-;;
-;;  * @param {list} lst - A proper list.
-;;  * @returns {list} Reversed list.
-;;  */
-(define (reverse lst)
-  ;; Checked first, as `length` is: it walks all of the list.
-  (if (not (list? lst))
-      (not-a-list "reverse" lst))
-  (let loop ((l lst) (result '()))
-    (if (null? l)
-        result
-        (loop (cdr l) (cons (car l) result)))))
 
 ;; /**
 ;;  * Creates a shallow copy of a list.

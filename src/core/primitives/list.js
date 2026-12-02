@@ -123,6 +123,43 @@ export const listPrimitives = {
             result = appendTwo(lst, result, i + 1);
         }
         return result;
+    },
+
+    /**
+     * Reverses a proper list: a new list of its elements, last first.
+     *
+     * JavaScript, as `append` is. The loops that build a list -- `map` and
+     * the rest of list.scm's, the expander's walks -- build it reversed and
+     * reverse it once, and with nothing compiled a reversal written in Scheme
+     * is a second interpreted pass as dear as the loop: `map` was slower so
+     * than the recursion the loop replaced. Here it is one loop the
+     * interpreter does not step through.
+     *
+     * One pass, checked as it goes rather than by `isList` first, which
+     * would walk the list a second time: `slow` follows a pair for every
+     * two `rest` passes, and meets it only if the list is circular.
+     *
+     * @param {*} lst - A proper list.
+     * @returns {Cons|null} A new list of lst's elements, last first.
+     * @throws {SchemeTypeError} If lst is not a proper list.
+     */
+    'reverse': (lst) => {
+        let result = null;
+        let rest = lst;
+        let slow = lst;
+        while (rest instanceof Cons) {
+            result = new Cons(rest.car, result);
+            rest = rest.cdr;
+            if (!(rest instanceof Cons)) break;
+            result = new Cons(rest.car, result);
+            rest = rest.cdr;
+            slow = slow.cdr;
+            if (rest === slow) break;
+        }
+        if (rest !== null) {
+            throw new SchemeTypeError('reverse', 1, 'list', lst);
+        }
+        return result;
     }
 };
 
@@ -164,3 +201,4 @@ listPrimitives['set-car!'].skipBridge = true;
 listPrimitives['set-cdr!'].skipBridge = true;
 listPrimitives['list'].skipBridge = true;
 listPrimitives['append'].skipBridge = true;
+listPrimitives['reverse'].skipBridge = true;

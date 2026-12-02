@@ -18290,3 +18290,41 @@ Node: 10,980 passed, none failed; the browser, 10,409. Scheme under `src/` since
 added, 111 removed. JavaScript: none.
 
 ---
+
+# 176: `reverse` a JavaScript primitive (2026-12-02)
+
+Asked for by the user, deciding after 175 that *Scheme first* takes `reverse` in, as it has
+`append`: with nothing compiled, a reversal written in Scheme is a second interpreted pass as dear
+as the loop that gathered the list, and 175 found no form of it in Scheme that avoids that.
+
+- **Built**: `reverse` in `src/core/primitives/list.js`, one walk that conses as it goes and checks
+  the list as it walks, a second pointer at half speed meeting the first only if the list is
+  circular. Its first form, `isList` and then the walk, was as fast interpreted but 6-17% slower
+  built ahead of time than 175's `reverse-onto`: it walked the list twice. `map` and the helpers for
+  three or more lists call it, and `reverse-onto` is gone. `list-copy` keeps its own loop, which
+  reverses onto the tail an improper list ends in.
+- **The forms timed again** (`forms.scm`'s new `prim`): interpreted, over two elements, `map`'s loop
+  and the primitive took 2.5 us an element, against 2.4 for the recursion before 173 and 3.8 for
+  175's; built ahead of time 12.0 ns against 11.7 for 175's, and less from ten elements on, 5.7
+  against 6.0 on a hundred.
+- **`map` returning twice** (R7RS 6.10: a second return must not change the list a first returned),
+  checked at the user's request. New tests: a continuation taken in the procedure over three lists;
+  three returns; a continuation taken at the first and at the last element; a list returned and then
+  changed by `set-car!` before a second return. They pass with the libraries compiled and with
+  nothing compiled, `map` itself interpreted. Against a `map` that fills in each new pair's tail and
+  one that reverses its results in place, every test of a second return fails, those from before
+  included, but the one at the first element, where nothing has been gathered to change.
+- **Timed** A C D at equal counts, three rounds, D this tree (`run5/`): with nothing compiled,
+  `deriv` 0.75 → 0.965 of A, `peval` 0.96 → 0.99, `lattice` 0.96 → 1.02, `matrix` 1.01 → 1.08,
+  `sjscompiler` 0.98 → 1.06; with anything compiled, level within the noise. `map` built ahead of
+  time 2-10% faster than 175's. `run_tier.js --set all`, C over D: 0.995 the whole run, 0.997
+  compiling, level.
+- **A test changed**: `tests/functional/compiler_tests.js` checked that `reverse` is compiled once
+  the library is; it is a primitive now, so the check names `list-copy`.
+
+Node: 10,990 passed, none failed; the browser, 10,419. Under `src/` since `031e20f`, 173 and 175
+included: Scheme 272 lines added and 129 removed; JavaScript 38 added, all of it `reverse` in
+`src/core/primitives/list.js`, a primitive over a whole list that does its work with JavaScript's own
+loop, which the user decided *Scheme first* lets be JavaScript.
+
+---

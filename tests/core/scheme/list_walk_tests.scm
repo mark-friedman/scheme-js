@@ -111,7 +111,14 @@
   (test-error "length, a short cycle" "length: expected list" (length (circular-numbers 2 3)))
   (test-error "length, a long cycle" "length: expected list" (length (circular-numbers 40 40)))
   (test-error "reverse, an improper list" "reverse: expected list" (reverse '(1 . 2)))
-  (test-error "reverse, a cycle" "reverse: expected list" (reverse (circular-numbers 10 30))))
+  (test-error "reverse, a cycle" "reverse: expected list" (reverse (circular-numbers 10 30)))
+  (test-error "reverse, a non-list" "reverse: expected list" (reverse 5))
+  (test "reverse of the empty list" '() (reverse '()))
+  (test "reverse, a new list, not its argument" #f
+        (let ((one (list 1))) (eq? one (reverse one))))
+  (test "reverse of 100,000, first and last" '(99999 0 100000)
+        (let ((reversed (reverse (numbers-below 100000))))
+          (list (car reversed) (list-ref reversed 99999) (length reversed)))))
 
 (test-group "list-set!"
   (test "the 34th of 40" 'x (let ((lst (numbers-below 40))) (list-set! lst 33 'x) (list-ref lst 33)))

@@ -132,6 +132,9 @@ elements with `make-list`.
 - Task 175: `forms.scm`, `forms-interpreted.txt`, `forms-ahead.txt`; `run4.sh`, `run4.log`, `run4/`
   (`micro-*.txt`, and `equal.jsonl`, which `node equal_summary.mjs run4/equal.jsonl` reads for A, B
   and C).
+- Task 176: `forms-interpreted-prim.txt`, `forms-ahead-prim.txt`; `run5.sh`, `run5.log`, `run5/`
+  (`micro-*.txt`, `equal.jsonl` for A, C and D, and `tier-C-*.json` and `tier-D-*.json`, which
+  `node tier_summary.mjs run5 C D` reads).
 
 The programs each script builds (`built-A`, `built-B`, `micro-*.mjs`) were removed afterwards; the
 scripts make them again.
@@ -185,4 +188,74 @@ itself. Only `reverse` as a JavaScript primitive, which would make it a loop the
 step through, or the recursion, which costs compiled code what 173 gained, would take it back; from
 the forms' figures, a primitive would leave `map` interpreted at about the recursion's cost. Not
 measured, and not done: a primitive over a whole list is not among what *Scheme first* lets be
-JavaScript.
+JavaScript. (The user decided otherwise for `reverse`: task 176, below.)
+
+## Task 176: `reverse` a JavaScript primitive (`forms.scm`, `run5.sh`)
+
+The user's decision, after 175: `reverse` in JavaScript, as `append` is, in
+`src/core/primitives/list.js`, and `map` and the helpers for three or more lists calling it rather
+than `reverse-onto`, which is gone. `list-copy` keeps its own loop: it reverses onto the tail an
+improper list ends in, which `reverse` does not take.
+
+`forms.scm` has a form `prim`, the loop reversed by the library's `reverse`, now the primitive
+(`forms-interpreted-prim.txt`, `forms-ahead-prim.txt`; the other forms timed again beside it):
+
+| form | interpreted, 2 | interpreted, 100 | built ahead, 2 | built ahead, 100 |
+|---|---|---|---|---|
+| the recursion before 173 | 2,365 | 1,340 | 24.7 | 22.0 |
+| 173's loop and the Scheme `reverse` | 4,460 | 2,585 | 15.3 | 7.7 |
+| 175's loop and `reverse-onto` | 3,790 | 2,475 | 11.7 | 6.0 |
+| the loop and a named `let` in its exit | 4,170 | 2,650 | 10.0 | 5.3 |
+| the loop and the primitive `reverse` | 2,525 | 1,405 | 12.0 | 5.7 |
+
+Interpreted, the primitive leaves `map`'s loop within 7% of the recursion; built ahead of time it is
+level with `reverse-onto` on two elements and faster on longer lists. Its first form checked the
+list with `isList`, which walks it, before a second walk built the reversal: the same interpreted,
+but 12.7-13.0 ns built ahead on two elements and 6.7 on a hundred, slower than `reverse-onto`. It now
+walks once, consing as it goes, with a second pointer at half speed that meets the first only if the
+list is circular.
+
+`map`'s tests (`tests/core/scheme/list_building_tests.scm`) gained continuations taken in the
+procedure over three lists, three returns, a continuation taken at the first and at the last
+element, and a list `map` returned changed by `set-car!` before a second return. They pass with the
+libraries compiled and with nothing compiled, every library read from source and interpreted (the
+tables emptied first, as `sjs-pure` runs). Against two wrong `map`s defined over the library's -- one
+filling in each new pair's tail, one reversing its results in place -- every test of a second return
+fails, the two from before 176 included, but the continuation taken at the first element, where
+nothing has been gathered to change.
+
+`run5.sh` times copy D, this tree, beside A and C: `micro.scm` A C D D C A, `equal.mjs` in all four
+columns, three rounds, and `run_tier.js --set all` under C and D, C D D C (`run5/`, `run5.log`). D
+differs from C in `reverse` and in `list-copy`, which in C called `reverse-onto` and in D keeps its
+own loop; none of the programs timed at equal counts calls `list-copy`. A's time over each
+(`node equal_summary.mjs run5/equal.jsonl`):
+
+| program | nothing compiled, C → D | system compiled, C → D | tier, C → D | built ahead, C → D |
+|---|---|---|---|---|
+| `deriv` | 0.747 → **0.965** | 0.992 → 1.005 | 1.229 → 1.249 | 1.305 → 1.304 |
+| `peval` | 0.959 → 0.990 | 1.003 → 0.988 | 1.086 → 1.086 | 1.082 → 1.084 |
+| `lattice` | 0.962 → 1.017 | 1.007 → 1.005 | 1.049 → 1.032 | 1.050 → 1.056 |
+| `matrix` | 1.012 → 1.080 | 0.985 → 0.988 | 1.174 → 1.194 | 1.223 → 1.233 |
+| `dynamic` | 0.999 → 1.021 | 1.011 → 1.014 | 1.100 → 1.089 | 1.089 → 1.092 |
+| `sjscompiler` | 0.977 → 1.063 | 0.987 → 0.975 | 0.961 → 1.034 | 0.998 → 1.007 |
+| `fib` | 1.013 → 1.002 | 0.989 → 1.009 | 1.000 → 0.967 | 1.007 → 1.002 |
+
+With nothing compiled, `deriv` is back within 4% of the tree before 173, and `peval` and `lattice`
+level with it; `matrix` and `sjscompiler`, which reverse lists of their own, are 6-8% faster than it.
+With anything compiled the columns are as they were, within each copy's spread of 1-10% over its
+three rounds: `fib`, which reverses nothing, moved as far as any. `lattice` under the tier spread
+1.36 in every copy, task 174's two states, here mostly the fast one.
+
+`micro.scm`, built ahead of time, the two passes agreeing to within 0.7 ns: `map` over one list
+13.3 → 13.0 ns an element on three elements, 10.0 → 9.0 on ten, 7.3 → 6.7 on a thousand, 12.3 → 11.7
+on a hundred thousand; over two lists 1-7% faster; `for-each` and `make-list` level. `list-copy`
+12.0 → 9.3 on three, its own loop again, as in B.
+
+`run_tier.js --set all`, C over D, geometric mean of each program's lesser run: the whole run 0.995,
+compiling 0.997, without the tier 0.984. Each copy's own two runs were 5-7% apart, the machine
+slower in the later, so all three are level. The last is 0.998 without `list_walk_tests` and
+`list_building_tests`, which D runs with the tests 176 added, one of them reversing a list of
+100,000 (`node tier_summary.mjs run5 C D`).
+
+Node: 10,990 passed, none failed, 8 skipped; the browser, 10,419 passed.
+

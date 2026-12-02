@@ -1296,7 +1296,7 @@ export async function runCompilerTests(interpreter, logger) {
     // a count would be zero while everything is, correctly, compiled.
     const isCompiled = (name) => env.lookup(name).$compiled === true;
     assert(logger, 'the library is compiled afterwards',
-      ['map', 'for-each', 'assoc', 'member', 'equal?', 'reverse'].every(isCompiled), true);
+      ['map', 'for-each', 'assoc', 'member', 'equal?', 'list-copy'].every(isCompiled), true);
     assert(logger, 'and code generation is available here', outcome.unavailable, undefined);
 
     // Compiling them is worth nothing if they stop working. These exercise the

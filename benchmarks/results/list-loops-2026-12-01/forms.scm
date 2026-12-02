@@ -14,7 +14,9 @@
 ;;         procedure;
 ;;   inl   the loop, reversed by a second lambda of its `letrec`;
 ;;   vec   the elements read from `(list->vector lst)` and the results written
-;;         to a vector of their own, made a list by `vector->list`.
+;;         to a vector of their own, made a list by `vector->list`;
+;;   prim  the loop, reversed by the library's `reverse`: since task 176, a
+;;         primitive in JavaScript, where before it was `cur`'s.
 
 (import (scheme base) (scheme write) (scheme time) (scheme process-context))
 
@@ -73,6 +75,13 @@
                        (loop (cdr l) (cons (proc (car l)) results))))))
     (loop lst '())))
 
+(define (map-prim proc lst)
+  (letrec ((loop (lambda (l results)
+                   (if (null? l)
+                       (reverse results)
+                       (loop (cdr l) (cons (proc (car l)) results))))))
+    (loop lst '())))
+
 (define (map-glob proc lst)
   (letrec ((loop (lambda (l results)
                    (if (null? l)
@@ -115,6 +124,7 @@
     (time-it "old " map-old n total)
     (time-it "cur " map-cur n total)
     (time-it "glob" map-glob n total)
+    (time-it "prim" map-prim n total)
     (time-it "nl  " map-nl n total)
     (time-it "rev2" map-rev2 n total)
     (time-it "inl " map-inl n total)
