@@ -129,6 +129,60 @@ elements with `make-list`.
 - `run3/equal.jsonl`: `lattice` and `slatex`, ten rounds; `run3/interpreted.jsonl`: the interpreted
   columns.
 - `tier_summary.mjs`, `run2/tier-*.json`: `run_tier.js --set all` under each copy.
+- Task 175: `forms.scm`, `forms-interpreted.txt`, `forms-ahead.txt`; `run4.sh`, `run4.log`, `run4/`
+  (`micro-*.txt`, and `equal.jsonl`, which `node equal_summary.mjs run4/equal.jsonl` reads for A, B
+  and C).
 
 The programs each script builds (`built-A`, `built-B`, `micro-*.mjs`) were removed afterwards; the
 scripts make them again.
+
+## Task 175: `map`'s reversal without `reverse` (`forms.scm`, `run4.sh`)
+
+With nothing compiled, `map` is interpreted, and there its loop's `reverse` -- a call of a global,
+a `list?` check, a named `let`'s closure and a second pass -- had made `deriv` 0.70. `forms.scm`
+times forms of `map` over one list as a program's own procedures, interpreted and built ahead of
+time, nanoseconds an element (`forms-interpreted.txt`, `forms-ahead.txt`):
+
+| form | interpreted, 2 | interpreted, 100 | built ahead, 2 | built ahead, 100 |
+|---|---|---|---|---|
+| the recursion before 173 | 2,435 | 1,360 | 25.3 | 23.0 |
+| 173's loop and `reverse` | 4,505 | 2,600 | 15.7 | 8.0 |
+| the loop and an unchecked `reverse-onto` of its own | 3,940 | 2,530 | 12.0 | 6.0 |
+| the loop and a named `let` in its exit | 4,240 | 2,660 | 10.0 | 5.3 |
+| `reverse` rewritten as its check and `reverse-onto` | 4,250 | 2,505 | 17.3 | 8.7 |
+| a second lambda of the loop's `letrec` | 4,030 | 2,575 | 28.3 | 11.7 |
+| a vector from `list->vector`, `vector->list` | 4,125 | 1,760 | 43.7 | 9.7 |
+
+Two earlier runs of the same forms, while they were being chosen, gave the unchecked `reverse-onto`
+3,830-3,845 interpreted on two elements, the figure `list.scm`'s comment cites.
+
+No loop gets back what the recursion cost the interpreter: the reversal is a second interpreted
+pass, as dear as the first. Of the Scheme, `reverse-onto` is the cheapest interpreted and faster than
+`reverse` compiled; the named `let` is the fastest compiled. `map` and the helpers for three or more
+lists now call `reverse-onto`.
+
+`run4.sh` times copy C, which is B with that change, beside A and B: `micro.scm` A B C C B A, and
+`equal.mjs` in all four columns, three rounds (`run4/`). A's time over each:
+
+| program | nothing compiled, B → C | system compiled, B → C | tier, B → C | built ahead, B → C |
+|---|---|---|---|---|
+| `deriv` | 0.698 → 0.749 | 1.001 → 1.006 | 1.178 → 1.236 | 1.228 → 1.309 |
+| `peval` | 0.940 → 0.968 | 1.001 → 1.001 | 1.054 → 1.078 | 1.066 → 1.089 |
+| `lattice` | 0.955 → 0.971 | 1.001 → 0.997 | 1.027 → 0.771 | 1.032 → 1.046 |
+| `matrix` | 1.021 → 1.030 | 1.004 → 1.004 | 1.168 → 1.172 | 1.199 → 1.208 |
+| `dynamic` | 1.000 → 1.013 | 1.014 → 1.012 | 1.086 → 1.088 | 1.102 → 1.091 |
+| `sjscompiler` | 0.980 → 0.980 | 0.997 → 0.995 | 1.007 → 1.007 | 1.002 → 0.994 |
+| `fib` | 1.010 → 1.000 | 1.006 → 1.005 | 1.000 → 1.000 | 1.000 → 1.000 |
+
+`lattice` under the tier is task 174's two states again, this time with B in the fast one and C in
+the slow. In `micro.scm`, built ahead of time, `map` over one list is 1.23x faster in C than in B on
+three elements and 1.05-1.07x on longer lists, over two lists 1.04-1.07x. C's `list-copy` called
+`reverse-onto` as well, and was 0.77x B's on three elements and 0.86-0.95x on longer lists, a call
+where its own loop had compiled into its own function; it keeps its own loop, as in B.
+
+What is left with nothing compiled -- `deriv` 0.75, `peval` and `lattice` 0.97 -- is the second pass
+itself. Only `reverse` as a JavaScript primitive, which would make it a loop the interpreter does not
+step through, or the recursion, which costs compiled code what 173 gained, would take it back; from
+the forms' figures, a primitive would leave `map` interpreted at about the recursion's cost. Not
+measured, and not done: a primitive over a whole list is not among what *Scheme first* lets be
+JavaScript.

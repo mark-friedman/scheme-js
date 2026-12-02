@@ -18258,3 +18258,35 @@ its own counts, and its suite figures are superseded by the equal-count runs; th
 Scheme under `src/`: 255 lines added, 111 removed. JavaScript: none.
 
 ---
+
+# 175: `map`'s reversal without `reverse` (2026-12-01)
+
+Asked for by the user, after 173 found that with nothing compiled `map`'s loop had made `deriv`
+0.70: interpreted, a recursion costs no more than a loop, and the loop's `reverse` -- a call of a
+global, its `list?` check, the closure of its named `let`, a second pass -- is work the recursion did
+not do.
+
+- **Forms of `map`, timed first** (`benchmarks/results/list-loops-2026-12-01/forms.scm`), as a
+  program's own procedures, interpreted and built ahead of time. Interpreted, no loop gets back the
+  recursion's cost: over two elements the recursion took 2.4 us an element, the loop and `reverse`
+  4.5, the loop and an unchecked reversal of its own 3.9, a named `let` in the loop's exit 4.2, and
+  results gathered in a vector from `list->vector` 4.1. Built ahead of time those were 25, 16, 12,
+  10 and 44 ns. The reversal is a second interpreted pass, as dear as the first.
+- **Built**: `reverse-onto`, private to `list.scm` and unchecked -- SRFI 1's `append-reverse` for
+  lists built there, which are proper -- reverses `map`'s results and those of the helpers for three
+  or more lists. `list-copy` keeps its own loop: calling it made `list-copy` 0.77-0.95x, a call
+  where its own loop had compiled into its own function.
+- **Timed** A B C at equal counts, three rounds, C being 173 with this: with nothing compiled `deriv`
+  0.70 → 0.75 of A, `peval` 0.94 → 0.97, `lattice` 0.955 → 0.97; with the system compiled, level;
+  built ahead of time `deriv` 1.23x → 1.31x, `peval` 1.07x → 1.09x, under the tier 1.18x → 1.24x and
+  1.05x → 1.08x; `fib` 1.000. `map` over one list 1.23x faster than 173's on three elements, 1.05-1.07x
+  on longer lists.
+- **What is left** with nothing compiled is the second pass. Only `reverse` as a JavaScript
+  primitive, which the interpreter would not step through, or the recursion, which costs compiled
+  code what 173 gained, would take it back. A primitive over a whole list is not among what *Scheme
+  first* lets be JavaScript, so it is not done; it is the user's to decide.
+
+Node: 10,980 passed, none failed; the browser, 10,409. Scheme under `src/` since `031e20f`, 173 included: 277 lines
+added, 111 removed. JavaScript: none.
+
+---

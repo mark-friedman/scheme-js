@@ -1150,7 +1150,7 @@
 ;; /**
 ;;  * The core form building a quasiquoted list, `depth` quasiquotes inside the
 ;;  * outermost. Its spine is walked in a loop, each element's form made in
-;;  * order, first to last, and its tail's last -- what ends the spine: the
+;;  * order, first to last, and then its tail's -- what ends the spine: the
 ;;  * empty list, another datum, or an unquoted form. A short list is built as
 ;;  * `(cons e1 (cons e2 ... tail))`, an element spliced in by `append`; a long
 ;;  * one as `(list e1 ... en)`, or, with elements spliced in or a tail that is

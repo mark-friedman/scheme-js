@@ -36,7 +36,7 @@
   (cond ((null? lsts)
          (letrec ((loop (lambda (l results)
                           (if (null? l)
-                              (reverse results)
+                              (reverse-onto results '())
                               (loop (cdr l) (cons (proc (car l)) results))))))
            (loop lst '())))
         ;; Two lists, the commonest of several, without a list of each
@@ -45,14 +45,14 @@
          (check-more-lists "map" lsts)
          (letrec ((loop (lambda (a b results)
                           (if (or (null? a) (null? b))
-                              (reverse results)
+                              (reverse-onto results '())
                               (loop (cdr a) (cdr b) (cons (proc (car a) (car b)) results))))))
            (loop lst (car lsts) '())))
         (else
          (check-more-lists "map" lsts)
          (letrec ((loop (lambda (first-list rest-lists results)
                           (if (or (null? first-list) (any-empty? rest-lists))
-                              (reverse results)
+                              (reverse-onto results '())
                               (loop (cdr first-list)
                                     (cdrs-of rest-lists)
                                     (cons (apply proc (car first-list) (cars-of rest-lists)) results))))))
@@ -113,6 +113,28 @@
 ;; pair's tail as the list is built would change it.
 
 ;; /**
+;;  * The elements of a proper list, reversed, consed onto a tail: `reverse`
+;;  * when the tail is empty, without its check that the list is proper, for
+;;  * the lists built here, which are; SRFI 1's `append-reverse`, unchecked.
+;;  * `map` reverses its results with it for the interpreter's sake, where a
+;;  * recursion costs no more than a loop and the reversal is a second pass:
+;;  * over two elements, interpreted, `map` took 3.8 us an element calling it,
+;;  * 4.5 calling `reverse`, whose check and inner loop's closure are the
+;;  * difference, and 4.2 with the reversal a named `let` in its own body. Built
+;;  * ahead of time those were 12, 15 and 10 ns: the named `let`, compiled
+;;  * into `map`'s own function, saves a call. `list-copy` keeps its own loop
+;;  * for that reason: 9.3 ns an element on a list of three, against 12.2
+;;  * calling this.
+;;  * @param {list} reversed - A proper list.
+;;  * @param {*} tail - What the result ends in.
+;;  * @returns {*} The elements of `reversed`, last first, then `tail`.
+;;  */
+(define (reverse-onto reversed tail)
+  (if (null? reversed)
+      tail
+      (reverse-onto (cdr reversed) (cons (car reversed) tail))))
+
+;; /**
 ;;  * The first element of each list, in order.
 ;;  * @param {list} lists - Lists, none of them empty.
 ;;  * @returns {list}
@@ -120,7 +142,7 @@
 (define (cars-of lists)
   (let loop ((lists lists) (cars '()))
     (if (null? lists)
-        (reverse cars)
+        (reverse-onto cars '())
         (loop (cdr lists) (cons (car (car lists)) cars)))))
 
 ;; /**
@@ -131,7 +153,7 @@
 (define (cdrs-of lists)
   (let loop ((lists lists) (cdrs '()))
     (if (null? lists)
-        (reverse cdrs)
+        (reverse-onto cdrs '())
         (loop (cdr lists) (cons (cdr (car lists)) cdrs)))))
 
 ;; /**

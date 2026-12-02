@@ -1,0 +1,25 @@
+map, one list 3: 26.7 ns an element
+map, two lists 3: 150.3 ns an element
+for-each, two lists 3: 133.7 ns an element
+list-copy 3: 12.0 ns an element
+make-list 3: 20.3 ns an element
+map, one list 10: 20.7 ns an element
+map, two lists 10: 130.3 ns an element
+for-each, two lists 10: 117.3 ns an element
+list-copy 10: 9.3 ns an element
+make-list 10: 14.7 ns an element
+map, one list 1000: 23.3 ns an element
+map, two lists 1000: 130.3 ns an element
+for-each, two lists 1000: 111.0 ns an element
+list-copy 1000: 14.0 ns an element
+make-list 1000: 19.0 ns an element
+map, one list 10000: 50.3 ns an element
+map, two lists 10000: 172.3 ns an element
+for-each, two lists 10000: 111.0 ns an element
+list-copy 10000: 42.7 ns an element
+make-list 10000: 53.3 ns an element
+map, one list 100000: 69.7 ns an element
+map, two lists 100000: 185.0 ns an element
+for-each, two lists 100000: 110.7 ns an element
+list-copy 100000: 63.0 ns an element
+make-list 100000: 71.7 ns an element
