@@ -4569,11 +4569,13 @@
     (%this-at . "R.thisAt") (%this-of . "R.thisOf")))
 
 ;; /**
-;;  * The JavaScript expression that reads a global: its cell's value, or, before
-;;  * the first read resolves the cell -- or when the value is `null` or
-;;  * `undefined`, which the cell cannot tell from unresolved -- its resolver's
-;;  * answer. See `R.globalCell` for why a global is read through a cell. One
-;;  * the lowering introduced is read from the runtime (`runtime-globals`).
+;;  * The JavaScript expression that reads a global: its cell's value once
+;;  * resolved, or, while the cell pointer `C` is `null` before the first read,
+;;  * its resolver `G`'s answer. Checking `C` rather than `C.v ??` ensures a
+;;  * cell holding `'()` (`null`) or `undefined` resolves once and never
+;;  * falls back to the resolver on subsequent reads. See `R.globalCell` for why
+;;  * a global is read through a cell. One the lowering introduced is read from
+;;  * the runtime (`runtime-globals`).
 ;;  * @param {unit} u - The unit.
 ;;  * @param {symbol} name - The global.
 ;;  * @returns {string} The expression.
@@ -4581,7 +4583,7 @@
 (define (global-read u name)
   (cond ((assq name runtime-globals) => cdr)
         (else (let ((i (global-index u name)))
-                (string-append "(C" i ".v ?? G" i "())")))))
+                (string-append "(C" i " ? C" i ".v : G" i "())")))))
 
 ;; /**
 ;;  * A global's position in the unit's list, which numbers its accessor.
@@ -8457,7 +8459,7 @@
       (if library (constant u (cddr library)) "E")))
   (define (read-each-use g)
     (let ((i (global-index u g)))
-      (cons (string-append "let C" i " = R.UNRESOLVED;"
+      (cons (string-append "let C" i " = null;"
                            (if (assigned? g) (string-append " let S" i " = null;") ""))
             (if (and (memq g (unit-guarded u)) (not (memq g (unit-fixed u))))
                 (list (string-append "const W" i " = R.primitiveCell(" (literal g) "), P" i

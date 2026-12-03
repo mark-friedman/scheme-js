@@ -230,4 +230,24 @@ export async function runGlobalCellTests(logger) {
     assert(logger, 'a JavaScript global is read through the same path',
       Number(run(pair, '(js-pi)')), Math.PI);
   }
+  {
+    const pair = freshCompiledLibrary();
+    const { compiled } = compileAndRun(pair, `
+      (define empty '())
+      (define (read-empty) empty)
+      (define (set-empty! v) (set! empty v))`);
+    assert(logger, 'setup: () global reader compiled', compiled.includes('read-empty'), true);
+    assert(logger, 'reading a global holding () returns null', run(pair, '(read-empty)'), null);
+    let findCalls = 0;
+    const origFindEnv = pair.env.findEnv.bind(pair.env);
+    pair.env.findEnv = (name) => {
+      if (name === 'empty') findCalls++;
+      return origFindEnv(name);
+    };
+    assert(logger, 'second read of () global stays on cached cell without resolving again',
+      run(pair, '(read-empty)'), null);
+    assert(logger, 'findEnv is not re-entered after () cell resolution', findCalls, 0);
+    run(pair, '(set-empty! 42)');
+    assert(logger, 'mutating () global updates the same cached cell', run(pair, '(read-empty)'), 42n);
+  }
 }

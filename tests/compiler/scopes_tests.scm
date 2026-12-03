@@ -120,7 +120,7 @@
         '(("function" "f" ("x") #t ()) ("function" "f" ("x") #t ()))
         (map range-shape (generated-range-children (unit-range '(define (f x) (x))))))
   (test "the whole unit is the file's scope, each global read through its cell"
-        '("global" #f ("(C0.v ?? G0())") #f)
+        '("global" #f ("(C0 ? C0.v : G0())") #f)
         (let ((shape (range-shape (unit-range '(define (f x) (car x))))))
           (list (car shape) (cadr shape) (caddr shape) (cadddr shape))))
   (test "a let's body is a range of its block, its variable by its JavaScript name" #t

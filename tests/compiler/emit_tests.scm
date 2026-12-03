@@ -496,7 +496,7 @@
         #t
         (let ((source (car (generate-unit (lowered-ir (lower-lambda '(lambda (v) #f #f (app (var vector-set!) ((var v) (lit 0) (lit 1))))))
                                           '(vector-set!) '() "f" '(vector-set!)))))
-          (and (string-contains source "(Array.isArray(v) && 0 < v.length) ? ((v[0] = 1, null)) : R.callBinding((C0.v ?? G0()), [v, 0, 1])") #t)))
+          (and (string-contains source "(Array.isArray(v) && 0 < v.length) ? ((v[0] = 1, null)) : R.callBinding((C0 ? C0.v : G0()), [v, 0, 1])") #t)))
   (test "vector-length needs an array and is inline" '("Array.isArray(v)" "v.length")
         (parts 'vector-length '(v)))
   ;; `1.car` does not parse, and a JavaScript rejection is no procedure.
@@ -581,7 +581,7 @@
   (test "and the name still the primitive's" #t
         (contains? (source-of '+ abc '()) "(W0.intact || "))
   (test "otherwise the primitive, with every operand" #t
-        (contains? (source-of '+ abc '()) "R.callBinding((C0.v ?? G0()), [a, b, c])"))
+        (contains? (source-of '+ abc '()) "R.callBinding((C0 ? C0.v : G0()), [a, b, c])"))
   (test "where the name is fixed, only the operands are tested" '(#f #t #t)
         (let ((text (source-of '+ abc '(+))))
           (list (contains? text "W0.intact")
@@ -735,9 +735,9 @@
       (let ((at (string-contains source text from)))
         (if at (loop (+ at 1) (+ n 1)) n))))
   (test "the procedure is read before its argument's call is made" #t
-        (< (position nested "= (C0.v ?? G0());") (position nested "(C1.v ?? G1())")))
+        (< (position nested "= (C0 ? C0.v : G0());") (position nested "(C1 ? C1.v : G1())")))
   (test "a global operand is read before a later operand's call" #t
-        (< (position global-first "= (C2.v ?? G2());") (position global-first "(C1.v ?? G1())")))
+        (< (position global-first "= (C2 ? C2.v : G2());") (position global-first "(C1 ? C1.v : G1())")))
   (test "operands nothing can change are not copied" 0
         (count-of settled "= x;")))
 
@@ -1058,7 +1058,7 @@
         (eq? s-if (span-of (placed (spanned '(if (var x) (lit 1) (lit 2)) s-if)) "if (x !== false)")))
   (let ((lines (placed (spanned (list 'if (spanned '(app (var g) ((var x))) s-call) '(lit 1) '(lit 2)) s-if))))
     (test "an if whose test is a call is placed at the call" #t
-          (eq? s-call (span-of lines "$t0 = (C0.v ?? G0())")))
+          (eq? s-call (span-of lines "$t0 = (C0 ? C0.v : G0())")))
     (test "and its own line, after the call, is not placed again" #f
           (span-of lines "if ($t2 !== false)"))))
 
