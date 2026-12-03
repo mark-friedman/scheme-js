@@ -1,6 +1,6 @@
 ;; (scheme lazy) library
 ;;
-;; R7RS lazy evaluation procedures.
+;; R7RS lazy evaluation procedures and derived syntax.
 
 (define-library (scheme lazy)
   (import (scheme base))
@@ -8,24 +8,19 @@
   (include "lazy.scm")
   (begin
     ;; /**
-    ;;  * delay - Create a promise that will evaluate expr when forced.
+    ;;  * Creates a promise that evaluates `expr` on first `force`.
     ;;  * @syntax (delay expr)
-    ;;  * @returns {promise} A promise.
     ;;  */
-    ;; Note: Inline promise construction to avoid hygiene issues with internal binding
     (define-syntax delay
       (syntax-rules ()
         ((delay expr)
-         (cons (cons 'promise-tag #f) (lambda () expr)))))
-    
+         (%make-promise (cons 'value (lambda () expr))))))
+
     ;; /**
-    ;;  * delay-force - Create a promise that forces another promise when forced.
-    ;;  * Used for iterative lazy algorithms.
+    ;;  * Creates an iterative lazy promise whose `expr` yields a promise.
     ;;  * @syntax (delay-force expr)
-    ;;  * @returns {promise} A promise.
     ;;  */
     (define-syntax delay-force
       (syntax-rules ()
         ((delay-force expr)
-         (cons (cons 'promise-tag #f) (lambda () (force expr))))))))
-
+         (%make-promise (cons 'lazy (lambda () expr))))))))

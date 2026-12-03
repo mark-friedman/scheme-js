@@ -39,10 +39,11 @@
               (modulo (+ acc (stream-car s)) 1000000007)))))
 
 (define (run-benchmark n)
-  (let* ((naturals (stream-from 1))
-         (odds (stream-filter (lambda (x) (not (= (modulo x 3) 0))) naturals))
-         (scaled (stream-map (lambda (x) (+ (* x 3) 1)) odds)))
-    (stream-take-sum scaled n)))
+  (stream-take-sum
+   (stream-map (lambda (x) (+ (* x 3) 1))
+               (stream-filter (lambda (x) (not (= (modulo x 3) 0)))
+                              (stream-from 1)))
+   n))
 
 (unless (member "--no-main" (command-line))
   (let* ((tail (member "--size" (command-line)))

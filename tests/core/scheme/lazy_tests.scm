@@ -102,5 +102,60 @@
     (guard (e (#t 'error-caught))
       (force 42))
     'error-caught)
+
+  ;; ===== SRFI 45 / R7RS §4.2.5 space safety & sharing =====
+
+  (test "promises are disjoint from pairs"
+    (pair? (delay 1))
+    #f)
+
+  (test "delay-force wrapping non-promise via make-promise works cleanly"
+    (force (delay-force 77))
+    77)
+
+  (test "re-entrant force preserves first computed result"
+    (let ((count 0)
+          (p #f))
+      (set! p (delay (begin
+                       (set! count (+ count 1))
+                       (if (= count 1) (force p) count))))
+      (list (force p) (force p) count))
+    '(2 2 2))
+
+  (test "shared aliased promises evaluate once via delay-force"
+    (let* ((calls 0)
+           (p (delay (begin (set! calls (+ calls 1)) 99)))
+           (q (delay-force p))
+           (r (delay-force q)))
+      (list (force r) (force p) (force q) calls))
+    '(99 99 99 1))
+
+  (test "re-entrant force ignores second value when inner force already completed"
+    (let ((count 0)
+          (p #f))
+      (set! p (delay (begin
+                       (set! count (+ count 1))
+                       (if (= count 1)
+                           (begin (force p) 100)
+                           200))))
+      (list (force p) (force p) count))
+    '(200 200 2))
+
+  (test "two-branch aliased delay-force shares memoized evaluation"
+    (let* ((calls 0)
+           (s (delay (begin (set! calls (+ calls 1)) 99)))
+           (q1 (delay-force s))
+           (q2 (delay-force s)))
+      (list (force q1) (force q2) (force s) calls))
+    '(99 99 99 1))
+
+  (test "deep iterative delay-force loop (100000 steps) runs in O(1) space"
+    (letrec ((loop
+              (lambda (n)
+                (if (= n 0)
+                    (delay 'bottom)
+                    (delay-force (loop (- n 1)))))))
+      (force (loop 100000)))
+    'bottom)
   
   ) ;; end test-group
