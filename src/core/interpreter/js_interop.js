@@ -278,8 +278,11 @@ export function jsToSchemeDeep(val) {
 // afterwards reads as inexact.
 //
 // A WeakMap keeps the notes off the objects themselves, so objects keep one
-// shape and JavaScript sees no extra property.
+// shape and JavaScript sees no extra property. Guarded by `anyFlonumStored`
+// so reads and writes of integer properties skip WeakMap lookups completely
+// until Scheme stores at least one Flonum on an object.
 const schemeFlonums = new WeakMap();
+let anyFlonumStored = false;
 
 /**
  * Whether a value is an integer-valued JavaScript number: the one kind of
@@ -303,9 +306,10 @@ export function noteSchemeStore(object, key, value) {
     if (!(value instanceof Flonum)) {
         // An exact integer is an integral number too, which a note left by
         // an inexact one stored before would read back as inexact.
-        if (isIntegerNumber(value)) schemeFlonums.get(object)?.delete(key);
+        if (anyFlonumStored && isIntegerNumber(value)) schemeFlonums.get(object)?.delete(key);
         return;
     }
+    anyFlonumStored = true;
     let keys = schemeFlonums.get(object);
     if (keys === undefined) {
         keys = new Map();
@@ -329,10 +333,12 @@ export function storedToScheme(object, key, value) {
     // wrapped value, so the tests for those would be paid for nothing on
     // every read.
     if (isIntegerNumber(value)) {
-        const keys = schemeFlonums.get(object);
-        // Object.is, so that a JavaScript 0 over a Scheme -0.0 counts as a new value.
-        if (keys !== undefined && Object.is(keys.get(key), value)) {
-            return new Flonum(value);
+        if (anyFlonumStored) {
+            const keys = schemeFlonums.get(object);
+            // Object.is, so that a JavaScript 0 over a Scheme -0.0 counts as a new value.
+            if (keys !== undefined && Object.is(keys.get(key), value)) {
+                return new Flonum(value);
+            }
         }
         return schemeNumber(value);
     }

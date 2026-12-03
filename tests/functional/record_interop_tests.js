@@ -91,6 +91,10 @@ export async function runRecordInteropTests(interpreter, logger, fileLoader) {
         assert(logger, "Scheme modifier flonum reads inexact",
             run(interpreter, `(exact? (point-x scheme-point))`), false);
 
+        run(interpreter, `(point-x-set! scheme-point -0.0)`);
+        assert(logger, "Scheme -0.0 flonum reads inexact and preserves sign",
+            run(interpreter, `(and (inexact? (point-x scheme-point)) (zero? (point-x scheme-point)) (< (/ 1.0 (point-x scheme-point)) 0.0))`), true);
+
     } catch (e) {
         logger.fail(`Record Primitives failed: ${e.message}`);
     }
