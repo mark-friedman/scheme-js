@@ -597,16 +597,22 @@ const GROUPS = [
     // assignment, which finds the frame holding it and its cell once rather
     // than on every assignment (`globalAssigner` in src/compiler/runtime.js).
     name: 'globals',
-    about: 'a global assigned, beside one read (task 163)',
+    about: 'a global assigned, beside one read, including () (null) vs #f (tasks 163, P1.1)',
     definitions: `
       (define (one x) 1)
       (define counter 0)
+      (define empty-list '())
+      (define flag-false #f)
       (define (bump x) (set! counter x) 1)
       (define (read-counter x) (if (eq? counter 'never) 0 1))
+      (define (read-empty x) (if (null? empty-list) 1 0))
+      (define (read-false x) (if flag-false 0 1))
       (define key-a 'a)`,
     workloads: [
       ['a global assigned', '(bump key-a)'],
-      ['a global read, for comparison', '(read-counter key-a)']
+      ['a global read, for comparison', '(read-counter key-a)'],
+      ['a global holding () (null-cell trap)', '(read-empty key-a)'],
+      ['a global holding #f, for comparison', '(read-false key-a)']
     ]
   },
   {
@@ -692,6 +698,107 @@ const GROUPS = [
     workloads: [
       ['the last eight of fourteen globals named', '(last-eight key-a)'],
       ['the first eight, for comparison', '(first-eight key-a)']
+    ]
+  },
+  {
+    name: 'lazy',
+    about: 'forcing already-forced, single delay, and iterative delay-force chains ((scheme lazy))',
+    scale: 0.15,
+    definitions: `
+      (import (scheme lazy))
+      (define (one x) 1)
+      (define forced-val (delay 1))
+      (define _warm (force forced-val))
+      (define (force-cached x) (force forced-val))
+      (define (force-fresh x) (force (delay (+ x 1))))
+      (define (down-stream n)
+        (if (= n 0)
+            (delay 1)
+            (delay-force (down-stream (- n 1)))))
+      (define (force-chain x) (force (down-stream 20)))
+      (define key-a 0)`,
+    workloads: [
+      ['force an already-forced promise', '(force-cached key-a)'],
+      ['force a fresh delay', '(force-fresh key-a)'],
+      ['force a 20-step delay-force chain', '(force-chain key-a)']
+    ]
+  },
+  {
+    name: 'cxr-and-list',
+    about: 'compound cxr, 3-arg list construction, min/max, unary -, and division (Phase 2 inline targets)',
+    definitions: `
+      (define (one x) 1)
+      (define (cxr-calls p) (+ (cadr p) (caddr p)))
+      (define (manual-car-cdr p) (+ (car (cdr p)) (car (cdr (cdr p)))))
+      (define (build-list x) (if (pair? (list x x x)) 1 0))
+      (define (build-cons x) (if (pair? (cons x (cons x (cons x '())))) 1 0))
+      (define (min-max-2 a b) (+ (min a b) (max a b)))
+      (define (unary-neg a) (- a))
+      (define (exact-div a b) (if (= (/ a b) 2) 1 0))
+      (define (flonum-div a b) (if (> (/ a b) 0.0) 1 0))
+      (define key-a '(1 2 3))
+      (define ex-1 10)
+      (define ex-2 5)
+      (define fl-1 9.0)
+      (define fl-2 2.0)`,
+    workloads: [
+      ['cadr + caddr library calls', '(cxr-calls key-a)'],
+      ['manual car/cdr, for comparison', '(manual-car-cdr key-a)'],
+      ['(list x x x)', '(build-list ex-1)'],
+      ['nested cons, for comparison', '(build-cons ex-1)'],
+      ['(min a b) + (max a b)', '(min-max-2 ex-1 ex-2)'],
+      ['unary (- a) on exact int', '(unary-neg ex-1)'],
+      ['exact (/ a b)', '(exact-div ex-1 ex-2)'],
+      ['flonum (/ a b)', '(flonum-div fl-1 fl-2)']
+    ]
+  },
+  {
+    name: 'values-and-case-lambda',
+    about: 'let-values / floor/ multiple values and multi-arity case-lambda calls (Phase 4 targets)',
+    definitions: `
+      (define (one x) 1)
+      (define (via-let-values n)
+        (let-values (((q r) (floor/ n 7)))
+          (+ q r)))
+      (define (via-quotient-rem n)
+        (+ (quotient n 7) (remainder n 7)))
+      (define cl-add
+        (case-lambda
+          ((a) (+ a 1))
+          ((a b) (+ a b))
+          ((a b c) (+ a b c))))
+      (define (call-cl-1 n) (cl-add n))
+      (define (call-cl-3 n) (cl-add n 2 3))
+      (define key-a 25)`,
+    workloads: [
+      ['let-values over floor/', '(via-let-values key-a)'],
+      ['separate quotient + remainder, for comparison', '(via-quotient-rem key-a)'],
+      ['case-lambda 1-arg call', '(call-cl-1 key-a)'],
+      ['case-lambda 3-arg call', '(call-cl-3 key-a)']
+    ]
+  },
+  {
+    name: 'match-and-quasiquote',
+    about: 'SRFI 241 match dispatch, quasiquote constant tails, and equal? on literals (Phase 4 targets)',
+    scale: 0.25,
+    definitions: `
+      (import (srfi 241))
+      (define (one x) 1)
+      (define (match-ast expr)
+        (match expr
+          ((add ,a ,b) (guard (number? a) (number? b)) (+ a b))
+          ((mul ,a ,b) (guard (number? a) (number? b)) (* a b))
+          (,_ 0)))
+      (define (qq-const-tail x)
+        (if (pair? \`(tag ,x a b c)) 1 0))
+      (define (lit-equal? x)
+        (if (equal? x '(a b 3)) 1 0))
+      (define key-a '(add 2 3))
+      (define key-eq '(a b 3))`,
+    workloads: [
+      ['SRFI 241 guarded AST match', '(match-ast key-a)'],
+      ['quasiquote with constant list tail', '(qq-const-tail key-a)'],
+      ['equal? against 3-element list literal', '(lit-equal? key-eq)']
     ]
   }
 ];

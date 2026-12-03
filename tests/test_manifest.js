@@ -37,6 +37,7 @@ export const unitTests = [
     // Benchmark harness arithmetic
     { path: 'unit/r7rs_compare_tests.js', fn: 'runR7rsCompareTests', needsInterpreter: false },
     { path: 'unit/fast_harness_logic_tests.js', fn: 'runFastHarnessLogicTests', needsInterpreter: false },
+    { path: 'unit/new_benchmarks_tests.js', fn: 'runNewBenchmarksTests', async: true, needsInterpreter: false, nodeOnly: true },
     { path: 'unit/r7rs_protocol_tests.js', fn: 'runR7rsProtocolTests', needsInterpreter: false, nodeOnly: true },
     { path: 'unit/r7rs_shell_columns_tests.js', fn: 'runR7rsShellColumnsTests', needsInterpreter: false, nodeOnly: true },
     { path: 'unit/r7rs_browser_columns_tests.js', fn: 'runR7rsBrowserColumnsTests', needsInterpreter: false, nodeOnly: true },

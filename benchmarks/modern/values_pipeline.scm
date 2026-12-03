@@ -1,0 +1,41 @@
+;;; VALUES-PIPELINE -- Multiple return values (`let-values`, `define-values`,
+;;; `call-with-values`), internal `define`, and `letrec*`.
+
+(import (scheme base)
+        (scheme write)
+        (scheme time)
+        (scheme process-context))
+
+(define (stage-split x seed)
+  (let*-values (((q1 r1) (floor/ (+ x seed 13) 17))
+                ((q2 r2) (truncate/ (+ (* q1 3) r1 7) 11)))
+    (values (+ q1 q2) (modulo (+ r1 (* r2 5)) 997) (max q2 r1))))
+
+(define (stage-stats lo hi total v)
+  (values (min lo v) (max hi v) (modulo (+ total v) 1000000007)))
+
+(define (run-benchmark n)
+  (define-values (init-lo init-hi init-sum) (values 1000000 -1000000 0))
+  (letrec* ((step-mask 131071)
+            (mix (lambda (a b c) (modulo (+ (* a 7) (* b 13) c) step-mask))))
+    (define (loop i lo hi sum acc)
+      (if (= i n)
+          (modulo (+ (- hi lo) sum acc) 1000000007)
+          (let-values (((a b c) (stage-split i acc)))
+            (let-values (((lo2 hi2 sum2) (stage-stats lo hi sum (mix a b c))))
+              (loop (+ i 1) lo2 hi2 sum2 (modulo (+ acc a b c) step-mask))))))
+    (loop 0 init-lo init-hi init-sum 1)))
+
+(unless (member "--no-main" (command-line))
+  (let* ((tail (member "--size" (command-line)))
+         (n (if (and tail (pair? (cdr tail)))
+                (string->number (cadr tail))
+                40000))
+         (t0 (current-jiffy))
+         (ans (run-benchmark n))
+         (ms (* 1000.0 (/ (- (current-jiffy) t0) (jiffies-per-second)))))
+    (display "BENCH_RESULT values-pipeline ")
+    (display ans)
+    (display " ")
+    (display ms)
+    (newline)))

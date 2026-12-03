@@ -40,7 +40,9 @@
     "benchmark:coverage": "node benchmarks/run_coverage.js",
     "benchmark:quick": "node benchmarks/run_fast.js --preset quick",
     "benchmark:task": "node benchmarks/run_fast.js --preset task",
-    "benchmark:phase": "node benchmarks/run_fast.js --preset phase"
+    "benchmark:phase": "node benchmarks/run_fast.js --preset phase",
+    "benchmark:modern": "node benchmarks/run_modern.js",
+    "benchmark:host-js": "node benchmarks/run_host_js.js"
   },
   "private": true,
   "devDependencies": {

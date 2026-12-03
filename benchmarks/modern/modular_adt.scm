@@ -1,0 +1,27 @@
+;;; MODULAR-ADT -- Multi-library R7RS record, case-lambda, and vector ADT benchmark.
+
+(import (scheme base)
+        (scheme write)
+        (scheme time)
+        (scheme process-context)
+        (modern vec2)
+        (modern shape)
+        (modern scene))
+
+(define (run-benchmark n)
+  (let ((scene (build-scene 24)))
+    (scene-query-score scene n)))
+
+(unless (member "--no-main" (command-line))
+  (let* ((tail (member "--size" (command-line)))
+         (n (if (and tail (pair? (cdr tail)))
+                (string->number (cadr tail))
+                3000))
+         (t0 (current-jiffy))
+         (ans (run-benchmark n))
+         (ms (* 1000.0 (/ (- (current-jiffy) t0) (jiffies-per-second)))))
+    (display "BENCH_RESULT modular-adt ")
+    (display ans)
+    (display " ")
+    (display ms)
+    (newline)))

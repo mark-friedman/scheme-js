@@ -75,6 +75,7 @@ const ONLY = valueOf('--only', null);
 const CODEGEN_GROUP = valueOf('--codegen', null);
 const NO_SKIP_ZERO_DIFF = args.includes('--no-skip-zero-diff');
 const RECALIBRATE = args.includes('--recalibrate');
+const SKIP_EXTRA_SUITES = args.includes('--skip-extra-suites');
 const JSON_OUTPUT = args.includes('--json');
 
 /** Minimum acceptable total measurement time (seconds) before triggering recalibration. */
@@ -279,6 +280,18 @@ function runSecondaryChecks(quiet) {
       cwd: ROOT,
       stdio: quiet ? 'ignore' : 'inherit'
     });
+    if (!SKIP_EXTRA_SUITES) {
+      if (!quiet) console.log('\n=== modern-scheme Suite ===');
+      execFileSync(process.execPath, ['benchmarks/run_modern.js', '--runs', '2'], {
+        cwd: ROOT,
+        stdio: quiet ? 'ignore' : 'inherit'
+      });
+      if (!quiet) console.log('\n=== host-js Suite ===');
+      execFileSync(process.execPath, ['benchmarks/run_host_js.js', '--runs', '2'], {
+        cwd: ROOT,
+        stdio: quiet ? 'ignore' : 'inherit'
+      });
+    }
   }
   if (!ONLY && PRESET.runSelfHost) {
     if (!quiet) console.log('\n=== Self-Host Benchmark ===');
