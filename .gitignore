@@ -32,6 +32,9 @@ npm-debug.log*
 benchmarks/r7rs/outputs/*
 !benchmarks/r7rs/outputs/.gitkeep
 
+# Calibrated per-machine benchmark repetition counts cache
+benchmarks/cache/
+
 # Other people's Scheme, downloaded by benchmarks/corpus/fetch.js from manifest.json
 benchmarks/corpus/downloads/
 # Reference implementations the suite's glue copies from, fetched by benchmarks/r7rs/fetch_references.js
