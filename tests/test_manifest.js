@@ -269,8 +269,12 @@ export const schemeTestFiles = [
     'tests/extras/scheme/srfi_128_tests.scm',
     'tests/extras/scheme/srfi_125_tests.scm',
     'tests/extras/scheme/srfi_1_tests.scm',
+    'tests/extras/scheme/srfi_2_tests.scm',
+    'tests/extras/scheme/srfi_26_tests.scm',
+    'tests/extras/scheme/srfi_133_tests.scm',
     'tests/extras/scheme/srfi_152_tests.scm',
     'tests/extras/scheme/srfi_151_tests.scm',
+    'tests/extras/scheme/srfi_241_tests.scm',
     'tests/functional/test_defmacro.scm',
 ];
 

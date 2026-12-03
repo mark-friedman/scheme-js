@@ -411,10 +411,18 @@ compile the page's own code as it runs (`src/compiler/tier.scm`, attached by `sr
 │           ├── comparator.scm      # SRFI 128 implementation
 │           ├── 1.sld               # (srfi 1) lists
 │           ├── list_lib.scm        # SRFI 1 implementation; the compiler imports (srfi 1)
+│           ├── 2.sld               # (srfi 2) and-let*
+│           ├── and_let.scm         # SRFI 2 implementation (syntax-rules)
+│           ├── 26.sld              # (srfi 26) cut and cute
+│           ├── cut.scm             # SRFI 26 implementation (syntax-rules)
+│           ├── 133.sld             # (srfi 133) vectors
+│           ├── vector_lib.scm      # SRFI 133 implementation
 │           ├── 151.sld             # (srfi 151) bitwise operations
 │           ├── bitwise.scm         # SRFI 151 implementation; the compiler's liveness sets are its bits
 │           ├── 152.sld             # (srfi 152) strings
-│           └── string_lib.scm      # SRFI 152 implementation; the compiler imports (srfi 152)
+│           ├── string_lib.scm      # SRFI 152 implementation; the compiler imports (srfi 152)
+│           ├── 241.sld             # (srfi 241) match pattern matcher
+│           └── match.scm           # SRFI 241 implementation (er-macro-transformer)
 │
 │   ├── harness/                    # Test infrastructure
 │   │   ├── helpers.js              # Test utilities (run, assert, createTestLogger)

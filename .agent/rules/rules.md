@@ -6,6 +6,7 @@ trigger: always_on
 
 ## Agentic Rules
 - **Following Orders**: DO NOT make any changes or carry our implementation tasks if the user just asks a question.  Just answer the question!
+- **Commits**: Generally commit changes with a clear, descriptive commit message after completing a verified milestone or significant task.
 
 ## Scheme first
 The system is to be as much Scheme as it can be, the interpreter as much as the compiler: for dogfooding, so that the compiler is its own benchmark and the slow parts of its Scheme say what to optimize next, and so that the code reads as Scheme at its best.
@@ -44,6 +45,24 @@ The system is to be as much Scheme as it can be, the interpreter as much as the 
 - **Type Checking**: All standard Scheme procedures (i.e. the ones in the r7rs-small standard) must be implemented with all neccessary type, range, and arity checking.
 - **Which language**: see *Scheme first*, above.
 
+### Modern, Idiomatic Scheme
+All new Scheme code and edits must be written in **modern, idiomatic R7RS Scheme** (R7RS-small + shipped SRFIs), not 1980s R4RS-style code:
+- **Module structure**: Organize libraries with `(define-library ...)` and explicit `(import ...)` / `(export ...)`.
+- **Structured data**: Use `(define-record-type ...)` for structured types instead of ad-hoc lists or vector slots.
+- **Pattern matching**: Import `(srfi 241)` and use `(match ...)` (with literal symbols, `,var`, `,_`, `(guard ...)`, ellipsis `...`, and catamorphisms `,(x)` / `,(f -> x ...)`) when destructuring S-expressions, ASTs, or tagged data instead of `cadddr` / `car`/`cdr` chains. Note that `scheme-js-4` enforces R7RS parentheses `(...)` rather than square brackets `[...]`, so catamorphisms are written `,(x)` and `,(f -> x ...)`.
+- **Guarded sequential bindings**: Import `(srfi 2)` and use `and-let*` for nullable/option pipelines instead of nested `(let ((x ...)) (if x ... #f))`.
+- **Partial specialization**: Import `(srfi 26)` and use `cut` / `cute` (with `<>` and `<...>`) for concise callbacks instead of single-call `(lambda (x) (f a x))` wrappers.
+- **Multi-arity & optional arguments**: Import `(scheme case-lambda)` and use `case-lambda` for procedures with optional or variable arities instead of manual `. rest` destructuring.
+- **Multiple return values**: Use `values`, `let-values`, `let*-values`, and `define-values` instead of returning wrapper pairs or mutating out-parameters.
+- **Standard collection & utility libraries**: Prefer shipped SRFIs over hand-rolled accumulator loops or alists:
+  - `(srfi 1)` for lists (`fold`, `filter`, `filter-map`, `partition`, `find`, `any`, `every`, `append-map`, `zip`, `iota`, etc.)
+  - `(srfi 133)` for vectors (`vector-unfold`, `vector-fold`, `vector-map`, `vector-any`, `vector-every`, `vector-partition`, `vector-binary-search`, `vector-cumulate`, etc.)
+  - `(srfi 152)` for strings
+  - `(srfi 125)` and `(srfi 128)` for hash tables and comparators
+  - `(srfi 151)` for bitwise operations
+- **Structured control, local definitions & templating**: Prefer internal `(define ...)` / `letrec*` for local helpers, `when` / `unless` for one-armed side-effecting branches, `cond` (including `=>`) and `case` (including `=>`), `quasiquote` for constructing S-expressions/ASTs, `guard` / `parameterize` for structured errors and dynamic configuration, and `(scheme lazy)` (`delay` / `delay-force` / `force`) for lazy streams.
+- **Bootstrap-layer exception**: Core boot files loaded *before* extras (`src/core/scheme/` boot modules such as `library_system.scm`, `expander.scm`, `reader.scm`, `core.scm`, `base.sld`) stay on `(scheme base)` / `(scheme core)` to avoid circular load dependencies; compiler passes (`src/compiler/`), extras (`src/extras/`), scripts (`scripts/`), benchmarks (`benchmarks/`), tests (`tests/`), and user code should use the full modern toolkit.
+
 ## Code Organization
 - **Directory and File Structure**: Follow the directory and file structure outlined in `architecture.md`.  If you need to deviate from this structure or add to it, update `architecture.md` to reflect the change.
 - **Scheme Dependencies**: Scheme procedures and special forms should be described in Scheme `.sld` files in libraries using `define-library` to express their exports, dependencies, etc. Generally the `.sld` files only describe the libraries.  The actual implementations should be in separate `.scm` files. For standard Scheme procedures (i.e. the ones in the r7rs-small standard) use appendix A of the r7rs-small standard to determine the libraries that those procedures should be defined in.
@@ -67,6 +86,7 @@ The system is to be as much Scheme as it can be, the interpreter as much as the 
   | `docs/architecture.md` | rewritable | the file map and how the system fits together |
   | `docs/compiler_design.md` | rewritable | how the compiler works and why |
   | `docs/compiler_plan.md` | living | ranked compiler tasks, status, dependencies |
+  | `docs/new_compiler_optimizer_plan.md` | living | comprehensive compiler/optimizer design and phased plan; keep updated with design and milestone changes |
   | `docs/compiler_plan_completed.md` | **append-only** | every completed compiler task, one line each |
   | `docs/compiler_findings.md` | **append-only** | only what we believed that turned out to be false |
   | `CHANGES.md` | **append-only** | what happened, increment by increment |

@@ -68,8 +68,12 @@ export async function runSchemeTests(interpreter, logger, testFiles, fileLoader)
     await loadLibrary(['srfi', '128'], analyze, interpreter, interpreter.globalEnv);
     await loadLibrary(['srfi', '125'], analyze, interpreter, interpreter.globalEnv);
     await loadLibrary(['srfi', '1'], analyze, interpreter, interpreter.globalEnv);
+    await loadLibrary(['srfi', '2'], analyze, interpreter, interpreter.globalEnv);
+    await loadLibrary(['srfi', '26'], analyze, interpreter, interpreter.globalEnv);
+    await loadLibrary(['srfi', '133'], analyze, interpreter, interpreter.globalEnv);
     await loadLibrary(['srfi', '152'], analyze, interpreter, interpreter.globalEnv);
     await loadLibrary(['srfi', '151'], analyze, interpreter, interpreter.globalEnv);
+    await loadLibrary(['srfi', '241'], analyze, interpreter, interpreter.globalEnv);
     await loadLibrary(['scheme-js', 'library-system'], analyze, interpreter, interpreter.globalEnv);
     await loadLibrary(['scheme-js', 'debugger'], analyze, interpreter, interpreter.globalEnv);
     await loadLibrary(['scheme-js', 'devtools'], analyze, interpreter, interpreter.globalEnv);
