@@ -311,12 +311,13 @@
     ((lambda) '())
     ((let define) (cons (cadr node) (inside node)))
     ((letrec)
-     (if (letrec-placed? node)
-         (let ((lam (car (caddr node))))
-           (append (parameters-in-order lam)
-                   (bound-in-order (lambda-body lam))
-                   (bound-in-order (cadddr node))))
-         (append (cadr node) (inside node))))
+     (cond ((letrec-placed? node)
+            (let ((lam (car (caddr node))))
+              (append (parameters-in-order lam)
+                      (bound-in-order (lambda-body lam))
+                      (bound-in-order (cadddr node)))))
+           ((letrec-lifted? node) (bound-in-order (cadddr node)))
+           (else (append (cadr node) (inside node)))))
     (else (inside node))))
 
 ;; /**
@@ -565,6 +566,7 @@
   (let ((ir (form-ir form)))
     (+ (length (form-declared form))
        (length (lambda-params ir))
+       (if (lifted-loop-lambda? ir) (length (plan-free-of (plan-of form) ir)) 0)
        (if (lambda-rest ir) 1 0)
        8)))
 
@@ -1515,14 +1517,16 @@
            (emit! form (bind-local form (cadr node) init))
            (with-scope-of form node (lambda () (emit-value! form (cadddr node)))))))
     ((letrec)
-     (if (letrec-placed? node)
-         (let ((result (temp! form)))
-           (emit-inline-loop! form node result)
-           (js result))
-         (with-scope-of form node
-           (lambda ()
-             (emit-letrec-bindings! form node)
-             (emit-value! form (cadddr node))))))
+     (cond ((letrec-placed? node)
+            (let ((result (temp! form)))
+              (emit-inline-loop! form node result)
+              (js result)))
+           ((letrec-lifted? node) (emit-lifted-loop! form node))
+           (else
+            (with-scope-of form node
+              (lambda ()
+                (emit-letrec-bindings! form node)
+                (emit-value! form (cadddr node)))))))
     ((capture) (emit-capture! form node))
     ((call) (with-call-span form node (lambda () (or (emit-inline! form node) (emit-call! form node)))))
     (else (error "emit: cannot emit IR node" (car node)))))
@@ -1583,6 +1587,40 @@
          (result (temp! form)))
     (emit! form (list 'assign (js result)
                       (js factory "(" (join-exprs (map js args) ", ") ")")))
+    (js result)))
+
+;; /**
+;;  * Emits a call to a lifted value-position loop (`inline-loop?` in ir.scm).
+;;  * Evaluates the entry arguments left to right, then calls the flat unit-level
+;;  * helper directly with its free variables followed by the entry arguments.
+;;  * When the helper can suspend or return a pending tail call, the call site
+;;  * records stack room, settles any `TailCall`, and suspends on `$UNWIND`; a
+;;  * pure helper is called directly with none of that protocol.
+;;  * @param {form} form - The emission.
+;;  * @param {list} node - A `letrec` IR node marked `lifted`.
+;;  * @returns {list} The expression holding the loop's value.
+;;  */
+(define (emit-lifted-loop! form node)
+  (let* ((lam (car (caddr node)))
+         (entries (caddr (cadddr node)))
+         (entry (emit-operands! form entries))
+         (named (nested-name! form))
+         (helper (lifted-loop-for! (form-unit form) (car named) (cdr named) lam))
+         (free (map (lambda (v) (js (js-local form v))) (plan-free-of (plan-of form) lam)))
+         (arglist (join-exprs (append free entry) ", "))
+         (result (temp! form)))
+    (if (weak-table-ref lifted-suspends lam)
+        (begin
+          (set-form-depth! form 'call)
+          (emit! form (list 'text (string-append (runtime form '$stack) ".room = $d;")))
+          (emit! form (list 'assign (js result) (js helper "(" arglist ")")))
+          (emit! form (list 'raw (js "while (" result " instanceof " (runtime form '$TailCall) ") { "
+                                     (runtime form '$stack) ".room = $d; "
+                                     result " = " (runtime form '$step) "(" result "); }")))
+          (if (twin? form)
+              (resume-after! form node result)
+              (emit! form (suspension form node (js result) result))))
+        (emit! form (list 'assign (js result) (js helper "(" arglist ")"))))
     (js result)))
 
 ;; /**
@@ -2325,12 +2363,13 @@
                (emit! form (bind-local form (cadr node) init))
                (with-scope-of form node (lambda () (emit-statement! form (cadddr node)))))))
         ((letrec)
-         (if (letrec-inline? node)
-             (emit-inline-loop! form node #f)
-             (with-scope-of form node
-               (lambda ()
-                 (emit-letrec-bindings! form node)
-                 (emit-statement! form (cadddr node))))))
+         (cond ((letrec-inline? node) (emit-inline-loop! form node #f))
+               ((letrec-lifted? node) (emit-return! form (emit-lifted-loop! form node)))
+               (else
+                (with-scope-of form node
+                  (lambda ()
+                    (emit-letrec-bindings! form node)
+                    (emit-statement! form (cadddr node)))))))
         ((call) (with-call-span form node (lambda () (emit-tail-call! form node))))
         (else (emit-return! form (emit-value! form node))))))
 
@@ -2376,13 +2415,22 @@
 (define (letrec-inline? node) (eq? (list-ref node 6) #t))
 
 ;; /**
-;;  * Whether a `letrec` group is a loop placed inside the procedure that enters
-;;  * it, in tail position or where its value is wanted: either way its
+;;  * Whether a `letrec` group is a loop placed inline inside the procedure that
+;;  * enters it, in tail position or where its value is wanted: either way its
 ;;  * parameters are the procedure's locals and its body the procedure's code.
 ;;  * @param {list} node - A `letrec` IR node.
 ;;  * @returns {boolean}
 ;;  */
-(define (letrec-placed? node) (and (list-ref node 6) #t))
+(define (letrec-placed? node) (and (memq (list-ref node 6) '(#t value)) #t))
+
+;; /**
+;;  * Whether a `letrec` group is a value-position loop lifted into a flat
+;;  * unit-level helper taking its free variables and loop parameters directly
+;;  * (`inline-loop?` in ir.scm).
+;;  * @param {list} node - A `letrec` IR node.
+;;  * @returns {boolean}
+;;  */
+(define (letrec-lifted? node) (eq? (list-ref node 6) 'lifted))
 
 ;; /**
 ;;  * A tail `if` in the fast form: a JavaScript `if` whose branches each end
@@ -4286,16 +4334,24 @@
 ;;  * @returns {list} Its items.
 ;;  */
 (define (fast-form name shown ir u path)
-  (let ((form (new-form name ir u 'fast path)))
+  (let ((form (new-form name ir u 'fast path))
+        (lifted? (lifted-loop-lambda? ir)))
     (emit-define-boxes! form (lambda-body ir))
     (emit-statement! form (lambda-body ir))
     (weak-table-set! temporaries-taken ir (form-counter form))
     (note-fast-sites! form)
+    (if lifted?
+        (weak-table-set! lifted-suspends ir (and (or (> (weak-table-ref site-counts ir) 0)
+                                                     (form-depth form))
+                                                 #t)))
     (let* ((rest (lambda-rest ir))
+           (free (if lifted?
+                     (map (lambda (v) (js-name form v)) (plan-free-of (plan-of form) ir))
+                     '()))
            (params (map (lambda (p) (js-name form p)) (lambda-params ir)))
-           (signature (string-join (append params
-                                           (if rest (list (string-append "..." (js-name form rest) "$raw")) '()))
-                                   ", "))
+           (arguments (append free params
+                              (if rest (list (string-append "..." (js-name form rest) "$raw")) '())))
+           (signature (string-join arguments ", "))
            (prologue
              (append
                (cond ((not rest) '())
@@ -4315,14 +4371,15 @@
                             '()
                             (list (string-append "let " (string-join (map symbol->string declared) ", ") ";"))))
            (body (append-map (lambda (st) (statement-lines form st)) (reverse (form-out form))))
-           (arguments (append params (if rest (list (string-append "..." (js-name form rest) "$raw")) '())))
-           (doubles (let ((on-doubles (and (double-procedure? form) (raw-double-function form))))
+           (doubles (let ((on-doubles (and (not lifted?) (double-procedure? form) (raw-double-function form))))
                       (weak-table-set! raw-double-functions ir on-doubles)
                       (and on-doubles #t)))
-           (entry (append (if (entry-way-back-cell form) (way-back form ir name arguments) '())
-                          (arity-guard ir)
-                          (if doubles (raw-double-entry form) '())
-                          (depth-entry form arguments)))
+           (entry (if lifted?
+                      (depth-entry form arguments)
+                      (append (if (entry-way-back-cell form) (way-back form ir name arguments) '())
+                              (arity-guard ir)
+                              (if doubles (raw-double-entry form) '())
+                              (depth-entry form arguments))))
            (items (if (form-loops form)
                       (append declaration entry
                               (list "$loop: for (;;) {" (vector "  " (append prologue body)) "}"))
@@ -4385,13 +4442,15 @@
 ;;  * @returns {list} Their JavaScript names, as symbols.
 ;;  */
 (define (captured-by-frames form)
-  (if (string=? (form-path form) "")
-      '()
-      (let ((plan (plan-of form))
-            (lam (form-ir form)))
-        (append (map (lambda (v) (js-local form v))
-                     (append (plan-free-of plan lam) (plan-self-of plan lam)))
-                (list (string->symbol (procedure-name form)))))))
+  (cond ((string=? (form-path form) "") '())
+        ((lifted-loop-lambda? (form-ir form))
+         (map (lambda (v) (js-local form v)) (plan-free-of (plan-of form) (form-ir form))))
+        (else
+         (let ((plan (plan-of form))
+               (lam (form-ir form)))
+           (append (map (lambda (v) (js-local form v))
+                        (append (plan-free-of plan lam) (plan-self-of plan lam)))
+                   (list (string->symbol (procedure-name form))))))))
 
 ;; /**
 ;;  * Whether a local is one of the temporaries only the fast form has, for the
@@ -4738,6 +4797,76 @@
 ;;  * @param {list} lam - Its lambda IR node.
 ;;  * @returns {string} The factory's name.
 ;;  */
+;; /**
+;;  * Lambda IR nodes emitted as lifted direct-parameter loop helpers, and
+;;  * whether each can suspend or return a pending tail call (by lambda node).
+;;  */
+(define lifted-lambdas (make-weak-table))
+(define lifted-suspends (make-weak-table))
+
+;; /**
+;;  * Whether a lambda IR node is emitted as a lifted loop helper rather than a
+;;  * closure factory.
+;;  * @param {list} lam - A lambda IR node.
+;;  * @returns {boolean}
+;;  */
+(define (lifted-loop-lambda? lam)
+  (and (weak-table-ref lifted-lambdas lam) #t))
+
+;; /**
+;;  * The unit-level helper function for a lifted value-position loop, emitting
+;;  * it the first time it is asked for. Both forms of its parent ask for the
+;;  * same node and get the same helper name.
+;;  * @param {unit} u - The unit.
+;;  * @param {string} proc - The helper's JavaScript name.
+;;  * @param {string} path - Its position in the tree of procedures.
+;;  * @param {list} lam - Its lambda IR node.
+;;  * @returns {string} The helper's JavaScript name.
+;;  */
+(define (lifted-loop-for! u proc path lam)
+  (or (cond ((assq lam (unit-emitted u)) => cdr) (else #f))
+      (begin
+        (weak-table-set! lifted-lambdas lam #t)
+        (set-unit-emitted! u (cons (cons lam proc) (unit-emitted u)))
+        (let ((items (render-lifted-loop u proc path lam)))
+          (set-unit-factories! u (cons items (unit-factories u))))
+        proc)))
+
+;; /**
+;;  * Renders a lifted value-position loop as a flat unit-level function taking
+;;  * its free variables followed by its loop parameters, with no closure factory
+;;  * and no closure context. When the loop can suspend or return a pending tail
+;;  * call, emits its descriptor, raw/primitive marks (so stack flushing can
+;;  * re-enter it directly), and resumable twin (or late stub); a pure lifted
+;;  * loop emits only its fast form.
+;;  * @param {unit} u - The unit.
+;;  * @param {string} proc - The helper's JavaScript name.
+;;  * @param {string} path - Its position in the tree of procedures.
+;;  * @param {list} lam - Its lambda IR node.
+;;  * @returns {list} Its items.
+;;  */
+(define (render-lifted-loop u proc path lam)
+  (let* ((shown (js-string (or (lambda-name lam) "loop")))
+         ;; The fast form first: it determines suspension sites, depth, and
+         ;; whether this lifted loop can suspend or tail-call.
+         (fast (fast-form proc shown lam u path))
+         (suspends? (weak-table-ref lifted-suspends lam))
+         (twin (cond ((zero? (weak-table-ref site-counts lam)) #f)
+                     ((unit-late u) (late-stub u proc shown lam path))
+                     (else (twin-form (string-append proc "$r") shown lam u path))))
+         (descriptor (string-append proc "$i")))
+    (if suspends?
+        (set-unit-factories! u (cons (append (list (string-append "const " descriptor " = R.compiledLambda("
+                                                                  shown ", E);"))
+                                             (if twin (in-enclosing-scopes u lam twin) '()))
+                                     (unit-factories u))))
+    (in-enclosing-scopes u lam
+      (append (list (vector "" fast))
+              (if suspends?
+                  (list (string-append proc "[" (unit-runtime-name u '$RAW) "] = " proc "; "
+                                       proc "[" (unit-runtime-name u '$PRIM) "] = " descriptor ";"))
+                  '())))))
+
 (define (factory-for! u proc path lam)
   (or (cond ((assq lam (unit-emitted u)) => cdr) (else #f))
       (let ((factory (string-append "$mk" proc)))
@@ -4914,8 +5043,10 @@
                (append (if (string=? prelude "") '() (list prelude))
                        accessors
                        (frame-constructors u)
-                       (if late (late-declarations u) '())
                        (map (lambda (factory) (vector "" factory)) (reverse (unit-factories u)))
+                       ;; Placed after factories/lifted helpers so `const $F = { ... }` can
+                       ;; reference `const`-bound lifted loop helpers without TDZ errors.
+                       (if late (late-declarations u) '())
                        (list (vector "" fast)
                              (vector "" twin))
                        (let ((doubles (weak-table-ref raw-double-functions ir)))

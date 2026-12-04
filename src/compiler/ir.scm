@@ -541,13 +541,23 @@
 ;;  * `simp3` in benchmarks/r7rs/src/simplex.scm made its inner loop once for
 ;;  * each row of a matrix of five, which was much of running it.
 ;;  *
+;;  * When a value-position loop itself contains an inner loop already placed
+;;  * inline, inlining the outer loop too concentrates multiple nested loops
+;;  * into one JavaScript function, which can push the enclosing function past
+;;  * JavaScriptCore's 10,000-byte DFG/FTL caller inlining budget (and 60,000-
+;;  * byte FTL compilation budget, as in `benchmarks/r7rs/src/fft.scm` and
+;;  * `benchmarks/r7rs/src/simplex.scm`). Such a loop is marked `lifted`:
+;;  * emitted as a flat unit-level helper taking its free variables and loop
+;;  * parameters directly, with no closure allocation and no closure context.
+;;  *
 ;;  * @param {list} names - The group's names.
 ;;  * @param {list} inits - Their lowered initializers.
 ;;  * @param {list} body - The lowered body.
 ;;  * @param {boolean} tail - Whether the group is in tail position.
 ;;  * @param {vector} st - Lowering state.
 ;;  * @returns {boolean|symbol} #t to place it in tail position, `value` to
-;;  *   place it where its value is wanted, #f not to place it.
+;;  *   place it inline where its value is wanted, `lifted` to lift it as a
+;;  *   direct-parameter unit helper, or #f not to specialize it.
 ;;  */
 (define (inline-loop? names inits body tail st)
   (and (null? (cdr names))
@@ -564,7 +574,36 @@
                 ;; No mention except as a callee, and every call a looping one.
                 (and (= (car uses) 0)
                      (= (cdr uses) (looping-calls name lam))))))
-       (if tail #t 'value)))
+       (cond (tail #t)
+             ((contains-placed-loop? (car (cddddr (car inits)))) 'lifted)
+             (else 'value))))
+
+;; /**
+;;  * Whether an IR subtree contains a `letrec` loop placed inline in the same
+;;  * JavaScript function (marked `#t` or `value`), without crossing into
+;;  * nested `lambda` bodies which are emitted as separate functions.
+;;  * @param {list} node - An IR node.
+;;  * @returns {boolean}
+;;  */
+(define (contains-placed-loop? node)
+  (case (car node)
+    ((lambda) #f)
+    ((letrec)
+     (or (and (memq (list-ref node 6) '(#t value)) #t)
+         (any contains-placed-loop? (caddr node))
+         (contains-placed-loop? (cadddr node))))
+    ((if) (or (contains-placed-loop? (cadr node))
+              (contains-placed-loop? (caddr node))
+              (contains-placed-loop? (cadddr node))))
+    ((seq) (any contains-placed-loop? (cadr node)))
+    ((let) (or (contains-placed-loop? (caddr node))
+               (contains-placed-loop? (cadddr node))))
+    ((set) (contains-placed-loop? (cadddr node)))
+    ((define) (contains-placed-loop? (caddr node)))
+    ((call) (or (contains-placed-loop? (cadr node))
+                (any contains-placed-loop? (caddr node))))
+    ((capture) (contains-placed-loop? (cadr node)))
+    (else #f)))
 
 ;; /**
 ;;  * Counts a name's mentions in an IR subtree: as the callee of a call, and

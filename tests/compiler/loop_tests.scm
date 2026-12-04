@@ -50,6 +50,14 @@
          (ir-find (tagged? 'letrec) (lowered-definition definition))))
 
 ;; /**
+;;  * How many are marked to be lifted as direct-parameter unit-level helpers.
+;;  * @param {list} definition - A `define` form, as data.
+;;  * @returns {integer} The count.
+;;  */
+(define (lifted-loops definition)
+  (count letrec-lifted? (ir-find (tagged? 'letrec) (lowered-definition definition))))
+
+;; /**
 ;;  * Whether a definition's unit boxes nothing.
 ;;  * @param {list} definition - A `define` form, as data.
 ;;  * @returns {boolean}
@@ -236,6 +244,35 @@
                             acc
                             (let ((s (let cols ((j 0) (s 0)) (if (= j 3) s (cols (+ j 1) (+ s j))))))
                               (rows (+ i 1) (cons s acc)))))))))
+
+(test-group "loops - nested value-position loops are lifted as flat helpers"
+  (test "a value-position loop containing an inner loop is lifted while the inner loop stays inline"
+        '(0 1 1)
+        (let ((definition '(define (f n)
+                             (let ((s (let outer ((i 0) (acc 0))
+                                        (if (= i n)
+                                            acc
+                                            (outer (+ i 1)
+                                                   (+ acc (let inner ((j 0) (k 0))
+                                                            (if (= j i) k (inner (+ j 1) (+ k j))))))))))
+                               (+ s 1)))))
+          (list (inlined-loops definition)
+                (loops-placed-for-value definition)
+                (lifted-loops definition))))
+  (test "a value-position loop containing a tail-position inner loop is lifted and inner jumps to outer"
+        '(1 0 1)
+        (let ((definition '(define (f xs)
+                             (list (let outer ((xs xs))
+                                     (if (null? xs)
+                                         'none
+                                         (let inner ((n (car xs)))
+                                           (if (= n 0) (outer (cdr xs)) (inner (- n 1))))))))))
+          (list (inlined-loops definition)
+                (loops-placed-for-value definition)
+                (lifted-loops definition))))
+  (test "a leaf value-position loop is not lifted"
+        0
+        (lifted-loops '(define (f n) (+ 1 (let loop ((i 0)) (if (< i n) (loop (+ i 1)) i)))))))
 
 (test-group "loops - not emitted inside the procedure that enters them"
   (test "a loop that escapes as a value" 0

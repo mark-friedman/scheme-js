@@ -2015,8 +2015,8 @@ export const LIBRARIES = {
           $t9 = $t8 === undefined ? ($t7[$PRIM] ? $t7(span) : $foreign($t7, [span])) : $t8(span);
           while ($t9 instanceof $TailCall) { $stack.room = $d; $t9 = $step($t9); }
           if ($t9 === $UNWIND) { R.reify($proc$r, 3, new $S1($t3)); return $UNWIND; }
-          $t10 = (((typeof $t3 === 'number' && ($t3 | 0) === $t3 && typeof $t9 === 'number' && ($t9 | 0) === $t9) || (typeof $t3 === 'number' && typeof $t9 === 'number' && (!Number.isInteger(($t3 - $t9)) || (Number.isSafeInteger(($t3 - $t9)) && Number.isInteger($t3) && Number.isInteger($t9))))) ? ($t3 - $t9) : $sub($t3, $t9));
-          $t11 = (((typeof $t10 === 'number' && ($t10 | 0) === $t10) || (typeof $t10 === 'number' && (!Number.isInteger((1 + $t10)) || (Number.isSafeInteger((1 + $t10)) && Number.isInteger($t10))))) ? (1 + $t10) : $add(1, $t10));
+          $t10 = ((typeof $t3 === 'number' && typeof $t9 === 'number' && ((($t3 | 0) === $t3 && ($t9 | 0) === $t9) || ((!Number.isInteger(($t3 - $t9)) || (Number.isSafeInteger(($t3 - $t9)) && Number.isInteger($t3) && Number.isInteger($t9)))))) ? ($t3 - $t9) : $sub($t3, $t9));
+          $t11 = ((typeof $t10 === 'number' && ((($t10 | 0) === $t10) || ((!Number.isInteger((1 + $t10)) || (Number.isSafeInteger((1 + $t10)) && Number.isInteger($t10)))))) ? (1 + $t10) : $add(1, $t10));
           return $t11;
         } }["span-lines"];
         const $proc$r = { "span-lines": function ($pc, $f, $r) {
@@ -2044,8 +2044,8 @@ export const LIBRARIES = {
                 $pc = 6; continue;
               case 3:
                 $t9 = $r;
-                $t10 = (((typeof $t3 === 'number' && ($t3 | 0) === $t3 && typeof $t9 === 'number' && ($t9 | 0) === $t9) || (typeof $t3 === 'number' && typeof $t9 === 'number' && (!Number.isInteger(($t3 - $t9)) || (Number.isSafeInteger(($t3 - $t9)) && Number.isInteger($t3) && Number.isInteger($t9))))) ? ($t3 - $t9) : $sub($t3, $t9));
-                $t11 = (((typeof $t10 === 'number' && ($t10 | 0) === $t10) || (typeof $t10 === 'number' && (!Number.isInteger((1 + $t10)) || (Number.isSafeInteger((1 + $t10)) && Number.isInteger($t10))))) ? (1 + $t10) : $add(1, $t10));
+                $t10 = ((typeof $t3 === 'number' && typeof $t9 === 'number' && ((($t3 | 0) === $t3 && ($t9 | 0) === $t9) || ((!Number.isInteger(($t3 - $t9)) || (Number.isSafeInteger(($t3 - $t9)) && Number.isInteger($t3) && Number.isInteger($t9)))))) ? ($t3 - $t9) : $sub($t3, $t9));
+                $t11 = ((typeof $t10 === 'number' && ((($t10 | 0) === $t10) || ((!Number.isInteger((1 + $t10)) || (Number.isSafeInteger((1 + $t10)) && Number.isInteger($t10)))))) ? (1 + $t10) : $add(1, $t10));
                 return $t11;
               case 4:
                 $t3 = x;
@@ -3033,7 +3033,7 @@ export const LIBRARIES = {
           if ($t10 === $UNWIND) { R.reify($proc$r, 2, new $S1(n, dbg, filename, line, column)); return $UNWIND; }
           id = $t10;
           $t11 = (C3 ? C3.v : G3());
-          $t12 = (((typeof n === 'number' && (n | 0) === n) || (typeof n === 'number' && (!Number.isInteger((n + 1)) || (Number.isSafeInteger((n + 1)) && Number.isInteger(n))))) ? (n + 1) : $add(n, 1));
+          $t12 = ((typeof n === 'number' && (((n | 0) === n) || ((!Number.isInteger((n + 1)) || (Number.isSafeInteger((n + 1)) && Number.isInteger(n)))))) ? (n + 1) : $add(n, 1));
           $t13 = $t11?.[$WRITES] === "next-breakpoint" && dbg instanceof $t11[$RTYPE] ? (dbg["next-breakpoint"] = $t12, (typeof $t12 === 'number' || $t12 instanceof R.Flonum) && R.noteSchemeStore(dbg, "next-breakpoint", $t12), undefined) : R.callBinding($t11, [dbg, $t12]);
           $t13;
           $t14 = (C5 ? C5.v : G5());
@@ -3118,7 +3118,7 @@ export const LIBRARIES = {
                 $t10 = $r;
                 id = $t10;
                 $t11 = (C3 ? C3.v : G3());
-                $t12 = (((typeof n === 'number' && (n | 0) === n) || (typeof n === 'number' && (!Number.isInteger((n + 1)) || (Number.isSafeInteger((n + 1)) && Number.isInteger(n))))) ? (n + 1) : $add(n, 1));
+                $t12 = ((typeof n === 'number' && (((n | 0) === n) || ((!Number.isInteger((n + 1)) || (Number.isSafeInteger((n + 1)) && Number.isInteger(n)))))) ? (n + 1) : $add(n, 1));
                 $t13 = $t11?.[$WRITES] === "next-breakpoint" && dbg instanceof $t11[$RTYPE] ? (dbg["next-breakpoint"] = $t12, (typeof $t12 === 'number' || $t12 instanceof R.Flonum) && R.noteSchemeStore(dbg, "next-breakpoint", $t12), undefined) : R.callBinding($t11, [dbg, $t12]);
                 $t13;
                 $t14 = (C5 ? C5.v : G5());
@@ -3828,7 +3828,7 @@ export const LIBRARIES = {
           $t9 = (C4 ? C4.v : G4());
           $t10 = (C6 ? C6.v : G6());
           $t11 = $t10?.[$READS] === "depth" && dbg instanceof $t10[$RTYPE] ? (($t12 = dbg["depth"]), typeof $t12 === 'number' ? R.storedToScheme(dbg, "depth", $t12) : $t12) : R.callBinding($t10, [dbg]);
-          $t13 = (((typeof $t11 === 'number' && ($t11 | 0) === $t11) || (typeof $t11 === 'number' && (!Number.isInteger(($t11 + 1)) || (Number.isSafeInteger(($t11 + 1)) && Number.isInteger($t11))))) ? ($t11 + 1) : $add($t11, 1));
+          $t13 = ((typeof $t11 === 'number' && ((($t11 | 0) === $t11) || ((!Number.isInteger(($t11 + 1)) || (Number.isSafeInteger(($t11 + 1)) && Number.isInteger($t11)))))) ? ($t11 + 1) : $add($t11, 1));
           $t14 = $t9?.[$WRITES] === "depth" && dbg instanceof $t9[$RTYPE] ? (dbg["depth"] = $t13, (typeof $t13 === 'number' || $t13 instanceof R.Flonum) && R.noteSchemeStore(dbg, "depth", $t13), undefined) : R.callBinding($t9, [dbg, $t13]);
           return $t14;
         } }["enter-activation!"];
@@ -3848,7 +3848,7 @@ export const LIBRARIES = {
                 $t9 = (C4 ? C4.v : G4());
                 $t10 = (C6 ? C6.v : G6());
                 $t11 = $t10?.[$READS] === "depth" && dbg instanceof $t10[$RTYPE] ? (($t12 = dbg["depth"]), typeof $t12 === 'number' ? R.storedToScheme(dbg, "depth", $t12) : $t12) : R.callBinding($t10, [dbg]);
-                $t13 = (((typeof $t11 === 'number' && ($t11 | 0) === $t11) || (typeof $t11 === 'number' && (!Number.isInteger(($t11 + 1)) || (Number.isSafeInteger(($t11 + 1)) && Number.isInteger($t11))))) ? ($t11 + 1) : $add($t11, 1));
+                $t13 = ((typeof $t11 === 'number' && ((($t11 | 0) === $t11) || ((!Number.isInteger(($t11 + 1)) || (Number.isSafeInteger(($t11 + 1)) && Number.isInteger($t11)))))) ? ($t11 + 1) : $add($t11, 1));
                 $t14 = $t9?.[$WRITES] === "depth" && dbg instanceof $t9[$RTYPE] ? (dbg["depth"] = $t13, (typeof $t13 === 'number' || $t13 instanceof R.Flonum) && R.noteSchemeStore(dbg, "depth", $t13), undefined) : R.callBinding($t9, [dbg, $t13]);
                 return $t14;
               default: throw new Error('$proc$r: bad resume point ' + $pc);
@@ -3903,7 +3903,7 @@ export const LIBRARIES = {
             $t8 = (C7 ? C7.v : G7());
             $t9 = activations instanceof R.Cons ? (activations.car) : R.callBinding((C8 ? C8.v : G8()), [activations]);
             $t10 = $t8?.[$READS] === "tail-calls" && $t9 instanceof $t8[$RTYPE] ? (($t11 = $t9["tail-calls"]), typeof $t11 === 'number' ? R.storedToScheme($t9, "tail-calls", $t11) : $t11) : R.callBinding($t8, [$t9]);
-            $t12 = (((typeof $t10 === 'number' && ($t10 | 0) === $t10) || (typeof $t10 === 'number' && (!Number.isInteger((1 + $t10)) || (Number.isSafeInteger((1 + $t10)) && Number.isInteger($t10))))) ? (1 + $t10) : $add(1, $t10));
+            $t12 = ((typeof $t10 === 'number' && ((($t10 | 0) === $t10) || ((!Number.isInteger((1 + $t10)) || (Number.isSafeInteger((1 + $t10)) && Number.isInteger($t10)))))) ? (1 + $t10) : $add(1, $t10));
             $t13 = $t7?.[$MAKES] === "[[\"name\",\"source\",\"env\",\"tail-calls\"],[\"name\",\"source\",\"env\",\"tail-calls\"]]" ? ($t14 = new ($t7[$RTYPE])(), $t14["name"] = name, $t14["source"] = source, $t14["env"] = env, $t14["tail-calls"] = $t12, name instanceof R.Flonum && R.noteSchemeStore($t14, "name", name), source instanceof R.Flonum && R.noteSchemeStore($t14, "source", source), env instanceof R.Flonum && R.noteSchemeStore($t14, "env", env), $t12 instanceof R.Flonum && R.noteSchemeStore($t14, "tail-calls", $t12), $t14) : R.callBinding($t7, [name, source, env, $t12]);
             $t15 = activations instanceof R.Cons ? (activations.cdr) : R.callBinding((C9 ? C9.v : G9()), [activations]);
             $t16 = (new R.Cons($t13, $t15));
@@ -3930,7 +3930,7 @@ export const LIBRARIES = {
                 $t8 = (C7 ? C7.v : G7());
                 $t9 = activations instanceof R.Cons ? (activations.car) : R.callBinding((C8 ? C8.v : G8()), [activations]);
                 $t10 = $t8?.[$READS] === "tail-calls" && $t9 instanceof $t8[$RTYPE] ? (($t11 = $t9["tail-calls"]), typeof $t11 === 'number' ? R.storedToScheme($t9, "tail-calls", $t11) : $t11) : R.callBinding($t8, [$t9]);
-                $t12 = (((typeof $t10 === 'number' && ($t10 | 0) === $t10) || (typeof $t10 === 'number' && (!Number.isInteger((1 + $t10)) || (Number.isSafeInteger((1 + $t10)) && Number.isInteger($t10))))) ? (1 + $t10) : $add(1, $t10));
+                $t12 = ((typeof $t10 === 'number' && ((($t10 | 0) === $t10) || ((!Number.isInteger((1 + $t10)) || (Number.isSafeInteger((1 + $t10)) && Number.isInteger($t10)))))) ? (1 + $t10) : $add(1, $t10));
                 $t13 = $t7?.[$MAKES] === "[[\"name\",\"source\",\"env\",\"tail-calls\"],[\"name\",\"source\",\"env\",\"tail-calls\"]]" ? ($t14 = new ($t7[$RTYPE])(), $t14["name"] = name, $t14["source"] = source, $t14["env"] = env, $t14["tail-calls"] = $t12, name instanceof R.Flonum && R.noteSchemeStore($t14, "name", name), source instanceof R.Flonum && R.noteSchemeStore($t14, "source", source), env instanceof R.Flonum && R.noteSchemeStore($t14, "env", env), $t12 instanceof R.Flonum && R.noteSchemeStore($t14, "tail-calls", $t12), $t14) : R.callBinding($t7, [name, source, env, $t12]);
                 $t15 = activations instanceof R.Cons ? (activations.cdr) : R.callBinding((C9 ? C9.v : G9()), [activations]);
                 $t16 = (new R.Cons($t13, $t15));
@@ -3980,7 +3980,7 @@ export const LIBRARIES = {
             $t7 = (C4 ? C4.v : G4());
             $t8 = (C6 ? C6.v : G6());
             $t9 = $t8?.[$READS] === "depth" && dbg instanceof $t8[$RTYPE] ? (($t10 = dbg["depth"]), typeof $t10 === 'number' ? R.storedToScheme(dbg, "depth", $t10) : $t10) : R.callBinding($t8, [dbg]);
-            $t11 = (((typeof $t9 === 'number' && ($t9 | 0) === $t9) || (typeof $t9 === 'number' && (!Number.isInteger(($t9 - 1)) || (Number.isSafeInteger(($t9 - 1)) && Number.isInteger($t9))))) ? ($t9 - 1) : $sub($t9, 1));
+            $t11 = ((typeof $t9 === 'number' && ((($t9 | 0) === $t9) || ((!Number.isInteger(($t9 - 1)) || (Number.isSafeInteger(($t9 - 1)) && Number.isInteger($t9)))))) ? ($t9 - 1) : $sub($t9, 1));
             $t12 = $t7?.[$WRITES] === "depth" && dbg instanceof $t7[$RTYPE] ? (dbg["depth"] = $t11, (typeof $t11 === 'number' || $t11 instanceof R.Flonum) && R.noteSchemeStore(dbg, "depth", $t11), undefined) : R.callBinding($t7, [dbg, $t11]);
             return $t12;
           } else {
@@ -4005,7 +4005,7 @@ export const LIBRARIES = {
                 $t7 = (C4 ? C4.v : G4());
                 $t8 = (C6 ? C6.v : G6());
                 $t9 = $t8?.[$READS] === "depth" && dbg instanceof $t8[$RTYPE] ? (($t10 = dbg["depth"]), typeof $t10 === 'number' ? R.storedToScheme(dbg, "depth", $t10) : $t10) : R.callBinding($t8, [dbg]);
-                $t11 = (((typeof $t9 === 'number' && ($t9 | 0) === $t9) || (typeof $t9 === 'number' && (!Number.isInteger(($t9 - 1)) || (Number.isSafeInteger(($t9 - 1)) && Number.isInteger($t9))))) ? ($t9 - 1) : $sub($t9, 1));
+                $t11 = ((typeof $t9 === 'number' && ((($t9 | 0) === $t9) || ((!Number.isInteger(($t9 - 1)) || (Number.isSafeInteger(($t9 - 1)) && Number.isInteger($t9)))))) ? ($t9 - 1) : $sub($t9, 1));
                 $t12 = $t7?.[$WRITES] === "depth" && dbg instanceof $t7[$RTYPE] ? (dbg["depth"] = $t11, (typeof $t11 === 'number' || $t11 instanceof R.Flonum) && R.noteSchemeStore(dbg, "depth", $t11), undefined) : R.callBinding($t7, [dbg, $t11]);
                 return $t12;
               case 2:
@@ -6996,11 +6996,11 @@ export const LIBRARIES = {
           if ($t6 !== false) {
             if (selected !== false) {
               $t7 = (C3 ? C3.v : G3());
-              $t8 = (((typeof depth === 'number' && (depth | 0) === depth) || (typeof depth === 'number' && (!Number.isInteger((depth - 1)) || (Number.isSafeInteger((depth - 1)) && Number.isInteger(depth))))) ? (depth - 1) : $sub(depth, 1));
+              $t8 = ((typeof depth === 'number' && (((depth | 0) === depth) || ((!Number.isInteger((depth - 1)) || (Number.isSafeInteger((depth - 1)) && Number.isInteger(depth)))))) ? (depth - 1) : $sub(depth, 1));
               $t9 = $t7;
               if ($d > 0 && ($t10 = $t9?.[$RAW] ?? $t9)?.[$PRIM] !== undefined) { $stack.room = $d; return $t10(selected, $t8); } return $tailCall($t9, [selected, $t8]);
             } else {
-              $t11 = (((typeof depth === 'number' && (depth | 0) === depth) || (typeof depth === 'number' && (!Number.isInteger((depth - 1)) || (Number.isSafeInteger((depth - 1)) && Number.isInteger(depth))))) ? (depth - 1) : $sub(depth, 1));
+              $t11 = ((typeof depth === 'number' && (((depth | 0) === depth) || ((!Number.isInteger((depth - 1)) || (Number.isSafeInteger((depth - 1)) && Number.isInteger(depth)))))) ? (depth - 1) : $sub(depth, 1));
               return $t11;
             }
           } else {
@@ -7026,11 +7026,11 @@ export const LIBRARIES = {
                 return false;
               case 3:
                 $t7 = (C3 ? C3.v : G3());
-                $t8 = (((typeof depth === 'number' && (depth | 0) === depth) || (typeof depth === 'number' && (!Number.isInteger((depth - 1)) || (Number.isSafeInteger((depth - 1)) && Number.isInteger(depth))))) ? (depth - 1) : $sub(depth, 1));
+                $t8 = ((typeof depth === 'number' && (((depth | 0) === depth) || ((!Number.isInteger((depth - 1)) || (Number.isSafeInteger((depth - 1)) && Number.isInteger(depth)))))) ? (depth - 1) : $sub(depth, 1));
                 $t9 = $t7;
                 return $tailCall($t9, [selected, $t8]);
               case 4:
-                $t11 = (((typeof depth === 'number' && (depth | 0) === depth) || (typeof depth === 'number' && (!Number.isInteger((depth - 1)) || (Number.isSafeInteger((depth - 1)) && Number.isInteger(depth))))) ? (depth - 1) : $sub(depth, 1));
+                $t11 = ((typeof depth === 'number' && (((depth | 0) === depth) || ((!Number.isInteger((depth - 1)) || (Number.isSafeInteger((depth - 1)) && Number.isInteger(depth)))))) ? (depth - 1) : $sub(depth, 1));
                 return $t11;
               default: throw new Error('$proc$r: bad resume point ' + $pc);
           }
@@ -7065,8 +7065,8 @@ export const LIBRARIES = {
           $t4 = (C3 ? C3.v : G3());
           $t5 = $t4?.[$READS] === "depth" && dbg instanceof $t4[$RTYPE] ? (($t6 = dbg["depth"]), typeof $t6 === 'number' ? R.storedToScheme(dbg, "depth", $t6) : $t6) : R.callBinding($t4, [dbg]);
           if ((typeof $t5 === 'number' || $t5 instanceof R.Flonum) && (typeof n === 'number' || n instanceof R.Flonum) !== false) {
-            $t8 = ((typeof $t5 === 'number' && ($t5 | 0) === $t5) || (typeof $t5 === 'number' && (!Number.isInteger(($t5 - 1)) || (Number.isSafeInteger(($t5 - 1)) && Number.isInteger($t5))))) ? ($t5 - 1) : $sub($t5, 1);
-            $t7 = ((typeof $t8 === 'number' && ($t8 | 0) === $t8 && typeof n === 'number' && (n | 0) === n) || (typeof $t8 === 'number' && typeof n === 'number' && (!Number.isInteger(($t8 - n)) || (Number.isSafeInteger(($t8 - n)) && Number.isInteger($t8) && Number.isInteger(n))))) ? ($t8 - n) : $sub($t8, n);
+            $t8 = (typeof $t5 === 'number' && ((($t5 | 0) === $t5) || ((!Number.isInteger(($t5 - 1)) || (Number.isSafeInteger(($t5 - 1)) && Number.isInteger($t5)))))) ? ($t5 - 1) : $sub($t5, 1);
+            $t7 = (typeof $t8 === 'number' && typeof n === 'number' && ((($t8 | 0) === $t8 && (n | 0) === n) || ((!Number.isInteger(($t8 - n)) || (Number.isSafeInteger(($t8 - n)) && Number.isInteger($t8) && Number.isInteger(n)))))) ? ($t8 - n) : $sub($t8, n);
           } else {
             $t7 = R.callBinding((C2 ? C2.v : G2()), [$t5, 1, n]);
           }
@@ -7085,8 +7085,8 @@ export const LIBRARIES = {
                 $t5 = $t4?.[$READS] === "depth" && dbg instanceof $t4[$RTYPE] ? (($t6 = dbg["depth"]), typeof $t6 === 'number' ? R.storedToScheme(dbg, "depth", $t6) : $t6) : R.callBinding($t4, [dbg]);
                 if ((typeof $t5 === 'number' || $t5 instanceof R.Flonum) && (typeof n === 'number' || n instanceof R.Flonum) !== false) { $pc = 1; continue; } $pc = 2; continue;
               case 1:
-                $t8 = ((typeof $t5 === 'number' && ($t5 | 0) === $t5) || (typeof $t5 === 'number' && (!Number.isInteger(($t5 - 1)) || (Number.isSafeInteger(($t5 - 1)) && Number.isInteger($t5))))) ? ($t5 - 1) : $sub($t5, 1);
-                $t7 = ((typeof $t8 === 'number' && ($t8 | 0) === $t8 && typeof n === 'number' && (n | 0) === n) || (typeof $t8 === 'number' && typeof n === 'number' && (!Number.isInteger(($t8 - n)) || (Number.isSafeInteger(($t8 - n)) && Number.isInteger($t8) && Number.isInteger(n))))) ? ($t8 - n) : $sub($t8, n);
+                $t8 = (typeof $t5 === 'number' && ((($t5 | 0) === $t5) || ((!Number.isInteger(($t5 - 1)) || (Number.isSafeInteger(($t5 - 1)) && Number.isInteger($t5)))))) ? ($t5 - 1) : $sub($t5, 1);
+                $t7 = (typeof $t8 === 'number' && typeof n === 'number' && ((($t8 | 0) === $t8 && (n | 0) === n) || ((!Number.isInteger(($t8 - n)) || (Number.isSafeInteger(($t8 - n)) && Number.isInteger($t8) && Number.isInteger(n)))))) ? ($t8 - n) : $sub($t8, n);
                 $pc = 3; continue;
               case 2:
                 $t7 = R.callBinding((C2 ? C2.v : G2()), [$t5, 1, n]);
@@ -9168,7 +9168,7 @@ export const LIBRARIES = {
               case 4:
                 $t26 = $r;
                 $t27 = activations instanceof R.Cons ? (activations.cdr) : R.callBinding((C13 ? C13.v : G13()), [activations]);
-                $t28 = (((typeof n === 'number' && (n | 0) === n) || (typeof n === 'number' && (!Number.isInteger((n - 1)) || (Number.isSafeInteger((n - 1)) && Number.isInteger(n))))) ? (n - 1) : $sub(n, 1));
+                $t28 = ((typeof n === 'number' && (((n | 0) === n) || ((!Number.isInteger((n - 1)) || (Number.isSafeInteger((n - 1)) && Number.isInteger(n)))))) ? (n - 1) : $sub(n, 1));
                 $t29 = number;
                 if (typeof $t29 !== 'function') $notProc($t29);
                 $t30 = $t29[$RAW];
@@ -9275,7 +9275,7 @@ export const LIBRARIES = {
               while ($t26 instanceof $TailCall) { $stack.room = $d; $t26 = $step($t26); }
               if ($t26 === $UNWIND) { R.reify($fn10$r, 4, new $S3(activations, n, number)); return $UNWIND; }
               $t27 = activations instanceof R.Cons ? (activations.cdr) : R.callBinding((C13 ? C13.v : G13()), [activations]);
-              $t28 = (((typeof n === 'number' && (n | 0) === n) || (typeof n === 'number' && (!Number.isInteger((n - 1)) || (Number.isSafeInteger((n - 1)) && Number.isInteger(n))))) ? (n - 1) : $sub(n, 1));
+              $t28 = ((typeof n === 'number' && (((n | 0) === n) || ((!Number.isInteger((n - 1)) || (Number.isSafeInteger((n - 1)) && Number.isInteger(n)))))) ? (n - 1) : $sub(n, 1));
               $t29 = number;
               if (typeof $t29 !== 'function') $notProc($t29);
               $t30 = $t29[$RAW];
@@ -9318,7 +9318,7 @@ export const LIBRARIES = {
             number = $t11;
             $t12 = (C15 ? C15.v : G15());
             $t13 = $t12?.[$READS] === "activations" && dbg instanceof $t12[$RTYPE] ? (($t14 = dbg["activations"]), typeof $t14 === 'number' ? R.storedToScheme(dbg, "activations", $t14) : $t14) : R.callBinding($t12, [dbg]);
-            $t15 = (((typeof depth === 'number' && (depth | 0) === depth) || (typeof depth === 'number' && (!Number.isInteger((depth - 1)) || (Number.isSafeInteger((depth - 1)) && Number.isInteger(depth))))) ? (depth - 1) : $sub(depth, 1));
+            $t15 = ((typeof depth === 'number' && (((depth | 0) === depth) || ((!Number.isInteger((depth - 1)) || (Number.isSafeInteger((depth - 1)) && Number.isInteger(depth)))))) ? (depth - 1) : $sub(depth, 1));
             $t16 = number;
             if (typeof $t16 !== 'function') $notProc($t16);
             $t17 = $t16[$RAW];
@@ -9385,7 +9385,7 @@ export const LIBRARIES = {
                 number = $t11;
                 $t12 = (C15 ? C15.v : G15());
                 $t13 = $t12?.[$READS] === "activations" && dbg instanceof $t12[$RTYPE] ? (($t14 = dbg["activations"]), typeof $t14 === 'number' ? R.storedToScheme(dbg, "activations", $t14) : $t14) : R.callBinding($t12, [dbg]);
-                $t15 = (((typeof depth === 'number' && (depth | 0) === depth) || (typeof depth === 'number' && (!Number.isInteger((depth - 1)) || (Number.isSafeInteger((depth - 1)) && Number.isInteger(depth))))) ? (depth - 1) : $sub(depth, 1));
+                $t15 = ((typeof depth === 'number' && (((depth | 0) === depth) || ((!Number.isInteger((depth - 1)) || (Number.isSafeInteger((depth - 1)) && Number.isInteger(depth)))))) ? (depth - 1) : $sub(depth, 1));
                 $t16 = number;
                 if (typeof $t16 !== 'function') $notProc($t16);
                 $t17 = $t16[$RAW];
@@ -10016,13 +10016,13 @@ export const LIBRARIES = {
           }
           if ($t3 !== false) {
             $t5 = (C2 ? C2.v : G2());
-            $t6 = (((typeof n === 'number' && (n | 0) === n) || (typeof n === 'number' && (!Number.isInteger((n - 1)) || (Number.isSafeInteger((n - 1)) && Number.isInteger(n))))) ? (n - 1) : $sub(n, 1));
+            $t6 = ((typeof n === 'number' && (((n | 0) === n) || ((!Number.isInteger((n - 1)) || (Number.isSafeInteger((n - 1)) && Number.isInteger(n)))))) ? (n - 1) : $sub(n, 1));
             $t7 = $t5?.[$WRITES] === "selected-frame" && dbg instanceof $t5[$RTYPE] ? (dbg["selected-frame"] = $t6, (typeof $t6 === 'number' || $t6 instanceof R.Flonum) && R.noteSchemeStore(dbg, "selected-frame", $t6), undefined) : R.callBinding($t5, [dbg, $t6]);
             $t7;
             $t8 = (C4 ? C4.v : G4());
             $t9 = ";; Selected frame #";
             $t10 = (C5 ? C5.v : G5());
-            $t11 = (((typeof n === 'number' && (n | 0) === n) || (typeof n === 'number' && (!Number.isInteger((n - 1)) || (Number.isSafeInteger((n - 1)) && Number.isInteger(n))))) ? (n - 1) : $sub(n, 1));
+            $t11 = ((typeof n === 'number' && (((n | 0) === n) || ((!Number.isInteger((n - 1)) || (Number.isSafeInteger((n - 1)) && Number.isInteger(n)))))) ? (n - 1) : $sub(n, 1));
             $t12 = $t10;
             if (typeof $t12 !== 'function') $notProc($t12);
             $t13 = $t12[$RAW];
@@ -10070,13 +10070,13 @@ export const LIBRARIES = {
                 if ($t3 !== false) { $pc = 6; continue; } $pc = 7; continue;
               case 6:
                 $t5 = (C2 ? C2.v : G2());
-                $t6 = (((typeof n === 'number' && (n | 0) === n) || (typeof n === 'number' && (!Number.isInteger((n - 1)) || (Number.isSafeInteger((n - 1)) && Number.isInteger(n))))) ? (n - 1) : $sub(n, 1));
+                $t6 = ((typeof n === 'number' && (((n | 0) === n) || ((!Number.isInteger((n - 1)) || (Number.isSafeInteger((n - 1)) && Number.isInteger(n)))))) ? (n - 1) : $sub(n, 1));
                 $t7 = $t5?.[$WRITES] === "selected-frame" && dbg instanceof $t5[$RTYPE] ? (dbg["selected-frame"] = $t6, (typeof $t6 === 'number' || $t6 instanceof R.Flonum) && R.noteSchemeStore(dbg, "selected-frame", $t6), undefined) : R.callBinding($t5, [dbg, $t6]);
                 $t7;
                 $t8 = (C4 ? C4.v : G4());
                 $t9 = ";; Selected frame #";
                 $t10 = (C5 ? C5.v : G5());
-                $t11 = (((typeof n === 'number' && (n | 0) === n) || (typeof n === 'number' && (!Number.isInteger((n - 1)) || (Number.isSafeInteger((n - 1)) && Number.isInteger(n))))) ? (n - 1) : $sub(n, 1));
+                $t11 = ((typeof n === 'number' && (((n | 0) === n) || ((!Number.isInteger((n - 1)) || (Number.isSafeInteger((n - 1)) && Number.isInteger(n)))))) ? (n - 1) : $sub(n, 1));
                 $t12 = $t10;
                 if (typeof $t12 !== 'function') $notProc($t12);
                 $t13 = $t12[$RAW];
@@ -10137,7 +10137,7 @@ export const LIBRARIES = {
           if (n !== false) {
             $t4 = (C3 ? C3.v : G3());
             $t5 = $t4?.[$READS] === "depth" && dbg instanceof $t4[$RTYPE] ? (($t6 = dbg["depth"]), typeof $t6 === 'number' ? R.storedToScheme(dbg, "depth", $t6) : $t6) : R.callBinding($t4, [dbg]);
-            $t7 = (((typeof $t5 === 'number' && ($t5 | 0) === $t5) || (typeof $t5 === 'number' && (!Number.isInteger(($t5 - 1)) || (Number.isSafeInteger(($t5 - 1)) && Number.isInteger($t5))))) ? ($t5 - 1) : $sub($t5, 1));
+            $t7 = ((typeof $t5 === 'number' && ((($t5 | 0) === $t5) || ((!Number.isInteger(($t5 - 1)) || (Number.isSafeInteger(($t5 - 1)) && Number.isInteger($t5)))))) ? ($t5 - 1) : $sub($t5, 1));
             $t8 = ((typeof n === 'number' && typeof $t7 === 'number') ? n < $t7 : $lt(n, $t7));
             $t3 = $t8;
           } else {
@@ -10145,13 +10145,13 @@ export const LIBRARIES = {
           }
           if ($t3 !== false) {
             $t9 = (C4 ? C4.v : G4());
-            $t10 = (((typeof n === 'number' && (n | 0) === n) || (typeof n === 'number' && (!Number.isInteger((n + 1)) || (Number.isSafeInteger((n + 1)) && Number.isInteger(n))))) ? (n + 1) : $add(n, 1));
+            $t10 = ((typeof n === 'number' && (((n | 0) === n) || ((!Number.isInteger((n + 1)) || (Number.isSafeInteger((n + 1)) && Number.isInteger(n)))))) ? (n + 1) : $add(n, 1));
             $t11 = $t9?.[$WRITES] === "selected-frame" && dbg instanceof $t9[$RTYPE] ? (dbg["selected-frame"] = $t10, (typeof $t10 === 'number' || $t10 instanceof R.Flonum) && R.noteSchemeStore(dbg, "selected-frame", $t10), undefined) : R.callBinding($t9, [dbg, $t10]);
             $t11;
             $t12 = (C6 ? C6.v : G6());
             $t13 = ";; Selected frame #";
             $t14 = (C7 ? C7.v : G7());
-            $t15 = (((typeof n === 'number' && (n | 0) === n) || (typeof n === 'number' && (!Number.isInteger((n + 1)) || (Number.isSafeInteger((n + 1)) && Number.isInteger(n))))) ? (n + 1) : $add(n, 1));
+            $t15 = ((typeof n === 'number' && (((n | 0) === n) || ((!Number.isInteger((n + 1)) || (Number.isSafeInteger((n + 1)) && Number.isInteger(n)))))) ? (n + 1) : $add(n, 1));
             $t16 = $t14;
             if (typeof $t16 !== 'function') $notProc($t16);
             $t17 = $t16[$RAW];
@@ -10191,7 +10191,7 @@ export const LIBRARIES = {
               case 3:
                 $t4 = (C3 ? C3.v : G3());
                 $t5 = $t4?.[$READS] === "depth" && dbg instanceof $t4[$RTYPE] ? (($t6 = dbg["depth"]), typeof $t6 === 'number' ? R.storedToScheme(dbg, "depth", $t6) : $t6) : R.callBinding($t4, [dbg]);
-                $t7 = (((typeof $t5 === 'number' && ($t5 | 0) === $t5) || (typeof $t5 === 'number' && (!Number.isInteger(($t5 - 1)) || (Number.isSafeInteger(($t5 - 1)) && Number.isInteger($t5))))) ? ($t5 - 1) : $sub($t5, 1));
+                $t7 = ((typeof $t5 === 'number' && ((($t5 | 0) === $t5) || ((!Number.isInteger(($t5 - 1)) || (Number.isSafeInteger(($t5 - 1)) && Number.isInteger($t5)))))) ? ($t5 - 1) : $sub($t5, 1));
                 $t8 = ((typeof n === 'number' && typeof $t7 === 'number') ? n < $t7 : $lt(n, $t7));
                 $t3 = $t8;
                 $pc = 5; continue;
@@ -10202,13 +10202,13 @@ export const LIBRARIES = {
                 if ($t3 !== false) { $pc = 6; continue; } $pc = 7; continue;
               case 6:
                 $t9 = (C4 ? C4.v : G4());
-                $t10 = (((typeof n === 'number' && (n | 0) === n) || (typeof n === 'number' && (!Number.isInteger((n + 1)) || (Number.isSafeInteger((n + 1)) && Number.isInteger(n))))) ? (n + 1) : $add(n, 1));
+                $t10 = ((typeof n === 'number' && (((n | 0) === n) || ((!Number.isInteger((n + 1)) || (Number.isSafeInteger((n + 1)) && Number.isInteger(n)))))) ? (n + 1) : $add(n, 1));
                 $t11 = $t9?.[$WRITES] === "selected-frame" && dbg instanceof $t9[$RTYPE] ? (dbg["selected-frame"] = $t10, (typeof $t10 === 'number' || $t10 instanceof R.Flonum) && R.noteSchemeStore(dbg, "selected-frame", $t10), undefined) : R.callBinding($t9, [dbg, $t10]);
                 $t11;
                 $t12 = (C6 ? C6.v : G6());
                 $t13 = ";; Selected frame #";
                 $t14 = (C7 ? C7.v : G7());
-                $t15 = (((typeof n === 'number' && (n | 0) === n) || (typeof n === 'number' && (!Number.isInteger((n + 1)) || (Number.isSafeInteger((n + 1)) && Number.isInteger(n))))) ? (n + 1) : $add(n, 1));
+                $t15 = ((typeof n === 'number' && (((n | 0) === n) || ((!Number.isInteger((n + 1)) || (Number.isSafeInteger((n + 1)) && Number.isInteger(n)))))) ? (n + 1) : $add(n, 1));
                 $t16 = $t14;
                 if (typeof $t16 !== 'function') $notProc($t16);
                 $t17 = $t16[$RAW];
@@ -11358,7 +11358,7 @@ export const LIBRARIES = {
           } else {
             $t4 = (C2 ? C2.v : G2());
             $t5 = (C3 ? C3.v : G3());
-            $t6 = (((typeof length === 'number' && (length | 0) === length) || (typeof length === 'number' && (!Number.isInteger((length - 3)) || (Number.isSafeInteger((length - 3)) && Number.isInteger(length))))) ? (length - 3) : $sub(length, 3));
+            $t6 = ((typeof length === 'number' && (((length | 0) === length) || ((!Number.isInteger((length - 3)) || (Number.isSafeInteger((length - 3)) && Number.isInteger(length)))))) ? (length - 3) : $sub(length, 3));
             $t7 = $t5;
             if (typeof $t7 !== 'function') $notProc($t7);
             $t8 = $t7[$RAW];
@@ -11398,7 +11398,7 @@ export const LIBRARIES = {
               case 4:
                 $t4 = (C2 ? C2.v : G2());
                 $t5 = (C3 ? C3.v : G3());
-                $t6 = (((typeof length === 'number' && (length | 0) === length) || (typeof length === 'number' && (!Number.isInteger((length - 3)) || (Number.isSafeInteger((length - 3)) && Number.isInteger(length))))) ? (length - 3) : $sub(length, 3));
+                $t6 = ((typeof length === 'number' && (((length | 0) === length) || ((!Number.isInteger((length - 3)) || (Number.isSafeInteger((length - 3)) && Number.isInteger(length)))))) ? (length - 3) : $sub(length, 3));
                 $t7 = $t5;
                 if (typeof $t7 !== 'function') $notProc($t7);
                 $t8 = $t7[$RAW];
@@ -11626,7 +11626,7 @@ export const LIBRARIES = {
                 $t14;
                 $t15 = (C25 ? C25.v : G25());
                 $t16 = field instanceof R.Cons ? (field.cdr) : R.callBinding((C26 ? C26.v : G26()), [field]);
-                $t17 = (((typeof depth === 'number' && (depth | 0) === depth) || (typeof depth === 'number' && (!Number.isInteger((depth + 1)) || (Number.isSafeInteger((depth + 1)) && Number.isInteger(depth))))) ? (depth + 1) : $add(depth, 1));
+                $t17 = ((typeof depth === 'number' && (((depth | 0) === depth) || ((!Number.isInteger((depth + 1)) || (Number.isSafeInteger((depth + 1)) && Number.isInteger(depth)))))) ? (depth + 1) : $add(depth, 1));
                 $t18 = $t15;
                 return $tailCall($t18, [$t16, $t17, out]);
               default: throw new Error('$fn81$r: bad resume point ' + $pc);
@@ -11674,7 +11674,7 @@ export const LIBRARIES = {
             $t14;
             $t15 = (C25 ? C25.v : G25());
             $t16 = field instanceof R.Cons ? (field.cdr) : R.callBinding((C26 ? C26.v : G26()), [field]);
-            $t17 = (((typeof depth === 'number' && (depth | 0) === depth) || (typeof depth === 'number' && (!Number.isInteger((depth + 1)) || (Number.isSafeInteger((depth + 1)) && Number.isInteger(depth))))) ? (depth + 1) : $add(depth, 1));
+            $t17 = ((typeof depth === 'number' && (((depth | 0) === depth) || ((!Number.isInteger((depth + 1)) || (Number.isSafeInteger((depth + 1)) && Number.isInteger(depth)))))) ? (depth + 1) : $add(depth, 1));
             $t18 = $t15;
             if ($d > 0 && ($t19 = $t18?.[$RAW] ?? $t18)?.[$PRIM] !== undefined) { $stack.room = $d; return $t19($t16, $t17, out); } return $tailCall($t18, [$t16, $t17, out]);
           } }["anonymous"];
@@ -11729,7 +11729,7 @@ export const LIBRARIES = {
               $t19 = (C8 ? C8.v : G8());
               $t20 = Array.isArray(value) ? (value.length) : R.callBinding((C9 ? C9.v : G9()), [value]);
               $t21 = (C11 ? C11.v : G11());
-              $t22 = (((typeof $t21 === 'number' && ($t21 | 0) === $t21) || (typeof $t21 === 'number' && (!Number.isInteger(($t21 + 1)) || (Number.isSafeInteger(($t21 + 1)) && Number.isInteger($t21))))) ? ($t21 + 1) : $add($t21, 1));
+              $t22 = ((typeof $t21 === 'number' && ((($t21 | 0) === $t21) || ((!Number.isInteger(($t21 + 1)) || (Number.isSafeInteger(($t21 + 1)) && Number.isInteger($t21)))))) ? ($t21 + 1) : $add($t21, 1));
               $t23 = $t19;
               if (typeof $t23 !== 'function') $notProc($t23);
               $t24 = $t23[$RAW];
@@ -11774,7 +11774,7 @@ export const LIBRARIES = {
                 $t40 = (C5 ? C5.v : G5());
                 $t41 = (C13 ? C13.v : G13());
                 $t42 = (C11 ? C11.v : G11());
-                $t43 = (((typeof $t42 === 'number' && ($t42 | 0) === $t42) || (typeof $t42 === 'number' && (!Number.isInteger(($t42 + 1)) || (Number.isSafeInteger(($t42 + 1)) && Number.isInteger($t42))))) ? ($t42 + 1) : $add($t42, 1));
+                $t43 = ((typeof $t42 === 'number' && ((($t42 | 0) === $t42) || ((!Number.isInteger(($t42 + 1)) || (Number.isSafeInteger(($t42 + 1)) && Number.isInteger($t42)))))) ? ($t42 + 1) : $add($t42, 1));
                 $t44 = $t41;
                 if (typeof $t44 !== 'function') $notProc($t44);
                 $t45 = $t44[$RAW];
@@ -11911,7 +11911,7 @@ export const LIBRARIES = {
                 $t19 = (C8 ? C8.v : G8());
                 $t20 = Array.isArray(value) ? (value.length) : R.callBinding((C9 ? C9.v : G9()), [value]);
                 $t21 = (C11 ? C11.v : G11());
-                $t22 = (((typeof $t21 === 'number' && ($t21 | 0) === $t21) || (typeof $t21 === 'number' && (!Number.isInteger(($t21 + 1)) || (Number.isSafeInteger(($t21 + 1)) && Number.isInteger($t21))))) ? ($t21 + 1) : $add($t21, 1));
+                $t22 = ((typeof $t21 === 'number' && ((($t21 | 0) === $t21) || ((!Number.isInteger(($t21 + 1)) || (Number.isSafeInteger(($t21 + 1)) && Number.isInteger($t21)))))) ? ($t21 + 1) : $add($t21, 1));
                 $t23 = $t19;
                 if (typeof $t23 !== 'function') $notProc($t23);
                 $t24 = $t23[$RAW];
@@ -11957,7 +11957,7 @@ export const LIBRARIES = {
                 $t40 = (C5 ? C5.v : G5());
                 $t41 = (C13 ? C13.v : G13());
                 $t42 = (C11 ? C11.v : G11());
-                $t43 = (((typeof $t42 === 'number' && ($t42 | 0) === $t42) || (typeof $t42 === 'number' && (!Number.isInteger(($t42 + 1)) || (Number.isSafeInteger(($t42 + 1)) && Number.isInteger($t42))))) ? ($t42 + 1) : $add($t42, 1));
+                $t43 = ((typeof $t42 === 'number' && ((($t42 | 0) === $t42) || ((!Number.isInteger(($t42 + 1)) || (Number.isSafeInteger(($t42 + 1)) && Number.isInteger($t42)))))) ? ($t42 + 1) : $add($t42, 1));
                 $t44 = $t41;
                 if (typeof $t44 !== 'function') $notProc($t44);
                 $t45 = $t44[$RAW];
@@ -12222,7 +12222,7 @@ export const LIBRARIES = {
                 $t7;
                 $t11 = (C7 ? C7.v : G7());
                 $t12 = rest instanceof R.Cons ? (rest.car) : R.callBinding((C8 ? C8.v : G8()), [rest]);
-                $t13 = (((typeof depth === 'number' && (depth | 0) === depth) || (typeof depth === 'number' && (!Number.isInteger((depth + 1)) || (Number.isSafeInteger((depth + 1)) && Number.isInteger(depth))))) ? (depth + 1) : $add(depth, 1));
+                $t13 = ((typeof depth === 'number' && (((depth | 0) === depth) || ((!Number.isInteger((depth + 1)) || (Number.isSafeInteger((depth + 1)) && Number.isInteger(depth)))))) ? (depth + 1) : $add(depth, 1));
                 $t14 = $t11;
                 if (typeof $t14 !== 'function') $notProc($t14);
                 $t15 = $t14[$RAW];
@@ -12232,7 +12232,7 @@ export const LIBRARIES = {
                 if ($t16 === $UNWIND) { R.reify($proc$r, 2, new $S0(rest, written, depth, out)); return $UNWIND; }
                 $t16;
                 $t17 = rest instanceof R.Cons ? (rest.cdr) : R.callBinding((C10 ? C10.v : G10()), [rest]);
-                $t18 = (((typeof written === 'number' && (written | 0) === written) || (typeof written === 'number' && (!Number.isInteger((written + 1)) || (Number.isSafeInteger((written + 1)) && Number.isInteger(written))))) ? (written + 1) : $add(written, 1));
+                $t18 = ((typeof written === 'number' && (((written | 0) === written) || ((!Number.isInteger((written + 1)) || (Number.isSafeInteger((written + 1)) && Number.isInteger(written)))))) ? (written + 1) : $add(written, 1));
                 rest = $t17;
                 written = $t18;
                 continue $loop1;
@@ -12246,7 +12246,7 @@ export const LIBRARIES = {
                 if ($t21 === $UNWIND) { R.reify($proc$r, 3, new $S1(rest, depth, out)); return $UNWIND; }
                 $t21;
                 $t22 = (C7 ? C7.v : G7());
-                $t23 = (((typeof depth === 'number' && (depth | 0) === depth) || (typeof depth === 'number' && (!Number.isInteger((depth + 1)) || (Number.isSafeInteger((depth + 1)) && Number.isInteger(depth))))) ? (depth + 1) : $add(depth, 1));
+                $t23 = ((typeof depth === 'number' && (((depth | 0) === depth) || ((!Number.isInteger((depth + 1)) || (Number.isSafeInteger((depth + 1)) && Number.isInteger(depth)))))) ? (depth + 1) : $add(depth, 1));
                 $t24 = $t22;
                 if ($d > 0 && ($t25 = $t24?.[$RAW] ?? $t24)?.[$PRIM] !== undefined) { $stack.room = $d; return $t25(rest, $t23, out); } return $tailCall($t24, [rest, $t23, out]);
               }
@@ -12271,7 +12271,7 @@ export const LIBRARIES = {
                 $t16 = $r;
                 $t16;
                 $t17 = rest instanceof R.Cons ? (rest.cdr) : R.callBinding((C10 ? C10.v : G10()), [rest]);
-                $t18 = (((typeof written === 'number' && (written | 0) === written) || (typeof written === 'number' && (!Number.isInteger((written + 1)) || (Number.isSafeInteger((written + 1)) && Number.isInteger(written))))) ? (written + 1) : $add(written, 1));
+                $t18 = ((typeof written === 'number' && (((written | 0) === written) || ((!Number.isInteger((written + 1)) || (Number.isSafeInteger((written + 1)) && Number.isInteger(written)))))) ? (written + 1) : $add(written, 1));
                 rest = $t17;
                 written = $t18;
                 $pc = 4; continue;
@@ -12279,7 +12279,7 @@ export const LIBRARIES = {
                 $t21 = $r;
                 $t21;
                 $t22 = (C7 ? C7.v : G7());
-                $t23 = (((typeof depth === 'number' && (depth | 0) === depth) || (typeof depth === 'number' && (!Number.isInteger((depth + 1)) || (Number.isSafeInteger((depth + 1)) && Number.isInteger(depth))))) ? (depth + 1) : $add(depth, 1));
+                $t23 = ((typeof depth === 'number' && (((depth | 0) === depth) || ((!Number.isInteger((depth + 1)) || (Number.isSafeInteger((depth + 1)) && Number.isInteger(depth)))))) ? (depth + 1) : $add(depth, 1));
                 $t24 = $t22;
                 return $tailCall($t24, [rest, $t23, out]);
               case 4:
@@ -12328,7 +12328,7 @@ export const LIBRARIES = {
                 $t7;
                 $t11 = (C7 ? C7.v : G7());
                 $t12 = rest instanceof R.Cons ? (rest.car) : R.callBinding((C8 ? C8.v : G8()), [rest]);
-                $t13 = (((typeof depth === 'number' && (depth | 0) === depth) || (typeof depth === 'number' && (!Number.isInteger((depth + 1)) || (Number.isSafeInteger((depth + 1)) && Number.isInteger(depth))))) ? (depth + 1) : $add(depth, 1));
+                $t13 = ((typeof depth === 'number' && (((depth | 0) === depth) || ((!Number.isInteger((depth + 1)) || (Number.isSafeInteger((depth + 1)) && Number.isInteger(depth)))))) ? (depth + 1) : $add(depth, 1));
                 $t14 = $t11;
                 if (typeof $t14 !== 'function') $notProc($t14);
                 $t15 = $t14[$RAW];
@@ -12388,7 +12388,7 @@ export const LIBRARIES = {
           $t6 = $t5 === undefined ? ($t4[$PRIM] ? $t4(count, $t3) : $foreign($t4, [count, $t3])) : $t5(count, $t3);
           while ($t6 instanceof $TailCall) { $stack.room = $d; $t6 = $step($t6); }
           if ($t6 === $UNWIND) { R.reify($proc$r, 2, new $S1(bytes)); return $UNWIND; }
-          $t7 = (((typeof $t6 === 'number' && ($t6 | 0) === $t6) || (typeof $t6 === 'number' && (!Number.isInteger(($t6 - 1)) || (Number.isSafeInteger(($t6 - 1)) && Number.isInteger($t6))))) ? ($t6 - 1) : $sub($t6, 1));
+          $t7 = ((typeof $t6 === 'number' && ((($t6 | 0) === $t6) || ((!Number.isInteger(($t6 - 1)) || (Number.isSafeInteger(($t6 - 1)) && Number.isInteger($t6)))))) ? ($t6 - 1) : $sub($t6, 1));
           i = $t7;
           prefix = null;
           $loop1: for (;;) {
@@ -12396,7 +12396,7 @@ export const LIBRARIES = {
           if ($t8 !== false) {
             return prefix;
           } else {
-            $t9 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((i - 1)) || (Number.isSafeInteger((i - 1)) && Number.isInteger(i))))) ? (i - 1) : $sub(i, 1));
+            $t9 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((i - 1)) || (Number.isSafeInteger((i - 1)) && Number.isInteger(i)))))) ? (i - 1) : $sub(i, 1));
             $t10 = (C3 ? C3.v : G3());
             if (typeof $t10 !== 'function') $notProc($t10);
             $t11 = $t10[$RAW];
@@ -12440,7 +12440,7 @@ export const LIBRARIES = {
                 $pc = 2; continue;
               case 2:
                 $t6 = $r;
-                $t7 = (((typeof $t6 === 'number' && ($t6 | 0) === $t6) || (typeof $t6 === 'number' && (!Number.isInteger(($t6 - 1)) || (Number.isSafeInteger(($t6 - 1)) && Number.isInteger($t6))))) ? ($t6 - 1) : $sub($t6, 1));
+                $t7 = ((typeof $t6 === 'number' && ((($t6 | 0) === $t6) || ((!Number.isInteger(($t6 - 1)) || (Number.isSafeInteger(($t6 - 1)) && Number.isInteger($t6)))))) ? ($t6 - 1) : $sub($t6, 1));
                 i = $t7;
                 prefix = null;
                 $pc = 4; continue;
@@ -12456,7 +12456,7 @@ export const LIBRARIES = {
               case 5:
                 return prefix;
               case 6:
-                $t9 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((i - 1)) || (Number.isSafeInteger((i - 1)) && Number.isInteger(i))))) ? (i - 1) : $sub(i, 1));
+                $t9 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((i - 1)) || (Number.isSafeInteger((i - 1)) && Number.isInteger(i)))))) ? (i - 1) : $sub(i, 1));
                 $t10 = (C3 ? C3.v : G3());
                 if (typeof $t10 !== 'function') $notProc($t10);
                 $t11 = $t10[$RAW];
@@ -12862,7 +12862,7 @@ export const LIBRARIES = {
                 if ($t12 !== false) { $pc = 11; continue; } $pc = 12; continue;
               case 11:
                 $t13 = rest instanceof R.Cons ? (rest.cdr) : R.callBinding((C7 ? C7.v : G7()), [rest]);
-                $t14 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i))))) ? (i + 1) : $add(i, 1));
+                $t14 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i)))))) ? (i + 1) : $add(i, 1));
                 $t15 = row[0];
                 $t16 = (C9 ? C9.v : G9());
                 $t17 = (C10 ? C10.v : G10());
@@ -12921,7 +12921,7 @@ export const LIBRARIES = {
                 $t12 = (rest instanceof R.Cons);
                 if ($t12 !== false) {
                   $t13 = rest instanceof R.Cons ? (rest.cdr) : R.callBinding((C7 ? C7.v : G7()), [rest]);
-                  $t14 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i))))) ? (i + 1) : $add(i, 1));
+                  $t14 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i)))))) ? (i + 1) : $add(i, 1));
                   $t15 = row[0];
                   $t16 = (C9 ? C9.v : G9());
                   $t17 = (C10 ? C10.v : G10());
@@ -13064,7 +13064,7 @@ export const LIBRARIES = {
               $t9 = (C14 ? C14.v : G14());
               $t10 = Array.isArray(value) ? (value.length) : R.callBinding((C15 ? C15.v : G15()), [value]);
               $t11 = (C4 ? C4.v : G4());
-              $t12 = (((typeof $t11 === 'number' && ($t11 | 0) === $t11) || (typeof $t11 === 'number' && (!Number.isInteger(($t11 + 1)) || (Number.isSafeInteger(($t11 + 1)) && Number.isInteger($t11))))) ? ($t11 + 1) : $add($t11, 1));
+              $t12 = ((typeof $t11 === 'number' && ((($t11 | 0) === $t11) || ((!Number.isInteger(($t11 + 1)) || (Number.isSafeInteger(($t11 + 1)) && Number.isInteger($t11)))))) ? ($t11 + 1) : $add($t11, 1));
               $t13 = $t9;
               if (typeof $t13 !== 'function') $notProc($t13);
               $t14 = $t13[$RAW];
@@ -13092,7 +13092,7 @@ export const LIBRARIES = {
               if ($t23 !== false) {
                 $t24 = (C17 ? C17.v : G17());
                 $t25 = (C4 ? C4.v : G4());
-                $t26 = (((typeof $t25 === 'number' && ($t25 | 0) === $t25) || (typeof $t25 === 'number' && (!Number.isInteger(($t25 + 1)) || (Number.isSafeInteger(($t25 + 1)) && Number.isInteger($t25))))) ? ($t25 + 1) : $add($t25, 1));
+                $t26 = ((typeof $t25 === 'number' && ((($t25 | 0) === $t25) || ((!Number.isInteger(($t25 + 1)) || (Number.isSafeInteger(($t25 + 1)) && Number.isInteger($t25)))))) ? ($t25 + 1) : $add($t25, 1));
                 $t27 = $t24;
                 if (typeof $t27 !== 'function') $notProc($t27);
                 $t28 = $t27[$RAW];
@@ -13177,7 +13177,7 @@ export const LIBRARIES = {
                 $t9 = (C14 ? C14.v : G14());
                 $t10 = Array.isArray(value) ? (value.length) : R.callBinding((C15 ? C15.v : G15()), [value]);
                 $t11 = (C4 ? C4.v : G4());
-                $t12 = (((typeof $t11 === 'number' && ($t11 | 0) === $t11) || (typeof $t11 === 'number' && (!Number.isInteger(($t11 + 1)) || (Number.isSafeInteger(($t11 + 1)) && Number.isInteger($t11))))) ? ($t11 + 1) : $add($t11, 1));
+                $t12 = ((typeof $t11 === 'number' && ((($t11 | 0) === $t11) || ((!Number.isInteger(($t11 + 1)) || (Number.isSafeInteger(($t11 + 1)) && Number.isInteger($t11)))))) ? ($t11 + 1) : $add($t11, 1));
                 $t13 = $t9;
                 if (typeof $t13 !== 'function') $notProc($t13);
                 $t14 = $t13[$RAW];
@@ -13200,7 +13200,7 @@ export const LIBRARIES = {
               case 10:
                 $t24 = (C17 ? C17.v : G17());
                 $t25 = (C4 ? C4.v : G4());
-                $t26 = (((typeof $t25 === 'number' && ($t25 | 0) === $t25) || (typeof $t25 === 'number' && (!Number.isInteger(($t25 + 1)) || (Number.isSafeInteger(($t25 + 1)) && Number.isInteger($t25))))) ? ($t25 + 1) : $add($t25, 1));
+                $t26 = ((typeof $t25 === 'number' && ((($t25 | 0) === $t25) || ((!Number.isInteger(($t25 + 1)) || (Number.isSafeInteger(($t25 + 1)) && Number.isInteger($t25)))))) ? ($t25 + 1) : $add($t25, 1));
                 $t27 = $t24;
                 if (typeof $t27 !== 'function') $notProc($t27);
                 $t28 = $t27[$RAW];
@@ -16889,7 +16889,7 @@ export const LIBRARIES = {
                 $t20 = ((typeof i === 'number' && typeof $t19 === 'number') ? i < $t19 : $lt(i, $t19));
                 if ($t20 !== false) { $pc = 20; continue; } $pc = 21; continue;
               case 20:
-                $t21 = Array.isArray(x) && Number.isInteger(i) && i >= 0 && i < x.length ? (x[i]) : R.callBinding((C11 ? C11.v : G11()), [x, i]);
+                $t21 = Array.isArray(x) && typeof i === 'number' && (i >>> 0) === i && i < x.length ? (x[i]) : R.callBinding((C11 ? C11.v : G11()), [x, i]);
                 $t22 = walk;
                 if (typeof $t22 !== 'function') $notProc($t22);
                 $t23 = $t22[$RAW];
@@ -16904,7 +16904,7 @@ export const LIBRARIES = {
               case 22:
                 return x_4;
               case 23:
-                $t25 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i))))) ? (i + 1) : $add(i, 1));
+                $t25 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i)))))) ? (i + 1) : $add(i, 1));
                 i = $t25;
                 $pc = 19; continue;
               default: throw new Error('$fn3$r: bad resume point ' + $pc);
@@ -16982,7 +16982,7 @@ export const LIBRARIES = {
                       $t19 = Array.isArray(x) ? (x.length) : R.callBinding((C10 ? C10.v : G10()), [x]);
                       $t20 = ((typeof i === 'number' && typeof $t19 === 'number') ? i < $t19 : $lt(i, $t19));
                       if ($t20 !== false) {
-                        $t21 = Array.isArray(x) && Number.isInteger(i) && i >= 0 && i < x.length ? (x[i]) : R.callBinding((C11 ? C11.v : G11()), [x, i]);
+                        $t21 = Array.isArray(x) && typeof i === 'number' && (i >>> 0) === i && i < x.length ? (x[i]) : R.callBinding((C11 ? C11.v : G11()), [x, i]);
                         $t22 = walk;
                         if (typeof $t22 !== 'function') $notProc($t22);
                         $t23 = $t22[$RAW];
@@ -16994,7 +16994,7 @@ export const LIBRARIES = {
                         if (x_4 !== false) {
                           return x_4;
                         } else {
-                          $t25 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i))))) ? (i + 1) : $add(i, 1));
+                          $t25 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i)))))) ? (i + 1) : $add(i, 1));
                           i = $t25;
                           continue $loop1;
                         }
@@ -19201,7 +19201,7 @@ export const LIBRARIES = {
             $t4 = (rest instanceof R.Cons);
             if ($t4 !== false) {
               $t5 = rest instanceof R.Cons ? (rest.cdr) : R.callBinding((C2 ? C2.v : G2()), [rest]);
-              $t6 = (((typeof n === 'number' && (n | 0) === n) || (typeof n === 'number' && (!Number.isInteger((n + 1)) || (Number.isSafeInteger((n + 1)) && Number.isInteger(n))))) ? (n + 1) : $add(n, 1));
+              $t6 = ((typeof n === 'number' && (((n | 0) === n) || ((!Number.isInteger((n + 1)) || (Number.isSafeInteger((n + 1)) && Number.isInteger(n)))))) ? (n + 1) : $add(n, 1));
               rest = $t5;
               n = $t6;
               continue $loop1;
@@ -19284,7 +19284,7 @@ export const LIBRARIES = {
                 if ($t4 !== false) { $pc = 6; continue; } $pc = 7; continue;
               case 6:
                 $t5 = rest instanceof R.Cons ? (rest.cdr) : R.callBinding((C2 ? C2.v : G2()), [rest]);
-                $t6 = (((typeof n === 'number' && (n | 0) === n) || (typeof n === 'number' && (!Number.isInteger((n + 1)) || (Number.isSafeInteger((n + 1)) && Number.isInteger(n))))) ? (n + 1) : $add(n, 1));
+                $t6 = ((typeof n === 'number' && (((n | 0) === n) || ((!Number.isInteger((n + 1)) || (Number.isSafeInteger((n + 1)) && Number.isInteger(n)))))) ? (n + 1) : $add(n, 1));
                 rest = $t5;
                 n = $t6;
                 $pc = 5; continue;
@@ -24527,7 +24527,7 @@ export const LIBRARIES = {
             $t11 = $t10 === undefined ? ($t9[$PRIM] ? $t9(template) : $foreign($t9, [template])) : $t10(template);
             while ($t11 instanceof $TailCall) { $stack.room = $d; $t11 = $step($t11); }
             if ($t11 === $UNWIND) { R.reify($proc$r, 3, new $S2($t3, $t4, $t7, $t8, env, depth)); return $UNWIND; }
-            $t12 = (((typeof depth === 'number' && (depth | 0) === depth) || (typeof depth === 'number' && (!Number.isInteger((depth + 1)) || (Number.isSafeInteger((depth + 1)) && Number.isInteger(depth))))) ? (depth + 1) : $add(depth, 1));
+            $t12 = ((typeof depth === 'number' && (((depth | 0) === depth) || ((!Number.isInteger((depth + 1)) || (Number.isSafeInteger((depth + 1)) && Number.isInteger(depth)))))) ? (depth + 1) : $add(depth, 1));
             $t13 = $t8;
             if (typeof $t13 !== 'function') $notProc($t13);
             $t14 = $t13[$RAW];
@@ -24583,7 +24583,7 @@ export const LIBRARIES = {
                 $t39 = $t38 === undefined ? ($t37[$PRIM] ? $t37(template) : $foreign($t37, [template])) : $t38(template);
                 while ($t39 instanceof $TailCall) { $stack.room = $d; $t39 = $step($t39); }
                 if ($t39 === $UNWIND) { R.reify($proc$r, 9, new $S7($t31, $t32, $t35, $t36, env, depth)); return $UNWIND; }
-                $t40 = (((typeof depth === 'number' && (depth | 0) === depth) || (typeof depth === 'number' && (!Number.isInteger((depth - 1)) || (Number.isSafeInteger((depth - 1)) && Number.isInteger(depth))))) ? (depth - 1) : $sub(depth, 1));
+                $t40 = ((typeof depth === 'number' && (((depth | 0) === depth) || ((!Number.isInteger((depth - 1)) || (Number.isSafeInteger((depth - 1)) && Number.isInteger(depth)))))) ? (depth - 1) : $sub(depth, 1));
                 $t41 = $t36;
                 if (typeof $t41 !== 'function') $notProc($t41);
                 $t42 = $t41[$RAW];
@@ -24632,7 +24632,7 @@ export const LIBRARIES = {
                   $t63 = $t62 === undefined ? ($t61[$PRIM] ? $t61(template) : $foreign($t61, [template])) : $t62(template);
                   while ($t63 instanceof $TailCall) { $stack.room = $d; $t63 = $step($t63); }
                   if ($t63 === $UNWIND) { R.reify($proc$r, 14, new $S11($t55, $t56, $t59, $t60, env, depth)); return $UNWIND; }
-                  $t64 = (((typeof depth === 'number' && (depth | 0) === depth) || (typeof depth === 'number' && (!Number.isInteger((depth - 1)) || (Number.isSafeInteger((depth - 1)) && Number.isInteger(depth))))) ? (depth - 1) : $sub(depth, 1));
+                  $t64 = ((typeof depth === 'number' && (((depth | 0) === depth) || ((!Number.isInteger((depth - 1)) || (Number.isSafeInteger((depth - 1)) && Number.isInteger(depth)))))) ? (depth - 1) : $sub(depth, 1));
                   $t65 = $t60;
                   if (typeof $t65 !== 'function') $notProc($t65);
                   $t66 = $t65[$RAW];
@@ -24783,7 +24783,7 @@ export const LIBRARIES = {
                 $pc = 3; continue;
               case 3:
                 $t11 = $r;
-                $t12 = (((typeof depth === 'number' && (depth | 0) === depth) || (typeof depth === 'number' && (!Number.isInteger((depth + 1)) || (Number.isSafeInteger((depth + 1)) && Number.isInteger(depth))))) ? (depth + 1) : $add(depth, 1));
+                $t12 = ((typeof depth === 'number' && (((depth | 0) === depth) || ((!Number.isInteger((depth + 1)) || (Number.isSafeInteger((depth + 1)) && Number.isInteger(depth)))))) ? (depth + 1) : $add(depth, 1));
                 $t13 = $t8;
                 if (typeof $t13 !== 'function') $notProc($t13);
                 $t14 = $t13[$RAW];
@@ -24829,7 +24829,7 @@ export const LIBRARIES = {
                 $pc = 9; continue;
               case 9:
                 $t39 = $r;
-                $t40 = (((typeof depth === 'number' && (depth | 0) === depth) || (typeof depth === 'number' && (!Number.isInteger((depth - 1)) || (Number.isSafeInteger((depth - 1)) && Number.isInteger(depth))))) ? (depth - 1) : $sub(depth, 1));
+                $t40 = ((typeof depth === 'number' && (((depth | 0) === depth) || ((!Number.isInteger((depth - 1)) || (Number.isSafeInteger((depth - 1)) && Number.isInteger(depth)))))) ? (depth - 1) : $sub(depth, 1));
                 $t41 = $t36;
                 if (typeof $t41 !== 'function') $notProc($t41);
                 $t42 = $t41[$RAW];
@@ -24871,7 +24871,7 @@ export const LIBRARIES = {
                 $pc = 14; continue;
               case 14:
                 $t63 = $r;
-                $t64 = (((typeof depth === 'number' && (depth | 0) === depth) || (typeof depth === 'number' && (!Number.isInteger((depth - 1)) || (Number.isSafeInteger((depth - 1)) && Number.isInteger(depth))))) ? (depth - 1) : $sub(depth, 1));
+                $t64 = ((typeof depth === 'number' && (((depth | 0) === depth) || ((!Number.isInteger((depth - 1)) || (Number.isSafeInteger((depth - 1)) && Number.isInteger(depth)))))) ? (depth - 1) : $sub(depth, 1));
                 $t65 = $t60;
                 if (typeof $t65 !== 'function') $notProc($t65);
                 $t66 = $t65[$RAW];
@@ -25318,7 +25318,7 @@ export const LIBRARIES = {
               $t13 = $t25;
             }
             $t26 = (new R.Cons($t13, parts));
-            $t27 = (((typeof count === 'number' && (count | 0) === count) || (typeof count === 'number' && (!Number.isInteger((count + 1)) || (Number.isSafeInteger((count + 1)) && Number.isInteger(count))))) ? (count + 1) : $add(count, 1));
+            $t27 = ((typeof count === 'number' && (((count | 0) === count) || ((!Number.isInteger((count + 1)) || (Number.isSafeInteger((count + 1)) && Number.isInteger(count)))))) ? (count + 1) : $add(count, 1));
             t = $t7;
             parts = $t26;
             count = $t27;
@@ -25476,7 +25476,7 @@ export const LIBRARIES = {
                 $pc = 5; continue;
               case 19:
                 $t26 = (new R.Cons($t13, parts));
-                $t27 = (((typeof count === 'number' && (count | 0) === count) || (typeof count === 'number' && (!Number.isInteger((count + 1)) || (Number.isSafeInteger((count + 1)) && Number.isInteger(count))))) ? (count + 1) : $add(count, 1));
+                $t27 = ((typeof count === 'number' && (((count | 0) === count) || ((!Number.isInteger((count + 1)) || (Number.isSafeInteger((count + 1)) && Number.isInteger(count)))))) ? (count + 1) : $add(count, 1));
                 t = $t7;
                 parts = $t26;
                 count = $t27;
@@ -30342,8 +30342,8 @@ export const LIBRARIES = {
                 $t37 = ((typeof i === 'number' && typeof $t36 === 'number') ? i < $t36 : $lt(i, $t36));
                 if ($t37 !== false) { $pc = 30; continue; } $pc = 31; continue;
               case 30:
-                $t38 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i))))) ? (i + 1) : $add(i, 1));
-                $t39 = Array.isArray(x) && Number.isInteger(i) && i >= 0 && i < x.length ? (x[i]) : R.callBinding((C17 ? C17.v : G17()), [x, i]);
+                $t38 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i)))))) ? (i + 1) : $add(i, 1));
+                $t39 = Array.isArray(x) && typeof i === 'number' && (i >>> 0) === i && i < x.length ? (x[i]) : R.callBinding((C17 ? C17.v : G17()), [x, i]);
                 $t40 = walk;
                 if (typeof $t40 !== 'function') $notProc($t40);
                 $t41 = $t40[$RAW];
@@ -30475,8 +30475,8 @@ export const LIBRARIES = {
                       $t36 = Array.isArray(x) ? (x.length) : R.callBinding((C15 ? C15.v : G15()), [x]);
                       $t37 = ((typeof i === 'number' && typeof $t36 === 'number') ? i < $t36 : $lt(i, $t36));
                       if ($t37 !== false) {
-                        $t38 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i))))) ? (i + 1) : $add(i, 1));
-                        $t39 = Array.isArray(x) && Number.isInteger(i) && i >= 0 && i < x.length ? (x[i]) : R.callBinding((C17 ? C17.v : G17()), [x, i]);
+                        $t38 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i)))))) ? (i + 1) : $add(i, 1));
+                        $t39 = Array.isArray(x) && typeof i === 'number' && (i >>> 0) === i && i < x.length ? (x[i]) : R.callBinding((C17 ? C17.v : G17()), [x, i]);
                         $t40 = walk;
                         if (typeof $t40 !== 'function') $notProc($t40);
                         $t41 = $t40[$RAW];
@@ -31258,7 +31258,7 @@ export const LIBRARIES = {
           $t0 = (x_2 instanceof R.Cons);
           if ($t0 !== false) {
             $t1 = x_2 instanceof R.Cons ? (x_2.cdr) : R.callBinding((C1 ? C1.v : G1()), [x_2]);
-            $t2 = (((typeof n === 'number' && (n | 0) === n) || (typeof n === 'number' && (!Number.isInteger((n + 1)) || (Number.isSafeInteger((n + 1)) && Number.isInteger(n))))) ? (n + 1) : $add(n, 1));
+            $t2 = ((typeof n === 'number' && (((n | 0) === n) || ((!Number.isInteger((n + 1)) || (Number.isSafeInteger((n + 1)) && Number.isInteger(n)))))) ? (n + 1) : $add(n, 1));
             x_2 = $t1;
             n = $t2;
             continue $loop2;
@@ -31280,7 +31280,7 @@ export const LIBRARIES = {
                 if ($t0 !== false) { $pc = 2; continue; } $pc = 3; continue;
               case 2:
                 $t1 = x_2 instanceof R.Cons ? (x_2.cdr) : R.callBinding((C1 ? C1.v : G1()), [x_2]);
-                $t2 = (((typeof n === 'number' && (n | 0) === n) || (typeof n === 'number' && (!Number.isInteger((n + 1)) || (Number.isSafeInteger((n + 1)) && Number.isInteger(n))))) ? (n + 1) : $add(n, 1));
+                $t2 = ((typeof n === 'number' && (((n | 0) === n) || ((!Number.isInteger((n + 1)) || (Number.isSafeInteger((n + 1)) && Number.isInteger(n)))))) ? (n + 1) : $add(n, 1));
                 x_2 = $t1;
                 n = $t2;
                 $pc = 1; continue;
@@ -31320,7 +31320,7 @@ export const LIBRARIES = {
             } else {
               $t1 = (C1 ? C1.v : G1());
               $t2 = x instanceof R.Cons ? (x.cdr) : R.callBinding((C2 ? C2.v : G2()), [x]);
-              $t3 = (((typeof n === 'number' && (n | 0) === n) || (typeof n === 'number' && (!Number.isInteger((n - 1)) || (Number.isSafeInteger((n - 1)) && Number.isInteger(n))))) ? (n - 1) : $sub(n, 1));
+              $t3 = ((typeof n === 'number' && (((n | 0) === n) || ((!Number.isInteger((n - 1)) || (Number.isSafeInteger((n - 1)) && Number.isInteger(n)))))) ? (n - 1) : $sub(n, 1));
               if (($t1 === $proc$js || $t1?.[$RAW] === $proc)) { x = $t2; n = $t3; continue $loop; }
               $t4 = $t1;
               if ($d > 0 && ($t5 = $t4?.[$RAW] ?? $t4)?.[$PRIM] !== undefined) { $stack.room = $d; return $t5($t2, $t3); } return $tailCall($t4, [$t2, $t3]);
@@ -31339,7 +31339,7 @@ export const LIBRARIES = {
               case 2:
                 $t1 = (C1 ? C1.v : G1());
                 $t2 = x instanceof R.Cons ? (x.cdr) : R.callBinding((C2 ? C2.v : G2()), [x]);
-                $t3 = (((typeof n === 'number' && (n | 0) === n) || (typeof n === 'number' && (!Number.isInteger((n - 1)) || (Number.isSafeInteger((n - 1)) && Number.isInteger(n))))) ? (n - 1) : $sub(n, 1));
+                $t3 = ((typeof n === 'number' && (((n | 0) === n) || ((!Number.isInteger((n - 1)) || (Number.isSafeInteger((n - 1)) && Number.isInteger(n)))))) ? (n - 1) : $sub(n, 1));
                 if (($t1 === $proc$js || $t1?.[$RAW] === $proc)) { x = $t2; n = $t3; $pc = 0; continue; }
                 $t4 = $t1;
                 return $tailCall($t4, [$t2, $t3]);
@@ -31453,7 +31453,7 @@ export const LIBRARIES = {
             $t18 = $t17 === undefined ? ($t16[$PRIM] ? $t16(tail) : $foreign($t16, [tail])) : $t17(tail);
             while ($t18 instanceof $TailCall) { $stack.room = $d; $t18 = $step($t18); }
             if ($t18 === $UNWIND) { R.reify($proc$r, 4, new $S3(input_2, bindings, item, tail, $t15, x)); return $UNWIND; }
-            $t19 = (((typeof $t15 === 'number' && ($t15 | 0) === $t15 && typeof $t18 === 'number' && ($t18 | 0) === $t18) || (typeof $t15 === 'number' && typeof $t18 === 'number' && (!Number.isInteger(($t15 - $t18)) || (Number.isSafeInteger(($t15 - $t18)) && Number.isInteger($t15) && Number.isInteger($t18))))) ? ($t15 - $t18) : $sub($t15, $t18));
+            $t19 = ((typeof $t15 === 'number' && typeof $t18 === 'number' && ((($t15 | 0) === $t15 && ($t18 | 0) === $t18) || ((!Number.isInteger(($t15 - $t18)) || (Number.isSafeInteger(($t15 - $t18)) && Number.isInteger($t15) && Number.isInteger($t18)))))) ? ($t15 - $t18) : $sub($t15, $t18));
             count = $t19;
             $t20 = ((typeof count === 'number' && typeof 0 === 'number') ? count >= 0 : $ge(count, 0));
             if ($t20 !== false) {
@@ -31611,7 +31611,7 @@ export const LIBRARIES = {
                 $pc = 4; continue;
               case 4:
                 $t18 = $r;
-                $t19 = (((typeof $t15 === 'number' && ($t15 | 0) === $t15 && typeof $t18 === 'number' && ($t18 | 0) === $t18) || (typeof $t15 === 'number' && typeof $t18 === 'number' && (!Number.isInteger(($t15 - $t18)) || (Number.isSafeInteger(($t15 - $t18)) && Number.isInteger($t15) && Number.isInteger($t18))))) ? ($t15 - $t18) : $sub($t15, $t18));
+                $t19 = ((typeof $t15 === 'number' && typeof $t18 === 'number' && ((($t15 | 0) === $t15 && ($t18 | 0) === $t18) || ((!Number.isInteger(($t15 - $t18)) || (Number.isSafeInteger(($t15 - $t18)) && Number.isInteger($t15) && Number.isInteger($t18)))))) ? ($t15 - $t18) : $sub($t15, $t18));
                 count = $t19;
                 $t20 = ((typeof count === 'number' && typeof 0 === 'number') ? count >= 0 : $ge(count, 0));
                 if ($t20 !== false) { $pc = 19; continue; } $pc = 20; continue;
@@ -31848,7 +31848,7 @@ export const LIBRARIES = {
             matched = $t7;
             if (matched !== false) {
               $t8 = input_2 instanceof R.Cons ? (input_2.cdr) : R.callBinding((C4 ? C4.v : G4()), [input_2]);
-              $t9 = (((typeof count_2 === 'number' && (count_2 | 0) === count_2) || (typeof count_2 === 'number' && (!Number.isInteger((count_2 - 1)) || (Number.isSafeInteger((count_2 - 1)) && Number.isInteger(count_2))))) ? (count_2 - 1) : $sub(count_2, 1));
+              $t9 = ((typeof count_2 === 'number' && (((count_2 | 0) === count_2) || ((!Number.isInteger((count_2 - 1)) || (Number.isSafeInteger((count_2 - 1)) && Number.isInteger(count_2)))))) ? (count_2 - 1) : $sub(count_2, 1));
               $t10 = (new R.Cons(matched, matches));
               input_2 = $t8;
               count_2 = $t9;
@@ -31894,7 +31894,7 @@ export const LIBRARIES = {
                 $pc = 1; continue;
               case 5:
                 $t8 = input_2 instanceof R.Cons ? (input_2.cdr) : R.callBinding((C4 ? C4.v : G4()), [input_2]);
-                $t9 = (((typeof count_2 === 'number' && (count_2 | 0) === count_2) || (typeof count_2 === 'number' && (!Number.isInteger((count_2 - 1)) || (Number.isSafeInteger((count_2 - 1)) && Number.isInteger(count_2))))) ? (count_2 - 1) : $sub(count_2, 1));
+                $t9 = ((typeof count_2 === 'number' && (((count_2 | 0) === count_2) || ((!Number.isInteger((count_2 - 1)) || (Number.isSafeInteger((count_2 - 1)) && Number.isInteger(count_2)))))) ? (count_2 - 1) : $sub(count_2, 1));
                 $t10 = (new R.Cons(matched, matches));
                 input_2 = $t8;
                 count_2 = $t9;
@@ -47729,7 +47729,7 @@ export const LIBRARIES = {
           } else {
             $t33 = (C11 ? C11.v : G11());
             $t34 = $t33?.[$READS] === "position" && r instanceof $t33[$RTYPE] ? (($t35 = r["position"]), typeof $t35 === 'number' ? R.storedToScheme(r, "position", $t35) : $t35) : R.callBinding($t33, [r]);
-            $t36 = (((typeof $t34 === 'number' && ($t34 | 0) === $t34 && typeof ahead === 'number' && (ahead | 0) === ahead) || (typeof $t34 === 'number' && typeof ahead === 'number' && (!Number.isInteger(($t34 + ahead)) || (Number.isSafeInteger(($t34 + ahead)) && Number.isInteger($t34) && Number.isInteger(ahead))))) ? ($t34 + ahead) : $add($t34, ahead));
+            $t36 = ((typeof $t34 === 'number' && typeof ahead === 'number' && ((($t34 | 0) === $t34 && (ahead | 0) === ahead) || ((!Number.isInteger(($t34 + ahead)) || (Number.isSafeInteger(($t34 + ahead)) && Number.isInteger($t34) && Number.isInteger(ahead)))))) ? ($t34 + ahead) : $add($t34, ahead));
             index = $t36;
             $t37 = (C13 ? C13.v : G13());
             $t38 = $t37?.[$READS] === "length" && r instanceof $t37[$RTYPE] ? (($t39 = r["length"]), typeof $t39 === 'number' ? R.storedToScheme(r, "length", $t39) : $t39) : R.callBinding($t37, [r]);
@@ -47786,7 +47786,7 @@ export const LIBRARIES = {
               case 6:
                 $t33 = (C11 ? C11.v : G11());
                 $t34 = $t33?.[$READS] === "position" && r instanceof $t33[$RTYPE] ? (($t35 = r["position"]), typeof $t35 === 'number' ? R.storedToScheme(r, "position", $t35) : $t35) : R.callBinding($t33, [r]);
-                $t36 = (((typeof $t34 === 'number' && ($t34 | 0) === $t34 && typeof ahead === 'number' && (ahead | 0) === ahead) || (typeof $t34 === 'number' && typeof ahead === 'number' && (!Number.isInteger(($t34 + ahead)) || (Number.isSafeInteger(($t34 + ahead)) && Number.isInteger($t34) && Number.isInteger(ahead))))) ? ($t34 + ahead) : $add($t34, ahead));
+                $t36 = ((typeof $t34 === 'number' && typeof ahead === 'number' && ((($t34 | 0) === $t34 && (ahead | 0) === ahead) || ((!Number.isInteger(($t34 + ahead)) || (Number.isSafeInteger(($t34 + ahead)) && Number.isInteger($t34) && Number.isInteger(ahead)))))) ? ($t34 + ahead) : $add($t34, ahead));
                 index = $t36;
                 $t37 = (C13 ? C13.v : G13());
                 $t38 = $t37?.[$READS] === "length" && r instanceof $t37[$RTYPE] ? (($t39 = r["length"]), typeof $t39 === 'number' ? R.storedToScheme(r, "length", $t39) : $t39) : R.callBinding($t37, [r]);
@@ -47936,7 +47936,7 @@ export const LIBRARIES = {
               while ($t16 instanceof $TailCall) { $stack.room = $d; $t16 = $step($t16); }
               if ($t16 === $UNWIND) { R.reify($proc$r, 4, new $S0(k, r, prefix)); return $UNWIND; }
               if ($t16 !== false) {
-                $t17 = (((typeof k === 'number' && (k | 0) === k) || (typeof k === 'number' && (!Number.isInteger((k + 1)) || (Number.isSafeInteger((k + 1)) && Number.isInteger(k))))) ? (k + 1) : $add(k, 1));
+                $t17 = ((typeof k === 'number' && (((k | 0) === k) || ((!Number.isInteger((k + 1)) || (Number.isSafeInteger((k + 1)) && Number.isInteger(k)))))) ? (k + 1) : $add(k, 1));
                 k = $t17;
                 continue $loop1;
               } else {
@@ -47957,7 +47957,7 @@ export const LIBRARIES = {
             $t26 = $t25 === undefined ? ($t24[$PRIM] ? $t24(prefix) : $foreign($t24, [prefix])) : $t25(prefix);
             while ($t26 instanceof $TailCall) { $stack.room = $d; $t26 = $step($t26); }
             if ($t26 === $UNWIND) { R.reify($proc$r, 5, new $S3(start, $t22, r, prefix)); return $UNWIND; }
-            $t27 = (((typeof $t22 === 'number' && ($t22 | 0) === $t22 && typeof $t26 === 'number' && ($t26 | 0) === $t26) || (typeof $t22 === 'number' && typeof $t26 === 'number' && (!Number.isInteger(($t22 + $t26)) || (Number.isSafeInteger(($t22 + $t26)) && Number.isInteger($t22) && Number.isInteger($t26))))) ? ($t22 + $t26) : $add($t22, $t26));
+            $t27 = ((typeof $t22 === 'number' && typeof $t26 === 'number' && ((($t22 | 0) === $t22 && ($t26 | 0) === $t26) || ((!Number.isInteger(($t22 + $t26)) || (Number.isSafeInteger(($t22 + $t26)) && Number.isInteger($t22) && Number.isInteger($t26)))))) ? ($t22 + $t26) : $add($t22, $t26));
             end = $t27;
             $t28 = (C9 ? C9.v : G9());
             $t29 = $t28?.[$READS] === "length" && r instanceof $t28[$RTYPE] ? (($t30 = r["length"]), typeof $t30 === 'number' ? R.storedToScheme(r, "length", $t30) : $t30) : R.callBinding($t28, [r]);
@@ -48022,7 +48022,7 @@ export const LIBRARIES = {
                 if ($t16 !== false) { $pc = 12; continue; } $pc = 13; continue;
               case 5:
                 $t26 = $r;
-                $t27 = (((typeof $t22 === 'number' && ($t22 | 0) === $t22 && typeof $t26 === 'number' && ($t26 | 0) === $t26) || (typeof $t22 === 'number' && typeof $t26 === 'number' && (!Number.isInteger(($t22 + $t26)) || (Number.isSafeInteger(($t22 + $t26)) && Number.isInteger($t22) && Number.isInteger($t26))))) ? ($t22 + $t26) : $add($t22, $t26));
+                $t27 = ((typeof $t22 === 'number' && typeof $t26 === 'number' && ((($t22 | 0) === $t22 && ($t26 | 0) === $t26) || ((!Number.isInteger(($t22 + $t26)) || (Number.isSafeInteger(($t22 + $t26)) && Number.isInteger($t22) && Number.isInteger($t26)))))) ? ($t22 + $t26) : $add($t22, $t26));
                 end = $t27;
                 $t28 = (C9 ? C9.v : G9());
                 $t29 = $t28?.[$READS] === "length" && r instanceof $t28[$RTYPE] ? (($t30 = r["length"]), typeof $t30 === 'number' ? R.storedToScheme(r, "length", $t30) : $t30) : R.callBinding($t28, [r]);
@@ -48074,7 +48074,7 @@ export const LIBRARIES = {
                 $r = $t10;
                 $pc = 2; continue;
               case 12:
-                $t17 = (((typeof k === 'number' && (k | 0) === k) || (typeof k === 'number' && (!Number.isInteger((k + 1)) || (Number.isSafeInteger((k + 1)) && Number.isInteger(k))))) ? (k + 1) : $add(k, 1));
+                $t17 = ((typeof k === 'number' && (((k | 0) === k) || ((!Number.isInteger((k + 1)) || (Number.isSafeInteger((k + 1)) && Number.isInteger(k)))))) ? (k + 1) : $add(k, 1));
                 k = $t17;
                 $pc = 9; continue;
               case 13:
@@ -48183,7 +48183,7 @@ export const LIBRARIES = {
             } else {
               $t28 = 1;
             }
-            $t29 = (((typeof position === 'number' && (position | 0) === position && typeof $t28 === 'number' && ($t28 | 0) === $t28) || (typeof position === 'number' && typeof $t28 === 'number' && (!Number.isInteger((position + $t28)) || (Number.isSafeInteger((position + $t28)) && Number.isInteger(position) && Number.isInteger($t28))))) ? (position + $t28) : $add(position, $t28));
+            $t29 = ((typeof position === 'number' && typeof $t28 === 'number' && (((position | 0) === position && ($t28 | 0) === $t28) || ((!Number.isInteger((position + $t28)) || (Number.isSafeInteger((position + $t28)) && Number.isInteger(position) && Number.isInteger($t28)))))) ? (position + $t28) : $add(position, $t28));
             $t30 = $t18?.[$WRITES] === "position" && r instanceof $t18[$RTYPE] ? (r["position"] = $t29, (typeof $t29 === 'number' || $t29 instanceof R.Flonum) && R.noteSchemeStore(r, "position", $t29), undefined) : R.callBinding($t18, [r, $t29]);
             return $t30;
           }
@@ -48243,7 +48243,7 @@ export const LIBRARIES = {
                 $t28 = 1;
                 $pc = 8; continue;
               case 8:
-                $t29 = (((typeof position === 'number' && (position | 0) === position && typeof $t28 === 'number' && ($t28 | 0) === $t28) || (typeof position === 'number' && typeof $t28 === 'number' && (!Number.isInteger((position + $t28)) || (Number.isSafeInteger((position + $t28)) && Number.isInteger(position) && Number.isInteger($t28))))) ? (position + $t28) : $add(position, $t28));
+                $t29 = ((typeof position === 'number' && typeof $t28 === 'number' && (((position | 0) === position && ($t28 | 0) === $t28) || ((!Number.isInteger((position + $t28)) || (Number.isSafeInteger((position + $t28)) && Number.isInteger(position) && Number.isInteger($t28)))))) ? (position + $t28) : $add(position, $t28));
                 $t30 = $t18?.[$WRITES] === "position" && r instanceof $t18[$RTYPE] ? (r["position"] = $t29, (typeof $t29 === 'number' || $t29 instanceof R.Flonum) && R.noteSchemeStore(r, "position", $t29), undefined) : R.callBinding($t18, [r, $t29]);
                 return $t30;
               default: throw new Error('$proc$r: bad resume point ' + $pc);
@@ -48296,7 +48296,7 @@ export const LIBRARIES = {
               while ($t6 instanceof $TailCall) { $stack.room = $d; $t6 = $step($t6); }
               if ($t6 === $UNWIND) { R.reify($proc$r, 1, new $S0(count_2, r)); return $UNWIND; }
               $t6;
-              $t7 = (((typeof count_2 === 'number' && (count_2 | 0) === count_2) || (typeof count_2 === 'number' && (!Number.isInteger((count_2 - 1)) || (Number.isSafeInteger((count_2 - 1)) && Number.isInteger(count_2))))) ? (count_2 - 1) : $sub(count_2, 1));
+              $t7 = ((typeof count_2 === 'number' && (((count_2 | 0) === count_2) || ((!Number.isInteger((count_2 - 1)) || (Number.isSafeInteger((count_2 - 1)) && Number.isInteger(count_2)))))) ? (count_2 - 1) : $sub(count_2, 1));
               count_2 = $t7;
               continue $loop1;
             } else {
@@ -48307,7 +48307,7 @@ export const LIBRARIES = {
             $t8 = (C4 ? C4.v : G4());
             $t9 = (C6 ? C6.v : G6());
             $t10 = $t9?.[$READS] === "position" && r instanceof $t9[$RTYPE] ? (($t11 = r["position"]), typeof $t11 === 'number' ? R.storedToScheme(r, "position", $t11) : $t11) : R.callBinding($t9, [r]);
-            $t12 = (((typeof $t10 === 'number' && ($t10 | 0) === $t10 && typeof count === 'number' && (count | 0) === count) || (typeof $t10 === 'number' && typeof count === 'number' && (!Number.isInteger(($t10 + count)) || (Number.isSafeInteger(($t10 + count)) && Number.isInteger($t10) && Number.isInteger(count))))) ? ($t10 + count) : $add($t10, count));
+            $t12 = ((typeof $t10 === 'number' && typeof count === 'number' && ((($t10 | 0) === $t10 && (count | 0) === count) || ((!Number.isInteger(($t10 + count)) || (Number.isSafeInteger(($t10 + count)) && Number.isInteger($t10) && Number.isInteger(count)))))) ? ($t10 + count) : $add($t10, count));
             $t13 = $t8?.[$WRITES] === "position" && r instanceof $t8[$RTYPE] ? (r["position"] = $t12, (typeof $t12 === 'number' || $t12 instanceof R.Flonum) && R.noteSchemeStore(r, "position", $t12), undefined) : R.callBinding($t8, [r, $t12]);
             return $t13;
           }
@@ -48324,7 +48324,7 @@ export const LIBRARIES = {
               case 1:
                 $t6 = $r;
                 $t6;
-                $t7 = (((typeof count_2 === 'number' && (count_2 | 0) === count_2) || (typeof count_2 === 'number' && (!Number.isInteger((count_2 - 1)) || (Number.isSafeInteger((count_2 - 1)) && Number.isInteger(count_2))))) ? (count_2 - 1) : $sub(count_2, 1));
+                $t7 = ((typeof count_2 === 'number' && (((count_2 | 0) === count_2) || ((!Number.isInteger((count_2 - 1)) || (Number.isSafeInteger((count_2 - 1)) && Number.isInteger(count_2)))))) ? (count_2 - 1) : $sub(count_2, 1));
                 count_2 = $t7;
                 $pc = 4; continue;
               case 2:
@@ -48334,7 +48334,7 @@ export const LIBRARIES = {
                 $t8 = (C4 ? C4.v : G4());
                 $t9 = (C6 ? C6.v : G6());
                 $t10 = $t9?.[$READS] === "position" && r instanceof $t9[$RTYPE] ? (($t11 = r["position"]), typeof $t11 === 'number' ? R.storedToScheme(r, "position", $t11) : $t11) : R.callBinding($t9, [r]);
-                $t12 = (((typeof $t10 === 'number' && ($t10 | 0) === $t10 && typeof count === 'number' && (count | 0) === count) || (typeof $t10 === 'number' && typeof count === 'number' && (!Number.isInteger(($t10 + count)) || (Number.isSafeInteger(($t10 + count)) && Number.isInteger($t10) && Number.isInteger(count))))) ? ($t10 + count) : $add($t10, count));
+                $t12 = ((typeof $t10 === 'number' && typeof count === 'number' && ((($t10 | 0) === $t10 && (count | 0) === count) || ((!Number.isInteger(($t10 + count)) || (Number.isSafeInteger(($t10 + count)) && Number.isInteger($t10) && Number.isInteger(count)))))) ? ($t10 + count) : $add($t10, count));
                 $t13 = $t8?.[$WRITES] === "position" && r instanceof $t8[$RTYPE] ? (r["position"] = $t12, (typeof $t12 === 'number' || $t12 instanceof R.Flonum) && R.noteSchemeStore(r, "position", $t12), undefined) : R.callBinding($t8, [r, $t12]);
                 return $t13;
               case 4:
@@ -48613,10 +48613,10 @@ export const LIBRARIES = {
             $t0 = (C3 ? C3.v : G3());
             $t1 = $t0?.[$WRITES] === "line-hint" && r instanceof $t0[$RTYPE] ? (r["line-hint"] = line, (typeof line === 'number' || line instanceof R.Flonum) && R.noteSchemeStore(r, "line-hint", line), undefined) : R.callBinding($t0, [r, line]);
             $t1;
-            $t2 = (((typeof line === 'number' && (line | 0) === line) || (typeof line === 'number' && (!Number.isInteger((line + 1)) || (Number.isSafeInteger((line + 1)) && Number.isInteger(line))))) ? (line + 1) : $add(line, 1));
-            $t3 = Array.isArray(starts) && Number.isInteger(line) && line >= 0 && line < starts.length ? (starts[line]) : R.callBinding((C6 ? C6.v : G6()), [starts, line]);
-            $t4 = (((typeof position === 'number' && (position | 0) === position && typeof $t3 === 'number' && ($t3 | 0) === $t3) || (typeof position === 'number' && typeof $t3 === 'number' && (!Number.isInteger((position - $t3)) || (Number.isSafeInteger((position - $t3)) && Number.isInteger(position) && Number.isInteger($t3))))) ? (position - $t3) : $sub(position, $t3));
-            $t5 = (((typeof $t4 === 'number' && ($t4 | 0) === $t4) || (typeof $t4 === 'number' && (!Number.isInteger(($t4 + 1)) || (Number.isSafeInteger(($t4 + 1)) && Number.isInteger($t4))))) ? ($t4 + 1) : $add($t4, 1));
+            $t2 = ((typeof line === 'number' && (((line | 0) === line) || ((!Number.isInteger((line + 1)) || (Number.isSafeInteger((line + 1)) && Number.isInteger(line)))))) ? (line + 1) : $add(line, 1));
+            $t3 = Array.isArray(starts) && typeof line === 'number' && (line >>> 0) === line && line < starts.length ? (starts[line]) : R.callBinding((C6 ? C6.v : G6()), [starts, line]);
+            $t4 = ((typeof position === 'number' && typeof $t3 === 'number' && (((position | 0) === position && ($t3 | 0) === $t3) || ((!Number.isInteger((position - $t3)) || (Number.isSafeInteger((position - $t3)) && Number.isInteger(position) && Number.isInteger($t3)))))) ? (position - $t3) : $sub(position, $t3));
+            $t5 = ((typeof $t4 === 'number' && ((($t4 | 0) === $t4) || ((!Number.isInteger(($t4 + 1)) || (Number.isSafeInteger(($t4 + 1)) && Number.isInteger($t4)))))) ? ($t4 + 1) : $add($t4, 1));
             $t6 = (new R.Cons($t2, $t5));
             return $t6;
           } }["anonymous"];
@@ -48631,13 +48631,13 @@ export const LIBRARIES = {
           $t1 = $t0?.[$READS] === "line-starts" && r instanceof $t0[$RTYPE] ? (($t2 = r["line-starts"]), typeof $t2 === 'number' ? R.storedToScheme(r, "line-starts", $t2) : $t2) : R.callBinding($t0, [r]);
           starts = $t1;
           $t3 = Array.isArray(starts) ? (starts.length) : R.callBinding((C2 ? C2.v : G2()), [starts]);
-          $t4 = (((typeof $t3 === 'number' && ($t3 | 0) === $t3) || (typeof $t3 === 'number' && (!Number.isInteger(($t3 - 1)) || (Number.isSafeInteger(($t3 - 1)) && Number.isInteger($t3))))) ? ($t3 - 1) : $sub($t3, 1));
+          $t4 = ((typeof $t3 === 'number' && ((($t3 | 0) === $t3) || ((!Number.isInteger(($t3 - 1)) || (Number.isSafeInteger(($t3 - 1)) && Number.isInteger($t3)))))) ? ($t3 - 1) : $sub($t3, 1));
           last = $t4;
           $t6 = $mk$fn5(r, position, starts);
           found = $t6;
           $t7 = (C8 ? C8.v : G8());
           $t8 = $t7?.[$READS] === "line-hint" && r instanceof $t7[$RTYPE] ? (($t9 = r["line-hint"]), typeof $t9 === 'number' ? R.storedToScheme(r, "line-hint", $t9) : $t9) : R.callBinding($t7, [r]);
-          $t10 = Array.isArray(starts) && Number.isInteger($t8) && $t8 >= 0 && $t8 < starts.length ? (starts[$t8]) : R.callBinding((C6 ? C6.v : G6()), [starts, $t8]);
+          $t10 = Array.isArray(starts) && typeof $t8 === 'number' && ($t8 >>> 0) === $t8 && $t8 < starts.length ? (starts[$t8]) : R.callBinding((C6 ? C6.v : G6()), [starts, $t8]);
           $t11 = ((typeof position === 'number' && typeof $t10 === 'number') ? position < $t10 : $lt(position, $t10));
           if ($t11 !== false) {
             $t12 = (C8 ? C8.v : G8());
@@ -48648,21 +48648,21 @@ export const LIBRARIES = {
             $t15 = ((typeof low === 'number' && typeof high === 'number') ? low < high : $lt(low, high));
             if ($t15 !== false) {
               if ((typeof low === 'number' || low instanceof R.Flonum) && (typeof high === 'number' || high instanceof R.Flonum) !== false) {
-                $t17 = ((typeof low === 'number' && (low | 0) === low && typeof high === 'number' && (high | 0) === high) || (typeof low === 'number' && typeof high === 'number' && (!Number.isInteger((low + high)) || (Number.isSafeInteger((low + high)) && Number.isInteger(low) && Number.isInteger(high))))) ? (low + high) : $add(low, high);
-                $t16 = ((typeof $t17 === 'number' && ($t17 | 0) === $t17) || (typeof $t17 === 'number' && (!Number.isInteger(($t17 + 1)) || (Number.isSafeInteger(($t17 + 1)) && Number.isInteger($t17))))) ? ($t17 + 1) : $add($t17, 1);
+                $t17 = (typeof low === 'number' && typeof high === 'number' && (((low | 0) === low && (high | 0) === high) || ((!Number.isInteger((low + high)) || (Number.isSafeInteger((low + high)) && Number.isInteger(low) && Number.isInteger(high)))))) ? (low + high) : $add(low, high);
+                $t16 = (typeof $t17 === 'number' && ((($t17 | 0) === $t17) || ((!Number.isInteger(($t17 + 1)) || (Number.isSafeInteger(($t17 + 1)) && Number.isInteger($t17)))))) ? ($t17 + 1) : $add($t17, 1);
               } else {
                 $t16 = R.callBinding((C5 ? C5.v : G5()), [low, high, 1]);
               }
               $t18 = typeof $t16 === 'number' && typeof 2 === 'number' && Number.isInteger($t16) && Number.isInteger(2) && 2 !== 0 ? ((($t16 | 0) === $t16 && (2 | 0) === 2 && $t16 !== -2147483648 ? ($t16 / 2) | 0 : Math.trunc($t16 / 2) + 0)) : R.callBinding((C9 ? C9.v : G9()), [$t16, 2]);
               middle = $t18;
-              $t19 = Array.isArray(starts) && Number.isInteger(middle) && middle >= 0 && middle < starts.length ? (starts[middle]) : R.callBinding((C6 ? C6.v : G6()), [starts, middle]);
+              $t19 = Array.isArray(starts) && typeof middle === 'number' && (middle >>> 0) === middle && middle < starts.length ? (starts[middle]) : R.callBinding((C6 ? C6.v : G6()), [starts, middle]);
               $t20 = ((typeof $t19 === 'number' && typeof position === 'number') ? $t19 <= position : $le($t19, position));
               if ($t20 !== false) {
                 $t21 = middle;
                 low = $t21;
                 continue $loop1;
               } else {
-                $t22 = (((typeof middle === 'number' && (middle | 0) === middle) || (typeof middle === 'number' && (!Number.isInteger((middle - 1)) || (Number.isSafeInteger((middle - 1)) && Number.isInteger(middle))))) ? (middle - 1) : $sub(middle, 1));
+                $t22 = ((typeof middle === 'number' && (((middle | 0) === middle) || ((!Number.isInteger((middle - 1)) || (Number.isSafeInteger((middle - 1)) && Number.isInteger(middle)))))) ? (middle - 1) : $sub(middle, 1));
                 high = $t22;
                 continue $loop1;
               }
@@ -48678,15 +48678,15 @@ export const LIBRARIES = {
             $loop2: for (;;) {
             $t28 = ((typeof line === 'number' && typeof last === 'number') ? line < last : $lt(line, last));
             if ($t28 !== false) {
-              $t30 = (((typeof line === 'number' && (line | 0) === line) || (typeof line === 'number' && (!Number.isInteger((line + 1)) || (Number.isSafeInteger((line + 1)) && Number.isInteger(line))))) ? (line + 1) : $add(line, 1));
-              $t31 = Array.isArray(starts) && Number.isInteger($t30) && $t30 >= 0 && $t30 < starts.length ? (starts[$t30]) : R.callBinding((C6 ? C6.v : G6()), [starts, $t30]);
+              $t30 = ((typeof line === 'number' && (((line | 0) === line) || ((!Number.isInteger((line + 1)) || (Number.isSafeInteger((line + 1)) && Number.isInteger(line)))))) ? (line + 1) : $add(line, 1));
+              $t31 = Array.isArray(starts) && typeof $t30 === 'number' && ($t30 >>> 0) === $t30 && $t30 < starts.length ? (starts[$t30]) : R.callBinding((C6 ? C6.v : G6()), [starts, $t30]);
               $t32 = ((typeof $t31 === 'number' && typeof position === 'number') ? $t31 <= position : $le($t31, position));
               $t29 = $t32;
             } else {
               $t29 = false;
             }
             if ($t29 !== false) {
-              $t33 = (((typeof line === 'number' && (line | 0) === line) || (typeof line === 'number' && (!Number.isInteger((line + 1)) || (Number.isSafeInteger((line + 1)) && Number.isInteger(line))))) ? (line + 1) : $add(line, 1));
+              $t33 = ((typeof line === 'number' && (((line | 0) === line) || ((!Number.isInteger((line + 1)) || (Number.isSafeInteger((line + 1)) && Number.isInteger(line)))))) ? (line + 1) : $add(line, 1));
               line = $t33;
               continue $loop2;
             } else {
@@ -48705,13 +48705,13 @@ export const LIBRARIES = {
                 $t1 = $t0?.[$READS] === "line-starts" && r instanceof $t0[$RTYPE] ? (($t2 = r["line-starts"]), typeof $t2 === 'number' ? R.storedToScheme(r, "line-starts", $t2) : $t2) : R.callBinding($t0, [r]);
                 starts = $t1;
                 $t3 = Array.isArray(starts) ? (starts.length) : R.callBinding((C2 ? C2.v : G2()), [starts]);
-                $t4 = (((typeof $t3 === 'number' && ($t3 | 0) === $t3) || (typeof $t3 === 'number' && (!Number.isInteger(($t3 - 1)) || (Number.isSafeInteger(($t3 - 1)) && Number.isInteger($t3))))) ? ($t3 - 1) : $sub($t3, 1));
+                $t4 = ((typeof $t3 === 'number' && ((($t3 | 0) === $t3) || ((!Number.isInteger(($t3 - 1)) || (Number.isSafeInteger(($t3 - 1)) && Number.isInteger($t3)))))) ? ($t3 - 1) : $sub($t3, 1));
                 last = $t4;
                 $t6 = $mk$fn5(r, position, starts);
                 found = $t6;
                 $t7 = (C8 ? C8.v : G8());
                 $t8 = $t7?.[$READS] === "line-hint" && r instanceof $t7[$RTYPE] ? (($t9 = r["line-hint"]), typeof $t9 === 'number' ? R.storedToScheme(r, "line-hint", $t9) : $t9) : R.callBinding($t7, [r]);
-                $t10 = Array.isArray(starts) && Number.isInteger($t8) && $t8 >= 0 && $t8 < starts.length ? (starts[$t8]) : R.callBinding((C6 ? C6.v : G6()), [starts, $t8]);
+                $t10 = Array.isArray(starts) && typeof $t8 === 'number' && ($t8 >>> 0) === $t8 && $t8 < starts.length ? (starts[$t8]) : R.callBinding((C6 ? C6.v : G6()), [starts, $t8]);
                 $t11 = ((typeof position === 'number' && typeof $t10 === 'number') ? position < $t10 : $lt(position, $t10));
                 if ($t11 !== false) { $pc = 1; continue; } $pc = 2; continue;
               case 1:
@@ -48734,8 +48734,8 @@ export const LIBRARIES = {
                 $t23 = found;
                 return $tailCall($t23, [low]);
               case 6:
-                $t17 = ((typeof low === 'number' && (low | 0) === low && typeof high === 'number' && (high | 0) === high) || (typeof low === 'number' && typeof high === 'number' && (!Number.isInteger((low + high)) || (Number.isSafeInteger((low + high)) && Number.isInteger(low) && Number.isInteger(high))))) ? (low + high) : $add(low, high);
-                $t16 = ((typeof $t17 === 'number' && ($t17 | 0) === $t17) || (typeof $t17 === 'number' && (!Number.isInteger(($t17 + 1)) || (Number.isSafeInteger(($t17 + 1)) && Number.isInteger($t17))))) ? ($t17 + 1) : $add($t17, 1);
+                $t17 = (typeof low === 'number' && typeof high === 'number' && (((low | 0) === low && (high | 0) === high) || ((!Number.isInteger((low + high)) || (Number.isSafeInteger((low + high)) && Number.isInteger(low) && Number.isInteger(high)))))) ? (low + high) : $add(low, high);
+                $t16 = (typeof $t17 === 'number' && ((($t17 | 0) === $t17) || ((!Number.isInteger(($t17 + 1)) || (Number.isSafeInteger(($t17 + 1)) && Number.isInteger($t17)))))) ? ($t17 + 1) : $add($t17, 1);
                 $pc = 8; continue;
               case 7:
                 $t16 = R.callBinding((C5 ? C5.v : G5()), [low, high, 1]);
@@ -48743,7 +48743,7 @@ export const LIBRARIES = {
               case 8:
                 $t18 = typeof $t16 === 'number' && typeof 2 === 'number' && Number.isInteger($t16) && Number.isInteger(2) && 2 !== 0 ? ((($t16 | 0) === $t16 && (2 | 0) === 2 && $t16 !== -2147483648 ? ($t16 / 2) | 0 : Math.trunc($t16 / 2) + 0)) : R.callBinding((C9 ? C9.v : G9()), [$t16, 2]);
                 middle = $t18;
-                $t19 = Array.isArray(starts) && Number.isInteger(middle) && middle >= 0 && middle < starts.length ? (starts[middle]) : R.callBinding((C6 ? C6.v : G6()), [starts, middle]);
+                $t19 = Array.isArray(starts) && typeof middle === 'number' && (middle >>> 0) === middle && middle < starts.length ? (starts[middle]) : R.callBinding((C6 ? C6.v : G6()), [starts, middle]);
                 $t20 = ((typeof $t19 === 'number' && typeof position === 'number') ? $t19 <= position : $le($t19, position));
                 if ($t20 !== false) { $pc = 9; continue; } $pc = 10; continue;
               case 9:
@@ -48751,15 +48751,15 @@ export const LIBRARIES = {
                 low = $t21;
                 $pc = 3; continue;
               case 10:
-                $t22 = (((typeof middle === 'number' && (middle | 0) === middle) || (typeof middle === 'number' && (!Number.isInteger((middle - 1)) || (Number.isSafeInteger((middle - 1)) && Number.isInteger(middle))))) ? (middle - 1) : $sub(middle, 1));
+                $t22 = ((typeof middle === 'number' && (((middle | 0) === middle) || ((!Number.isInteger((middle - 1)) || (Number.isSafeInteger((middle - 1)) && Number.isInteger(middle)))))) ? (middle - 1) : $sub(middle, 1));
                 high = $t22;
                 $pc = 3; continue;
               case 11:
                 $t28 = ((typeof line === 'number' && typeof last === 'number') ? line < last : $lt(line, last));
                 if ($t28 !== false) { $pc = 12; continue; } $pc = 13; continue;
               case 12:
-                $t30 = (((typeof line === 'number' && (line | 0) === line) || (typeof line === 'number' && (!Number.isInteger((line + 1)) || (Number.isSafeInteger((line + 1)) && Number.isInteger(line))))) ? (line + 1) : $add(line, 1));
-                $t31 = Array.isArray(starts) && Number.isInteger($t30) && $t30 >= 0 && $t30 < starts.length ? (starts[$t30]) : R.callBinding((C6 ? C6.v : G6()), [starts, $t30]);
+                $t30 = ((typeof line === 'number' && (((line | 0) === line) || ((!Number.isInteger((line + 1)) || (Number.isSafeInteger((line + 1)) && Number.isInteger(line)))))) ? (line + 1) : $add(line, 1));
+                $t31 = Array.isArray(starts) && typeof $t30 === 'number' && ($t30 >>> 0) === $t30 && $t30 < starts.length ? (starts[$t30]) : R.callBinding((C6 ? C6.v : G6()), [starts, $t30]);
                 $t32 = ((typeof $t31 === 'number' && typeof position === 'number') ? $t31 <= position : $le($t31, position));
                 $t29 = $t32;
                 $pc = 14; continue;
@@ -48769,7 +48769,7 @@ export const LIBRARIES = {
               case 14:
                 if ($t29 !== false) { $pc = 15; continue; } $pc = 16; continue;
               case 15:
-                $t33 = (((typeof line === 'number' && (line | 0) === line) || (typeof line === 'number' && (!Number.isInteger((line + 1)) || (Number.isSafeInteger((line + 1)) && Number.isInteger(line))))) ? (line + 1) : $add(line, 1));
+                $t33 = ((typeof line === 'number' && (((line | 0) === line) || ((!Number.isInteger((line + 1)) || (Number.isSafeInteger((line + 1)) && Number.isInteger(line)))))) ? (line + 1) : $add(line, 1));
                 line = $t33;
                 $pc = 11; continue;
               case 16:
@@ -50045,7 +50045,7 @@ export const LIBRARIES = {
                 while ($t40 instanceof $TailCall) { $stack.room = $d; $t40 = $step($t40); }
                 if ($t40 === $UNWIND) { R.reify($proc$r, 7, new $S2(start, depth, r)); return $UNWIND; }
                 $t40;
-                $t41 = (((typeof depth === 'number' && (depth | 0) === depth) || (typeof depth === 'number' && (!Number.isInteger((depth + 1)) || (Number.isSafeInteger((depth + 1)) && Number.isInteger(depth))))) ? (depth + 1) : $add(depth, 1));
+                $t41 = ((typeof depth === 'number' && (((depth | 0) === depth) || ((!Number.isInteger((depth + 1)) || (Number.isSafeInteger((depth + 1)) && Number.isInteger(depth)))))) ? (depth + 1) : $add(depth, 1));
                 depth = $t41;
                 continue $loop1;
               } else {
@@ -50079,7 +50079,7 @@ export const LIBRARIES = {
                   while ($t53 instanceof $TailCall) { $stack.room = $d; $t53 = $step($t53); }
                   if ($t53 === $UNWIND) { R.reify($proc$r, 10, new $S2(start, depth, r)); return $UNWIND; }
                   $t53;
-                  $t54 = (((typeof depth === 'number' && (depth | 0) === depth) || (typeof depth === 'number' && (!Number.isInteger((depth - 1)) || (Number.isSafeInteger((depth - 1)) && Number.isInteger(depth))))) ? (depth - 1) : $sub(depth, 1));
+                  $t54 = ((typeof depth === 'number' && (((depth | 0) === depth) || ((!Number.isInteger((depth - 1)) || (Number.isSafeInteger((depth - 1)) && Number.isInteger(depth)))))) ? (depth - 1) : $sub(depth, 1));
                   depth = $t54;
                   continue $loop1;
                 } else {
@@ -50151,7 +50151,7 @@ export const LIBRARIES = {
               case 7:
                 $t40 = $r;
                 $t40;
-                $t41 = (((typeof depth === 'number' && (depth | 0) === depth) || (typeof depth === 'number' && (!Number.isInteger((depth + 1)) || (Number.isSafeInteger((depth + 1)) && Number.isInteger(depth))))) ? (depth + 1) : $add(depth, 1));
+                $t41 = ((typeof depth === 'number' && (((depth | 0) === depth) || ((!Number.isInteger((depth + 1)) || (Number.isSafeInteger((depth + 1)) && Number.isInteger(depth)))))) ? (depth + 1) : $add(depth, 1));
                 depth = $t41;
                 $pc = 12; continue;
               case 8:
@@ -50166,7 +50166,7 @@ export const LIBRARIES = {
               case 10:
                 $t53 = $r;
                 $t53;
-                $t54 = (((typeof depth === 'number' && (depth | 0) === depth) || (typeof depth === 'number' && (!Number.isInteger((depth - 1)) || (Number.isSafeInteger((depth - 1)) && Number.isInteger(depth))))) ? (depth - 1) : $sub(depth, 1));
+                $t54 = ((typeof depth === 'number' && (((depth | 0) === depth) || ((!Number.isInteger((depth - 1)) || (Number.isSafeInteger((depth - 1)) && Number.isInteger(depth)))))) ? (depth - 1) : $sub(depth, 1));
                 depth = $t54;
                 $pc = 12; continue;
               case 11:
@@ -54443,7 +54443,7 @@ export const LIBRARIES = {
               $t22 = false;
             }
             if ($t22 !== false) {
-              $t27 = (((typeof end === 'number' && (end | 0) === end) || (typeof end === 'number' && (!Number.isInteger((end + 1)) || (Number.isSafeInteger((end + 1)) && Number.isInteger(end))))) ? (end + 1) : $add(end, 1));
+              $t27 = ((typeof end === 'number' && (((end | 0) === end) || ((!Number.isInteger((end + 1)) || (Number.isSafeInteger((end + 1)) && Number.isInteger(end)))))) ? (end + 1) : $add(end, 1));
               from = $t27;
               continue $loop1;
             } else {
@@ -54525,7 +54525,7 @@ export const LIBRARIES = {
               case 9:
                 if ($t22 !== false) { $pc = 10; continue; } $pc = 11; continue;
               case 10:
-                $t27 = (((typeof end === 'number' && (end | 0) === end) || (typeof end === 'number' && (!Number.isInteger((end + 1)) || (Number.isSafeInteger((end + 1)) && Number.isInteger(end))))) ? (end + 1) : $add(end, 1));
+                $t27 = ((typeof end === 'number' && (((end | 0) === end) || ((!Number.isInteger((end + 1)) || (Number.isSafeInteger((end + 1)) && Number.isInteger(end)))))) ? (end + 1) : $add(end, 1));
                 from = $t27;
                 $pc = 6; continue;
               case 11:
@@ -57178,7 +57178,7 @@ export const LIBRARIES = {
           if (temp !== false) {
             code = temp;
             $t18 = (C6 ? C6.v : G6());
-            $t19 = (((typeof ahead === 'number' && (ahead | 0) === ahead) || (typeof ahead === 'number' && (!Number.isInteger((ahead + 1)) || (Number.isSafeInteger((ahead + 1)) && Number.isInteger(ahead))))) ? (ahead + 1) : $add(ahead, 1));
+            $t19 = ((typeof ahead === 'number' && (((ahead | 0) === ahead) || ((!Number.isInteger((ahead + 1)) || (Number.isSafeInteger((ahead + 1)) && Number.isInteger(ahead)))))) ? (ahead + 1) : $add(ahead, 1));
             $t20 = $t18;
             if (typeof $t20 !== 'function') $notProc($t20);
             $t21 = $t20[$RAW];
@@ -57226,7 +57226,7 @@ export const LIBRARIES = {
               $t29 = false;
             }
             if ($t29 !== false) {
-              $t40 = (((typeof ahead === 'number' && (ahead | 0) === ahead) || (typeof ahead === 'number' && (!Number.isInteger((ahead + 1)) || (Number.isSafeInteger((ahead + 1)) && Number.isInteger(ahead))))) ? (ahead + 1) : $add(ahead, 1));
+              $t40 = ((typeof ahead === 'number' && (((ahead | 0) === ahead) || ((!Number.isInteger((ahead + 1)) || (Number.isSafeInteger((ahead + 1)) && Number.isInteger(ahead)))))) ? (ahead + 1) : $add(ahead, 1));
               $t41 = (new R.Cons(c, digits));
               ahead = $t40;
               digits = $t41;
@@ -57349,7 +57349,7 @@ export const LIBRARIES = {
               case 16:
                 code = temp;
                 $t18 = (C6 ? C6.v : G6());
-                $t19 = (((typeof ahead === 'number' && (ahead | 0) === ahead) || (typeof ahead === 'number' && (!Number.isInteger((ahead + 1)) || (Number.isSafeInteger((ahead + 1)) && Number.isInteger(ahead))))) ? (ahead + 1) : $add(ahead, 1));
+                $t19 = ((typeof ahead === 'number' && (((ahead | 0) === ahead) || ((!Number.isInteger((ahead + 1)) || (Number.isSafeInteger((ahead + 1)) && Number.isInteger(ahead)))))) ? (ahead + 1) : $add(ahead, 1));
                 $t20 = $t18;
                 if (typeof $t20 !== 'function') $notProc($t20);
                 $t21 = $t20[$RAW];
@@ -57388,7 +57388,7 @@ export const LIBRARIES = {
                 $t29 = $t32;
                 $pc = 20; continue;
               case 24:
-                $t40 = (((typeof ahead === 'number' && (ahead | 0) === ahead) || (typeof ahead === 'number' && (!Number.isInteger((ahead + 1)) || (Number.isSafeInteger((ahead + 1)) && Number.isInteger(ahead))))) ? (ahead + 1) : $add(ahead, 1));
+                $t40 = ((typeof ahead === 'number' && (((ahead | 0) === ahead) || ((!Number.isInteger((ahead + 1)) || (Number.isSafeInteger((ahead + 1)) && Number.isInteger(ahead)))))) ? (ahead + 1) : $add(ahead, 1));
                 $t41 = (new R.Cons(c, digits));
                 ahead = $t40;
                 digits = $t41;
@@ -57768,7 +57768,7 @@ export const LIBRARIES = {
             $t3 = false;
           }
           if ($t3 !== false) {
-            $t7 = (((typeof ahead === 'number' && (ahead | 0) === ahead) || (typeof ahead === 'number' && (!Number.isInteger((ahead + 1)) || (Number.isSafeInteger((ahead + 1)) && Number.isInteger(ahead))))) ? (ahead + 1) : $add(ahead, 1));
+            $t7 = ((typeof ahead === 'number' && (((ahead | 0) === ahead) || ((!Number.isInteger((ahead + 1)) || (Number.isSafeInteger((ahead + 1)) && Number.isInteger(ahead)))))) ? (ahead + 1) : $add(ahead, 1));
             ahead = $t7;
             continue $loop1;
           } else {
@@ -57832,7 +57832,7 @@ export const LIBRARIES = {
               case 7:
                 if ($t3 !== false) { $pc = 8; continue; } $pc = 9; continue;
               case 8:
-                $t7 = (((typeof ahead === 'number' && (ahead | 0) === ahead) || (typeof ahead === 'number' && (!Number.isInteger((ahead + 1)) || (Number.isSafeInteger((ahead + 1)) && Number.isInteger(ahead))))) ? (ahead + 1) : $add(ahead, 1));
+                $t7 = ((typeof ahead === 'number' && (((ahead | 0) === ahead) || ((!Number.isInteger((ahead + 1)) || (Number.isSafeInteger((ahead + 1)) && Number.isInteger(ahead)))))) ? (ahead + 1) : $add(ahead, 1));
                 ahead = $t7;
                 $pc = 4; continue;
               case 9:
@@ -57945,7 +57945,7 @@ export const LIBRARIES = {
           $t2 = (C2 ? C2.v : G2());
           $t4 = $mk$fn3(r);
           $t5 = (C4 ? C4.v : G4());
-          $t6 = (((typeof end === 'number' && (end | 0) === end) || (typeof end === 'number' && (!Number.isInteger((end - 1)) || (Number.isSafeInteger((end - 1)) && Number.isInteger(end))))) ? (end - 1) : $sub(end, 1));
+          $t6 = ((typeof end === 'number' && (((end | 0) === end) || ((!Number.isInteger((end - 1)) || (Number.isSafeInteger((end - 1)) && Number.isInteger(end)))))) ? (end - 1) : $sub(end, 1));
           $t7 = $t5;
           if (typeof $t7 !== 'function') $notProc($t7);
           $t8 = $t7[$RAW];
@@ -57984,7 +57984,7 @@ export const LIBRARIES = {
           if ($t21 === $UNWIND) { R.reify($proc$r, 5, new $S4(id, r, end)); return $UNWIND; }
           kind = $t21;
           $t22 = (C6 ? C6.v : G6());
-          $t23 = (((typeof end === 'number' && (end | 0) === end) || (typeof end === 'number' && (!Number.isInteger((end + 1)) || (Number.isSafeInteger((end + 1)) && Number.isInteger(end))))) ? (end + 1) : $add(end, 1));
+          $t23 = ((typeof end === 'number' && (((end | 0) === end) || ((!Number.isInteger((end + 1)) || (Number.isSafeInteger((end + 1)) && Number.isInteger(end)))))) ? (end + 1) : $add(end, 1));
           $t24 = $t22;
           if (typeof $t24 !== 'function') $notProc($t24);
           $t25 = $t24[$RAW];
@@ -58089,7 +58089,7 @@ export const LIBRARIES = {
                 $t2 = (C2 ? C2.v : G2());
                 $t4 = $mk$fn3(r);
                 $t5 = (C4 ? C4.v : G4());
-                $t6 = (((typeof end === 'number' && (end | 0) === end) || (typeof end === 'number' && (!Number.isInteger((end - 1)) || (Number.isSafeInteger((end - 1)) && Number.isInteger(end))))) ? (end - 1) : $sub(end, 1));
+                $t6 = ((typeof end === 'number' && (((end | 0) === end) || ((!Number.isInteger((end - 1)) || (Number.isSafeInteger((end - 1)) && Number.isInteger(end)))))) ? (end - 1) : $sub(end, 1));
                 $t7 = $t5;
                 if (typeof $t7 !== 'function') $notProc($t7);
                 $t8 = $t7[$RAW];
@@ -58148,7 +58148,7 @@ export const LIBRARIES = {
                 $t21 = $r;
                 kind = $t21;
                 $t22 = (C6 ? C6.v : G6());
-                $t23 = (((typeof end === 'number' && (end | 0) === end) || (typeof end === 'number' && (!Number.isInteger((end + 1)) || (Number.isSafeInteger((end + 1)) && Number.isInteger(end))))) ? (end + 1) : $add(end, 1));
+                $t23 = ((typeof end === 'number' && (((end | 0) === end) || ((!Number.isInteger((end + 1)) || (Number.isSafeInteger((end + 1)) && Number.isInteger(end)))))) ? (end + 1) : $add(end, 1));
                 $t24 = $t22;
                 if (typeof $t24 !== 'function') $notProc($t24);
                 $t25 = $t24[$RAW];
@@ -58483,7 +58483,7 @@ export const LIBRARIES = {
                 $pc = 21; continue;
               case 8:
                 $t50 = $r;
-                $t51 = Array.isArray(x) && Number.isInteger(i) && i >= 0 && i < x.length ? ((x[i] = $t50, null)) : R.callBinding((C19 ? C19.v : G19()), [x, i, $t50]);
+                $t51 = Array.isArray(x) && typeof i === 'number' && (i >>> 0) === i && i < x.length ? ((x[i] = $t50, null)) : R.callBinding((C19 ? C19.v : G19()), [x, i, $t50]);
                 $t47 = $t51;
                 $pc = 26; continue;
               case 9:
@@ -58574,7 +58574,7 @@ export const LIBRARIES = {
                 $t43 = ((typeof i === 'number' && typeof $t42 === 'number') ? i < $t42 : $lt(i, $t42));
                 if ($t43 !== false) { $pc = 22; continue; } $pc = 23; continue;
               case 22:
-                $t44 = Array.isArray(x) && Number.isInteger(i) && i >= 0 && i < x.length ? (x[i]) : R.callBinding((C18 ? C18.v : G18()), [x, i]);
+                $t44 = Array.isArray(x) && typeof i === 'number' && (i >>> 0) === i && i < x.length ? (x[i]) : R.callBinding((C18 ? C18.v : G18()), [x, i]);
                 item = $t44;
                 $t45 = (C10 ? C10.v : G10());
                 $t46 = $t45?.[$TESTS] === true ? item instanceof $t45[$RTYPE] : R.callBinding($t45, [item]);
@@ -58603,7 +58603,7 @@ export const LIBRARIES = {
                 $pc = 9; continue;
               case 26:
                 $t47;
-                $t55 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i))))) ? (i + 1) : $add(i, 1));
+                $t55 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i)))))) ? (i + 1) : $add(i, 1));
                 i = $t55;
                 $pc = 21; continue;
               default: throw new Error('$fn5$r: bad resume point ' + $pc);
@@ -58710,7 +58710,7 @@ export const LIBRARIES = {
                     $t42 = Array.isArray(x) ? (x.length) : R.callBinding((C17 ? C17.v : G17()), [x]);
                     $t43 = ((typeof i === 'number' && typeof $t42 === 'number') ? i < $t42 : $lt(i, $t42));
                     if ($t43 !== false) {
-                      $t44 = Array.isArray(x) && Number.isInteger(i) && i >= 0 && i < x.length ? (x[i]) : R.callBinding((C18 ? C18.v : G18()), [x, i]);
+                      $t44 = Array.isArray(x) && typeof i === 'number' && (i >>> 0) === i && i < x.length ? (x[i]) : R.callBinding((C18 ? C18.v : G18()), [x, i]);
                       item = $t44;
                       $t45 = (C10 ? C10.v : G10());
                       $t46 = $t45?.[$TESTS] === true ? item instanceof $t45[$RTYPE] : R.callBinding($t45, [item]);
@@ -58722,7 +58722,7 @@ export const LIBRARIES = {
                         $t50 = $t49 === undefined ? ($t48[$PRIM] ? $t48(item) : $foreign($t48, [item])) : $t49(item);
                         while ($t50 instanceof $TailCall) { $stack.room = $d; $t50 = $step($t50); }
                         if ($t50 === $UNWIND) { R.reify($fn5$r, 8, new $S6(i, x, resolved, walk_bang)); return $UNWIND; }
-                        $t51 = Array.isArray(x) && Number.isInteger(i) && i >= 0 && i < x.length ? ((x[i] = $t50, null)) : R.callBinding((C19 ? C19.v : G19()), [x, i, $t50]);
+                        $t51 = Array.isArray(x) && typeof i === 'number' && (i >>> 0) === i && i < x.length ? ((x[i] = $t50, null)) : R.callBinding((C19 ? C19.v : G19()), [x, i, $t50]);
                         $t47 = $t51;
                       } else {
                         $t52 = walk_bang[0];
@@ -58735,7 +58735,7 @@ export const LIBRARIES = {
                         $t47 = $t54;
                       }
                       $t47;
-                      $t55 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i))))) ? (i + 1) : $add(i, 1));
+                      $t55 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i)))))) ? (i + 1) : $add(i, 1));
                       i = $t55;
                       continue $loop1;
                     } else {
@@ -60271,7 +60271,7 @@ export const LIBRARIES = {
                 $pc = 21; continue;
               case 37:
                 $t40 = note_bang[0];
-                $t41 = (((typeof at === 'number' && (at | 0) === at) || (typeof at === 'number' && (!Number.isInteger((at + 1)) || (Number.isSafeInteger((at + 1)) && Number.isInteger(at))))) ? (at + 1) : $add(at, 1));
+                $t41 = ((typeof at === 'number' && (((at | 0) === at) || ((!Number.isInteger((at + 1)) || (Number.isSafeInteger((at + 1)) && Number.isInteger(at)))))) ? (at + 1) : $add(at, 1));
                 $t42 = $t40;
                 if (typeof $t42 !== 'function') $notProc($t42);
                 $t43 = $t42[$RAW];
@@ -60296,7 +60296,7 @@ export const LIBRARIES = {
                 $pc = 24; continue;
               case 40:
                 $t52 = note_bang[0];
-                $t53 = (((typeof at === 'number' && (at | 0) === at) || (typeof at === 'number' && (!Number.isInteger((at + 3)) || (Number.isSafeInteger((at + 3)) && Number.isInteger(at))))) ? (at + 3) : $add(at, 3));
+                $t53 = ((typeof at === 'number' && (((at | 0) === at) || ((!Number.isInteger((at + 3)) || (Number.isSafeInteger((at + 3)) && Number.isInteger(at)))))) ? (at + 3) : $add(at, 3));
                 $t54 = $t52;
                 if (typeof $t54 !== 'function') $notProc($t54);
                 $t55 = $t54[$RAW];
@@ -60496,7 +60496,7 @@ export const LIBRARIES = {
                         $t38 = ($t37 === K[5]);
                         if ($t38 !== false) {
                           $t40 = note_bang[0];
-                          $t41 = (((typeof at === 'number' && (at | 0) === at) || (typeof at === 'number' && (!Number.isInteger((at + 1)) || (Number.isSafeInteger((at + 1)) && Number.isInteger(at))))) ? (at + 1) : $add(at, 1));
+                          $t41 = ((typeof at === 'number' && (((at | 0) === at) || ((!Number.isInteger((at + 1)) || (Number.isSafeInteger((at + 1)) && Number.isInteger(at)))))) ? (at + 1) : $add(at, 1));
                           $t42 = $t40;
                           if (typeof $t42 !== 'function') $notProc($t42);
                           $t43 = $t42[$RAW];
@@ -60522,7 +60522,7 @@ export const LIBRARIES = {
                           if ($t50 === $UNWIND) { R.reify($fn5_2$r, 12, new $S3(at, r, parens, note_bang)); return $UNWIND; }
                           if ($t50 !== false) {
                             $t52 = note_bang[0];
-                            $t53 = (((typeof at === 'number' && (at | 0) === at) || (typeof at === 'number' && (!Number.isInteger((at + 3)) || (Number.isSafeInteger((at + 3)) && Number.isInteger(at))))) ? (at + 3) : $add(at, 3));
+                            $t53 = ((typeof at === 'number' && (((at | 0) === at) || ((!Number.isInteger((at + 3)) || (Number.isSafeInteger((at + 3)) && Number.isInteger(at)))))) ? (at + 3) : $add(at, 3));
                             $t54 = $t52;
                             if (typeof $t54 !== 'function') $notProc($t54);
                             $t55 = $t54[$RAW];
@@ -60791,11 +60791,11 @@ export const LIBRARIES = {
               if ($t13 !== false) {
                 return false;
               } else {
-                $t14 = Array.isArray(parens) && Number.isInteger(i) && i >= 0 && i < parens.length ? (parens[i]) : R.callBinding((C8 ? C8.v : G8()), [parens, i]);
+                $t14 = Array.isArray(parens) && typeof i === 'number' && (i >>> 0) === i && i < parens.length ? (parens[i]) : R.callBinding((C8 ? C8.v : G8()), [parens, i]);
                 $t15 = $t14 instanceof R.Cons ? ($t14.car) : R.callBinding((C7 ? C7.v : G7()), [$t14]);
                 $t16 = ((typeof $t15 === 'number' && typeof position === 'number') ? $t15 === position : $numEq($t15, position));
                 if ($t16 !== false) {
-                  $t17 = Array.isArray(parens) && Number.isInteger(i) && i >= 0 && i < parens.length ? (parens[i]) : R.callBinding((C8 ? C8.v : G8()), [parens, i]);
+                  $t17 = Array.isArray(parens) && typeof i === 'number' && (i >>> 0) === i && i < parens.length ? (parens[i]) : R.callBinding((C8 ? C8.v : G8()), [parens, i]);
                   $t18 = $t17 instanceof R.Cons ? ($t17.cdr) : R.callBinding((C9 ? C9.v : G9()), [$t17]);
                   opens_p = $t18;
                   j = i;
@@ -60809,7 +60809,7 @@ export const LIBRARIES = {
                   while ($t21 instanceof $TailCall) { $stack.room = $d; $t21 = $step($t21); }
                   if ($t21 === $UNWIND) { R.reify($proc$r, 4, new $S3(parens, count, opens_p, j, depth)); return $UNWIND; }
                   if ($t21 !== false) {
-                    $t22 = Array.isArray(parens) && Number.isInteger(j) && j >= 0 && j < parens.length ? (parens[j]) : R.callBinding((C8 ? C8.v : G8()), [parens, j]);
+                    $t22 = Array.isArray(parens) && typeof j === 'number' && (j >>> 0) === j && j < parens.length ? (parens[j]) : R.callBinding((C8 ? C8.v : G8()), [parens, j]);
                     $t23 = $t22 instanceof R.Cons ? ($t22.cdr) : R.callBinding((C9 ? C9.v : G9()), [$t22]);
                     $t24 = ($t23 === opens_p);
                     if ($t24 !== false) {
@@ -60817,19 +60817,19 @@ export const LIBRARIES = {
                     } else {
                       $t25 = -1;
                     }
-                    $t26 = (((typeof depth === 'number' && (depth | 0) === depth && typeof $t25 === 'number' && ($t25 | 0) === $t25) || (typeof depth === 'number' && typeof $t25 === 'number' && (!Number.isInteger((depth + $t25)) || (Number.isSafeInteger((depth + $t25)) && Number.isInteger(depth) && Number.isInteger($t25))))) ? (depth + $t25) : $add(depth, $t25));
+                    $t26 = ((typeof depth === 'number' && typeof $t25 === 'number' && (((depth | 0) === depth && ($t25 | 0) === $t25) || ((!Number.isInteger((depth + $t25)) || (Number.isSafeInteger((depth + $t25)) && Number.isInteger(depth) && Number.isInteger($t25)))))) ? (depth + $t25) : $add(depth, $t25));
                     depth_2 = $t26;
                     $t27 = ((typeof depth_2 === 'number' && typeof 0 === 'number') ? depth_2 === 0 : $numEq(depth_2, 0));
                     if ($t27 !== false) {
-                      $t28 = Array.isArray(parens) && Number.isInteger(j) && j >= 0 && j < parens.length ? (parens[j]) : R.callBinding((C8 ? C8.v : G8()), [parens, j]);
+                      $t28 = Array.isArray(parens) && typeof j === 'number' && (j >>> 0) === j && j < parens.length ? (parens[j]) : R.callBinding((C8 ? C8.v : G8()), [parens, j]);
                       $t29 = $t28 instanceof R.Cons ? ($t28.car) : R.callBinding((C7 ? C7.v : G7()), [$t28]);
                       return $t29;
                     } else {
                       if (opens_p !== false) {
-                        $t31 = (((typeof j === 'number' && (j | 0) === j) || (typeof j === 'number' && (!Number.isInteger((j + 1)) || (Number.isSafeInteger((j + 1)) && Number.isInteger(j))))) ? (j + 1) : $add(j, 1));
+                        $t31 = ((typeof j === 'number' && (((j | 0) === j) || ((!Number.isInteger((j + 1)) || (Number.isSafeInteger((j + 1)) && Number.isInteger(j)))))) ? (j + 1) : $add(j, 1));
                         $t30 = $t31;
                       } else {
-                        $t32 = (((typeof j === 'number' && (j | 0) === j) || (typeof j === 'number' && (!Number.isInteger((j - 1)) || (Number.isSafeInteger((j - 1)) && Number.isInteger(j))))) ? (j - 1) : $sub(j, 1));
+                        $t32 = ((typeof j === 'number' && (((j | 0) === j) || ((!Number.isInteger((j - 1)) || (Number.isSafeInteger((j - 1)) && Number.isInteger(j)))))) ? (j - 1) : $sub(j, 1));
                         $t30 = $t32;
                       }
                       $t33 = depth_2;
@@ -60842,7 +60842,7 @@ export const LIBRARIES = {
                   }
                   }
                 } else {
-                  $t34 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i))))) ? (i + 1) : $add(i, 1));
+                  $t34 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i)))))) ? (i + 1) : $add(i, 1));
                   i = $t34;
                   continue $loop1;
                 }
@@ -60919,19 +60919,19 @@ export const LIBRARIES = {
               case 10:
                 return false;
               case 11:
-                $t14 = Array.isArray(parens) && Number.isInteger(i) && i >= 0 && i < parens.length ? (parens[i]) : R.callBinding((C8 ? C8.v : G8()), [parens, i]);
+                $t14 = Array.isArray(parens) && typeof i === 'number' && (i >>> 0) === i && i < parens.length ? (parens[i]) : R.callBinding((C8 ? C8.v : G8()), [parens, i]);
                 $t15 = $t14 instanceof R.Cons ? ($t14.car) : R.callBinding((C7 ? C7.v : G7()), [$t14]);
                 $t16 = ((typeof $t15 === 'number' && typeof position === 'number') ? $t15 === position : $numEq($t15, position));
                 if ($t16 !== false) { $pc = 12; continue; } $pc = 13; continue;
               case 12:
-                $t17 = Array.isArray(parens) && Number.isInteger(i) && i >= 0 && i < parens.length ? (parens[i]) : R.callBinding((C8 ? C8.v : G8()), [parens, i]);
+                $t17 = Array.isArray(parens) && typeof i === 'number' && (i >>> 0) === i && i < parens.length ? (parens[i]) : R.callBinding((C8 ? C8.v : G8()), [parens, i]);
                 $t18 = $t17 instanceof R.Cons ? ($t17.cdr) : R.callBinding((C9 ? C9.v : G9()), [$t17]);
                 opens_p = $t18;
                 j = i;
                 depth = 0;
                 $pc = 14; continue;
               case 13:
-                $t34 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i))))) ? (i + 1) : $add(i, 1));
+                $t34 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i)))))) ? (i + 1) : $add(i, 1));
                 i = $t34;
                 $pc = 9; continue;
               case 14:
@@ -60945,7 +60945,7 @@ export const LIBRARIES = {
                 $r = $t21;
                 $pc = 4; continue;
               case 15:
-                $t22 = Array.isArray(parens) && Number.isInteger(j) && j >= 0 && j < parens.length ? (parens[j]) : R.callBinding((C8 ? C8.v : G8()), [parens, j]);
+                $t22 = Array.isArray(parens) && typeof j === 'number' && (j >>> 0) === j && j < parens.length ? (parens[j]) : R.callBinding((C8 ? C8.v : G8()), [parens, j]);
                 $t23 = $t22 instanceof R.Cons ? ($t22.cdr) : R.callBinding((C9 ? C9.v : G9()), [$t22]);
                 $t24 = ($t23 === opens_p);
                 if ($t24 !== false) { $pc = 17; continue; } $pc = 18; continue;
@@ -60958,22 +60958,22 @@ export const LIBRARIES = {
                 $t25 = -1;
                 $pc = 19; continue;
               case 19:
-                $t26 = (((typeof depth === 'number' && (depth | 0) === depth && typeof $t25 === 'number' && ($t25 | 0) === $t25) || (typeof depth === 'number' && typeof $t25 === 'number' && (!Number.isInteger((depth + $t25)) || (Number.isSafeInteger((depth + $t25)) && Number.isInteger(depth) && Number.isInteger($t25))))) ? (depth + $t25) : $add(depth, $t25));
+                $t26 = ((typeof depth === 'number' && typeof $t25 === 'number' && (((depth | 0) === depth && ($t25 | 0) === $t25) || ((!Number.isInteger((depth + $t25)) || (Number.isSafeInteger((depth + $t25)) && Number.isInteger(depth) && Number.isInteger($t25)))))) ? (depth + $t25) : $add(depth, $t25));
                 depth_2 = $t26;
                 $t27 = ((typeof depth_2 === 'number' && typeof 0 === 'number') ? depth_2 === 0 : $numEq(depth_2, 0));
                 if ($t27 !== false) { $pc = 20; continue; } $pc = 21; continue;
               case 20:
-                $t28 = Array.isArray(parens) && Number.isInteger(j) && j >= 0 && j < parens.length ? (parens[j]) : R.callBinding((C8 ? C8.v : G8()), [parens, j]);
+                $t28 = Array.isArray(parens) && typeof j === 'number' && (j >>> 0) === j && j < parens.length ? (parens[j]) : R.callBinding((C8 ? C8.v : G8()), [parens, j]);
                 $t29 = $t28 instanceof R.Cons ? ($t28.car) : R.callBinding((C7 ? C7.v : G7()), [$t28]);
                 return $t29;
               case 21:
                 if (opens_p !== false) { $pc = 22; continue; } $pc = 23; continue;
               case 22:
-                $t31 = (((typeof j === 'number' && (j | 0) === j) || (typeof j === 'number' && (!Number.isInteger((j + 1)) || (Number.isSafeInteger((j + 1)) && Number.isInteger(j))))) ? (j + 1) : $add(j, 1));
+                $t31 = ((typeof j === 'number' && (((j | 0) === j) || ((!Number.isInteger((j + 1)) || (Number.isSafeInteger((j + 1)) && Number.isInteger(j)))))) ? (j + 1) : $add(j, 1));
                 $t30 = $t31;
                 $pc = 24; continue;
               case 23:
-                $t32 = (((typeof j === 'number' && (j | 0) === j) || (typeof j === 'number' && (!Number.isInteger((j - 1)) || (Number.isSafeInteger((j - 1)) && Number.isInteger(j))))) ? (j - 1) : $sub(j, 1));
+                $t32 = ((typeof j === 'number' && (((j | 0) === j) || ((!Number.isInteger((j - 1)) || (Number.isSafeInteger((j - 1)) && Number.isInteger(j)))))) ? (j - 1) : $sub(j, 1));
                 $t30 = $t32;
                 $pc = 24; continue;
               case 24:
@@ -61192,8 +61192,8 @@ export const LIBRARIES = {
             return null;
           } else {
             $t1 = (C2 ? C2.v : G2());
-            $t2 = (((typeof count === 'number' && (count | 0) === count) || (typeof count === 'number' && (!Number.isInteger((count - 1)) || (Number.isSafeInteger((count - 1)) && Number.isInteger(count))))) ? (count - 1) : $sub(count, 1));
-            $t3 = (((typeof start === 'number' && (start | 0) === start) || (typeof start === 'number' && (!Number.isInteger((start + 1)) || (Number.isSafeInteger((start + 1)) && Number.isInteger(start))))) ? (start + 1) : $add(start, 1));
+            $t2 = ((typeof count === 'number' && (((count | 0) === count) || ((!Number.isInteger((count - 1)) || (Number.isSafeInteger((count - 1)) && Number.isInteger(count)))))) ? (count - 1) : $sub(count, 1));
+            $t3 = ((typeof start === 'number' && (((start | 0) === start) || ((!Number.isInteger((start + 1)) || (Number.isSafeInteger((start + 1)) && Number.isInteger(start)))))) ? (start + 1) : $add(start, 1));
             $t4 = $t1;
             if (typeof $t4 !== 'function') $notProc($t4);
             $t5 = $t4[$RAW];
@@ -61221,8 +61221,8 @@ export const LIBRARIES = {
                 return null;
               case 3:
                 $t1 = (C2 ? C2.v : G2());
-                $t2 = (((typeof count === 'number' && (count | 0) === count) || (typeof count === 'number' && (!Number.isInteger((count - 1)) || (Number.isSafeInteger((count - 1)) && Number.isInteger(count))))) ? (count - 1) : $sub(count, 1));
-                $t3 = (((typeof start === 'number' && (start | 0) === start) || (typeof start === 'number' && (!Number.isInteger((start + 1)) || (Number.isSafeInteger((start + 1)) && Number.isInteger(start))))) ? (start + 1) : $add(start, 1));
+                $t2 = ((typeof count === 'number' && (((count | 0) === count) || ((!Number.isInteger((count - 1)) || (Number.isSafeInteger((count - 1)) && Number.isInteger(count)))))) ? (count - 1) : $sub(count, 1));
+                $t3 = ((typeof start === 'number' && (((start | 0) === start) || ((!Number.isInteger((start + 1)) || (Number.isSafeInteger((start + 1)) && Number.isInteger(start)))))) ? (start + 1) : $add(start, 1));
                 $t4 = $t1;
                 if (typeof $t4 !== 'function') $notProc($t4);
                 $t5 = $t4[$RAW];
@@ -63037,7 +63037,7 @@ export const LIBRARIES = {
               if ($t13 === $UNWIND) { R.reify($proc$r, 4, new $S3(len, i, $t10, a, b)); return $UNWIND; }
               $t14 = ((typeof $t10 === 'number' && typeof $t13 === 'number') ? $t10 === $t13 : $numEq($t10, $t13));
               if ($t14 !== false) {
-                $t15 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i))))) ? (i + 1) : $add(i, 1));
+                $t15 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i)))))) ? (i + 1) : $add(i, 1));
                 i = $t15;
                 continue $loop1;
               } else {
@@ -63117,7 +63117,7 @@ export const LIBRARIES = {
                 $r = $t10;
                 $pc = 3; continue;
               case 10:
-                $t15 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i))))) ? (i + 1) : $add(i, 1));
+                $t15 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i)))))) ? (i + 1) : $add(i, 1));
                 i = $t15;
                 $pc = 7; continue;
               case 11:
@@ -63230,7 +63230,7 @@ export const LIBRARIES = {
           $t1 = $t0?.[$READS] === "size" && rx instanceof $t0[$RTYPE] ? (($t2 = rx["size"]), typeof $t2 === 'number' ? R.storedToScheme(rx, "size", $t2) : $t2) : R.callBinding($t0, [rx]);
           $t3 = (C1 ? C1.v : G1());
           $t4 = $t3?.[$READS] === "size" && ry instanceof $t3[$RTYPE] ? (($t5 = ry["size"]), typeof $t5 === 'number' ? R.storedToScheme(ry, "size", $t5) : $t5) : R.callBinding($t3, [ry]);
-          $t6 = (((typeof $t1 === 'number' && ($t1 | 0) === $t1 && typeof $t4 === 'number' && ($t4 | 0) === $t4) || (typeof $t1 === 'number' && typeof $t4 === 'number' && (!Number.isInteger(($t1 + $t4)) || (Number.isSafeInteger(($t1 + $t4)) && Number.isInteger($t1) && Number.isInteger($t4))))) ? ($t1 + $t4) : $add($t1, $t4));
+          $t6 = ((typeof $t1 === 'number' && typeof $t4 === 'number' && ((($t1 | 0) === $t1 && ($t4 | 0) === $t4) || ((!Number.isInteger(($t1 + $t4)) || (Number.isSafeInteger(($t1 + $t4)) && Number.isInteger($t1) && Number.isInteger($t4)))))) ? ($t1 + $t4) : $add($t1, $t4));
           size = $t6;
           $t7 = (C1 ? C1.v : G1());
           $t8 = $t7?.[$READS] === "size" && rx instanceof $t7[$RTYPE] ? (($t9 = rx["size"]), typeof $t9 === 'number' ? R.storedToScheme(rx, "size", $t9) : $t9) : R.callBinding($t7, [rx]);
@@ -63262,7 +63262,7 @@ export const LIBRARIES = {
                 $t1 = $t0?.[$READS] === "size" && rx instanceof $t0[$RTYPE] ? (($t2 = rx["size"]), typeof $t2 === 'number' ? R.storedToScheme(rx, "size", $t2) : $t2) : R.callBinding($t0, [rx]);
                 $t3 = (C1 ? C1.v : G1());
                 $t4 = $t3?.[$READS] === "size" && ry instanceof $t3[$RTYPE] ? (($t5 = ry["size"]), typeof $t5 === 'number' ? R.storedToScheme(ry, "size", $t5) : $t5) : R.callBinding($t3, [ry]);
-                $t6 = (((typeof $t1 === 'number' && ($t1 | 0) === $t1 && typeof $t4 === 'number' && ($t4 | 0) === $t4) || (typeof $t1 === 'number' && typeof $t4 === 'number' && (!Number.isInteger(($t1 + $t4)) || (Number.isSafeInteger(($t1 + $t4)) && Number.isInteger($t1) && Number.isInteger($t4))))) ? ($t1 + $t4) : $add($t1, $t4));
+                $t6 = ((typeof $t1 === 'number' && typeof $t4 === 'number' && ((($t1 | 0) === $t1 && ($t4 | 0) === $t4) || ((!Number.isInteger(($t1 + $t4)) || (Number.isSafeInteger(($t1 + $t4)) && Number.isInteger($t1) && Number.isInteger($t4)))))) ? ($t1 + $t4) : $add($t1, $t4));
                 size = $t6;
                 $t7 = (C1 ? C1.v : G1());
                 $t8 = $t7?.[$READS] === "size" && rx instanceof $t7[$RTYPE] ? (($t9 = rx["size"]), typeof $t9 === 'number' ? R.storedToScheme(rx, "size", $t9) : $t9) : R.callBinding($t7, [rx]);
@@ -63769,10 +63769,10 @@ export const LIBRARIES = {
                   $t33 = ((typeof k_2 === 'number' && typeof $t32 === 'number') ? k_2 === $t32 : $numEq(k_2, $t32));
                   if ($t33 !== false) {
                     $t35 = (C12 ? C12.v : G12());
-                    $t36 = (((typeof $t35 === 'number' && ($t35 | 0) === $t35) || (typeof $t35 === 'number' && (!Number.isInteger(($t35 - 1)) || (Number.isSafeInteger(($t35 - 1)) && Number.isInteger($t35))))) ? ($t35 - 1) : $sub($t35, 1));
+                    $t36 = ((typeof $t35 === 'number' && ((($t35 | 0) === $t35) || ((!Number.isInteger(($t35 - 1)) || (Number.isSafeInteger(($t35 - 1)) && Number.isInteger($t35)))))) ? ($t35 - 1) : $sub($t35, 1));
                     $t34 = $t36;
                   } else {
-                    $t37 = (((typeof k_2 === 'number' && (k_2 | 0) === k_2) || (typeof k_2 === 'number' && (!Number.isInteger((k_2 - 1)) || (Number.isSafeInteger((k_2 - 1)) && Number.isInteger(k_2))))) ? (k_2 - 1) : $sub(k_2, 1));
+                    $t37 = ((typeof k_2 === 'number' && (((k_2 | 0) === k_2) || ((!Number.isInteger((k_2 - 1)) || (Number.isSafeInteger((k_2 - 1)) && Number.isInteger(k_2)))))) ? (k_2 - 1) : $sub(k_2, 1));
                     $t34 = $t37;
                   }
                   k_3 = $t34;
@@ -63904,10 +63904,10 @@ export const LIBRARIES = {
                       $t87 = ((typeof k_2 === 'number' && typeof $t86 === 'number') ? k_2 === $t86 : $numEq(k_2, $t86));
                       if ($t87 !== false) {
                         $t89 = (C12 ? C12.v : G12());
-                        $t90 = (((typeof $t89 === 'number' && ($t89 | 0) === $t89) || (typeof $t89 === 'number' && (!Number.isInteger(($t89 - 1)) || (Number.isSafeInteger(($t89 - 1)) && Number.isInteger($t89))))) ? ($t89 - 1) : $sub($t89, 1));
+                        $t90 = ((typeof $t89 === 'number' && ((($t89 | 0) === $t89) || ((!Number.isInteger(($t89 - 1)) || (Number.isSafeInteger(($t89 - 1)) && Number.isInteger($t89)))))) ? ($t89 - 1) : $sub($t89, 1));
                         $t88 = $t90;
                       } else {
-                        $t91 = (((typeof k_2 === 'number' && (k_2 | 0) === k_2) || (typeof k_2 === 'number' && (!Number.isInteger((k_2 - 1)) || (Number.isSafeInteger((k_2 - 1)) && Number.isInteger(k_2))))) ? (k_2 - 1) : $sub(k_2, 1));
+                        $t91 = ((typeof k_2 === 'number' && (((k_2 | 0) === k_2) || ((!Number.isInteger((k_2 - 1)) || (Number.isSafeInteger((k_2 - 1)) && Number.isInteger(k_2)))))) ? (k_2 - 1) : $sub(k_2, 1));
                         $t88 = $t91;
                       }
                       i = 0;
@@ -63946,10 +63946,10 @@ export const LIBRARIES = {
                               continue $loop1;
                             }
                           } else {
-                            $t104 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i))))) ? (i + 1) : $add(i, 1));
+                            $t104 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i)))))) ? (i + 1) : $add(i, 1));
                             $t105 = (C18 ? C18.v : G18());
-                            $t106 = Array.isArray(a_2) && Number.isInteger(i) && i >= 0 && i < a_2.length ? (a_2[i]) : R.callBinding((C19 ? C19.v : G19()), [a_2, i]);
-                            $t107 = Array.isArray(b_2) && Number.isInteger(i) && i >= 0 && i < b_2.length ? (b_2[i]) : R.callBinding((C19 ? C19.v : G19()), [b_2, i]);
+                            $t106 = Array.isArray(a_2) && typeof i === 'number' && (i >>> 0) === i && i < a_2.length ? (a_2[i]) : R.callBinding((C19 ? C19.v : G19()), [a_2, i]);
+                            $t107 = Array.isArray(b_2) && typeof i === 'number' && (i >>> 0) === i && i < b_2.length ? (b_2[i]) : R.callBinding((C19 ? C19.v : G19()), [b_2, i]);
                             $t108 = $t105;
                             if (typeof $t108 !== 'function') $notProc($t108);
                             $t109 = $t108[$RAW];
@@ -64141,11 +64141,11 @@ export const LIBRARIES = {
                 $pc = 9; continue;
               case 37:
                 $t35 = (C12 ? C12.v : G12());
-                $t36 = (((typeof $t35 === 'number' && ($t35 | 0) === $t35) || (typeof $t35 === 'number' && (!Number.isInteger(($t35 - 1)) || (Number.isSafeInteger(($t35 - 1)) && Number.isInteger($t35))))) ? ($t35 - 1) : $sub($t35, 1));
+                $t36 = ((typeof $t35 === 'number' && ((($t35 | 0) === $t35) || ((!Number.isInteger(($t35 - 1)) || (Number.isSafeInteger(($t35 - 1)) && Number.isInteger($t35)))))) ? ($t35 - 1) : $sub($t35, 1));
                 $t34 = $t36;
                 $pc = 39; continue;
               case 38:
-                $t37 = (((typeof k_2 === 'number' && (k_2 | 0) === k_2) || (typeof k_2 === 'number' && (!Number.isInteger((k_2 - 1)) || (Number.isSafeInteger((k_2 - 1)) && Number.isInteger(k_2))))) ? (k_2 - 1) : $sub(k_2, 1));
+                $t37 = ((typeof k_2 === 'number' && (((k_2 | 0) === k_2) || ((!Number.isInteger((k_2 - 1)) || (Number.isSafeInteger((k_2 - 1)) && Number.isInteger(k_2)))))) ? (k_2 - 1) : $sub(k_2, 1));
                 $t34 = $t37;
                 $pc = 39; continue;
               case 39:
@@ -64282,11 +64282,11 @@ export const LIBRARIES = {
                 $pc = 9; continue;
               case 66:
                 $t89 = (C12 ? C12.v : G12());
-                $t90 = (((typeof $t89 === 'number' && ($t89 | 0) === $t89) || (typeof $t89 === 'number' && (!Number.isInteger(($t89 - 1)) || (Number.isSafeInteger(($t89 - 1)) && Number.isInteger($t89))))) ? ($t89 - 1) : $sub($t89, 1));
+                $t90 = ((typeof $t89 === 'number' && ((($t89 | 0) === $t89) || ((!Number.isInteger(($t89 - 1)) || (Number.isSafeInteger(($t89 - 1)) && Number.isInteger($t89)))))) ? ($t89 - 1) : $sub($t89, 1));
                 $t88 = $t90;
                 $pc = 68; continue;
               case 67:
-                $t91 = (((typeof k_2 === 'number' && (k_2 | 0) === k_2) || (typeof k_2 === 'number' && (!Number.isInteger((k_2 - 1)) || (Number.isSafeInteger((k_2 - 1)) && Number.isInteger(k_2))))) ? (k_2 - 1) : $sub(k_2, 1));
+                $t91 = ((typeof k_2 === 'number' && (((k_2 | 0) === k_2) || ((!Number.isInteger((k_2 - 1)) || (Number.isSafeInteger((k_2 - 1)) && Number.isInteger(k_2)))))) ? (k_2 - 1) : $sub(k_2, 1));
                 $t88 = $t91;
                 $pc = 68; continue;
               case 68:
@@ -64319,10 +64319,10 @@ export const LIBRARIES = {
                 $t97 = (pending_2 === null);
                 if ($t97 !== false) { $pc = 79; continue; } $pc = 80; continue;
               case 78:
-                $t104 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i))))) ? (i + 1) : $add(i, 1));
+                $t104 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i)))))) ? (i + 1) : $add(i, 1));
                 $t105 = (C18 ? C18.v : G18());
-                $t106 = Array.isArray(a_2) && Number.isInteger(i) && i >= 0 && i < a_2.length ? (a_2[i]) : R.callBinding((C19 ? C19.v : G19()), [a_2, i]);
-                $t107 = Array.isArray(b_2) && Number.isInteger(i) && i >= 0 && i < b_2.length ? (b_2[i]) : R.callBinding((C19 ? C19.v : G19()), [b_2, i]);
+                $t106 = Array.isArray(a_2) && typeof i === 'number' && (i >>> 0) === i && i < a_2.length ? (a_2[i]) : R.callBinding((C19 ? C19.v : G19()), [a_2, i]);
+                $t107 = Array.isArray(b_2) && typeof i === 'number' && (i >>> 0) === i && i < b_2.length ? (b_2[i]) : R.callBinding((C19 ? C19.v : G19()), [b_2, i]);
                 $t108 = $t105;
                 if (typeof $t108 !== 'function') $notProc($t108);
                 $t109 = $t108[$RAW];
@@ -66462,13 +66462,13 @@ export const LIBRARIES = {
             if ($t6 === $UNWIND) { R.reify($proc$r, 2, new $S1(whole, lo, hi)); return $UNWIND; }
             $t7 = ((typeof whole === 'number' && typeof $t6 === 'number') ? whole < $t6 : $lt(whole, $t6));
             if ($t7 !== false) {
-              $t8 = (((typeof whole === 'number' && (whole | 0) === whole) || (typeof whole === 'number' && (!Number.isInteger((whole + 1)) || (Number.isSafeInteger((whole + 1)) && Number.isInteger(whole))))) ? (whole + 1) : $add(whole, 1));
+              $t8 = ((typeof whole === 'number' && (((whole | 0) === whole) || ((!Number.isInteger((whole + 1)) || (Number.isSafeInteger((whole + 1)) && Number.isInteger(whole)))))) ? (whole + 1) : $add(whole, 1));
               return $t8;
             } else {
               $t9 = (C4 ? C4.v : G4());
               $t10 = (C5 ? C5.v : G5());
               $t11 = (C4 ? C4.v : G4());
-              $t12 = (((typeof hi === 'number' && (hi | 0) === hi && typeof whole === 'number' && (whole | 0) === whole) || (typeof hi === 'number' && typeof whole === 'number' && (!Number.isInteger((hi - whole)) || (Number.isSafeInteger((hi - whole)) && Number.isInteger(hi) && Number.isInteger(whole))))) ? (hi - whole) : $sub(hi, whole));
+              $t12 = ((typeof hi === 'number' && typeof whole === 'number' && (((hi | 0) === hi && (whole | 0) === whole) || ((!Number.isInteger((hi - whole)) || (Number.isSafeInteger((hi - whole)) && Number.isInteger(hi) && Number.isInteger(whole)))))) ? (hi - whole) : $sub(hi, whole));
               $t13 = $t11;
               if (typeof $t13 !== 'function') $notProc($t13);
               $t14 = $t13[$RAW];
@@ -66477,7 +66477,7 @@ export const LIBRARIES = {
               while ($t15 instanceof $TailCall) { $stack.room = $d; $t15 = $step($t15); }
               if ($t15 === $UNWIND) { R.reify($proc$r, 3, new $S2(whole, $t9, $t10, lo)); return $UNWIND; }
               $t16 = (C4 ? C4.v : G4());
-              $t17 = (((typeof lo === 'number' && (lo | 0) === lo && typeof whole === 'number' && (whole | 0) === whole) || (typeof lo === 'number' && typeof whole === 'number' && (!Number.isInteger((lo - whole)) || (Number.isSafeInteger((lo - whole)) && Number.isInteger(lo) && Number.isInteger(whole))))) ? (lo - whole) : $sub(lo, whole));
+              $t17 = ((typeof lo === 'number' && typeof whole === 'number' && (((lo | 0) === lo && (whole | 0) === whole) || ((!Number.isInteger((lo - whole)) || (Number.isSafeInteger((lo - whole)) && Number.isInteger(lo) && Number.isInteger(whole)))))) ? (lo - whole) : $sub(lo, whole));
               $t18 = $t16;
               if (typeof $t18 !== 'function') $notProc($t18);
               $t19 = $t18[$RAW];
@@ -66499,7 +66499,7 @@ export const LIBRARIES = {
               $t26 = $t25 === undefined ? ($t24[$PRIM] ? $t24($t23) : $foreign($t24, [$t23])) : $t25($t23);
               while ($t26 instanceof $TailCall) { $stack.room = $d; $t26 = $step($t26); }
               if ($t26 === $UNWIND) { R.reify($proc$r, 6, new $S5(whole)); return $UNWIND; }
-              $t27 = (((typeof whole === 'number' && (whole | 0) === whole && typeof $t26 === 'number' && ($t26 | 0) === $t26) || (typeof whole === 'number' && typeof $t26 === 'number' && (!Number.isInteger((whole + $t26)) || (Number.isSafeInteger((whole + $t26)) && Number.isInteger(whole) && Number.isInteger($t26))))) ? (whole + $t26) : $add(whole, $t26));
+              $t27 = ((typeof whole === 'number' && typeof $t26 === 'number' && (((whole | 0) === whole && ($t26 | 0) === $t26) || ((!Number.isInteger((whole + $t26)) || (Number.isSafeInteger((whole + $t26)) && Number.isInteger(whole) && Number.isInteger($t26)))))) ? (whole + $t26) : $add(whole, $t26));
               return $t27;
             }
           }
@@ -66531,7 +66531,7 @@ export const LIBRARIES = {
               case 3:
                 $t15 = $r;
                 $t16 = (C4 ? C4.v : G4());
-                $t17 = (((typeof lo === 'number' && (lo | 0) === lo && typeof whole === 'number' && (whole | 0) === whole) || (typeof lo === 'number' && typeof whole === 'number' && (!Number.isInteger((lo - whole)) || (Number.isSafeInteger((lo - whole)) && Number.isInteger(lo) && Number.isInteger(whole))))) ? (lo - whole) : $sub(lo, whole));
+                $t17 = ((typeof lo === 'number' && typeof whole === 'number' && (((lo | 0) === lo && (whole | 0) === whole) || ((!Number.isInteger((lo - whole)) || (Number.isSafeInteger((lo - whole)) && Number.isInteger(lo) && Number.isInteger(whole)))))) ? (lo - whole) : $sub(lo, whole));
                 $t18 = $t16;
                 if (typeof $t18 !== 'function') $notProc($t18);
                 $t19 = $t18[$RAW];
@@ -66565,7 +66565,7 @@ export const LIBRARIES = {
                 $pc = 6; continue;
               case 6:
                 $t26 = $r;
-                $t27 = (((typeof whole === 'number' && (whole | 0) === whole && typeof $t26 === 'number' && ($t26 | 0) === $t26) || (typeof whole === 'number' && typeof $t26 === 'number' && (!Number.isInteger((whole + $t26)) || (Number.isSafeInteger((whole + $t26)) && Number.isInteger(whole) && Number.isInteger($t26))))) ? (whole + $t26) : $add(whole, $t26));
+                $t27 = ((typeof whole === 'number' && typeof $t26 === 'number' && (((whole | 0) === whole && ($t26 | 0) === $t26) || ((!Number.isInteger((whole + $t26)) || (Number.isSafeInteger((whole + $t26)) && Number.isInteger(whole) && Number.isInteger($t26)))))) ? (whole + $t26) : $add(whole, $t26));
                 return $t27;
               case 7:
                 return whole;
@@ -66580,13 +66580,13 @@ export const LIBRARIES = {
                 $r = $t6;
                 $pc = 2; continue;
               case 9:
-                $t8 = (((typeof whole === 'number' && (whole | 0) === whole) || (typeof whole === 'number' && (!Number.isInteger((whole + 1)) || (Number.isSafeInteger((whole + 1)) && Number.isInteger(whole))))) ? (whole + 1) : $add(whole, 1));
+                $t8 = ((typeof whole === 'number' && (((whole | 0) === whole) || ((!Number.isInteger((whole + 1)) || (Number.isSafeInteger((whole + 1)) && Number.isInteger(whole)))))) ? (whole + 1) : $add(whole, 1));
                 return $t8;
               case 10:
                 $t9 = (C4 ? C4.v : G4());
                 $t10 = (C5 ? C5.v : G5());
                 $t11 = (C4 ? C4.v : G4());
-                $t12 = (((typeof hi === 'number' && (hi | 0) === hi && typeof whole === 'number' && (whole | 0) === whole) || (typeof hi === 'number' && typeof whole === 'number' && (!Number.isInteger((hi - whole)) || (Number.isSafeInteger((hi - whole)) && Number.isInteger(hi) && Number.isInteger(whole))))) ? (hi - whole) : $sub(hi, whole));
+                $t12 = ((typeof hi === 'number' && typeof whole === 'number' && (((hi | 0) === hi && (whole | 0) === whole) || ((!Number.isInteger((hi - whole)) || (Number.isSafeInteger((hi - whole)) && Number.isInteger(hi) && Number.isInteger(whole)))))) ? (hi - whole) : $sub(hi, whole));
                 $t13 = $t11;
                 if (typeof $t13 !== 'function') $notProc($t13);
                 $t14 = $t13[$RAW];
@@ -66889,8 +66889,8 @@ export const LIBRARIES = {
                 if ($t41 === $UNWIND) { R.reify($proc$r, 12, new $S3(center, x, y)); return $UNWIND; }
                 radius = $t41;
                 $t42 = (C7 ? C7.v : G7());
-                $t43 = (((typeof center === 'number' && (center | 0) === center && typeof radius === 'number' && (radius | 0) === radius) || (typeof center === 'number' && typeof radius === 'number' && (!Number.isInteger((center - radius)) || (Number.isSafeInteger((center - radius)) && Number.isInteger(center) && Number.isInteger(radius))))) ? (center - radius) : $sub(center, radius));
-                $t44 = (((typeof center === 'number' && (center | 0) === center && typeof radius === 'number' && (radius | 0) === radius) || (typeof center === 'number' && typeof radius === 'number' && (!Number.isInteger((center + radius)) || (Number.isSafeInteger((center + radius)) && Number.isInteger(center) && Number.isInteger(radius))))) ? (center + radius) : $add(center, radius));
+                $t43 = ((typeof center === 'number' && typeof radius === 'number' && (((center | 0) === center && (radius | 0) === radius) || ((!Number.isInteger((center - radius)) || (Number.isSafeInteger((center - radius)) && Number.isInteger(center) && Number.isInteger(radius)))))) ? (center - radius) : $sub(center, radius));
+                $t44 = ((typeof center === 'number' && typeof radius === 'number' && (((center | 0) === center && (radius | 0) === radius) || ((!Number.isInteger((center + radius)) || (Number.isSafeInteger((center + radius)) && Number.isInteger(center) && Number.isInteger(radius)))))) ? (center + radius) : $add(center, radius));
                 $t45 = $t42;
                 if (typeof $t45 !== 'function') $notProc($t45);
                 $t46 = $t45[$RAW];
@@ -67004,8 +67004,8 @@ export const LIBRARIES = {
                 $t41 = $r;
                 radius = $t41;
                 $t42 = (C7 ? C7.v : G7());
-                $t43 = (((typeof center === 'number' && (center | 0) === center && typeof radius === 'number' && (radius | 0) === radius) || (typeof center === 'number' && typeof radius === 'number' && (!Number.isInteger((center - radius)) || (Number.isSafeInteger((center - radius)) && Number.isInteger(center) && Number.isInteger(radius))))) ? (center - radius) : $sub(center, radius));
-                $t44 = (((typeof center === 'number' && (center | 0) === center && typeof radius === 'number' && (radius | 0) === radius) || (typeof center === 'number' && typeof radius === 'number' && (!Number.isInteger((center + radius)) || (Number.isSafeInteger((center + radius)) && Number.isInteger(center) && Number.isInteger(radius))))) ? (center + radius) : $add(center, radius));
+                $t43 = ((typeof center === 'number' && typeof radius === 'number' && (((center | 0) === center && (radius | 0) === radius) || ((!Number.isInteger((center - radius)) || (Number.isSafeInteger((center - radius)) && Number.isInteger(center) && Number.isInteger(radius)))))) ? (center - radius) : $sub(center, radius));
+                $t44 = ((typeof center === 'number' && typeof radius === 'number' && (((center | 0) === center && (radius | 0) === radius) || ((!Number.isInteger((center + radius)) || (Number.isSafeInteger((center + radius)) && Number.isInteger(center) && Number.isInteger(radius)))))) ? (center + radius) : $add(center, radius));
                 $t45 = $t42;
                 if (typeof $t45 !== 'function') $notProc($t45);
                 $t46 = $t45[$RAW];
@@ -68546,7 +68546,7 @@ export const LIBRARIES = {
           $t37 = (strs === null);
           if ($t37 !== false) {
             $t38 = (C9 ? C9.v : G9());
-            $t40 = (((typeof len === 'number' && (len | 0) === len) || (typeof len === 'number' && (!Number.isInteger((len - 1)) || (Number.isSafeInteger((len - 1)) && Number.isInteger(len))))) ? (len - 1) : $sub(len, 1));
+            $t40 = ((typeof len === 'number' && (((len | 0) === len) || ((!Number.isInteger((len - 1)) || (Number.isSafeInteger((len - 1)) && Number.isInteger(len)))))) ? (len - 1) : $sub(len, 1));
             i = $t40;
             acc = null;
             $loop2: for (;;) {
@@ -68555,7 +68555,7 @@ export const LIBRARIES = {
               $t39 = acc;
               break $loop2;
             } else {
-              $t42 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((i - 1)) || (Number.isSafeInteger((i - 1)) && Number.isInteger(i))))) ? (i - 1) : $sub(i, 1));
+              $t42 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((i - 1)) || (Number.isSafeInteger((i - 1)) && Number.isInteger(i)))))) ? (i - 1) : $sub(i, 1));
               $t43 = (C13 ? C13.v : G13());
               if (typeof $t43 !== 'function') $notProc($t43);
               $t44 = $t43[$RAW];
@@ -68580,7 +68580,7 @@ export const LIBRARIES = {
             if ($d > 0 && ($t51 = $t50?.[$RAW] ?? $t50)?.[$PRIM] !== undefined) { $stack.room = $d; return $t51($t39); } return $tailCall($t50, [$t39]);
           } else {
             $t52 = (C9 ? C9.v : G9());
-            $t54 = (((typeof len === 'number' && (len | 0) === len) || (typeof len === 'number' && (!Number.isInteger((len - 1)) || (Number.isSafeInteger((len - 1)) && Number.isInteger(len))))) ? (len - 1) : $sub(len, 1));
+            $t54 = ((typeof len === 'number' && (((len | 0) === len) || ((!Number.isInteger((len - 1)) || (Number.isSafeInteger((len - 1)) && Number.isInteger(len)))))) ? (len - 1) : $sub(len, 1));
             i_2 = $t54;
             acc_2 = null;
             $loop3: for (;;) {
@@ -68606,7 +68606,7 @@ export const LIBRARIES = {
               if ($t63 === $UNWIND) { R.reify($proc$r, 10, new $S6($t52, i_2, acc_2, $t58, proc, str, strs)); return $UNWIND; }
               $t64 = (new R.Cons($t58, $t63));
               chars = $t64;
-              $t65 = (((typeof i_2 === 'number' && (i_2 | 0) === i_2) || (typeof i_2 === 'number' && (!Number.isInteger((i_2 - 1)) || (Number.isSafeInteger((i_2 - 1)) && Number.isInteger(i_2))))) ? (i_2 - 1) : $sub(i_2, 1));
+              $t65 = ((typeof i_2 === 'number' && (((i_2 | 0) === i_2) || ((!Number.isInteger((i_2 - 1)) || (Number.isSafeInteger((i_2 - 1)) && Number.isInteger(i_2)))))) ? (i_2 - 1) : $sub(i_2, 1));
               $t66 = (C15 ? C15.v : G15());
               if (typeof $t66 !== 'function') $notProc($t66);
               $t67 = $t66[$RAW];
@@ -68700,7 +68700,7 @@ export const LIBRARIES = {
                 $t63 = $r;
                 $t64 = (new R.Cons($t58, $t63));
                 chars = $t64;
-                $t65 = (((typeof i_2 === 'number' && (i_2 | 0) === i_2) || (typeof i_2 === 'number' && (!Number.isInteger((i_2 - 1)) || (Number.isSafeInteger((i_2 - 1)) && Number.isInteger(i_2))))) ? (i_2 - 1) : $sub(i_2, 1));
+                $t65 = ((typeof i_2 === 'number' && (((i_2 | 0) === i_2) || ((!Number.isInteger((i_2 - 1)) || (Number.isSafeInteger((i_2 - 1)) && Number.isInteger(i_2)))))) ? (i_2 - 1) : $sub(i_2, 1));
                 $t66 = (C15 ? C15.v : G15());
                 if (typeof $t66 !== 'function') $notProc($t66);
                 $t67 = $t66[$RAW];
@@ -68805,13 +68805,13 @@ export const LIBRARIES = {
                 $pc = 5; continue;
               case 25:
                 $t38 = (C9 ? C9.v : G9());
-                $t40 = (((typeof len === 'number' && (len | 0) === len) || (typeof len === 'number' && (!Number.isInteger((len - 1)) || (Number.isSafeInteger((len - 1)) && Number.isInteger(len))))) ? (len - 1) : $sub(len, 1));
+                $t40 = ((typeof len === 'number' && (((len | 0) === len) || ((!Number.isInteger((len - 1)) || (Number.isSafeInteger((len - 1)) && Number.isInteger(len)))))) ? (len - 1) : $sub(len, 1));
                 i = $t40;
                 acc = null;
                 $pc = 28; continue;
               case 26:
                 $t52 = (C9 ? C9.v : G9());
-                $t54 = (((typeof len === 'number' && (len | 0) === len) || (typeof len === 'number' && (!Number.isInteger((len - 1)) || (Number.isSafeInteger((len - 1)) && Number.isInteger(len))))) ? (len - 1) : $sub(len, 1));
+                $t54 = ((typeof len === 'number' && (((len | 0) === len) || ((!Number.isInteger((len - 1)) || (Number.isSafeInteger((len - 1)) && Number.isInteger(len)))))) ? (len - 1) : $sub(len, 1));
                 i_2 = $t54;
                 acc_2 = null;
                 $pc = 32; continue;
@@ -68825,7 +68825,7 @@ export const LIBRARIES = {
                 $t39 = acc;
                 $pc = 27; continue;
               case 30:
-                $t42 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((i - 1)) || (Number.isSafeInteger((i - 1)) && Number.isInteger(i))))) ? (i - 1) : $sub(i, 1));
+                $t42 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((i - 1)) || (Number.isSafeInteger((i - 1)) && Number.isInteger(i)))))) ? (i - 1) : $sub(i, 1));
                 $t43 = (C13 ? C13.v : G13());
                 if (typeof $t43 !== 'function') $notProc($t43);
                 $t44 = $t43[$RAW];
@@ -69081,7 +69081,7 @@ export const LIBRARIES = {
               while ($t27 instanceof $TailCall) { $stack.room = $d; $t27 = $step($t27); }
               if ($t27 === $UNWIND) { R.reify($proc$r, 6, new $S4(len, i, proc, str)); return $UNWIND; }
               $t27;
-              $t28 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i))))) ? (i + 1) : $add(i, 1));
+              $t28 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i)))))) ? (i + 1) : $add(i, 1));
               i = $t28;
               continue $loop1;
             } else {
@@ -69118,7 +69118,7 @@ export const LIBRARIES = {
               while ($t41 instanceof $TailCall) { $stack.room = $d; $t41 = $step($t41); }
               if ($t41 === $UNWIND) { R.reify($proc$r, 9, new $S5(len, i_2, proc, str, strs)); return $UNWIND; }
               $t41;
-              $t42 = (((typeof i_2 === 'number' && (i_2 | 0) === i_2) || (typeof i_2 === 'number' && (!Number.isInteger((i_2 + 1)) || (Number.isSafeInteger((i_2 + 1)) && Number.isInteger(i_2))))) ? (i_2 + 1) : $add(i_2, 1));
+              $t42 = ((typeof i_2 === 'number' && (((i_2 | 0) === i_2) || ((!Number.isInteger((i_2 + 1)) || (Number.isSafeInteger((i_2 + 1)) && Number.isInteger(i_2)))))) ? (i_2 + 1) : $add(i_2, 1));
               i_2 = $t42;
               continue $loop2;
             } else {
@@ -69176,7 +69176,7 @@ export const LIBRARIES = {
               case 6:
                 $t27 = $r;
                 $t27;
-                $t28 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i))))) ? (i + 1) : $add(i, 1));
+                $t28 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i)))))) ? (i + 1) : $add(i, 1));
                 i = $t28;
                 $pc = 18; continue;
               case 7:
@@ -69207,7 +69207,7 @@ export const LIBRARIES = {
               case 9:
                 $t41 = $r;
                 $t41;
-                $t42 = (((typeof i_2 === 'number' && (i_2 | 0) === i_2) || (typeof i_2 === 'number' && (!Number.isInteger((i_2 + 1)) || (Number.isSafeInteger((i_2 + 1)) && Number.isInteger(i_2))))) ? (i_2 + 1) : $add(i_2, 1));
+                $t42 = ((typeof i_2 === 'number' && (((i_2 | 0) === i_2) || ((!Number.isInteger((i_2 + 1)) || (Number.isSafeInteger((i_2 + 1)) && Number.isInteger(i_2)))))) ? (i_2 + 1) : $add(i_2, 1));
                 i_2 = $t42;
                 $pc = 21; continue;
               case 10:
@@ -69350,7 +69350,7 @@ export const LIBRARIES = {
           const $fn50 = { "anonymous": function (v) {
             let $t0;
             if (arguments.length !== 1) R.wrongArity("anonymous", 1, false, arguments.length);
-            $t0 = Array.isArray(v) && Number.isInteger(i) && i >= 0 && i < v.length ? (v[i]) : R.callBinding((C12 ? C12.v : G12()), [v, i]);
+            $t0 = Array.isArray(v) && typeof i === 'number' && (i >>> 0) === i && i < v.length ? (v[i]) : R.callBinding((C12 ? C12.v : G12()), [v, i]);
             return $t0;
           } }["anonymous"];
           $fn50[$RAW] = $fn50; $fn50[$PRIM] = $fn50$i;
@@ -69451,7 +69451,7 @@ export const LIBRARIES = {
             $loop2: for (;;) {
             $t37 = ((typeof i === 'number' && typeof len === 'number') ? i < len : $lt(i, len));
             if ($t37 !== false) {
-              $t38 = Array.isArray(vec) && Number.isInteger(i) && i >= 0 && i < vec.length ? (vec[i]) : R.callBinding((C12 ? C12.v : G12()), [vec, i]);
+              $t38 = Array.isArray(vec) && typeof i === 'number' && (i >>> 0) === i && i < vec.length ? (vec[i]) : R.callBinding((C12 ? C12.v : G12()), [vec, i]);
               $t39 = proc;
               if (typeof $t39 !== 'function') $notProc($t39);
               $t40 = $t39[$RAW];
@@ -69459,9 +69459,9 @@ export const LIBRARIES = {
               $t41 = $t40 === undefined ? ($t39[$PRIM] ? $t39($t38) : $foreign($t39, [$t38])) : $t40($t38);
               while ($t41 instanceof $TailCall) { $stack.room = $d; $t41 = $step($t41); }
               if ($t41 === $UNWIND) { R.reify($proc$r, 6, new $S4(len, result, i, proc, vec)); return $UNWIND; }
-              $t42 = Array.isArray(result) && Number.isInteger(i) && i >= 0 && i < result.length ? ((result[i] = $t41, null)) : R.callBinding((C11 ? C11.v : G11()), [result, i, $t41]);
+              $t42 = Array.isArray(result) && typeof i === 'number' && (i >>> 0) === i && i < result.length ? ((result[i] = $t41, null)) : R.callBinding((C11 ? C11.v : G11()), [result, i, $t41]);
               $t42;
-              $t43 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i))))) ? (i + 1) : $add(i, 1));
+              $t43 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i)))))) ? (i + 1) : $add(i, 1));
               i = $t43;
               continue $loop2;
             } else {
@@ -69484,7 +69484,7 @@ export const LIBRARIES = {
             $loop3: for (;;) {
             $t48 = ((typeof i_2 === 'number' && typeof len === 'number') ? i_2 < len : $lt(i_2, len));
             if ($t48 !== false) {
-              $t49 = Array.isArray(vec) && Number.isInteger(i_2) && i_2 >= 0 && i_2 < vec.length ? (vec[i_2]) : R.callBinding((C12 ? C12.v : G12()), [vec, i_2]);
+              $t49 = Array.isArray(vec) && typeof i_2 === 'number' && (i_2 >>> 0) === i_2 && i_2 < vec.length ? (vec[i_2]) : R.callBinding((C12 ? C12.v : G12()), [vec, i_2]);
               $t51 = $mk$fn50(i_2);
               $t52 = (C15 ? C15.v : G15());
               if (typeof $t52 !== 'function') $notProc($t52);
@@ -69502,9 +69502,9 @@ export const LIBRARIES = {
               $t58 = $t57 === undefined ? ($t56[$PRIM] ? $t56(proc, elems) : $foreign($t56, [proc, elems])) : $t57(proc, elems);
               while ($t58 instanceof $TailCall) { $stack.room = $d; $t58 = $step($t58); }
               if ($t58 === $UNWIND) { R.reify($proc$r, 9, new $S7(len, result_2, i_2, proc, vec, vecs)); return $UNWIND; }
-              $t59 = Array.isArray(result_2) && Number.isInteger(i_2) && i_2 >= 0 && i_2 < result_2.length ? ((result_2[i_2] = $t58, null)) : R.callBinding((C11 ? C11.v : G11()), [result_2, i_2, $t58]);
+              $t59 = Array.isArray(result_2) && typeof i_2 === 'number' && (i_2 >>> 0) === i_2 && i_2 < result_2.length ? ((result_2[i_2] = $t58, null)) : R.callBinding((C11 ? C11.v : G11()), [result_2, i_2, $t58]);
               $t59;
-              $t60 = (((typeof i_2 === 'number' && (i_2 | 0) === i_2) || (typeof i_2 === 'number' && (!Number.isInteger((i_2 + 1)) || (Number.isSafeInteger((i_2 + 1)) && Number.isInteger(i_2))))) ? (i_2 + 1) : $add(i_2, 1));
+              $t60 = ((typeof i_2 === 'number' && (((i_2 | 0) === i_2) || ((!Number.isInteger((i_2 + 1)) || (Number.isSafeInteger((i_2 + 1)) && Number.isInteger(i_2)))))) ? (i_2 + 1) : $add(i_2, 1));
               i_2 = $t60;
               continue $loop3;
             } else {
@@ -69550,9 +69550,9 @@ export const LIBRARIES = {
                 $pc = 26; continue;
               case 6:
                 $t41 = $r;
-                $t42 = Array.isArray(result) && Number.isInteger(i) && i >= 0 && i < result.length ? ((result[i] = $t41, null)) : R.callBinding((C11 ? C11.v : G11()), [result, i, $t41]);
+                $t42 = Array.isArray(result) && typeof i === 'number' && (i >>> 0) === i && i < result.length ? ((result[i] = $t41, null)) : R.callBinding((C11 ? C11.v : G11()), [result, i, $t41]);
                 $t42;
-                $t43 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i))))) ? (i + 1) : $add(i, 1));
+                $t43 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i)))))) ? (i + 1) : $add(i, 1));
                 i = $t43;
                 $pc = 26; continue;
               case 7:
@@ -69575,9 +69575,9 @@ export const LIBRARIES = {
                 $pc = 9; continue;
               case 9:
                 $t58 = $r;
-                $t59 = Array.isArray(result_2) && Number.isInteger(i_2) && i_2 >= 0 && i_2 < result_2.length ? ((result_2[i_2] = $t58, null)) : R.callBinding((C11 ? C11.v : G11()), [result_2, i_2, $t58]);
+                $t59 = Array.isArray(result_2) && typeof i_2 === 'number' && (i_2 >>> 0) === i_2 && i_2 < result_2.length ? ((result_2[i_2] = $t58, null)) : R.callBinding((C11 ? C11.v : G11()), [result_2, i_2, $t58]);
                 $t59;
-                $t60 = (((typeof i_2 === 'number' && (i_2 | 0) === i_2) || (typeof i_2 === 'number' && (!Number.isInteger((i_2 + 1)) || (Number.isSafeInteger((i_2 + 1)) && Number.isInteger(i_2))))) ? (i_2 + 1) : $add(i_2, 1));
+                $t60 = ((typeof i_2 === 'number' && (((i_2 | 0) === i_2) || ((!Number.isInteger((i_2 + 1)) || (Number.isSafeInteger((i_2 + 1)) && Number.isInteger(i_2)))))) ? (i_2 + 1) : $add(i_2, 1));
                 i_2 = $t60;
                 $pc = 30; continue;
               case 10:
@@ -69689,7 +69689,7 @@ export const LIBRARIES = {
                 $t37 = ((typeof i === 'number' && typeof len === 'number') ? i < len : $lt(i, len));
                 if ($t37 !== false) { $pc = 27; continue; } $pc = 28; continue;
               case 27:
-                $t38 = Array.isArray(vec) && Number.isInteger(i) && i >= 0 && i < vec.length ? (vec[i]) : R.callBinding((C12 ? C12.v : G12()), [vec, i]);
+                $t38 = Array.isArray(vec) && typeof i === 'number' && (i >>> 0) === i && i < vec.length ? (vec[i]) : R.callBinding((C12 ? C12.v : G12()), [vec, i]);
                 $t39 = proc;
                 if (typeof $t39 !== 'function') $notProc($t39);
                 $t40 = $t39[$RAW];
@@ -69709,7 +69709,7 @@ export const LIBRARIES = {
                 $t48 = ((typeof i_2 === 'number' && typeof len === 'number') ? i_2 < len : $lt(i_2, len));
                 if ($t48 !== false) { $pc = 31; continue; } $pc = 32; continue;
               case 31:
-                $t49 = Array.isArray(vec) && Number.isInteger(i_2) && i_2 >= 0 && i_2 < vec.length ? (vec[i_2]) : R.callBinding((C12 ? C12.v : G12()), [vec, i_2]);
+                $t49 = Array.isArray(vec) && typeof i_2 === 'number' && (i_2 >>> 0) === i_2 && i_2 < vec.length ? (vec[i_2]) : R.callBinding((C12 ? C12.v : G12()), [vec, i_2]);
                 $t51 = $mk$fn50(i_2);
                 $t52 = (C15 ? C15.v : G15());
                 if (typeof $t52 !== 'function') $notProc($t52);
@@ -69852,7 +69852,7 @@ export const LIBRARIES = {
           const $fn27 = { "anonymous": function (v) {
             let $t0;
             if (arguments.length !== 1) R.wrongArity("anonymous", 1, false, arguments.length);
-            $t0 = Array.isArray(v) && Number.isInteger(i) && i >= 0 && i < v.length ? (v[i]) : R.callBinding((C9 ? C9.v : G9()), [v, i]);
+            $t0 = Array.isArray(v) && typeof i === 'number' && (i >>> 0) === i && i < v.length ? (v[i]) : R.callBinding((C9 ? C9.v : G9()), [v, i]);
             return $t0;
           } }["anonymous"];
           $fn27[$RAW] = $fn27; $fn27[$PRIM] = $fn27$i;
@@ -69911,7 +69911,7 @@ export const LIBRARIES = {
             $loop1: for (;;) {
             $t19 = ((typeof i === 'number' && typeof len === 'number') ? i < len : $lt(i, len));
             if ($t19 !== false) {
-              $t20 = Array.isArray(vec) && Number.isInteger(i) && i >= 0 && i < vec.length ? (vec[i]) : R.callBinding((C9 ? C9.v : G9()), [vec, i]);
+              $t20 = Array.isArray(vec) && typeof i === 'number' && (i >>> 0) === i && i < vec.length ? (vec[i]) : R.callBinding((C9 ? C9.v : G9()), [vec, i]);
               $t21 = proc;
               if (typeof $t21 !== 'function') $notProc($t21);
               $t22 = $t21[$RAW];
@@ -69920,7 +69920,7 @@ export const LIBRARIES = {
               while ($t23 instanceof $TailCall) { $stack.room = $d; $t23 = $step($t23); }
               if ($t23 === $UNWIND) { R.reify($proc$r, 4, new $S3(len, i, proc, vec)); return $UNWIND; }
               $t23;
-              $t24 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i))))) ? (i + 1) : $add(i, 1));
+              $t24 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i)))))) ? (i + 1) : $add(i, 1));
               i = $t24;
               continue $loop1;
             } else {
@@ -69932,7 +69932,7 @@ export const LIBRARIES = {
             $loop2: for (;;) {
             $t25 = ((typeof i_2 === 'number' && typeof len === 'number') ? i_2 < len : $lt(i_2, len));
             if ($t25 !== false) {
-              $t26 = Array.isArray(vec) && Number.isInteger(i_2) && i_2 >= 0 && i_2 < vec.length ? (vec[i_2]) : R.callBinding((C9 ? C9.v : G9()), [vec, i_2]);
+              $t26 = Array.isArray(vec) && typeof i_2 === 'number' && (i_2 >>> 0) === i_2 && i_2 < vec.length ? (vec[i_2]) : R.callBinding((C9 ? C9.v : G9()), [vec, i_2]);
               $t28 = $mk$fn27(i_2);
               $t29 = (C12 ? C12.v : G12());
               if (typeof $t29 !== 'function') $notProc($t29);
@@ -69951,7 +69951,7 @@ export const LIBRARIES = {
               while ($t35 instanceof $TailCall) { $stack.room = $d; $t35 = $step($t35); }
               if ($t35 === $UNWIND) { R.reify($proc$r, 6, new $S5(len, i_2, proc, vec, vecs)); return $UNWIND; }
               $t35;
-              $t36 = (((typeof i_2 === 'number' && (i_2 | 0) === i_2) || (typeof i_2 === 'number' && (!Number.isInteger((i_2 + 1)) || (Number.isSafeInteger((i_2 + 1)) && Number.isInteger(i_2))))) ? (i_2 + 1) : $add(i_2, 1));
+              $t36 = ((typeof i_2 === 'number' && (((i_2 | 0) === i_2) || ((!Number.isInteger((i_2 + 1)) || (Number.isSafeInteger((i_2 + 1)) && Number.isInteger(i_2)))))) ? (i_2 + 1) : $add(i_2, 1));
               i_2 = $t36;
               continue $loop2;
             } else {
@@ -69985,7 +69985,7 @@ export const LIBRARIES = {
               case 4:
                 $t23 = $r;
                 $t23;
-                $t24 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i))))) ? (i + 1) : $add(i, 1));
+                $t24 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i)))))) ? (i + 1) : $add(i, 1));
                 i = $t24;
                 $pc = 15; continue;
               case 5:
@@ -70004,7 +70004,7 @@ export const LIBRARIES = {
               case 6:
                 $t35 = $r;
                 $t35;
-                $t36 = (((typeof i_2 === 'number' && (i_2 | 0) === i_2) || (typeof i_2 === 'number' && (!Number.isInteger((i_2 + 1)) || (Number.isSafeInteger((i_2 + 1)) && Number.isInteger(i_2))))) ? (i_2 + 1) : $add(i_2, 1));
+                $t36 = ((typeof i_2 === 'number' && (((i_2 | 0) === i_2) || ((!Number.isInteger((i_2 + 1)) || (Number.isSafeInteger((i_2 + 1)) && Number.isInteger(i_2)))))) ? (i_2 + 1) : $add(i_2, 1));
                 i_2 = $t36;
                 $pc = 18; continue;
               case 7:
@@ -70062,7 +70062,7 @@ export const LIBRARIES = {
                 $t19 = ((typeof i === 'number' && typeof len === 'number') ? i < len : $lt(i, len));
                 if ($t19 !== false) { $pc = 16; continue; } $pc = 17; continue;
               case 16:
-                $t20 = Array.isArray(vec) && Number.isInteger(i) && i >= 0 && i < vec.length ? (vec[i]) : R.callBinding((C9 ? C9.v : G9()), [vec, i]);
+                $t20 = Array.isArray(vec) && typeof i === 'number' && (i >>> 0) === i && i < vec.length ? (vec[i]) : R.callBinding((C9 ? C9.v : G9()), [vec, i]);
                 $t21 = proc;
                 if (typeof $t21 !== 'function') $notProc($t21);
                 $t22 = $t21[$RAW];
@@ -70078,7 +70078,7 @@ export const LIBRARIES = {
                 $t25 = ((typeof i_2 === 'number' && typeof len === 'number') ? i_2 < len : $lt(i_2, len));
                 if ($t25 !== false) { $pc = 19; continue; } $pc = 20; continue;
               case 19:
-                $t26 = Array.isArray(vec) && Number.isInteger(i_2) && i_2 >= 0 && i_2 < vec.length ? (vec[i_2]) : R.callBinding((C9 ? C9.v : G9()), [vec, i_2]);
+                $t26 = Array.isArray(vec) && typeof i_2 === 'number' && (i_2 >>> 0) === i_2 && i_2 < vec.length ? (vec[i_2]) : R.callBinding((C9 ? C9.v : G9()), [vec, i_2]);
                 $t28 = $mk$fn27(i_2);
                 $t29 = (C12 ? C12.v : G12());
                 if (typeof $t29 !== 'function') $notProc($t29);
@@ -70256,7 +70256,7 @@ export const LIBRARIES = {
               $t3 = ((typeof left === 'number' && typeof 0 === 'number') ? left > 0 : $gt(left, 0));
               if ($t3 !== false) {
                 $t4 = l instanceof R.Cons ? (l.cdr) : R.callBinding((C4 ? C4.v : G4()), [l]);
-                $t5 = (((typeof left === 'number' && (left | 0) === left) || (typeof left === 'number' && (!Number.isInteger((left - 1)) || (Number.isSafeInteger((left - 1)) && Number.isInteger(left))))) ? (left - 1) : $sub(left, 1));
+                $t5 = ((typeof left === 'number' && (((left | 0) === left) || ((!Number.isInteger((left - 1)) || (Number.isSafeInteger((left - 1)) && Number.isInteger(left)))))) ? (left - 1) : $sub(left, 1));
                 l = $t4;
                 left = $t5;
                 continue $loop1;
@@ -70334,7 +70334,7 @@ export const LIBRARIES = {
                 if ($t3 !== false) { $pc = 7; continue; } $pc = 8; continue;
               case 7:
                 $t4 = l instanceof R.Cons ? (l.cdr) : R.callBinding((C4 ? C4.v : G4()), [l]);
-                $t5 = (((typeof left === 'number' && (left | 0) === left) || (typeof left === 'number' && (!Number.isInteger((left - 1)) || (Number.isSafeInteger((left - 1)) && Number.isInteger(left))))) ? (left - 1) : $sub(left, 1));
+                $t5 = ((typeof left === 'number' && (((left | 0) === left) || ((!Number.isInteger((left - 1)) || (Number.isSafeInteger((left - 1)) && Number.isInteger(left)))))) ? (left - 1) : $sub(left, 1));
                 l = $t4;
                 left = $t5;
                 $pc = 2; continue;
@@ -70437,7 +70437,7 @@ export const LIBRARIES = {
               $t6 = ((typeof left === 'number' && typeof 0 === 'number') ? left > 0 : $gt(left, 0));
               if ($t6 !== false) {
                 $t7 = l instanceof R.Cons ? (l.cdr) : R.callBinding((C4 ? C4.v : G4()), [l]);
-                $t8 = (((typeof left === 'number' && (left | 0) === left) || (typeof left === 'number' && (!Number.isInteger((left - 1)) || (Number.isSafeInteger((left - 1)) && Number.isInteger(left))))) ? (left - 1) : $sub(left, 1));
+                $t8 = ((typeof left === 'number' && (((left | 0) === left) || ((!Number.isInteger((left - 1)) || (Number.isSafeInteger((left - 1)) && Number.isInteger(left)))))) ? (left - 1) : $sub(left, 1));
                 l = $t7;
                 left = $t8;
                 continue $loop1;
@@ -70536,7 +70536,7 @@ export const LIBRARIES = {
                 if ($t6 !== false) { $pc = 9; continue; } $pc = 10; continue;
               case 9:
                 $t7 = l instanceof R.Cons ? (l.cdr) : R.callBinding((C4 ? C4.v : G4()), [l]);
-                $t8 = (((typeof left === 'number' && (left | 0) === left) || (typeof left === 'number' && (!Number.isInteger((left - 1)) || (Number.isSafeInteger((left - 1)) && Number.isInteger(left))))) ? (left - 1) : $sub(left, 1));
+                $t8 = ((typeof left === 'number' && (((left | 0) === left) || ((!Number.isInteger((left - 1)) || (Number.isSafeInteger((left - 1)) && Number.isInteger(left)))))) ? (left - 1) : $sub(left, 1));
                 l = $t7;
                 left = $t8;
                 $pc = 4; continue;
@@ -70655,7 +70655,7 @@ export const LIBRARIES = {
               $t8 = ((typeof left === 'number' && typeof 0 === 'number') ? left > 0 : $gt(left, 0));
               if ($t8 !== false) {
                 $t9 = l instanceof R.Cons ? (l.cdr) : R.callBinding((C5 ? C5.v : G5()), [l]);
-                $t10 = (((typeof left === 'number' && (left | 0) === left) || (typeof left === 'number' && (!Number.isInteger((left - 1)) || (Number.isSafeInteger((left - 1)) && Number.isInteger(left))))) ? (left - 1) : $sub(left, 1));
+                $t10 = ((typeof left === 'number' && (((left | 0) === left) || ((!Number.isInteger((left - 1)) || (Number.isSafeInteger((left - 1)) && Number.isInteger(left)))))) ? (left - 1) : $sub(left, 1));
                 l = $t9;
                 left = $t10;
                 continue $loop1;
@@ -70763,7 +70763,7 @@ export const LIBRARIES = {
                 if ($t8 !== false) { $pc = 12; continue; } $pc = 13; continue;
               case 12:
                 $t9 = l instanceof R.Cons ? (l.cdr) : R.callBinding((C5 ? C5.v : G5()), [l]);
-                $t10 = (((typeof left === 'number' && (left | 0) === left) || (typeof left === 'number' && (!Number.isInteger((left - 1)) || (Number.isSafeInteger((left - 1)) && Number.isInteger(left))))) ? (left - 1) : $sub(left, 1));
+                $t10 = ((typeof left === 'number' && (((left | 0) === left) || ((!Number.isInteger((left - 1)) || (Number.isSafeInteger((left - 1)) && Number.isInteger(left)))))) ? (left - 1) : $sub(left, 1));
                 l = $t9;
                 left = $t10;
                 $pc = 7; continue;
@@ -70884,7 +70884,7 @@ export const LIBRARIES = {
               $t10 = ((typeof left === 'number' && typeof 0 === 'number') ? left > 0 : $gt(left, 0));
               if ($t10 !== false) {
                 $t11 = l instanceof R.Cons ? (l.cdr) : R.callBinding((C5 ? C5.v : G5()), [l]);
-                $t12 = (((typeof left === 'number' && (left | 0) === left) || (typeof left === 'number' && (!Number.isInteger((left - 1)) || (Number.isSafeInteger((left - 1)) && Number.isInteger(left))))) ? (left - 1) : $sub(left, 1));
+                $t12 = ((typeof left === 'number' && (((left | 0) === left) || ((!Number.isInteger((left - 1)) || (Number.isSafeInteger((left - 1)) && Number.isInteger(left)))))) ? (left - 1) : $sub(left, 1));
                 l = $t11;
                 left = $t12;
                 continue $loop1;
@@ -71005,7 +71005,7 @@ export const LIBRARIES = {
                 if ($t10 !== false) { $pc = 12; continue; } $pc = 13; continue;
               case 12:
                 $t11 = l instanceof R.Cons ? (l.cdr) : R.callBinding((C5 ? C5.v : G5()), [l]);
-                $t12 = (((typeof left === 'number' && (left | 0) === left) || (typeof left === 'number' && (!Number.isInteger((left - 1)) || (Number.isSafeInteger((left - 1)) && Number.isInteger(left))))) ? (left - 1) : $sub(left, 1));
+                $t12 = ((typeof left === 'number' && (((left | 0) === left) || ((!Number.isInteger((left - 1)) || (Number.isSafeInteger((left - 1)) && Number.isInteger(left)))))) ? (left - 1) : $sub(left, 1));
                 l = $t11;
                 left = $t12;
                 $pc = 4; continue;
@@ -71147,7 +71147,7 @@ export const LIBRARIES = {
               $t13 = ((typeof left === 'number' && typeof 0 === 'number') ? left > 0 : $gt(left, 0));
               if ($t13 !== false) {
                 $t14 = l instanceof R.Cons ? (l.cdr) : R.callBinding((C5 ? C5.v : G5()), [l]);
-                $t15 = (((typeof left === 'number' && (left | 0) === left) || (typeof left === 'number' && (!Number.isInteger((left - 1)) || (Number.isSafeInteger((left - 1)) && Number.isInteger(left))))) ? (left - 1) : $sub(left, 1));
+                $t15 = ((typeof left === 'number' && (((left | 0) === left) || ((!Number.isInteger((left - 1)) || (Number.isSafeInteger((left - 1)) && Number.isInteger(left)))))) ? (left - 1) : $sub(left, 1));
                 l = $t14;
                 left = $t15;
                 continue $loop1;
@@ -71289,7 +71289,7 @@ export const LIBRARIES = {
                 if ($t13 !== false) { $pc = 14; continue; } $pc = 15; continue;
               case 14:
                 $t14 = l instanceof R.Cons ? (l.cdr) : R.callBinding((C5 ? C5.v : G5()), [l]);
-                $t15 = (((typeof left === 'number' && (left | 0) === left) || (typeof left === 'number' && (!Number.isInteger((left - 1)) || (Number.isSafeInteger((left - 1)) && Number.isInteger(left))))) ? (left - 1) : $sub(left, 1));
+                $t15 = ((typeof left === 'number' && (((left | 0) === left) || ((!Number.isInteger((left - 1)) || (Number.isSafeInteger((left - 1)) && Number.isInteger(left)))))) ? (left - 1) : $sub(left, 1));
                 l = $t14;
                 left = $t15;
                 $pc = 6; continue;
@@ -71445,7 +71445,7 @@ export const LIBRARIES = {
               $t15 = ((typeof left === 'number' && typeof 0 === 'number') ? left > 0 : $gt(left, 0));
               if ($t15 !== false) {
                 $t16 = l instanceof R.Cons ? (l.cdr) : R.callBinding((C6 ? C6.v : G6()), [l]);
-                $t17 = (((typeof left === 'number' && (left | 0) === left) || (typeof left === 'number' && (!Number.isInteger((left - 1)) || (Number.isSafeInteger((left - 1)) && Number.isInteger(left))))) ? (left - 1) : $sub(left, 1));
+                $t17 = ((typeof left === 'number' && (((left | 0) === left) || ((!Number.isInteger((left - 1)) || (Number.isSafeInteger((left - 1)) && Number.isInteger(left)))))) ? (left - 1) : $sub(left, 1));
                 l = $t16;
                 left = $t17;
                 continue $loop1;
@@ -71596,7 +71596,7 @@ export const LIBRARIES = {
                 if ($t15 !== false) { $pc = 17; continue; } $pc = 18; continue;
               case 17:
                 $t16 = l instanceof R.Cons ? (l.cdr) : R.callBinding((C6 ? C6.v : G6()), [l]);
-                $t17 = (((typeof left === 'number' && (left | 0) === left) || (typeof left === 'number' && (!Number.isInteger((left - 1)) || (Number.isSafeInteger((left - 1)) && Number.isInteger(left))))) ? (left - 1) : $sub(left, 1));
+                $t17 = ((typeof left === 'number' && (((left | 0) === left) || ((!Number.isInteger((left - 1)) || (Number.isSafeInteger((left - 1)) && Number.isInteger(left)))))) ? (left - 1) : $sub(left, 1));
                 l = $t16;
                 left = $t17;
                 $pc = 9; continue;
@@ -71745,7 +71745,7 @@ export const LIBRARIES = {
             return n;
           } else {
             $t9 = l instanceof R.Cons ? (l.cdr) : R.callBinding((C4 ? C4.v : G4()), [l]);
-            $t10 = (((typeof n === 'number' && (n | 0) === n) || (typeof n === 'number' && (!Number.isInteger((n + 1)) || (Number.isSafeInteger((n + 1)) && Number.isInteger(n))))) ? (n + 1) : $add(n, 1));
+            $t10 = ((typeof n === 'number' && (((n | 0) === n) || ((!Number.isInteger((n + 1)) || (Number.isSafeInteger((n + 1)) && Number.isInteger(n)))))) ? (n + 1) : $add(n, 1));
             l = $t9;
             n = $t10;
             continue $loop2;
@@ -71800,7 +71800,7 @@ export const LIBRARIES = {
                 return n;
               case 8:
                 $t9 = l instanceof R.Cons ? (l.cdr) : R.callBinding((C4 ? C4.v : G4()), [l]);
-                $t10 = (((typeof n === 'number' && (n | 0) === n) || (typeof n === 'number' && (!Number.isInteger((n + 1)) || (Number.isSafeInteger((n + 1)) && Number.isInteger(n))))) ? (n + 1) : $add(n, 1));
+                $t10 = ((typeof n === 'number' && (((n | 0) === n) || ((!Number.isInteger((n + 1)) || (Number.isSafeInteger((n + 1)) && Number.isInteger(n)))))) ? (n + 1) : $add(n, 1));
                 l = $t9;
                 n = $t10;
                 $pc = 6; continue;
@@ -71915,7 +71915,7 @@ export const LIBRARIES = {
                 return $t27;
               } else {
                 $t28 = l instanceof R.Cons ? (l.cdr) : R.callBinding((C8 ? C8.v : G8()), [l]);
-                $t29 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((i - 1)) || (Number.isSafeInteger((i - 1)) && Number.isInteger(i))))) ? (i - 1) : $sub(i, 1));
+                $t29 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((i - 1)) || (Number.isSafeInteger((i - 1)) && Number.isInteger(i)))))) ? (i - 1) : $sub(i, 1));
                 l = $t28;
                 i = $t29;
                 continue $loop1;
@@ -72029,7 +72029,7 @@ export const LIBRARIES = {
                 return $t27;
               case 20:
                 $t28 = l instanceof R.Cons ? (l.cdr) : R.callBinding((C8 ? C8.v : G8()), [l]);
-                $t29 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((i - 1)) || (Number.isSafeInteger((i - 1)) && Number.isInteger(i))))) ? (i - 1) : $sub(i, 1));
+                $t29 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((i - 1)) || (Number.isSafeInteger((i - 1)) && Number.isInteger(i)))))) ? (i - 1) : $sub(i, 1));
                 l = $t28;
                 i = $t29;
                 $pc = 14; continue;
@@ -72126,7 +72126,7 @@ export const LIBRARIES = {
                 if ($d > 0 && ($t20 = $t19?.[$RAW] ?? $t19)?.[$PRIM] !== undefined) { $stack.room = $d; return $t20("list-tail: improper list", l); } return $tailCall($t19, ["list-tail: improper list", l]);
               } else {
                 $t21 = l instanceof R.Cons ? (l.cdr) : R.callBinding((C7 ? C7.v : G7()), [l]);
-                $t22 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((i - 1)) || (Number.isSafeInteger((i - 1)) && Number.isInteger(i))))) ? (i - 1) : $sub(i, 1));
+                $t22 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((i - 1)) || (Number.isSafeInteger((i - 1)) && Number.isInteger(i)))))) ? (i - 1) : $sub(i, 1));
                 l = $t21;
                 i = $t22;
                 continue $loop1;
@@ -72217,7 +72217,7 @@ export const LIBRARIES = {
                 return $tailCall($t19, ["list-tail: improper list", l]);
               case 16:
                 $t21 = l instanceof R.Cons ? (l.cdr) : R.callBinding((C7 ? C7.v : G7()), [l]);
-                $t22 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((i - 1)) || (Number.isSafeInteger((i - 1)) && Number.isInteger(i))))) ? (i - 1) : $sub(i, 1));
+                $t22 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((i - 1)) || (Number.isSafeInteger((i - 1)) && Number.isInteger(i)))))) ? (i - 1) : $sub(i, 1));
                 l = $t21;
                 i = $t22;
                 $pc = 10; continue;
@@ -72422,7 +72422,7 @@ export const LIBRARIES = {
           if ($t16 !== false) {
             return lst;
           } else {
-            $t17 = (((typeof n === 'number' && (n | 0) === n) || (typeof n === 'number' && (!Number.isInteger((n - 1)) || (Number.isSafeInteger((n - 1)) && Number.isInteger(n))))) ? (n - 1) : $sub(n, 1));
+            $t17 = ((typeof n === 'number' && (((n | 0) === n) || ((!Number.isInteger((n - 1)) || (Number.isSafeInteger((n - 1)) && Number.isInteger(n)))))) ? (n - 1) : $sub(n, 1));
             $t18 = (new R.Cons(fill, lst));
             n = $t17;
             lst = $t18;
@@ -72509,7 +72509,7 @@ export const LIBRARIES = {
               case 14:
                 return lst;
               case 15:
-                $t17 = (((typeof n === 'number' && (n | 0) === n) || (typeof n === 'number' && (!Number.isInteger((n - 1)) || (Number.isSafeInteger((n - 1)) && Number.isInteger(n))))) ? (n - 1) : $sub(n, 1));
+                $t17 = ((typeof n === 'number' && (((n | 0) === n) || ((!Number.isInteger((n - 1)) || (Number.isSafeInteger((n - 1)) && Number.isInteger(n)))))) ? (n - 1) : $sub(n, 1));
                 $t18 = (new R.Cons(fill, lst));
                 n = $t17;
                 lst = $t18;
@@ -72613,7 +72613,7 @@ export const LIBRARIES = {
               if ($d > 0 && ($t22 = $t21?.[$RAW] ?? $t21)?.[$PRIM] !== undefined) { $stack.room = $d; return $t22(l, obj); } return $tailCall($t21, [l, obj]);
             } else {
               $t23 = l instanceof R.Cons ? (l.cdr) : R.callBinding((C9 ? C9.v : G9()), [l]);
-              $t24 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((i - 1)) || (Number.isSafeInteger((i - 1)) && Number.isInteger(i))))) ? (i - 1) : $sub(i, 1));
+              $t24 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((i - 1)) || (Number.isSafeInteger((i - 1)) && Number.isInteger(i)))))) ? (i - 1) : $sub(i, 1));
               l = $t23;
               i = $t24;
               continue $loop1;
@@ -72704,7 +72704,7 @@ export const LIBRARIES = {
                 return $tailCall($t21, [l, obj]);
               case 16:
                 $t23 = l instanceof R.Cons ? (l.cdr) : R.callBinding((C9 ? C9.v : G9()), [l]);
-                $t24 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((i - 1)) || (Number.isSafeInteger((i - 1)) && Number.isInteger(i))))) ? (i - 1) : $sub(i, 1));
+                $t24 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((i - 1)) || (Number.isSafeInteger((i - 1)) && Number.isInteger(i)))))) ? (i - 1) : $sub(i, 1));
                 l = $t23;
                 i = $t24;
                 $pc = 10; continue;
@@ -75966,7 +75966,7 @@ export const LIBRARIES = {
             $t61 = $t64;
           } else {
             $t65 = (C14 ? C14.v : G14());
-            $t66 = (((typeof end === 'number' && (end | 0) === end && typeof start === 'number' && (start | 0) === start) || (typeof end === 'number' && typeof start === 'number' && (!Number.isInteger((end - start)) || (Number.isSafeInteger((end - start)) && Number.isInteger(end) && Number.isInteger(start))))) ? (end - start) : $sub(end, start));
+            $t66 = ((typeof end === 'number' && typeof start === 'number' && (((end | 0) === end && (start | 0) === start) || ((!Number.isInteger((end - start)) || (Number.isSafeInteger((end - start)) && Number.isInteger(end) && Number.isInteger(start)))))) ? (end - start) : $sub(end, start));
             $t67 = $t65;
             if (typeof $t67 !== 'function') $notProc($t67);
             $t68 = $t67[$RAW];
@@ -76266,7 +76266,7 @@ export const LIBRARIES = {
                 $pc = 11; continue;
               case 52:
                 $t65 = (C14 ? C14.v : G14());
-                $t66 = (((typeof end === 'number' && (end | 0) === end && typeof start === 'number' && (start | 0) === start) || (typeof end === 'number' && typeof start === 'number' && (!Number.isInteger((end - start)) || (Number.isSafeInteger((end - start)) && Number.isInteger(end) && Number.isInteger(start))))) ? (end - start) : $sub(end, start));
+                $t66 = ((typeof end === 'number' && typeof start === 'number' && (((end | 0) === end && (start | 0) === start) || ((!Number.isInteger((end - start)) || (Number.isSafeInteger((end - start)) && Number.isInteger(end) && Number.isInteger(start)))))) ? (end - start) : $sub(end, start));
                 $t67 = $t65;
                 if (typeof $t67 !== 'function') $notProc($t67);
                 $t68 = $t67[$RAW];
@@ -78670,7 +78670,7 @@ export const LIBRARIES = {
                     $t4 = x_2 instanceof R.Cons ? (x_2.cdr) : R.callBinding((C2 ? C2.v : G2()), [x_2]);
                     $t5 = (C3 ? C3.v : G3());
                     $t6 = x_2 instanceof R.Cons ? (x_2.car) : R.callBinding((C4 ? C4.v : G4()), [x_2]);
-                    $t7 = (((typeof k_2 === 'number' && (k_2 | 0) === k_2) || (typeof k_2 === 'number' && (!Number.isInteger((k_2 - 1)) || (Number.isSafeInteger((k_2 - 1)) && Number.isInteger(k_2))))) ? (k_2 - 1) : $sub(k_2, 1));
+                    $t7 = ((typeof k_2 === 'number' && (((k_2 | 0) === k_2) || ((!Number.isInteger((k_2 - 1)) || (Number.isSafeInteger((k_2 - 1)) && Number.isInteger(k_2)))))) ? (k_2 - 1) : $sub(k_2, 1));
                     $t8 = $t5;
                     if (typeof $t8 !== 'function') $notProc($t8);
                     $t9 = $t8[$RAW];
@@ -78695,7 +78695,7 @@ export const LIBRARIES = {
                 } else {
                   $t16 = (Array.isArray(x));
                   if ($t16 !== false) {
-                    $t17 = (((typeof k === 'number' && (k | 0) === k) || (typeof k === 'number' && (!Number.isInteger((k - 1)) || (Number.isSafeInteger((k - 1)) && Number.isInteger(k))))) ? (k - 1) : $sub(k, 1));
+                    $t17 = ((typeof k === 'number' && (((k | 0) === k) || ((!Number.isInteger((k - 1)) || (Number.isSafeInteger((k - 1)) && Number.isInteger(k)))))) ? (k - 1) : $sub(k, 1));
                     i = 0;
                     k_3 = $t17;
                     $loop2: for (;;) {
@@ -78711,9 +78711,9 @@ export const LIBRARIES = {
                     if ($t19 !== false) {
                       return k_3;
                     } else {
-                      $t22 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i))))) ? (i + 1) : $add(i, 1));
+                      $t22 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i)))))) ? (i + 1) : $add(i, 1));
                       $t23 = (C3 ? C3.v : G3());
-                      $t24 = Array.isArray(x) && Number.isInteger(i) && i >= 0 && i < x.length ? (x[i]) : R.callBinding((C11 ? C11.v : G11()), [x, i]);
+                      $t24 = Array.isArray(x) && typeof i === 'number' && (i >>> 0) === i && i < x.length ? (x[i]) : R.callBinding((C11 ? C11.v : G11()), [x, i]);
                       $t25 = $t23;
                       if (typeof $t25 !== 'function') $notProc($t25);
                       $t26 = $t25[$RAW];
@@ -78742,7 +78742,7 @@ export const LIBRARIES = {
                       $t33 = $t32 === undefined ? ($t31[$PRIM] ? $t31(x) : $foreign($t31, [x])) : $t32(x);
                       while ($t33 instanceof $TailCall) { $stack.room = $d; $t33 = $step($t33); }
                       if ($t33 === $UNWIND) { R.reify($proc$r, 4, new $S3(k)); return $UNWIND; }
-                      $t34 = (((typeof k === 'number' && (k | 0) === k) || (typeof k === 'number' && (!Number.isInteger((k - 1)) || (Number.isSafeInteger((k - 1)) && Number.isInteger(k))))) ? (k - 1) : $sub(k, 1));
+                      $t34 = ((typeof k === 'number' && (((k | 0) === k) || ((!Number.isInteger((k - 1)) || (Number.isSafeInteger((k - 1)) && Number.isInteger(k)))))) ? (k - 1) : $sub(k, 1));
                       fields = $t33;
                       k_4 = $t34;
                       $loop3: for (;;) {
@@ -78805,7 +78805,7 @@ export const LIBRARIES = {
                 if ($t30 !== false) { $pc = 25; continue; } $pc = 26; continue;
               case 4:
                 $t33 = $r;
-                $t34 = (((typeof k === 'number' && (k | 0) === k) || (typeof k === 'number' && (!Number.isInteger((k - 1)) || (Number.isSafeInteger((k - 1)) && Number.isInteger(k))))) ? (k - 1) : $sub(k, 1));
+                $t34 = ((typeof k === 'number' && (((k | 0) === k) || ((!Number.isInteger((k - 1)) || (Number.isSafeInteger((k - 1)) && Number.isInteger(k)))))) ? (k - 1) : $sub(k, 1));
                 fields = $t33;
                 k_4 = $t34;
                 $pc = 27; continue;
@@ -78838,7 +78838,7 @@ export const LIBRARIES = {
                 $t4 = x_2 instanceof R.Cons ? (x_2.cdr) : R.callBinding((C2 ? C2.v : G2()), [x_2]);
                 $t5 = (C3 ? C3.v : G3());
                 $t6 = x_2 instanceof R.Cons ? (x_2.car) : R.callBinding((C4 ? C4.v : G4()), [x_2]);
-                $t7 = (((typeof k_2 === 'number' && (k_2 | 0) === k_2) || (typeof k_2 === 'number' && (!Number.isInteger((k_2 - 1)) || (Number.isSafeInteger((k_2 - 1)) && Number.isInteger(k_2))))) ? (k_2 - 1) : $sub(k_2, 1));
+                $t7 = ((typeof k_2 === 'number' && (((k_2 | 0) === k_2) || ((!Number.isInteger((k_2 - 1)) || (Number.isSafeInteger((k_2 - 1)) && Number.isInteger(k_2)))))) ? (k_2 - 1) : $sub(k_2, 1));
                 $t8 = $t5;
                 if (typeof $t8 !== 'function') $notProc($t8);
                 $t9 = $t8[$RAW];
@@ -78858,7 +78858,7 @@ export const LIBRARIES = {
                 $t16 = (Array.isArray(x));
                 if ($t16 !== false) { $pc = 17; continue; } $pc = 18; continue;
               case 17:
-                $t17 = (((typeof k === 'number' && (k | 0) === k) || (typeof k === 'number' && (!Number.isInteger((k - 1)) || (Number.isSafeInteger((k - 1)) && Number.isInteger(k))))) ? (k - 1) : $sub(k, 1));
+                $t17 = ((typeof k === 'number' && (((k | 0) === k) || ((!Number.isInteger((k - 1)) || (Number.isSafeInteger((k - 1)) && Number.isInteger(k)))))) ? (k - 1) : $sub(k, 1));
                 i = 0;
                 k_3 = $t17;
                 $pc = 19; continue;
@@ -78889,9 +78889,9 @@ export const LIBRARIES = {
               case 23:
                 return k_3;
               case 24:
-                $t22 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i))))) ? (i + 1) : $add(i, 1));
+                $t22 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i)))))) ? (i + 1) : $add(i, 1));
                 $t23 = (C3 ? C3.v : G3());
-                $t24 = Array.isArray(x) && Number.isInteger(i) && i >= 0 && i < x.length ? (x[i]) : R.callBinding((C11 ? C11.v : G11()), [x, i]);
+                $t24 = Array.isArray(x) && typeof i === 'number' && (i >>> 0) === i && i < x.length ? (x[i]) : R.callBinding((C11 ? C11.v : G11()), [x, i]);
                 $t25 = $t23;
                 if (typeof $t25 !== 'function') $notProc($t25);
                 $t26 = $t25[$RAW];
@@ -79349,7 +79349,7 @@ export const LIBRARIES = {
                 $t13 = $r;
                 $t13;
                 $t14 = pair instanceof R.Cons ? (pair.cdr) : R.callBinding((C9 ? C9.v : G9()), [pair]);
-                $t15 = (((typeof count === 'number' && (count | 0) === count) || (typeof count === 'number' && (!Number.isInteger((count + 1)) || (Number.isSafeInteger((count + 1)) && Number.isInteger(count))))) ? (count + 1) : $add(count, 1));
+                $t15 = ((typeof count === 'number' && (((count | 0) === count) || ((!Number.isInteger((count + 1)) || (Number.isSafeInteger((count + 1)) && Number.isInteger(count)))))) ? (count + 1) : $add(count, 1));
                 pair = $t14;
                 count = $t15;
                 $pc = 6; continue;
@@ -79363,7 +79363,7 @@ export const LIBRARIES = {
                 $t22 = $r;
                 $t22;
                 $t23 = pair_2 instanceof R.Cons ? (pair_2.cdr) : R.callBinding((C9 ? C9.v : G9()), [pair_2]);
-                $t24 = (((typeof count_2 === 'number' && (count_2 | 0) === count_2) || (typeof count_2 === 'number' && (!Number.isInteger((count_2 - 1)) || (Number.isSafeInteger((count_2 - 1)) && Number.isInteger(count_2))))) ? (count_2 - 1) : $sub(count_2, 1));
+                $t24 = ((typeof count_2 === 'number' && (((count_2 | 0) === count_2) || ((!Number.isInteger((count_2 - 1)) || (Number.isSafeInteger((count_2 - 1)) && Number.isInteger(count_2)))))) ? (count_2 - 1) : $sub(count_2, 1));
                 pair_2 = $t23;
                 count_2 = $t24;
                 $pc = 12; continue;
@@ -79466,7 +79466,7 @@ export const LIBRARIES = {
               if ($t13 === $UNWIND) { R.reify($fn8$r, 3, new $S4(pair, count, first, state, visit)); return $UNWIND; }
               $t13;
               $t14 = pair instanceof R.Cons ? (pair.cdr) : R.callBinding((C9 ? C9.v : G9()), [pair]);
-              $t15 = (((typeof count === 'number' && (count | 0) === count) || (typeof count === 'number' && (!Number.isInteger((count + 1)) || (Number.isSafeInteger((count + 1)) && Number.isInteger(count))))) ? (count + 1) : $add(count, 1));
+              $t15 = ((typeof count === 'number' && (((count | 0) === count) || ((!Number.isInteger((count + 1)) || (Number.isSafeInteger((count + 1)) && Number.isInteger(count)))))) ? (count + 1) : $add(count, 1));
               pair = $t14;
               count = $t15;
               continue $loop1;
@@ -79493,7 +79493,7 @@ export const LIBRARIES = {
                 if ($t22 === $UNWIND) { R.reify($fn8$r, 5, new $S6(pair_2, count_2, state)); return $UNWIND; }
                 $t22;
                 $t23 = pair_2 instanceof R.Cons ? (pair_2.cdr) : R.callBinding((C9 ? C9.v : G9()), [pair_2]);
-                $t24 = (((typeof count_2 === 'number' && (count_2 | 0) === count_2) || (typeof count_2 === 'number' && (!Number.isInteger((count_2 - 1)) || (Number.isSafeInteger((count_2 - 1)) && Number.isInteger(count_2))))) ? (count_2 - 1) : $sub(count_2, 1));
+                $t24 = ((typeof count_2 === 'number' && (((count_2 | 0) === count_2) || ((!Number.isInteger((count_2 - 1)) || (Number.isSafeInteger((count_2 - 1)) && Number.isInteger(count_2)))))) ? (count_2 - 1) : $sub(count_2, 1));
                 pair_2 = $t23;
                 count_2 = $t24;
                 continue $loop2;
@@ -80215,7 +80215,7 @@ export const LIBRARIES = {
               case 10:
                 $t52 = $r;
                 $t52;
-                $t53 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i))))) ? (i + 1) : $add(i, 1));
+                $t53 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i)))))) ? (i + 1) : $add(i, 1));
                 i = $t53;
                 $pc = 33; continue;
               case 11:
@@ -80419,7 +80419,7 @@ export const LIBRARIES = {
               case 38:
                 $t44;
                 $t48 = emit[0];
-                $t49 = Array.isArray(x) && Number.isInteger(i) && i >= 0 && i < x.length ? (x[i]) : R.callBinding((C18 ? C18.v : G18()), [x, i]);
+                $t49 = Array.isArray(x) && typeof i === 'number' && (i >>> 0) === i && i < x.length ? (x[i]) : R.callBinding((C18 ? C18.v : G18()), [x, i]);
                 $t50 = $t48;
                 if (typeof $t50 !== 'function') $notProc($t50);
                 $t51 = $t50[$RAW];
@@ -80592,7 +80592,7 @@ export const LIBRARIES = {
                   }
                   $t44;
                   $t48 = emit[0];
-                  $t49 = Array.isArray(x) && Number.isInteger(i) && i >= 0 && i < x.length ? (x[i]) : R.callBinding((C18 ? C18.v : G18()), [x, i]);
+                  $t49 = Array.isArray(x) && typeof i === 'number' && (i >>> 0) === i && i < x.length ? (x[i]) : R.callBinding((C18 ? C18.v : G18()), [x, i]);
                   $t50 = $t48;
                   if (typeof $t50 !== 'function') $notProc($t50);
                   $t51 = $t50[$RAW];
@@ -80601,7 +80601,7 @@ export const LIBRARIES = {
                   while ($t52 instanceof $TailCall) { $stack.room = $d; $t52 = $step($t52); }
                   if ($t52 === $UNWIND) { R.reify($fn10$r, 10, new $S13(i, x, put, emit)); return $UNWIND; }
                   $t52;
-                  $t53 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i))))) ? (i + 1) : $add(i, 1));
+                  $t53 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i)))))) ? (i + 1) : $add(i, 1));
                   i = $t53;
                   continue $loop2;
                 } else {
@@ -81608,7 +81608,7 @@ export const LIBRARIES = {
             while ($t26 instanceof $TailCall) { $stack.room = $d; $t26 = $step($t26); }
             if ($t26 === $UNWIND) { R.reify($proc$r, 7, new $S3(n, i, s, port)); return $UNWIND; }
             $t26;
-            $t27 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i))))) ? (i + 1) : $add(i, 1));
+            $t27 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i)))))) ? (i + 1) : $add(i, 1));
             start = $t27;
             continue $loop1;
           } else {
@@ -81686,7 +81686,7 @@ export const LIBRARIES = {
               case 7:
                 $t26 = $r;
                 $t26;
-                $t27 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i))))) ? (i + 1) : $add(i, 1));
+                $t27 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i)))))) ? (i + 1) : $add(i, 1));
                 start = $t27;
                 $pc = 9; continue;
               case 8:
@@ -82076,12 +82076,12 @@ export const LIBRARIES = {
           } else {
             $t13 = ((typeof c === 'number' && typeof 46 === 'number') ? c === 46 : $numEq(c, 46));
             if ($t13 !== false) {
-              $t15 = (((typeof start === 'number' && (start | 0) === start) || (typeof start === 'number' && (!Number.isInteger((start + 1)) || (Number.isSafeInteger((start + 1)) && Number.isInteger(start))))) ? (start + 1) : $add(start, 1));
+              $t15 = ((typeof start === 'number' && (((start | 0) === start) || ((!Number.isInteger((start + 1)) || (Number.isSafeInteger((start + 1)) && Number.isInteger(start)))))) ? (start + 1) : $add(start, 1));
               $t16 = ((typeof $t15 === 'number' && typeof n === 'number') ? $t15 < n : $lt($t15, n));
               if ($t16 !== false) {
                 $t18 = (C4 ? C4.v : G4());
                 $t19 = (C3 ? C3.v : G3());
-                $t20 = (((typeof start === 'number' && (start | 0) === start) || (typeof start === 'number' && (!Number.isInteger((start + 1)) || (Number.isSafeInteger((start + 1)) && Number.isInteger(start))))) ? (start + 1) : $add(start, 1));
+                $t20 = ((typeof start === 'number' && (((start | 0) === start) || ((!Number.isInteger((start + 1)) || (Number.isSafeInteger((start + 1)) && Number.isInteger(start)))))) ? (start + 1) : $add(start, 1));
                 $t21 = $t19;
                 if (typeof $t21 !== 'function') $notProc($t21);
                 $t22 = $t21[$RAW];
@@ -82133,7 +82133,7 @@ export const LIBRARIES = {
               if (x_4 !== false) {
                 return x_4;
               } else {
-                $t35 = (((typeof n === 'number' && (n | 0) === n && typeof start === 'number' && (start | 0) === start) || (typeof n === 'number' && typeof start === 'number' && (!Number.isInteger((n - start)) || (Number.isSafeInteger((n - start)) && Number.isInteger(n) && Number.isInteger(start))))) ? (n - start) : $sub(n, start));
+                $t35 = ((typeof n === 'number' && typeof start === 'number' && (((n | 0) === n && (start | 0) === start) || ((!Number.isInteger((n - start)) || (Number.isSafeInteger((n - start)) && Number.isInteger(n) && Number.isInteger(start)))))) ? (n - start) : $sub(n, start));
                 $t36 = ((typeof $t35 === 'number' && typeof 5 === 'number') ? $t35 >= 5 : $ge($t35, 5));
                 if ($t36 !== false) {
                   $t37 = ((typeof c === 'number' && typeof 105 === 'number') ? c === 105 : $numEq(c, 105));
@@ -82161,7 +82161,7 @@ export const LIBRARIES = {
                   if ($t38 !== false) {
                     $t44 = (C8 ? C8.v : G8());
                     $t45 = (C9 ? C9.v : G9());
-                    $t46 = (((typeof start === 'number' && (start | 0) === start) || (typeof start === 'number' && (!Number.isInteger((start + 5)) || (Number.isSafeInteger((start + 5)) && Number.isInteger(start))))) ? (start + 5) : $add(start, 5));
+                    $t46 = ((typeof start === 'number' && (((start | 0) === start) || ((!Number.isInteger((start + 5)) || (Number.isSafeInteger((start + 5)) && Number.isInteger(start)))))) ? (start + 5) : $add(start, 5));
                     $t47 = $t45;
                     if (typeof $t47 !== 'function') $notProc($t47);
                     $t48 = $t47[$RAW];
@@ -82311,7 +82311,7 @@ export const LIBRARIES = {
                 $t13 = ((typeof c === 'number' && typeof 46 === 'number') ? c === 46 : $numEq(c, 46));
                 if ($t13 !== false) { $pc = 19; continue; } $pc = 20; continue;
               case 19:
-                $t15 = (((typeof start === 'number' && (start | 0) === start) || (typeof start === 'number' && (!Number.isInteger((start + 1)) || (Number.isSafeInteger((start + 1)) && Number.isInteger(start))))) ? (start + 1) : $add(start, 1));
+                $t15 = ((typeof start === 'number' && (((start | 0) === start) || ((!Number.isInteger((start + 1)) || (Number.isSafeInteger((start + 1)) && Number.isInteger(start)))))) ? (start + 1) : $add(start, 1));
                 $t16 = ((typeof $t15 === 'number' && typeof n === 'number') ? $t15 < n : $lt($t15, n));
                 if ($t16 !== false) { $pc = 22; continue; } $pc = 23; continue;
               case 20:
@@ -82323,7 +82323,7 @@ export const LIBRARIES = {
               case 22:
                 $t18 = (C4 ? C4.v : G4());
                 $t19 = (C3 ? C3.v : G3());
-                $t20 = (((typeof start === 'number' && (start | 0) === start) || (typeof start === 'number' && (!Number.isInteger((start + 1)) || (Number.isSafeInteger((start + 1)) && Number.isInteger(start))))) ? (start + 1) : $add(start, 1));
+                $t20 = ((typeof start === 'number' && (((start | 0) === start) || ((!Number.isInteger((start + 1)) || (Number.isSafeInteger((start + 1)) && Number.isInteger(start)))))) ? (start + 1) : $add(start, 1));
                 $t21 = $t19;
                 if (typeof $t21 !== 'function') $notProc($t21);
                 $t22 = $t21[$RAW];
@@ -82376,7 +82376,7 @@ export const LIBRARIES = {
               case 36:
                 return x_4;
               case 37:
-                $t35 = (((typeof n === 'number' && (n | 0) === n && typeof start === 'number' && (start | 0) === start) || (typeof n === 'number' && typeof start === 'number' && (!Number.isInteger((n - start)) || (Number.isSafeInteger((n - start)) && Number.isInteger(n) && Number.isInteger(start))))) ? (n - start) : $sub(n, start));
+                $t35 = ((typeof n === 'number' && typeof start === 'number' && (((n | 0) === n && (start | 0) === start) || ((!Number.isInteger((n - start)) || (Number.isSafeInteger((n - start)) && Number.isInteger(n) && Number.isInteger(start)))))) ? (n - start) : $sub(n, start));
                 $t36 = ((typeof $t35 === 'number' && typeof 5 === 'number') ? $t35 >= 5 : $ge($t35, 5));
                 if ($t36 !== false) { $pc = 38; continue; } $pc = 39; continue;
               case 38:
@@ -82417,7 +82417,7 @@ export const LIBRARIES = {
               case 49:
                 $t44 = (C8 ? C8.v : G8());
                 $t45 = (C9 ? C9.v : G9());
-                $t46 = (((typeof start === 'number' && (start | 0) === start) || (typeof start === 'number' && (!Number.isInteger((start + 5)) || (Number.isSafeInteger((start + 5)) && Number.isInteger(start))))) ? (start + 5) : $add(start, 5));
+                $t46 = ((typeof start === 'number' && (((start | 0) === start) || ((!Number.isInteger((start + 5)) || (Number.isSafeInteger((start + 5)) && Number.isInteger(start)))))) ? (start + 5) : $add(start, 5));
                 $t47 = $t45;
                 if (typeof $t47 !== 'function') $notProc($t47);
                 $t48 = $t47[$RAW];
@@ -82826,7 +82826,7 @@ export const LIBRARIES = {
             while ($t23 instanceof $TailCall) { $stack.room = $d; $t23 = $step($t23); }
             if ($t23 === $UNWIND) { R.reify($proc$r, 6, new $S1(i, bv, port)); return $UNWIND; }
             $t23;
-            $t24 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i))))) ? (i + 1) : $add(i, 1));
+            $t24 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i)))))) ? (i + 1) : $add(i, 1));
             i = $t24;
             continue $loop1;
           } else {
@@ -82891,7 +82891,7 @@ export const LIBRARIES = {
               case 6:
                 $t23 = $r;
                 $t23;
-                $t24 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i))))) ? (i + 1) : $add(i, 1));
+                $t24 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i)))))) ? (i + 1) : $add(i, 1));
                 i = $t24;
                 $pc = 8; continue;
               case 7:
@@ -84707,7 +84707,7 @@ export const LIBRARIES = {
           while ($t5 instanceof $TailCall) { $stack.room = $d; $t5 = $step($t5); }
           if ($t5 === $UNWIND) { R.reify($proc$r, 2, new $S0(n, init)); return $UNWIND; }
           $t5;
-          $t6 = (((typeof n === 'number' && (n | 0) === n) || (typeof n === 'number' && (!Number.isInteger((n - 1)) || (Number.isSafeInteger((n - 1)) && Number.isInteger(n))))) ? (n - 1) : $sub(n, 1));
+          $t6 = ((typeof n === 'number' && (((n | 0) === n) || ((!Number.isInteger((n - 1)) || (Number.isSafeInteger((n - 1)) && Number.isInteger(n)))))) ? (n - 1) : $sub(n, 1));
           i = $t6;
           acc = null;
           $loop1: for (;;) {
@@ -84715,7 +84715,7 @@ export const LIBRARIES = {
           if ($t7 !== false) {
             return acc;
           } else {
-            $t8 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((i - 1)) || (Number.isSafeInteger((i - 1)) && Number.isInteger(i))))) ? (i - 1) : $sub(i, 1));
+            $t8 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((i - 1)) || (Number.isSafeInteger((i - 1)) && Number.isInteger(i)))))) ? (i - 1) : $sub(i, 1));
             $t9 = init;
             if (typeof $t9 !== 'function') $notProc($t9);
             $t10 = $t9[$RAW];
@@ -84760,7 +84760,7 @@ export const LIBRARIES = {
               case 2:
                 $t5 = $r;
                 $t5;
-                $t6 = (((typeof n === 'number' && (n | 0) === n) || (typeof n === 'number' && (!Number.isInteger((n - 1)) || (Number.isSafeInteger((n - 1)) && Number.isInteger(n))))) ? (n - 1) : $sub(n, 1));
+                $t6 = ((typeof n === 'number' && (((n | 0) === n) || ((!Number.isInteger((n - 1)) || (Number.isSafeInteger((n - 1)) && Number.isInteger(n)))))) ? (n - 1) : $sub(n, 1));
                 i = $t6;
                 acc = null;
                 $pc = 4; continue;
@@ -84776,7 +84776,7 @@ export const LIBRARIES = {
               case 5:
                 return acc;
               case 6:
-                $t8 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((i - 1)) || (Number.isSafeInteger((i - 1)) && Number.isInteger(i))))) ? (i - 1) : $sub(i, 1));
+                $t8 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((i - 1)) || (Number.isSafeInteger((i - 1)) && Number.isInteger(i)))))) ? (i - 1) : $sub(i, 1));
                 $t9 = init;
                 if (typeof $t9 !== 'function') $notProc($t9);
                 $t10 = $t9[$RAW];
@@ -84947,7 +84947,7 @@ export const LIBRARIES = {
             $t10 = 1;
           }
           step = $t10;
-          $t14 = (((typeof count === 'number' && (count | 0) === count) || (typeof count === 'number' && (!Number.isInteger((count - 1)) || (Number.isSafeInteger((count - 1)) && Number.isInteger(count))))) ? (count - 1) : $sub(count, 1));
+          $t14 = ((typeof count === 'number' && (((count | 0) === count) || ((!Number.isInteger((count - 1)) || (Number.isSafeInteger((count - 1)) && Number.isInteger(count)))))) ? (count - 1) : $sub(count, 1));
           i = $t14;
           acc = null;
           $loop1: for (;;) {
@@ -84955,9 +84955,9 @@ export const LIBRARIES = {
           if ($t15 !== false) {
             return acc;
           } else {
-            $t16 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((i - 1)) || (Number.isSafeInteger((i - 1)) && Number.isInteger(i))))) ? (i - 1) : $sub(i, 1));
+            $t16 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((i - 1)) || (Number.isSafeInteger((i - 1)) && Number.isInteger(i)))))) ? (i - 1) : $sub(i, 1));
             $t17 = ((typeof i === 'number' && typeof step === 'number' && (!Number.isInteger((i * step)) || (Number.isSafeInteger((i * step)) && (i * step) !== 0 && Number.isInteger(i) && Number.isInteger(step)))) ? (i * step) : $mul(i, step));
-            $t18 = (((typeof start === 'number' && (start | 0) === start && typeof $t17 === 'number' && ($t17 | 0) === $t17) || (typeof start === 'number' && typeof $t17 === 'number' && (!Number.isInteger((start + $t17)) || (Number.isSafeInteger((start + $t17)) && Number.isInteger(start) && Number.isInteger($t17))))) ? (start + $t17) : $add(start, $t17));
+            $t18 = ((typeof start === 'number' && typeof $t17 === 'number' && (((start | 0) === start && ($t17 | 0) === $t17) || ((!Number.isInteger((start + $t17)) || (Number.isSafeInteger((start + $t17)) && Number.isInteger(start) && Number.isInteger($t17)))))) ? (start + $t17) : $add(start, $t17));
             $t19 = (new R.Cons($t18, acc));
             i = $t16;
             acc = $t19;
@@ -85025,7 +85025,7 @@ export const LIBRARIES = {
                 $pc = 11; continue;
               case 11:
                 step = $t10;
-                $t14 = (((typeof count === 'number' && (count | 0) === count) || (typeof count === 'number' && (!Number.isInteger((count - 1)) || (Number.isSafeInteger((count - 1)) && Number.isInteger(count))))) ? (count - 1) : $sub(count, 1));
+                $t14 = ((typeof count === 'number' && (((count | 0) === count) || ((!Number.isInteger((count - 1)) || (Number.isSafeInteger((count - 1)) && Number.isInteger(count)))))) ? (count - 1) : $sub(count, 1));
                 i = $t14;
                 acc = null;
                 $pc = 12; continue;
@@ -85035,9 +85035,9 @@ export const LIBRARIES = {
               case 13:
                 return acc;
               case 14:
-                $t16 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((i - 1)) || (Number.isSafeInteger((i - 1)) && Number.isInteger(i))))) ? (i - 1) : $sub(i, 1));
+                $t16 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((i - 1)) || (Number.isSafeInteger((i - 1)) && Number.isInteger(i)))))) ? (i - 1) : $sub(i, 1));
                 $t17 = ((typeof i === 'number' && typeof step === 'number' && (!Number.isInteger((i * step)) || (Number.isSafeInteger((i * step)) && (i * step) !== 0 && Number.isInteger(i) && Number.isInteger(step)))) ? (i * step) : $mul(i, step));
-                $t18 = (((typeof start === 'number' && (start | 0) === start && typeof $t17 === 'number' && ($t17 | 0) === $t17) || (typeof start === 'number' && typeof $t17 === 'number' && (!Number.isInteger((start + $t17)) || (Number.isSafeInteger((start + $t17)) && Number.isInteger(start) && Number.isInteger($t17))))) ? (start + $t17) : $add(start, $t17));
+                $t18 = ((typeof start === 'number' && typeof $t17 === 'number' && (((start | 0) === start && ($t17 | 0) === $t17) || ((!Number.isInteger((start + $t17)) || (Number.isSafeInteger((start + $t17)) && Number.isInteger(start) && Number.isInteger($t17)))))) ? (start + $t17) : $add(start, $t17));
                 $t19 = (new R.Cons($t18, acc));
                 i = $t16;
                 acc = $t19;
@@ -86043,7 +86043,7 @@ export const LIBRARIES = {
             $t6 = (l_2 instanceof R.Cons);
             if ($t6 !== false) {
               $t7 = l_2 instanceof R.Cons ? (l_2.cdr) : R.callBinding((C4 ? C4.v : G4()), [l_2]);
-              $t8 = (((typeof k_2 === 'number' && (k_2 | 0) === k_2) || (typeof k_2 === 'number' && (!Number.isInteger((k_2 - 1)) || (Number.isSafeInteger((k_2 - 1)) && Number.isInteger(k_2))))) ? (k_2 - 1) : $sub(k_2, 1));
+              $t8 = ((typeof k_2 === 'number' && (((k_2 | 0) === k_2) || ((!Number.isInteger((k_2 - 1)) || (Number.isSafeInteger((k_2 - 1)) && Number.isInteger(k_2)))))) ? (k_2 - 1) : $sub(k_2, 1));
               $t9 = l_2 instanceof R.Cons ? (l_2.car) : R.callBinding((C7 ? C7.v : G7()), [l_2]);
               $t10 = (new R.Cons($t9, acc));
               l_2 = $t7;
@@ -86090,7 +86090,7 @@ export const LIBRARIES = {
                 if ($t6 !== false) { $pc = 5; continue; } $pc = 6; continue;
               case 5:
                 $t7 = l_2 instanceof R.Cons ? (l_2.cdr) : R.callBinding((C4 ? C4.v : G4()), [l_2]);
-                $t8 = (((typeof k_2 === 'number' && (k_2 | 0) === k_2) || (typeof k_2 === 'number' && (!Number.isInteger((k_2 - 1)) || (Number.isSafeInteger((k_2 - 1)) && Number.isInteger(k_2))))) ? (k_2 - 1) : $sub(k_2, 1));
+                $t8 = ((typeof k_2 === 'number' && (((k_2 | 0) === k_2) || ((!Number.isInteger((k_2 - 1)) || (Number.isSafeInteger((k_2 - 1)) && Number.isInteger(k_2)))))) ? (k_2 - 1) : $sub(k_2, 1));
                 $t9 = l_2 instanceof R.Cons ? (l_2.car) : R.callBinding((C7 ? C7.v : G7()), [l_2]);
                 $t10 = (new R.Cons($t9, acc));
                 l_2 = $t7;
@@ -86151,7 +86151,7 @@ export const LIBRARIES = {
             $t4 = (l_2 instanceof R.Cons);
             if ($t4 !== false) {
               $t5 = l_2 instanceof R.Cons ? (l_2.cdr) : R.callBinding((C3 ? C3.v : G3()), [l_2]);
-              $t6 = (((typeof k_2 === 'number' && (k_2 | 0) === k_2) || (typeof k_2 === 'number' && (!Number.isInteger((k_2 - 1)) || (Number.isSafeInteger((k_2 - 1)) && Number.isInteger(k_2))))) ? (k_2 - 1) : $sub(k_2, 1));
+              $t6 = ((typeof k_2 === 'number' && (((k_2 | 0) === k_2) || ((!Number.isInteger((k_2 - 1)) || (Number.isSafeInteger((k_2 - 1)) && Number.isInteger(k_2)))))) ? (k_2 - 1) : $sub(k_2, 1));
               l_2 = $t5;
               k_2 = $t6;
               continue $loop1;
@@ -86193,7 +86193,7 @@ export const LIBRARIES = {
                 if ($t4 !== false) { $pc = 5; continue; } $pc = 6; continue;
               case 5:
                 $t5 = l_2 instanceof R.Cons ? (l_2.cdr) : R.callBinding((C3 ? C3.v : G3()), [l_2]);
-                $t6 = (((typeof k_2 === 'number' && (k_2 | 0) === k_2) || (typeof k_2 === 'number' && (!Number.isInteger((k_2 - 1)) || (Number.isSafeInteger((k_2 - 1)) && Number.isInteger(k_2))))) ? (k_2 - 1) : $sub(k_2, 1));
+                $t6 = ((typeof k_2 === 'number' && (((k_2 | 0) === k_2) || ((!Number.isInteger((k_2 - 1)) || (Number.isSafeInteger((k_2 - 1)) && Number.isInteger(k_2)))))) ? (k_2 - 1) : $sub(k_2, 1));
                 l_2 = $t5;
                 k_2 = $t6;
                 $pc = 2; continue;
@@ -86780,7 +86780,7 @@ export const LIBRARIES = {
           } else {
             $t2 = fast instanceof R.Cons ? (fast.cdr) : R.callBinding((C2 ? C2.v : G2()), [fast]);
             fast_2 = $t2;
-            $t3 = (((typeof n === 'number' && (n | 0) === n) || (typeof n === 'number' && (!Number.isInteger((n + 1)) || (Number.isSafeInteger((n + 1)) && Number.isInteger(n))))) ? (n + 1) : $add(n, 1));
+            $t3 = ((typeof n === 'number' && (((n | 0) === n) || ((!Number.isInteger((n + 1)) || (Number.isSafeInteger((n + 1)) && Number.isInteger(n)))))) ? (n + 1) : $add(n, 1));
             n_2 = $t3;
             $t4 = (fast_2 instanceof R.Cons);
             $t5 = ($t4 === false);
@@ -86791,7 +86791,7 @@ export const LIBRARIES = {
               fast_3 = $t6;
               $t7 = slow instanceof R.Cons ? (slow.cdr) : R.callBinding((C2 ? C2.v : G2()), [slow]);
               slow_2 = $t7;
-              $t8 = (((typeof n_2 === 'number' && (n_2 | 0) === n_2) || (typeof n_2 === 'number' && (!Number.isInteger((n_2 + 1)) || (Number.isSafeInteger((n_2 + 1)) && Number.isInteger(n_2))))) ? (n_2 + 1) : $add(n_2, 1));
+              $t8 = ((typeof n_2 === 'number' && (((n_2 | 0) === n_2) || ((!Number.isInteger((n_2 + 1)) || (Number.isSafeInteger((n_2 + 1)) && Number.isInteger(n_2)))))) ? (n_2 + 1) : $add(n_2, 1));
               n_3 = $t8;
               $t9 = (fast_3 === slow_2);
               if ($t9 !== false) {
@@ -86827,7 +86827,7 @@ export const LIBRARIES = {
               case 3:
                 $t2 = fast instanceof R.Cons ? (fast.cdr) : R.callBinding((C2 ? C2.v : G2()), [fast]);
                 fast_2 = $t2;
-                $t3 = (((typeof n === 'number' && (n | 0) === n) || (typeof n === 'number' && (!Number.isInteger((n + 1)) || (Number.isSafeInteger((n + 1)) && Number.isInteger(n))))) ? (n + 1) : $add(n, 1));
+                $t3 = ((typeof n === 'number' && (((n | 0) === n) || ((!Number.isInteger((n + 1)) || (Number.isSafeInteger((n + 1)) && Number.isInteger(n)))))) ? (n + 1) : $add(n, 1));
                 n_2 = $t3;
                 $t4 = (fast_2 instanceof R.Cons);
                 $t5 = ($t4 === false);
@@ -86839,7 +86839,7 @@ export const LIBRARIES = {
                 fast_3 = $t6;
                 $t7 = slow instanceof R.Cons ? (slow.cdr) : R.callBinding((C2 ? C2.v : G2()), [slow]);
                 slow_2 = $t7;
-                $t8 = (((typeof n_2 === 'number' && (n_2 | 0) === n_2) || (typeof n_2 === 'number' && (!Number.isInteger((n_2 + 1)) || (Number.isSafeInteger((n_2 + 1)) && Number.isInteger(n_2))))) ? (n_2 + 1) : $add(n_2, 1));
+                $t8 = ((typeof n_2 === 'number' && (((n_2 | 0) === n_2) || ((!Number.isInteger((n_2 + 1)) || (Number.isSafeInteger((n_2 + 1)) && Number.isInteger(n_2)))))) ? (n_2 + 1) : $add(n_2, 1));
                 n_3 = $t8;
                 $t9 = (fast_3 === slow_2);
                 if ($t9 !== false) { $pc = 6; continue; } $pc = 7; continue;
@@ -87629,7 +87629,7 @@ export const LIBRARIES = {
                 $t9 = $r;
                 if ($t9 !== false) { $pc = 4; continue; } $pc = 5; continue;
               case 4:
-                $t10 = (((typeof n === 'number' && (n | 0) === n) || (typeof n === 'number' && (!Number.isInteger((n + 1)) || (Number.isSafeInteger((n + 1)) && Number.isInteger(n))))) ? (n + 1) : $add(n, 1));
+                $t10 = ((typeof n === 'number' && (((n | 0) === n) || ((!Number.isInteger((n + 1)) || (Number.isSafeInteger((n + 1)) && Number.isInteger(n)))))) ? (n + 1) : $add(n, 1));
                 return $t10;
               case 5:
                 return n;
@@ -87666,7 +87666,7 @@ export const LIBRARIES = {
             while ($t9 instanceof $TailCall) { $stack.room = $d; $t9 = $step($t9); }
             if ($t9 === $UNWIND) { R.reify($fn3$r, 3, new $S2(n)); return $UNWIND; }
             if ($t9 !== false) {
-              $t10 = (((typeof n === 'number' && (n | 0) === n) || (typeof n === 'number' && (!Number.isInteger((n + 1)) || (Number.isSafeInteger((n + 1)) && Number.isInteger(n))))) ? (n + 1) : $add(n, 1));
+              $t10 = ((typeof n === 'number' && (((n | 0) === n) || ((!Number.isInteger((n + 1)) || (Number.isSafeInteger((n + 1)) && Number.isInteger(n)))))) ? (n + 1) : $add(n, 1));
               return $t10;
             } else {
               return n;
@@ -90919,7 +90919,7 @@ export const LIBRARIES = {
               $t12 = $t11 === undefined ? ($t10[$PRIM] ? $t10(ls) : $foreign($t10, [ls])) : $t11(ls);
               while ($t12 instanceof $TailCall) { $stack.room = $d; $t12 = $step($t12); }
               if ($t12 === $UNWIND) { R.reify($proc$r, 4, new $S2(i, pred)); return $UNWIND; }
-              $t13 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i))))) ? (i + 1) : $add(i, 1));
+              $t13 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i)))))) ? (i + 1) : $add(i, 1));
               ls = $t12;
               i = $t13;
               continue $loop1;
@@ -90960,7 +90960,7 @@ export const LIBRARIES = {
                 if ($t9 !== false) { $pc = 8; continue; } $pc = 9; continue;
               case 4:
                 $t12 = $r;
-                $t13 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i))))) ? (i + 1) : $add(i, 1));
+                $t13 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i)))))) ? (i + 1) : $add(i, 1));
                 ls = $t12;
                 i = $t13;
                 $pc = 5; continue;
@@ -94766,7 +94766,7 @@ export const LIBRARIES = {
               $t31 = (C8 ? C8.v : G8());
               $t32 = (C10 ? C10.v : G10());
               $t33 = $t32?.[$READS] === "count" && ht instanceof $t32[$RTYPE] ? (($t34 = ht["count"]), typeof $t34 === 'number' ? R.storedToScheme(ht, "count", $t34) : $t34) : R.callBinding($t32, [ht]);
-              $t35 = (((typeof $t33 === 'number' && ($t33 | 0) === $t33) || (typeof $t33 === 'number' && (!Number.isInteger(($t33 + 1)) || (Number.isSafeInteger(($t33 + 1)) && Number.isInteger($t33))))) ? ($t33 + 1) : $add($t33, 1));
+              $t35 = ((typeof $t33 === 'number' && ((($t33 | 0) === $t33) || ((!Number.isInteger(($t33 + 1)) || (Number.isSafeInteger(($t33 + 1)) && Number.isInteger($t33)))))) ? ($t33 + 1) : $add($t33, 1));
               $t36 = $t31?.[$WRITES] === "count" && ht instanceof $t31[$RTYPE] ? (ht["count"] = $t35, (typeof $t35 === 'number' || $t35 instanceof R.Flonum) && R.noteSchemeStore(ht, "count", $t35), undefined) : R.callBinding($t31, [ht, $t35]);
               return $t36;
             } else {
@@ -94833,7 +94833,7 @@ export const LIBRARIES = {
                 $t31 = (C8 ? C8.v : G8());
                 $t32 = (C10 ? C10.v : G10());
                 $t33 = $t32?.[$READS] === "count" && ht instanceof $t32[$RTYPE] ? (($t34 = ht["count"]), typeof $t34 === 'number' ? R.storedToScheme(ht, "count", $t34) : $t34) : R.callBinding($t32, [ht]);
-                $t35 = (((typeof $t33 === 'number' && ($t33 | 0) === $t33) || (typeof $t33 === 'number' && (!Number.isInteger(($t33 + 1)) || (Number.isSafeInteger(($t33 + 1)) && Number.isInteger($t33))))) ? ($t33 + 1) : $add($t33, 1));
+                $t35 = ((typeof $t33 === 'number' && ((($t33 | 0) === $t33) || ((!Number.isInteger(($t33 + 1)) || (Number.isSafeInteger(($t33 + 1)) && Number.isInteger($t33)))))) ? ($t33 + 1) : $add($t33, 1));
                 $t36 = $t31?.[$WRITES] === "count" && ht instanceof $t31[$RTYPE] ? (ht["count"] = $t35, (typeof $t35 === 'number' || $t35 instanceof R.Flonum) && R.noteSchemeStore(ht, "count", $t35), undefined) : R.callBinding($t31, [ht, $t35]);
                 return $t36;
               case 4:
@@ -95051,7 +95051,7 @@ export const LIBRARIES = {
                 $t44 = (C10 ? C10.v : G10());
                 $t45 = (C12 ? C12.v : G12());
                 $t46 = $t45?.[$READS] === "count" && ht instanceof $t45[$RTYPE] ? (($t47 = ht["count"]), typeof $t47 === 'number' ? R.storedToScheme(ht, "count", $t47) : $t47) : R.callBinding($t45, [ht]);
-                $t48 = (((typeof $t46 === 'number' && ($t46 | 0) === $t46) || (typeof $t46 === 'number' && (!Number.isInteger(($t46 - 1)) || (Number.isSafeInteger(($t46 - 1)) && Number.isInteger($t46))))) ? ($t46 - 1) : $sub($t46, 1));
+                $t48 = ((typeof $t46 === 'number' && ((($t46 | 0) === $t46) || ((!Number.isInteger(($t46 - 1)) || (Number.isSafeInteger(($t46 - 1)) && Number.isInteger($t46)))))) ? ($t46 - 1) : $sub($t46, 1));
                 $t49 = $t44?.[$WRITES] === "count" && ht instanceof $t44[$RTYPE] ? (ht["count"] = $t48, (typeof $t48 === 'number' || $t48 instanceof R.Flonum) && R.noteSchemeStore(ht, "count", $t48), undefined) : R.callBinding($t44, [ht, $t48]);
                 $t49;
                 return true;
@@ -95203,7 +95203,7 @@ export const LIBRARIES = {
                 $t44 = (C10 ? C10.v : G10());
                 $t45 = (C12 ? C12.v : G12());
                 $t46 = $t45?.[$READS] === "count" && ht instanceof $t45[$RTYPE] ? (($t47 = ht["count"]), typeof $t47 === 'number' ? R.storedToScheme(ht, "count", $t47) : $t47) : R.callBinding($t45, [ht]);
-                $t48 = (((typeof $t46 === 'number' && ($t46 | 0) === $t46) || (typeof $t46 === 'number' && (!Number.isInteger(($t46 - 1)) || (Number.isSafeInteger(($t46 - 1)) && Number.isInteger($t46))))) ? ($t46 - 1) : $sub($t46, 1));
+                $t48 = ((typeof $t46 === 'number' && ((($t46 | 0) === $t46) || ((!Number.isInteger(($t46 - 1)) || (Number.isSafeInteger(($t46 - 1)) && Number.isInteger($t46)))))) ? ($t46 - 1) : $sub($t46, 1));
                 $t49 = $t44?.[$WRITES] === "count" && ht instanceof $t44[$RTYPE] ? (ht["count"] = $t48, (typeof $t48 === 'number' || $t48 instanceof R.Flonum) && R.noteSchemeStore(ht, "count", $t48), undefined) : R.callBinding($t44, [ht, $t48]);
                 $t49;
                 return true;
@@ -97711,7 +97711,7 @@ export const LIBRARIES = {
             while ($t9 instanceof $TailCall) { $stack.room = $d; $t9 = $step($t9); }
             if ($t9 === $UNWIND) { R.reify($proc$r, 2, new $S1(n, $t4, ht)); return $UNWIND; }
             if ($t9 !== false) {
-              $t11 = (((typeof n === 'number' && (n | 0) === n) || (typeof n === 'number' && (!Number.isInteger((n + 1)) || (Number.isSafeInteger((n + 1)) && Number.isInteger(n))))) ? (n + 1) : $add(n, 1));
+              $t11 = ((typeof n === 'number' && (((n | 0) === n) || ((!Number.isInteger((n + 1)) || (Number.isSafeInteger((n + 1)) && Number.isInteger(n)))))) ? (n + 1) : $add(n, 1));
               $t10 = $t11;
             } else {
               $t10 = n;
@@ -97765,7 +97765,7 @@ export const LIBRARIES = {
                 $r = $t9;
                 $pc = 2; continue;
               case 6:
-                $t11 = (((typeof n === 'number' && (n | 0) === n) || (typeof n === 'number' && (!Number.isInteger((n + 1)) || (Number.isSafeInteger((n + 1)) && Number.isInteger(n))))) ? (n + 1) : $add(n, 1));
+                $t11 = ((typeof n === 'number' && (((n | 0) === n) || ((!Number.isInteger((n + 1)) || (Number.isSafeInteger((n + 1)) && Number.isInteger(n)))))) ? (n + 1) : $add(n, 1));
                 $t10 = $t11;
                 $pc = 8; continue;
               case 7:
@@ -99542,7 +99542,7 @@ export const LIBRARIES = {
             while ($t16 instanceof $TailCall) { $stack.room = $d; $t16 = $step($t16); }
             if ($t16 === $UNWIND) { R.reify($proc$r, 5, new $S4(n, $t7, pred)); return $UNWIND; }
             if ($t16 !== false) {
-              $t18 = (((typeof n === 'number' && (n | 0) === n) || (typeof n === 'number' && (!Number.isInteger((n + 1)) || (Number.isSafeInteger((n + 1)) && Number.isInteger(n))))) ? (n + 1) : $add(n, 1));
+              $t18 = ((typeof n === 'number' && (((n | 0) === n) || ((!Number.isInteger((n + 1)) || (Number.isSafeInteger((n + 1)) && Number.isInteger(n)))))) ? (n + 1) : $add(n, 1));
               $t17 = $t18;
             } else {
               $t17 = n;
@@ -99627,7 +99627,7 @@ export const LIBRARIES = {
                 $r = $t10;
                 $pc = 3; continue;
               case 9:
-                $t18 = (((typeof n === 'number' && (n | 0) === n) || (typeof n === 'number' && (!Number.isInteger((n + 1)) || (Number.isSafeInteger((n + 1)) && Number.isInteger(n))))) ? (n + 1) : $add(n, 1));
+                $t18 = ((typeof n === 'number' && (((n | 0) === n) || ((!Number.isInteger((n + 1)) || (Number.isSafeInteger((n + 1)) && Number.isInteger(n)))))) ? (n + 1) : $add(n, 1));
                 $t17 = $t18;
                 $pc = 11; continue;
               case 10:
@@ -103174,7 +103174,7 @@ export const LIBRARIES = {
           let $t0, $t1, $t2, $t3;
           if (arguments.length !== 2) R.wrongArity("combine", 2, false, arguments.length);
           $t0 = ((typeof h === 'number' && (!Number.isInteger((h * 31)) || (Number.isSafeInteger((h * 31)) && (h * 31) !== 0 && Number.isInteger(h)))) ? (h * 31) : $mul(h, 31));
-          $t1 = (((typeof $t0 === 'number' && ($t0 | 0) === $t0 && typeof x === 'number' && (x | 0) === x) || (typeof $t0 === 'number' && typeof x === 'number' && (!Number.isInteger(($t0 + x)) || (Number.isSafeInteger(($t0 + x)) && Number.isInteger($t0) && Number.isInteger(x))))) ? ($t0 + x) : $add($t0, x));
+          $t1 = ((typeof $t0 === 'number' && typeof x === 'number' && ((($t0 | 0) === $t0 && (x | 0) === x) || ((!Number.isInteger(($t0 + x)) || (Number.isSafeInteger(($t0 + x)) && Number.isInteger($t0) && Number.isInteger(x)))))) ? ($t0 + x) : $add($t0, x));
           $t2 = (C3 ? C3.v : G3());
           $t3 = typeof $t1 === 'number' && typeof $t2 === 'number' && Number.isInteger($t1) && Number.isInteger($t2) && $t2 !== 0 ? ((($t1 % $t2) * $t2 < 0 ? $t1 % $t2 + $t2 : $t1 % $t2 + 0)) : R.callBinding((C0 ? C0.v : G0()), [$t1, $t2]);
           return $t3;
@@ -103185,7 +103185,7 @@ export const LIBRARIES = {
           for (;;) switch ($pc) {
               case 0:
                 $t0 = ((typeof h === 'number' && (!Number.isInteger((h * 31)) || (Number.isSafeInteger((h * 31)) && (h * 31) !== 0 && Number.isInteger(h)))) ? (h * 31) : $mul(h, 31));
-                $t1 = (((typeof $t0 === 'number' && ($t0 | 0) === $t0 && typeof x === 'number' && (x | 0) === x) || (typeof $t0 === 'number' && typeof x === 'number' && (!Number.isInteger(($t0 + x)) || (Number.isSafeInteger(($t0 + x)) && Number.isInteger($t0) && Number.isInteger(x))))) ? ($t0 + x) : $add($t0, x));
+                $t1 = ((typeof $t0 === 'number' && typeof x === 'number' && ((($t0 | 0) === $t0 && (x | 0) === x) || ((!Number.isInteger(($t0 + x)) || (Number.isSafeInteger(($t0 + x)) && Number.isInteger($t0) && Number.isInteger(x)))))) ? ($t0 + x) : $add($t0, x));
                 $t2 = (C3 ? C3.v : G3());
                 $t3 = typeof $t1 === 'number' && typeof $t2 === 'number' && Number.isInteger($t1) && Number.isInteger($t2) && $t2 !== 0 ? ((($t1 % $t2) * $t2 < 0 ? $t1 % $t2 + $t2 : $t1 % $t2 + 0)) : R.callBinding((C0 ? C0.v : G0()), [$t1, $t2]);
                 return $t3;
@@ -103418,7 +103418,7 @@ export const LIBRARIES = {
           if ($t0 !== false) {
             return h;
           } else {
-            $t1 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i))))) ? (i + 1) : $add(i, 1));
+            $t1 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i)))))) ? (i + 1) : $add(i, 1));
             $t2 = (C2 ? C2.v : G2());
             $t3 = ref;
             if (typeof $t3 !== 'function') $notProc($t3);
@@ -103489,7 +103489,7 @@ export const LIBRARIES = {
               case 5:
                 return h;
               case 6:
-                $t1 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i))))) ? (i + 1) : $add(i, 1));
+                $t1 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i)))))) ? (i + 1) : $add(i, 1));
                 $t2 = (C2 ? C2.v : G2());
                 $t3 = ref;
                 if (typeof $t3 !== 'function') $notProc($t3);
@@ -103577,7 +103577,7 @@ export const LIBRARIES = {
           const $fn40 = { "anonymous": function (i) {
             let $t0;
             if (arguments.length !== 1) R.wrongArity("anonymous", 1, false, arguments.length);
-            $t0 = Array.isArray(obj) && Number.isInteger(i) && i >= 0 && i < obj.length ? (obj[i]) : R.callBinding((C19 ? C19.v : G19()), [obj, i]);
+            $t0 = Array.isArray(obj) && typeof i === 'number' && (i >>> 0) === i && i < obj.length ? (obj[i]) : R.callBinding((C19 ? C19.v : G19()), [obj, i]);
             return $t0;
           } }["anonymous"];
           $fn40[$RAW] = $fn40; $fn40[$PRIM] = $fn40$i;
@@ -105217,7 +105217,7 @@ export const LIBRARIES = {
                 $r = $t9;
                 $pc = 3; continue;
               case 10:
-                $t13 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i))))) ? (i + 1) : $add(i, 1));
+                $t13 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i)))))) ? (i + 1) : $add(i, 1));
                 i = $t13;
                 $pc = 7; continue;
               case 11:
@@ -105269,7 +105269,7 @@ export const LIBRARIES = {
                 while ($t12 instanceof $TailCall) { $stack.room = $d; $t12 = $step($t12); }
                 if ($t12 === $UNWIND) { R.reify($fn10$r, 4, new $S2(n, i, x, element_test, ref)); return $UNWIND; }
                 if ($t12 !== false) {
-                  $t13 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i))))) ? (i + 1) : $add(i, 1));
+                  $t13 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i)))))) ? (i + 1) : $add(i, 1));
                   i = $t13;
                   continue $loop1;
                 } else {
@@ -105363,7 +105363,7 @@ export const LIBRARIES = {
                 $r = $t10;
                 $pc = 3; continue;
               case 11:
-                $t17 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i))))) ? (i + 1) : $add(i, 1));
+                $t17 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i)))))) ? (i + 1) : $add(i, 1));
                 i = $t17;
                 $pc = 8; continue;
               case 12:
@@ -105423,7 +105423,7 @@ export const LIBRARIES = {
                 while ($t16 instanceof $TailCall) { $stack.room = $d; $t16 = $step($t16); }
                 if ($t16 === $UNWIND) { R.reify($fn12$r, 5, new $S5(n, i, a, b, element_eq_p, ref)); return $UNWIND; }
                 if ($t16 !== false) {
-                  $t17 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i))))) ? (i + 1) : $add(i, 1));
+                  $t17 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i)))))) ? (i + 1) : $add(i, 1));
                   i = $t17;
                   continue $loop1;
                 } else {
@@ -105537,7 +105537,7 @@ export const LIBRARIES = {
                 $r = $t11;
                 $pc = 3; continue;
               case 15:
-                $t18 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i))))) ? (i + 1) : $add(i, 1));
+                $t18 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i)))))) ? (i + 1) : $add(i, 1));
                 i = $t18;
                 $pc = 12; continue;
               case 16:
@@ -105611,7 +105611,7 @@ export const LIBRARIES = {
                   while ($t17 instanceof $TailCall) { $stack.room = $d; $t17 = $step($t17); }
                   if ($t17 === $UNWIND) { R.reify($fn14$r, 5, new $S9(na, i, a, b, element_eq_p, ref, element_lt_p)); return $UNWIND; }
                   if ($t17 !== false) {
-                    $t18 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i))))) ? (i + 1) : $add(i, 1));
+                    $t18 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i)))))) ? (i + 1) : $add(i, 1));
                     i = $t18;
                     continue $loop1;
                   } else {
@@ -106041,7 +106041,7 @@ export const LIBRARIES = {
                                 return rank;
                               } else {
                                 $t19 = cs instanceof R.Cons ? (cs.cdr) : R.callBinding((C11 ? C11.v : G11()), [cs]);
-                                $t20 = (((typeof rank === 'number' && (rank | 0) === rank) || (typeof rank === 'number' && (!Number.isInteger((rank + 1)) || (Number.isSafeInteger((rank + 1)) && Number.isInteger(rank))))) ? (rank + 1) : $add(rank, 1));
+                                $t20 = ((typeof rank === 'number' && (((rank | 0) === rank) || ((!Number.isInteger((rank + 1)) || (Number.isSafeInteger((rank + 1)) && Number.isInteger(rank)))))) ? (rank + 1) : $add(rank, 1));
                                 cs = $t19;
                                 rank = $t20;
                                 continue $loop1;
@@ -106156,7 +106156,7 @@ export const LIBRARIES = {
                 return rank;
               case 26:
                 $t19 = cs instanceof R.Cons ? (cs.cdr) : R.callBinding((C11 ? C11.v : G11()), [cs]);
-                $t20 = (((typeof rank === 'number' && (rank | 0) === rank) || (typeof rank === 'number' && (!Number.isInteger((rank + 1)) || (Number.isSafeInteger((rank + 1)) && Number.isInteger(rank))))) ? (rank + 1) : $add(rank, 1));
+                $t20 = ((typeof rank === 'number' && (((rank | 0) === rank) || ((!Number.isInteger((rank + 1)) || (Number.isSafeInteger((rank + 1)) && Number.isInteger(rank)))))) ? (rank + 1) : $add(rank, 1));
                 cs = $t19;
                 rank = $t20;
                 $pc = 22; continue;
@@ -106421,7 +106421,7 @@ export const LIBRARIES = {
                 c = $t17;
                 $t18 = ((typeof c === 'number' && typeof 0 === 'number') ? c === 0 : $numEq(c, 0));
                 if ($t18 !== false) {
-                  $t19 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i))))) ? (i + 1) : $add(i, 1));
+                  $t19 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i)))))) ? (i + 1) : $add(i, 1));
                   i = $t19;
                   continue $loop1;
                 } else {
@@ -106517,7 +106517,7 @@ export const LIBRARIES = {
                 $r = $t11;
                 $pc = 3; continue;
               case 13:
-                $t19 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i))))) ? (i + 1) : $add(i, 1));
+                $t19 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i)))))) ? (i + 1) : $add(i, 1));
                 i = $t19;
                 $pc = 10; continue;
               case 14:
@@ -108331,9 +108331,9 @@ export const LIBRARIES = {
                 $pc = 2; continue;
               case 1:
                 $t3 = $r;
-                $t4 = Array.isArray(vec) && Number.isInteger(i) && i >= 0 && i < vec.length ? ((vec[i] = $t3, null)) : R.callBinding((C7 ? C7.v : G7()), [vec, i, $t3]);
+                $t4 = Array.isArray(vec) && typeof i === 'number' && (i >>> 0) === i && i < vec.length ? ((vec[i] = $t3, null)) : R.callBinding((C7 ? C7.v : G7()), [vec, i, $t3]);
                 $t4;
-                $t5 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i))))) ? (i + 1) : $add(i, 1));
+                $t5 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i)))))) ? (i + 1) : $add(i, 1));
                 i = $t5;
                 $pc = 2; continue;
               case 2:
@@ -108371,9 +108371,9 @@ export const LIBRARIES = {
               $t3 = $t2 === undefined ? ($t1[$PRIM] ? $t1(i) : $foreign($t1, [i])) : $t2(i);
               while ($t3 instanceof $TailCall) { $stack.room = $d; $t3 = $step($t3); }
               if ($t3 === $UNWIND) { R.reify($fn35$r, 1, new $S0(i, e, vec, f)); return $UNWIND; }
-              $t4 = Array.isArray(vec) && Number.isInteger(i) && i >= 0 && i < vec.length ? ((vec[i] = $t3, null)) : R.callBinding((C7 ? C7.v : G7()), [vec, i, $t3]);
+              $t4 = Array.isArray(vec) && typeof i === 'number' && (i >>> 0) === i && i < vec.length ? ((vec[i] = $t3, null)) : R.callBinding((C7 ? C7.v : G7()), [vec, i, $t3]);
               $t4;
-              $t5 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i))))) ? (i + 1) : $add(i, 1));
+              $t5 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i)))))) ? (i + 1) : $add(i, 1));
               i = $t5;
               continue $loop1;
             } else {
@@ -108414,9 +108414,9 @@ export const LIBRARIES = {
             let $t0, $t1, $t2, $t3;
             if (arguments.length !== 2) R.wrongArity("anonymous", 2, false, arguments.length);
             const $d = $stack.room - 14;
-            $t0 = Array.isArray(vec) && Number.isInteger(i) && i >= 0 && i < vec.length ? ((vec[i] = elt, null)) : R.callBinding((C7 ? C7.v : G7()), [vec, i, elt]);
+            $t0 = Array.isArray(vec) && typeof i === 'number' && (i >>> 0) === i && i < vec.length ? ((vec[i] = elt, null)) : R.callBinding((C7 ? C7.v : G7()), [vec, i, elt]);
             $t0;
-            $t1 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i))))) ? (i + 1) : $add(i, 1));
+            $t1 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i)))))) ? (i + 1) : $add(i, 1));
             $t2 = loop;
             if ($d > 0 && ($t3 = $t2?.[$RAW] ?? $t2)?.[$PRIM] !== undefined) { $stack.room = $d; return $t3($t1, next_seed); } return $tailCall($t2, [$t1, next_seed]);
           } }["anonymous"];
@@ -108640,9 +108640,9 @@ export const LIBRARIES = {
             if (arguments.length < 1) R.wrongArity("anonymous", 1, true, arguments.length);
             const $d = $stack.room - 14 - next_seeds$raw.length;
             let next_seeds;
-            $t0 = Array.isArray(vec) && Number.isInteger(i) && i >= 0 && i < vec.length ? ((vec[i] = elt, null)) : R.callBinding((C7 ? C7.v : G7()), [vec, i, elt]);
+            $t0 = Array.isArray(vec) && typeof i === 'number' && (i >>> 0) === i && i < vec.length ? ((vec[i] = elt, null)) : R.callBinding((C7 ? C7.v : G7()), [vec, i, elt]);
             $t0;
-            $t1 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i))))) ? (i + 1) : $add(i, 1));
+            $t1 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i)))))) ? (i + 1) : $add(i, 1));
             $t2 = loop;
             if ($d > 0 && ($t3 = $t2?.[$RAW] ?? $t2)?.[$PRIM] !== undefined) { $stack.room = $d; return $t3($t1, (next_seeds ??= R.listFrom(next_seeds$raw))); } return $tailCall($t2, [$t1, (next_seeds ??= R.listFrom(next_seeds$raw))]);
           } }["anonymous"];
@@ -109222,14 +109222,14 @@ export const LIBRARIES = {
           const $d = $stack.room - 18;
           for (;;) switch ($pc) {
               case 0:
-                $t0 = (((typeof e === 'number' && (e | 0) === e) || (typeof e === 'number' && (!Number.isInteger((e - 1)) || (Number.isSafeInteger((e - 1)) && Number.isInteger(e))))) ? (e - 1) : $sub(e, 1));
+                $t0 = ((typeof e === 'number' && (((e | 0) === e) || ((!Number.isInteger((e - 1)) || (Number.isSafeInteger((e - 1)) && Number.isInteger(e)))))) ? (e - 1) : $sub(e, 1));
                 i = $t0;
                 $pc = 2; continue;
               case 1:
                 $t4 = $r;
-                $t5 = Array.isArray(vec) && Number.isInteger(i) && i >= 0 && i < vec.length ? ((vec[i] = $t4, null)) : R.callBinding((C7 ? C7.v : G7()), [vec, i, $t4]);
+                $t5 = Array.isArray(vec) && typeof i === 'number' && (i >>> 0) === i && i < vec.length ? ((vec[i] = $t4, null)) : R.callBinding((C7 ? C7.v : G7()), [vec, i, $t4]);
                 $t5;
-                $t6 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((i - 1)) || (Number.isSafeInteger((i - 1)) && Number.isInteger(i))))) ? (i - 1) : $sub(i, 1));
+                $t6 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((i - 1)) || (Number.isSafeInteger((i - 1)) && Number.isInteger(i)))))) ? (i - 1) : $sub(i, 1));
                 i = $t6;
                 $pc = 2; continue;
               case 2:
@@ -109256,7 +109256,7 @@ export const LIBRARIES = {
             if (arguments.length !== 2) R.wrongArity("anonymous", 2, false, arguments.length);
             const $d = $stack.room - 18;
             if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn35, [s, e]);
-            $t0 = (((typeof e === 'number' && (e | 0) === e) || (typeof e === 'number' && (!Number.isInteger((e - 1)) || (Number.isSafeInteger((e - 1)) && Number.isInteger(e))))) ? (e - 1) : $sub(e, 1));
+            $t0 = ((typeof e === 'number' && (((e | 0) === e) || ((!Number.isInteger((e - 1)) || (Number.isSafeInteger((e - 1)) && Number.isInteger(e)))))) ? (e - 1) : $sub(e, 1));
             i = $t0;
             $loop1: for (;;) {
             $t1 = ((typeof i === 'number' && typeof s === 'number') ? i >= s : $ge(i, s));
@@ -109268,9 +109268,9 @@ export const LIBRARIES = {
               $t4 = $t3 === undefined ? ($t2[$PRIM] ? $t2(i) : $foreign($t2, [i])) : $t3(i);
               while ($t4 instanceof $TailCall) { $stack.room = $d; $t4 = $step($t4); }
               if ($t4 === $UNWIND) { R.reify($fn35$r, 1, new $S0(i, s, vec, f)); return $UNWIND; }
-              $t5 = Array.isArray(vec) && Number.isInteger(i) && i >= 0 && i < vec.length ? ((vec[i] = $t4, null)) : R.callBinding((C7 ? C7.v : G7()), [vec, i, $t4]);
+              $t5 = Array.isArray(vec) && typeof i === 'number' && (i >>> 0) === i && i < vec.length ? ((vec[i] = $t4, null)) : R.callBinding((C7 ? C7.v : G7()), [vec, i, $t4]);
               $t5;
-              $t6 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((i - 1)) || (Number.isSafeInteger((i - 1)) && Number.isInteger(i))))) ? (i - 1) : $sub(i, 1));
+              $t6 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((i - 1)) || (Number.isSafeInteger((i - 1)) && Number.isInteger(i)))))) ? (i - 1) : $sub(i, 1));
               i = $t6;
               continue $loop1;
             } else {
@@ -109311,9 +109311,9 @@ export const LIBRARIES = {
             let $t0, $t1, $t2, $t3;
             if (arguments.length !== 2) R.wrongArity("anonymous", 2, false, arguments.length);
             const $d = $stack.room - 14;
-            $t0 = Array.isArray(vec) && Number.isInteger(i) && i >= 0 && i < vec.length ? ((vec[i] = elt, null)) : R.callBinding((C7 ? C7.v : G7()), [vec, i, elt]);
+            $t0 = Array.isArray(vec) && typeof i === 'number' && (i >>> 0) === i && i < vec.length ? ((vec[i] = elt, null)) : R.callBinding((C7 ? C7.v : G7()), [vec, i, elt]);
             $t0;
-            $t1 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((i - 1)) || (Number.isSafeInteger((i - 1)) && Number.isInteger(i))))) ? (i - 1) : $sub(i, 1));
+            $t1 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((i - 1)) || (Number.isSafeInteger((i - 1)) && Number.isInteger(i)))))) ? (i - 1) : $sub(i, 1));
             $t2 = loop;
             if ($d > 0 && ($t3 = $t2?.[$RAW] ?? $t2)?.[$PRIM] !== undefined) { $stack.room = $d; return $t3($t1, next_seed); } return $tailCall($t2, [$t1, next_seed]);
           } }["anonymous"];
@@ -109410,7 +109410,7 @@ export const LIBRARIES = {
             const $d = $stack.room - 15;
             $t1 = $mk$fn53_6_0(s, f, vec);
             loop = $t1;
-            $t2 = (((typeof e === 'number' && (e | 0) === e) || (typeof e === 'number' && (!Number.isInteger((e - 1)) || (Number.isSafeInteger((e - 1)) && Number.isInteger(e))))) ? (e - 1) : $sub(e, 1));
+            $t2 = ((typeof e === 'number' && (((e | 0) === e) || ((!Number.isInteger((e - 1)) || (Number.isSafeInteger((e - 1)) && Number.isInteger(e)))))) ? (e - 1) : $sub(e, 1));
             $t3 = loop;
             if ($d > 0 && ($t4 = $t3?.[$RAW] ?? $t3)?.[$PRIM] !== undefined) { $stack.room = $d; return $t4($t2, seed); } return $tailCall($t3, [$t2, seed]);
           } }["anonymous"];
@@ -109538,9 +109538,9 @@ export const LIBRARIES = {
             if (arguments.length < 1) R.wrongArity("anonymous", 1, true, arguments.length);
             const $d = $stack.room - 14 - next_seeds$raw.length;
             let next_seeds;
-            $t0 = Array.isArray(vec) && Number.isInteger(i) && i >= 0 && i < vec.length ? ((vec[i] = elt, null)) : R.callBinding((C7 ? C7.v : G7()), [vec, i, elt]);
+            $t0 = Array.isArray(vec) && typeof i === 'number' && (i >>> 0) === i && i < vec.length ? ((vec[i] = elt, null)) : R.callBinding((C7 ? C7.v : G7()), [vec, i, elt]);
             $t0;
-            $t1 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((i - 1)) || (Number.isSafeInteger((i - 1)) && Number.isInteger(i))))) ? (i - 1) : $sub(i, 1));
+            $t1 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((i - 1)) || (Number.isSafeInteger((i - 1)) && Number.isInteger(i)))))) ? (i - 1) : $sub(i, 1));
             $t2 = loop;
             if ($d > 0 && ($t3 = $t2?.[$RAW] ?? $t2)?.[$PRIM] !== undefined) { $stack.room = $d; return $t3($t1, (next_seeds ??= R.listFrom(next_seeds$raw))); } return $tailCall($t2, [$t1, (next_seeds ??= R.listFrom(next_seeds$raw))]);
           } }["anonymous"];
@@ -109637,7 +109637,7 @@ export const LIBRARIES = {
             const $d = $stack.room - 15;
             $t1 = $mk$fn64_6_0(s, f, vec);
             loop = $t1;
-            $t2 = (((typeof e === 'number' && (e | 0) === e) || (typeof e === 'number' && (!Number.isInteger((e - 1)) || (Number.isSafeInteger((e - 1)) && Number.isInteger(e))))) ? (e - 1) : $sub(e, 1));
+            $t2 = ((typeof e === 'number' && (((e | 0) === e) || ((!Number.isInteger((e - 1)) || (Number.isSafeInteger((e - 1)) && Number.isInteger(e)))))) ? (e - 1) : $sub(e, 1));
             $t3 = loop;
             if ($d > 0 && ($t4 = $t3?.[$RAW] ?? $t3)?.[$PRIM] !== undefined) { $stack.room = $d; return $t4($t2, seeds); } return $tailCall($t3, [$t2, seeds]);
           } }["anonymous"];
@@ -111091,7 +111091,7 @@ export const LIBRARIES = {
           const $d = $stack.room - 25;
           for (;;) switch ($pc) {
               case 0:
-                $t0 = (((typeof e === 'number' && (e | 0) === e && typeof s === 'number' && (s | 0) === s) || (typeof e === 'number' && typeof s === 'number' && (!Number.isInteger((e - s)) || (Number.isSafeInteger((e - s)) && Number.isInteger(e) && Number.isInteger(s))))) ? (e - s) : $sub(e, s));
+                $t0 = ((typeof e === 'number' && typeof s === 'number' && (((e | 0) === e && (s | 0) === s) || ((!Number.isInteger((e - s)) || (Number.isSafeInteger((e - s)) && Number.isInteger(e) && Number.isInteger(s)))))) ? (e - s) : $sub(e, s));
                 count = $t0;
                 $t1 = (C7 ? C7.v : G7());
                 if (typeof $t1 !== 'function') $notProc($t1);
@@ -111105,7 +111105,7 @@ export const LIBRARIES = {
               case 1:
                 $t3 = $r;
                 result = $t3;
-                $t5 = (((typeof e === 'number' && (e | 0) === e) || (typeof e === 'number' && (!Number.isInteger((e - 1)) || (Number.isSafeInteger((e - 1)) && Number.isInteger(e))))) ? (e - 1) : $sub(e, 1));
+                $t5 = ((typeof e === 'number' && (((e | 0) === e) || ((!Number.isInteger((e - 1)) || (Number.isSafeInteger((e - 1)) && Number.isInteger(e)))))) ? (e - 1) : $sub(e, 1));
                 i = 0;
                 src = $t5;
                 $pc = 3; continue;
@@ -111116,11 +111116,11 @@ export const LIBRARIES = {
                 $t6 = ((typeof i === 'number' && typeof count === 'number') ? i < count : $lt(i, count));
                 if ($t6 !== false) { $pc = 4; continue; } $pc = 5; continue;
               case 4:
-                $t7 = Array.isArray(vec) && Number.isInteger(src) && src >= 0 && src < vec.length ? (vec[src]) : R.callBinding((C10 ? C10.v : G10()), [vec, src]);
-                $t8 = Array.isArray(result) && Number.isInteger(i) && i >= 0 && i < result.length ? ((result[i] = $t7, null)) : R.callBinding((C9 ? C9.v : G9()), [result, i, $t7]);
+                $t7 = Array.isArray(vec) && typeof src === 'number' && (src >>> 0) === src && src < vec.length ? (vec[src]) : R.callBinding((C10 ? C10.v : G10()), [vec, src]);
+                $t8 = Array.isArray(result) && typeof i === 'number' && (i >>> 0) === i && i < result.length ? ((result[i] = $t7, null)) : R.callBinding((C9 ? C9.v : G9()), [result, i, $t7]);
                 $t8;
-                $t9 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i))))) ? (i + 1) : $add(i, 1));
-                $t10 = (((typeof src === 'number' && (src | 0) === src) || (typeof src === 'number' && (!Number.isInteger((src - 1)) || (Number.isSafeInteger((src - 1)) && Number.isInteger(src))))) ? (src - 1) : $sub(src, 1));
+                $t9 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i)))))) ? (i + 1) : $add(i, 1));
+                $t10 = ((typeof src === 'number' && (((src | 0) === src) || ((!Number.isInteger((src - 1)) || (Number.isSafeInteger((src - 1)) && Number.isInteger(src)))))) ? (src - 1) : $sub(src, 1));
                 i = $t9;
                 src = $t10;
                 $pc = 3; continue;
@@ -111136,7 +111136,7 @@ export const LIBRARIES = {
             if (arguments.length !== 2) R.wrongArity("anonymous", 2, false, arguments.length);
             const $d = $stack.room - 25;
             if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn42, [s, e]);
-            $t0 = (((typeof e === 'number' && (e | 0) === e && typeof s === 'number' && (s | 0) === s) || (typeof e === 'number' && typeof s === 'number' && (!Number.isInteger((e - s)) || (Number.isSafeInteger((e - s)) && Number.isInteger(e) && Number.isInteger(s))))) ? (e - s) : $sub(e, s));
+            $t0 = ((typeof e === 'number' && typeof s === 'number' && (((e | 0) === e && (s | 0) === s) || ((!Number.isInteger((e - s)) || (Number.isSafeInteger((e - s)) && Number.isInteger(e) && Number.isInteger(s)))))) ? (e - s) : $sub(e, s));
             count = $t0;
             $t1 = (C7 ? C7.v : G7());
             if (typeof $t1 !== 'function') $notProc($t1);
@@ -111146,17 +111146,17 @@ export const LIBRARIES = {
             while ($t3 instanceof $TailCall) { $stack.room = $d; $t3 = $step($t3); }
             if ($t3 === $UNWIND) { R.reify($fn42$r, 1, new $S0(count, e, vec)); return $UNWIND; }
             result = $t3;
-            $t5 = (((typeof e === 'number' && (e | 0) === e) || (typeof e === 'number' && (!Number.isInteger((e - 1)) || (Number.isSafeInteger((e - 1)) && Number.isInteger(e))))) ? (e - 1) : $sub(e, 1));
+            $t5 = ((typeof e === 'number' && (((e | 0) === e) || ((!Number.isInteger((e - 1)) || (Number.isSafeInteger((e - 1)) && Number.isInteger(e)))))) ? (e - 1) : $sub(e, 1));
             i = 0;
             src = $t5;
             $loop1: for (;;) {
             $t6 = ((typeof i === 'number' && typeof count === 'number') ? i < count : $lt(i, count));
             if ($t6 !== false) {
-              $t7 = Array.isArray(vec) && Number.isInteger(src) && src >= 0 && src < vec.length ? (vec[src]) : R.callBinding((C10 ? C10.v : G10()), [vec, src]);
-              $t8 = Array.isArray(result) && Number.isInteger(i) && i >= 0 && i < result.length ? ((result[i] = $t7, null)) : R.callBinding((C9 ? C9.v : G9()), [result, i, $t7]);
+              $t7 = Array.isArray(vec) && typeof src === 'number' && (src >>> 0) === src && src < vec.length ? (vec[src]) : R.callBinding((C10 ? C10.v : G10()), [vec, src]);
+              $t8 = Array.isArray(result) && typeof i === 'number' && (i >>> 0) === i && i < result.length ? ((result[i] = $t7, null)) : R.callBinding((C9 ? C9.v : G9()), [result, i, $t7]);
               $t8;
-              $t9 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i))))) ? (i + 1) : $add(i, 1));
-              $t10 = (((typeof src === 'number' && (src | 0) === src) || (typeof src === 'number' && (!Number.isInteger((src - 1)) || (Number.isSafeInteger((src - 1)) && Number.isInteger(src))))) ? (src - 1) : $sub(src, 1));
+              $t9 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i)))))) ? (i + 1) : $add(i, 1));
+              $t10 = ((typeof src === 'number' && (((src | 0) === src) || ((!Number.isInteger((src - 1)) || (Number.isSafeInteger((src - 1)) && Number.isInteger(src)))))) ? (src - 1) : $sub(src, 1));
               i = $t9;
               src = $t10;
               continue $loop1;
@@ -111486,7 +111486,7 @@ export const LIBRARIES = {
               $t9 = xs instanceof R.Cons ? (xs.cdr) : R.callBinding((C4 ? C4.v : G4()), [xs]);
               $t10 = xs instanceof R.Cons ? (xs.car) : R.callBinding((C3 ? C3.v : G3()), [xs]);
               $t11 = Array.isArray($t10) ? ($t10.length) : R.callBinding((C6 ? C6.v : G6()), [$t10]);
-              $t12 = (((typeof acc === 'number' && (acc | 0) === acc && typeof $t11 === 'number' && ($t11 | 0) === $t11) || (typeof acc === 'number' && typeof $t11 === 'number' && (!Number.isInteger((acc + $t11)) || (Number.isSafeInteger((acc + $t11)) && Number.isInteger(acc) && Number.isInteger($t11))))) ? (acc + $t11) : $add(acc, $t11));
+              $t12 = ((typeof acc === 'number' && typeof $t11 === 'number' && (((acc | 0) === acc && ($t11 | 0) === $t11) || ((!Number.isInteger((acc + $t11)) || (Number.isSafeInteger((acc + $t11)) && Number.isInteger(acc) && Number.isInteger($t11)))))) ? (acc + $t11) : $add(acc, $t11));
               xs = $t9;
               acc = $t12;
               continue $loop1;
@@ -111532,7 +111532,7 @@ export const LIBRARIES = {
             if ($t24 === $UNWIND) { R.reify($proc$r, 4, new $S2(result, xs_2, offset, len)); return $UNWIND; }
             $t24;
             $t25 = xs_2 instanceof R.Cons ? (xs_2.cdr) : R.callBinding((C4 ? C4.v : G4()), [xs_2]);
-            $t26 = (((typeof offset === 'number' && (offset | 0) === offset && typeof len === 'number' && (len | 0) === len) || (typeof offset === 'number' && typeof len === 'number' && (!Number.isInteger((offset + len)) || (Number.isSafeInteger((offset + len)) && Number.isInteger(offset) && Number.isInteger(len))))) ? (offset + len) : $add(offset, len));
+            $t26 = ((typeof offset === 'number' && typeof len === 'number' && (((offset | 0) === offset && (len | 0) === len) || ((!Number.isInteger((offset + len)) || (Number.isSafeInteger((offset + len)) && Number.isInteger(offset) && Number.isInteger(len)))))) ? (offset + len) : $add(offset, len));
             xs_2 = $t25;
             offset = $t26;
             continue $loop2;
@@ -111554,7 +111554,7 @@ export const LIBRARIES = {
                 $t9 = xs instanceof R.Cons ? (xs.cdr) : R.callBinding((C4 ? C4.v : G4()), [xs]);
                 $t10 = xs instanceof R.Cons ? (xs.car) : R.callBinding((C3 ? C3.v : G3()), [xs]);
                 $t11 = Array.isArray($t10) ? ($t10.length) : R.callBinding((C6 ? C6.v : G6()), [$t10]);
-                $t12 = (((typeof acc === 'number' && (acc | 0) === acc && typeof $t11 === 'number' && ($t11 | 0) === $t11) || (typeof acc === 'number' && typeof $t11 === 'number' && (!Number.isInteger((acc + $t11)) || (Number.isSafeInteger((acc + $t11)) && Number.isInteger(acc) && Number.isInteger($t11))))) ? (acc + $t11) : $add(acc, $t11));
+                $t12 = ((typeof acc === 'number' && typeof $t11 === 'number' && (((acc | 0) === acc && ($t11 | 0) === $t11) || ((!Number.isInteger((acc + $t11)) || (Number.isSafeInteger((acc + $t11)) && Number.isInteger(acc) && Number.isInteger($t11)))))) ? (acc + $t11) : $add(acc, $t11));
                 xs = $t9;
                 acc = $t12;
                 $pc = 6; continue;
@@ -111572,7 +111572,7 @@ export const LIBRARIES = {
                 $t24 = $r;
                 $t24;
                 $t25 = xs_2 instanceof R.Cons ? (xs_2.cdr) : R.callBinding((C4 ? C4.v : G4()), [xs_2]);
-                $t26 = (((typeof offset === 'number' && (offset | 0) === offset && typeof len === 'number' && (len | 0) === len) || (typeof offset === 'number' && typeof len === 'number' && (!Number.isInteger((offset + len)) || (Number.isSafeInteger((offset + len)) && Number.isInteger(offset) && Number.isInteger(len))))) ? (offset + len) : $add(offset, len));
+                $t26 = ((typeof offset === 'number' && typeof len === 'number' && (((offset | 0) === offset && (len | 0) === len) || ((!Number.isInteger((offset + len)) || (Number.isSafeInteger((offset + len)) && Number.isInteger(offset) && Number.isInteger(len)))))) ? (offset + len) : $add(offset, len));
                 xs_2 = $t25;
                 offset = $t26;
                 $pc = 11; continue;
@@ -111727,8 +111727,8 @@ export const LIBRARIES = {
                 $t3 = (new R.Cons(s, e));
                 $t4 = (new R.Cons(v, $t3));
                 $t5 = (new R.Cons($t4, specs));
-                $t6 = (((typeof e === 'number' && (e | 0) === e && typeof s === 'number' && (s | 0) === s) || (typeof e === 'number' && typeof s === 'number' && (!Number.isInteger((e - s)) || (Number.isSafeInteger((e - s)) && Number.isInteger(e) && Number.isInteger(s))))) ? (e - s) : $sub(e, s));
-                $t7 = (((typeof total === 'number' && (total | 0) === total && typeof $t6 === 'number' && ($t6 | 0) === $t6) || (typeof total === 'number' && typeof $t6 === 'number' && (!Number.isInteger((total + $t6)) || (Number.isSafeInteger((total + $t6)) && Number.isInteger(total) && Number.isInteger($t6))))) ? (total + $t6) : $add(total, $t6));
+                $t6 = ((typeof e === 'number' && typeof s === 'number' && (((e | 0) === e && (s | 0) === s) || ((!Number.isInteger((e - s)) || (Number.isSafeInteger((e - s)) && Number.isInteger(e) && Number.isInteger(s)))))) ? (e - s) : $sub(e, s));
+                $t7 = ((typeof total === 'number' && typeof $t6 === 'number' && (((total | 0) === total && ($t6 | 0) === $t6) || ((!Number.isInteger((total + $t6)) || (Number.isSafeInteger((total + $t6)) && Number.isInteger(total) && Number.isInteger($t6)))))) ? (total + $t6) : $add(total, $t6));
                 $t8 = parse;
                 return $tailCall($t8, [$t2, $t5, $t7]);
               default: throw new Error('$fn0_41$r: bad resume point ' + $pc);
@@ -111750,8 +111750,8 @@ export const LIBRARIES = {
             $t3 = (new R.Cons(s, e));
             $t4 = (new R.Cons(v, $t3));
             $t5 = (new R.Cons($t4, specs));
-            $t6 = (((typeof e === 'number' && (e | 0) === e && typeof s === 'number' && (s | 0) === s) || (typeof e === 'number' && typeof s === 'number' && (!Number.isInteger((e - s)) || (Number.isSafeInteger((e - s)) && Number.isInteger(e) && Number.isInteger(s))))) ? (e - s) : $sub(e, s));
-            $t7 = (((typeof total === 'number' && (total | 0) === total && typeof $t6 === 'number' && ($t6 | 0) === $t6) || (typeof total === 'number' && typeof $t6 === 'number' && (!Number.isInteger((total + $t6)) || (Number.isSafeInteger((total + $t6)) && Number.isInteger(total) && Number.isInteger($t6))))) ? (total + $t6) : $add(total, $t6));
+            $t6 = ((typeof e === 'number' && typeof s === 'number' && (((e | 0) === e && (s | 0) === s) || ((!Number.isInteger((e - s)) || (Number.isSafeInteger((e - s)) && Number.isInteger(e) && Number.isInteger(s)))))) ? (e - s) : $sub(e, s));
+            $t7 = ((typeof total === 'number' && typeof $t6 === 'number' && (((total | 0) === total && ($t6 | 0) === $t6) || ((!Number.isInteger((total + $t6)) || (Number.isSafeInteger((total + $t6)) && Number.isInteger(total) && Number.isInteger($t6)))))) ? (total + $t6) : $add(total, $t6));
             $t8 = parse;
             if ($d > 0 && ($t9 = $t8?.[$RAW] ?? $t8)?.[$PRIM] !== undefined) { $stack.room = $d; return $t9($t2, $t5, $t7); } return $tailCall($t8, [$t2, $t5, $t7]);
           } }["anonymous"];
@@ -111812,8 +111812,8 @@ export const LIBRARIES = {
                 $t18 = $r;
                 $t18;
                 $t19 = rest instanceof R.Cons ? (rest.cdr) : R.callBinding((C6 ? C6.v : G6()), [rest]);
-                $t20 = (((typeof e === 'number' && (e | 0) === e && typeof s === 'number' && (s | 0) === s) || (typeof e === 'number' && typeof s === 'number' && (!Number.isInteger((e - s)) || (Number.isSafeInteger((e - s)) && Number.isInteger(e) && Number.isInteger(s))))) ? (e - s) : $sub(e, s));
-                $t21 = (((typeof offset === 'number' && (offset | 0) === offset && typeof $t20 === 'number' && ($t20 | 0) === $t20) || (typeof offset === 'number' && typeof $t20 === 'number' && (!Number.isInteger((offset + $t20)) || (Number.isSafeInteger((offset + $t20)) && Number.isInteger(offset) && Number.isInteger($t20))))) ? (offset + $t20) : $add(offset, $t20));
+                $t20 = ((typeof e === 'number' && typeof s === 'number' && (((e | 0) === e && (s | 0) === s) || ((!Number.isInteger((e - s)) || (Number.isSafeInteger((e - s)) && Number.isInteger(e) && Number.isInteger(s)))))) ? (e - s) : $sub(e, s));
+                $t21 = ((typeof offset === 'number' && typeof $t20 === 'number' && (((offset | 0) === offset && ($t20 | 0) === $t20) || ((!Number.isInteger((offset + $t20)) || (Number.isSafeInteger((offset + $t20)) && Number.isInteger(offset) && Number.isInteger($t20)))))) ? (offset + $t20) : $add(offset, $t20));
                 rest = $t19;
                 offset = $t21;
                 $pc = 13; continue;
@@ -111993,8 +111993,8 @@ export const LIBRARIES = {
                 if ($t18 === $UNWIND) { R.reify($fn0$r, 5, new $S5(result, rest, offset, s, e)); return $UNWIND; }
                 $t18;
                 $t19 = rest instanceof R.Cons ? (rest.cdr) : R.callBinding((C6 ? C6.v : G6()), [rest]);
-                $t20 = (((typeof e === 'number' && (e | 0) === e && typeof s === 'number' && (s | 0) === s) || (typeof e === 'number' && typeof s === 'number' && (!Number.isInteger((e - s)) || (Number.isSafeInteger((e - s)) && Number.isInteger(e) && Number.isInteger(s))))) ? (e - s) : $sub(e, s));
-                $t21 = (((typeof offset === 'number' && (offset | 0) === offset && typeof $t20 === 'number' && ($t20 | 0) === $t20) || (typeof offset === 'number' && typeof $t20 === 'number' && (!Number.isInteger((offset + $t20)) || (Number.isSafeInteger((offset + $t20)) && Number.isInteger(offset) && Number.isInteger($t20))))) ? (offset + $t20) : $add(offset, $t20));
+                $t20 = ((typeof e === 'number' && typeof s === 'number' && (((e | 0) === e && (s | 0) === s) || ((!Number.isInteger((e - s)) || (Number.isSafeInteger((e - s)) && Number.isInteger(e) && Number.isInteger(s)))))) ? (e - s) : $sub(e, s));
+                $t21 = ((typeof offset === 'number' && typeof $t20 === 'number' && (((offset | 0) === offset && ($t20 | 0) === $t20) || ((!Number.isInteger((offset + $t20)) || (Number.isSafeInteger((offset + $t20)) && Number.isInteger(offset) && Number.isInteger($t20)))))) ? (offset + $t20) : $add(offset, $t20));
                 rest = $t19;
                 offset = $t21;
                 continue $loop1;
@@ -112255,8 +112255,8 @@ export const LIBRARIES = {
                     rest = $t19;
                     continue $loop1;
                   } else {
-                    $t21 = Array.isArray(prev) && Number.isInteger(i) && i >= 0 && i < prev.length ? (prev[i]) : R.callBinding((C8 ? C8.v : G8()), [prev, i]);
-                    $t22 = Array.isArray(curr) && Number.isInteger(i) && i >= 0 && i < curr.length ? (curr[i]) : R.callBinding((C8 ? C8.v : G8()), [curr, i]);
+                    $t21 = Array.isArray(prev) && typeof i === 'number' && (i >>> 0) === i && i < prev.length ? (prev[i]) : R.callBinding((C8 ? C8.v : G8()), [prev, i]);
+                    $t22 = Array.isArray(curr) && typeof i === 'number' && (i >>> 0) === i && i < curr.length ? (curr[i]) : R.callBinding((C8 ? C8.v : G8()), [curr, i]);
                     $t23 = elt_eq;
                     if (typeof $t23 !== 'function') $notProc($t23);
                     $t24 = $t23[$RAW];
@@ -112265,7 +112265,7 @@ export const LIBRARIES = {
                     while ($t25 instanceof $TailCall) { $stack.room = $d; $t25 = $step($t25); }
                     if ($t25 === $UNWIND) { R.reify($proc$r, 3, new $S1(len, prev, rest, curr, i, elt_eq)); return $UNWIND; }
                     if ($t25 !== false) {
-                      $t26 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i))))) ? (i + 1) : $add(i, 1));
+                      $t26 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i)))))) ? (i + 1) : $add(i, 1));
                       i = $t26;
                       continue $loop2;
                     } else {
@@ -112363,8 +112363,8 @@ export const LIBRARIES = {
                 rest = $t19;
                 $pc = 8; continue;
               case 15:
-                $t21 = Array.isArray(prev) && Number.isInteger(i) && i >= 0 && i < prev.length ? (prev[i]) : R.callBinding((C8 ? C8.v : G8()), [prev, i]);
-                $t22 = Array.isArray(curr) && Number.isInteger(i) && i >= 0 && i < curr.length ? (curr[i]) : R.callBinding((C8 ? C8.v : G8()), [curr, i]);
+                $t21 = Array.isArray(prev) && typeof i === 'number' && (i >>> 0) === i && i < prev.length ? (prev[i]) : R.callBinding((C8 ? C8.v : G8()), [prev, i]);
+                $t22 = Array.isArray(curr) && typeof i === 'number' && (i >>> 0) === i && i < curr.length ? (curr[i]) : R.callBinding((C8 ? C8.v : G8()), [curr, i]);
                 $t23 = elt_eq;
                 if (typeof $t23 !== 'function') $notProc($t23);
                 $t24 = $t23[$RAW];
@@ -112375,7 +112375,7 @@ export const LIBRARIES = {
                 $r = $t25;
                 $pc = 3; continue;
               case 16:
-                $t26 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i))))) ? (i + 1) : $add(i, 1));
+                $t26 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i)))))) ? (i + 1) : $add(i, 1));
                 i = $t26;
                 $pc = 13; continue;
               case 17:
@@ -112442,7 +112442,7 @@ export const LIBRARIES = {
           const $fn110 = { "anonymous": function (v) {
             let $t0;
             if (arguments.length !== 1) R.wrongArity("anonymous", 1, false, arguments.length);
-            $t0 = Array.isArray(v) && Number.isInteger(i) && i >= 0 && i < v.length ? (v[i]) : R.callBinding((C9 ? C9.v : G9()), [v, i]);
+            $t0 = Array.isArray(v) && typeof i === 'number' && (i >>> 0) === i && i < v.length ? (v[i]) : R.callBinding((C9 ? C9.v : G9()), [v, i]);
             return $t0;
           } }["anonymous"];
           $fn110[$RAW] = $fn110; $fn110[$PRIM] = $fn110$i;
@@ -112504,8 +112504,8 @@ export const LIBRARIES = {
             if ($t26 !== false) {
               return state;
             } else {
-              $t27 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i))))) ? (i + 1) : $add(i, 1));
-              $t28 = Array.isArray(vec) && Number.isInteger(i) && i >= 0 && i < vec.length ? (vec[i]) : R.callBinding((C9 ? C9.v : G9()), [vec, i]);
+              $t27 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i)))))) ? (i + 1) : $add(i, 1));
+              $t28 = Array.isArray(vec) && typeof i === 'number' && (i >>> 0) === i && i < vec.length ? (vec[i]) : R.callBinding((C9 ? C9.v : G9()), [vec, i]);
               $t29 = kons;
               if (typeof $t29 !== 'function') $notProc($t29);
               $t30 = $t29[$RAW];
@@ -112595,9 +112595,9 @@ export const LIBRARIES = {
               if ($t76 !== false) {
                 return state_2;
               } else {
-                $t77 = (((typeof i_2 === 'number' && (i_2 | 0) === i_2) || (typeof i_2 === 'number' && (!Number.isInteger((i_2 + 1)) || (Number.isSafeInteger((i_2 + 1)) && Number.isInteger(i_2))))) ? (i_2 + 1) : $add(i_2, 1));
-                $t78 = Array.isArray(vec1) && Number.isInteger(i_2) && i_2 >= 0 && i_2 < vec1.length ? (vec1[i_2]) : R.callBinding((C9 ? C9.v : G9()), [vec1, i_2]);
-                $t79 = Array.isArray(vec2) && Number.isInteger(i_2) && i_2 >= 0 && i_2 < vec2.length ? (vec2[i_2]) : R.callBinding((C9 ? C9.v : G9()), [vec2, i_2]);
+                $t77 = ((typeof i_2 === 'number' && (((i_2 | 0) === i_2) || ((!Number.isInteger((i_2 + 1)) || (Number.isSafeInteger((i_2 + 1)) && Number.isInteger(i_2)))))) ? (i_2 + 1) : $add(i_2, 1));
+                $t78 = Array.isArray(vec1) && typeof i_2 === 'number' && (i_2 >>> 0) === i_2 && i_2 < vec1.length ? (vec1[i_2]) : R.callBinding((C9 ? C9.v : G9()), [vec1, i_2]);
+                $t79 = Array.isArray(vec2) && typeof i_2 === 'number' && (i_2 >>> 0) === i_2 && i_2 < vec2.length ? (vec2[i_2]) : R.callBinding((C9 ? C9.v : G9()), [vec2, i_2]);
                 $t80 = kons_2;
                 if (typeof $t80 !== 'function') $notProc($t80);
                 $t81 = $t80[$RAW];
@@ -112660,7 +112660,7 @@ export const LIBRARIES = {
                 if ($t107 !== false) {
                   return state_3;
                 } else {
-                  $t108 = (((typeof i_3 === 'number' && (i_3 | 0) === i_3) || (typeof i_3 === 'number' && (!Number.isInteger((i_3 + 1)) || (Number.isSafeInteger((i_3 + 1)) && Number.isInteger(i_3))))) ? (i_3 + 1) : $add(i_3, 1));
+                  $t108 = ((typeof i_3 === 'number' && (((i_3 | 0) === i_3) || ((!Number.isInteger((i_3 + 1)) || (Number.isSafeInteger((i_3 + 1)) && Number.isInteger(i_3)))))) ? (i_3 + 1) : $add(i_3, 1));
                   $t109 = (C13 ? C13.v : G13());
                   $t111 = $mk$fn110(i_3);
                   $t112 = (C14 ? C14.v : G14());
@@ -112882,8 +112882,8 @@ export const LIBRARIES = {
               case 26:
                 return state;
               case 27:
-                $t27 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i))))) ? (i + 1) : $add(i, 1));
-                $t28 = Array.isArray(vec) && Number.isInteger(i) && i >= 0 && i < vec.length ? (vec[i]) : R.callBinding((C9 ? C9.v : G9()), [vec, i]);
+                $t27 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i)))))) ? (i + 1) : $add(i, 1));
+                $t28 = Array.isArray(vec) && typeof i === 'number' && (i >>> 0) === i && i < vec.length ? (vec[i]) : R.callBinding((C9 ? C9.v : G9()), [vec, i]);
                 $t29 = kons;
                 if (typeof $t29 !== 'function') $notProc($t29);
                 $t30 = $t29[$RAW];
@@ -112972,9 +112972,9 @@ export const LIBRARIES = {
               case 43:
                 return state_2;
               case 44:
-                $t77 = (((typeof i_2 === 'number' && (i_2 | 0) === i_2) || (typeof i_2 === 'number' && (!Number.isInteger((i_2 + 1)) || (Number.isSafeInteger((i_2 + 1)) && Number.isInteger(i_2))))) ? (i_2 + 1) : $add(i_2, 1));
-                $t78 = Array.isArray(vec1) && Number.isInteger(i_2) && i_2 >= 0 && i_2 < vec1.length ? (vec1[i_2]) : R.callBinding((C9 ? C9.v : G9()), [vec1, i_2]);
-                $t79 = Array.isArray(vec2) && Number.isInteger(i_2) && i_2 >= 0 && i_2 < vec2.length ? (vec2[i_2]) : R.callBinding((C9 ? C9.v : G9()), [vec2, i_2]);
+                $t77 = ((typeof i_2 === 'number' && (((i_2 | 0) === i_2) || ((!Number.isInteger((i_2 + 1)) || (Number.isSafeInteger((i_2 + 1)) && Number.isInteger(i_2)))))) ? (i_2 + 1) : $add(i_2, 1));
+                $t78 = Array.isArray(vec1) && typeof i_2 === 'number' && (i_2 >>> 0) === i_2 && i_2 < vec1.length ? (vec1[i_2]) : R.callBinding((C9 ? C9.v : G9()), [vec1, i_2]);
+                $t79 = Array.isArray(vec2) && typeof i_2 === 'number' && (i_2 >>> 0) === i_2 && i_2 < vec2.length ? (vec2[i_2]) : R.callBinding((C9 ? C9.v : G9()), [vec2, i_2]);
                 $t80 = kons_2;
                 if (typeof $t80 !== 'function') $notProc($t80);
                 $t81 = $t80[$RAW];
@@ -113046,7 +113046,7 @@ export const LIBRARIES = {
               case 54:
                 return state_3;
               case 55:
-                $t108 = (((typeof i_3 === 'number' && (i_3 | 0) === i_3) || (typeof i_3 === 'number' && (!Number.isInteger((i_3 + 1)) || (Number.isSafeInteger((i_3 + 1)) && Number.isInteger(i_3))))) ? (i_3 + 1) : $add(i_3, 1));
+                $t108 = ((typeof i_3 === 'number' && (((i_3 | 0) === i_3) || ((!Number.isInteger((i_3 + 1)) || (Number.isSafeInteger((i_3 + 1)) && Number.isInteger(i_3)))))) ? (i_3 + 1) : $add(i_3, 1));
                 $t109 = (C13 ? C13.v : G13());
                 $t111 = $mk$fn110(i_3);
                 $t112 = (C14 ? C14.v : G14());
@@ -113120,7 +113120,7 @@ export const LIBRARIES = {
           const $fn113 = { "anonymous": function (v) {
             let $t0;
             if (arguments.length !== 1) R.wrongArity("anonymous", 1, false, arguments.length);
-            $t0 = Array.isArray(v) && Number.isInteger(i) && i >= 0 && i < v.length ? (v[i]) : R.callBinding((C8 ? C8.v : G8()), [v, i]);
+            $t0 = Array.isArray(v) && typeof i === 'number' && (i >>> 0) === i && i < v.length ? (v[i]) : R.callBinding((C8 ? C8.v : G8()), [v, i]);
             return $t0;
           } }["anonymous"];
           $fn113[$RAW] = $fn113; $fn113[$PRIM] = $fn113$i;
@@ -113174,7 +113174,7 @@ export const LIBRARIES = {
             if ($t24 === $UNWIND) { R.reify($proc$r, 2, new $S0(kons, knil, vec)); return $UNWIND; }
             $t24;
             $t25 = Array.isArray(vec) ? (vec.length) : R.callBinding((C9 ? C9.v : G9()), [vec]);
-            $t26 = (((typeof $t25 === 'number' && ($t25 | 0) === $t25) || (typeof $t25 === 'number' && (!Number.isInteger(($t25 - 1)) || (Number.isSafeInteger(($t25 - 1)) && Number.isInteger($t25))))) ? ($t25 - 1) : $sub($t25, 1));
+            $t26 = ((typeof $t25 === 'number' && ((($t25 | 0) === $t25) || ((!Number.isInteger(($t25 - 1)) || (Number.isSafeInteger(($t25 - 1)) && Number.isInteger($t25)))))) ? ($t25 - 1) : $sub($t25, 1));
             i = $t26;
             state = knil;
             $loop1: for (;;) {
@@ -113182,8 +113182,8 @@ export const LIBRARIES = {
             if ($t27 !== false) {
               return state;
             } else {
-              $t28 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((i - 1)) || (Number.isSafeInteger((i - 1)) && Number.isInteger(i))))) ? (i - 1) : $sub(i, 1));
-              $t29 = Array.isArray(vec) && Number.isInteger(i) && i >= 0 && i < vec.length ? (vec[i]) : R.callBinding((C8 ? C8.v : G8()), [vec, i]);
+              $t28 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((i - 1)) || (Number.isSafeInteger((i - 1)) && Number.isInteger(i)))))) ? (i - 1) : $sub(i, 1));
+              $t29 = Array.isArray(vec) && typeof i === 'number' && (i >>> 0) === i && i < vec.length ? (vec[i]) : R.callBinding((C8 ? C8.v : G8()), [vec, i]);
               $t30 = kons;
               if (typeof $t30 !== 'function') $notProc($t30);
               $t31 = $t30[$RAW];
@@ -113266,7 +113266,7 @@ export const LIBRARIES = {
               while ($t76 instanceof $TailCall) { $stack.room = $d; $t76 = $step($t76); }
               if ($t76 === $UNWIND) { R.reify($proc$r, 7, new $S2(kons_2, knil_2, vec1, vec2)); return $UNWIND; }
               len = $t76;
-              $t77 = (((typeof len === 'number' && (len | 0) === len) || (typeof len === 'number' && (!Number.isInteger((len - 1)) || (Number.isSafeInteger((len - 1)) && Number.isInteger(len))))) ? (len - 1) : $sub(len, 1));
+              $t77 = ((typeof len === 'number' && (((len | 0) === len) || ((!Number.isInteger((len - 1)) || (Number.isSafeInteger((len - 1)) && Number.isInteger(len)))))) ? (len - 1) : $sub(len, 1));
               i_2 = $t77;
               state_2 = knil_2;
               $loop2: for (;;) {
@@ -113274,9 +113274,9 @@ export const LIBRARIES = {
               if ($t78 !== false) {
                 return state_2;
               } else {
-                $t79 = (((typeof i_2 === 'number' && (i_2 | 0) === i_2) || (typeof i_2 === 'number' && (!Number.isInteger((i_2 - 1)) || (Number.isSafeInteger((i_2 - 1)) && Number.isInteger(i_2))))) ? (i_2 - 1) : $sub(i_2, 1));
-                $t80 = Array.isArray(vec1) && Number.isInteger(i_2) && i_2 >= 0 && i_2 < vec1.length ? (vec1[i_2]) : R.callBinding((C8 ? C8.v : G8()), [vec1, i_2]);
-                $t81 = Array.isArray(vec2) && Number.isInteger(i_2) && i_2 >= 0 && i_2 < vec2.length ? (vec2[i_2]) : R.callBinding((C8 ? C8.v : G8()), [vec2, i_2]);
+                $t79 = ((typeof i_2 === 'number' && (((i_2 | 0) === i_2) || ((!Number.isInteger((i_2 - 1)) || (Number.isSafeInteger((i_2 - 1)) && Number.isInteger(i_2)))))) ? (i_2 - 1) : $sub(i_2, 1));
+                $t80 = Array.isArray(vec1) && typeof i_2 === 'number' && (i_2 >>> 0) === i_2 && i_2 < vec1.length ? (vec1[i_2]) : R.callBinding((C8 ? C8.v : G8()), [vec1, i_2]);
+                $t81 = Array.isArray(vec2) && typeof i_2 === 'number' && (i_2 >>> 0) === i_2 && i_2 < vec2.length ? (vec2[i_2]) : R.callBinding((C8 ? C8.v : G8()), [vec2, i_2]);
                 $t82 = kons_2;
                 if (typeof $t82 !== 'function') $notProc($t82);
                 $t83 = $t82[$RAW];
@@ -113332,7 +113332,7 @@ export const LIBRARIES = {
                 len_2 = $t107;
                 $t108 = (new R.Cons(vec_2, vecs));
                 all_vecs = $t108;
-                $t109 = (((typeof len_2 === 'number' && (len_2 | 0) === len_2) || (typeof len_2 === 'number' && (!Number.isInteger((len_2 - 1)) || (Number.isSafeInteger((len_2 - 1)) && Number.isInteger(len_2))))) ? (len_2 - 1) : $sub(len_2, 1));
+                $t109 = ((typeof len_2 === 'number' && (((len_2 | 0) === len_2) || ((!Number.isInteger((len_2 - 1)) || (Number.isSafeInteger((len_2 - 1)) && Number.isInteger(len_2)))))) ? (len_2 - 1) : $sub(len_2, 1));
                 i_3 = $t109;
                 state_3 = knil_3;
                 $loop3: for (;;) {
@@ -113340,7 +113340,7 @@ export const LIBRARIES = {
                 if ($t110 !== false) {
                   return state_3;
                 } else {
-                  $t111 = (((typeof i_3 === 'number' && (i_3 | 0) === i_3) || (typeof i_3 === 'number' && (!Number.isInteger((i_3 - 1)) || (Number.isSafeInteger((i_3 - 1)) && Number.isInteger(i_3))))) ? (i_3 - 1) : $sub(i_3, 1));
+                  $t111 = ((typeof i_3 === 'number' && (((i_3 | 0) === i_3) || ((!Number.isInteger((i_3 - 1)) || (Number.isSafeInteger((i_3 - 1)) && Number.isInteger(i_3)))))) ? (i_3 - 1) : $sub(i_3, 1));
                   $t112 = (C13 ? C13.v : G13());
                   $t114 = $mk$fn113(i_3);
                   $t115 = (C14 ? C14.v : G14());
@@ -113402,7 +113402,7 @@ export const LIBRARIES = {
                 $t24 = $r;
                 $t24;
                 $t25 = Array.isArray(vec) ? (vec.length) : R.callBinding((C9 ? C9.v : G9()), [vec]);
-                $t26 = (((typeof $t25 === 'number' && ($t25 | 0) === $t25) || (typeof $t25 === 'number' && (!Number.isInteger(($t25 - 1)) || (Number.isSafeInteger(($t25 - 1)) && Number.isInteger($t25))))) ? ($t25 - 1) : $sub($t25, 1));
+                $t26 = ((typeof $t25 === 'number' && ((($t25 | 0) === $t25) || ((!Number.isInteger(($t25 - 1)) || (Number.isSafeInteger(($t25 - 1)) && Number.isInteger($t25)))))) ? ($t25 - 1) : $sub($t25, 1));
                 i = $t26;
                 state = knil;
                 $pc = 25; continue;
@@ -113453,7 +113453,7 @@ export const LIBRARIES = {
               case 7:
                 $t76 = $r;
                 len = $t76;
-                $t77 = (((typeof len === 'number' && (len | 0) === len) || (typeof len === 'number' && (!Number.isInteger((len - 1)) || (Number.isSafeInteger((len - 1)) && Number.isInteger(len))))) ? (len - 1) : $sub(len, 1));
+                $t77 = ((typeof len === 'number' && (((len | 0) === len) || ((!Number.isInteger((len - 1)) || (Number.isSafeInteger((len - 1)) && Number.isInteger(len)))))) ? (len - 1) : $sub(len, 1));
                 i_2 = $t77;
                 state_2 = knil_2;
                 $pc = 42; continue;
@@ -113479,7 +113479,7 @@ export const LIBRARIES = {
                 len_2 = $t107;
                 $t108 = (new R.Cons(vec_2, vecs));
                 all_vecs = $t108;
-                $t109 = (((typeof len_2 === 'number' && (len_2 | 0) === len_2) || (typeof len_2 === 'number' && (!Number.isInteger((len_2 - 1)) || (Number.isSafeInteger((len_2 - 1)) && Number.isInteger(len_2))))) ? (len_2 - 1) : $sub(len_2, 1));
+                $t109 = ((typeof len_2 === 'number' && (((len_2 | 0) === len_2) || ((!Number.isInteger((len_2 - 1)) || (Number.isSafeInteger((len_2 - 1)) && Number.isInteger(len_2)))))) ? (len_2 - 1) : $sub(len_2, 1));
                 i_3 = $t109;
                 state_3 = knil_3;
                 $pc = 53; continue;
@@ -113564,8 +113564,8 @@ export const LIBRARIES = {
               case 26:
                 return state;
               case 27:
-                $t28 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((i - 1)) || (Number.isSafeInteger((i - 1)) && Number.isInteger(i))))) ? (i - 1) : $sub(i, 1));
-                $t29 = Array.isArray(vec) && Number.isInteger(i) && i >= 0 && i < vec.length ? (vec[i]) : R.callBinding((C8 ? C8.v : G8()), [vec, i]);
+                $t28 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((i - 1)) || (Number.isSafeInteger((i - 1)) && Number.isInteger(i)))))) ? (i - 1) : $sub(i, 1));
+                $t29 = Array.isArray(vec) && typeof i === 'number' && (i >>> 0) === i && i < vec.length ? (vec[i]) : R.callBinding((C8 ? C8.v : G8()), [vec, i]);
                 $t30 = kons;
                 if (typeof $t30 !== 'function') $notProc($t30);
                 $t31 = $t30[$RAW];
@@ -113654,9 +113654,9 @@ export const LIBRARIES = {
               case 43:
                 return state_2;
               case 44:
-                $t79 = (((typeof i_2 === 'number' && (i_2 | 0) === i_2) || (typeof i_2 === 'number' && (!Number.isInteger((i_2 - 1)) || (Number.isSafeInteger((i_2 - 1)) && Number.isInteger(i_2))))) ? (i_2 - 1) : $sub(i_2, 1));
-                $t80 = Array.isArray(vec1) && Number.isInteger(i_2) && i_2 >= 0 && i_2 < vec1.length ? (vec1[i_2]) : R.callBinding((C8 ? C8.v : G8()), [vec1, i_2]);
-                $t81 = Array.isArray(vec2) && Number.isInteger(i_2) && i_2 >= 0 && i_2 < vec2.length ? (vec2[i_2]) : R.callBinding((C8 ? C8.v : G8()), [vec2, i_2]);
+                $t79 = ((typeof i_2 === 'number' && (((i_2 | 0) === i_2) || ((!Number.isInteger((i_2 - 1)) || (Number.isSafeInteger((i_2 - 1)) && Number.isInteger(i_2)))))) ? (i_2 - 1) : $sub(i_2, 1));
+                $t80 = Array.isArray(vec1) && typeof i_2 === 'number' && (i_2 >>> 0) === i_2 && i_2 < vec1.length ? (vec1[i_2]) : R.callBinding((C8 ? C8.v : G8()), [vec1, i_2]);
+                $t81 = Array.isArray(vec2) && typeof i_2 === 'number' && (i_2 >>> 0) === i_2 && i_2 < vec2.length ? (vec2[i_2]) : R.callBinding((C8 ? C8.v : G8()), [vec2, i_2]);
                 $t82 = kons_2;
                 if (typeof $t82 !== 'function') $notProc($t82);
                 $t83 = $t82[$RAW];
@@ -113728,7 +113728,7 @@ export const LIBRARIES = {
               case 54:
                 return state_3;
               case 55:
-                $t111 = (((typeof i_3 === 'number' && (i_3 | 0) === i_3) || (typeof i_3 === 'number' && (!Number.isInteger((i_3 - 1)) || (Number.isSafeInteger((i_3 - 1)) && Number.isInteger(i_3))))) ? (i_3 - 1) : $sub(i_3, 1));
+                $t111 = ((typeof i_3 === 'number' && (((i_3 | 0) === i_3) || ((!Number.isInteger((i_3 - 1)) || (Number.isSafeInteger((i_3 - 1)) && Number.isInteger(i_3)))))) ? (i_3 - 1) : $sub(i_3, 1));
                 $t112 = (C13 ? C13.v : G13());
                 $t114 = $mk$fn113(i_3);
                 $t115 = (C14 ? C14.v : G14());
@@ -113804,7 +113804,7 @@ export const LIBRARIES = {
           const $fn85 = { "anonymous": function (v) {
             let $t0;
             if (arguments.length !== 1) R.wrongArity("anonymous", 1, false, arguments.length);
-            $t0 = Array.isArray(v) && Number.isInteger(i) && i >= 0 && i < v.length ? (v[i]) : R.callBinding((C9 ? C9.v : G9()), [v, i]);
+            $t0 = Array.isArray(v) && typeof i === 'number' && (i >>> 0) === i && i < v.length ? (v[i]) : R.callBinding((C9 ? C9.v : G9()), [v, i]);
             return $t0;
           } }["anonymous"];
           $fn85[$RAW] = $fn85; $fn85[$PRIM] = $fn85$i;
@@ -113855,7 +113855,7 @@ export const LIBRARIES = {
             $loop1: for (;;) {
             $t18 = ((typeof i === 'number' && typeof len === 'number') ? i < len : $lt(i, len));
             if ($t18 !== false) {
-              $t19 = Array.isArray(vec) && Number.isInteger(i) && i >= 0 && i < vec.length ? (vec[i]) : R.callBinding((C9 ? C9.v : G9()), [vec, i]);
+              $t19 = Array.isArray(vec) && typeof i === 'number' && (i >>> 0) === i && i < vec.length ? (vec[i]) : R.callBinding((C9 ? C9.v : G9()), [vec, i]);
               $t20 = f;
               if (typeof $t20 !== 'function') $notProc($t20);
               $t21 = $t20[$RAW];
@@ -113863,9 +113863,9 @@ export const LIBRARIES = {
               $t22 = $t21 === undefined ? ($t20[$PRIM] ? $t20($t19) : $foreign($t20, [$t19])) : $t21($t19);
               while ($t22 instanceof $TailCall) { $stack.room = $d; $t22 = $step($t22); }
               if ($t22 === $UNWIND) { R.reify($proc$r, 3, new $S1(f, vec, len, i)); return $UNWIND; }
-              $t23 = Array.isArray(vec) && Number.isInteger(i) && i >= 0 && i < vec.length ? ((vec[i] = $t22, null)) : R.callBinding((C8 ? C8.v : G8()), [vec, i, $t22]);
+              $t23 = Array.isArray(vec) && typeof i === 'number' && (i >>> 0) === i && i < vec.length ? ((vec[i] = $t22, null)) : R.callBinding((C8 ? C8.v : G8()), [vec, i, $t22]);
               $t23;
-              $t24 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i))))) ? (i + 1) : $add(i, 1));
+              $t24 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i)))))) ? (i + 1) : $add(i, 1));
               i = $t24;
               continue $loop1;
             } else {
@@ -113938,8 +113938,8 @@ export const LIBRARIES = {
               $loop2: for (;;) {
               $t59 = ((typeof i_2 === 'number' && typeof len_2 === 'number') ? i_2 < len_2 : $lt(i_2, len_2));
               if ($t59 !== false) {
-                $t60 = Array.isArray(vec1) && Number.isInteger(i_2) && i_2 >= 0 && i_2 < vec1.length ? (vec1[i_2]) : R.callBinding((C9 ? C9.v : G9()), [vec1, i_2]);
-                $t61 = Array.isArray(vec2) && Number.isInteger(i_2) && i_2 >= 0 && i_2 < vec2.length ? (vec2[i_2]) : R.callBinding((C9 ? C9.v : G9()), [vec2, i_2]);
+                $t60 = Array.isArray(vec1) && typeof i_2 === 'number' && (i_2 >>> 0) === i_2 && i_2 < vec1.length ? (vec1[i_2]) : R.callBinding((C9 ? C9.v : G9()), [vec1, i_2]);
+                $t61 = Array.isArray(vec2) && typeof i_2 === 'number' && (i_2 >>> 0) === i_2 && i_2 < vec2.length ? (vec2[i_2]) : R.callBinding((C9 ? C9.v : G9()), [vec2, i_2]);
                 $t62 = f_2;
                 if (typeof $t62 !== 'function') $notProc($t62);
                 $t63 = $t62[$RAW];
@@ -113947,9 +113947,9 @@ export const LIBRARIES = {
                 $t64 = $t63 === undefined ? ($t62[$PRIM] ? $t62($t60, $t61) : $foreign($t62, [$t60, $t61])) : $t63($t60, $t61);
                 while ($t64 instanceof $TailCall) { $stack.room = $d; $t64 = $step($t64); }
                 if ($t64 === $UNWIND) { R.reify($proc$r, 8, new $S3(f_2, vec1, vec2, len_2, i_2)); return $UNWIND; }
-                $t65 = Array.isArray(vec1) && Number.isInteger(i_2) && i_2 >= 0 && i_2 < vec1.length ? ((vec1[i_2] = $t64, null)) : R.callBinding((C8 ? C8.v : G8()), [vec1, i_2, $t64]);
+                $t65 = Array.isArray(vec1) && typeof i_2 === 'number' && (i_2 >>> 0) === i_2 && i_2 < vec1.length ? ((vec1[i_2] = $t64, null)) : R.callBinding((C8 ? C8.v : G8()), [vec1, i_2, $t64]);
                 $t65;
-                $t66 = (((typeof i_2 === 'number' && (i_2 | 0) === i_2) || (typeof i_2 === 'number' && (!Number.isInteger((i_2 + 1)) || (Number.isSafeInteger((i_2 + 1)) && Number.isInteger(i_2))))) ? (i_2 + 1) : $add(i_2, 1));
+                $t66 = ((typeof i_2 === 'number' && (((i_2 | 0) === i_2) || ((!Number.isInteger((i_2 + 1)) || (Number.isSafeInteger((i_2 + 1)) && Number.isInteger(i_2)))))) ? (i_2 + 1) : $add(i_2, 1));
                 i_2 = $t66;
                 continue $loop2;
               } else {
@@ -114010,9 +114010,9 @@ export const LIBRARIES = {
                   $t92 = $t91 === undefined ? ($t90[$PRIM] ? $t90(f_3, $t89) : $foreign($t90, [f_3, $t89])) : $t91(f_3, $t89);
                   while ($t92 instanceof $TailCall) { $stack.room = $d; $t92 = $step($t92); }
                   if ($t92 === $UNWIND) { R.reify($proc$r, 12, new $S6(f_3, vec_2, len_3, all_vecs, i_3)); return $UNWIND; }
-                  $t93 = Array.isArray(vec_2) && Number.isInteger(i_3) && i_3 >= 0 && i_3 < vec_2.length ? ((vec_2[i_3] = $t92, null)) : R.callBinding((C8 ? C8.v : G8()), [vec_2, i_3, $t92]);
+                  $t93 = Array.isArray(vec_2) && typeof i_3 === 'number' && (i_3 >>> 0) === i_3 && i_3 < vec_2.length ? ((vec_2[i_3] = $t92, null)) : R.callBinding((C8 ? C8.v : G8()), [vec_2, i_3, $t92]);
                   $t93;
-                  $t94 = (((typeof i_3 === 'number' && (i_3 | 0) === i_3) || (typeof i_3 === 'number' && (!Number.isInteger((i_3 + 1)) || (Number.isSafeInteger((i_3 + 1)) && Number.isInteger(i_3))))) ? (i_3 + 1) : $add(i_3, 1));
+                  $t94 = ((typeof i_3 === 'number' && (((i_3 | 0) === i_3) || ((!Number.isInteger((i_3 + 1)) || (Number.isSafeInteger((i_3 + 1)) && Number.isInteger(i_3)))))) ? (i_3 + 1) : $add(i_3, 1));
                   i_3 = $t94;
                   continue $loop3;
                 } else {
@@ -114064,9 +114064,9 @@ export const LIBRARIES = {
                 $pc = 22; continue;
               case 3:
                 $t22 = $r;
-                $t23 = Array.isArray(vec) && Number.isInteger(i) && i >= 0 && i < vec.length ? ((vec[i] = $t22, null)) : R.callBinding((C8 ? C8.v : G8()), [vec, i, $t22]);
+                $t23 = Array.isArray(vec) && typeof i === 'number' && (i >>> 0) === i && i < vec.length ? ((vec[i] = $t22, null)) : R.callBinding((C8 ? C8.v : G8()), [vec, i, $t22]);
                 $t23;
-                $t24 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i))))) ? (i + 1) : $add(i, 1));
+                $t24 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i)))))) ? (i + 1) : $add(i, 1));
                 i = $t24;
                 $pc = 22; continue;
               case 4:
@@ -114115,9 +114115,9 @@ export const LIBRARIES = {
                 $pc = 36; continue;
               case 8:
                 $t64 = $r;
-                $t65 = Array.isArray(vec1) && Number.isInteger(i_2) && i_2 >= 0 && i_2 < vec1.length ? ((vec1[i_2] = $t64, null)) : R.callBinding((C8 ? C8.v : G8()), [vec1, i_2, $t64]);
+                $t65 = Array.isArray(vec1) && typeof i_2 === 'number' && (i_2 >>> 0) === i_2 && i_2 < vec1.length ? ((vec1[i_2] = $t64, null)) : R.callBinding((C8 ? C8.v : G8()), [vec1, i_2, $t64]);
                 $t65;
-                $t66 = (((typeof i_2 === 'number' && (i_2 | 0) === i_2) || (typeof i_2 === 'number' && (!Number.isInteger((i_2 + 1)) || (Number.isSafeInteger((i_2 + 1)) && Number.isInteger(i_2))))) ? (i_2 + 1) : $add(i_2, 1));
+                $t66 = ((typeof i_2 === 'number' && (((i_2 | 0) === i_2) || ((!Number.isInteger((i_2 + 1)) || (Number.isSafeInteger((i_2 + 1)) && Number.isInteger(i_2)))))) ? (i_2 + 1) : $add(i_2, 1));
                 i_2 = $t66;
                 $pc = 36; continue;
               case 9:
@@ -114152,9 +114152,9 @@ export const LIBRARIES = {
                 $pc = 12; continue;
               case 12:
                 $t92 = $r;
-                $t93 = Array.isArray(vec_2) && Number.isInteger(i_3) && i_3 >= 0 && i_3 < vec_2.length ? ((vec_2[i_3] = $t92, null)) : R.callBinding((C8 ? C8.v : G8()), [vec_2, i_3, $t92]);
+                $t93 = Array.isArray(vec_2) && typeof i_3 === 'number' && (i_3 >>> 0) === i_3 && i_3 < vec_2.length ? ((vec_2[i_3] = $t92, null)) : R.callBinding((C8 ? C8.v : G8()), [vec_2, i_3, $t92]);
                 $t93;
-                $t94 = (((typeof i_3 === 'number' && (i_3 | 0) === i_3) || (typeof i_3 === 'number' && (!Number.isInteger((i_3 + 1)) || (Number.isSafeInteger((i_3 + 1)) && Number.isInteger(i_3))))) ? (i_3 + 1) : $add(i_3, 1));
+                $t94 = ((typeof i_3 === 'number' && (((i_3 | 0) === i_3) || ((!Number.isInteger((i_3 + 1)) || (Number.isSafeInteger((i_3 + 1)) && Number.isInteger(i_3)))))) ? (i_3 + 1) : $add(i_3, 1));
                 i_3 = $t94;
                 $pc = 44; continue;
               case 13:
@@ -114204,7 +114204,7 @@ export const LIBRARIES = {
                 $t18 = ((typeof i === 'number' && typeof len === 'number') ? i < len : $lt(i, len));
                 if ($t18 !== false) { $pc = 23; continue; } $pc = 24; continue;
               case 23:
-                $t19 = Array.isArray(vec) && Number.isInteger(i) && i >= 0 && i < vec.length ? (vec[i]) : R.callBinding((C9 ? C9.v : G9()), [vec, i]);
+                $t19 = Array.isArray(vec) && typeof i === 'number' && (i >>> 0) === i && i < vec.length ? (vec[i]) : R.callBinding((C9 ? C9.v : G9()), [vec, i]);
                 $t20 = f;
                 if (typeof $t20 !== 'function') $notProc($t20);
                 $t21 = $t20[$RAW];
@@ -114275,8 +114275,8 @@ export const LIBRARIES = {
                 $t59 = ((typeof i_2 === 'number' && typeof len_2 === 'number') ? i_2 < len_2 : $lt(i_2, len_2));
                 if ($t59 !== false) { $pc = 37; continue; } $pc = 38; continue;
               case 37:
-                $t60 = Array.isArray(vec1) && Number.isInteger(i_2) && i_2 >= 0 && i_2 < vec1.length ? (vec1[i_2]) : R.callBinding((C9 ? C9.v : G9()), [vec1, i_2]);
-                $t61 = Array.isArray(vec2) && Number.isInteger(i_2) && i_2 >= 0 && i_2 < vec2.length ? (vec2[i_2]) : R.callBinding((C9 ? C9.v : G9()), [vec2, i_2]);
+                $t60 = Array.isArray(vec1) && typeof i_2 === 'number' && (i_2 >>> 0) === i_2 && i_2 < vec1.length ? (vec1[i_2]) : R.callBinding((C9 ? C9.v : G9()), [vec1, i_2]);
+                $t61 = Array.isArray(vec2) && typeof i_2 === 'number' && (i_2 >>> 0) === i_2 && i_2 < vec2.length ? (vec2[i_2]) : R.callBinding((C9 ? C9.v : G9()), [vec2, i_2]);
                 $t62 = f_2;
                 if (typeof $t62 !== 'function') $notProc($t62);
                 $t63 = $t62[$RAW];
@@ -114407,7 +114407,7 @@ export const LIBRARIES = {
           const $fn83 = { "anonymous": function (v) {
             let $t0;
             if (arguments.length !== 1) R.wrongArity("anonymous", 1, false, arguments.length);
-            $t0 = Array.isArray(v) && Number.isInteger(i) && i >= 0 && i < v.length ? (v[i]) : R.callBinding((C8 ? C8.v : G8()), [v, i]);
+            $t0 = Array.isArray(v) && typeof i === 'number' && (i >>> 0) === i && i < v.length ? (v[i]) : R.callBinding((C8 ? C8.v : G8()), [v, i]);
             return $t0;
           } }["anonymous"];
           $fn83[$RAW] = $fn83; $fn83[$PRIM] = $fn83$i;
@@ -114458,7 +114458,7 @@ export const LIBRARIES = {
             $loop1: for (;;) {
             $t18 = ((typeof i === 'number' && typeof len === 'number') ? i < len : $lt(i, len));
             if ($t18 !== false) {
-              $t19 = Array.isArray(vec) && Number.isInteger(i) && i >= 0 && i < vec.length ? (vec[i]) : R.callBinding((C8 ? C8.v : G8()), [vec, i]);
+              $t19 = Array.isArray(vec) && typeof i === 'number' && (i >>> 0) === i && i < vec.length ? (vec[i]) : R.callBinding((C8 ? C8.v : G8()), [vec, i]);
               $t20 = f;
               if (typeof $t20 !== 'function') $notProc($t20);
               $t21 = $t20[$RAW];
@@ -114467,7 +114467,7 @@ export const LIBRARIES = {
               while ($t22 instanceof $TailCall) { $stack.room = $d; $t22 = $step($t22); }
               if ($t22 === $UNWIND) { R.reify($proc$r, 3, new $S1(f, vec, len, i)); return $UNWIND; }
               $t22;
-              $t23 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i))))) ? (i + 1) : $add(i, 1));
+              $t23 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i)))))) ? (i + 1) : $add(i, 1));
               i = $t23;
               continue $loop1;
             } else {
@@ -114540,8 +114540,8 @@ export const LIBRARIES = {
               $loop2: for (;;) {
               $t58 = ((typeof i_2 === 'number' && typeof len_2 === 'number') ? i_2 < len_2 : $lt(i_2, len_2));
               if ($t58 !== false) {
-                $t59 = Array.isArray(vec1) && Number.isInteger(i_2) && i_2 >= 0 && i_2 < vec1.length ? (vec1[i_2]) : R.callBinding((C8 ? C8.v : G8()), [vec1, i_2]);
-                $t60 = Array.isArray(vec2) && Number.isInteger(i_2) && i_2 >= 0 && i_2 < vec2.length ? (vec2[i_2]) : R.callBinding((C8 ? C8.v : G8()), [vec2, i_2]);
+                $t59 = Array.isArray(vec1) && typeof i_2 === 'number' && (i_2 >>> 0) === i_2 && i_2 < vec1.length ? (vec1[i_2]) : R.callBinding((C8 ? C8.v : G8()), [vec1, i_2]);
+                $t60 = Array.isArray(vec2) && typeof i_2 === 'number' && (i_2 >>> 0) === i_2 && i_2 < vec2.length ? (vec2[i_2]) : R.callBinding((C8 ? C8.v : G8()), [vec2, i_2]);
                 $t61 = f_2;
                 if (typeof $t61 !== 'function') $notProc($t61);
                 $t62 = $t61[$RAW];
@@ -114550,7 +114550,7 @@ export const LIBRARIES = {
                 while ($t63 instanceof $TailCall) { $stack.room = $d; $t63 = $step($t63); }
                 if ($t63 === $UNWIND) { R.reify($proc$r, 8, new $S3(f_2, vec1, vec2, len_2, i_2)); return $UNWIND; }
                 $t63;
-                $t64 = (((typeof i_2 === 'number' && (i_2 | 0) === i_2) || (typeof i_2 === 'number' && (!Number.isInteger((i_2 + 1)) || (Number.isSafeInteger((i_2 + 1)) && Number.isInteger(i_2))))) ? (i_2 + 1) : $add(i_2, 1));
+                $t64 = ((typeof i_2 === 'number' && (((i_2 | 0) === i_2) || ((!Number.isInteger((i_2 + 1)) || (Number.isSafeInteger((i_2 + 1)) && Number.isInteger(i_2)))))) ? (i_2 + 1) : $add(i_2, 1));
                 i_2 = $t64;
                 continue $loop2;
               } else {
@@ -114612,7 +114612,7 @@ export const LIBRARIES = {
                   while ($t90 instanceof $TailCall) { $stack.room = $d; $t90 = $step($t90); }
                   if ($t90 === $UNWIND) { R.reify($proc$r, 12, new $S6(f_3, len_3, all_vecs, i_3)); return $UNWIND; }
                   $t90;
-                  $t91 = (((typeof i_3 === 'number' && (i_3 | 0) === i_3) || (typeof i_3 === 'number' && (!Number.isInteger((i_3 + 1)) || (Number.isSafeInteger((i_3 + 1)) && Number.isInteger(i_3))))) ? (i_3 + 1) : $add(i_3, 1));
+                  $t91 = ((typeof i_3 === 'number' && (((i_3 | 0) === i_3) || ((!Number.isInteger((i_3 + 1)) || (Number.isSafeInteger((i_3 + 1)) && Number.isInteger(i_3)))))) ? (i_3 + 1) : $add(i_3, 1));
                   i_3 = $t91;
                   continue $loop3;
                 } else {
@@ -114665,7 +114665,7 @@ export const LIBRARIES = {
               case 3:
                 $t22 = $r;
                 $t22;
-                $t23 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i))))) ? (i + 1) : $add(i, 1));
+                $t23 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i)))))) ? (i + 1) : $add(i, 1));
                 i = $t23;
                 $pc = 22; continue;
               case 4:
@@ -114715,7 +114715,7 @@ export const LIBRARIES = {
               case 8:
                 $t63 = $r;
                 $t63;
-                $t64 = (((typeof i_2 === 'number' && (i_2 | 0) === i_2) || (typeof i_2 === 'number' && (!Number.isInteger((i_2 + 1)) || (Number.isSafeInteger((i_2 + 1)) && Number.isInteger(i_2))))) ? (i_2 + 1) : $add(i_2, 1));
+                $t64 = ((typeof i_2 === 'number' && (((i_2 | 0) === i_2) || ((!Number.isInteger((i_2 + 1)) || (Number.isSafeInteger((i_2 + 1)) && Number.isInteger(i_2)))))) ? (i_2 + 1) : $add(i_2, 1));
                 i_2 = $t64;
                 $pc = 36; continue;
               case 9:
@@ -114751,7 +114751,7 @@ export const LIBRARIES = {
               case 12:
                 $t90 = $r;
                 $t90;
-                $t91 = (((typeof i_3 === 'number' && (i_3 | 0) === i_3) || (typeof i_3 === 'number' && (!Number.isInteger((i_3 + 1)) || (Number.isSafeInteger((i_3 + 1)) && Number.isInteger(i_3))))) ? (i_3 + 1) : $add(i_3, 1));
+                $t91 = ((typeof i_3 === 'number' && (((i_3 | 0) === i_3) || ((!Number.isInteger((i_3 + 1)) || (Number.isSafeInteger((i_3 + 1)) && Number.isInteger(i_3)))))) ? (i_3 + 1) : $add(i_3, 1));
                 i_3 = $t91;
                 $pc = 44; continue;
               case 13:
@@ -114801,7 +114801,7 @@ export const LIBRARIES = {
                 $t18 = ((typeof i === 'number' && typeof len === 'number') ? i < len : $lt(i, len));
                 if ($t18 !== false) { $pc = 23; continue; } $pc = 24; continue;
               case 23:
-                $t19 = Array.isArray(vec) && Number.isInteger(i) && i >= 0 && i < vec.length ? (vec[i]) : R.callBinding((C8 ? C8.v : G8()), [vec, i]);
+                $t19 = Array.isArray(vec) && typeof i === 'number' && (i >>> 0) === i && i < vec.length ? (vec[i]) : R.callBinding((C8 ? C8.v : G8()), [vec, i]);
                 $t20 = f;
                 if (typeof $t20 !== 'function') $notProc($t20);
                 $t21 = $t20[$RAW];
@@ -114872,8 +114872,8 @@ export const LIBRARIES = {
                 $t58 = ((typeof i_2 === 'number' && typeof len_2 === 'number') ? i_2 < len_2 : $lt(i_2, len_2));
                 if ($t58 !== false) { $pc = 37; continue; } $pc = 38; continue;
               case 37:
-                $t59 = Array.isArray(vec1) && Number.isInteger(i_2) && i_2 >= 0 && i_2 < vec1.length ? (vec1[i_2]) : R.callBinding((C8 ? C8.v : G8()), [vec1, i_2]);
-                $t60 = Array.isArray(vec2) && Number.isInteger(i_2) && i_2 >= 0 && i_2 < vec2.length ? (vec2[i_2]) : R.callBinding((C8 ? C8.v : G8()), [vec2, i_2]);
+                $t59 = Array.isArray(vec1) && typeof i_2 === 'number' && (i_2 >>> 0) === i_2 && i_2 < vec1.length ? (vec1[i_2]) : R.callBinding((C8 ? C8.v : G8()), [vec1, i_2]);
+                $t60 = Array.isArray(vec2) && typeof i_2 === 'number' && (i_2 >>> 0) === i_2 && i_2 < vec2.length ? (vec2[i_2]) : R.callBinding((C8 ? C8.v : G8()), [vec2, i_2]);
                 $t61 = f_2;
                 if (typeof $t61 !== 'function') $notProc($t61);
                 $t62 = $t61[$RAW];
@@ -115000,7 +115000,7 @@ export const LIBRARIES = {
           const $fn45 = { "anonymous": function (v) {
             let $t0;
             if (arguments.length !== 1) R.wrongArity("anonymous", 1, false, arguments.length);
-            $t0 = Array.isArray(v) && Number.isInteger(i) && i >= 0 && i < v.length ? (v[i]) : R.callBinding((C9 ? C9.v : G9()), [v, i]);
+            $t0 = Array.isArray(v) && typeof i === 'number' && (i >>> 0) === i && i < v.length ? (v[i]) : R.callBinding((C9 ? C9.v : G9()), [v, i]);
             return $t0;
           } }["anonymous"];
           $fn45[$RAW] = $fn45; $fn45[$PRIM] = $fn45$i;
@@ -115054,8 +115054,8 @@ export const LIBRARIES = {
             if ($t18 !== false) {
               return acc;
             } else {
-              $t19 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i))))) ? (i + 1) : $add(i, 1));
-              $t20 = Array.isArray(vec) && Number.isInteger(i) && i >= 0 && i < vec.length ? (vec[i]) : R.callBinding((C9 ? C9.v : G9()), [vec, i]);
+              $t19 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i)))))) ? (i + 1) : $add(i, 1));
+              $t20 = Array.isArray(vec) && typeof i === 'number' && (i >>> 0) === i && i < vec.length ? (vec[i]) : R.callBinding((C9 ? C9.v : G9()), [vec, i]);
               $t21 = pred_p;
               if (typeof $t21 !== 'function') $notProc($t21);
               $t22 = $t21[$RAW];
@@ -115064,7 +115064,7 @@ export const LIBRARIES = {
               while ($t23 instanceof $TailCall) { $stack.room = $d; $t23 = $step($t23); }
               if ($t23 === $UNWIND) { R.reify($proc$r, 3, new $S1(pred_p, vec, len, acc, $t19)); return $UNWIND; }
               if ($t23 !== false) {
-                $t25 = (((typeof acc === 'number' && (acc | 0) === acc) || (typeof acc === 'number' && (!Number.isInteger((acc + 1)) || (Number.isSafeInteger((acc + 1)) && Number.isInteger(acc))))) ? (acc + 1) : $add(acc, 1));
+                $t25 = ((typeof acc === 'number' && (((acc | 0) === acc) || ((!Number.isInteger((acc + 1)) || (Number.isSafeInteger((acc + 1)) && Number.isInteger(acc)))))) ? (acc + 1) : $add(acc, 1));
                 $t24 = $t25;
               } else {
                 $t24 = acc;
@@ -115115,7 +115115,7 @@ export const LIBRARIES = {
               if ($t42 !== false) {
                 return acc_2;
               } else {
-                $t43 = (((typeof i_2 === 'number' && (i_2 | 0) === i_2) || (typeof i_2 === 'number' && (!Number.isInteger((i_2 + 1)) || (Number.isSafeInteger((i_2 + 1)) && Number.isInteger(i_2))))) ? (i_2 + 1) : $add(i_2, 1));
+                $t43 = ((typeof i_2 === 'number' && (((i_2 | 0) === i_2) || ((!Number.isInteger((i_2 + 1)) || (Number.isSafeInteger((i_2 + 1)) && Number.isInteger(i_2)))))) ? (i_2 + 1) : $add(i_2, 1));
                 $t44 = (C12 ? C12.v : G12());
                 $t46 = $mk$fn45(i_2);
                 $t47 = (C13 ? C13.v : G13());
@@ -115133,7 +115133,7 @@ export const LIBRARIES = {
                 while ($t52 instanceof $TailCall) { $stack.room = $d; $t52 = $step($t52); }
                 if ($t52 === $UNWIND) { R.reify($proc$r, 7, new $S4(pred_p_2, len_2, all_vecs, acc_2, $t43)); return $UNWIND; }
                 if ($t52 !== false) {
-                  $t54 = (((typeof acc_2 === 'number' && (acc_2 | 0) === acc_2) || (typeof acc_2 === 'number' && (!Number.isInteger((acc_2 + 1)) || (Number.isSafeInteger((acc_2 + 1)) && Number.isInteger(acc_2))))) ? (acc_2 + 1) : $add(acc_2, 1));
+                  $t54 = ((typeof acc_2 === 'number' && (((acc_2 | 0) === acc_2) || ((!Number.isInteger((acc_2 + 1)) || (Number.isSafeInteger((acc_2 + 1)) && Number.isInteger(acc_2)))))) ? (acc_2 + 1) : $add(acc_2, 1));
                   $t53 = $t54;
                 } else {
                   $t53 = acc_2;
@@ -115272,8 +115272,8 @@ export const LIBRARIES = {
               case 18:
                 return acc;
               case 19:
-                $t19 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i))))) ? (i + 1) : $add(i, 1));
-                $t20 = Array.isArray(vec) && Number.isInteger(i) && i >= 0 && i < vec.length ? (vec[i]) : R.callBinding((C9 ? C9.v : G9()), [vec, i]);
+                $t19 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i)))))) ? (i + 1) : $add(i, 1));
+                $t20 = Array.isArray(vec) && typeof i === 'number' && (i >>> 0) === i && i < vec.length ? (vec[i]) : R.callBinding((C9 ? C9.v : G9()), [vec, i]);
                 $t21 = pred_p;
                 if (typeof $t21 !== 'function') $notProc($t21);
                 $t22 = $t21[$RAW];
@@ -115284,7 +115284,7 @@ export const LIBRARIES = {
                 $r = $t23;
                 $pc = 3; continue;
               case 20:
-                $t25 = (((typeof acc === 'number' && (acc | 0) === acc) || (typeof acc === 'number' && (!Number.isInteger((acc + 1)) || (Number.isSafeInteger((acc + 1)) && Number.isInteger(acc))))) ? (acc + 1) : $add(acc, 1));
+                $t25 = ((typeof acc === 'number' && (((acc | 0) === acc) || ((!Number.isInteger((acc + 1)) || (Number.isSafeInteger((acc + 1)) && Number.isInteger(acc)))))) ? (acc + 1) : $add(acc, 1));
                 $t24 = $t25;
                 $pc = 22; continue;
               case 21:
@@ -115340,7 +115340,7 @@ export const LIBRARIES = {
               case 29:
                 return acc_2;
               case 30:
-                $t43 = (((typeof i_2 === 'number' && (i_2 | 0) === i_2) || (typeof i_2 === 'number' && (!Number.isInteger((i_2 + 1)) || (Number.isSafeInteger((i_2 + 1)) && Number.isInteger(i_2))))) ? (i_2 + 1) : $add(i_2, 1));
+                $t43 = ((typeof i_2 === 'number' && (((i_2 | 0) === i_2) || ((!Number.isInteger((i_2 + 1)) || (Number.isSafeInteger((i_2 + 1)) && Number.isInteger(i_2)))))) ? (i_2 + 1) : $add(i_2, 1));
                 $t44 = (C12 ? C12.v : G12());
                 $t46 = $mk$fn45(i_2);
                 $t47 = (C13 ? C13.v : G13());
@@ -115353,7 +115353,7 @@ export const LIBRARIES = {
                 $r = $t49;
                 $pc = 6; continue;
               case 31:
-                $t54 = (((typeof acc_2 === 'number' && (acc_2 | 0) === acc_2) || (typeof acc_2 === 'number' && (!Number.isInteger((acc_2 + 1)) || (Number.isSafeInteger((acc_2 + 1)) && Number.isInteger(acc_2))))) ? (acc_2 + 1) : $add(acc_2, 1));
+                $t54 = ((typeof acc_2 === 'number' && (((acc_2 | 0) === acc_2) || ((!Number.isInteger((acc_2 + 1)) || (Number.isSafeInteger((acc_2 + 1)) && Number.isInteger(acc_2)))))) ? (acc_2 + 1) : $add(acc_2, 1));
                 $t53 = $t54;
                 $pc = 33; continue;
               case 32:
@@ -115435,7 +115435,7 @@ export const LIBRARIES = {
           if ($t10 !== false) {
             return result;
           } else {
-            $t11 = Array.isArray(vec) && Number.isInteger(i) && i >= 0 && i < vec.length ? (vec[i]) : R.callBinding((C5 ? C5.v : G5()), [vec, i]);
+            $t11 = Array.isArray(vec) && typeof i === 'number' && (i >>> 0) === i && i < vec.length ? (vec[i]) : R.callBinding((C5 ? C5.v : G5()), [vec, i]);
             $t12 = f;
             if (typeof $t12 !== 'function') $notProc($t12);
             $t13 = $t12[$RAW];
@@ -115444,9 +115444,9 @@ export const LIBRARIES = {
             while ($t14 instanceof $TailCall) { $stack.room = $d; $t14 = $step($t14); }
             if ($t14 === $UNWIND) { R.reify($proc$r, 4, new $S2(len, result, i, f, vec)); return $UNWIND; }
             next = $t14;
-            $t15 = Array.isArray(result) && Number.isInteger(i) && i >= 0 && i < result.length ? ((result[i] = next, null)) : R.callBinding((C6 ? C6.v : G6()), [result, i, next]);
+            $t15 = Array.isArray(result) && typeof i === 'number' && (i >>> 0) === i && i < result.length ? ((result[i] = next, null)) : R.callBinding((C6 ? C6.v : G6()), [result, i, next]);
             $t15;
-            $t16 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i))))) ? (i + 1) : $add(i, 1));
+            $t16 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i)))))) ? (i + 1) : $add(i, 1));
             $t17 = next;
             i = $t16;
             state = $t17;
@@ -115504,9 +115504,9 @@ export const LIBRARIES = {
               case 4:
                 $t14 = $r;
                 next = $t14;
-                $t15 = Array.isArray(result) && Number.isInteger(i) && i >= 0 && i < result.length ? ((result[i] = next, null)) : R.callBinding((C6 ? C6.v : G6()), [result, i, next]);
+                $t15 = Array.isArray(result) && typeof i === 'number' && (i >>> 0) === i && i < result.length ? ((result[i] = next, null)) : R.callBinding((C6 ? C6.v : G6()), [result, i, next]);
                 $t15;
-                $t16 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i))))) ? (i + 1) : $add(i, 1));
+                $t16 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i)))))) ? (i + 1) : $add(i, 1));
                 $t17 = next;
                 i = $t16;
                 state = $t17;
@@ -115517,7 +115517,7 @@ export const LIBRARIES = {
               case 6:
                 return result;
               case 7:
-                $t11 = Array.isArray(vec) && Number.isInteger(i) && i >= 0 && i < vec.length ? (vec[i]) : R.callBinding((C5 ? C5.v : G5()), [vec, i]);
+                $t11 = Array.isArray(vec) && typeof i === 'number' && (i >>> 0) === i && i < vec.length ? (vec[i]) : R.callBinding((C5 ? C5.v : G5()), [vec, i]);
                 $t12 = f;
                 if (typeof $t12 !== 'function') $notProc($t12);
                 $t13 = $t12[$RAW];
@@ -115585,7 +115585,7 @@ export const LIBRARIES = {
           const $fn42 = { "anonymous": function (v) {
             let $t0;
             if (arguments.length !== 1) R.wrongArity("anonymous", 1, false, arguments.length);
-            $t0 = Array.isArray(v) && Number.isInteger(i) && i >= 0 && i < v.length ? (v[i]) : R.callBinding((C8 ? C8.v : G8()), [v, i]);
+            $t0 = Array.isArray(v) && typeof i === 'number' && (i >>> 0) === i && i < v.length ? (v[i]) : R.callBinding((C8 ? C8.v : G8()), [v, i]);
             return $t0;
           } }["anonymous"];
           $fn42[$RAW] = $fn42; $fn42[$PRIM] = $fn42$i;
@@ -115638,7 +115638,7 @@ export const LIBRARIES = {
             if ($t18 !== false) {
               return false;
             } else {
-              $t19 = Array.isArray(vec) && Number.isInteger(i) && i >= 0 && i < vec.length ? (vec[i]) : R.callBinding((C8 ? C8.v : G8()), [vec, i]);
+              $t19 = Array.isArray(vec) && typeof i === 'number' && (i >>> 0) === i && i < vec.length ? (vec[i]) : R.callBinding((C8 ? C8.v : G8()), [vec, i]);
               $t20 = pred_p;
               if (typeof $t20 !== 'function') $notProc($t20);
               $t21 = $t20[$RAW];
@@ -115649,7 +115649,7 @@ export const LIBRARIES = {
               if ($t22 !== false) {
                 return i;
               } else {
-                $t23 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i))))) ? (i + 1) : $add(i, 1));
+                $t23 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i)))))) ? (i + 1) : $add(i, 1));
                 i = $t23;
                 continue $loop1;
               }
@@ -115714,7 +115714,7 @@ export const LIBRARIES = {
                 if ($t49 !== false) {
                   return i_2;
                 } else {
-                  $t50 = (((typeof i_2 === 'number' && (i_2 | 0) === i_2) || (typeof i_2 === 'number' && (!Number.isInteger((i_2 + 1)) || (Number.isSafeInteger((i_2 + 1)) && Number.isInteger(i_2))))) ? (i_2 + 1) : $add(i_2, 1));
+                  $t50 = ((typeof i_2 === 'number' && (((i_2 | 0) === i_2) || ((!Number.isInteger((i_2 + 1)) || (Number.isSafeInteger((i_2 + 1)) && Number.isInteger(i_2)))))) ? (i_2 + 1) : $add(i_2, 1));
                   i_2 = $t50;
                   continue $loop2;
                 }
@@ -115847,7 +115847,7 @@ export const LIBRARIES = {
               case 18:
                 return false;
               case 19:
-                $t19 = Array.isArray(vec) && Number.isInteger(i) && i >= 0 && i < vec.length ? (vec[i]) : R.callBinding((C8 ? C8.v : G8()), [vec, i]);
+                $t19 = Array.isArray(vec) && typeof i === 'number' && (i >>> 0) === i && i < vec.length ? (vec[i]) : R.callBinding((C8 ? C8.v : G8()), [vec, i]);
                 $t20 = pred_p;
                 if (typeof $t20 !== 'function') $notProc($t20);
                 $t21 = $t20[$RAW];
@@ -115860,7 +115860,7 @@ export const LIBRARIES = {
               case 20:
                 return i;
               case 21:
-                $t23 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i))))) ? (i + 1) : $add(i, 1));
+                $t23 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i)))))) ? (i + 1) : $add(i, 1));
                 i = $t23;
                 $pc = 17; continue;
               case 22:
@@ -115923,7 +115923,7 @@ export const LIBRARIES = {
               case 30:
                 return i_2;
               case 31:
-                $t50 = (((typeof i_2 === 'number' && (i_2 | 0) === i_2) || (typeof i_2 === 'number' && (!Number.isInteger((i_2 + 1)) || (Number.isSafeInteger((i_2 + 1)) && Number.isInteger(i_2))))) ? (i_2 + 1) : $add(i_2, 1));
+                $t50 = ((typeof i_2 === 'number' && (((i_2 | 0) === i_2) || ((!Number.isInteger((i_2 + 1)) || (Number.isSafeInteger((i_2 + 1)) && Number.isInteger(i_2)))))) ? (i_2 + 1) : $add(i_2, 1));
                 i_2 = $t50;
                 $pc = 27; continue;
               default: throw new Error('$proc$r: bad resume point ' + $pc);
@@ -115984,7 +115984,7 @@ export const LIBRARIES = {
           const $fn44 = { "anonymous": function (v) {
             let $t0;
             if (arguments.length !== 1) R.wrongArity("anonymous", 1, false, arguments.length);
-            $t0 = Array.isArray(v) && Number.isInteger(i) && i >= 0 && i < v.length ? (v[i]) : R.callBinding((C7 ? C7.v : G7()), [v, i]);
+            $t0 = Array.isArray(v) && typeof i === 'number' && (i >>> 0) === i && i < v.length ? (v[i]) : R.callBinding((C7 ? C7.v : G7()), [v, i]);
             return $t0;
           } }["anonymous"];
           $fn44[$RAW] = $fn44; $fn44[$PRIM] = $fn44$i;
@@ -116030,14 +116030,14 @@ export const LIBRARIES = {
             if ($t16 === $UNWIND) { R.reify($proc$r, 2, new $S0(pred_p, vec)); return $UNWIND; }
             $t16;
             $t17 = Array.isArray(vec) ? (vec.length) : R.callBinding((C9 ? C9.v : G9()), [vec]);
-            $t18 = (((typeof $t17 === 'number' && ($t17 | 0) === $t17) || (typeof $t17 === 'number' && (!Number.isInteger(($t17 - 1)) || (Number.isSafeInteger(($t17 - 1)) && Number.isInteger($t17))))) ? ($t17 - 1) : $sub($t17, 1));
+            $t18 = ((typeof $t17 === 'number' && ((($t17 | 0) === $t17) || ((!Number.isInteger(($t17 - 1)) || (Number.isSafeInteger(($t17 - 1)) && Number.isInteger($t17)))))) ? ($t17 - 1) : $sub($t17, 1));
             i = $t18;
             $loop1: for (;;) {
             $t19 = ((typeof i === 'number' && typeof 0 === 'number') ? i < 0 : $lt(i, 0));
             if ($t19 !== false) {
               return false;
             } else {
-              $t20 = Array.isArray(vec) && Number.isInteger(i) && i >= 0 && i < vec.length ? (vec[i]) : R.callBinding((C7 ? C7.v : G7()), [vec, i]);
+              $t20 = Array.isArray(vec) && typeof i === 'number' && (i >>> 0) === i && i < vec.length ? (vec[i]) : R.callBinding((C7 ? C7.v : G7()), [vec, i]);
               $t21 = pred_p;
               if (typeof $t21 !== 'function') $notProc($t21);
               $t22 = $t21[$RAW];
@@ -116048,7 +116048,7 @@ export const LIBRARIES = {
               if ($t23 !== false) {
                 return i;
               } else {
-                $t24 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((i - 1)) || (Number.isSafeInteger((i - 1)) && Number.isInteger(i))))) ? (i - 1) : $sub(i, 1));
+                $t24 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((i - 1)) || (Number.isSafeInteger((i - 1)) && Number.isInteger(i)))))) ? (i - 1) : $sub(i, 1));
                 i = $t24;
                 continue $loop1;
               }
@@ -116088,7 +116088,7 @@ export const LIBRARIES = {
               len = $t39;
               $t40 = (new R.Cons(vec_2, vecs));
               all_vecs = $t40;
-              $t41 = (((typeof len === 'number' && (len | 0) === len) || (typeof len === 'number' && (!Number.isInteger((len - 1)) || (Number.isSafeInteger((len - 1)) && Number.isInteger(len))))) ? (len - 1) : $sub(len, 1));
+              $t41 = ((typeof len === 'number' && (((len | 0) === len) || ((!Number.isInteger((len - 1)) || (Number.isSafeInteger((len - 1)) && Number.isInteger(len)))))) ? (len - 1) : $sub(len, 1));
               i_2 = $t41;
               $loop2: for (;;) {
               $t42 = ((typeof i_2 === 'number' && typeof 0 === 'number') ? i_2 < 0 : $lt(i_2, 0));
@@ -116114,7 +116114,7 @@ export const LIBRARIES = {
                 if ($t51 !== false) {
                   return i_2;
                 } else {
-                  $t52 = (((typeof i_2 === 'number' && (i_2 | 0) === i_2) || (typeof i_2 === 'number' && (!Number.isInteger((i_2 - 1)) || (Number.isSafeInteger((i_2 - 1)) && Number.isInteger(i_2))))) ? (i_2 - 1) : $sub(i_2, 1));
+                  $t52 = ((typeof i_2 === 'number' && (((i_2 | 0) === i_2) || ((!Number.isInteger((i_2 - 1)) || (Number.isSafeInteger((i_2 - 1)) && Number.isInteger(i_2)))))) ? (i_2 - 1) : $sub(i_2, 1));
                   i_2 = $t52;
                   continue $loop2;
                 }
@@ -116159,7 +116159,7 @@ export const LIBRARIES = {
                 $t16 = $r;
                 $t16;
                 $t17 = Array.isArray(vec) ? (vec.length) : R.callBinding((C9 ? C9.v : G9()), [vec]);
-                $t18 = (((typeof $t17 === 'number' && ($t17 | 0) === $t17) || (typeof $t17 === 'number' && (!Number.isInteger(($t17 - 1)) || (Number.isSafeInteger(($t17 - 1)) && Number.isInteger($t17))))) ? ($t17 - 1) : $sub($t17, 1));
+                $t18 = ((typeof $t17 === 'number' && ((($t17 | 0) === $t17) || ((!Number.isInteger(($t17 - 1)) || (Number.isSafeInteger(($t17 - 1)) && Number.isInteger($t17)))))) ? ($t17 - 1) : $sub($t17, 1));
                 i = $t18;
                 $pc = 17; continue;
               case 3:
@@ -116182,7 +116182,7 @@ export const LIBRARIES = {
                 len = $t39;
                 $t40 = (new R.Cons(vec_2, vecs));
                 all_vecs = $t40;
-                $t41 = (((typeof len === 'number' && (len | 0) === len) || (typeof len === 'number' && (!Number.isInteger((len - 1)) || (Number.isSafeInteger((len - 1)) && Number.isInteger(len))))) ? (len - 1) : $sub(len, 1));
+                $t41 = ((typeof len === 'number' && (((len | 0) === len) || ((!Number.isInteger((len - 1)) || (Number.isSafeInteger((len - 1)) && Number.isInteger(len)))))) ? (len - 1) : $sub(len, 1));
                 i_2 = $t41;
                 $pc = 27; continue;
               case 6:
@@ -116248,7 +116248,7 @@ export const LIBRARIES = {
               case 18:
                 return false;
               case 19:
-                $t20 = Array.isArray(vec) && Number.isInteger(i) && i >= 0 && i < vec.length ? (vec[i]) : R.callBinding((C7 ? C7.v : G7()), [vec, i]);
+                $t20 = Array.isArray(vec) && typeof i === 'number' && (i >>> 0) === i && i < vec.length ? (vec[i]) : R.callBinding((C7 ? C7.v : G7()), [vec, i]);
                 $t21 = pred_p;
                 if (typeof $t21 !== 'function') $notProc($t21);
                 $t22 = $t21[$RAW];
@@ -116261,7 +116261,7 @@ export const LIBRARIES = {
               case 20:
                 return i;
               case 21:
-                $t24 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((i - 1)) || (Number.isSafeInteger((i - 1)) && Number.isInteger(i))))) ? (i - 1) : $sub(i, 1));
+                $t24 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((i - 1)) || (Number.isSafeInteger((i - 1)) && Number.isInteger(i)))))) ? (i - 1) : $sub(i, 1));
                 i = $t24;
                 $pc = 17; continue;
               case 22:
@@ -116324,7 +116324,7 @@ export const LIBRARIES = {
               case 30:
                 return i_2;
               case 31:
-                $t52 = (((typeof i_2 === 'number' && (i_2 | 0) === i_2) || (typeof i_2 === 'number' && (!Number.isInteger((i_2 - 1)) || (Number.isSafeInteger((i_2 - 1)) && Number.isInteger(i_2))))) ? (i_2 - 1) : $sub(i_2, 1));
+                $t52 = ((typeof i_2 === 'number' && (((i_2 | 0) === i_2) || ((!Number.isInteger((i_2 - 1)) || (Number.isSafeInteger((i_2 - 1)) && Number.isInteger(i_2)))))) ? (i_2 - 1) : $sub(i_2, 1));
                 i_2 = $t52;
                 $pc = 27; continue;
               default: throw new Error('$proc$r: bad resume point ' + $pc);
@@ -116387,7 +116387,7 @@ export const LIBRARIES = {
           const $fn43 = { "anonymous": function (v) {
             let $t0;
             if (arguments.length !== 1) R.wrongArity("anonymous", 1, false, arguments.length);
-            $t0 = Array.isArray(v) && Number.isInteger(i) && i >= 0 && i < v.length ? (v[i]) : R.callBinding((C9 ? C9.v : G9()), [v, i]);
+            $t0 = Array.isArray(v) && typeof i === 'number' && (i >>> 0) === i && i < v.length ? (v[i]) : R.callBinding((C9 ? C9.v : G9()), [v, i]);
             return $t0;
           } }["anonymous"];
           $fn43[$RAW] = $fn43; $fn43[$PRIM] = $fn43$i;
@@ -116440,7 +116440,7 @@ export const LIBRARIES = {
             if ($t18 !== false) {
               return false;
             } else {
-              $t19 = Array.isArray(vec) && Number.isInteger(i) && i >= 0 && i < vec.length ? (vec[i]) : R.callBinding((C9 ? C9.v : G9()), [vec, i]);
+              $t19 = Array.isArray(vec) && typeof i === 'number' && (i >>> 0) === i && i < vec.length ? (vec[i]) : R.callBinding((C9 ? C9.v : G9()), [vec, i]);
               $t20 = pred_p;
               if (typeof $t20 !== 'function') $notProc($t20);
               $t21 = $t20[$RAW];
@@ -116452,7 +116452,7 @@ export const LIBRARIES = {
               if ($t23 !== false) {
                 return i;
               } else {
-                $t24 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i))))) ? (i + 1) : $add(i, 1));
+                $t24 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i)))))) ? (i + 1) : $add(i, 1));
                 i = $t24;
                 continue $loop1;
               }
@@ -116518,7 +116518,7 @@ export const LIBRARIES = {
                 if ($t51 !== false) {
                   return i_2;
                 } else {
-                  $t52 = (((typeof i_2 === 'number' && (i_2 | 0) === i_2) || (typeof i_2 === 'number' && (!Number.isInteger((i_2 + 1)) || (Number.isSafeInteger((i_2 + 1)) && Number.isInteger(i_2))))) ? (i_2 + 1) : $add(i_2, 1));
+                  $t52 = ((typeof i_2 === 'number' && (((i_2 | 0) === i_2) || ((!Number.isInteger((i_2 + 1)) || (Number.isSafeInteger((i_2 + 1)) && Number.isInteger(i_2)))))) ? (i_2 + 1) : $add(i_2, 1));
                   i_2 = $t52;
                   continue $loop2;
                 }
@@ -116653,7 +116653,7 @@ export const LIBRARIES = {
               case 18:
                 return false;
               case 19:
-                $t19 = Array.isArray(vec) && Number.isInteger(i) && i >= 0 && i < vec.length ? (vec[i]) : R.callBinding((C9 ? C9.v : G9()), [vec, i]);
+                $t19 = Array.isArray(vec) && typeof i === 'number' && (i >>> 0) === i && i < vec.length ? (vec[i]) : R.callBinding((C9 ? C9.v : G9()), [vec, i]);
                 $t20 = pred_p;
                 if (typeof $t20 !== 'function') $notProc($t20);
                 $t21 = $t20[$RAW];
@@ -116666,7 +116666,7 @@ export const LIBRARIES = {
               case 20:
                 return i;
               case 21:
-                $t24 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i))))) ? (i + 1) : $add(i, 1));
+                $t24 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i)))))) ? (i + 1) : $add(i, 1));
                 i = $t24;
                 $pc = 17; continue;
               case 22:
@@ -116729,7 +116729,7 @@ export const LIBRARIES = {
               case 30:
                 return i_2;
               case 31:
-                $t52 = (((typeof i_2 === 'number' && (i_2 | 0) === i_2) || (typeof i_2 === 'number' && (!Number.isInteger((i_2 + 1)) || (Number.isSafeInteger((i_2 + 1)) && Number.isInteger(i_2))))) ? (i_2 + 1) : $add(i_2, 1));
+                $t52 = ((typeof i_2 === 'number' && (((i_2 | 0) === i_2) || ((!Number.isInteger((i_2 + 1)) || (Number.isSafeInteger((i_2 + 1)) && Number.isInteger(i_2)))))) ? (i_2 + 1) : $add(i_2, 1));
                 i_2 = $t52;
                 $pc = 27; continue;
               default: throw new Error('$proc$r: bad resume point ' + $pc);
@@ -116792,7 +116792,7 @@ export const LIBRARIES = {
           const $fn45 = { "anonymous": function (v) {
             let $t0;
             if (arguments.length !== 1) R.wrongArity("anonymous", 1, false, arguments.length);
-            $t0 = Array.isArray(v) && Number.isInteger(i) && i >= 0 && i < v.length ? (v[i]) : R.callBinding((C8 ? C8.v : G8()), [v, i]);
+            $t0 = Array.isArray(v) && typeof i === 'number' && (i >>> 0) === i && i < v.length ? (v[i]) : R.callBinding((C8 ? C8.v : G8()), [v, i]);
             return $t0;
           } }["anonymous"];
           $fn45[$RAW] = $fn45; $fn45[$PRIM] = $fn45$i;
@@ -116838,14 +116838,14 @@ export const LIBRARIES = {
             if ($t16 === $UNWIND) { R.reify($proc$r, 2, new $S0(pred_p, vec)); return $UNWIND; }
             $t16;
             $t17 = Array.isArray(vec) ? (vec.length) : R.callBinding((C10 ? C10.v : G10()), [vec]);
-            $t18 = (((typeof $t17 === 'number' && ($t17 | 0) === $t17) || (typeof $t17 === 'number' && (!Number.isInteger(($t17 - 1)) || (Number.isSafeInteger(($t17 - 1)) && Number.isInteger($t17))))) ? ($t17 - 1) : $sub($t17, 1));
+            $t18 = ((typeof $t17 === 'number' && ((($t17 | 0) === $t17) || ((!Number.isInteger(($t17 - 1)) || (Number.isSafeInteger(($t17 - 1)) && Number.isInteger($t17)))))) ? ($t17 - 1) : $sub($t17, 1));
             i = $t18;
             $loop1: for (;;) {
             $t19 = ((typeof i === 'number' && typeof 0 === 'number') ? i < 0 : $lt(i, 0));
             if ($t19 !== false) {
               return false;
             } else {
-              $t20 = Array.isArray(vec) && Number.isInteger(i) && i >= 0 && i < vec.length ? (vec[i]) : R.callBinding((C8 ? C8.v : G8()), [vec, i]);
+              $t20 = Array.isArray(vec) && typeof i === 'number' && (i >>> 0) === i && i < vec.length ? (vec[i]) : R.callBinding((C8 ? C8.v : G8()), [vec, i]);
               $t21 = pred_p;
               if (typeof $t21 !== 'function') $notProc($t21);
               $t22 = $t21[$RAW];
@@ -116857,7 +116857,7 @@ export const LIBRARIES = {
               if ($t24 !== false) {
                 return i;
               } else {
-                $t25 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((i - 1)) || (Number.isSafeInteger((i - 1)) && Number.isInteger(i))))) ? (i - 1) : $sub(i, 1));
+                $t25 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((i - 1)) || (Number.isSafeInteger((i - 1)) && Number.isInteger(i)))))) ? (i - 1) : $sub(i, 1));
                 i = $t25;
                 continue $loop1;
               }
@@ -116897,7 +116897,7 @@ export const LIBRARIES = {
               len = $t40;
               $t41 = (new R.Cons(vec_2, vecs));
               all_vecs = $t41;
-              $t42 = (((typeof len === 'number' && (len | 0) === len) || (typeof len === 'number' && (!Number.isInteger((len - 1)) || (Number.isSafeInteger((len - 1)) && Number.isInteger(len))))) ? (len - 1) : $sub(len, 1));
+              $t42 = ((typeof len === 'number' && (((len | 0) === len) || ((!Number.isInteger((len - 1)) || (Number.isSafeInteger((len - 1)) && Number.isInteger(len)))))) ? (len - 1) : $sub(len, 1));
               i_2 = $t42;
               $loop2: for (;;) {
               $t43 = ((typeof i_2 === 'number' && typeof 0 === 'number') ? i_2 < 0 : $lt(i_2, 0));
@@ -116924,7 +116924,7 @@ export const LIBRARIES = {
                 if ($t53 !== false) {
                   return i_2;
                 } else {
-                  $t54 = (((typeof i_2 === 'number' && (i_2 | 0) === i_2) || (typeof i_2 === 'number' && (!Number.isInteger((i_2 - 1)) || (Number.isSafeInteger((i_2 - 1)) && Number.isInteger(i_2))))) ? (i_2 - 1) : $sub(i_2, 1));
+                  $t54 = ((typeof i_2 === 'number' && (((i_2 | 0) === i_2) || ((!Number.isInteger((i_2 - 1)) || (Number.isSafeInteger((i_2 - 1)) && Number.isInteger(i_2)))))) ? (i_2 - 1) : $sub(i_2, 1));
                   i_2 = $t54;
                   continue $loop2;
                 }
@@ -116969,7 +116969,7 @@ export const LIBRARIES = {
                 $t16 = $r;
                 $t16;
                 $t17 = Array.isArray(vec) ? (vec.length) : R.callBinding((C10 ? C10.v : G10()), [vec]);
-                $t18 = (((typeof $t17 === 'number' && ($t17 | 0) === $t17) || (typeof $t17 === 'number' && (!Number.isInteger(($t17 - 1)) || (Number.isSafeInteger(($t17 - 1)) && Number.isInteger($t17))))) ? ($t17 - 1) : $sub($t17, 1));
+                $t18 = ((typeof $t17 === 'number' && ((($t17 | 0) === $t17) || ((!Number.isInteger(($t17 - 1)) || (Number.isSafeInteger(($t17 - 1)) && Number.isInteger($t17)))))) ? ($t17 - 1) : $sub($t17, 1));
                 i = $t18;
                 $pc = 17; continue;
               case 3:
@@ -116993,7 +116993,7 @@ export const LIBRARIES = {
                 len = $t40;
                 $t41 = (new R.Cons(vec_2, vecs));
                 all_vecs = $t41;
-                $t42 = (((typeof len === 'number' && (len | 0) === len) || (typeof len === 'number' && (!Number.isInteger((len - 1)) || (Number.isSafeInteger((len - 1)) && Number.isInteger(len))))) ? (len - 1) : $sub(len, 1));
+                $t42 = ((typeof len === 'number' && (((len | 0) === len) || ((!Number.isInteger((len - 1)) || (Number.isSafeInteger((len - 1)) && Number.isInteger(len)))))) ? (len - 1) : $sub(len, 1));
                 i_2 = $t42;
                 $pc = 27; continue;
               case 6:
@@ -117060,7 +117060,7 @@ export const LIBRARIES = {
               case 18:
                 return false;
               case 19:
-                $t20 = Array.isArray(vec) && Number.isInteger(i) && i >= 0 && i < vec.length ? (vec[i]) : R.callBinding((C8 ? C8.v : G8()), [vec, i]);
+                $t20 = Array.isArray(vec) && typeof i === 'number' && (i >>> 0) === i && i < vec.length ? (vec[i]) : R.callBinding((C8 ? C8.v : G8()), [vec, i]);
                 $t21 = pred_p;
                 if (typeof $t21 !== 'function') $notProc($t21);
                 $t22 = $t21[$RAW];
@@ -117073,7 +117073,7 @@ export const LIBRARIES = {
               case 20:
                 return i;
               case 21:
-                $t25 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((i - 1)) || (Number.isSafeInteger((i - 1)) && Number.isInteger(i))))) ? (i - 1) : $sub(i, 1));
+                $t25 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((i - 1)) || (Number.isSafeInteger((i - 1)) && Number.isInteger(i)))))) ? (i - 1) : $sub(i, 1));
                 i = $t25;
                 $pc = 17; continue;
               case 22:
@@ -117136,7 +117136,7 @@ export const LIBRARIES = {
               case 30:
                 return i_2;
               case 31:
-                $t54 = (((typeof i_2 === 'number' && (i_2 | 0) === i_2) || (typeof i_2 === 'number' && (!Number.isInteger((i_2 - 1)) || (Number.isSafeInteger((i_2 - 1)) && Number.isInteger(i_2))))) ? (i_2 - 1) : $sub(i_2, 1));
+                $t54 = ((typeof i_2 === 'number' && (((i_2 | 0) === i_2) || ((!Number.isInteger((i_2 - 1)) || (Number.isSafeInteger((i_2 - 1)) && Number.isInteger(i_2)))))) ? (i_2 - 1) : $sub(i_2, 1));
                 i_2 = $t54;
                 $pc = 27; continue;
               default: throw new Error('$proc$r: bad resume point ' + $pc);
@@ -117199,7 +117199,7 @@ export const LIBRARIES = {
           const $fn44 = { "anonymous": function (v) {
             let $t0;
             if (arguments.length !== 1) R.wrongArity("anonymous", 1, false, arguments.length);
-            $t0 = Array.isArray(v) && Number.isInteger(i) && i >= 0 && i < v.length ? (v[i]) : R.callBinding((C8 ? C8.v : G8()), [v, i]);
+            $t0 = Array.isArray(v) && typeof i === 'number' && (i >>> 0) === i && i < v.length ? (v[i]) : R.callBinding((C8 ? C8.v : G8()), [v, i]);
             return $t0;
           } }["anonymous"];
           $fn44[$RAW] = $fn44; $fn44[$PRIM] = $fn44$i;
@@ -117252,7 +117252,7 @@ export const LIBRARIES = {
             if ($t18 !== false) {
               return false;
             } else {
-              $t19 = Array.isArray(vec) && Number.isInteger(i) && i >= 0 && i < vec.length ? (vec[i]) : R.callBinding((C8 ? C8.v : G8()), [vec, i]);
+              $t19 = Array.isArray(vec) && typeof i === 'number' && (i >>> 0) === i && i < vec.length ? (vec[i]) : R.callBinding((C8 ? C8.v : G8()), [vec, i]);
               $t20 = pred_p;
               if (typeof $t20 !== 'function') $notProc($t20);
               $t21 = $t20[$RAW];
@@ -117265,7 +117265,7 @@ export const LIBRARIES = {
                 $t23 = (C9 ? C9.v : G9());
                 if ($d > 0 && ($t24 = $t23?.[$RAW] ?? $t23)?.[$PRIM] !== undefined) { $stack.room = $d; return $t24(temp); } return $tailCall($t23, [temp]);
               } else {
-                $t25 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i))))) ? (i + 1) : $add(i, 1));
+                $t25 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i)))))) ? (i + 1) : $add(i, 1));
                 i = $t25;
                 continue $loop1;
               }
@@ -117332,7 +117332,7 @@ export const LIBRARIES = {
                   $t52 = (C9 ? C9.v : G9());
                   if ($d > 0 && ($t53 = $t52?.[$RAW] ?? $t52)?.[$PRIM] !== undefined) { $stack.room = $d; return $t53(temp_2); } return $tailCall($t52, [temp_2]);
                 } else {
-                  $t54 = (((typeof i_2 === 'number' && (i_2 | 0) === i_2) || (typeof i_2 === 'number' && (!Number.isInteger((i_2 + 1)) || (Number.isSafeInteger((i_2 + 1)) && Number.isInteger(i_2))))) ? (i_2 + 1) : $add(i_2, 1));
+                  $t54 = ((typeof i_2 === 'number' && (((i_2 | 0) === i_2) || ((!Number.isInteger((i_2 + 1)) || (Number.isSafeInteger((i_2 + 1)) && Number.isInteger(i_2)))))) ? (i_2 + 1) : $add(i_2, 1));
                   i_2 = $t54;
                   continue $loop2;
                 }
@@ -117467,7 +117467,7 @@ export const LIBRARIES = {
               case 18:
                 return false;
               case 19:
-                $t19 = Array.isArray(vec) && Number.isInteger(i) && i >= 0 && i < vec.length ? (vec[i]) : R.callBinding((C8 ? C8.v : G8()), [vec, i]);
+                $t19 = Array.isArray(vec) && typeof i === 'number' && (i >>> 0) === i && i < vec.length ? (vec[i]) : R.callBinding((C8 ? C8.v : G8()), [vec, i]);
                 $t20 = pred_p;
                 if (typeof $t20 !== 'function') $notProc($t20);
                 $t21 = $t20[$RAW];
@@ -117481,7 +117481,7 @@ export const LIBRARIES = {
                 $t23 = (C9 ? C9.v : G9());
                 return $tailCall($t23, [temp]);
               case 21:
-                $t25 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i))))) ? (i + 1) : $add(i, 1));
+                $t25 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i)))))) ? (i + 1) : $add(i, 1));
                 i = $t25;
                 $pc = 17; continue;
               case 22:
@@ -117545,7 +117545,7 @@ export const LIBRARIES = {
                 $t52 = (C9 ? C9.v : G9());
                 return $tailCall($t52, [temp_2]);
               case 31:
-                $t54 = (((typeof i_2 === 'number' && (i_2 | 0) === i_2) || (typeof i_2 === 'number' && (!Number.isInteger((i_2 + 1)) || (Number.isSafeInteger((i_2 + 1)) && Number.isInteger(i_2))))) ? (i_2 + 1) : $add(i_2, 1));
+                $t54 = ((typeof i_2 === 'number' && (((i_2 | 0) === i_2) || ((!Number.isInteger((i_2 + 1)) || (Number.isSafeInteger((i_2 + 1)) && Number.isInteger(i_2)))))) ? (i_2 + 1) : $add(i_2, 1));
                 i_2 = $t54;
                 $pc = 27; continue;
               default: throw new Error('$proc$r: bad resume point ' + $pc);
@@ -117607,7 +117607,7 @@ export const LIBRARIES = {
           const $fn47 = { "anonymous": function (v) {
             let $t0;
             if (arguments.length !== 1) R.wrongArity("anonymous", 1, false, arguments.length);
-            $t0 = Array.isArray(v) && Number.isInteger(i) && i >= 0 && i < v.length ? (v[i]) : R.callBinding((C9 ? C9.v : G9()), [v, i]);
+            $t0 = Array.isArray(v) && typeof i === 'number' && (i >>> 0) === i && i < v.length ? (v[i]) : R.callBinding((C9 ? C9.v : G9()), [v, i]);
             return $t0;
           } }["anonymous"];
           $fn47[$RAW] = $fn47; $fn47[$PRIM] = $fn47$i;
@@ -117658,17 +117658,17 @@ export const LIBRARIES = {
             if ($t18 !== false) {
               return true;
             } else {
-              $t19 = (((typeof len === 'number' && (len | 0) === len) || (typeof len === 'number' && (!Number.isInteger((len - 1)) || (Number.isSafeInteger((len - 1)) && Number.isInteger(len))))) ? (len - 1) : $sub(len, 1));
+              $t19 = ((typeof len === 'number' && (((len | 0) === len) || ((!Number.isInteger((len - 1)) || (Number.isSafeInteger((len - 1)) && Number.isInteger(len)))))) ? (len - 1) : $sub(len, 1));
               last = $t19;
               i = 0;
               $loop1: for (;;) {
               $t20 = ((typeof i === 'number' && typeof last === 'number') ? i === last : $numEq(i, last));
               if ($t20 !== false) {
-                $t21 = Array.isArray(vec) && Number.isInteger(i) && i >= 0 && i < vec.length ? (vec[i]) : R.callBinding((C9 ? C9.v : G9()), [vec, i]);
+                $t21 = Array.isArray(vec) && typeof i === 'number' && (i >>> 0) === i && i < vec.length ? (vec[i]) : R.callBinding((C9 ? C9.v : G9()), [vec, i]);
                 $t22 = pred_p;
                 if ($d > 0 && ($t23 = $t22?.[$RAW] ?? $t22)?.[$PRIM] !== undefined) { $stack.room = $d; return $t23($t21); } return $tailCall($t22, [$t21]);
               } else {
-                $t24 = Array.isArray(vec) && Number.isInteger(i) && i >= 0 && i < vec.length ? (vec[i]) : R.callBinding((C9 ? C9.v : G9()), [vec, i]);
+                $t24 = Array.isArray(vec) && typeof i === 'number' && (i >>> 0) === i && i < vec.length ? (vec[i]) : R.callBinding((C9 ? C9.v : G9()), [vec, i]);
                 $t25 = pred_p;
                 if (typeof $t25 !== 'function') $notProc($t25);
                 $t26 = $t25[$RAW];
@@ -117677,7 +117677,7 @@ export const LIBRARIES = {
                 while ($t27 instanceof $TailCall) { $stack.room = $d; $t27 = $step($t27); }
                 if ($t27 === $UNWIND) { R.reify($proc$r, 3, new $S1(pred_p, vec, last, i)); return $UNWIND; }
                 if ($t27 !== false) {
-                  $t28 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i))))) ? (i + 1) : $add(i, 1));
+                  $t28 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i)))))) ? (i + 1) : $add(i, 1));
                   i = $t28;
                   continue $loop1;
                 } else {
@@ -117724,7 +117724,7 @@ export const LIBRARIES = {
               if ($t45 !== false) {
                 return true;
               } else {
-                $t46 = (((typeof len_2 === 'number' && (len_2 | 0) === len_2) || (typeof len_2 === 'number' && (!Number.isInteger((len_2 - 1)) || (Number.isSafeInteger((len_2 - 1)) && Number.isInteger(len_2))))) ? (len_2 - 1) : $sub(len_2, 1));
+                $t46 = ((typeof len_2 === 'number' && (((len_2 | 0) === len_2) || ((!Number.isInteger((len_2 - 1)) || (Number.isSafeInteger((len_2 - 1)) && Number.isInteger(len_2)))))) ? (len_2 - 1) : $sub(len_2, 1));
                 last_2 = $t46;
                 i_2 = 0;
                 $loop2: for (;;) {
@@ -117750,7 +117750,7 @@ export const LIBRARIES = {
                   while ($t57 instanceof $TailCall) { $stack.room = $d; $t57 = $step($t57); }
                   if ($t57 === $UNWIND) { R.reify($proc$r, 7, new $S3(pred_p_2, all_vecs, last_2, i_2)); return $UNWIND; }
                   if ($t57 !== false) {
-                    $t58 = (((typeof i_2 === 'number' && (i_2 | 0) === i_2) || (typeof i_2 === 'number' && (!Number.isInteger((i_2 + 1)) || (Number.isSafeInteger((i_2 + 1)) && Number.isInteger(i_2))))) ? (i_2 + 1) : $add(i_2, 1));
+                    $t58 = ((typeof i_2 === 'number' && (((i_2 | 0) === i_2) || ((!Number.isInteger((i_2 + 1)) || (Number.isSafeInteger((i_2 + 1)) && Number.isInteger(i_2)))))) ? (i_2 + 1) : $add(i_2, 1));
                     i_2 = $t58;
                     continue $loop2;
                   } else {
@@ -117877,7 +117877,7 @@ export const LIBRARIES = {
               case 17:
                 return true;
               case 18:
-                $t19 = (((typeof len === 'number' && (len | 0) === len) || (typeof len === 'number' && (!Number.isInteger((len - 1)) || (Number.isSafeInteger((len - 1)) && Number.isInteger(len))))) ? (len - 1) : $sub(len, 1));
+                $t19 = ((typeof len === 'number' && (((len | 0) === len) || ((!Number.isInteger((len - 1)) || (Number.isSafeInteger((len - 1)) && Number.isInteger(len)))))) ? (len - 1) : $sub(len, 1));
                 last = $t19;
                 i = 0;
                 $pc = 19; continue;
@@ -117885,11 +117885,11 @@ export const LIBRARIES = {
                 $t20 = ((typeof i === 'number' && typeof last === 'number') ? i === last : $numEq(i, last));
                 if ($t20 !== false) { $pc = 20; continue; } $pc = 21; continue;
               case 20:
-                $t21 = Array.isArray(vec) && Number.isInteger(i) && i >= 0 && i < vec.length ? (vec[i]) : R.callBinding((C9 ? C9.v : G9()), [vec, i]);
+                $t21 = Array.isArray(vec) && typeof i === 'number' && (i >>> 0) === i && i < vec.length ? (vec[i]) : R.callBinding((C9 ? C9.v : G9()), [vec, i]);
                 $t22 = pred_p;
                 return $tailCall($t22, [$t21]);
               case 21:
-                $t24 = Array.isArray(vec) && Number.isInteger(i) && i >= 0 && i < vec.length ? (vec[i]) : R.callBinding((C9 ? C9.v : G9()), [vec, i]);
+                $t24 = Array.isArray(vec) && typeof i === 'number' && (i >>> 0) === i && i < vec.length ? (vec[i]) : R.callBinding((C9 ? C9.v : G9()), [vec, i]);
                 $t25 = pred_p;
                 if (typeof $t25 !== 'function') $notProc($t25);
                 $t26 = $t25[$RAW];
@@ -117900,7 +117900,7 @@ export const LIBRARIES = {
                 $r = $t27;
                 $pc = 3; continue;
               case 22:
-                $t28 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i))))) ? (i + 1) : $add(i, 1));
+                $t28 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i)))))) ? (i + 1) : $add(i, 1));
                 i = $t28;
                 $pc = 19; continue;
               case 23:
@@ -117948,7 +117948,7 @@ export const LIBRARIES = {
               case 29:
                 return true;
               case 30:
-                $t46 = (((typeof len_2 === 'number' && (len_2 | 0) === len_2) || (typeof len_2 === 'number' && (!Number.isInteger((len_2 - 1)) || (Number.isSafeInteger((len_2 - 1)) && Number.isInteger(len_2))))) ? (len_2 - 1) : $sub(len_2, 1));
+                $t46 = ((typeof len_2 === 'number' && (((len_2 | 0) === len_2) || ((!Number.isInteger((len_2 - 1)) || (Number.isSafeInteger((len_2 - 1)) && Number.isInteger(len_2)))))) ? (len_2 - 1) : $sub(len_2, 1));
                 last_2 = $t46;
                 i_2 = 0;
                 $pc = 31; continue;
@@ -117977,7 +117977,7 @@ export const LIBRARIES = {
                 $r = $t57;
                 $pc = 7; continue;
               case 34:
-                $t58 = (((typeof i_2 === 'number' && (i_2 | 0) === i_2) || (typeof i_2 === 'number' && (!Number.isInteger((i_2 + 1)) || (Number.isSafeInteger((i_2 + 1)) && Number.isInteger(i_2))))) ? (i_2 + 1) : $add(i_2, 1));
+                $t58 = ((typeof i_2 === 'number' && (((i_2 | 0) === i_2) || ((!Number.isInteger((i_2 + 1)) || (Number.isSafeInteger((i_2 + 1)) && Number.isInteger(i_2)))))) ? (i_2 + 1) : $add(i_2, 1));
                 i_2 = $t58;
                 $pc = 31; continue;
               case 35:
@@ -118057,7 +118057,7 @@ export const LIBRARIES = {
           const $d = $stack.room - 26;
           for (;;) switch ($pc) {
               case 0:
-                $t0 = (((typeof e === 'number' && (e | 0) === e) || (typeof e === 'number' && (!Number.isInteger((e - 1)) || (Number.isSafeInteger((e - 1)) && Number.isInteger(e))))) ? (e - 1) : $sub(e, 1));
+                $t0 = ((typeof e === 'number' && (((e | 0) === e) || ((!Number.isInteger((e - 1)) || (Number.isSafeInteger((e - 1)) && Number.isInteger(e)))))) ? (e - 1) : $sub(e, 1));
                 lo = s;
                 hi = $t0;
                 $pc = 2; continue;
@@ -118072,10 +118072,10 @@ export const LIBRARIES = {
               case 3:
                 return false;
               case 4:
-                $t2 = (((typeof lo === 'number' && (lo | 0) === lo && typeof hi === 'number' && (hi | 0) === hi) || (typeof lo === 'number' && typeof hi === 'number' && (!Number.isInteger((lo + hi)) || (Number.isSafeInteger((lo + hi)) && Number.isInteger(lo) && Number.isInteger(hi))))) ? (lo + hi) : $add(lo, hi));
+                $t2 = ((typeof lo === 'number' && typeof hi === 'number' && (((lo | 0) === lo && (hi | 0) === hi) || ((!Number.isInteger((lo + hi)) || (Number.isSafeInteger((lo + hi)) && Number.isInteger(lo) && Number.isInteger(hi)))))) ? (lo + hi) : $add(lo, hi));
                 $t3 = typeof $t2 === 'number' && typeof 2 === 'number' && Number.isInteger($t2) && Number.isInteger(2) && 2 !== 0 ? ((($t2 | 0) === $t2 && (2 | 0) === 2 && $t2 !== -2147483648 ? ($t2 / 2) | 0 : Math.trunc($t2 / 2) + 0)) : R.callBinding((C11 ? C11.v : G11()), [$t2, 2]);
                 mid = $t3;
-                $t4 = Array.isArray(vec) && Number.isInteger(mid) && mid >= 0 && mid < vec.length ? (vec[mid]) : R.callBinding((C13 ? C13.v : G13()), [vec, mid]);
+                $t4 = Array.isArray(vec) && typeof mid === 'number' && (mid >>> 0) === mid && mid < vec.length ? (vec[mid]) : R.callBinding((C13 ? C13.v : G13()), [vec, mid]);
                 $t5 = cmp;
                 if (typeof $t5 !== 'function') $notProc($t5);
                 $t6 = $t5[$RAW];
@@ -118086,14 +118086,14 @@ export const LIBRARIES = {
                 $r = $t7;
                 $pc = 1; continue;
               case 5:
-                $t9 = (((typeof mid === 'number' && (mid | 0) === mid) || (typeof mid === 'number' && (!Number.isInteger((mid + 1)) || (Number.isSafeInteger((mid + 1)) && Number.isInteger(mid))))) ? (mid + 1) : $add(mid, 1));
+                $t9 = ((typeof mid === 'number' && (((mid | 0) === mid) || ((!Number.isInteger((mid + 1)) || (Number.isSafeInteger((mid + 1)) && Number.isInteger(mid)))))) ? (mid + 1) : $add(mid, 1));
                 lo = $t9;
                 $pc = 2; continue;
               case 6:
                 $t10 = ((typeof c === 'number' && typeof 0 === 'number') ? c > 0 : $gt(c, 0));
                 if ($t10 !== false) { $pc = 7; continue; } $pc = 8; continue;
               case 7:
-                $t11 = (((typeof mid === 'number' && (mid | 0) === mid) || (typeof mid === 'number' && (!Number.isInteger((mid - 1)) || (Number.isSafeInteger((mid - 1)) && Number.isInteger(mid))))) ? (mid - 1) : $sub(mid, 1));
+                $t11 = ((typeof mid === 'number' && (((mid | 0) === mid) || ((!Number.isInteger((mid - 1)) || (Number.isSafeInteger((mid - 1)) && Number.isInteger(mid)))))) ? (mid - 1) : $sub(mid, 1));
                 hi = $t11;
                 $pc = 2; continue;
               case 8:
@@ -118107,7 +118107,7 @@ export const LIBRARIES = {
             if (arguments.length !== 2) R.wrongArity("anonymous", 2, false, arguments.length);
             const $d = $stack.room - 26;
             if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn59_6, [s, e]);
-            $t0 = (((typeof e === 'number' && (e | 0) === e) || (typeof e === 'number' && (!Number.isInteger((e - 1)) || (Number.isSafeInteger((e - 1)) && Number.isInteger(e))))) ? (e - 1) : $sub(e, 1));
+            $t0 = ((typeof e === 'number' && (((e | 0) === e) || ((!Number.isInteger((e - 1)) || (Number.isSafeInteger((e - 1)) && Number.isInteger(e)))))) ? (e - 1) : $sub(e, 1));
             lo = s;
             hi = $t0;
             $loop1: for (;;) {
@@ -118115,10 +118115,10 @@ export const LIBRARIES = {
             if ($t1 !== false) {
               return false;
             } else {
-              $t2 = (((typeof lo === 'number' && (lo | 0) === lo && typeof hi === 'number' && (hi | 0) === hi) || (typeof lo === 'number' && typeof hi === 'number' && (!Number.isInteger((lo + hi)) || (Number.isSafeInteger((lo + hi)) && Number.isInteger(lo) && Number.isInteger(hi))))) ? (lo + hi) : $add(lo, hi));
+              $t2 = ((typeof lo === 'number' && typeof hi === 'number' && (((lo | 0) === lo && (hi | 0) === hi) || ((!Number.isInteger((lo + hi)) || (Number.isSafeInteger((lo + hi)) && Number.isInteger(lo) && Number.isInteger(hi)))))) ? (lo + hi) : $add(lo, hi));
               $t3 = typeof $t2 === 'number' && typeof 2 === 'number' && Number.isInteger($t2) && Number.isInteger(2) && 2 !== 0 ? ((($t2 | 0) === $t2 && (2 | 0) === 2 && $t2 !== -2147483648 ? ($t2 / 2) | 0 : Math.trunc($t2 / 2) + 0)) : R.callBinding((C11 ? C11.v : G11()), [$t2, 2]);
               mid = $t3;
-              $t4 = Array.isArray(vec) && Number.isInteger(mid) && mid >= 0 && mid < vec.length ? (vec[mid]) : R.callBinding((C13 ? C13.v : G13()), [vec, mid]);
+              $t4 = Array.isArray(vec) && typeof mid === 'number' && (mid >>> 0) === mid && mid < vec.length ? (vec[mid]) : R.callBinding((C13 ? C13.v : G13()), [vec, mid]);
               $t5 = cmp;
               if (typeof $t5 !== 'function') $notProc($t5);
               $t6 = $t5[$RAW];
@@ -118129,13 +118129,13 @@ export const LIBRARIES = {
               c = $t7;
               $t8 = ((typeof c === 'number' && typeof 0 === 'number') ? c < 0 : $lt(c, 0));
               if ($t8 !== false) {
-                $t9 = (((typeof mid === 'number' && (mid | 0) === mid) || (typeof mid === 'number' && (!Number.isInteger((mid + 1)) || (Number.isSafeInteger((mid + 1)) && Number.isInteger(mid))))) ? (mid + 1) : $add(mid, 1));
+                $t9 = ((typeof mid === 'number' && (((mid | 0) === mid) || ((!Number.isInteger((mid + 1)) || (Number.isSafeInteger((mid + 1)) && Number.isInteger(mid)))))) ? (mid + 1) : $add(mid, 1));
                 lo = $t9;
                 continue $loop1;
               } else {
                 $t10 = ((typeof c === 'number' && typeof 0 === 'number') ? c > 0 : $gt(c, 0));
                 if ($t10 !== false) {
-                  $t11 = (((typeof mid === 'number' && (mid | 0) === mid) || (typeof mid === 'number' && (!Number.isInteger((mid - 1)) || (Number.isSafeInteger((mid - 1)) && Number.isInteger(mid))))) ? (mid - 1) : $sub(mid, 1));
+                  $t11 = ((typeof mid === 'number' && (((mid | 0) === mid) || ((!Number.isInteger((mid - 1)) || (Number.isSafeInteger((mid - 1)) && Number.isInteger(mid)))))) ? (mid - 1) : $sub(mid, 1));
                   hi = $t11;
                   continue $loop1;
                 } else {
@@ -118594,7 +118594,7 @@ export const LIBRARIES = {
           $loop1: for (;;) {
           $t10 = ((typeof i === 'number' && typeof len === 'number') ? i < len : $lt(i, len));
           if ($t10 !== false) {
-            $t11 = Array.isArray(vec) && Number.isInteger(i) && i >= 0 && i < vec.length ? (vec[i]) : R.callBinding((C5 ? C5.v : G5()), [vec, i]);
+            $t11 = Array.isArray(vec) && typeof i === 'number' && (i >>> 0) === i && i < vec.length ? (vec[i]) : R.callBinding((C5 ? C5.v : G5()), [vec, i]);
             x = $t11;
             $t12 = pred_p;
             if (typeof $t12 !== 'function') $notProc($t12);
@@ -118604,15 +118604,15 @@ export const LIBRARIES = {
             while ($t14 instanceof $TailCall) { $stack.room = $d; $t14 = $step($t14); }
             if ($t14 === $UNWIND) { R.reify($proc$r, 4, new $S2(len, result, i, left, right, true_count, x, pred_p, vec)); return $UNWIND; }
             if ($t14 !== false) {
-              $t15 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i))))) ? (i + 1) : $add(i, 1));
+              $t15 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i)))))) ? (i + 1) : $add(i, 1));
               $t16 = (new R.Cons(x, left));
-              $t17 = (((typeof true_count === 'number' && (true_count | 0) === true_count) || (typeof true_count === 'number' && (!Number.isInteger((true_count + 1)) || (Number.isSafeInteger((true_count + 1)) && Number.isInteger(true_count))))) ? (true_count + 1) : $add(true_count, 1));
+              $t17 = ((typeof true_count === 'number' && (((true_count | 0) === true_count) || ((!Number.isInteger((true_count + 1)) || (Number.isSafeInteger((true_count + 1)) && Number.isInteger(true_count)))))) ? (true_count + 1) : $add(true_count, 1));
               i = $t15;
               left = $t16;
               true_count = $t17;
               continue $loop1;
             } else {
-              $t18 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i))))) ? (i + 1) : $add(i, 1));
+              $t18 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i)))))) ? (i + 1) : $add(i, 1));
               $t19 = (new R.Cons(x, right));
               i = $t18;
               right = $t19;
@@ -118632,10 +118632,10 @@ export const LIBRARIES = {
             $t24 = (xs instanceof R.Cons);
             if ($t24 !== false) {
               $t25 = xs instanceof R.Cons ? (xs.car) : R.callBinding((C10 ? C10.v : G10()), [xs]);
-              $t26 = Array.isArray(result) && Number.isInteger(idx) && idx >= 0 && idx < result.length ? ((result[idx] = $t25, null)) : R.callBinding((C9 ? C9.v : G9()), [result, idx, $t25]);
+              $t26 = Array.isArray(result) && typeof idx === 'number' && (idx >>> 0) === idx && idx < result.length ? ((result[idx] = $t25, null)) : R.callBinding((C9 ? C9.v : G9()), [result, idx, $t25]);
               $t26;
               $t27 = xs instanceof R.Cons ? (xs.cdr) : R.callBinding((C11 ? C11.v : G11()), [xs]);
-              $t28 = (((typeof idx === 'number' && (idx | 0) === idx) || (typeof idx === 'number' && (!Number.isInteger((idx + 1)) || (Number.isSafeInteger((idx + 1)) && Number.isInteger(idx))))) ? (idx + 1) : $add(idx, 1));
+              $t28 = ((typeof idx === 'number' && (((idx | 0) === idx) || ((!Number.isInteger((idx + 1)) || (Number.isSafeInteger((idx + 1)) && Number.isInteger(idx)))))) ? (idx + 1) : $add(idx, 1));
               xs = $t27;
               idx = $t28;
               continue $loop2;
@@ -118658,10 +118658,10 @@ export const LIBRARIES = {
             $t33 = (xs_2 instanceof R.Cons);
             if ($t33 !== false) {
               $t34 = xs_2 instanceof R.Cons ? (xs_2.car) : R.callBinding((C10 ? C10.v : G10()), [xs_2]);
-              $t35 = Array.isArray(result) && Number.isInteger(idx_2) && idx_2 >= 0 && idx_2 < result.length ? ((result[idx_2] = $t34, null)) : R.callBinding((C9 ? C9.v : G9()), [result, idx_2, $t34]);
+              $t35 = Array.isArray(result) && typeof idx_2 === 'number' && (idx_2 >>> 0) === idx_2 && idx_2 < result.length ? ((result[idx_2] = $t34, null)) : R.callBinding((C9 ? C9.v : G9()), [result, idx_2, $t34]);
               $t35;
               $t36 = xs_2 instanceof R.Cons ? (xs_2.cdr) : R.callBinding((C11 ? C11.v : G11()), [xs_2]);
-              $t37 = (((typeof idx_2 === 'number' && (idx_2 | 0) === idx_2) || (typeof idx_2 === 'number' && (!Number.isInteger((idx_2 + 1)) || (Number.isSafeInteger((idx_2 + 1)) && Number.isInteger(idx_2))))) ? (idx_2 + 1) : $add(idx_2, 1));
+              $t37 = ((typeof idx_2 === 'number' && (((idx_2 | 0) === idx_2) || ((!Number.isInteger((idx_2 + 1)) || (Number.isSafeInteger((idx_2 + 1)) && Number.isInteger(idx_2)))))) ? (idx_2 + 1) : $add(idx_2, 1));
               xs_2 = $t36;
               idx_2 = $t37;
               continue $loop3;
@@ -118742,7 +118742,7 @@ export const LIBRARIES = {
                 $t10 = ((typeof i === 'number' && typeof len === 'number') ? i < len : $lt(i, len));
                 if ($t10 !== false) { $pc = 8; continue; } $pc = 9; continue;
               case 8:
-                $t11 = Array.isArray(vec) && Number.isInteger(i) && i >= 0 && i < vec.length ? (vec[i]) : R.callBinding((C5 ? C5.v : G5()), [vec, i]);
+                $t11 = Array.isArray(vec) && typeof i === 'number' && (i >>> 0) === i && i < vec.length ? (vec[i]) : R.callBinding((C5 ? C5.v : G5()), [vec, i]);
                 x = $t11;
                 $t12 = pred_p;
                 if (typeof $t12 !== 'function') $notProc($t12);
@@ -118764,15 +118764,15 @@ export const LIBRARIES = {
                 $r = $t23;
                 $pc = 5; continue;
               case 10:
-                $t15 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i))))) ? (i + 1) : $add(i, 1));
+                $t15 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i)))))) ? (i + 1) : $add(i, 1));
                 $t16 = (new R.Cons(x, left));
-                $t17 = (((typeof true_count === 'number' && (true_count | 0) === true_count) || (typeof true_count === 'number' && (!Number.isInteger((true_count + 1)) || (Number.isSafeInteger((true_count + 1)) && Number.isInteger(true_count))))) ? (true_count + 1) : $add(true_count, 1));
+                $t17 = ((typeof true_count === 'number' && (((true_count | 0) === true_count) || ((!Number.isInteger((true_count + 1)) || (Number.isSafeInteger((true_count + 1)) && Number.isInteger(true_count)))))) ? (true_count + 1) : $add(true_count, 1));
                 i = $t15;
                 left = $t16;
                 true_count = $t17;
                 $pc = 7; continue;
               case 11:
-                $t18 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i))))) ? (i + 1) : $add(i, 1));
+                $t18 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i)))))) ? (i + 1) : $add(i, 1));
                 $t19 = (new R.Cons(x, right));
                 i = $t18;
                 right = $t19;
@@ -118793,10 +118793,10 @@ export const LIBRARIES = {
                 if ($t24 !== false) { $pc = 14; continue; } $pc = 15; continue;
               case 14:
                 $t25 = xs instanceof R.Cons ? (xs.car) : R.callBinding((C10 ? C10.v : G10()), [xs]);
-                $t26 = Array.isArray(result) && Number.isInteger(idx) && idx >= 0 && idx < result.length ? ((result[idx] = $t25, null)) : R.callBinding((C9 ? C9.v : G9()), [result, idx, $t25]);
+                $t26 = Array.isArray(result) && typeof idx === 'number' && (idx >>> 0) === idx && idx < result.length ? ((result[idx] = $t25, null)) : R.callBinding((C9 ? C9.v : G9()), [result, idx, $t25]);
                 $t26;
                 $t27 = xs instanceof R.Cons ? (xs.cdr) : R.callBinding((C11 ? C11.v : G11()), [xs]);
-                $t28 = (((typeof idx === 'number' && (idx | 0) === idx) || (typeof idx === 'number' && (!Number.isInteger((idx + 1)) || (Number.isSafeInteger((idx + 1)) && Number.isInteger(idx))))) ? (idx + 1) : $add(idx, 1));
+                $t28 = ((typeof idx === 'number' && (((idx | 0) === idx) || ((!Number.isInteger((idx + 1)) || (Number.isSafeInteger((idx + 1)) && Number.isInteger(idx)))))) ? (idx + 1) : $add(idx, 1));
                 xs = $t27;
                 idx = $t28;
                 $pc = 13; continue;
@@ -118812,10 +118812,10 @@ export const LIBRARIES = {
                 if ($t33 !== false) { $pc = 18; continue; } $pc = 19; continue;
               case 18:
                 $t34 = xs_2 instanceof R.Cons ? (xs_2.car) : R.callBinding((C10 ? C10.v : G10()), [xs_2]);
-                $t35 = Array.isArray(result) && Number.isInteger(idx_2) && idx_2 >= 0 && idx_2 < result.length ? ((result[idx_2] = $t34, null)) : R.callBinding((C9 ? C9.v : G9()), [result, idx_2, $t34]);
+                $t35 = Array.isArray(result) && typeof idx_2 === 'number' && (idx_2 >>> 0) === idx_2 && idx_2 < result.length ? ((result[idx_2] = $t34, null)) : R.callBinding((C9 ? C9.v : G9()), [result, idx_2, $t34]);
                 $t35;
                 $t36 = xs_2 instanceof R.Cons ? (xs_2.cdr) : R.callBinding((C11 ? C11.v : G11()), [xs_2]);
-                $t37 = (((typeof idx_2 === 'number' && (idx_2 | 0) === idx_2) || (typeof idx_2 === 'number' && (!Number.isInteger((idx_2 + 1)) || (Number.isSafeInteger((idx_2 + 1)) && Number.isInteger(idx_2))))) ? (idx_2 + 1) : $add(idx_2, 1));
+                $t37 = ((typeof idx_2 === 'number' && (((idx_2 | 0) === idx_2) || ((!Number.isInteger((idx_2 + 1)) || (Number.isSafeInteger((idx_2 + 1)) && Number.isInteger(idx_2)))))) ? (idx_2 + 1) : $add(idx_2, 1));
                 xs_2 = $t36;
                 idx_2 = $t37;
                 $pc = 17; continue;
@@ -118881,12 +118881,12 @@ export const LIBRARIES = {
           if ($t9 !== false) {
             return false;
           } else {
-            $t10 = Array.isArray(vec) && Number.isInteger(i) && i >= 0 && i < vec.length ? (vec[i]) : R.callBinding((C3 ? C3.v : G3()), [vec, i]);
+            $t10 = Array.isArray(vec) && typeof i === 'number' && (i >>> 0) === i && i < vec.length ? (vec[i]) : R.callBinding((C3 ? C3.v : G3()), [vec, i]);
             tmp = $t10;
-            $t11 = Array.isArray(vec) && Number.isInteger(j) && j >= 0 && j < vec.length ? (vec[j]) : R.callBinding((C3 ? C3.v : G3()), [vec, j]);
-            $t12 = Array.isArray(vec) && Number.isInteger(i) && i >= 0 && i < vec.length ? ((vec[i] = $t11, null)) : R.callBinding((C4 ? C4.v : G4()), [vec, i, $t11]);
+            $t11 = Array.isArray(vec) && typeof j === 'number' && (j >>> 0) === j && j < vec.length ? (vec[j]) : R.callBinding((C3 ? C3.v : G3()), [vec, j]);
+            $t12 = Array.isArray(vec) && typeof i === 'number' && (i >>> 0) === i && i < vec.length ? ((vec[i] = $t11, null)) : R.callBinding((C4 ? C4.v : G4()), [vec, i, $t11]);
             $t12;
-            $t13 = Array.isArray(vec) && Number.isInteger(j) && j >= 0 && j < vec.length ? ((vec[j] = tmp, null)) : R.callBinding((C4 ? C4.v : G4()), [vec, j, tmp]);
+            $t13 = Array.isArray(vec) && typeof j === 'number' && (j >>> 0) === j && j < vec.length ? ((vec[j] = tmp, null)) : R.callBinding((C4 ? C4.v : G4()), [vec, j, tmp]);
             return $t13;
           }
         } }["vector-swap!"];
@@ -118937,12 +118937,12 @@ export const LIBRARIES = {
               case 4:
                 return false;
               case 5:
-                $t10 = Array.isArray(vec) && Number.isInteger(i) && i >= 0 && i < vec.length ? (vec[i]) : R.callBinding((C3 ? C3.v : G3()), [vec, i]);
+                $t10 = Array.isArray(vec) && typeof i === 'number' && (i >>> 0) === i && i < vec.length ? (vec[i]) : R.callBinding((C3 ? C3.v : G3()), [vec, i]);
                 tmp = $t10;
-                $t11 = Array.isArray(vec) && Number.isInteger(j) && j >= 0 && j < vec.length ? (vec[j]) : R.callBinding((C3 ? C3.v : G3()), [vec, j]);
-                $t12 = Array.isArray(vec) && Number.isInteger(i) && i >= 0 && i < vec.length ? ((vec[i] = $t11, null)) : R.callBinding((C4 ? C4.v : G4()), [vec, i, $t11]);
+                $t11 = Array.isArray(vec) && typeof j === 'number' && (j >>> 0) === j && j < vec.length ? (vec[j]) : R.callBinding((C3 ? C3.v : G3()), [vec, j]);
+                $t12 = Array.isArray(vec) && typeof i === 'number' && (i >>> 0) === i && i < vec.length ? ((vec[i] = $t11, null)) : R.callBinding((C4 ? C4.v : G4()), [vec, i, $t11]);
                 $t12;
-                $t13 = Array.isArray(vec) && Number.isInteger(j) && j >= 0 && j < vec.length ? ((vec[j] = tmp, null)) : R.callBinding((C4 ? C4.v : G4()), [vec, j, tmp]);
+                $t13 = Array.isArray(vec) && typeof j === 'number' && (j >>> 0) === j && j < vec.length ? ((vec[j] = tmp, null)) : R.callBinding((C4 ? C4.v : G4()), [vec, j, tmp]);
                 return $t13;
               default: throw new Error('$proc$r: bad resume point ' + $pc);
           }
@@ -119005,7 +119005,7 @@ export const LIBRARIES = {
           const $fn42 = { "anonymous": function (s, e) {
             let $t0, lo, hi, lo_small, hi_small, $u0, tmp, $u1, $u2, $u3, $u4, $u5, $u6, $t1, $t2, $t3, $t4, $t5, $t6, $t7;
             if (arguments.length !== 2) R.wrongArity("anonymous", 2, false, arguments.length);
-            $t0 = (((typeof e === 'number' && (e | 0) === e) || (typeof e === 'number' && (!Number.isInteger((e - 1)) || (Number.isSafeInteger((e - 1)) && Number.isInteger(e))))) ? (e - 1) : $sub(e, 1));
+            $t0 = ((typeof e === 'number' && (((e | 0) === e) || ((!Number.isInteger((e - 1)) || (Number.isSafeInteger((e - 1)) && Number.isInteger(e)))))) ? (e - 1) : $sub(e, 1));
             lo = s;
             hi = $t0;
             if ((typeof lo === 'number' && (lo | 0) === lo) && (typeof hi === 'number' && (hi | 0) === hi) !== false) {
@@ -119016,11 +119016,11 @@ export const LIBRARIES = {
               if (!((typeof lo_small === 'number' && (lo_small | 0) === lo_small) && (typeof hi_small === 'number' && (hi_small | 0) === hi_small))) { break $leave1; }
               $u0 = (lo_small < hi_small);
               if ($u0) {
-                $u1 = Array.isArray(vec) && Number.isInteger(lo_small) && lo_small >= 0 && lo_small < vec.length ? (vec[lo_small]) : R.callBinding((C7 ? C7.v : G7()), [vec, lo_small]);
+                $u1 = Array.isArray(vec) && typeof lo_small === 'number' && (lo_small >>> 0) === lo_small && lo_small < vec.length ? (vec[lo_small]) : R.callBinding((C7 ? C7.v : G7()), [vec, lo_small]);
                 tmp = $u1;
-                $u2 = Array.isArray(vec) && Number.isInteger(hi_small) && hi_small >= 0 && hi_small < vec.length ? (vec[hi_small]) : R.callBinding((C7 ? C7.v : G7()), [vec, hi_small]);
-                $u3 = Array.isArray(vec) && Number.isInteger(lo_small) && lo_small >= 0 && lo_small < vec.length ? ((vec[lo_small] = $u2, null)) : R.callBinding((C8 ? C8.v : G8()), [vec, lo_small, $u2]);
-                $u4 = Array.isArray(vec) && Number.isInteger(hi_small) && hi_small >= 0 && hi_small < vec.length ? ((vec[hi_small] = tmp, null)) : R.callBinding((C8 ? C8.v : G8()), [vec, hi_small, tmp]);
+                $u2 = Array.isArray(vec) && typeof hi_small === 'number' && (hi_small >>> 0) === hi_small && hi_small < vec.length ? (vec[hi_small]) : R.callBinding((C7 ? C7.v : G7()), [vec, hi_small]);
+                $u3 = Array.isArray(vec) && typeof lo_small === 'number' && (lo_small >>> 0) === lo_small && lo_small < vec.length ? ((vec[lo_small] = $u2, null)) : R.callBinding((C8 ? C8.v : G8()), [vec, lo_small, $u2]);
+                $u4 = Array.isArray(vec) && typeof hi_small === 'number' && (hi_small >>> 0) === hi_small && hi_small < vec.length ? ((vec[hi_small] = tmp, null)) : R.callBinding((C8 ? C8.v : G8()), [vec, hi_small, tmp]);
                 $u4;
                 $u5 = (lo_small + (1));
                 $u6 = (hi_small - (1));
@@ -119039,14 +119039,14 @@ export const LIBRARIES = {
             $loop2: for (;;) {
             $t1 = ((typeof lo === 'number' && typeof hi === 'number') ? lo < hi : $lt(lo, hi));
             if ($t1 !== false) {
-              $t2 = Array.isArray(vec) && Number.isInteger(lo) && lo >= 0 && lo < vec.length ? (vec[lo]) : R.callBinding((C7 ? C7.v : G7()), [vec, lo]);
+              $t2 = Array.isArray(vec) && typeof lo === 'number' && (lo >>> 0) === lo && lo < vec.length ? (vec[lo]) : R.callBinding((C7 ? C7.v : G7()), [vec, lo]);
               tmp = $t2;
-              $t3 = Array.isArray(vec) && Number.isInteger(hi) && hi >= 0 && hi < vec.length ? (vec[hi]) : R.callBinding((C7 ? C7.v : G7()), [vec, hi]);
-              $t4 = Array.isArray(vec) && Number.isInteger(lo) && lo >= 0 && lo < vec.length ? ((vec[lo] = $t3, null)) : R.callBinding((C8 ? C8.v : G8()), [vec, lo, $t3]);
-              $t5 = Array.isArray(vec) && Number.isInteger(hi) && hi >= 0 && hi < vec.length ? ((vec[hi] = tmp, null)) : R.callBinding((C8 ? C8.v : G8()), [vec, hi, tmp]);
+              $t3 = Array.isArray(vec) && typeof hi === 'number' && (hi >>> 0) === hi && hi < vec.length ? (vec[hi]) : R.callBinding((C7 ? C7.v : G7()), [vec, hi]);
+              $t4 = Array.isArray(vec) && typeof lo === 'number' && (lo >>> 0) === lo && lo < vec.length ? ((vec[lo] = $t3, null)) : R.callBinding((C8 ? C8.v : G8()), [vec, lo, $t3]);
+              $t5 = Array.isArray(vec) && typeof hi === 'number' && (hi >>> 0) === hi && hi < vec.length ? ((vec[hi] = tmp, null)) : R.callBinding((C8 ? C8.v : G8()), [vec, hi, tmp]);
               $t5;
-              $t6 = (((typeof lo === 'number' && (lo | 0) === lo) || (typeof lo === 'number' && (!Number.isInteger((lo + 1)) || (Number.isSafeInteger((lo + 1)) && Number.isInteger(lo))))) ? (lo + 1) : $add(lo, 1));
-              $t7 = (((typeof hi === 'number' && (hi | 0) === hi) || (typeof hi === 'number' && (!Number.isInteger((hi - 1)) || (Number.isSafeInteger((hi - 1)) && Number.isInteger(hi))))) ? (hi - 1) : $sub(hi, 1));
+              $t6 = ((typeof lo === 'number' && (((lo | 0) === lo) || ((!Number.isInteger((lo + 1)) || (Number.isSafeInteger((lo + 1)) && Number.isInteger(lo)))))) ? (lo + 1) : $add(lo, 1));
+              $t7 = ((typeof hi === 'number' && (((hi | 0) === hi) || ((!Number.isInteger((hi - 1)) || (Number.isSafeInteger((hi - 1)) && Number.isInteger(hi)))))) ? (hi - 1) : $sub(hi, 1));
               lo = $t6;
               hi = $t7;
               continue $loop2;
@@ -119396,7 +119396,7 @@ export const LIBRARIES = {
           const $d = $stack.room - 48;
           for (;;) switch ($pc) {
               case 0:
-                $t0 = (((typeof e === 'number' && (e | 0) === e && typeof s === 'number' && (s | 0) === s) || (typeof e === 'number' && typeof s === 'number' && (!Number.isInteger((e - s)) || (Number.isSafeInteger((e - s)) && Number.isInteger(e) && Number.isInteger(s))))) ? (e - s) : $sub(e, s));
+                $t0 = ((typeof e === 'number' && typeof s === 'number' && (((e | 0) === e && (s | 0) === s) || ((!Number.isInteger((e - s)) || (Number.isSafeInteger((e - s)) && Number.isInteger(e) && Number.isInteger(s)))))) ? (e - s) : $sub(e, s));
                 count = $t0;
                 $t1 = Array.isArray(to) ? (to.length) : R.callBinding((C11 ? C11.v : G11()), [to]);
                 to_len = $t1;
@@ -119419,7 +119419,7 @@ export const LIBRARIES = {
               case 5:
                 if ($t3 !== false) { $pc = 9; continue; } $pc = 10; continue;
               case 6:
-                $t6 = (((typeof at === 'number' && (at | 0) === at && typeof count === 'number' && (count | 0) === count) || (typeof at === 'number' && typeof count === 'number' && (!Number.isInteger((at + count)) || (Number.isSafeInteger((at + count)) && Number.isInteger(at) && Number.isInteger(count))))) ? (at + count) : $add(at, count));
+                $t6 = ((typeof at === 'number' && typeof count === 'number' && (((at | 0) === at && (count | 0) === count) || ((!Number.isInteger((at + count)) || (Number.isSafeInteger((at + count)) && Number.isInteger(at) && Number.isInteger(count)))))) ? (at + count) : $add(at, count));
                 $t7 = ((typeof $t6 === 'number' && typeof to_len === 'number') ? $t6 <= to_len : $le($t6, to_len));
                 $t5 = $t7;
                 $pc = 8; continue;
@@ -119455,7 +119455,7 @@ export const LIBRARIES = {
               case 14:
                 if ($t13 !== false) { $pc = 18; continue; } $pc = 19; continue;
               case 15:
-                $t16 = (((typeof at === 'number' && (at | 0) === at && typeof count === 'number' && (count | 0) === count) || (typeof at === 'number' && typeof count === 'number' && (!Number.isInteger((at + count)) || (Number.isSafeInteger((at + count)) && Number.isInteger(at) && Number.isInteger(count))))) ? (at + count) : $add(at, count));
+                $t16 = ((typeof at === 'number' && typeof count === 'number' && (((at | 0) === at && (count | 0) === count) || ((!Number.isInteger((at + count)) || (Number.isSafeInteger((at + count)) && Number.isInteger(at) && Number.isInteger(count)))))) ? (at + count) : $add(at, count));
                 $t17 = ((typeof $t16 === 'number' && typeof s === 'number') ? $t16 > s : $gt($t16, s));
                 $t15 = $t17;
                 $pc = 17; continue;
@@ -119490,9 +119490,9 @@ export const LIBRARIES = {
                 $pc = 23; continue;
               case 23:
                 src_start = $t23;
-                $t24 = (((typeof src_start === 'number' && (src_start | 0) === src_start && typeof count === 'number' && (count | 0) === count) || (typeof src_start === 'number' && typeof count === 'number' && (!Number.isInteger((src_start + count)) || (Number.isSafeInteger((src_start + count)) && Number.isInteger(src_start) && Number.isInteger(count))))) ? (src_start + count) : $add(src_start, count));
+                $t24 = ((typeof src_start === 'number' && typeof count === 'number' && (((src_start | 0) === src_start && (count | 0) === count) || ((!Number.isInteger((src_start + count)) || (Number.isSafeInteger((src_start + count)) && Number.isInteger(src_start) && Number.isInteger(count)))))) ? (src_start + count) : $add(src_start, count));
                 src_end = $t24;
-                $t25 = (((typeof src_end === 'number' && (src_end | 0) === src_end) || (typeof src_end === 'number' && (!Number.isInteger((src_end - 1)) || (Number.isSafeInteger((src_end - 1)) && Number.isInteger(src_end))))) ? (src_end - 1) : $sub(src_end, 1));
+                $t25 = ((typeof src_end === 'number' && (((src_end | 0) === src_end) || ((!Number.isInteger((src_end - 1)) || (Number.isSafeInteger((src_end - 1)) && Number.isInteger(src_end)))))) ? (src_end - 1) : $sub(src_end, 1));
                 dst = at;
                 i = $t25;
                 $pc = 24; continue;
@@ -119500,11 +119500,11 @@ export const LIBRARIES = {
                 $t26 = ((typeof i === 'number' && typeof src_start === 'number') ? i >= src_start : $ge(i, src_start));
                 if ($t26 !== false) { $pc = 25; continue; } $pc = 26; continue;
               case 25:
-                $t27 = Array.isArray(src) && Number.isInteger(i) && i >= 0 && i < src.length ? (src[i]) : R.callBinding((C22 ? C22.v : G22()), [src, i]);
-                $t28 = Array.isArray(to) && Number.isInteger(dst) && dst >= 0 && dst < to.length ? ((to[dst] = $t27, null)) : R.callBinding((C21 ? C21.v : G21()), [to, dst, $t27]);
+                $t27 = Array.isArray(src) && typeof i === 'number' && (i >>> 0) === i && i < src.length ? (src[i]) : R.callBinding((C22 ? C22.v : G22()), [src, i]);
+                $t28 = Array.isArray(to) && typeof dst === 'number' && (dst >>> 0) === dst && dst < to.length ? ((to[dst] = $t27, null)) : R.callBinding((C21 ? C21.v : G21()), [to, dst, $t27]);
                 $t28;
-                $t29 = (((typeof dst === 'number' && (dst | 0) === dst) || (typeof dst === 'number' && (!Number.isInteger((dst + 1)) || (Number.isSafeInteger((dst + 1)) && Number.isInteger(dst))))) ? (dst + 1) : $add(dst, 1));
-                $t30 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((i - 1)) || (Number.isSafeInteger((i - 1)) && Number.isInteger(i))))) ? (i - 1) : $sub(i, 1));
+                $t29 = ((typeof dst === 'number' && (((dst | 0) === dst) || ((!Number.isInteger((dst + 1)) || (Number.isSafeInteger((dst + 1)) && Number.isInteger(dst)))))) ? (dst + 1) : $add(dst, 1));
+                $t30 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((i - 1)) || (Number.isSafeInteger((i - 1)) && Number.isInteger(i)))))) ? (i - 1) : $sub(i, 1));
                 dst = $t29;
                 i = $t30;
                 $pc = 24; continue;
@@ -119519,7 +119519,7 @@ export const LIBRARIES = {
             if (arguments.length !== 2) R.wrongArity("anonymous", 2, false, arguments.length);
             const $d = $stack.room - 55;
             if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($fn59_6, [s, e]);
-            $t0 = (((typeof e === 'number' && (e | 0) === e && typeof s === 'number' && (s | 0) === s) || (typeof e === 'number' && typeof s === 'number' && (!Number.isInteger((e - s)) || (Number.isSafeInteger((e - s)) && Number.isInteger(e) && Number.isInteger(s))))) ? (e - s) : $sub(e, s));
+            $t0 = ((typeof e === 'number' && typeof s === 'number' && (((e | 0) === e && (s | 0) === s) || ((!Number.isInteger((e - s)) || (Number.isSafeInteger((e - s)) && Number.isInteger(e) && Number.isInteger(s)))))) ? (e - s) : $sub(e, s));
             count = $t0;
             $t1 = Array.isArray(to) ? (to.length) : R.callBinding((C11 ? C11.v : G11()), [to]);
             to_len = $t1;
@@ -119527,7 +119527,7 @@ export const LIBRARIES = {
             if ($t2 !== false) {
               $t4 = ((typeof at === 'number' && typeof 0 === 'number') ? at >= 0 : $ge(at, 0));
               if ($t4 !== false) {
-                $t6 = (((typeof at === 'number' && (at | 0) === at && typeof count === 'number' && (count | 0) === count) || (typeof at === 'number' && typeof count === 'number' && (!Number.isInteger((at + count)) || (Number.isSafeInteger((at + count)) && Number.isInteger(at) && Number.isInteger(count))))) ? (at + count) : $add(at, count));
+                $t6 = ((typeof at === 'number' && typeof count === 'number' && (((at | 0) === at && (count | 0) === count) || ((!Number.isInteger((at + count)) || (Number.isSafeInteger((at + count)) && Number.isInteger(at) && Number.isInteger(count)))))) ? (at + count) : $add(at, count));
                 $t7 = ((typeof $t6 === 'number' && typeof to_len === 'number') ? $t6 <= to_len : $le($t6, to_len));
                 $t5 = $t7;
               } else {
@@ -119554,7 +119554,7 @@ export const LIBRARIES = {
             if ($t12 !== false) {
               $t14 = ((typeof at === 'number' && typeof e === 'number') ? at < e : $lt(at, e));
               if ($t14 !== false) {
-                $t16 = (((typeof at === 'number' && (at | 0) === at && typeof count === 'number' && (count | 0) === count) || (typeof at === 'number' && typeof count === 'number' && (!Number.isInteger((at + count)) || (Number.isSafeInteger((at + count)) && Number.isInteger(at) && Number.isInteger(count))))) ? (at + count) : $add(at, count));
+                $t16 = ((typeof at === 'number' && typeof count === 'number' && (((at | 0) === at && (count | 0) === count) || ((!Number.isInteger((at + count)) || (Number.isSafeInteger((at + count)) && Number.isInteger(at) && Number.isInteger(count)))))) ? (at + count) : $add(at, count));
                 $t17 = ((typeof $t16 === 'number' && typeof s === 'number') ? $t16 > s : $gt($t16, s));
                 $t15 = $t17;
               } else {
@@ -119584,9 +119584,9 @@ export const LIBRARIES = {
               $t23 = 0;
             }
             src_start = $t23;
-            $t24 = (((typeof src_start === 'number' && (src_start | 0) === src_start && typeof count === 'number' && (count | 0) === count) || (typeof src_start === 'number' && typeof count === 'number' && (!Number.isInteger((src_start + count)) || (Number.isSafeInteger((src_start + count)) && Number.isInteger(src_start) && Number.isInteger(count))))) ? (src_start + count) : $add(src_start, count));
+            $t24 = ((typeof src_start === 'number' && typeof count === 'number' && (((src_start | 0) === src_start && (count | 0) === count) || ((!Number.isInteger((src_start + count)) || (Number.isSafeInteger((src_start + count)) && Number.isInteger(src_start) && Number.isInteger(count)))))) ? (src_start + count) : $add(src_start, count));
             src_end = $t24;
-            $t25 = (((typeof src_end === 'number' && (src_end | 0) === src_end) || (typeof src_end === 'number' && (!Number.isInteger((src_end - 1)) || (Number.isSafeInteger((src_end - 1)) && Number.isInteger(src_end))))) ? (src_end - 1) : $sub(src_end, 1));
+            $t25 = ((typeof src_end === 'number' && (((src_end | 0) === src_end) || ((!Number.isInteger((src_end - 1)) || (Number.isSafeInteger((src_end - 1)) && Number.isInteger(src_end)))))) ? (src_end - 1) : $sub(src_end, 1));
             dst = at;
             i = $t25;
             if ((typeof dst === 'number' && (dst | 0) === dst) && (typeof i === 'number' && (i | 0) === i) && (typeof src_start === 'number' && (src_start | 0) === src_start) !== false) {
@@ -119597,8 +119597,8 @@ export const LIBRARIES = {
               if (!((typeof dst_small === 'number' && (dst_small | 0) === dst_small) && (typeof i_small === 'number' && (i_small | 0) === i_small))) { break $leave1; }
               $u0 = (i_small >= src_start);
               if ($u0) {
-                $u1 = Array.isArray(src) && Number.isInteger(i_small) && i_small >= 0 && i_small < src.length ? (src[i_small]) : R.callBinding((C22 ? C22.v : G22()), [src, i_small]);
-                $u2 = Array.isArray(to) && Number.isInteger(dst_small) && dst_small >= 0 && dst_small < to.length ? ((to[dst_small] = $u1, null)) : R.callBinding((C21 ? C21.v : G21()), [to, dst_small, $u1]);
+                $u1 = Array.isArray(src) && typeof i_small === 'number' && (i_small >>> 0) === i_small && i_small < src.length ? (src[i_small]) : R.callBinding((C22 ? C22.v : G22()), [src, i_small]);
+                $u2 = Array.isArray(to) && typeof dst_small === 'number' && (dst_small >>> 0) === dst_small && dst_small < to.length ? ((to[dst_small] = $u1, null)) : R.callBinding((C21 ? C21.v : G21()), [to, dst_small, $u1]);
                 $u2;
                 $u3 = (dst_small + (1));
                 $u4 = (i_small - (1));
@@ -119617,11 +119617,11 @@ export const LIBRARIES = {
             $loop2: for (;;) {
             $t26 = ((typeof i === 'number' && typeof src_start === 'number') ? i >= src_start : $ge(i, src_start));
             if ($t26 !== false) {
-              $t27 = Array.isArray(src) && Number.isInteger(i) && i >= 0 && i < src.length ? (src[i]) : R.callBinding((C22 ? C22.v : G22()), [src, i]);
-              $t28 = Array.isArray(to) && Number.isInteger(dst) && dst >= 0 && dst < to.length ? ((to[dst] = $t27, null)) : R.callBinding((C21 ? C21.v : G21()), [to, dst, $t27]);
+              $t27 = Array.isArray(src) && typeof i === 'number' && (i >>> 0) === i && i < src.length ? (src[i]) : R.callBinding((C22 ? C22.v : G22()), [src, i]);
+              $t28 = Array.isArray(to) && typeof dst === 'number' && (dst >>> 0) === dst && dst < to.length ? ((to[dst] = $t27, null)) : R.callBinding((C21 ? C21.v : G21()), [to, dst, $t27]);
               $t28;
-              $t29 = (((typeof dst === 'number' && (dst | 0) === dst) || (typeof dst === 'number' && (!Number.isInteger((dst + 1)) || (Number.isSafeInteger((dst + 1)) && Number.isInteger(dst))))) ? (dst + 1) : $add(dst, 1));
-              $t30 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((i - 1)) || (Number.isSafeInteger((i - 1)) && Number.isInteger(i))))) ? (i - 1) : $sub(i, 1));
+              $t29 = ((typeof dst === 'number' && (((dst | 0) === dst) || ((!Number.isInteger((dst + 1)) || (Number.isSafeInteger((dst + 1)) && Number.isInteger(dst)))))) ? (dst + 1) : $add(dst, 1));
+              $t30 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((i - 1)) || (Number.isSafeInteger((i - 1)) && Number.isInteger(i)))))) ? (i - 1) : $sub(i, 1));
               dst = $t29;
               i = $t30;
               continue $loop2;
@@ -120064,7 +120064,7 @@ export const LIBRARIES = {
                 return acc;
               } else {
                 $u1 = (i_small + (1));
-                $u2 = Array.isArray(vec) && Number.isInteger(i_small) && i_small >= 0 && i_small < vec.length ? (vec[i_small]) : R.callBinding((C9 ? C9.v : G9()), [vec, i_small]);
+                $u2 = Array.isArray(vec) && typeof i_small === 'number' && (i_small >>> 0) === i_small && i_small < vec.length ? (vec[i_small]) : R.callBinding((C9 ? C9.v : G9()), [vec, i_small]);
                 $u3 = (new R.Cons($u2, acc));
                 i_small = $u1;
                 acc = $u3;
@@ -120080,8 +120080,8 @@ export const LIBRARIES = {
             if ($t0 !== false) {
               return acc;
             } else {
-              $t1 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i))))) ? (i + 1) : $add(i, 1));
-              $t2 = Array.isArray(vec) && Number.isInteger(i) && i >= 0 && i < vec.length ? (vec[i]) : R.callBinding((C9 ? C9.v : G9()), [vec, i]);
+              $t1 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i)))))) ? (i + 1) : $add(i, 1));
+              $t2 = Array.isArray(vec) && typeof i === 'number' && (i >>> 0) === i && i < vec.length ? (vec[i]) : R.callBinding((C9 ? C9.v : G9()), [vec, i]);
               $t3 = (new R.Cons($t2, acc));
               i = $t1;
               acc = $t3;
@@ -120416,7 +120416,7 @@ export const LIBRARIES = {
           while ($t12 instanceof $TailCall) { $stack.room = $d; $t12 = $step($t12); }
           if ($t12 === $UNWIND) { R.reify($proc$r, 4, new $S1(len, i_small, lis)); return $UNWIND; }
           result = $t12;
-          $t13 = (((typeof len === 'number' && (len | 0) === len) || (typeof len === 'number' && (!Number.isInteger((len - 1)) || (Number.isSafeInteger((len - 1)) && Number.isInteger(len))))) ? (len - 1) : $sub(len, 1));
+          $t13 = ((typeof len === 'number' && (((len | 0) === len) || ((!Number.isInteger((len - 1)) || (Number.isSafeInteger((len - 1)) && Number.isInteger(len)))))) ? (len - 1) : $sub(len, 1));
           xs = lis;
           i = $t13;
           if ((typeof i === 'number' && (i | 0) === i) !== false) {
@@ -120429,7 +120429,7 @@ export const LIBRARIES = {
               return result;
             } else {
               $u1 = xs instanceof R.Cons ? (xs.car) : R.callBinding((C6 ? C6.v : G6()), [xs]);
-              $u2 = Array.isArray(result) && Number.isInteger(i_small) && i_small >= 0 && i_small < result.length ? ((result[i_small] = $u1, null)) : R.callBinding((C5 ? C5.v : G5()), [result, i_small, $u1]);
+              $u2 = Array.isArray(result) && typeof i_small === 'number' && (i_small >>> 0) === i_small && i_small < result.length ? ((result[i_small] = $u1, null)) : R.callBinding((C5 ? C5.v : G5()), [result, i_small, $u1]);
               $u2;
               $u3 = xs instanceof R.Cons ? (xs.cdr) : R.callBinding((C7 ? C7.v : G7()), [xs]);
               $u4 = (i_small - (1));
@@ -120448,10 +120448,10 @@ export const LIBRARIES = {
             return result;
           } else {
             $t15 = xs instanceof R.Cons ? (xs.car) : R.callBinding((C6 ? C6.v : G6()), [xs]);
-            $t16 = Array.isArray(result) && Number.isInteger(i) && i >= 0 && i < result.length ? ((result[i] = $t15, null)) : R.callBinding((C5 ? C5.v : G5()), [result, i, $t15]);
+            $t16 = Array.isArray(result) && typeof i === 'number' && (i >>> 0) === i && i < result.length ? ((result[i] = $t15, null)) : R.callBinding((C5 ? C5.v : G5()), [result, i, $t15]);
             $t16;
             $t17 = xs instanceof R.Cons ? (xs.cdr) : R.callBinding((C7 ? C7.v : G7()), [xs]);
-            $t18 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((i - 1)) || (Number.isSafeInteger((i - 1)) && Number.isInteger(i))))) ? (i - 1) : $sub(i, 1));
+            $t18 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((i - 1)) || (Number.isSafeInteger((i - 1)) && Number.isInteger(i)))))) ? (i - 1) : $sub(i, 1));
             xs = $t17;
             i = $t18;
             continue $loop2;
@@ -120495,7 +120495,7 @@ export const LIBRARIES = {
               case 4:
                 $t12 = $r;
                 result = $t12;
-                $t13 = (((typeof len === 'number' && (len | 0) === len) || (typeof len === 'number' && (!Number.isInteger((len - 1)) || (Number.isSafeInteger((len - 1)) && Number.isInteger(len))))) ? (len - 1) : $sub(len, 1));
+                $t13 = ((typeof len === 'number' && (((len | 0) === len) || ((!Number.isInteger((len - 1)) || (Number.isSafeInteger((len - 1)) && Number.isInteger(len)))))) ? (len - 1) : $sub(len, 1));
                 xs = lis;
                 i = $t13;
                 $pc = 8; continue;
@@ -120530,10 +120530,10 @@ export const LIBRARIES = {
                 return result;
               case 10:
                 $t15 = xs instanceof R.Cons ? (xs.car) : R.callBinding((C6 ? C6.v : G6()), [xs]);
-                $t16 = Array.isArray(result) && Number.isInteger(i) && i >= 0 && i < result.length ? ((result[i] = $t15, null)) : R.callBinding((C5 ? C5.v : G5()), [result, i, $t15]);
+                $t16 = Array.isArray(result) && typeof i === 'number' && (i >>> 0) === i && i < result.length ? ((result[i] = $t15, null)) : R.callBinding((C5 ? C5.v : G5()), [result, i, $t15]);
                 $t16;
                 $t17 = xs instanceof R.Cons ? (xs.cdr) : R.callBinding((C7 ? C7.v : G7()), [xs]);
-                $t18 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((i - 1)) || (Number.isSafeInteger((i - 1)) && Number.isInteger(i))))) ? (i - 1) : $sub(i, 1));
+                $t18 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((i - 1)) || (Number.isSafeInteger((i - 1)) && Number.isInteger(i)))))) ? (i - 1) : $sub(i, 1));
                 xs = $t17;
                 i = $t18;
                 $pc = 8; continue;
@@ -121030,7 +121030,7 @@ export const LIBRARIES = {
           while ($t2 instanceof $TailCall) { $stack.room = $d; $t2 = $step($t2); }
           if ($t2 === $UNWIND) { R.reify($proc$r, 1, new $S0(i)); return $UNWIND; }
           $t2;
-          $t3 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((-1 - i)) || (Number.isSafeInteger((-1 - i)) && Number.isInteger(i))))) ? (-1 - i) : $sub(-1, i));
+          $t3 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((-1 - i)) || (Number.isSafeInteger((-1 - i)) && Number.isInteger(i)))))) ? (-1 - i) : $sub(-1, i));
           return $t3;
         } }["bitwise-not"];
         const $proc$r = { "bitwise-not": function ($pc, $f, $r) {
@@ -121051,7 +121051,7 @@ export const LIBRARIES = {
               case 1:
                 $t2 = $r;
                 $t2;
-                $t3 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((-1 - i)) || (Number.isSafeInteger((-1 - i)) && Number.isInteger(i))))) ? (-1 - i) : $sub(-1, i));
+                $t3 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((-1 - i)) || (Number.isSafeInteger((-1 - i)) && Number.isInteger(i)))))) ? (-1 - i) : $sub(-1, i));
                 return $t3;
               default: throw new Error('$proc$r: bad resume point ' + $pc);
           }
@@ -121115,7 +121115,7 @@ export const LIBRARIES = {
             $t12 = $t11 === undefined ? ($t10[$PRIM] ? $t10(acc, $t9) : $foreign($t10, [acc, $t9])) : $t11(acc, $t9);
             while ($t12 instanceof $TailCall) { $stack.room = $d; $t12 = $step($t12); }
             if ($t12 === $UNWIND) { R.reify($proc$r, 2, new $S1($t7)); return $UNWIND; }
-            $t13 = (((typeof $t12 === 'number' && ($t12 | 0) === $t12) || (typeof $t12 === 'number' && (!Number.isInteger((-1 - $t12)) || (Number.isSafeInteger((-1 - $t12)) && Number.isInteger($t12))))) ? (-1 - $t12) : $sub(-1, $t12));
+            $t13 = ((typeof $t12 === 'number' && ((($t12 | 0) === $t12) || ((!Number.isInteger((-1 - $t12)) || (Number.isSafeInteger((-1 - $t12)) && Number.isInteger($t12)))))) ? (-1 - $t12) : $sub(-1, $t12));
             is_2 = $t7;
             acc = $t13;
             continue $loop1;
@@ -121148,7 +121148,7 @@ export const LIBRARIES = {
                 $pc = 2; continue;
               case 2:
                 $t12 = $r;
-                $t13 = (((typeof $t12 === 'number' && ($t12 | 0) === $t12) || (typeof $t12 === 'number' && (!Number.isInteger((-1 - $t12)) || (Number.isSafeInteger((-1 - $t12)) && Number.isInteger($t12))))) ? (-1 - $t12) : $sub(-1, $t12));
+                $t13 = ((typeof $t12 === 'number' && ((($t12 | 0) === $t12) || ((!Number.isInteger((-1 - $t12)) || (Number.isSafeInteger((-1 - $t12)) && Number.isInteger($t12)))))) ? (-1 - $t12) : $sub(-1, $t12));
                 is_2 = $t7;
                 acc = $t13;
                 $pc = 3; continue;
@@ -121221,7 +121221,7 @@ export const LIBRARIES = {
           $t8 = $t7 === undefined ? ($t6[$PRIM] ? $t6(i, j) : $foreign($t6, [i, j])) : $t7(i, j);
           while ($t8 instanceof $TailCall) { $stack.room = $d; $t8 = $step($t8); }
           if ($t8 === $UNWIND) { R.reify($proc$r, 3, new $S1()); return $UNWIND; }
-          $t9 = (((typeof $t8 === 'number' && ($t8 | 0) === $t8) || (typeof $t8 === 'number' && (!Number.isInteger((-1 - $t8)) || (Number.isSafeInteger((-1 - $t8)) && Number.isInteger($t8))))) ? (-1 - $t8) : $sub(-1, $t8));
+          $t9 = ((typeof $t8 === 'number' && ((($t8 | 0) === $t8) || ((!Number.isInteger((-1 - $t8)) || (Number.isSafeInteger((-1 - $t8)) && Number.isInteger($t8)))))) ? (-1 - $t8) : $sub(-1, $t8));
           return $t9;
         } }["bitwise-nand"];
         const $proc$r = { "bitwise-nand": function ($pc, $f, $r) {
@@ -121265,7 +121265,7 @@ export const LIBRARIES = {
                 $pc = 3; continue;
               case 3:
                 $t8 = $r;
-                $t9 = (((typeof $t8 === 'number' && ($t8 | 0) === $t8) || (typeof $t8 === 'number' && (!Number.isInteger((-1 - $t8)) || (Number.isSafeInteger((-1 - $t8)) && Number.isInteger($t8))))) ? (-1 - $t8) : $sub(-1, $t8));
+                $t9 = ((typeof $t8 === 'number' && ((($t8 | 0) === $t8) || ((!Number.isInteger((-1 - $t8)) || (Number.isSafeInteger((-1 - $t8)) && Number.isInteger($t8)))))) ? (-1 - $t8) : $sub(-1, $t8));
                 return $t9;
               default: throw new Error('$proc$r: bad resume point ' + $pc);
           }
@@ -121318,7 +121318,7 @@ export const LIBRARIES = {
           $t8 = $t7 === undefined ? ($t6[$PRIM] ? $t6(i, j) : $foreign($t6, [i, j])) : $t7(i, j);
           while ($t8 instanceof $TailCall) { $stack.room = $d; $t8 = $step($t8); }
           if ($t8 === $UNWIND) { R.reify($proc$r, 3, new $S1()); return $UNWIND; }
-          $t9 = (((typeof $t8 === 'number' && ($t8 | 0) === $t8) || (typeof $t8 === 'number' && (!Number.isInteger((-1 - $t8)) || (Number.isSafeInteger((-1 - $t8)) && Number.isInteger($t8))))) ? (-1 - $t8) : $sub(-1, $t8));
+          $t9 = ((typeof $t8 === 'number' && ((($t8 | 0) === $t8) || ((!Number.isInteger((-1 - $t8)) || (Number.isSafeInteger((-1 - $t8)) && Number.isInteger($t8)))))) ? (-1 - $t8) : $sub(-1, $t8));
           return $t9;
         } }["bitwise-nor"];
         const $proc$r = { "bitwise-nor": function ($pc, $f, $r) {
@@ -121362,7 +121362,7 @@ export const LIBRARIES = {
                 $pc = 3; continue;
               case 3:
                 $t8 = $r;
-                $t9 = (((typeof $t8 === 'number' && ($t8 | 0) === $t8) || (typeof $t8 === 'number' && (!Number.isInteger((-1 - $t8)) || (Number.isSafeInteger((-1 - $t8)) && Number.isInteger($t8))))) ? (-1 - $t8) : $sub(-1, $t8));
+                $t9 = ((typeof $t8 === 'number' && ((($t8 | 0) === $t8) || ((!Number.isInteger((-1 - $t8)) || (Number.isSafeInteger((-1 - $t8)) && Number.isInteger($t8)))))) ? (-1 - $t8) : $sub(-1, $t8));
                 return $t9;
               default: throw new Error('$proc$r: bad resume point ' + $pc);
           }
@@ -121408,7 +121408,7 @@ export const LIBRARIES = {
           if ($t5 === $UNWIND) { R.reify($proc$r, 2, new $S0(i, j)); return $UNWIND; }
           $t5;
           $t6 = (C1 ? C1.v : G1());
-          $t7 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((-1 - i)) || (Number.isSafeInteger((-1 - i)) && Number.isInteger(i))))) ? (-1 - i) : $sub(-1, i));
+          $t7 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((-1 - i)) || (Number.isSafeInteger((-1 - i)) && Number.isInteger(i)))))) ? (-1 - i) : $sub(-1, i));
           $t8 = $t6;
           if ($d > 0 && ($t9 = $t8?.[$RAW] ?? $t8)?.[$PRIM] !== undefined) { $stack.room = $d; return $t9($t7, j); } return $tailCall($t8, [$t7, j]);
         } }["bitwise-andc1"];
@@ -121443,7 +121443,7 @@ export const LIBRARIES = {
                 $t5 = $r;
                 $t5;
                 $t6 = (C1 ? C1.v : G1());
-                $t7 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((-1 - i)) || (Number.isSafeInteger((-1 - i)) && Number.isInteger(i))))) ? (-1 - i) : $sub(-1, i));
+                $t7 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((-1 - i)) || (Number.isSafeInteger((-1 - i)) && Number.isInteger(i)))))) ? (-1 - i) : $sub(-1, i));
                 $t8 = $t6;
                 return $tailCall($t8, [$t7, j]);
               default: throw new Error('$proc$r: bad resume point ' + $pc);
@@ -121490,7 +121490,7 @@ export const LIBRARIES = {
           if ($t5 === $UNWIND) { R.reify($proc$r, 2, new $S0(i, j)); return $UNWIND; }
           $t5;
           $t6 = (C1 ? C1.v : G1());
-          $t7 = (((typeof j === 'number' && (j | 0) === j) || (typeof j === 'number' && (!Number.isInteger((-1 - j)) || (Number.isSafeInteger((-1 - j)) && Number.isInteger(j))))) ? (-1 - j) : $sub(-1, j));
+          $t7 = ((typeof j === 'number' && (((j | 0) === j) || ((!Number.isInteger((-1 - j)) || (Number.isSafeInteger((-1 - j)) && Number.isInteger(j)))))) ? (-1 - j) : $sub(-1, j));
           $t8 = $t6;
           if ($d > 0 && ($t9 = $t8?.[$RAW] ?? $t8)?.[$PRIM] !== undefined) { $stack.room = $d; return $t9(i, $t7); } return $tailCall($t8, [i, $t7]);
         } }["bitwise-andc2"];
@@ -121525,7 +121525,7 @@ export const LIBRARIES = {
                 $t5 = $r;
                 $t5;
                 $t6 = (C1 ? C1.v : G1());
-                $t7 = (((typeof j === 'number' && (j | 0) === j) || (typeof j === 'number' && (!Number.isInteger((-1 - j)) || (Number.isSafeInteger((-1 - j)) && Number.isInteger(j))))) ? (-1 - j) : $sub(-1, j));
+                $t7 = ((typeof j === 'number' && (((j | 0) === j) || ((!Number.isInteger((-1 - j)) || (Number.isSafeInteger((-1 - j)) && Number.isInteger(j)))))) ? (-1 - j) : $sub(-1, j));
                 $t8 = $t6;
                 return $tailCall($t8, [i, $t7]);
               default: throw new Error('$proc$r: bad resume point ' + $pc);
@@ -121572,7 +121572,7 @@ export const LIBRARIES = {
           if ($t5 === $UNWIND) { R.reify($proc$r, 2, new $S0(i, j)); return $UNWIND; }
           $t5;
           $t6 = (C1 ? C1.v : G1());
-          $t7 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((-1 - i)) || (Number.isSafeInteger((-1 - i)) && Number.isInteger(i))))) ? (-1 - i) : $sub(-1, i));
+          $t7 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((-1 - i)) || (Number.isSafeInteger((-1 - i)) && Number.isInteger(i)))))) ? (-1 - i) : $sub(-1, i));
           $t8 = $t6;
           if ($d > 0 && ($t9 = $t8?.[$RAW] ?? $t8)?.[$PRIM] !== undefined) { $stack.room = $d; return $t9($t7, j); } return $tailCall($t8, [$t7, j]);
         } }["bitwise-orc1"];
@@ -121607,7 +121607,7 @@ export const LIBRARIES = {
                 $t5 = $r;
                 $t5;
                 $t6 = (C1 ? C1.v : G1());
-                $t7 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((-1 - i)) || (Number.isSafeInteger((-1 - i)) && Number.isInteger(i))))) ? (-1 - i) : $sub(-1, i));
+                $t7 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((-1 - i)) || (Number.isSafeInteger((-1 - i)) && Number.isInteger(i)))))) ? (-1 - i) : $sub(-1, i));
                 $t8 = $t6;
                 return $tailCall($t8, [$t7, j]);
               default: throw new Error('$proc$r: bad resume point ' + $pc);
@@ -121654,7 +121654,7 @@ export const LIBRARIES = {
           if ($t5 === $UNWIND) { R.reify($proc$r, 2, new $S0(i, j)); return $UNWIND; }
           $t5;
           $t6 = (C1 ? C1.v : G1());
-          $t7 = (((typeof j === 'number' && (j | 0) === j) || (typeof j === 'number' && (!Number.isInteger((-1 - j)) || (Number.isSafeInteger((-1 - j)) && Number.isInteger(j))))) ? (-1 - j) : $sub(-1, j));
+          $t7 = ((typeof j === 'number' && (((j | 0) === j) || ((!Number.isInteger((-1 - j)) || (Number.isSafeInteger((-1 - j)) && Number.isInteger(j)))))) ? (-1 - j) : $sub(-1, j));
           $t8 = $t6;
           if ($d > 0 && ($t9 = $t8?.[$RAW] ?? $t8)?.[$PRIM] !== undefined) { $stack.room = $d; return $t9(i, $t7); } return $tailCall($t8, [i, $t7]);
         } }["bitwise-orc2"];
@@ -121689,7 +121689,7 @@ export const LIBRARIES = {
                 $t5 = $r;
                 $t5;
                 $t6 = (C1 ? C1.v : G1());
-                $t7 = (((typeof j === 'number' && (j | 0) === j) || (typeof j === 'number' && (!Number.isInteger((-1 - j)) || (Number.isSafeInteger((-1 - j)) && Number.isInteger(j))))) ? (-1 - j) : $sub(-1, j));
+                $t7 = ((typeof j === 'number' && (((j | 0) === j) || ((!Number.isInteger((-1 - j)) || (Number.isSafeInteger((-1 - j)) && Number.isInteger(j)))))) ? (-1 - j) : $sub(-1, j));
                 $t8 = $t6;
                 return $tailCall($t8, [i, $t7]);
               default: throw new Error('$proc$r: bad resume point ' + $pc);
@@ -121756,7 +121756,7 @@ export const LIBRARIES = {
           while ($t12 instanceof $TailCall) { $stack.room = $d; $t12 = $step($t12); }
           if ($t12 === $UNWIND) { R.reify($proc$r, 4, new $S1($t9, mask, j)); return $UNWIND; }
           $t13 = (C2 ? C2.v : G2());
-          $t14 = (((typeof mask === 'number' && (mask | 0) === mask) || (typeof mask === 'number' && (!Number.isInteger((-1 - mask)) || (Number.isSafeInteger((-1 - mask)) && Number.isInteger(mask))))) ? (-1 - mask) : $sub(-1, mask));
+          $t14 = ((typeof mask === 'number' && (((mask | 0) === mask) || ((!Number.isInteger((-1 - mask)) || (Number.isSafeInteger((-1 - mask)) && Number.isInteger(mask)))))) ? (-1 - mask) : $sub(-1, mask));
           $t15 = $t13;
           if (typeof $t15 !== 'function') $notProc($t15);
           $t16 = $t15[$RAW];
@@ -121822,7 +121822,7 @@ export const LIBRARIES = {
               case 4:
                 $t12 = $r;
                 $t13 = (C2 ? C2.v : G2());
-                $t14 = (((typeof mask === 'number' && (mask | 0) === mask) || (typeof mask === 'number' && (!Number.isInteger((-1 - mask)) || (Number.isSafeInteger((-1 - mask)) && Number.isInteger(mask))))) ? (-1 - mask) : $sub(-1, mask));
+                $t14 = ((typeof mask === 'number' && (((mask | 0) === mask) || ((!Number.isInteger((-1 - mask)) || (Number.isSafeInteger((-1 - mask)) && Number.isInteger(mask)))))) ? (-1 - mask) : $sub(-1, mask));
                 $t15 = $t13;
                 if (typeof $t15 !== 'function') $notProc($t15);
                 $t16 = $t15[$RAW];
@@ -122070,7 +122070,7 @@ export const LIBRARIES = {
             $t18 = $t17 === undefined ? ($t16[$PRIM] ? $t16(index) : $foreign($t16, [index])) : $t17(index);
             while ($t18 instanceof $TailCall) { $stack.room = $d; $t18 = $step($t18); }
             if ($t18 === $UNWIND) { R.reify($proc$r, 5, new $S2($t15, i)); return $UNWIND; }
-            $t19 = (((typeof $t18 === 'number' && ($t18 | 0) === $t18) || (typeof $t18 === 'number' && (!Number.isInteger((-1 - $t18)) || (Number.isSafeInteger((-1 - $t18)) && Number.isInteger($t18))))) ? (-1 - $t18) : $sub(-1, $t18));
+            $t19 = ((typeof $t18 === 'number' && ((($t18 | 0) === $t18) || ((!Number.isInteger((-1 - $t18)) || (Number.isSafeInteger((-1 - $t18)) && Number.isInteger($t18)))))) ? (-1 - $t18) : $sub(-1, $t18));
             $t20 = $t15;
             if ($d > 0 && ($t21 = $t20?.[$RAW] ?? $t20)?.[$PRIM] !== undefined) { $stack.room = $d; return $t21(i, $t19); } return $tailCall($t20, [i, $t19]);
           }
@@ -122124,7 +122124,7 @@ export const LIBRARIES = {
                 return $tailCall($t13, [i, $t12]);
               case 5:
                 $t18 = $r;
-                $t19 = (((typeof $t18 === 'number' && ($t18 | 0) === $t18) || (typeof $t18 === 'number' && (!Number.isInteger((-1 - $t18)) || (Number.isSafeInteger((-1 - $t18)) && Number.isInteger($t18))))) ? (-1 - $t18) : $sub(-1, $t18));
+                $t19 = ((typeof $t18 === 'number' && ((($t18 | 0) === $t18) || ((!Number.isInteger((-1 - $t18)) || (Number.isSafeInteger((-1 - $t18)) && Number.isInteger($t18)))))) ? (-1 - $t18) : $sub(-1, $t18));
                 $t20 = $t15;
                 return $tailCall($t20, [i, $t19]);
               case 6:
@@ -122572,7 +122572,7 @@ export const LIBRARIES = {
           $t13 = $t12 === undefined ? ($t11[$PRIM] ? $t11($t10) : $foreign($t11, [$t10])) : $t12($t10);
           while ($t13 instanceof $TailCall) { $stack.room = $d; $t13 = $step($t13); }
           if ($t13 === $UNWIND) { R.reify($proc$r, 4, new $S3()); return $UNWIND; }
-          $t14 = (((typeof $t13 === 'number' && ($t13 | 0) === $t13) || (typeof $t13 === 'number' && (!Number.isInteger(($t13 - 1)) || (Number.isSafeInteger(($t13 - 1)) && Number.isInteger($t13))))) ? ($t13 - 1) : $sub($t13, 1));
+          $t14 = ((typeof $t13 === 'number' && ((($t13 | 0) === $t13) || ((!Number.isInteger(($t13 - 1)) || (Number.isSafeInteger(($t13 - 1)) && Number.isInteger($t13)))))) ? ($t13 - 1) : $sub($t13, 1));
           return $t14;
         } }["first-set-bit"];
         const $proc$r = { "first-set-bit": function ($pc, $f, $r) {
@@ -122628,7 +122628,7 @@ export const LIBRARIES = {
                 $pc = 4; continue;
               case 4:
                 $t13 = $r;
-                $t14 = (((typeof $t13 === 'number' && ($t13 | 0) === $t13) || (typeof $t13 === 'number' && (!Number.isInteger(($t13 - 1)) || (Number.isSafeInteger(($t13 - 1)) && Number.isInteger($t13))))) ? ($t13 - 1) : $sub($t13, 1));
+                $t14 = ((typeof $t13 === 'number' && ((($t13 | 0) === $t13) || ((!Number.isInteger(($t13 - 1)) || (Number.isSafeInteger(($t13 - 1)) && Number.isInteger($t13)))))) ? ($t13 - 1) : $sub($t13, 1));
                 return $t14;
               default: throw new Error('$proc$r: bad resume point ' + $pc);
           }
@@ -122662,7 +122662,7 @@ export const LIBRARIES = {
           $t2 = $t1 === undefined ? ($t0[$PRIM] ? $t0(width) : $foreign($t0, [width])) : $t1(width);
           while ($t2 instanceof $TailCall) { $stack.room = $d; $t2 = $step($t2); }
           if ($t2 === $UNWIND) { R.reify($proc$r, 1, new $S0()); return $UNWIND; }
-          $t3 = (((typeof $t2 === 'number' && ($t2 | 0) === $t2) || (typeof $t2 === 'number' && (!Number.isInteger(($t2 - 1)) || (Number.isSafeInteger(($t2 - 1)) && Number.isInteger($t2))))) ? ($t2 - 1) : $sub($t2, 1));
+          $t3 = ((typeof $t2 === 'number' && ((($t2 | 0) === $t2) || ((!Number.isInteger(($t2 - 1)) || (Number.isSafeInteger(($t2 - 1)) && Number.isInteger($t2)))))) ? ($t2 - 1) : $sub($t2, 1));
           return $t3;
         } }["low-bits"];
         const $proc$r = { "low-bits": function ($pc, $f, $r) {
@@ -122682,7 +122682,7 @@ export const LIBRARIES = {
                 $pc = 1; continue;
               case 1:
                 $t2 = $r;
-                $t3 = (((typeof $t2 === 'number' && ($t2 | 0) === $t2) || (typeof $t2 === 'number' && (!Number.isInteger(($t2 - 1)) || (Number.isSafeInteger(($t2 - 1)) && Number.isInteger($t2))))) ? ($t2 - 1) : $sub($t2, 1));
+                $t3 = ((typeof $t2 === 'number' && ((($t2 | 0) === $t2) || ((!Number.isInteger(($t2 - 1)) || (Number.isSafeInteger(($t2 - 1)) && Number.isInteger($t2)))))) ? ($t2 - 1) : $sub($t2, 1));
                 return $t3;
               default: throw new Error('$proc$r: bad resume point ' + $pc);
           }
@@ -122713,7 +122713,7 @@ export const LIBRARIES = {
           if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [start, end]);
           $t0 = (C0 ? C0.v : G0());
           $t1 = (C1 ? C1.v : G1());
-          $t2 = (((typeof end === 'number' && (end | 0) === end && typeof start === 'number' && (start | 0) === start) || (typeof end === 'number' && typeof start === 'number' && (!Number.isInteger((end - start)) || (Number.isSafeInteger((end - start)) && Number.isInteger(end) && Number.isInteger(start))))) ? (end - start) : $sub(end, start));
+          $t2 = ((typeof end === 'number' && typeof start === 'number' && (((end | 0) === end && (start | 0) === start) || ((!Number.isInteger((end - start)) || (Number.isSafeInteger((end - start)) && Number.isInteger(end) && Number.isInteger(start)))))) ? (end - start) : $sub(end, start));
           $t3 = $t1;
           if (typeof $t3 !== 'function') $notProc($t3);
           $t4 = $t3[$RAW];
@@ -122732,7 +122732,7 @@ export const LIBRARIES = {
               case 0:
                 $t0 = (C0 ? C0.v : G0());
                 $t1 = (C1 ? C1.v : G1());
-                $t2 = (((typeof end === 'number' && (end | 0) === end && typeof start === 'number' && (start | 0) === start) || (typeof end === 'number' && typeof start === 'number' && (!Number.isInteger((end - start)) || (Number.isSafeInteger((end - start)) && Number.isInteger(end) && Number.isInteger(start))))) ? (end - start) : $sub(end, start));
+                $t2 = ((typeof end === 'number' && typeof start === 'number' && (((end | 0) === end && (start | 0) === start) || ((!Number.isInteger((end - start)) || (Number.isSafeInteger((end - start)) && Number.isInteger(end) && Number.isInteger(start)))))) ? (end - start) : $sub(end, start));
                 $t3 = $t1;
                 if (typeof $t3 !== 'function') $notProc($t3);
                 $t4 = $t3[$RAW];
@@ -122815,7 +122815,7 @@ export const LIBRARIES = {
           while ($t13 instanceof $TailCall) { $stack.room = $d; $t13 = $step($t13); }
           if ($t13 === $UNWIND) { R.reify($proc$r, 4, new $S2($t6, start, end)); return $UNWIND; }
           $t14 = (C5 ? C5.v : G5());
-          $t15 = (((typeof end === 'number' && (end | 0) === end && typeof start === 'number' && (start | 0) === start) || (typeof end === 'number' && typeof start === 'number' && (!Number.isInteger((end - start)) || (Number.isSafeInteger((end - start)) && Number.isInteger(end) && Number.isInteger(start))))) ? (end - start) : $sub(end, start));
+          $t15 = ((typeof end === 'number' && typeof start === 'number' && (((end | 0) === end && (start | 0) === start) || ((!Number.isInteger((end - start)) || (Number.isSafeInteger((end - start)) && Number.isInteger(end) && Number.isInteger(start)))))) ? (end - start) : $sub(end, start));
           $t16 = $t14;
           if (typeof $t16 !== 'function') $notProc($t16);
           $t17 = $t16[$RAW];
@@ -122881,7 +122881,7 @@ export const LIBRARIES = {
               case 4:
                 $t13 = $r;
                 $t14 = (C5 ? C5.v : G5());
-                $t15 = (((typeof end === 'number' && (end | 0) === end && typeof start === 'number' && (start | 0) === start) || (typeof end === 'number' && typeof start === 'number' && (!Number.isInteger((end - start)) || (Number.isSafeInteger((end - start)) && Number.isInteger(end) && Number.isInteger(start))))) ? (end - start) : $sub(end, start));
+                $t15 = ((typeof end === 'number' && typeof start === 'number' && (((end | 0) === end && (start | 0) === start) || ((!Number.isInteger((end - start)) || (Number.isSafeInteger((end - start)) && Number.isInteger(end) && Number.isInteger(start)))))) ? (end - start) : $sub(end, start));
                 $t16 = $t14;
                 if (typeof $t16 !== 'function') $notProc($t16);
                 $t17 = $t16[$RAW];
@@ -123199,7 +123199,7 @@ export const LIBRARIES = {
           $t9 = $t8 === undefined ? ($t7[$PRIM] ? $t7(start, end) : $foreign($t7, [start, end])) : $t8(start, end);
           while ($t9 instanceof $TailCall) { $stack.room = $d; $t9 = $step($t9); }
           if ($t9 === $UNWIND) { R.reify($proc$r, 3, new $S1($t6, i)); return $UNWIND; }
-          $t10 = (((typeof $t9 === 'number' && ($t9 | 0) === $t9) || (typeof $t9 === 'number' && (!Number.isInteger((-1 - $t9)) || (Number.isSafeInteger((-1 - $t9)) && Number.isInteger($t9))))) ? (-1 - $t9) : $sub(-1, $t9));
+          $t10 = ((typeof $t9 === 'number' && ((($t9 | 0) === $t9) || ((!Number.isInteger((-1 - $t9)) || (Number.isSafeInteger((-1 - $t9)) && Number.isInteger($t9)))))) ? (-1 - $t9) : $sub(-1, $t9));
           $t11 = $t6;
           if ($d > 0 && ($t12 = $t11?.[$RAW] ?? $t11)?.[$PRIM] !== undefined) { $stack.room = $d; return $t12(i, $t10); } return $tailCall($t11, [i, $t10]);
         } }["bit-field-clear"];
@@ -123245,7 +123245,7 @@ export const LIBRARIES = {
                 $pc = 3; continue;
               case 3:
                 $t9 = $r;
-                $t10 = (((typeof $t9 === 'number' && ($t9 | 0) === $t9) || (typeof $t9 === 'number' && (!Number.isInteger((-1 - $t9)) || (Number.isSafeInteger((-1 - $t9)) && Number.isInteger($t9))))) ? (-1 - $t9) : $sub(-1, $t9));
+                $t10 = ((typeof $t9 === 'number' && ((($t9 | 0) === $t9) || ((!Number.isInteger((-1 - $t9)) || (Number.isSafeInteger((-1 - $t9)) && Number.isInteger($t9)))))) ? (-1 - $t9) : $sub(-1, $t9));
                 $t11 = $t6;
                 return $tailCall($t11, [i, $t10]);
               default: throw new Error('$proc$r: bad resume point ' + $pc);
@@ -123616,7 +123616,7 @@ export const LIBRARIES = {
           while ($t6 instanceof $TailCall) { $stack.room = $d; $t6 = $step($t6); }
           if ($t6 === $UNWIND) { R.reify($proc$r, 2, new $S1(mask, $t3, dest)); return $UNWIND; }
           $t7 = (C2 ? C2.v : G2());
-          $t8 = (((typeof mask === 'number' && (mask | 0) === mask) || (typeof mask === 'number' && (!Number.isInteger((-1 - mask)) || (Number.isSafeInteger((-1 - mask)) && Number.isInteger(mask))))) ? (-1 - mask) : $sub(-1, mask));
+          $t8 = ((typeof mask === 'number' && (((mask | 0) === mask) || ((!Number.isInteger((-1 - mask)) || (Number.isSafeInteger((-1 - mask)) && Number.isInteger(mask)))))) ? (-1 - mask) : $sub(-1, mask));
           $t9 = $t7;
           if (typeof $t9 !== 'function') $notProc($t9);
           $t10 = $t9[$RAW];
@@ -123658,7 +123658,7 @@ export const LIBRARIES = {
               case 2:
                 $t6 = $r;
                 $t7 = (C2 ? C2.v : G2());
-                $t8 = (((typeof mask === 'number' && (mask | 0) === mask) || (typeof mask === 'number' && (!Number.isInteger((-1 - mask)) || (Number.isSafeInteger((-1 - mask)) && Number.isInteger(mask))))) ? (-1 - mask) : $sub(-1, mask));
+                $t8 = ((typeof mask === 'number' && (((mask | 0) === mask) || ((!Number.isInteger((-1 - mask)) || (Number.isSafeInteger((-1 - mask)) && Number.isInteger(mask)))))) ? (-1 - mask) : $sub(-1, mask));
                 $t9 = $t7;
                 if (typeof $t9 !== 'function') $notProc($t9);
                 $t10 = $t9[$RAW];
@@ -123746,7 +123746,7 @@ export const LIBRARIES = {
           while ($t8 instanceof $TailCall) { $stack.room = $d; $t8 = $step($t8); }
           if ($t8 === $UNWIND) { R.reify($proc$r, 3, new $S0(i, count, start, end)); return $UNWIND; }
           $t8;
-          $t9 = (((typeof end === 'number' && (end | 0) === end && typeof start === 'number' && (start | 0) === start) || (typeof end === 'number' && typeof start === 'number' && (!Number.isInteger((end - start)) || (Number.isSafeInteger((end - start)) && Number.isInteger(end) && Number.isInteger(start))))) ? (end - start) : $sub(end, start));
+          $t9 = ((typeof end === 'number' && typeof start === 'number' && (((end | 0) === end && (start | 0) === start) || ((!Number.isInteger((end - start)) || (Number.isSafeInteger((end - start)) && Number.isInteger(end) && Number.isInteger(start)))))) ? (end - start) : $sub(end, start));
           width = $t9;
           $t10 = typeof width === 'number' || width instanceof R.Flonum ? ((typeof width === 'number' ? width : width.value) === 0) : R.callBinding((C3 ? C3.v : G3()), [width]);
           if ($t10 !== false) {
@@ -123786,7 +123786,7 @@ export const LIBRARIES = {
             while ($t25 instanceof $TailCall) { $stack.room = $d; $t25 = $step($t25); }
             if ($t25 === $UNWIND) { R.reify($proc$r, 7, new $S4(width, by, field, $t15, i, start, end)); return $UNWIND; }
             $t26 = (C8 ? C8.v : G8());
-            $t27 = (((typeof by === 'number' && (by | 0) === by && typeof width === 'number' && (width | 0) === width) || (typeof by === 'number' && typeof width === 'number' && (!Number.isInteger((by - width)) || (Number.isSafeInteger((by - width)) && Number.isInteger(by) && Number.isInteger(width))))) ? (by - width) : $sub(by, width));
+            $t27 = ((typeof by === 'number' && typeof width === 'number' && (((by | 0) === by && (width | 0) === width) || ((!Number.isInteger((by - width)) || (Number.isSafeInteger((by - width)) && Number.isInteger(by) && Number.isInteger(width)))))) ? (by - width) : $sub(by, width));
             $t28 = $t26;
             if (typeof $t28 !== 'function') $notProc($t28);
             $t29 = $t28[$RAW];
@@ -123856,7 +123856,7 @@ export const LIBRARIES = {
               case 3:
                 $t8 = $r;
                 $t8;
-                $t9 = (((typeof end === 'number' && (end | 0) === end && typeof start === 'number' && (start | 0) === start) || (typeof end === 'number' && typeof start === 'number' && (!Number.isInteger((end - start)) || (Number.isSafeInteger((end - start)) && Number.isInteger(end) && Number.isInteger(start))))) ? (end - start) : $sub(end, start));
+                $t9 = ((typeof end === 'number' && typeof start === 'number' && (((end | 0) === end && (start | 0) === start) || ((!Number.isInteger((end - start)) || (Number.isSafeInteger((end - start)) && Number.isInteger(end) && Number.isInteger(start)))))) ? (end - start) : $sub(end, start));
                 width = $t9;
                 $t10 = typeof width === 'number' || width instanceof R.Flonum ? ((typeof width === 'number' ? width : width.value) === 0) : R.callBinding((C3 ? C3.v : G3()), [width]);
                 if ($t10 !== false) { $pc = 11; continue; } $pc = 12; continue;
@@ -123899,7 +123899,7 @@ export const LIBRARIES = {
               case 7:
                 $t25 = $r;
                 $t26 = (C8 ? C8.v : G8());
-                $t27 = (((typeof by === 'number' && (by | 0) === by && typeof width === 'number' && (width | 0) === width) || (typeof by === 'number' && typeof width === 'number' && (!Number.isInteger((by - width)) || (Number.isSafeInteger((by - width)) && Number.isInteger(by) && Number.isInteger(width))))) ? (by - width) : $sub(by, width));
+                $t27 = ((typeof by === 'number' && typeof width === 'number' && (((by | 0) === by && (width | 0) === width) || ((!Number.isInteger((by - width)) || (Number.isSafeInteger((by - width)) && Number.isInteger(by) && Number.isInteger(width)))))) ? (by - width) : $sub(by, width));
                 $t28 = $t26;
                 if (typeof $t28 !== 'function') $notProc($t28);
                 $t29 = $t28[$RAW];
@@ -124012,7 +124012,7 @@ export const LIBRARIES = {
           while ($t5 instanceof $TailCall) { $stack.room = $d; $t5 = $step($t5); }
           if ($t5 === $UNWIND) { R.reify($proc$r, 2, new $S0(i, start, end)); return $UNWIND; }
           $t5;
-          $t6 = (((typeof end === 'number' && (end | 0) === end && typeof start === 'number' && (start | 0) === start) || (typeof end === 'number' && typeof start === 'number' && (!Number.isInteger((end - start)) || (Number.isSafeInteger((end - start)) && Number.isInteger(end) && Number.isInteger(start))))) ? (end - start) : $sub(end, start));
+          $t6 = ((typeof end === 'number' && typeof start === 'number' && (((end | 0) === end && (start | 0) === start) || ((!Number.isInteger((end - start)) || (Number.isSafeInteger((end - start)) && Number.isInteger(end) && Number.isInteger(start)))))) ? (end - start) : $sub(end, start));
           $t7 = (C8 ? C8.v : G8());
           if (typeof $t7 !== 'function') $notProc($t7);
           $t8 = $t7[$RAW];
@@ -124037,7 +124037,7 @@ export const LIBRARIES = {
             $t15 = $t11;
             if ($d > 0 && ($t16 = $t15?.[$RAW] ?? $t15)?.[$PRIM] !== undefined) { $stack.room = $d; return $t16(i, $t14, start, end); } return $tailCall($t15, [i, $t14, start, end]);
           } else {
-            $t17 = (((typeof k === 'number' && (k | 0) === k) || (typeof k === 'number' && (!Number.isInteger((k - 1)) || (Number.isSafeInteger((k - 1)) && Number.isInteger(k))))) ? (k - 1) : $sub(k, 1));
+            $t17 = ((typeof k === 'number' && (((k | 0) === k) || ((!Number.isInteger((k - 1)) || (Number.isSafeInteger((k - 1)) && Number.isInteger(k)))))) ? (k - 1) : $sub(k, 1));
             $t18 = (C4 ? C4.v : G4());
             if (typeof $t18 !== 'function') $notProc($t18);
             $t19 = $t18[$RAW];
@@ -124104,7 +124104,7 @@ export const LIBRARIES = {
               case 2:
                 $t5 = $r;
                 $t5;
-                $t6 = (((typeof end === 'number' && (end | 0) === end && typeof start === 'number' && (start | 0) === start) || (typeof end === 'number' && typeof start === 'number' && (!Number.isInteger((end - start)) || (Number.isSafeInteger((end - start)) && Number.isInteger(end) && Number.isInteger(start))))) ? (end - start) : $sub(end, start));
+                $t6 = ((typeof end === 'number' && typeof start === 'number' && (((end | 0) === end && (start | 0) === start) || ((!Number.isInteger((end - start)) || (Number.isSafeInteger((end - start)) && Number.isInteger(end) && Number.isInteger(start)))))) ? (end - start) : $sub(end, start));
                 $t7 = (C8 ? C8.v : G8());
                 if (typeof $t7 !== 'function') $notProc($t7);
                 $t8 = $t7[$RAW];
@@ -124179,7 +124179,7 @@ export const LIBRARIES = {
                 $r = $t14;
                 $pc = 4; continue;
               case 11:
-                $t17 = (((typeof k === 'number' && (k | 0) === k) || (typeof k === 'number' && (!Number.isInteger((k - 1)) || (Number.isSafeInteger((k - 1)) && Number.isInteger(k))))) ? (k - 1) : $sub(k, 1));
+                $t17 = ((typeof k === 'number' && (((k | 0) === k) || ((!Number.isInteger((k - 1)) || (Number.isSafeInteger((k - 1)) && Number.isInteger(k)))))) ? (k - 1) : $sub(k, 1));
                 $t18 = (C4 ? C4.v : G4());
                 if (typeof $t18 !== 'function') $notProc($t18);
                 $t19 = $t18[$RAW];
@@ -124472,7 +124472,7 @@ export const LIBRARIES = {
             $t1 = (C1 ? C1.v : G1());
             if ($d > 0 && ($t2 = $t1?.[$RAW] ?? $t1)?.[$PRIM] !== undefined) { $stack.room = $d; return $t2(acc); } return $tailCall($t1, [acc]);
           } else {
-            $t3 = (((typeof k === 'number' && (k | 0) === k) || (typeof k === 'number' && (!Number.isInteger((k + 1)) || (Number.isSafeInteger((k + 1)) && Number.isInteger(k))))) ? (k + 1) : $add(k, 1));
+            $t3 = ((typeof k === 'number' && (((k | 0) === k) || ((!Number.isInteger((k + 1)) || (Number.isSafeInteger((k + 1)) && Number.isInteger(k)))))) ? (k + 1) : $add(k, 1));
             $t4 = (C3 ? C3.v : G3());
             if (typeof $t4 !== 'function') $notProc($t4);
             $t5 = $t4[$RAW];
@@ -124514,7 +124514,7 @@ export const LIBRARIES = {
                 $t1 = (C1 ? C1.v : G1());
                 return $tailCall($t1, [acc]);
               case 4:
-                $t3 = (((typeof k === 'number' && (k | 0) === k) || (typeof k === 'number' && (!Number.isInteger((k + 1)) || (Number.isSafeInteger((k + 1)) && Number.isInteger(k))))) ? (k + 1) : $add(k, 1));
+                $t3 = ((typeof k === 'number' && (((k | 0) === k) || ((!Number.isInteger((k + 1)) || (Number.isSafeInteger((k + 1)) && Number.isInteger(k)))))) ? (k + 1) : $add(k, 1));
                 $t4 = (C3 ? C3.v : G3());
                 if (typeof $t4 !== 'function') $notProc($t4);
                 $t5 = $t4[$RAW];
@@ -125290,7 +125290,7 @@ export const LIBRARIES = {
           if ($t9 !== false) {
             return acc;
           } else {
-            $t10 = (((typeof k === 'number' && (k | 0) === k) || (typeof k === 'number' && (!Number.isInteger((k - 1)) || (Number.isSafeInteger((k - 1)) && Number.isInteger(k))))) ? (k - 1) : $sub(k, 1));
+            $t10 = ((typeof k === 'number' && (((k | 0) === k) || ((!Number.isInteger((k - 1)) || (Number.isSafeInteger((k - 1)) && Number.isInteger(k)))))) ? (k - 1) : $sub(k, 1));
             $t11 = (C4 ? C4.v : G4());
             if (typeof $t11 !== 'function') $notProc($t11);
             $t12 = $t11[$RAW];
@@ -125382,7 +125382,7 @@ export const LIBRARIES = {
               case 7:
                 return acc;
               case 8:
-                $t10 = (((typeof k === 'number' && (k | 0) === k) || (typeof k === 'number' && (!Number.isInteger((k - 1)) || (Number.isSafeInteger((k - 1)) && Number.isInteger(k))))) ? (k - 1) : $sub(k, 1));
+                $t10 = ((typeof k === 'number' && (((k | 0) === k) || ((!Number.isInteger((k - 1)) || (Number.isSafeInteger((k - 1)) && Number.isInteger(k)))))) ? (k - 1) : $sub(k, 1));
                 $t11 = (C4 ? C4.v : G4());
                 if (typeof $t11 !== 'function') $notProc($t11);
                 $t12 = $t11[$RAW];
@@ -125466,7 +125466,7 @@ export const LIBRARIES = {
             while ($t13 instanceof $TailCall) { $stack.room = $d; $t13 = $step($t13); }
             if ($t13 === $UNWIND) { R.reify($proc$r, 4, new $S1(k, rest, proc)); return $UNWIND; }
             $t13;
-            $t14 = (((typeof k === 'number' && (k | 0) === k) || (typeof k === 'number' && (!Number.isInteger((k - 1)) || (Number.isSafeInteger((k - 1)) && Number.isInteger(k))))) ? (k - 1) : $sub(k, 1));
+            $t14 = ((typeof k === 'number' && (((k | 0) === k) || ((!Number.isInteger((k - 1)) || (Number.isSafeInteger((k - 1)) && Number.isInteger(k)))))) ? (k - 1) : $sub(k, 1));
             $t15 = (C5 ? C5.v : G5());
             if (typeof $t15 !== 'function') $notProc($t15);
             $t16 = $t15[$RAW];
@@ -125529,7 +125529,7 @@ export const LIBRARIES = {
               case 4:
                 $t13 = $r;
                 $t13;
-                $t14 = (((typeof k === 'number' && (k | 0) === k) || (typeof k === 'number' && (!Number.isInteger((k - 1)) || (Number.isSafeInteger((k - 1)) && Number.isInteger(k))))) ? (k - 1) : $sub(k, 1));
+                $t14 = ((typeof k === 'number' && (((k | 0) === k) || ((!Number.isInteger((k - 1)) || (Number.isSafeInteger((k - 1)) && Number.isInteger(k)))))) ? (k - 1) : $sub(k, 1));
                 $t15 = (C5 ? C5.v : G5());
                 if (typeof $t15 !== 'function') $notProc($t15);
                 $t16 = $t15[$RAW];
@@ -125638,7 +125638,7 @@ export const LIBRARIES = {
             $t14 = $t13 === undefined ? ($t12[$PRIM] ? $t12(state) : $foreign($t12, [state])) : $t13(state);
             while ($t14 instanceof $TailCall) { $stack.room = $d; $t14 = $step($t14); }
             if ($t14 === $UNWIND) { R.reify($proc$r, 5, new $S1(state, k, acc, stop_p, mapper, successor)); return $UNWIND; }
-            $t15 = (((typeof k === 'number' && (k | 0) === k) || (typeof k === 'number' && (!Number.isInteger((k + 1)) || (Number.isSafeInteger((k + 1)) && Number.isInteger(k))))) ? (k + 1) : $add(k, 1));
+            $t15 = ((typeof k === 'number' && (((k | 0) === k) || ((!Number.isInteger((k + 1)) || (Number.isSafeInteger((k + 1)) && Number.isInteger(k)))))) ? (k + 1) : $add(k, 1));
             $t16 = mapper;
             if (typeof $t16 !== 'function') $notProc($t16);
             $t17 = $t16[$RAW];
@@ -125724,7 +125724,7 @@ export const LIBRARIES = {
                 if ($t11 !== false) { $pc = 10; continue; } $pc = 11; continue;
               case 5:
                 $t14 = $r;
-                $t15 = (((typeof k === 'number' && (k | 0) === k) || (typeof k === 'number' && (!Number.isInteger((k + 1)) || (Number.isSafeInteger((k + 1)) && Number.isInteger(k))))) ? (k + 1) : $add(k, 1));
+                $t15 = ((typeof k === 'number' && (((k | 0) === k) || ((!Number.isInteger((k + 1)) || (Number.isSafeInteger((k + 1)) && Number.isInteger(k)))))) ? (k + 1) : $add(k, 1));
                 $t16 = mapper;
                 if (typeof $t16 !== 'function') $notProc($t16);
                 $t17 = $t16[$RAW];
@@ -126393,7 +126393,7 @@ export const LIBRARIES = {
             if ($t6 !== false) {
               return i;
             } else {
-              $t7 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i))))) ? (i + 1) : $add(i, 1));
+              $t7 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i)))))) ? (i + 1) : $add(i, 1));
               i = $t7;
               continue $loop1;
             }
@@ -126440,7 +126440,7 @@ export const LIBRARIES = {
               case 6:
                 return i;
               case 7:
-                $t7 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i))))) ? (i + 1) : $add(i, 1));
+                $t7 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i)))))) ? (i + 1) : $add(i, 1));
                 i = $t7;
                 $pc = 3; continue;
               default: throw new Error('$proc$r: bad resume point ' + $pc);
@@ -126470,7 +126470,7 @@ export const LIBRARIES = {
           if (arguments.length !== 4) R.wrongArity("index-where-right", 4, false, arguments.length);
           const $d = $stack.room - 22;
           if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [s, pred, start, end]);
-          $t0 = (((typeof end === 'number' && (end | 0) === end) || (typeof end === 'number' && (!Number.isInteger((end - 1)) || (Number.isSafeInteger((end - 1)) && Number.isInteger(end))))) ? (end - 1) : $sub(end, 1));
+          $t0 = ((typeof end === 'number' && (((end | 0) === end) || ((!Number.isInteger((end - 1)) || (Number.isSafeInteger((end - 1)) && Number.isInteger(end)))))) ? (end - 1) : $sub(end, 1));
           i = $t0;
           $loop1: for (;;) {
           $t1 = ((typeof i === 'number' && typeof start === 'number') ? i < start : $lt(i, start));
@@ -126494,7 +126494,7 @@ export const LIBRARIES = {
             if ($t7 !== false) {
               return i;
             } else {
-              $t8 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((i - 1)) || (Number.isSafeInteger((i - 1)) && Number.isInteger(i))))) ? (i - 1) : $sub(i, 1));
+              $t8 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((i - 1)) || (Number.isSafeInteger((i - 1)) && Number.isInteger(i)))))) ? (i - 1) : $sub(i, 1));
               i = $t8;
               continue $loop1;
             }
@@ -126507,7 +126507,7 @@ export const LIBRARIES = {
           const $d = $stack.room - 22;
           for (;;) switch ($pc) {
               case 0:
-                $t0 = (((typeof end === 'number' && (end | 0) === end) || (typeof end === 'number' && (!Number.isInteger((end - 1)) || (Number.isSafeInteger((end - 1)) && Number.isInteger(end))))) ? (end - 1) : $sub(end, 1));
+                $t0 = ((typeof end === 'number' && (((end | 0) === end) || ((!Number.isInteger((end - 1)) || (Number.isSafeInteger((end - 1)) && Number.isInteger(end)))))) ? (end - 1) : $sub(end, 1));
                 i = $t0;
                 $pc = 3; continue;
               case 1:
@@ -126542,7 +126542,7 @@ export const LIBRARIES = {
               case 6:
                 return i;
               case 7:
-                $t8 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((i - 1)) || (Number.isSafeInteger((i - 1)) && Number.isInteger(i))))) ? (i - 1) : $sub(i, 1));
+                $t8 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((i - 1)) || (Number.isSafeInteger((i - 1)) && Number.isInteger(i)))))) ? (i - 1) : $sub(i, 1));
                 i = $t8;
                 $pc = 3; continue;
               default: throw new Error('$proc$r: bad resume point ' + $pc);
@@ -126679,7 +126679,7 @@ export const LIBRARIES = {
             if ($t14 === $UNWIND) { R.reify($proc$r, 4, new $S2(end, i, pred, s)); return $UNWIND; }
             v = $t14;
             if (v !== false) {
-              $t15 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i))))) ? (i + 1) : $add(i, 1));
+              $t15 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i)))))) ? (i + 1) : $add(i, 1));
               $t16 = v;
               i = $t15;
               last = $t16;
@@ -126757,7 +126757,7 @@ export const LIBRARIES = {
                 $r = $t11;
                 $pc = 3; continue;
               case 8:
-                $t15 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i))))) ? (i + 1) : $add(i, 1));
+                $t15 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i)))))) ? (i + 1) : $add(i, 1));
                 $t16 = v;
                 i = $t15;
                 last = $t16;
@@ -126843,7 +126843,7 @@ export const LIBRARIES = {
             if (x !== false) {
               return x;
             } else {
-              $t15 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i))))) ? (i + 1) : $add(i, 1));
+              $t15 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i)))))) ? (i + 1) : $add(i, 1));
               i = $t15;
               continue $loop1;
             }
@@ -126920,7 +126920,7 @@ export const LIBRARIES = {
               case 8:
                 return x;
               case 9:
-                $t15 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i))))) ? (i + 1) : $add(i, 1));
+                $t15 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i)))))) ? (i + 1) : $add(i, 1));
                 i = $t15;
                 $pc = 5; continue;
               default: throw new Error('$proc$r: bad resume point ' + $pc);
@@ -126992,7 +126992,7 @@ export const LIBRARIES = {
             $t7 = undefined;
           }
           $t7;
-          $t11 = (((typeof len === 'number' && (len | 0) === len) || (typeof len === 'number' && (!Number.isInteger((len - 1)) || (Number.isSafeInteger((len - 1)) && Number.isInteger(len))))) ? (len - 1) : $sub(len, 1));
+          $t11 = ((typeof len === 'number' && (((len | 0) === len) || ((!Number.isInteger((len - 1)) || (Number.isSafeInteger((len - 1)) && Number.isInteger(len)))))) ? (len - 1) : $sub(len, 1));
           i = $t11;
           chars = null;
           $loop1: for (;;) {
@@ -127001,7 +127001,7 @@ export const LIBRARIES = {
             $t13 = (C6 ? C6.v : G6());
             if ($d > 0 && ($t14 = $t13?.[$RAW] ?? $t13)?.[$PRIM] !== undefined) { $stack.room = $d; return $t14(chars); } return $tailCall($t13, [chars]);
           } else {
-            $t15 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((i - 1)) || (Number.isSafeInteger((i - 1)) && Number.isInteger(i))))) ? (i - 1) : $sub(i, 1));
+            $t15 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((i - 1)) || (Number.isSafeInteger((i - 1)) && Number.isInteger(i)))))) ? (i - 1) : $sub(i, 1));
             $t16 = proc;
             if (typeof $t16 !== 'function') $notProc($t16);
             $t17 = $t16[$RAW];
@@ -127071,7 +127071,7 @@ export const LIBRARIES = {
                 $pc = 9; continue;
               case 9:
                 $t7;
-                $t11 = (((typeof len === 'number' && (len | 0) === len) || (typeof len === 'number' && (!Number.isInteger((len - 1)) || (Number.isSafeInteger((len - 1)) && Number.isInteger(len))))) ? (len - 1) : $sub(len, 1));
+                $t11 = ((typeof len === 'number' && (((len | 0) === len) || ((!Number.isInteger((len - 1)) || (Number.isSafeInteger((len - 1)) && Number.isInteger(len)))))) ? (len - 1) : $sub(len, 1));
                 i = $t11;
                 chars = null;
                 $pc = 10; continue;
@@ -127082,7 +127082,7 @@ export const LIBRARIES = {
                 $t13 = (C6 ? C6.v : G6());
                 return $tailCall($t13, [chars]);
               case 12:
-                $t15 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((i - 1)) || (Number.isSafeInteger((i - 1)) && Number.isInteger(i))))) ? (i - 1) : $sub(i, 1));
+                $t15 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((i - 1)) || (Number.isSafeInteger((i - 1)) && Number.isInteger(i)))))) ? (i - 1) : $sub(i, 1));
                 $t16 = proc;
                 if (typeof $t16 !== 'function') $notProc($t16);
                 $t17 = $t16[$RAW];
@@ -128086,7 +128086,7 @@ export const LIBRARIES = {
           $t6 = $t5 === undefined ? ($t4[$PRIM] ? $t4(s) : $foreign($t4, [s])) : $t5(s);
           while ($t6 instanceof $TailCall) { $stack.room = $d; $t6 = $step($t6); }
           if ($t6 === $UNWIND) { R.reify($proc$r, 2, new $S1($t3, s, n)); return $UNWIND; }
-          $t7 = (((typeof $t6 === 'number' && ($t6 | 0) === $t6 && typeof n === 'number' && (n | 0) === n) || (typeof $t6 === 'number' && typeof n === 'number' && (!Number.isInteger(($t6 - n)) || (Number.isSafeInteger(($t6 - n)) && Number.isInteger($t6) && Number.isInteger(n))))) ? ($t6 - n) : $sub($t6, n));
+          $t7 = ((typeof $t6 === 'number' && typeof n === 'number' && ((($t6 | 0) === $t6 && (n | 0) === n) || ((!Number.isInteger(($t6 - n)) || (Number.isSafeInteger(($t6 - n)) && Number.isInteger($t6) && Number.isInteger(n)))))) ? ($t6 - n) : $sub($t6, n));
           $t8 = (C3 ? C3.v : G3());
           if (typeof $t8 !== 'function') $notProc($t8);
           $t9 = $t8[$RAW];
@@ -128127,7 +128127,7 @@ export const LIBRARIES = {
                 $pc = 2; continue;
               case 2:
                 $t6 = $r;
-                $t7 = (((typeof $t6 === 'number' && ($t6 | 0) === $t6 && typeof n === 'number' && (n | 0) === n) || (typeof $t6 === 'number' && typeof n === 'number' && (!Number.isInteger(($t6 - n)) || (Number.isSafeInteger(($t6 - n)) && Number.isInteger($t6) && Number.isInteger(n))))) ? ($t6 - n) : $sub($t6, n));
+                $t7 = ((typeof $t6 === 'number' && typeof n === 'number' && ((($t6 | 0) === $t6 && (n | 0) === n) || ((!Number.isInteger(($t6 - n)) || (Number.isSafeInteger(($t6 - n)) && Number.isInteger($t6) && Number.isInteger(n)))))) ? ($t6 - n) : $sub($t6, n));
                 $t8 = (C3 ? C3.v : G3());
                 if (typeof $t8 !== 'function') $notProc($t8);
                 $t9 = $t8[$RAW];
@@ -128187,7 +128187,7 @@ export const LIBRARIES = {
           $t6 = $t5 === undefined ? ($t4[$PRIM] ? $t4(s) : $foreign($t4, [s])) : $t5(s);
           while ($t6 instanceof $TailCall) { $stack.room = $d; $t6 = $step($t6); }
           if ($t6 === $UNWIND) { R.reify($proc$r, 2, new $S1($t3, s, n)); return $UNWIND; }
-          $t7 = (((typeof $t6 === 'number' && ($t6 | 0) === $t6 && typeof n === 'number' && (n | 0) === n) || (typeof $t6 === 'number' && typeof n === 'number' && (!Number.isInteger(($t6 - n)) || (Number.isSafeInteger(($t6 - n)) && Number.isInteger($t6) && Number.isInteger(n))))) ? ($t6 - n) : $sub($t6, n));
+          $t7 = ((typeof $t6 === 'number' && typeof n === 'number' && ((($t6 | 0) === $t6 && (n | 0) === n) || ((!Number.isInteger(($t6 - n)) || (Number.isSafeInteger(($t6 - n)) && Number.isInteger($t6) && Number.isInteger(n)))))) ? ($t6 - n) : $sub($t6, n));
           $t8 = $t3;
           if ($d > 0 && ($t9 = $t8?.[$RAW] ?? $t8)?.[$PRIM] !== undefined) { $stack.room = $d; return $t9(s, 0, $t7); } return $tailCall($t8, [s, 0, $t7]);
         } }["string-drop-right"];
@@ -128221,7 +128221,7 @@ export const LIBRARIES = {
                 $pc = 2; continue;
               case 2:
                 $t6 = $r;
-                $t7 = (((typeof $t6 === 'number' && ($t6 | 0) === $t6 && typeof n === 'number' && (n | 0) === n) || (typeof $t6 === 'number' && typeof n === 'number' && (!Number.isInteger(($t6 - n)) || (Number.isSafeInteger(($t6 - n)) && Number.isInteger($t6) && Number.isInteger(n))))) ? ($t6 - n) : $sub($t6, n));
+                $t7 = ((typeof $t6 === 'number' && typeof n === 'number' && ((($t6 | 0) === $t6 && (n | 0) === n) || ((!Number.isInteger(($t6 - n)) || (Number.isSafeInteger(($t6 - n)) && Number.isInteger($t6) && Number.isInteger(n)))))) ? ($t6 - n) : $sub($t6, n));
                 $t8 = $t3;
                 return $tailCall($t8, [s, 0, $t7]);
               default: throw new Error('$proc$r: bad resume point ' + $pc);
@@ -128295,18 +128295,18 @@ export const LIBRARIES = {
           start = $t11;
           $t12 = r instanceof R.Cons ? (r.cdr) : R.callBinding((C3 ? C3.v : G3()), [r]);
           end = $t12;
-          $t13 = (((typeof end === 'number' && (end | 0) === end && typeof start === 'number' && (start | 0) === start) || (typeof end === 'number' && typeof start === 'number' && (!Number.isInteger((end - start)) || (Number.isSafeInteger((end - start)) && Number.isInteger(end) && Number.isInteger(start))))) ? (end - start) : $sub(end, start));
+          $t13 = ((typeof end === 'number' && typeof start === 'number' && (((end | 0) === end && (start | 0) === start) || ((!Number.isInteger((end - start)) || (Number.isSafeInteger((end - start)) && Number.isInteger(end) && Number.isInteger(start)))))) ? (end - start) : $sub(end, start));
           n = $t13;
           $t14 = ((typeof len === 'number' && typeof n === 'number') ? len <= n : $le(len, n));
           if ($t14 !== false) {
             $t15 = (C6 ? C6.v : G6());
-            $t16 = (((typeof end === 'number' && (end | 0) === end && typeof len === 'number' && (len | 0) === len) || (typeof end === 'number' && typeof len === 'number' && (!Number.isInteger((end - len)) || (Number.isSafeInteger((end - len)) && Number.isInteger(end) && Number.isInteger(len))))) ? (end - len) : $sub(end, len));
+            $t16 = ((typeof end === 'number' && typeof len === 'number' && (((end | 0) === end && (len | 0) === len) || ((!Number.isInteger((end - len)) || (Number.isSafeInteger((end - len)) && Number.isInteger(end) && Number.isInteger(len)))))) ? (end - len) : $sub(end, len));
             $t17 = $t15;
             if ($d > 0 && ($t18 = $t17?.[$RAW] ?? $t17)?.[$PRIM] !== undefined) { $stack.room = $d; return $t18(s, $t16, end); } return $tailCall($t17, [s, $t16, end]);
           } else {
             $t19 = (C7 ? C7.v : G7());
             $t20 = (C8 ? C8.v : G8());
-            $t21 = (((typeof len === 'number' && (len | 0) === len && typeof n === 'number' && (n | 0) === n) || (typeof len === 'number' && typeof n === 'number' && (!Number.isInteger((len - n)) || (Number.isSafeInteger((len - n)) && Number.isInteger(len) && Number.isInteger(n))))) ? (len - n) : $sub(len, n));
+            $t21 = ((typeof len === 'number' && typeof n === 'number' && (((len | 0) === len && (n | 0) === n) || ((!Number.isInteger((len - n)) || (Number.isSafeInteger((len - n)) && Number.isInteger(len) && Number.isInteger(n)))))) ? (len - n) : $sub(len, n));
             $t22 = $t20;
             if (typeof $t22 !== 'function') $notProc($t22);
             $t23 = $t22[$RAW];
@@ -128340,7 +128340,7 @@ export const LIBRARIES = {
                 start = $t11;
                 $t12 = r instanceof R.Cons ? (r.cdr) : R.callBinding((C3 ? C3.v : G3()), [r]);
                 end = $t12;
-                $t13 = (((typeof end === 'number' && (end | 0) === end && typeof start === 'number' && (start | 0) === start) || (typeof end === 'number' && typeof start === 'number' && (!Number.isInteger((end - start)) || (Number.isSafeInteger((end - start)) && Number.isInteger(end) && Number.isInteger(start))))) ? (end - start) : $sub(end, start));
+                $t13 = ((typeof end === 'number' && typeof start === 'number' && (((end | 0) === end && (start | 0) === start) || ((!Number.isInteger((end - start)) || (Number.isSafeInteger((end - start)) && Number.isInteger(end) && Number.isInteger(start)))))) ? (end - start) : $sub(end, start));
                 n = $t13;
                 $t14 = ((typeof len === 'number' && typeof n === 'number') ? len <= n : $le(len, n));
                 if ($t14 !== false) { $pc = 10; continue; } $pc = 11; continue;
@@ -128391,13 +128391,13 @@ export const LIBRARIES = {
                 $pc = 1; continue;
               case 10:
                 $t15 = (C6 ? C6.v : G6());
-                $t16 = (((typeof end === 'number' && (end | 0) === end && typeof len === 'number' && (len | 0) === len) || (typeof end === 'number' && typeof len === 'number' && (!Number.isInteger((end - len)) || (Number.isSafeInteger((end - len)) && Number.isInteger(end) && Number.isInteger(len))))) ? (end - len) : $sub(end, len));
+                $t16 = ((typeof end === 'number' && typeof len === 'number' && (((end | 0) === end && (len | 0) === len) || ((!Number.isInteger((end - len)) || (Number.isSafeInteger((end - len)) && Number.isInteger(end) && Number.isInteger(len)))))) ? (end - len) : $sub(end, len));
                 $t17 = $t15;
                 return $tailCall($t17, [s, $t16, end]);
               case 11:
                 $t19 = (C7 ? C7.v : G7());
                 $t20 = (C8 ? C8.v : G8());
-                $t21 = (((typeof len === 'number' && (len | 0) === len && typeof n === 'number' && (n | 0) === n) || (typeof len === 'number' && typeof n === 'number' && (!Number.isInteger((len - n)) || (Number.isSafeInteger((len - n)) && Number.isInteger(len) && Number.isInteger(n))))) ? (len - n) : $sub(len, n));
+                $t21 = ((typeof len === 'number' && typeof n === 'number' && (((len | 0) === len && (n | 0) === n) || ((!Number.isInteger((len - n)) || (Number.isSafeInteger((len - n)) && Number.isInteger(len) && Number.isInteger(n)))))) ? (len - n) : $sub(len, n));
                 $t22 = $t20;
                 if (typeof $t22 !== 'function') $notProc($t22);
                 $t23 = $t22[$RAW];
@@ -128480,12 +128480,12 @@ export const LIBRARIES = {
           start = $t11;
           $t12 = r instanceof R.Cons ? (r.cdr) : R.callBinding((C3 ? C3.v : G3()), [r]);
           end = $t12;
-          $t13 = (((typeof end === 'number' && (end | 0) === end && typeof start === 'number' && (start | 0) === start) || (typeof end === 'number' && typeof start === 'number' && (!Number.isInteger((end - start)) || (Number.isSafeInteger((end - start)) && Number.isInteger(end) && Number.isInteger(start))))) ? (end - start) : $sub(end, start));
+          $t13 = ((typeof end === 'number' && typeof start === 'number' && (((end | 0) === end && (start | 0) === start) || ((!Number.isInteger((end - start)) || (Number.isSafeInteger((end - start)) && Number.isInteger(end) && Number.isInteger(start)))))) ? (end - start) : $sub(end, start));
           n = $t13;
           $t14 = ((typeof len === 'number' && typeof n === 'number') ? len <= n : $le(len, n));
           if ($t14 !== false) {
             $t15 = (C6 ? C6.v : G6());
-            $t16 = (((typeof start === 'number' && (start | 0) === start && typeof len === 'number' && (len | 0) === len) || (typeof start === 'number' && typeof len === 'number' && (!Number.isInteger((start + len)) || (Number.isSafeInteger((start + len)) && Number.isInteger(start) && Number.isInteger(len))))) ? (start + len) : $add(start, len));
+            $t16 = ((typeof start === 'number' && typeof len === 'number' && (((start | 0) === start && (len | 0) === len) || ((!Number.isInteger((start + len)) || (Number.isSafeInteger((start + len)) && Number.isInteger(start) && Number.isInteger(len)))))) ? (start + len) : $add(start, len));
             $t17 = $t15;
             if ($d > 0 && ($t18 = $t17?.[$RAW] ?? $t17)?.[$PRIM] !== undefined) { $stack.room = $d; return $t18(s, start, $t16); } return $tailCall($t17, [s, start, $t16]);
           } else {
@@ -128498,7 +128498,7 @@ export const LIBRARIES = {
             while ($t22 instanceof $TailCall) { $stack.room = $d; $t22 = $step($t22); }
             if ($t22 === $UNWIND) { R.reify($proc$r, 2, new $S1(char, n, $t19, len)); return $UNWIND; }
             $t23 = (C9 ? C9.v : G9());
-            $t24 = (((typeof len === 'number' && (len | 0) === len && typeof n === 'number' && (n | 0) === n) || (typeof len === 'number' && typeof n === 'number' && (!Number.isInteger((len - n)) || (Number.isSafeInteger((len - n)) && Number.isInteger(len) && Number.isInteger(n))))) ? (len - n) : $sub(len, n));
+            $t24 = ((typeof len === 'number' && typeof n === 'number' && (((len | 0) === len && (n | 0) === n) || ((!Number.isInteger((len - n)) || (Number.isSafeInteger((len - n)) && Number.isInteger(len) && Number.isInteger(n)))))) ? (len - n) : $sub(len, n));
             $t25 = $t23;
             if (typeof $t25 !== 'function') $notProc($t25);
             $t26 = $t25[$RAW];
@@ -128525,14 +128525,14 @@ export const LIBRARIES = {
                 start = $t11;
                 $t12 = r instanceof R.Cons ? (r.cdr) : R.callBinding((C3 ? C3.v : G3()), [r]);
                 end = $t12;
-                $t13 = (((typeof end === 'number' && (end | 0) === end && typeof start === 'number' && (start | 0) === start) || (typeof end === 'number' && typeof start === 'number' && (!Number.isInteger((end - start)) || (Number.isSafeInteger((end - start)) && Number.isInteger(end) && Number.isInteger(start))))) ? (end - start) : $sub(end, start));
+                $t13 = ((typeof end === 'number' && typeof start === 'number' && (((end | 0) === end && (start | 0) === start) || ((!Number.isInteger((end - start)) || (Number.isSafeInteger((end - start)) && Number.isInteger(end) && Number.isInteger(start)))))) ? (end - start) : $sub(end, start));
                 n = $t13;
                 $t14 = ((typeof len === 'number' && typeof n === 'number') ? len <= n : $le(len, n));
                 if ($t14 !== false) { $pc = 10; continue; } $pc = 11; continue;
               case 2:
                 $t22 = $r;
                 $t23 = (C9 ? C9.v : G9());
-                $t24 = (((typeof len === 'number' && (len | 0) === len && typeof n === 'number' && (n | 0) === n) || (typeof len === 'number' && typeof n === 'number' && (!Number.isInteger((len - n)) || (Number.isSafeInteger((len - n)) && Number.isInteger(len) && Number.isInteger(n))))) ? (len - n) : $sub(len, n));
+                $t24 = ((typeof len === 'number' && typeof n === 'number' && (((len | 0) === len && (n | 0) === n) || ((!Number.isInteger((len - n)) || (Number.isSafeInteger((len - n)) && Number.isInteger(len) && Number.isInteger(n)))))) ? (len - n) : $sub(len, n));
                 $t25 = $t23;
                 if (typeof $t25 !== 'function') $notProc($t25);
                 $t26 = $t25[$RAW];
@@ -128578,7 +128578,7 @@ export const LIBRARIES = {
                 $pc = 1; continue;
               case 10:
                 $t15 = (C6 ? C6.v : G6());
-                $t16 = (((typeof start === 'number' && (start | 0) === start && typeof len === 'number' && (len | 0) === len) || (typeof start === 'number' && typeof len === 'number' && (!Number.isInteger((start + len)) || (Number.isSafeInteger((start + len)) && Number.isInteger(start) && Number.isInteger(len))))) ? (start + len) : $add(start, len));
+                $t16 = ((typeof start === 'number' && typeof len === 'number' && (((start | 0) === start && (len | 0) === len) || ((!Number.isInteger((start + len)) || (Number.isSafeInteger((start + len)) && Number.isInteger(start) && Number.isInteger(len)))))) ? (start + len) : $add(start, len));
                 $t17 = $t15;
                 return $tailCall($t17, [s, start, $t16]);
               case 11:
@@ -128909,7 +128909,7 @@ export const LIBRARIES = {
           if (to !== false) {
             $t19 = (C7 ? C7.v : G7());
             $t20 = r instanceof R.Cons ? (r.car) : R.callBinding((C1 ? C1.v : G1()), [r]);
-            $t21 = (((typeof to === 'number' && (to | 0) === to) || (typeof to === 'number' && (!Number.isInteger((to + 1)) || (Number.isSafeInteger((to + 1)) && Number.isInteger(to))))) ? (to + 1) : $add(to, 1));
+            $t21 = ((typeof to === 'number' && (((to | 0) === to) || ((!Number.isInteger((to + 1)) || (Number.isSafeInteger((to + 1)) && Number.isInteger(to)))))) ? (to + 1) : $add(to, 1));
             $t22 = $t19;
             if ($d > 0 && ($t23 = $t22?.[$RAW] ?? $t22)?.[$PRIM] !== undefined) { $stack.room = $d; return $t23(s, $t20, $t21); } return $tailCall($t22, [s, $t20, $t21]);
           } else {
@@ -128977,7 +128977,7 @@ export const LIBRARIES = {
               case 9:
                 $t19 = (C7 ? C7.v : G7());
                 $t20 = r instanceof R.Cons ? (r.car) : R.callBinding((C1 ? C1.v : G1()), [r]);
-                $t21 = (((typeof to === 'number' && (to | 0) === to) || (typeof to === 'number' && (!Number.isInteger((to + 1)) || (Number.isSafeInteger((to + 1)) && Number.isInteger(to))))) ? (to + 1) : $add(to, 1));
+                $t21 = ((typeof to === 'number' && (((to | 0) === to) || ((!Number.isInteger((to + 1)) || (Number.isSafeInteger((to + 1)) && Number.isInteger(to)))))) ? (to + 1) : $add(to, 1));
                 $t22 = $t19;
                 return $tailCall($t22, [s, $t20, $t21]);
               case 10:
@@ -129532,14 +129532,14 @@ export const LIBRARIES = {
           end2 = $t12;
           i = 0;
           $loop1: for (;;) {
-          $t13 = (((typeof start1 === 'number' && (start1 | 0) === start1 && typeof i === 'number' && (i | 0) === i) || (typeof start1 === 'number' && typeof i === 'number' && (!Number.isInteger((start1 + i)) || (Number.isSafeInteger((start1 + i)) && Number.isInteger(start1) && Number.isInteger(i))))) ? (start1 + i) : $add(start1, i));
+          $t13 = ((typeof start1 === 'number' && typeof i === 'number' && (((start1 | 0) === start1 && (i | 0) === i) || ((!Number.isInteger((start1 + i)) || (Number.isSafeInteger((start1 + i)) && Number.isInteger(start1) && Number.isInteger(i)))))) ? (start1 + i) : $add(start1, i));
           $t14 = ((typeof $t13 === 'number' && typeof end1 === 'number') ? $t13 < end1 : $lt($t13, end1));
           if ($t14 !== false) {
-            $t16 = (((typeof start2 === 'number' && (start2 | 0) === start2 && typeof i === 'number' && (i | 0) === i) || (typeof start2 === 'number' && typeof i === 'number' && (!Number.isInteger((start2 + i)) || (Number.isSafeInteger((start2 + i)) && Number.isInteger(start2) && Number.isInteger(i))))) ? (start2 + i) : $add(start2, i));
+            $t16 = ((typeof start2 === 'number' && typeof i === 'number' && (((start2 | 0) === start2 && (i | 0) === i) || ((!Number.isInteger((start2 + i)) || (Number.isSafeInteger((start2 + i)) && Number.isInteger(start2) && Number.isInteger(i)))))) ? (start2 + i) : $add(start2, i));
             $t17 = ((typeof $t16 === 'number' && typeof end2 === 'number') ? $t16 < end2 : $lt($t16, end2));
             if ($t17 !== false) {
               $t19 = (C8 ? C8.v : G8());
-              $t20 = (((typeof start1 === 'number' && (start1 | 0) === start1 && typeof i === 'number' && (i | 0) === i) || (typeof start1 === 'number' && typeof i === 'number' && (!Number.isInteger((start1 + i)) || (Number.isSafeInteger((start1 + i)) && Number.isInteger(start1) && Number.isInteger(i))))) ? (start1 + i) : $add(start1, i));
+              $t20 = ((typeof start1 === 'number' && typeof i === 'number' && (((start1 | 0) === start1 && (i | 0) === i) || ((!Number.isInteger((start1 + i)) || (Number.isSafeInteger((start1 + i)) && Number.isInteger(start1) && Number.isInteger(i)))))) ? (start1 + i) : $add(start1, i));
               $t21 = $t19;
               if (typeof $t21 !== 'function') $notProc($t21);
               $t22 = $t21[$RAW];
@@ -129548,7 +129548,7 @@ export const LIBRARIES = {
               while ($t23 instanceof $TailCall) { $stack.room = $d; $t23 = $step($t23); }
               if ($t23 === $UNWIND) { R.reify($proc$r, 5, new $S4(start1, end1, start2, end2, i, s1, s2)); return $UNWIND; }
               $t24 = (C8 ? C8.v : G8());
-              $t25 = (((typeof start2 === 'number' && (start2 | 0) === start2 && typeof i === 'number' && (i | 0) === i) || (typeof start2 === 'number' && typeof i === 'number' && (!Number.isInteger((start2 + i)) || (Number.isSafeInteger((start2 + i)) && Number.isInteger(start2) && Number.isInteger(i))))) ? (start2 + i) : $add(start2, i));
+              $t25 = ((typeof start2 === 'number' && typeof i === 'number' && (((start2 | 0) === start2 && (i | 0) === i) || ((!Number.isInteger((start2 + i)) || (Number.isSafeInteger((start2 + i)) && Number.isInteger(start2) && Number.isInteger(i)))))) ? (start2 + i) : $add(start2, i));
               $t26 = $t24;
               if (typeof $t26 !== 'function') $notProc($t26);
               $t27 = $t26[$RAW];
@@ -129566,7 +129566,7 @@ export const LIBRARIES = {
             $t15 = false;
           }
           if ($t15 !== false) {
-            $t30 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i))))) ? (i + 1) : $add(i, 1));
+            $t30 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i)))))) ? (i + 1) : $add(i, 1));
             i = $t30;
             continue $loop1;
           } else {
@@ -129635,7 +129635,7 @@ export const LIBRARIES = {
               case 5:
                 $t23 = $r;
                 $t24 = (C8 ? C8.v : G8());
-                $t25 = (((typeof start2 === 'number' && (start2 | 0) === start2 && typeof i === 'number' && (i | 0) === i) || (typeof start2 === 'number' && typeof i === 'number' && (!Number.isInteger((start2 + i)) || (Number.isSafeInteger((start2 + i)) && Number.isInteger(start2) && Number.isInteger(i))))) ? (start2 + i) : $add(start2, i));
+                $t25 = ((typeof start2 === 'number' && typeof i === 'number' && (((start2 | 0) === start2 && (i | 0) === i) || ((!Number.isInteger((start2 + i)) || (Number.isSafeInteger((start2 + i)) && Number.isInteger(start2) && Number.isInteger(i)))))) ? (start2 + i) : $add(start2, i));
                 $t26 = $t24;
                 if (typeof $t26 !== 'function') $notProc($t26);
                 $t27 = $t26[$RAW];
@@ -129651,11 +129651,11 @@ export const LIBRARIES = {
                 $t18 = $t29;
                 $pc = 13; continue;
               case 7:
-                $t13 = (((typeof start1 === 'number' && (start1 | 0) === start1 && typeof i === 'number' && (i | 0) === i) || (typeof start1 === 'number' && typeof i === 'number' && (!Number.isInteger((start1 + i)) || (Number.isSafeInteger((start1 + i)) && Number.isInteger(start1) && Number.isInteger(i))))) ? (start1 + i) : $add(start1, i));
+                $t13 = ((typeof start1 === 'number' && typeof i === 'number' && (((start1 | 0) === start1 && (i | 0) === i) || ((!Number.isInteger((start1 + i)) || (Number.isSafeInteger((start1 + i)) && Number.isInteger(start1) && Number.isInteger(i)))))) ? (start1 + i) : $add(start1, i));
                 $t14 = ((typeof $t13 === 'number' && typeof end1 === 'number') ? $t13 < end1 : $lt($t13, end1));
                 if ($t14 !== false) { $pc = 8; continue; } $pc = 9; continue;
               case 8:
-                $t16 = (((typeof start2 === 'number' && (start2 | 0) === start2 && typeof i === 'number' && (i | 0) === i) || (typeof start2 === 'number' && typeof i === 'number' && (!Number.isInteger((start2 + i)) || (Number.isSafeInteger((start2 + i)) && Number.isInteger(start2) && Number.isInteger(i))))) ? (start2 + i) : $add(start2, i));
+                $t16 = ((typeof start2 === 'number' && typeof i === 'number' && (((start2 | 0) === start2 && (i | 0) === i) || ((!Number.isInteger((start2 + i)) || (Number.isSafeInteger((start2 + i)) && Number.isInteger(start2) && Number.isInteger(i)))))) ? (start2 + i) : $add(start2, i));
                 $t17 = ((typeof $t16 === 'number' && typeof end2 === 'number') ? $t16 < end2 : $lt($t16, end2));
                 if ($t17 !== false) { $pc = 11; continue; } $pc = 12; continue;
               case 9:
@@ -129665,7 +129665,7 @@ export const LIBRARIES = {
                 if ($t15 !== false) { $pc = 14; continue; } $pc = 15; continue;
               case 11:
                 $t19 = (C8 ? C8.v : G8());
-                $t20 = (((typeof start1 === 'number' && (start1 | 0) === start1 && typeof i === 'number' && (i | 0) === i) || (typeof start1 === 'number' && typeof i === 'number' && (!Number.isInteger((start1 + i)) || (Number.isSafeInteger((start1 + i)) && Number.isInteger(start1) && Number.isInteger(i))))) ? (start1 + i) : $add(start1, i));
+                $t20 = ((typeof start1 === 'number' && typeof i === 'number' && (((start1 | 0) === start1 && (i | 0) === i) || ((!Number.isInteger((start1 + i)) || (Number.isSafeInteger((start1 + i)) && Number.isInteger(start1) && Number.isInteger(i)))))) ? (start1 + i) : $add(start1, i));
                 $t21 = $t19;
                 if (typeof $t21 !== 'function') $notProc($t21);
                 $t22 = $t21[$RAW];
@@ -129682,7 +129682,7 @@ export const LIBRARIES = {
                 $t15 = $t18;
                 $pc = 10; continue;
               case 14:
-                $t30 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i))))) ? (i + 1) : $add(i, 1));
+                $t30 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i)))))) ? (i + 1) : $add(i, 1));
                 i = $t30;
                 $pc = 7; continue;
               case 15:
@@ -129770,16 +129770,16 @@ export const LIBRARIES = {
           end2 = $t12;
           i = 0;
           $loop1: for (;;) {
-          $t13 = (((typeof end1 === 'number' && (end1 | 0) === end1 && typeof i === 'number' && (i | 0) === i) || (typeof end1 === 'number' && typeof i === 'number' && (!Number.isInteger((end1 - i)) || (Number.isSafeInteger((end1 - i)) && Number.isInteger(end1) && Number.isInteger(i))))) ? (end1 - i) : $sub(end1, i));
+          $t13 = ((typeof end1 === 'number' && typeof i === 'number' && (((end1 | 0) === end1 && (i | 0) === i) || ((!Number.isInteger((end1 - i)) || (Number.isSafeInteger((end1 - i)) && Number.isInteger(end1) && Number.isInteger(i)))))) ? (end1 - i) : $sub(end1, i));
           $t14 = ((typeof $t13 === 'number' && typeof start1 === 'number') ? $t13 > start1 : $gt($t13, start1));
           if ($t14 !== false) {
-            $t16 = (((typeof end2 === 'number' && (end2 | 0) === end2 && typeof i === 'number' && (i | 0) === i) || (typeof end2 === 'number' && typeof i === 'number' && (!Number.isInteger((end2 - i)) || (Number.isSafeInteger((end2 - i)) && Number.isInteger(end2) && Number.isInteger(i))))) ? (end2 - i) : $sub(end2, i));
+            $t16 = ((typeof end2 === 'number' && typeof i === 'number' && (((end2 | 0) === end2 && (i | 0) === i) || ((!Number.isInteger((end2 - i)) || (Number.isSafeInteger((end2 - i)) && Number.isInteger(end2) && Number.isInteger(i)))))) ? (end2 - i) : $sub(end2, i));
             $t17 = ((typeof $t16 === 'number' && typeof start2 === 'number') ? $t16 > start2 : $gt($t16, start2));
             if ($t17 !== false) {
               $t19 = (C8 ? C8.v : G8());
               if ((typeof end1 === 'number' || end1 instanceof R.Flonum) && (typeof i === 'number' || i instanceof R.Flonum) !== false) {
-                $t21 = ((typeof end1 === 'number' && (end1 | 0) === end1 && typeof i === 'number' && (i | 0) === i) || (typeof end1 === 'number' && typeof i === 'number' && (!Number.isInteger((end1 - i)) || (Number.isSafeInteger((end1 - i)) && Number.isInteger(end1) && Number.isInteger(i))))) ? (end1 - i) : $sub(end1, i);
-                $t20 = ((typeof $t21 === 'number' && ($t21 | 0) === $t21) || (typeof $t21 === 'number' && (!Number.isInteger(($t21 - 1)) || (Number.isSafeInteger(($t21 - 1)) && Number.isInteger($t21))))) ? ($t21 - 1) : $sub($t21, 1);
+                $t21 = (typeof end1 === 'number' && typeof i === 'number' && (((end1 | 0) === end1 && (i | 0) === i) || ((!Number.isInteger((end1 - i)) || (Number.isSafeInteger((end1 - i)) && Number.isInteger(end1) && Number.isInteger(i)))))) ? (end1 - i) : $sub(end1, i);
+                $t20 = (typeof $t21 === 'number' && ((($t21 | 0) === $t21) || ((!Number.isInteger(($t21 - 1)) || (Number.isSafeInteger(($t21 - 1)) && Number.isInteger($t21)))))) ? ($t21 - 1) : $sub($t21, 1);
               } else {
                 $t20 = R.callBinding((C6 ? C6.v : G6()), [end1, i, 1]);
               }
@@ -129792,8 +129792,8 @@ export const LIBRARIES = {
               if ($t24 === $UNWIND) { R.reify($proc$r, 5, new $S4(start1, end1, start2, end2, i, s1, s2)); return $UNWIND; }
               $t25 = (C8 ? C8.v : G8());
               if ((typeof end2 === 'number' || end2 instanceof R.Flonum) && (typeof i === 'number' || i instanceof R.Flonum) !== false) {
-                $t27 = ((typeof end2 === 'number' && (end2 | 0) === end2 && typeof i === 'number' && (i | 0) === i) || (typeof end2 === 'number' && typeof i === 'number' && (!Number.isInteger((end2 - i)) || (Number.isSafeInteger((end2 - i)) && Number.isInteger(end2) && Number.isInteger(i))))) ? (end2 - i) : $sub(end2, i);
-                $t26 = ((typeof $t27 === 'number' && ($t27 | 0) === $t27) || (typeof $t27 === 'number' && (!Number.isInteger(($t27 - 1)) || (Number.isSafeInteger(($t27 - 1)) && Number.isInteger($t27))))) ? ($t27 - 1) : $sub($t27, 1);
+                $t27 = (typeof end2 === 'number' && typeof i === 'number' && (((end2 | 0) === end2 && (i | 0) === i) || ((!Number.isInteger((end2 - i)) || (Number.isSafeInteger((end2 - i)) && Number.isInteger(end2) && Number.isInteger(i)))))) ? (end2 - i) : $sub(end2, i);
+                $t26 = (typeof $t27 === 'number' && ((($t27 | 0) === $t27) || ((!Number.isInteger(($t27 - 1)) || (Number.isSafeInteger(($t27 - 1)) && Number.isInteger($t27)))))) ? ($t27 - 1) : $sub($t27, 1);
               } else {
                 $t26 = R.callBinding((C6 ? C6.v : G6()), [end2, i, 1]);
               }
@@ -129814,7 +129814,7 @@ export const LIBRARIES = {
             $t15 = false;
           }
           if ($t15 !== false) {
-            $t32 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i))))) ? (i + 1) : $add(i, 1));
+            $t32 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i)))))) ? (i + 1) : $add(i, 1));
             i = $t32;
             continue $loop1;
           } else {
@@ -129890,11 +129890,11 @@ export const LIBRARIES = {
                 $t18 = $t31;
                 $pc = 13; continue;
               case 7:
-                $t13 = (((typeof end1 === 'number' && (end1 | 0) === end1 && typeof i === 'number' && (i | 0) === i) || (typeof end1 === 'number' && typeof i === 'number' && (!Number.isInteger((end1 - i)) || (Number.isSafeInteger((end1 - i)) && Number.isInteger(end1) && Number.isInteger(i))))) ? (end1 - i) : $sub(end1, i));
+                $t13 = ((typeof end1 === 'number' && typeof i === 'number' && (((end1 | 0) === end1 && (i | 0) === i) || ((!Number.isInteger((end1 - i)) || (Number.isSafeInteger((end1 - i)) && Number.isInteger(end1) && Number.isInteger(i)))))) ? (end1 - i) : $sub(end1, i));
                 $t14 = ((typeof $t13 === 'number' && typeof start1 === 'number') ? $t13 > start1 : $gt($t13, start1));
                 if ($t14 !== false) { $pc = 8; continue; } $pc = 9; continue;
               case 8:
-                $t16 = (((typeof end2 === 'number' && (end2 | 0) === end2 && typeof i === 'number' && (i | 0) === i) || (typeof end2 === 'number' && typeof i === 'number' && (!Number.isInteger((end2 - i)) || (Number.isSafeInteger((end2 - i)) && Number.isInteger(end2) && Number.isInteger(i))))) ? (end2 - i) : $sub(end2, i));
+                $t16 = ((typeof end2 === 'number' && typeof i === 'number' && (((end2 | 0) === end2 && (i | 0) === i) || ((!Number.isInteger((end2 - i)) || (Number.isSafeInteger((end2 - i)) && Number.isInteger(end2) && Number.isInteger(i)))))) ? (end2 - i) : $sub(end2, i));
                 $t17 = ((typeof $t16 === 'number' && typeof start2 === 'number') ? $t16 > start2 : $gt($t16, start2));
                 if ($t17 !== false) { $pc = 11; continue; } $pc = 12; continue;
               case 9:
@@ -129912,8 +129912,8 @@ export const LIBRARIES = {
                 $t15 = $t18;
                 $pc = 10; continue;
               case 14:
-                $t21 = ((typeof end1 === 'number' && (end1 | 0) === end1 && typeof i === 'number' && (i | 0) === i) || (typeof end1 === 'number' && typeof i === 'number' && (!Number.isInteger((end1 - i)) || (Number.isSafeInteger((end1 - i)) && Number.isInteger(end1) && Number.isInteger(i))))) ? (end1 - i) : $sub(end1, i);
-                $t20 = ((typeof $t21 === 'number' && ($t21 | 0) === $t21) || (typeof $t21 === 'number' && (!Number.isInteger(($t21 - 1)) || (Number.isSafeInteger(($t21 - 1)) && Number.isInteger($t21))))) ? ($t21 - 1) : $sub($t21, 1);
+                $t21 = (typeof end1 === 'number' && typeof i === 'number' && (((end1 | 0) === end1 && (i | 0) === i) || ((!Number.isInteger((end1 - i)) || (Number.isSafeInteger((end1 - i)) && Number.isInteger(end1) && Number.isInteger(i)))))) ? (end1 - i) : $sub(end1, i);
+                $t20 = (typeof $t21 === 'number' && ((($t21 | 0) === $t21) || ((!Number.isInteger(($t21 - 1)) || (Number.isSafeInteger(($t21 - 1)) && Number.isInteger($t21)))))) ? ($t21 - 1) : $sub($t21, 1);
                 $pc = 16; continue;
               case 15:
                 $t20 = R.callBinding((C6 ? C6.v : G6()), [end1, i, 1]);
@@ -129929,8 +129929,8 @@ export const LIBRARIES = {
                 $r = $t24;
                 $pc = 5; continue;
               case 17:
-                $t27 = ((typeof end2 === 'number' && (end2 | 0) === end2 && typeof i === 'number' && (i | 0) === i) || (typeof end2 === 'number' && typeof i === 'number' && (!Number.isInteger((end2 - i)) || (Number.isSafeInteger((end2 - i)) && Number.isInteger(end2) && Number.isInteger(i))))) ? (end2 - i) : $sub(end2, i);
-                $t26 = ((typeof $t27 === 'number' && ($t27 | 0) === $t27) || (typeof $t27 === 'number' && (!Number.isInteger(($t27 - 1)) || (Number.isSafeInteger(($t27 - 1)) && Number.isInteger($t27))))) ? ($t27 - 1) : $sub($t27, 1);
+                $t27 = (typeof end2 === 'number' && typeof i === 'number' && (((end2 | 0) === end2 && (i | 0) === i) || ((!Number.isInteger((end2 - i)) || (Number.isSafeInteger((end2 - i)) && Number.isInteger(end2) && Number.isInteger(i)))))) ? (end2 - i) : $sub(end2, i);
+                $t26 = (typeof $t27 === 'number' && ((($t27 | 0) === $t27) || ((!Number.isInteger(($t27 - 1)) || (Number.isSafeInteger(($t27 - 1)) && Number.isInteger($t27)))))) ? ($t27 - 1) : $sub($t27, 1);
                 $pc = 19; continue;
               case 18:
                 $t26 = R.callBinding((C6 ? C6.v : G6()), [end2, i, 1]);
@@ -129946,7 +129946,7 @@ export const LIBRARIES = {
                 $r = $t30;
                 $pc = 6; continue;
               case 20:
-                $t32 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i))))) ? (i + 1) : $add(i, 1));
+                $t32 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i)))))) ? (i + 1) : $add(i, 1));
                 i = $t32;
                 $pc = 7; continue;
               case 21:
@@ -130012,7 +130012,7 @@ export const LIBRARIES = {
           while ($t8 instanceof $TailCall) { $stack.room = $d; $t8 = $step($t8); }
           if ($t8 === $UNWIND) { R.reify($proc$r, 3, new $S2(r, $t5)); return $UNWIND; }
           $t9 = r instanceof R.Cons ? (r.car) : R.callBinding((C6 ? C6.v : G6()), [r]);
-          $t10 = (((typeof $t8 === 'number' && ($t8 | 0) === $t8 && typeof $t9 === 'number' && ($t9 | 0) === $t9) || (typeof $t8 === 'number' && typeof $t9 === 'number' && (!Number.isInteger(($t8 - $t9)) || (Number.isSafeInteger(($t8 - $t9)) && Number.isInteger($t8) && Number.isInteger($t9))))) ? ($t8 - $t9) : $sub($t8, $t9));
+          $t10 = ((typeof $t8 === 'number' && typeof $t9 === 'number' && ((($t8 | 0) === $t8 && ($t9 | 0) === $t9) || ((!Number.isInteger(($t8 - $t9)) || (Number.isSafeInteger(($t8 - $t9)) && Number.isInteger($t8) && Number.isInteger($t9)))))) ? ($t8 - $t9) : $sub($t8, $t9));
           $t11 = ((typeof $t5 === 'number' && typeof $t10 === 'number') ? $t5 === $t10 : $numEq($t5, $t10));
           return $t11;
         } }["string-prefix?"];
@@ -130057,7 +130057,7 @@ export const LIBRARIES = {
               case 3:
                 $t8 = $r;
                 $t9 = r instanceof R.Cons ? (r.car) : R.callBinding((C6 ? C6.v : G6()), [r]);
-                $t10 = (((typeof $t8 === 'number' && ($t8 | 0) === $t8 && typeof $t9 === 'number' && ($t9 | 0) === $t9) || (typeof $t8 === 'number' && typeof $t9 === 'number' && (!Number.isInteger(($t8 - $t9)) || (Number.isSafeInteger(($t8 - $t9)) && Number.isInteger($t8) && Number.isInteger($t9))))) ? ($t8 - $t9) : $sub($t8, $t9));
+                $t10 = ((typeof $t8 === 'number' && typeof $t9 === 'number' && ((($t8 | 0) === $t8 && ($t9 | 0) === $t9) || ((!Number.isInteger(($t8 - $t9)) || (Number.isSafeInteger(($t8 - $t9)) && Number.isInteger($t8) && Number.isInteger($t9)))))) ? ($t8 - $t9) : $sub($t8, $t9));
                 $t11 = ((typeof $t5 === 'number' && typeof $t10 === 'number') ? $t5 === $t10 : $numEq($t5, $t10));
                 return $t11;
               default: throw new Error('$proc$r: bad resume point ' + $pc);
@@ -130121,7 +130121,7 @@ export const LIBRARIES = {
           while ($t8 instanceof $TailCall) { $stack.room = $d; $t8 = $step($t8); }
           if ($t8 === $UNWIND) { R.reify($proc$r, 3, new $S2(r, $t5)); return $UNWIND; }
           $t9 = r instanceof R.Cons ? (r.car) : R.callBinding((C6 ? C6.v : G6()), [r]);
-          $t10 = (((typeof $t8 === 'number' && ($t8 | 0) === $t8 && typeof $t9 === 'number' && ($t9 | 0) === $t9) || (typeof $t8 === 'number' && typeof $t9 === 'number' && (!Number.isInteger(($t8 - $t9)) || (Number.isSafeInteger(($t8 - $t9)) && Number.isInteger($t8) && Number.isInteger($t9))))) ? ($t8 - $t9) : $sub($t8, $t9));
+          $t10 = ((typeof $t8 === 'number' && typeof $t9 === 'number' && ((($t8 | 0) === $t8 && ($t9 | 0) === $t9) || ((!Number.isInteger(($t8 - $t9)) || (Number.isSafeInteger(($t8 - $t9)) && Number.isInteger($t8) && Number.isInteger($t9)))))) ? ($t8 - $t9) : $sub($t8, $t9));
           $t11 = ((typeof $t5 === 'number' && typeof $t10 === 'number') ? $t5 === $t10 : $numEq($t5, $t10));
           return $t11;
         } }["string-suffix?"];
@@ -130166,7 +130166,7 @@ export const LIBRARIES = {
               case 3:
                 $t8 = $r;
                 $t9 = r instanceof R.Cons ? (r.car) : R.callBinding((C6 ? C6.v : G6()), [r]);
-                $t10 = (((typeof $t8 === 'number' && ($t8 | 0) === $t8 && typeof $t9 === 'number' && ($t9 | 0) === $t9) || (typeof $t8 === 'number' && typeof $t9 === 'number' && (!Number.isInteger(($t8 - $t9)) || (Number.isSafeInteger(($t8 - $t9)) && Number.isInteger($t8) && Number.isInteger($t9))))) ? ($t8 - $t9) : $sub($t8, $t9));
+                $t10 = ((typeof $t8 === 'number' && typeof $t9 === 'number' && ((($t8 | 0) === $t8 && ($t9 | 0) === $t9) || ((!Number.isInteger(($t8 - $t9)) || (Number.isSafeInteger(($t8 - $t9)) && Number.isInteger($t8) && Number.isInteger($t9)))))) ? ($t8 - $t9) : $sub($t8, $t9));
                 $t11 = ((typeof $t5 === 'number' && typeof $t10 === 'number') ? $t5 === $t10 : $numEq($t5, $t10));
                 return $t11;
               default: throw new Error('$proc$r: bad resume point ' + $pc);
@@ -130593,14 +130593,14 @@ export const LIBRARIES = {
           if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [s1, i, s2, start2, end2]);
           k = 0;
           $loop1: for (;;) {
-          $t0 = (((typeof start2 === 'number' && (start2 | 0) === start2 && typeof k === 'number' && (k | 0) === k) || (typeof start2 === 'number' && typeof k === 'number' && (!Number.isInteger((start2 + k)) || (Number.isSafeInteger((start2 + k)) && Number.isInteger(start2) && Number.isInteger(k))))) ? (start2 + k) : $add(start2, k));
+          $t0 = ((typeof start2 === 'number' && typeof k === 'number' && (((start2 | 0) === start2 && (k | 0) === k) || ((!Number.isInteger((start2 + k)) || (Number.isSafeInteger((start2 + k)) && Number.isInteger(start2) && Number.isInteger(k)))))) ? (start2 + k) : $add(start2, k));
           $t1 = ((typeof $t0 === 'number' && typeof end2 === 'number') ? $t0 === end2 : $numEq($t0, end2));
           x = $t1;
           if (x !== false) {
             return x;
           } else {
             $t2 = (C3 ? C3.v : G3());
-            $t3 = (((typeof i === 'number' && (i | 0) === i && typeof k === 'number' && (k | 0) === k) || (typeof i === 'number' && typeof k === 'number' && (!Number.isInteger((i + k)) || (Number.isSafeInteger((i + k)) && Number.isInteger(i) && Number.isInteger(k))))) ? (i + k) : $add(i, k));
+            $t3 = ((typeof i === 'number' && typeof k === 'number' && (((i | 0) === i && (k | 0) === k) || ((!Number.isInteger((i + k)) || (Number.isSafeInteger((i + k)) && Number.isInteger(i) && Number.isInteger(k)))))) ? (i + k) : $add(i, k));
             $t4 = $t2;
             if (typeof $t4 !== 'function') $notProc($t4);
             $t5 = $t4[$RAW];
@@ -130609,7 +130609,7 @@ export const LIBRARIES = {
             while ($t6 instanceof $TailCall) { $stack.room = $d; $t6 = $step($t6); }
             if ($t6 === $UNWIND) { R.reify($proc$r, 1, new $S0(k, s1, i, s2, start2, end2)); return $UNWIND; }
             $t7 = (C3 ? C3.v : G3());
-            $t8 = (((typeof start2 === 'number' && (start2 | 0) === start2 && typeof k === 'number' && (k | 0) === k) || (typeof start2 === 'number' && typeof k === 'number' && (!Number.isInteger((start2 + k)) || (Number.isSafeInteger((start2 + k)) && Number.isInteger(start2) && Number.isInteger(k))))) ? (start2 + k) : $add(start2, k));
+            $t8 = ((typeof start2 === 'number' && typeof k === 'number' && (((start2 | 0) === start2 && (k | 0) === k) || ((!Number.isInteger((start2 + k)) || (Number.isSafeInteger((start2 + k)) && Number.isInteger(start2) && Number.isInteger(k)))))) ? (start2 + k) : $add(start2, k));
             $t9 = $t7;
             if (typeof $t9 !== 'function') $notProc($t9);
             $t10 = $t9[$RAW];
@@ -130619,7 +130619,7 @@ export const LIBRARIES = {
             if ($t11 === $UNWIND) { R.reify($proc$r, 2, new $S1(k, $t6, s1, i, s2, start2, end2)); return $UNWIND; }
             $t12 = $t6 instanceof R.Char && $t11 instanceof R.Char ? ($t6 === $t11) : R.callBinding((C2 ? C2.v : G2()), [$t6, $t11]);
             if ($t12 !== false) {
-              $t13 = (((typeof k === 'number' && (k | 0) === k) || (typeof k === 'number' && (!Number.isInteger((k + 1)) || (Number.isSafeInteger((k + 1)) && Number.isInteger(k))))) ? (k + 1) : $add(k, 1));
+              $t13 = ((typeof k === 'number' && (((k | 0) === k) || ((!Number.isInteger((k + 1)) || (Number.isSafeInteger((k + 1)) && Number.isInteger(k)))))) ? (k + 1) : $add(k, 1));
               k = $t13;
               continue $loop1;
             } else {
@@ -130639,7 +130639,7 @@ export const LIBRARIES = {
               case 1:
                 $t6 = $r;
                 $t7 = (C3 ? C3.v : G3());
-                $t8 = (((typeof start2 === 'number' && (start2 | 0) === start2 && typeof k === 'number' && (k | 0) === k) || (typeof start2 === 'number' && typeof k === 'number' && (!Number.isInteger((start2 + k)) || (Number.isSafeInteger((start2 + k)) && Number.isInteger(start2) && Number.isInteger(k))))) ? (start2 + k) : $add(start2, k));
+                $t8 = ((typeof start2 === 'number' && typeof k === 'number' && (((start2 | 0) === start2 && (k | 0) === k) || ((!Number.isInteger((start2 + k)) || (Number.isSafeInteger((start2 + k)) && Number.isInteger(start2) && Number.isInteger(k)))))) ? (start2 + k) : $add(start2, k));
                 $t9 = $t7;
                 if (typeof $t9 !== 'function') $notProc($t9);
                 $t10 = $t9[$RAW];
@@ -130654,7 +130654,7 @@ export const LIBRARIES = {
                 $t12 = $t6 instanceof R.Char && $t11 instanceof R.Char ? ($t6 === $t11) : R.callBinding((C2 ? C2.v : G2()), [$t6, $t11]);
                 if ($t12 !== false) { $pc = 6; continue; } $pc = 7; continue;
               case 3:
-                $t0 = (((typeof start2 === 'number' && (start2 | 0) === start2 && typeof k === 'number' && (k | 0) === k) || (typeof start2 === 'number' && typeof k === 'number' && (!Number.isInteger((start2 + k)) || (Number.isSafeInteger((start2 + k)) && Number.isInteger(start2) && Number.isInteger(k))))) ? (start2 + k) : $add(start2, k));
+                $t0 = ((typeof start2 === 'number' && typeof k === 'number' && (((start2 | 0) === start2 && (k | 0) === k) || ((!Number.isInteger((start2 + k)) || (Number.isSafeInteger((start2 + k)) && Number.isInteger(start2) && Number.isInteger(k)))))) ? (start2 + k) : $add(start2, k));
                 $t1 = ((typeof $t0 === 'number' && typeof end2 === 'number') ? $t0 === end2 : $numEq($t0, end2));
                 x = $t1;
                 if (x !== false) { $pc = 4; continue; } $pc = 5; continue;
@@ -130662,7 +130662,7 @@ export const LIBRARIES = {
                 return x;
               case 5:
                 $t2 = (C3 ? C3.v : G3());
-                $t3 = (((typeof i === 'number' && (i | 0) === i && typeof k === 'number' && (k | 0) === k) || (typeof i === 'number' && typeof k === 'number' && (!Number.isInteger((i + k)) || (Number.isSafeInteger((i + k)) && Number.isInteger(i) && Number.isInteger(k))))) ? (i + k) : $add(i, k));
+                $t3 = ((typeof i === 'number' && typeof k === 'number' && (((i | 0) === i && (k | 0) === k) || ((!Number.isInteger((i + k)) || (Number.isSafeInteger((i + k)) && Number.isInteger(i) && Number.isInteger(k)))))) ? (i + k) : $add(i, k));
                 $t4 = $t2;
                 if (typeof $t4 !== 'function') $notProc($t4);
                 $t5 = $t4[$RAW];
@@ -130673,7 +130673,7 @@ export const LIBRARIES = {
                 $r = $t6;
                 $pc = 1; continue;
               case 6:
-                $t13 = (((typeof k === 'number' && (k | 0) === k) || (typeof k === 'number' && (!Number.isInteger((k + 1)) || (Number.isSafeInteger((k + 1)) && Number.isInteger(k))))) ? (k + 1) : $add(k, 1));
+                $t13 = ((typeof k === 'number' && (((k | 0) === k) || ((!Number.isInteger((k + 1)) || (Number.isSafeInteger((k + 1)) && Number.isInteger(k)))))) ? (k + 1) : $add(k, 1));
                 k = $t13;
                 $pc = 3; continue;
               case 7:
@@ -130756,8 +130756,8 @@ export const LIBRARIES = {
           while ($t12 instanceof $TailCall) { $stack.room = $d; $t12 = $step($t12); }
           if ($t12 === $UNWIND) { R.reify($proc$r, 4, new $S3(start1, end1, start2, s1, s2)); return $UNWIND; }
           end2 = $t12;
-          $t13 = (((typeof end2 === 'number' && (end2 | 0) === end2 && typeof start2 === 'number' && (start2 | 0) === start2) || (typeof end2 === 'number' && typeof start2 === 'number' && (!Number.isInteger((end2 - start2)) || (Number.isSafeInteger((end2 - start2)) && Number.isInteger(end2) && Number.isInteger(start2))))) ? (end2 - start2) : $sub(end2, start2));
-          $t14 = (((typeof end1 === 'number' && (end1 | 0) === end1 && typeof $t13 === 'number' && ($t13 | 0) === $t13) || (typeof end1 === 'number' && typeof $t13 === 'number' && (!Number.isInteger((end1 - $t13)) || (Number.isSafeInteger((end1 - $t13)) && Number.isInteger(end1) && Number.isInteger($t13))))) ? (end1 - $t13) : $sub(end1, $t13));
+          $t13 = ((typeof end2 === 'number' && typeof start2 === 'number' && (((end2 | 0) === end2 && (start2 | 0) === start2) || ((!Number.isInteger((end2 - start2)) || (Number.isSafeInteger((end2 - start2)) && Number.isInteger(end2) && Number.isInteger(start2)))))) ? (end2 - start2) : $sub(end2, start2));
+          $t14 = ((typeof end1 === 'number' && typeof $t13 === 'number' && (((end1 | 0) === end1 && ($t13 | 0) === $t13) || ((!Number.isInteger((end1 - $t13)) || (Number.isSafeInteger((end1 - $t13)) && Number.isInteger(end1) && Number.isInteger($t13)))))) ? (end1 - $t13) : $sub(end1, $t13));
           last = $t14;
           i = start1;
           $loop1: for (;;) {
@@ -130775,7 +130775,7 @@ export const LIBRARIES = {
             if ($t18 !== false) {
               return i;
             } else {
-              $t19 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i))))) ? (i + 1) : $add(i, 1));
+              $t19 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i)))))) ? (i + 1) : $add(i, 1));
               i = $t19;
               continue $loop1;
             }
@@ -130838,8 +130838,8 @@ export const LIBRARIES = {
               case 4:
                 $t12 = $r;
                 end2 = $t12;
-                $t13 = (((typeof end2 === 'number' && (end2 | 0) === end2 && typeof start2 === 'number' && (start2 | 0) === start2) || (typeof end2 === 'number' && typeof start2 === 'number' && (!Number.isInteger((end2 - start2)) || (Number.isSafeInteger((end2 - start2)) && Number.isInteger(end2) && Number.isInteger(start2))))) ? (end2 - start2) : $sub(end2, start2));
-                $t14 = (((typeof end1 === 'number' && (end1 | 0) === end1 && typeof $t13 === 'number' && ($t13 | 0) === $t13) || (typeof end1 === 'number' && typeof $t13 === 'number' && (!Number.isInteger((end1 - $t13)) || (Number.isSafeInteger((end1 - $t13)) && Number.isInteger(end1) && Number.isInteger($t13))))) ? (end1 - $t13) : $sub(end1, $t13));
+                $t13 = ((typeof end2 === 'number' && typeof start2 === 'number' && (((end2 | 0) === end2 && (start2 | 0) === start2) || ((!Number.isInteger((end2 - start2)) || (Number.isSafeInteger((end2 - start2)) && Number.isInteger(end2) && Number.isInteger(start2)))))) ? (end2 - start2) : $sub(end2, start2));
+                $t14 = ((typeof end1 === 'number' && typeof $t13 === 'number' && (((end1 | 0) === end1 && ($t13 | 0) === $t13) || ((!Number.isInteger((end1 - $t13)) || (Number.isSafeInteger((end1 - $t13)) && Number.isInteger(end1) && Number.isInteger($t13)))))) ? (end1 - $t13) : $sub(end1, $t13));
                 last = $t14;
                 i = start1;
                 $pc = 6; continue;
@@ -130864,7 +130864,7 @@ export const LIBRARIES = {
               case 9:
                 return i;
               case 10:
-                $t19 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i))))) ? (i + 1) : $add(i, 1));
+                $t19 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i)))))) ? (i + 1) : $add(i, 1));
                 i = $t19;
                 $pc = 6; continue;
               default: throw new Error('$proc$r: bad resume point ' + $pc);
@@ -130943,8 +130943,8 @@ export const LIBRARIES = {
           while ($t12 instanceof $TailCall) { $stack.room = $d; $t12 = $step($t12); }
           if ($t12 === $UNWIND) { R.reify($proc$r, 4, new $S3(start1, end1, start2, s1, s2)); return $UNWIND; }
           end2 = $t12;
-          $t13 = (((typeof end2 === 'number' && (end2 | 0) === end2 && typeof start2 === 'number' && (start2 | 0) === start2) || (typeof end2 === 'number' && typeof start2 === 'number' && (!Number.isInteger((end2 - start2)) || (Number.isSafeInteger((end2 - start2)) && Number.isInteger(end2) && Number.isInteger(start2))))) ? (end2 - start2) : $sub(end2, start2));
-          $t14 = (((typeof end1 === 'number' && (end1 | 0) === end1 && typeof $t13 === 'number' && ($t13 | 0) === $t13) || (typeof end1 === 'number' && typeof $t13 === 'number' && (!Number.isInteger((end1 - $t13)) || (Number.isSafeInteger((end1 - $t13)) && Number.isInteger(end1) && Number.isInteger($t13))))) ? (end1 - $t13) : $sub(end1, $t13));
+          $t13 = ((typeof end2 === 'number' && typeof start2 === 'number' && (((end2 | 0) === end2 && (start2 | 0) === start2) || ((!Number.isInteger((end2 - start2)) || (Number.isSafeInteger((end2 - start2)) && Number.isInteger(end2) && Number.isInteger(start2)))))) ? (end2 - start2) : $sub(end2, start2));
+          $t14 = ((typeof end1 === 'number' && typeof $t13 === 'number' && (((end1 | 0) === end1 && ($t13 | 0) === $t13) || ((!Number.isInteger((end1 - $t13)) || (Number.isSafeInteger((end1 - $t13)) && Number.isInteger(end1) && Number.isInteger($t13)))))) ? (end1 - $t13) : $sub(end1, $t13));
           i = $t14;
           $loop1: for (;;) {
           $t15 = ((typeof i === 'number' && typeof start1 === 'number') ? i < start1 : $lt(i, start1));
@@ -130961,7 +130961,7 @@ export const LIBRARIES = {
             if ($t18 !== false) {
               return i;
             } else {
-              $t19 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((i - 1)) || (Number.isSafeInteger((i - 1)) && Number.isInteger(i))))) ? (i - 1) : $sub(i, 1));
+              $t19 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((i - 1)) || (Number.isSafeInteger((i - 1)) && Number.isInteger(i)))))) ? (i - 1) : $sub(i, 1));
               i = $t19;
               continue $loop1;
             }
@@ -131024,8 +131024,8 @@ export const LIBRARIES = {
               case 4:
                 $t12 = $r;
                 end2 = $t12;
-                $t13 = (((typeof end2 === 'number' && (end2 | 0) === end2 && typeof start2 === 'number' && (start2 | 0) === start2) || (typeof end2 === 'number' && typeof start2 === 'number' && (!Number.isInteger((end2 - start2)) || (Number.isSafeInteger((end2 - start2)) && Number.isInteger(end2) && Number.isInteger(start2))))) ? (end2 - start2) : $sub(end2, start2));
-                $t14 = (((typeof end1 === 'number' && (end1 | 0) === end1 && typeof $t13 === 'number' && ($t13 | 0) === $t13) || (typeof end1 === 'number' && typeof $t13 === 'number' && (!Number.isInteger((end1 - $t13)) || (Number.isSafeInteger((end1 - $t13)) && Number.isInteger(end1) && Number.isInteger($t13))))) ? (end1 - $t13) : $sub(end1, $t13));
+                $t13 = ((typeof end2 === 'number' && typeof start2 === 'number' && (((end2 | 0) === end2 && (start2 | 0) === start2) || ((!Number.isInteger((end2 - start2)) || (Number.isSafeInteger((end2 - start2)) && Number.isInteger(end2) && Number.isInteger(start2)))))) ? (end2 - start2) : $sub(end2, start2));
+                $t14 = ((typeof end1 === 'number' && typeof $t13 === 'number' && (((end1 | 0) === end1 && ($t13 | 0) === $t13) || ((!Number.isInteger((end1 - $t13)) || (Number.isSafeInteger((end1 - $t13)) && Number.isInteger(end1) && Number.isInteger($t13)))))) ? (end1 - $t13) : $sub(end1, $t13));
                 i = $t14;
                 $pc = 6; continue;
               case 5:
@@ -131049,7 +131049,7 @@ export const LIBRARIES = {
               case 9:
                 return i;
               case 10:
-                $t19 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((i - 1)) || (Number.isSafeInteger((i - 1)) && Number.isInteger(i))))) ? (i - 1) : $sub(i, 1));
+                $t19 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((i - 1)) || (Number.isSafeInteger((i - 1)) && Number.isInteger(i)))))) ? (i - 1) : $sub(i, 1));
                 i = $t19;
                 $pc = 6; continue;
               default: throw new Error('$proc$r: bad resume point ' + $pc);
@@ -131859,7 +131859,7 @@ export const LIBRARIES = {
           if ($t8 !== false) {
             return acc;
           } else {
-            $t9 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i))))) ? (i + 1) : $add(i, 1));
+            $t9 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i)))))) ? (i + 1) : $add(i, 1));
             $t10 = (C5 ? C5.v : G5());
             if (typeof $t10 !== 'function') $notProc($t10);
             $t11 = $t10[$RAW];
@@ -131938,7 +131938,7 @@ export const LIBRARIES = {
               case 6:
                 return acc;
               case 7:
-                $t9 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i))))) ? (i + 1) : $add(i, 1));
+                $t9 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((i + 1)) || (Number.isSafeInteger((i + 1)) && Number.isInteger(i)))))) ? (i + 1) : $add(i, 1));
                 $t10 = (C5 ? C5.v : G5());
                 if (typeof $t10 !== 'function') $notProc($t10);
                 $t11 = $t10[$RAW];
@@ -132006,7 +132006,7 @@ export const LIBRARIES = {
           $t6 = r instanceof R.Cons ? (r.car) : R.callBinding((C2 ? C2.v : G2()), [r]);
           start = $t6;
           $t7 = r instanceof R.Cons ? (r.cdr) : R.callBinding((C6 ? C6.v : G6()), [r]);
-          $t8 = (((typeof $t7 === 'number' && ($t7 | 0) === $t7) || (typeof $t7 === 'number' && (!Number.isInteger(($t7 - 1)) || (Number.isSafeInteger(($t7 - 1)) && Number.isInteger($t7))))) ? ($t7 - 1) : $sub($t7, 1));
+          $t8 = ((typeof $t7 === 'number' && ((($t7 | 0) === $t7) || ((!Number.isInteger(($t7 - 1)) || (Number.isSafeInteger(($t7 - 1)) && Number.isInteger($t7)))))) ? ($t7 - 1) : $sub($t7, 1));
           i = $t8;
           acc = knil;
           $loop1: for (;;) {
@@ -132014,7 +132014,7 @@ export const LIBRARIES = {
           if ($t9 !== false) {
             return acc;
           } else {
-            $t10 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((i - 1)) || (Number.isSafeInteger((i - 1)) && Number.isInteger(i))))) ? (i - 1) : $sub(i, 1));
+            $t10 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((i - 1)) || (Number.isSafeInteger((i - 1)) && Number.isInteger(i)))))) ? (i - 1) : $sub(i, 1));
             $t11 = (C5 ? C5.v : G5());
             if (typeof $t11 !== 'function') $notProc($t11);
             $t12 = $t11[$RAW];
@@ -132068,7 +132068,7 @@ export const LIBRARIES = {
                 $t6 = r instanceof R.Cons ? (r.car) : R.callBinding((C2 ? C2.v : G2()), [r]);
                 start = $t6;
                 $t7 = r instanceof R.Cons ? (r.cdr) : R.callBinding((C6 ? C6.v : G6()), [r]);
-                $t8 = (((typeof $t7 === 'number' && ($t7 | 0) === $t7) || (typeof $t7 === 'number' && (!Number.isInteger(($t7 - 1)) || (Number.isSafeInteger(($t7 - 1)) && Number.isInteger($t7))))) ? ($t7 - 1) : $sub($t7, 1));
+                $t8 = ((typeof $t7 === 'number' && ((($t7 | 0) === $t7) || ((!Number.isInteger(($t7 - 1)) || (Number.isSafeInteger(($t7 - 1)) && Number.isInteger($t7)))))) ? ($t7 - 1) : $sub($t7, 1));
                 i = $t8;
                 acc = knil;
                 $pc = 5; continue;
@@ -132094,7 +132094,7 @@ export const LIBRARIES = {
               case 6:
                 return acc;
               case 7:
-                $t10 = (((typeof i === 'number' && (i | 0) === i) || (typeof i === 'number' && (!Number.isInteger((i - 1)) || (Number.isSafeInteger((i - 1)) && Number.isInteger(i))))) ? (i - 1) : $sub(i, 1));
+                $t10 = ((typeof i === 'number' && (((i | 0) === i) || ((!Number.isInteger((i - 1)) || (Number.isSafeInteger((i - 1)) && Number.isInteger(i)))))) ? (i - 1) : $sub(i, 1));
                 $t11 = (C5 ? C5.v : G5());
                 if (typeof $t11 !== 'function') $notProc($t11);
                 $t12 = $t11[$RAW];
@@ -132149,7 +132149,7 @@ export const LIBRARIES = {
                 $t2 = $r;
                 if ($t2 !== false) { $pc = 2; continue; } $pc = 3; continue;
               case 2:
-                $t3 = (((typeof n === 'number' && (n | 0) === n) || (typeof n === 'number' && (!Number.isInteger((n + 1)) || (Number.isSafeInteger((n + 1)) && Number.isInteger(n))))) ? (n + 1) : $add(n, 1));
+                $t3 = ((typeof n === 'number' && (((n | 0) === n) || ((!Number.isInteger((n + 1)) || (Number.isSafeInteger((n + 1)) && Number.isInteger(n)))))) ? (n + 1) : $add(n, 1));
                 return $t3;
               case 3:
                 return n;
@@ -132170,7 +132170,7 @@ export const LIBRARIES = {
             while ($t2 instanceof $TailCall) { $stack.room = $d; $t2 = $step($t2); }
             if ($t2 === $UNWIND) { R.reify($fn3$r, 1, new $S0(n)); return $UNWIND; }
             if ($t2 !== false) {
-              $t3 = (((typeof n === 'number' && (n | 0) === n) || (typeof n === 'number' && (!Number.isInteger((n + 1)) || (Number.isSafeInteger((n + 1)) && Number.isInteger(n))))) ? (n + 1) : $add(n, 1));
+              $t3 = ((typeof n === 'number' && (((n | 0) === n) || ((!Number.isInteger((n + 1)) || (Number.isSafeInteger((n + 1)) && Number.isInteger(n)))))) ? (n + 1) : $add(n, 1));
               return $t3;
             } else {
               return n;
@@ -132510,9 +132510,9 @@ export const LIBRARIES = {
             if (arguments.length !== 1) R.wrongArity("anonymous", 1, false, arguments.length);
             const $d = $stack.room - 15;
             $t0 = (C10 ? C10.v : G10());
-            $t1 = (((typeof from === 'number' && (from | 0) === from && typeof i === 'number' && (i | 0) === i) || (typeof from === 'number' && typeof i === 'number' && (!Number.isInteger((from + i)) || (Number.isSafeInteger((from + i)) && Number.isInteger(from) && Number.isInteger(i))))) ? (from + i) : $add(from, i));
+            $t1 = ((typeof from === 'number' && typeof i === 'number' && (((from | 0) === from && (i | 0) === i) || ((!Number.isInteger((from + i)) || (Number.isSafeInteger((from + i)) && Number.isInteger(from) && Number.isInteger(i)))))) ? (from + i) : $add(from, i));
             $t2 = typeof $t1 === 'number' && typeof n === 'number' && Number.isInteger($t1) && Number.isInteger(n) && n !== 0 ? ((($t1 % n) * n < 0 ? $t1 % n + n : $t1 % n + 0)) : R.callBinding((C12 ? C12.v : G12()), [$t1, n]);
-            $t3 = (((typeof start === 'number' && (start | 0) === start && typeof $t2 === 'number' && ($t2 | 0) === $t2) || (typeof start === 'number' && typeof $t2 === 'number' && (!Number.isInteger((start + $t2)) || (Number.isSafeInteger((start + $t2)) && Number.isInteger(start) && Number.isInteger($t2))))) ? (start + $t2) : $add(start, $t2));
+            $t3 = ((typeof start === 'number' && typeof $t2 === 'number' && (((start | 0) === start && ($t2 | 0) === $t2) || ((!Number.isInteger((start + $t2)) || (Number.isSafeInteger((start + $t2)) && Number.isInteger(start) && Number.isInteger($t2)))))) ? (start + $t2) : $add(start, $t2));
             $t4 = $t0;
             if ($d > 0 && ($t5 = $t4?.[$RAW] ?? $t4)?.[$PRIM] !== undefined) { $stack.room = $d; return $t5(s, $t3); } return $tailCall($t4, [s, $t3]);
           } }["anonymous"];
@@ -132536,7 +132536,7 @@ export const LIBRARIES = {
           $t3 = r instanceof R.Cons ? (r.car) : R.callBinding((C1 ? C1.v : G1()), [r]);
           start = $t3;
           $t4 = r instanceof R.Cons ? (r.cdr) : R.callBinding((C3 ? C3.v : G3()), [r]);
-          $t5 = (((typeof $t4 === 'number' && ($t4 | 0) === $t4 && typeof start === 'number' && (start | 0) === start) || (typeof $t4 === 'number' && typeof start === 'number' && (!Number.isInteger(($t4 - start)) || (Number.isSafeInteger(($t4 - start)) && Number.isInteger($t4) && Number.isInteger(start))))) ? ($t4 - start) : $sub($t4, start));
+          $t5 = ((typeof $t4 === 'number' && typeof start === 'number' && ((($t4 | 0) === $t4 && (start | 0) === start) || ((!Number.isInteger(($t4 - start)) || (Number.isSafeInteger(($t4 - start)) && Number.isInteger($t4) && Number.isInteger(start)))))) ? ($t4 - start) : $sub($t4, start));
           n = $t5;
           $t6 = ((typeof from === 'number' ? Number.isInteger(from) : typeof from === 'bigint'));
           if ($t6 !== false) {
@@ -132567,7 +132567,7 @@ export const LIBRARIES = {
               } else {
                 $t18 = (C9 ? C9.v : G9());
                 $t20 = $mk$fn19(s, start, from, n);
-                $t21 = (((typeof to === 'number' && (to | 0) === to && typeof from === 'number' && (from | 0) === from) || (typeof to === 'number' && typeof from === 'number' && (!Number.isInteger((to - from)) || (Number.isSafeInteger((to - from)) && Number.isInteger(to) && Number.isInteger(from))))) ? (to - from) : $sub(to, from));
+                $t21 = ((typeof to === 'number' && typeof from === 'number' && (((to | 0) === to && (from | 0) === from) || ((!Number.isInteger((to - from)) || (Number.isSafeInteger((to - from)) && Number.isInteger(to) && Number.isInteger(from)))))) ? (to - from) : $sub(to, from));
                 $t22 = $t18;
                 if ($d > 0 && ($t23 = $t22?.[$RAW] ?? $t22)?.[$PRIM] !== undefined) { $stack.room = $d; return $t23($t20, $t21); } return $tailCall($t22, [$t20, $t21]);
               }
@@ -132595,7 +132595,7 @@ export const LIBRARIES = {
                 $t3 = r instanceof R.Cons ? (r.car) : R.callBinding((C1 ? C1.v : G1()), [r]);
                 start = $t3;
                 $t4 = r instanceof R.Cons ? (r.cdr) : R.callBinding((C3 ? C3.v : G3()), [r]);
-                $t5 = (((typeof $t4 === 'number' && ($t4 | 0) === $t4 && typeof start === 'number' && (start | 0) === start) || (typeof $t4 === 'number' && typeof start === 'number' && (!Number.isInteger(($t4 - start)) || (Number.isSafeInteger(($t4 - start)) && Number.isInteger($t4) && Number.isInteger(start))))) ? ($t4 - start) : $sub($t4, start));
+                $t5 = ((typeof $t4 === 'number' && typeof start === 'number' && ((($t4 | 0) === $t4 && (start | 0) === start) || ((!Number.isInteger(($t4 - start)) || (Number.isSafeInteger(($t4 - start)) && Number.isInteger($t4) && Number.isInteger(start)))))) ? ($t4 - start) : $sub($t4, start));
                 n = $t5;
                 $t6 = ((typeof from === 'number' ? Number.isInteger(from) : typeof from === 'bigint'));
                 if ($t6 !== false) { $pc = 2; continue; } $pc = 3; continue;
@@ -132635,7 +132635,7 @@ export const LIBRARIES = {
               case 13:
                 $t18 = (C9 ? C9.v : G9());
                 $t20 = $mk$fn19(s, start, from, n);
-                $t21 = (((typeof to === 'number' && (to | 0) === to && typeof from === 'number' && (from | 0) === from) || (typeof to === 'number' && typeof from === 'number' && (!Number.isInteger((to - from)) || (Number.isSafeInteger((to - from)) && Number.isInteger(to) && Number.isInteger(from))))) ? (to - from) : $sub(to, from));
+                $t21 = ((typeof to === 'number' && typeof from === 'number' && (((to | 0) === to && (from | 0) === from) || ((!Number.isInteger((to - from)) || (Number.isSafeInteger((to - from)) && Number.isInteger(to) && Number.isInteger(from)))))) ? (to - from) : $sub(to, from));
                 $t22 = $t18;
                 return $tailCall($t22, [$t20, $t21]);
               default: throw new Error('$proc$r: bad resume point ' + $pc);
@@ -132816,7 +132816,7 @@ export const LIBRARIES = {
               $t40 = false;
             }
             if ($t40 !== false) {
-              $t45 = (((typeof start === 'number' && (start | 0) === start && typeof d === 'number' && (d | 0) === d) || (typeof start === 'number' && typeof d === 'number' && (!Number.isInteger((start + d)) || (Number.isSafeInteger((start + d)) && Number.isInteger(start) && Number.isInteger(d))))) ? (start + d) : $add(start, d));
+              $t45 = ((typeof start === 'number' && typeof d === 'number' && (((start | 0) === start && (d | 0) === d) || ((!Number.isInteger((start + d)) || (Number.isSafeInteger((start + d)) && Number.isInteger(start) && Number.isInteger(d)))))) ? (start + d) : $add(start, d));
               $t44 = $t45;
             } else {
               $t44 = start;
@@ -132836,7 +132836,7 @@ export const LIBRARIES = {
               $t47 = false;
             }
             if ($t47 !== false) {
-              $t52 = (((typeof end === 'number' && (end | 0) === end && typeof d === 'number' && (d | 0) === d) || (typeof end === 'number' && typeof d === 'number' && (!Number.isInteger((end - d)) || (Number.isSafeInteger((end - d)) && Number.isInteger(end) && Number.isInteger(d))))) ? (end - d) : $sub(end, d));
+              $t52 = ((typeof end === 'number' && typeof d === 'number' && (((end | 0) === end && (d | 0) === d) || ((!Number.isInteger((end - d)) || (Number.isSafeInteger((end - d)) && Number.isInteger(end) && Number.isInteger(d)))))) ? (end - d) : $sub(end, d));
               $t51 = $t52;
             } else {
               $t51 = end;
@@ -132868,8 +132868,8 @@ export const LIBRARIES = {
             }
             at = $t56;
             if (at !== false) {
-              $t60 = (((typeof at === 'number' && (at | 0) === at && typeof d === 'number' && (d | 0) === d) || (typeof at === 'number' && typeof d === 'number' && (!Number.isInteger((at + d)) || (Number.isSafeInteger((at + d)) && Number.isInteger(at) && Number.isInteger(d))))) ? (at + d) : $add(at, d));
-              $t61 = (((typeof splits === 'number' && (splits | 0) === splits) || (typeof splits === 'number' && (!Number.isInteger((splits + 1)) || (Number.isSafeInteger((splits + 1)) && Number.isInteger(splits))))) ? (splits + 1) : $add(splits, 1));
+              $t60 = ((typeof at === 'number' && typeof d === 'number' && (((at | 0) === at && (d | 0) === d) || ((!Number.isInteger((at + d)) || (Number.isSafeInteger((at + d)) && Number.isInteger(at) && Number.isInteger(d)))))) ? (at + d) : $add(at, d));
+              $t61 = ((typeof splits === 'number' && (((splits | 0) === splits) || ((!Number.isInteger((splits + 1)) || (Number.isSafeInteger((splits + 1)) && Number.isInteger(splits)))))) ? (splits + 1) : $add(splits, 1));
               $t62 = (C17 ? C17.v : G17());
               if (typeof $t62 !== 'function') $notProc($t62);
               $t63 = $t62[$RAW];
@@ -133083,7 +133083,7 @@ export const LIBRARIES = {
               case 35:
                 if ($t40 !== false) { $pc = 36; continue; } $pc = 37; continue;
               case 36:
-                $t45 = (((typeof start === 'number' && (start | 0) === start && typeof d === 'number' && (d | 0) === d) || (typeof start === 'number' && typeof d === 'number' && (!Number.isInteger((start + d)) || (Number.isSafeInteger((start + d)) && Number.isInteger(start) && Number.isInteger(d))))) ? (start + d) : $add(start, d));
+                $t45 = ((typeof start === 'number' && typeof d === 'number' && (((start | 0) === start && (d | 0) === d) || ((!Number.isInteger((start + d)) || (Number.isSafeInteger((start + d)) && Number.isInteger(start) && Number.isInteger(d)))))) ? (start + d) : $add(start, d));
                 $t44 = $t45;
                 $pc = 38; continue;
               case 37:
@@ -133109,7 +133109,7 @@ export const LIBRARIES = {
               case 41:
                 if ($t47 !== false) { $pc = 42; continue; } $pc = 43; continue;
               case 42:
-                $t52 = (((typeof end === 'number' && (end | 0) === end && typeof d === 'number' && (d | 0) === d) || (typeof end === 'number' && typeof d === 'number' && (!Number.isInteger((end - d)) || (Number.isSafeInteger((end - d)) && Number.isInteger(end) && Number.isInteger(d))))) ? (end - d) : $sub(end, d));
+                $t52 = ((typeof end === 'number' && typeof d === 'number' && (((end | 0) === end && (d | 0) === d) || ((!Number.isInteger((end - d)) || (Number.isSafeInteger((end - d)) && Number.isInteger(end) && Number.isInteger(d)))))) ? (end - d) : $sub(end, d));
                 $t51 = $t52;
                 $pc = 44; continue;
               case 43:
@@ -133151,8 +133151,8 @@ export const LIBRARIES = {
                 at = $t56;
                 if (at !== false) { $pc = 52; continue; } $pc = 53; continue;
               case 52:
-                $t60 = (((typeof at === 'number' && (at | 0) === at && typeof d === 'number' && (d | 0) === d) || (typeof at === 'number' && typeof d === 'number' && (!Number.isInteger((at + d)) || (Number.isSafeInteger((at + d)) && Number.isInteger(at) && Number.isInteger(d))))) ? (at + d) : $add(at, d));
-                $t61 = (((typeof splits === 'number' && (splits | 0) === splits) || (typeof splits === 'number' && (!Number.isInteger((splits + 1)) || (Number.isSafeInteger((splits + 1)) && Number.isInteger(splits))))) ? (splits + 1) : $add(splits, 1));
+                $t60 = ((typeof at === 'number' && typeof d === 'number' && (((at | 0) === at && (d | 0) === d) || ((!Number.isInteger((at + d)) || (Number.isSafeInteger((at + d)) && Number.isInteger(at) && Number.isInteger(d)))))) ? (at + d) : $add(at, d));
+                $t61 = ((typeof splits === 'number' && (((splits | 0) === splits) || ((!Number.isInteger((splits + 1)) || (Number.isSafeInteger((splits + 1)) && Number.isInteger(splits)))))) ? (splits + 1) : $add(splits, 1));
                 $t62 = (C17 ? C17.v : G17());
                 if (typeof $t62 !== 'function') $notProc($t62);
                 $t63 = $t62[$RAW];
@@ -133321,7 +133321,7 @@ export const LIBRARIES = {
             if ($t0 !== false) {
               return acc;
             } else {
-              $t1 = (((typeof n === 'number' && (n | 0) === n) || (typeof n === 'number' && (!Number.isInteger((n - 1)) || (Number.isSafeInteger((n - 1)) && Number.isInteger(n))))) ? (n - 1) : $sub(n, 1));
+              $t1 = ((typeof n === 'number' && (((n | 0) === n) || ((!Number.isInteger((n - 1)) || (Number.isSafeInteger((n - 1)) && Number.isInteger(n)))))) ? (n - 1) : $sub(n, 1));
               $t2 = (new R.Cons(null, acc));
               n = $t1;
               acc = $t2;
@@ -133409,7 +133409,7 @@ export const LIBRARIES = {
               if ($d > 0 && ($t3 = $t2?.[$RAW] ?? $t2)?.[$PRIM] !== undefined) { $stack.room = $d; return $t3($t1); } return $tailCall($t2, [$t1]);
             } else {
               $t4 = rest instanceof R.Cons ? (rest.car) : R.callBinding((C4 ? C4.v : G4()), [rest]);
-              $t5 = (((typeof d === 'number' && (d | 0) === d) || (typeof d === 'number' && (!Number.isInteger((d - 1)) || (Number.isSafeInteger((d - 1)) && Number.isInteger(d))))) ? (d - 1) : $sub(d, 1));
+              $t5 = ((typeof d === 'number' && (((d | 0) === d) || ((!Number.isInteger((d - 1)) || (Number.isSafeInteger((d - 1)) && Number.isInteger(d)))))) ? (d - 1) : $sub(d, 1));
               $t6 = walk;
               if ($d > 0 && ($t7 = $t6?.[$RAW] ?? $t6)?.[$PRIM] !== undefined) { $stack.room = $d; return $t7($t4, $t5); } return $tailCall($t6, [$t4, $t5]);
             }
@@ -134118,7 +134118,7 @@ export const LIBRARIES = {
                 $t14 = $r;
                 id = $t14;
                 $t15 = temp_counter[0];
-                $t16 = (((typeof $t15 === 'number' && ($t15 | 0) === $t15) || (typeof $t15 === 'number' && (!Number.isInteger(($t15 + 1)) || (Number.isSafeInteger(($t15 + 1)) && Number.isInteger($t15))))) ? ($t15 + 1) : $add($t15, 1));
+                $t16 = ((typeof $t15 === 'number' && ((($t15 | 0) === $t15) || ((!Number.isInteger(($t15 + 1)) || (Number.isSafeInteger(($t15 + 1)) && Number.isInteger($t15)))))) ? ($t15 + 1) : $add($t15, 1));
                 temp_counter[0] = $t16;
                 undefined;
                 return id;
@@ -134164,7 +134164,7 @@ export const LIBRARIES = {
             if ($t14 === $UNWIND) { R.reify($fn108$r, 4, new $S3(temp_counter)); return $UNWIND; }
             id = $t14;
             $t15 = temp_counter[0];
-            $t16 = (((typeof $t15 === 'number' && ($t15 | 0) === $t15) || (typeof $t15 === 'number' && (!Number.isInteger(($t15 + 1)) || (Number.isSafeInteger(($t15 + 1)) && Number.isInteger($t15))))) ? ($t15 + 1) : $add($t15, 1));
+            $t16 = ((typeof $t15 === 'number' && ((($t15 | 0) === $t15) || ((!Number.isInteger(($t15 + 1)) || (Number.isSafeInteger(($t15 + 1)) && Number.isInteger($t15)))))) ? ($t15 + 1) : $add($t15, 1));
             temp_counter[0] = $t16;
             undefined;
             return id;
@@ -136724,7 +136724,7 @@ export const LIBRARIES = {
             if (arguments.length !== 0) R.wrongArity("anonymous", 0, false, arguments.length);
             const $d = $stack.room - 12;
             $t0 = parse_pattern[0];
-            $t1 = (((typeof depth === 'number' && (depth | 0) === depth) || (typeof depth === 'number' && (!Number.isInteger((depth + 1)) || (Number.isSafeInteger((depth + 1)) && Number.isInteger(depth))))) ? (depth + 1) : $add(depth, 1));
+            $t1 = ((typeof depth === 'number' && (((depth | 0) === depth) || ((!Number.isInteger((depth + 1)) || (Number.isSafeInteger((depth + 1)) && Number.isInteger(depth)))))) ? (depth + 1) : $add(depth, 1));
             $t2 = $t0;
             if ($d > 0 && ($t3 = $t2?.[$RAW] ?? $t2)?.[$PRIM] !== undefined) { $stack.room = $d; return $t3(head, $t1, seen); } return $tailCall($t2, [head, $t1, seen]);
           } }["anonymous"];
@@ -137218,7 +137218,7 @@ export const LIBRARIES = {
             const $d = $stack.room - 13;
             $t0 = match_elems[0];
             $t1 = nodes instanceof R.Cons ? (nodes.cdr) : R.callBinding((C10 ? C10.v : G10()), [nodes]);
-            $t2 = (((typeof idx === 'number' && (idx | 0) === idx) || (typeof idx === 'number' && (!Number.isInteger((idx + 1)) || (Number.isSafeInteger((idx + 1)) && Number.isInteger(idx))))) ? (idx + 1) : $add(idx, 1));
+            $t2 = ((typeof idx === 'number' && (((idx | 0) === idx) || ((!Number.isInteger((idx + 1)) || (Number.isSafeInteger((idx + 1)) && Number.isInteger(idx)))))) ? (idx + 1) : $add(idx, 1));
             $t3 = $t0;
             if ($d > 0 && ($t4 = $t3?.[$RAW] ?? $t3)?.[$PRIM] !== undefined) { $stack.room = $d; return $t4($t1, $t2); } return $tailCall($t3, [$t1, $t2]);
           } }["anonymous"];

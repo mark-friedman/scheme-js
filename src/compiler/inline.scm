@@ -131,34 +131,38 @@
                                               (lambda (e) (js "R.inexactReal(" e ")")))
                     (let* ((a (car ops)) (b (cadr ops))
                            (r (js "(" a " " op " " b ")"))
-                           (general (general-arithmetic-test op ops nodes r))
-                           (small (and (member op '("+" "-")) (small-integers-test ops nodes)))
+                           (variable (filter-map (lambda (operand node)
+                                                   (and (not (safe-integer-constant? node)) operand))
+                                                 ops nodes))
+                           (numbers (map (lambda (x) (js "typeof " x " === 'number'")) variable))
+                           (general (general-arithmetic-check op variable r))
+                           (small (and (member op '("+" "-")) (small-integers-check ops nodes)))
                            (otherwise (js " ? " r " : " helper "(" a ", " b ")")))
                       (cond ((eq? small 'always) r)
-                            (small (js "((" small ") || (" general "))" otherwise))
-                            (else (js "(" general ")" otherwise)))))))))
+                            ;; Factor the common `typeof x === 'number'` checks out once so
+                            ;; both the 32-bit fast check and the general check share them,
+                            ;; keeping each arithmetic site compact for JIT inlining budgets.
+                            (small (js "(" (all-of (append numbers (list (js "((" small ") || (" general "))")))) ")" otherwise))
+                            (else (js "(" (all-of (append numbers (list general))) ")" otherwise)))))))))
 
 ;; /**
-;;  * The general test that two operands' sum, difference or product is the
-;;  * JavaScript operator's: two numbers, and a result that is not an integer,
-;;  * or is a safe one of two integers -- and not zero, for a product. What an
-;;  * operand that is a safe exact integer constant makes true is left out,
-;;  * that the generated code, which the tier compiles and V8 parses, holds no
-;;  * more than it must: `(- n 1)` asks nothing of the 1.
+;;  * The general value check that two operands' sum, difference or product is
+;;  * the JavaScript operator's, once their non-constant operands are known to
+;;  * be JavaScript numbers: a result that is not an integer, or is a safe one
+;;  * of two integers -- and not zero, for a product. What an operand that is a
+;;  * safe exact integer constant makes true is left out, that the generated
+;;  * code holds no more than it must: `(- n 1)` asks nothing of the 1.
 ;;  * @param {string} op - The JavaScript operator.
-;;  * @param {list} ops - The operand expressions.
-;;  * @param {list} nodes - Their IR nodes.
+;;  * @param {list} variable - The non-constant operand expressions.
 ;;  * @param {list} r - The operator's expression.
 ;;  * @returns {list} An expression.
 ;;  */
-(define (general-arithmetic-test op ops nodes r)
-  (let* ((variable (filter-map (lambda (op node) (and (not (safe-integer-constant? node)) op)) ops nodes))
-         (numbers (map (lambda (x) (js "typeof " x " === 'number'")) variable))
-         (integers (map (lambda (x) (js "Number.isInteger(" x ")")) variable))
+(define (general-arithmetic-check op variable r)
+  (let* ((integers (map (lambda (x) (js "Number.isInteger(" x ")")) variable))
          (exact (all-of (append (list (js "Number.isSafeInteger(" r ")"))
                                 (if (string=? op "*") (list (js r " !== 0")) '())
                                 integers))))
-    (all-of (append numbers (list (js "(!Number.isInteger(" r ") || (" exact "))"))))))
+    (js "(!Number.isInteger(" r ") || (" exact "))")))
 
 ;; /**
 ;;  * Whether an operand is a constant exact integer in the safe range, which
@@ -172,20 +176,21 @@
        (<= -9007199254740991 (cadr node) 9007199254740991)))
 
 ;; /**
-;;  * The test that two operands are integers of 32 bits held as numbers:
-;;  * `always` where both are constants that are, #f where either is a constant
-;;  * that is not, and otherwise a test of those that are not constants.
-;;  * `typeof` comes before `|`, which refuses a BigInt.
+;;  * The bitwise check that two operands, once known to be JavaScript numbers,
+;;  * are 32-bit signed integers: `always` where both are constants that are,
+;;  * #f where either is a constant that is not, and otherwise a `(x | 0) === x`
+;;  * check of those that are not constants. The caller ensures `typeof x ===
+;;  * 'number'` precedes this so `|` never meets a BigInt.
 ;;  * @param {list} ops - The operand expressions.
 ;;  * @param {list} nodes - Their IR nodes.
 ;;  * @returns {list|symbol|boolean} An expression, `always` or #f.
 ;;  */
-(define (small-integers-test ops nodes)
+(define (small-integers-check ops nodes)
   (let ((tests (map (lambda (op node)
                       (if (eq? (car node) 'const)
                           (let ((v (cadr node)))
                             (and (exact-integer? v) (<= -2147483648 v 2147483647) 'always))
-                          (js "typeof " op " === 'number' && (" op " | 0) === " op)))
+                          (js "(" op " | 0) === " op)))
                     ops nodes)))
     (cond ((memq #f tests) #f)
           ((every (lambda (t) (eq? t 'always)) tests) 'always)
@@ -385,17 +390,19 @@
 
 ;; /**
 ;;  * The test that a vector and an index are an array and an index inside it:
-;;  * an exact integer, which is a JavaScript number, from zero to one less
-;;  * than the length. An inexact integer is boxed, and so fails it; the
-;;  * primitive takes one. An index written as a natural number needs only
-;;  * the bound.
+;;  * an exact unsigned 32-bit integer, which is a JavaScript number, below the
+;;  * length. Using `(i >>> 0) === i` after `typeof i === 'number'` checks both
+;;  * integrality and non-negativity without a `Number.isInteger` call, keeping
+;;  * vector-heavy loops compact for JIT inlining budgets while still rejecting
+;;  * BigInts, boxed inexact integers (`Flonum`), negative numbers, and floats.
+;;  * An index written as a natural number needs only the bound.
 ;;  * @param {list} ops - The vector and the index, as expressions.
 ;;  * @returns {list} An expression.
 ;;  */
 (define (vector-index-test ops)
   (let ((v (car ops)) (i (cadr ops)))
     (js "Array.isArray(" v ") && "
-        (if (natural-literal? i) '() (js "Number.isInteger(" i ") && " i " >= 0 && "))
+        (if (natural-literal? i) '() (js "typeof " i " === 'number' && (" i " >>> 0) === " i " && "))
         i " < " (property-object v) ".length")))
 
 ;; /**

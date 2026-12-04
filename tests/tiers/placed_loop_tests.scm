@@ -192,6 +192,53 @@
     (do ((i 0 (+ i 1))) ((= i n)) (set! log (cons i log)))
     log))
 
+(define lifted-k #f)
+
+;; /**
+;;  * Nested value-position loops (lifted outer, inline inner) that capture a
+;;  * continuation inside the inner loop and resume across both frames.
+;;  * @returns {integer}
+;;  */
+(define (capture-in-lifted-loop)
+  (+ 1000
+     (let outer ((i 0) (acc 0))
+       (if (= i 3)
+           acc
+           (let ((row (let inner ((j 0) (s 0))
+                        (if (= j 2)
+                            s
+                            (inner (+ j 1)
+                                   (+ s (if (and (= i 1) (= j 1))
+                                            (call/cc (lambda (k) (set! lifted-k k) 7))
+                                            1)))))))
+             (outer (+ i 1) (+ acc row)))))))
+
+;; /**
+;;  * Re-enters `capture-in-lifted-loop`'s continuation twice after it returned.
+;;  * @returns {list}
+;;  */
+(define (reenter-in-lifted-loop)
+  (let ((runs 0) (results '()))
+    (let ((r (capture-in-lifted-loop)))
+      (set! results (cons r results))
+      (set! runs (+ runs 1))
+      (if (< runs 3) (lifted-k (* runs 100)) (reverse results)))))
+
+;; /**
+;;  * Deep recursion inside a lifted nested value-position loop, forcing stack
+;;  * flush through both the lifted helper and its enclosing procedure.
+;;  * @param {integer} n - The recursion depth.
+;;  * @returns {integer}
+;;  */
+(define (deep-in-lifted-loop n)
+  (+ 1
+     (let outer ((i 0) (acc 0))
+       (if (= i 2)
+           acc
+           (let ((row (let inner ((j 0) (s 0))
+                        (if (= j 2) s (inner (+ j 1) (+ s (deep n)))))))
+             (outer (+ i 1) (+ acc row)))))))
+
 (test-group "Loops whose value is wanted"
   (test "the procedures are compiled under the tier"
         (list *tier-attached* *tier-attached* *tier-attached*)
@@ -209,4 +256,8 @@
   (test "a way out in a loop inside one" '((three-in (5 2))) (where-three '(1 5 2)))
   (test "and none" '(none) (where-three '(1 2)))
   (test "closures made in one keep each turn's binding" '(2 1 0) (closures-per-turn 3))
-  (test "a do whose value nothing wants" '(4 3 2 1 0) (logged 5)))
+  (test "a do whose value nothing wants" '(4 3 2 1 0) (logged 5))
+  (test "a continuation taken inside a lifted nested loop, re-entered twice" '(1012 1105 1205)
+        (reenter-in-lifted-loop))
+  (test "recursion beneath a lifted nested loop 50,000 deep" 200001
+        (deep-in-lifted-loop 50000)))

@@ -423,14 +423,15 @@
         (map (lambda (name) (list (car (expansion name locals)) (cadr (expansion name locals))))
              '(+ - * < =)))
   (test "a sum is the operator for two integers of 32 bits, or for two numbers whose sum needs no deciding, else the runtime's"
-        (string-append "((typeof s_a === 'number' && (s_a | 0) === s_a && typeof s_b === 'number' && (s_b | 0) === s_b)"
-                       " || (typeof s_a === 'number' && typeof s_b === 'number' && (!Number.isInteger((s_a + s_b))"
-                       " || (Number.isSafeInteger((s_a + s_b)) && Number.isInteger(s_a) && Number.isInteger(s_b)))))"
+        (string-append "(typeof s_a === 'number' && typeof s_b === 'number'"
+                       " && (((s_a | 0) === s_a && (s_b | 0) === s_b)"
+                       " || ((!Number.isInteger((s_a + s_b))"
+                       " || (Number.isSafeInteger((s_a + s_b)) && Number.isInteger(s_a) && Number.isInteger(s_b))))))"
                        " ? (s_a + s_b) : $h(s_a, s_b)")
         (caddr (expansion '+ locals)))
   (test "against a constant of 32 bits, only the other operand is tested" #t
         (let ((text (caddr (expansion '- '((local a #f #f) (const 1))))))
-          (and (string-prefix? "((typeof s_a === 'number' && (s_a | 0) === s_a) || (typeof s_a" text) #t)))
+          (and (string-prefix? "(typeof s_a === 'number' && (((s_a | 0) === s_a) || (" text) #t)))
   (test "the general test asks nothing of a safe exact integer constant" '(#f #f)
         (let ((text (caddr (expansion '- '((local a #f #f) (const 1))))))
           (list (and (string-contains text "typeof s_b") #t) (and (string-contains text "Number.isInteger(s_b)") #t))))
@@ -482,10 +483,10 @@
       (list (and test (expr->string test))
             (expr->string ((cadddr entry) (map js args))))))
   (test "vector-ref reads the array, where it is one and the index inside it"
-        '("Array.isArray(v) && Number.isInteger(i) && i >= 0 && i < v.length" "v[i]")
+        '("Array.isArray(v) && typeof i === 'number' && (i >>> 0) === i && i < v.length" "v[i]")
         (parts 'vector-ref '(v i)))
   (test "vector-set! writes the array, where it is one and the index inside it"
-        '("Array.isArray(v) && Number.isInteger(i) && i >= 0 && i < v.length" "(v[i] = x, null)")
+        '("Array.isArray(v) && typeof i === 'number' && (i >>> 0) === i && i < v.length" "(v[i] = x, null)")
         (parts 'vector-set! '(v i x)))
   (test "a read calls the primitive with the operands where the test fails"
         #t

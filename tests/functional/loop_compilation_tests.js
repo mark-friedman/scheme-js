@@ -178,4 +178,58 @@ export async function runLoopCompilationTests(logger) {
     assert(logger, 'run compiled, a closure loops to itself through its global, taking no room',
       run(interpreter, env, '(descend 50)'), run(interpreter, env, '(descend 0)'));
   }
+
+  // A value-position loop containing an inner loop is lifted to a flat unit-level
+  // helper taking its free variables and loop parameters directly: no closure
+  // factory (`$mk`), and a pure lifted loop needs no suspension protocol.
+  {
+    const { interpreter, env } = createInterpreter();
+    const { source } = compile(`(define (nested-val n scale)
+      (let ((total 0))
+        (let outer ((i 0))
+          (when (< i n)
+            (let inner ((j 0))
+              (when (< j i)
+                (set! total (+ total (* scale j)))
+                (inner (+ j 1))))
+            (outer (+ i 1))))
+        total))`, env);
+    assert(logger, 'a lifted value-position loop emits no closure factory', source.includes('$mk'), false);
+    assert(logger, 'a lifted loop helper loops at unit scope with continue $loop',
+      source.includes('continue $loop;'), true);
+    assert(logger, 'a pure lifted loop needs no suspension or TailCall check',
+      /new \$TailCall|\$tailCall\(|\$UNWIND/.test(source), false);
+    assert(logger, 'a lifted loop with boxed mutated free variables computes the right answer',
+      run(interpreter, env, '(nested-val 6 10)'), 200);
+  }
+  {
+    // An impure lifted loop (calling a non-inlined callee / capturing a continuation)
+    // suspends and resumes cleanly across both the lifted helper and its caller.
+    const { interpreter, env } = createInterpreter();
+    run(interpreter, env, '(define saved-k #f)');
+    const { source } = compile(`(define (lifted-capture n)
+      (+ 100
+         (let outer ((i 0) (acc 0))
+           (if (= i n)
+               acc
+               (let ((s (let inner ((j 0) (k 0))
+                          (if (= j i)
+                              k
+                              (inner (+ j 1)
+                                     (+ k (if (and (= i 2) (= j 1))
+                                              (call/cc (lambda (c) (set! saved-k c) 5))
+                                              1)))))))
+                 (outer (+ i 1) (+ acc s)))))))`, env);
+    assert(logger, 'an impure lifted loop is emitted as a unit helper rather than a factory',
+      /^const \$fn\d+ = \{/m.test(source), true);
+    assert(logger, 'first run of lifted-capture returns 107',
+      run(interpreter, env, '(lifted-capture 3)'), 107);
+    assert(logger, 're-entering the continuation inside a lifted loop works',
+      run(interpreter, env, `(let ((out '()) (n 0))
+                               (let ((v (lifted-capture 3)))
+                                 (set! out (cons v out))
+                                 (set! n (+ n 1))
+                                 (if (< n 3) (saved-k (* n 10)) (reverse out))))`),
+      run(interpreter, env, "'(107 112 122)"));
+  }
 }

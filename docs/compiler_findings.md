@@ -4868,3 +4868,40 @@ suite the library's procedures placed at their calls gain 1.035x, the searches 1
 *Consequence:* 121's condition for reopening is met for one kind of procedure, the library's
 higher-order procedures at calls with a `lambda`, on programs whose time is in them -- the compiler
 itself among them -- and not for inlining in general. Whether to build it is open.
+
+
+---
+
+**R192. The JavaScriptCore regression on `fft` and `simplex` (0.89–0.91x between 2026-11-24 and
+2026-11-29) was not caused by the inline float/vector checks in tasks 160, 162, 164, or 166: it was
+caused by task 149 (`3fd39cd`) placing nested value-position loops inline, pushing `four1` past
+JavaScriptCore's 10,000-byte `maximumInliningCallerBytecodeCost` and `simplex` past its 60,000-byte
+`maximumFTLCandidateBytecodeCost`.**
+
+Git bisection on JavaScriptCore (`~/.jsvu/bin/jsc`, `fft:65536:60`) showed `f0ce252` (just before
+task 149) at `20.10 ms/iter` and `3fd39cd` (task 149) at `27.07 ms/iter` (`0.748x`, an immediate
+25.7% drop); tasks 160 (`vector-ref` inline, `23.60 ms`) and 162 (`vector-set!` inline, `21.48 ms`)
+had actually recovered most of task 149's loss rather than causing it.
+
+`jsc --reportCompileTimes=true` exposed the mechanism: before `3fd39cd`, `loop4`+`loop5` in `fft`
+compiled as its own function at 8,889 bytecode bytes (below JSC's 10,000-byte caller inlining limit),
+allowing FTL to inline `$mul`/`$sub`/`$add`/`heldDouble`/`inexactReal` over boxed `Flonum(0.0)`
+elements; after `3fd39cd`, placing all five loops inline inflated `four1` to 22,437 bytes, disabling
+all FTL callee inlining in `four1`. Likewise `simplex` grew to 87,230 bytes, exceeding JSC's
+60,000-byte FTL candidate limit and staying trapped in DFG.
+
+Simply leaving nested value-position loops as closures regressed V8 (`0.934x`) due to closure
+allocation and closure-context hops, and still left `loop4` at 13,374 bytes in JSC because of
+duplicated `typeof` and `Number.isInteger` checks at every inline arithmetic and vector access site.
+Lifting nested value-position loops to flat unit-level helpers taking their free variables and
+parameters directly (no closure factory, no closure context, and no suspension protocol when pure),
+combined with factoring `typeof x === 'number'` out once in `numeric-arithmetic` and using
+`typeof i === 'number' && (i >>> 0) === i` in `vector-index-test`, kept `loop4` under 10,000 bytes
+and beat both the base and the 2026-11-24 baseline across all three engines (`fft` JSC 1.228x vs
+base / 1.084x vs 11-24, V8 1.012x, SM 1.054x; `simplex` JSC 1.538x vs base / 1.487x vs 11-24, V8
+1.176x, SM 1.184x).
+
+*Consequence:* inlining nested loops or expanding verbose guards inside hot callers carries a sharp
+10,000-byte caller inlining cliff on JavaScriptCore (distinct from V8's callee inlining limit).
+Value-position loops containing an inner placed loop are lifted as flat direct-parameter helpers
+(`lifted` in `inline-loop?`), and inline guards should stay compact (task 171 / `P1.5`).

@@ -299,7 +299,7 @@
 ;;  * @returns {unspecified}
 ;;  */
 (define (letrec-scope! node scope table)
-  (if (letrec-placed? node)
+  (if (or (letrec-placed? node) (letrec-lifted? node))
       (begin (for-each (lambda (name lam) (procedure-scope! lam scope table name)) (cadr node) (caddr node))
              (scopes-within! (cadddr node) scope table))
       (let ((block (new-scope! "block" #f (node-span node) scope table node)))
