@@ -13,11 +13,11 @@
 (define-library (srfi 151)
   (import (scheme base)
           (scheme case-lambda)
-          (only (scheme primitives) %bitwise-and %bitwise-ior %bitwise-xor
-                %arithmetic-shift %integer-length %bit-count))
+          (only (scheme primitives) %bitwise-not %bitwise-and %bitwise-ior %bitwise-xor
+                %arithmetic-shift %integer-length %bit-count %bit-set?))
   (export
     ;; Basic operations
-    bitwise-not
+    (rename %bitwise-not bitwise-not)
     (rename %bitwise-and bitwise-and)
     (rename %bitwise-ior bitwise-ior)
     (rename %bitwise-xor bitwise-xor)
@@ -29,7 +29,7 @@
     (rename %integer-length integer-length)
     bitwise-if
     ;; Single-bit operations
-    bit-set? copy-bit bit-swap any-bit-set? every-bit-set? first-set-bit
+    (rename %bit-set? bit-set?) copy-bit bit-swap any-bit-set? every-bit-set? first-set-bit
     ;; Bit field operations
     bit-field bit-field-any? bit-field-every? bit-field-clear bit-field-set
     bit-field-replace bit-field-replace-same bit-field-rotate bit-field-reverse

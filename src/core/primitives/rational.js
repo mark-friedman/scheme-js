@@ -11,8 +11,34 @@
 // =============================================================================
 
 /**
+ * Computes the greatest common divisor of two safe non-negative JS integers
+ * using the Euclidean algorithm, avoiding BigInt allocations in the common
+ * small-fraction case.
+ * @param {number} a
+ * @param {number} b
+ * @returns {number}
+ */
+function gcdNumber(a, b) {
+    a = a < 0 ? -a : a;
+    b = b < 0 ? -b : b;
+    while (b !== 0) {
+        const t = b;
+        b = a % b;
+        a = t;
+    }
+    return a;
+}
+
+/** Threshold below which the product of two integers stays within 53 bits. */
+const HALF_SAFE = 67108864; // 2^26
+const HALF_SAFE_BIG = 67108864n;
+const MAX_SAFE_BIG = 9007199254740991n;
+const MIN_SAFE_BIG = -9007199254740991n;
+
+/**
  * Computes the greatest common divisor using Euclidean algorithm.
- * Works with BigInt.
+ * Works with BigInt, delegating to `gcdNumber` when both operands fit in
+ * safe JS numbers.
  * @param {bigint} a 
  * @param {bigint} b 
  * @returns {bigint}
@@ -20,6 +46,9 @@
 function gcdBigInt(a, b) {
     a = a < 0n ? -a : a;
     b = b < 0n ? -b : b;
+    if (a <= MAX_SAFE_BIG && b <= MAX_SAFE_BIG) {
+        return BigInt(gcdNumber(Number(a), Number(b)));
+    }
     while (b !== 0n) {
         const t = b;
         b = a % b;
@@ -90,24 +119,89 @@ export function ratioToNumber(n, d) {
  */
 export class Rational {
     /**
-     * Creates a new Rational number.
-     * @param {bigint|number} numerator - The numerator (will be converted to BigInt)
-     * @param {bigint|number} denominator - The denominator (will be converted to BigInt)
-     * @param {boolean} exact - Whether this rational is exact (default: true)
+     * Creates a new Rational number in lowest terms.
+     *
+     * Small rationals (`|num| < 2^26` and `den < 2^26`) store their reduced
+     * components in `_n` and `_d` as plain JS numbers so arithmetic and
+     * comparisons avoid BigInt allocations; `.numerator` and `.denominator`
+     * materialize `BigInt` values lazily on demand.
+     *
+     * @param {bigint|number} numerator - The numerator
+     * @param {bigint|number} denominator - The denominator (default: 1n)
+     * @param {boolean} [exact=true] - Whether this rational is exact
+     * @param {boolean} [reduced=false] - Internal: true when already normalized and reduced
      */
-    constructor(numerator, denominator = 1n, exact = true) {
-        // Convert to BigInt if needed
-        if (typeof numerator === 'number') {
+    constructor(numerator, denominator = 1n, exact = true, reduced = false) {
+        this._n = 0;
+        this._d = 0;
+        this._num = null;
+        this._den = null;
+        this.exact = exact;
+
+        if (reduced) {
+            if (typeof numerator === 'number') {
+                if (numerator > -HALF_SAFE && numerator < HALF_SAFE && denominator < HALF_SAFE) {
+                    this._n = numerator;
+                    this._d = denominator;
+                } else {
+                    this._num = BigInt(numerator);
+                    this._den = BigInt(denominator);
+                }
+            } else {
+                this._num = numerator;
+                this._den = denominator;
+                if (numerator > -HALF_SAFE_BIG && numerator < HALF_SAFE_BIG && denominator < HALF_SAFE_BIG) {
+                    this._n = Number(numerator);
+                    this._d = Number(denominator);
+                }
+            }
+            return;
+        }
+
+        // Fast path when both numerator and denominator arrive as safe JS integers.
+        if (typeof numerator === 'number' && typeof denominator === 'number') {
             if (!Number.isInteger(numerator)) {
                 throw new Error('Rational: numerator must be an integer');
             }
-            numerator = BigInt(numerator);
-        }
-        if (typeof denominator === 'number') {
             if (!Number.isInteger(denominator)) {
                 throw new Error('Rational: denominator must be an integer');
             }
+            if (denominator === 0) {
+                throw new Error('Rational: division by zero');
+            }
+            if (Number.isSafeInteger(numerator) && Number.isSafeInteger(denominator)) {
+                if (denominator < 0) {
+                    numerator = -numerator;
+                    denominator = -denominator;
+                }
+                const g = gcdNumber(numerator, denominator);
+                const rn = numerator / g;
+                const rd = denominator / g;
+                if (rn > -HALF_SAFE && rn < HALF_SAFE && rd < HALF_SAFE) {
+                    this._n = rn;
+                    this._d = rd;
+                } else {
+                    this._num = BigInt(rn);
+                    this._den = BigInt(rd);
+                }
+                return;
+            }
+            numerator = BigInt(numerator);
             denominator = BigInt(denominator);
+        } else {
+            // Convert to BigInt if needed
+            if (typeof numerator === 'number') {
+                if (!Number.isInteger(numerator)) {
+                    throw new Error('Rational: numerator must be an integer');
+                }
+                numerator = BigInt(numerator);
+            }
+            if (typeof denominator === 'number') {
+                if (!Number.isInteger(denominator)) {
+                    throw new Error('Rational: denominator must be an integer');
+                }
+                denominator = BigInt(denominator);
+            }
         }
 
         if (typeof numerator !== 'bigint') {
@@ -126,11 +220,75 @@ export class Rational {
             denominator = -denominator;
         }
 
-        // Reduce to lowest terms
-        const g = gcdBigInt(numerator, denominator);
-        this.numerator = numerator / g;
-        this.denominator = denominator / g;
-        this.exact = exact;
+        // Reduce to lowest terms (using safe-integer GCD when operands fit)
+        if (numerator >= MIN_SAFE_BIG && numerator <= MAX_SAFE_BIG && denominator <= MAX_SAFE_BIG) {
+            const n = Number(numerator);
+            const d = Number(denominator);
+            const g = gcdNumber(n, d);
+            const rn = n / g;
+            const rd = d / g;
+            if (rn > -HALF_SAFE && rn < HALF_SAFE && rd < HALF_SAFE) {
+                this._n = rn;
+                this._d = rd;
+                if (g === 1) {
+                    this._num = numerator;
+                    this._den = denominator;
+                }
+            } else {
+                this._num = g === 1 ? numerator : BigInt(rn);
+                this._den = g === 1 ? denominator : BigInt(rd);
+            }
+        } else {
+            const g = gcdBigInt(numerator, denominator);
+            this._num = g === 1n ? numerator : numerator / g;
+            this._den = g === 1n ? denominator : denominator / g;
+        }
+    }
+
+    /**
+     * Exact numerator as a `BigInt` (materialized lazily for small rationals).
+     * @returns {bigint}
+     */
+    get numerator() {
+        return this._num !== null ? this._num : (this._num = BigInt(this._n));
+    }
+
+    /**
+     * Exact positive denominator as a `BigInt` (materialized lazily for small rationals).
+     * @returns {bigint}
+     */
+    get denominator() {
+        return this._den !== null ? this._den : (this._den = BigInt(this._d));
+    }
+
+    /**
+     * Constructs a Rational from already-reduced BigInt numerator and positive
+     * denominator, skipping GCD reduction.
+     * @param {bigint} numerator
+     * @param {bigint} denominator
+     * @param {boolean} [exact=true]
+     * @returns {Rational}
+     */
+    static raw(numerator, denominator, exact = true) {
+        return new Rational(numerator, denominator, exact, true);
+    }
+
+    /**
+     * Constructs a reduced Rational from two safe JS numbers (`|n|, |d| <= 2^53`),
+     * performing sign normalization and Euclidean GCD in unboxed numbers and
+     * skipping BigInt allocation when the reduced result fits below `2^26`.
+     * @param {number} num
+     * @param {number} den
+     * @param {boolean} [exact=true]
+     * @returns {Rational}
+     */
+    static fromSafeNumbers(num, den, exact = true) {
+        if (den < 0) {
+            num = -num;
+            den = -den;
+        }
+        const g = gcdNumber(num, den);
+        return new Rational(num / g, den / g, exact, true);
     }
 
     /**
@@ -140,10 +298,13 @@ export class Rational {
      */
     static fromNumber(n) {
         if (typeof n === 'bigint') {
-            return new Rational(n, 1n, true);
+            return new Rational(n, 1n, true, true);
         }
         if (Number.isInteger(n)) {
-            return new Rational(BigInt(n), 1n, true);
+            if (Number.isSafeInteger(n)) {
+                return new Rational(n, 1, true, true);
+            }
+            return new Rational(BigInt(n), 1n, true, true);
         }
         throw new Error('Cannot convert inexact number to exact rational');
     }
@@ -153,7 +314,7 @@ export class Rational {
      * @returns {boolean}
      */
     isInteger() {
-        return this.denominator === 1n;
+        return this._d !== 0 ? this._d === 1 : this._den === 1n;
     }
 
     /**
@@ -161,6 +322,7 @@ export class Rational {
      * @returns {number}
      */
     toNumber() {
+        if (this._d !== 0) return this._n / this._d;
         return ratioToNumber(this.numerator, this.denominator);
     }
 
@@ -169,65 +331,161 @@ export class Rational {
      * @returns {string}
      */
     toString() {
-        if (this.denominator === 1n) {
-            return String(this.numerator);
+        if (this._d !== 0) {
+            return this._d === 1 ? String(this._n) : `${this._n}/${this._d}`;
         }
-        return `${this.numerator}/${this.denominator}`;
+        if (this._den === 1n) {
+            return String(this._num);
+        }
+        return `${this._num}/${this._den}`;
     }
 
     /**
-     * Adds two rationals.
+     * Adds two rationals (or a rational and an exact integer).
      * @param {Rational|bigint|number} other 
      * @returns {Rational}
      */
     add(other) {
+        if (other instanceof Rational) {
+            const exact = this.exact && other.exact;
+            if (this._d !== 0 && other._d !== 0) {
+                const num = this._n * other._d + other._n * this._d;
+                const den = this._d * other._d;
+                if (Number.isSafeInteger(num) && Number.isSafeInteger(den)) {
+                    return Rational.fromSafeNumbers(num, den, exact);
+                }
+            }
+            return new Rational(
+                this.numerator * other.denominator + other.numerator * this.denominator,
+                this.denominator * other.denominator,
+                exact
+            );
+        }
+        if (typeof other === 'number' && Number.isSafeInteger(other)) {
+            if (this._d !== 0 && other > -HALF_SAFE && other < HALF_SAFE) {
+                const num = this._n + other * this._d;
+                if (Number.isSafeInteger(num)) {
+                    // Adding an integer preserves gcd(num, den) === 1.
+                    return new Rational(num, this._d, this.exact, true);
+                }
+            }
+            return new Rational(this.numerator + BigInt(other) * this.denominator, this.denominator, this.exact, true);
+        }
+        if (typeof other === 'bigint') {
+            return new Rational(this.numerator + other * this.denominator, this.denominator, this.exact, true);
+        }
         other = Rational._coerce(other);
-        const num = this.numerator * other.denominator + other.numerator * this.denominator;
-        const den = this.denominator * other.denominator;
-        return new Rational(num, den, this.exact && other.exact);
+        return this.add(other);
     }
 
     /**
-     * Subtracts another rational from this one.
+     * Subtracts another rational (or exact integer) from this one.
      * @param {Rational|bigint|number} other 
      * @returns {Rational}
      */
     subtract(other) {
+        if (other instanceof Rational) {
+            const exact = this.exact && other.exact;
+            if (this._d !== 0 && other._d !== 0) {
+                const num = this._n * other._d - other._n * this._d;
+                const den = this._d * other._d;
+                if (Number.isSafeInteger(num) && Number.isSafeInteger(den)) {
+                    return Rational.fromSafeNumbers(num, den, exact);
+                }
+            }
+            return new Rational(
+                this.numerator * other.denominator - other.numerator * this.denominator,
+                this.denominator * other.denominator,
+                exact
+            );
+        }
+        if (typeof other === 'number' && Number.isSafeInteger(other)) {
+            if (this._d !== 0 && other > -HALF_SAFE && other < HALF_SAFE) {
+                const num = this._n - other * this._d;
+                if (Number.isSafeInteger(num)) {
+                    return new Rational(num, this._d, this.exact, true);
+                }
+            }
+            return new Rational(this.numerator - BigInt(other) * this.denominator, this.denominator, this.exact, true);
+        }
+        if (typeof other === 'bigint') {
+            return new Rational(this.numerator - other * this.denominator, this.denominator, this.exact, true);
+        }
         other = Rational._coerce(other);
-        const num = this.numerator * other.denominator - other.numerator * this.denominator;
-        const den = this.denominator * other.denominator;
-        return new Rational(num, den, this.exact && other.exact);
+        return this.subtract(other);
     }
 
     /**
-     * Multiplies two rationals.
+     * Multiplies two rationals (or a rational and an exact integer).
      * @param {Rational|bigint|number} other 
      * @returns {Rational}
      */
     multiply(other) {
+        if (other instanceof Rational) {
+            const exact = this.exact && other.exact;
+            if (this._d !== 0 && other._d !== 0) {
+                const num = this._n * other._n;
+                const den = this._d * other._d;
+                if (Number.isSafeInteger(num) && Number.isSafeInteger(den)) {
+                    return Rational.fromSafeNumbers(num, den, exact);
+                }
+            }
+            return new Rational(
+                this.numerator * other.numerator,
+                this.denominator * other.denominator,
+                exact
+            );
+        }
+        if (typeof other === 'number' && Number.isSafeInteger(other)) {
+            if (this._d !== 0 && other > -HALF_SAFE && other < HALF_SAFE) {
+                return Rational.fromSafeNumbers(this._n * other, this._d, this.exact);
+            }
+            return new Rational(this.numerator * BigInt(other), this.denominator, this.exact);
+        }
+        if (typeof other === 'bigint') {
+            return new Rational(this.numerator * other, this.denominator, this.exact);
+        }
         other = Rational._coerce(other);
-        return new Rational(
-            this.numerator * other.numerator,
-            this.denominator * other.denominator,
-            this.exact && other.exact
-        );
+        return this.multiply(other);
     }
 
     /**
-     * Divides this rational by another.
+     * Divides this rational by another (or an exact integer).
      * @param {Rational|bigint|number} other 
      * @returns {Rational}
      */
     divide(other) {
-        other = Rational._coerce(other);
-        if (other.numerator === 0n) {
-            throw new Error('Rational: division by zero');
+        if (other instanceof Rational) {
+            if (other._d !== 0 ? other._n === 0 : other._num === 0n) {
+                throw new Error('Rational: division by zero');
+            }
+            const exact = this.exact && other.exact;
+            if (this._d !== 0 && other._d !== 0) {
+                const num = this._n * other._d;
+                const den = this._d * other._n;
+                if (Number.isSafeInteger(num) && Number.isSafeInteger(den)) {
+                    return Rational.fromSafeNumbers(num, den, exact);
+                }
+            }
+            return new Rational(
+                this.numerator * other.denominator,
+                this.denominator * other.numerator,
+                exact
+            );
         }
-        return new Rational(
-            this.numerator * other.denominator,
-            this.denominator * other.numerator,
-            this.exact && other.exact
-        );
+        if (typeof other === 'number' && Number.isSafeInteger(other)) {
+            if (other === 0) throw new Error('Rational: division by zero');
+            if (this._d !== 0 && other > -HALF_SAFE && other < HALF_SAFE) {
+                return Rational.fromSafeNumbers(this._n, this._d * other, this.exact);
+            }
+            return new Rational(this.numerator, this.denominator * BigInt(other), this.exact);
+        }
+        if (typeof other === 'bigint') {
+            if (other === 0n) throw new Error('Rational: division by zero');
+            return new Rational(this.numerator, this.denominator * other, this.exact);
+        }
+        other = Rational._coerce(other);
+        return this.divide(other);
     }
 
     /**
@@ -235,7 +493,8 @@ export class Rational {
      * @returns {Rational}
      */
     negate() {
-        return new Rational(-this.numerator, this.denominator, this.exact);
+        if (this._d !== 0) return new Rational(-this._n, this._d, this.exact, true);
+        return new Rational(-this._num, this._den, this.exact, true);
     }
 
     /**
@@ -243,21 +502,43 @@ export class Rational {
      * @returns {Rational}
      */
     abs() {
-        const absNum = this.numerator < 0n ? -this.numerator : this.numerator;
-        return new Rational(absNum, this.denominator, this.exact);
+        if (this._d !== 0) {
+            return new Rational(this._n < 0 ? -this._n : this._n, this._d, this.exact, true);
+        }
+        const absNum = this._num < 0n ? -this._num : this._num;
+        return new Rational(absNum, this._den, this.exact, true);
     }
 
     /**
-     * Compares this rational to another.
+     * Compares this rational to another rational or exact integer without
+     * allocating wrapper objects.
      * @param {Rational|bigint|number} other 
      * @returns {number} -1, 0, or 1
      */
     compareTo(other) {
+        if (other instanceof Rational) {
+            if (this._d !== 0 && other._d !== 0) {
+                const lhs = this._n * other._d;
+                const rhs = other._n * this._d;
+                return lhs < rhs ? -1 : lhs > rhs ? 1 : 0;
+            }
+            const diff = this.numerator * other.denominator - other.numerator * this.denominator;
+            return diff < 0n ? -1 : diff > 0n ? 1 : 0;
+        }
+        if (typeof other === 'number' && Number.isSafeInteger(other)) {
+            if (this._d !== 0 && other > -HALF_SAFE && other < HALF_SAFE) {
+                const rhs = other * this._d;
+                return this._n < rhs ? -1 : this._n > rhs ? 1 : 0;
+            }
+            const diff = this.numerator - BigInt(other) * this.denominator;
+            return diff < 0n ? -1 : diff > 0n ? 1 : 0;
+        }
+        if (typeof other === 'bigint') {
+            const diff = this.numerator - other * this.denominator;
+            return diff < 0n ? -1 : diff > 0n ? 1 : 0;
+        }
         other = Rational._coerce(other);
-        const diff = this.numerator * other.denominator - other.numerator * this.denominator;
-        if (diff < 0n) return -1;
-        if (diff > 0n) return 1;
-        return 0;
+        return this.compareTo(other);
     }
 
     /**
@@ -266,6 +547,19 @@ export class Rational {
      * @returns {boolean}
      */
     equals(other) {
+        if (other instanceof Rational) {
+            if (this._d !== 0 && other._d !== 0) {
+                return this._n === other._n && this._d === other._d;
+            }
+            return this.numerator === other.numerator && this.denominator === other.denominator;
+        }
+        if (typeof other === 'number' && Number.isSafeInteger(other)) {
+            if (this._d !== 0) return this._d === 1 && this._n === other;
+            return this._den === 1n && this._num === BigInt(other);
+        }
+        if (typeof other === 'bigint') {
+            return this.denominator === 1n && this.numerator === other;
+        }
         other = Rational._coerce(other);
         return this.numerator === other.numerator &&
             this.denominator === other.denominator;

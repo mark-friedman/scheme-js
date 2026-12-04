@@ -93,6 +93,15 @@ export function createGlobalEnvironment(interpreter) {
     addPrimitives(promisePrimitives);
     addPrimitives(hashTablePrimitives);
     addPrimitives(bitwisePrimitives);
+    // Register the SRFI 151 public export names as primitive cells without
+    // binding them in the default global environment, so libraries/programs
+    // importing (srfi 151) still get guarded inline expansions.
+    registerPrimitive('bitwise-and', bitwisePrimitives['%bitwise-and']);
+    registerPrimitive('bitwise-ior', bitwisePrimitives['%bitwise-ior']);
+    registerPrimitive('bitwise-xor', bitwisePrimitives['%bitwise-xor']);
+    registerPrimitive('bitwise-not', bitwisePrimitives['%bitwise-not']);
+    registerPrimitive('arithmetic-shift', bitwisePrimitives['%arithmetic-shift']);
+    registerPrimitive('bit-set?', bitwisePrimitives['%bit-set?']);
     addPrimitives(jsInteropPrimitives);
     addPrimitives(classPrimitives);
     addPrimitives(windPrimitives);

@@ -74,15 +74,9 @@
 ;; ---------------------------------------------------------------------------
 ;; Basic operations
 ;; ---------------------------------------------------------------------------
-
-;; /**
-;;  * Every bit inverted.
-;;  * @param {integer} i - An exact integer.
-;;  * @returns {integer} -1 - i.
-;;  */
-(define (bitwise-not i)
-  (check-integer "bitwise-not" i)
-  (- -1 i))
+;; `bitwise-not` is provided directly by `%bitwise-not` in
+;; `src/extras/primitives/bitwise.js` so compiled code can inline `~i` on
+;; 32-bit integers.
 
 ;; /**
 ;;  * The bits on which the arguments agree, folded from the left; with none,
@@ -193,16 +187,9 @@
 ;;  */
 (define (single-bit index) (%arithmetic-shift 1 index))
 
-;; /**
-;;  * Whether a bit is set.
-;;  * @param {integer} index - The bit, non-negative.
-;;  * @param {integer} i - An exact integer.
-;;  * @returns {boolean}
-;;  */
-(define (bit-set? index i)
-  (check-index "bit-set?" index)
-  (check-integer "bit-set?" i)
-  (odd? (%arithmetic-shift i (- index))))
+;; `bit-set?` is provided directly by `%bit-set?` in
+;; `src/extras/primitives/bitwise.js` so testing a bit never allocates a
+;; shifted copy of a `BigInt` and compiled code can inline 32-bit bit tests.
 
 ;; /**
 ;;  * The integer with one bit set or cleared.
@@ -230,8 +217,8 @@
   (check-index "bit-swap" index1)
   (check-index "bit-swap" index2)
   (check-integer "bit-swap" i)
-  (let ((first (bit-set? index1 i))
-        (second (bit-set? index2 i)))
+  (let ((first (%bit-set? index1 i))
+        (second (%bit-set? index2 i)))
     (copy-bit index2 (copy-bit index1 i second) first)))
 
 ;; /**

@@ -4950,6 +4950,7 @@
     ($UNWIND . "R.UNWIND") ($RAW . "R.SCHEME_RAW_CALL")
     ($add . "R.add") ($sub . "R.sub") ($mul . "R.mul") ($div . "R.div")
     ($min2 . "R.min2") ($max2 . "R.max2")
+    ($bitAnd . "R.bitAnd") ($bitIor . "R.bitIor") ($bitXor . "R.bitXor") ($bitSet . "R.bitSet")
     ($lt . "R.lt") ($gt . "R.gt") ($le . "R.le") ($ge . "R.ge") ($numEq . "R.numEq")
     ($stack . "R.stack") ($flush . "R.flush") ($tailCall . "R.tailCall") ($PRIM . "R.SCHEME_PRIMITIVE")
     ($notProc . "R.notAProcedure") ($foreign . "R.callForeign")

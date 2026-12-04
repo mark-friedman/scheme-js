@@ -267,18 +267,30 @@ function doubleOf(x) {
 
 /**
  * How a value is held, for arithmetic: 1 an exact integer, 2 an inexact real
- * held as a number or a Flonum, 0 anything else.
+ * held as a number or a Flonum, 3 a Rational, 0 anything else.
  * @param {*} x - The value.
  * @returns {number}
  */
 function realKind(x) {
     if (typeof x === 'number') return Number.isInteger(x) ? 1 : 2;
     if (typeof x === 'bigint') return 1;
-    return x instanceof Flonum ? 2 : 0;
+    if (x instanceof Flonum) return 2;
+    return x instanceof Rational ? 3 : 0;
 }
 
 /**
- * The sum of two reals held as numbers, BigInts or Flonums, or `undefined`.
+ * Unwraps a `Rational` result back to an exact integer when its denominator is 1.
+ * @param {Rational} r
+ * @returns {number|bigint|Rational}
+ */
+function finishRational(r) {
+    if (r._d !== 0) return r._d === 1 && r.exact !== false ? r._n : r;
+    return r.denominator === 1n && r.exact !== false ? exactInteger(r.numerator) : r;
+}
+
+/**
+ * The sum of two reals held as numbers, BigInts, Flonums or Rationals, or
+ * `undefined`.
  * @param {*} a - One.
  * @param {*} b - The other.
  * @returns {*}
@@ -288,12 +300,14 @@ export function addReals(a, b) {
     const ka = realKind(a), kb = realKind(b);
     if (ka === 0 || kb === 0) return undefined;
     if (ka === 1 && kb === 1) return exactInteger(BigInt(a) + BigInt(b));
-    return inexactReal(doubleOf(a) + doubleOf(b));
+    if (ka === 2 || kb === 2) return inexactReal((ka === 3 ? a.toNumber() : doubleOf(a)) + (kb === 3 ? b.toNumber() : doubleOf(b)));
+    if (ka === 3) return finishRational(a.add(b));
+    return finishRational(b.add(a));
 }
 
 /**
- * The difference of two reals held as numbers, BigInts or Flonums, or
- * `undefined`.
+ * The difference of two reals held as numbers, BigInts, Flonums or Rationals,
+ * or `undefined`.
  * @param {*} a - The minuend.
  * @param {*} b - The subtrahend.
  * @returns {*}
@@ -303,11 +317,13 @@ export function subReals(a, b) {
     const ka = realKind(a), kb = realKind(b);
     if (ka === 0 || kb === 0) return undefined;
     if (ka === 1 && kb === 1) return exactInteger(BigInt(a) - BigInt(b));
-    return inexactReal(doubleOf(a) - doubleOf(b));
+    if (ka === 2 || kb === 2) return inexactReal((ka === 3 ? a.toNumber() : doubleOf(a)) - (kb === 3 ? b.toNumber() : doubleOf(b)));
+    if (ka === 3) return finishRational(a.subtract(b));
+    return finishRational(Rational.raw(BigInt(a), 1n).subtract(b));
 }
 
 /**
- * The product of two reals held as numbers, BigInts or Flonums, or
+ * The product of two reals held as numbers, BigInts, Flonums or Rationals, or
  * `undefined`.
  * @param {*} a - One.
  * @param {*} b - The other.
@@ -318,7 +334,29 @@ export function mulReals(a, b) {
     const ka = realKind(a), kb = realKind(b);
     if (ka === 0 || kb === 0) return undefined;
     if (ka === 1 && kb === 1) return exactInteger(BigInt(a) * BigInt(b));
-    return inexactReal(doubleOf(a) * doubleOf(b));
+    if (ka === 2 || kb === 2) return inexactReal((ka === 3 ? a.toNumber() : doubleOf(a)) * (kb === 3 ? b.toNumber() : doubleOf(b)));
+    if (ka === 3) return finishRational(a.multiply(b));
+    return finishRational(b.multiply(a));
+}
+
+/**
+ * Exact comparison between two exact reals when at least one is a `Rational`,
+ * or `undefined` if either operand is not an exact real (so inexact floats
+ * fall back to exact float-vs-rational comparison in `math.js`).
+ * @param {*} a
+ * @param {*} b
+ * @returns {number|undefined} -1, 0, 1, or undefined.
+ */
+function compareExactRationals(a, b) {
+    if (a instanceof Rational) {
+        if (b instanceof Rational) return a.compareTo(b);
+        if ((typeof b === 'number' && Number.isInteger(b)) || typeof b === 'bigint') return a.compareTo(b);
+        return undefined;
+    }
+    if (b instanceof Rational && ((typeof a === 'number' && Number.isInteger(a)) || typeof a === 'bigint')) {
+        return -b.compareTo(a);
+    }
+    return undefined;
 }
 
 /**
@@ -334,8 +372,8 @@ function comparable(x) {
 }
 
 /**
- * Whether one real is less than another, for reals held as numbers, BigInts
- * or Flonums; `undefined` for anything else.
+ * Whether one real is less than another, for reals held as numbers, BigInts,
+ * Flonums, or exact Rationals; `undefined` for anything else.
  * @param {*} a - One.
  * @param {*} b - The other.
  * @returns {boolean|undefined}
@@ -343,13 +381,15 @@ function comparable(x) {
 export function lessReals(a, b) {
     if (typeof a === 'number' && typeof b === 'number') return a < b;
     const x = comparable(a), y = comparable(b);
-    return x === null || y === null ? undefined : x < y;
+    if (x !== null && y !== null) return x < y;
+    const c = compareExactRationals(a, b);
+    return c === undefined ? undefined : c < 0;
 }
 
 /**
- * Whether two reals held as numbers, BigInts or Flonums are `=`, across
- * exactness; `undefined` for anything else. JavaScript's `==` compares a
- * number with a BigInt exactly, and NaN with nothing.
+ * Whether two reals held as numbers, BigInts, Flonums, or exact Rationals are
+ * `=`, across exactness; `undefined` for anything else. JavaScript's `==`
+ * compares a number with a BigInt exactly, and NaN with nothing.
  * @param {*} a - One.
  * @param {*} b - The other.
  * @returns {boolean|undefined}
@@ -358,12 +398,14 @@ export function equalReals(a, b) {
     if (typeof a === 'number' && typeof b === 'number') return a === b;
     const x = comparable(a), y = comparable(b);
     // eslint-disable-next-line eqeqeq
-    return x === null || y === null ? undefined : x == y;
+    if (x !== null && y !== null) return x == y;
+    const c = compareExactRationals(a, b);
+    return c === undefined ? undefined : c === 0;
 }
 
 /**
  * Whether one real is less than or equal to another, for reals held as
- * numbers, BigInts or Flonums; `undefined` for anything else.
+ * numbers, BigInts, Flonums, or exact Rationals; `undefined` for anything else.
  * @param {*} a - One.
  * @param {*} b - The other.
  * @returns {boolean|undefined}
@@ -371,5 +413,7 @@ export function equalReals(a, b) {
 export function lessEqualReals(a, b) {
     if (typeof a === 'number' && typeof b === 'number') return a <= b;
     const x = comparable(a), y = comparable(b);
-    return x === null || y === null ? undefined : x <= y;
+    if (x !== null && y !== null) return x <= y;
+    const c = compareExactRationals(a, b);
+    return c === undefined ? undefined : c <= 0;
 }

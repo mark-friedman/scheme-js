@@ -37,7 +37,9 @@ import {
   inexactReal, heldDouble, addNumbers, subNumbers, mulNumbers, addReals, subReals, mulReals,
   lessReals, lessEqualReals, equalReals
 } from '../core/interpreter/number_representation.js';
+import { bitAnd2, bitIor2, bitXor2, bitSet2 } from '../extras/primitives/bitwise.js';
 export { Flonum, inexactReal } from '../core/interpreter/number_representation.js';
+export { bitAnd2 as bitAnd, bitIor2 as bitIor, bitXor2 as bitXor, bitSet2 as bitSet };
 // What compiled code makes `call-with-values` of (`lower-call-with-values` in
 // ir.scm): the primitives themselves, whatever the environment the code runs
 // in binds under their names.

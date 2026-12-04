@@ -5,7 +5,7 @@
 ;;; procedure comes from and why. The harness inserts it after the program's
 ;;; import declaration.
 
-;; cons* iota drop drop-right last fold fold-right append-map filter-map map-in-order filter remove find any every take-while delete delete-duplicates bitwise-not string-every string-contains-right string-concatenate string-concatenate-reverse string-join:
+;; cons* iota drop drop-right last fold fold-right append-map filter-map map-in-order filter remove find any every take-while delete delete-duplicates string-every string-contains-right string-concatenate string-concatenate-reverse string-join:
 ;; Scheme-JS's, from src/extras/scheme/.
 
 ;; /**
@@ -351,25 +351,6 @@
             (else (loop (cdr l) (cons (car l) kept)))))))
 
 ;; /**
-;;  * Signals an error unless an argument is an exact integer.
-;;  * @param {string} who - The procedure checking, for the message.
-;;  * @param {*} i - The argument.
-;;  * @returns {unspecified}
-;;  */
-(define (check-integer who i)
-  (if (not (exact-integer? i))
-      (error (string-append who ": expected an exact integer") i)))
-
-;; /**
-;;  * Every bit inverted.
-;;  * @param {integer} i - An exact integer.
-;;  * @returns {integer} -1 - i.
-;;  */
-(define (bitwise-not i)
-  (check-integer "bitwise-not" i)
-  (- -1 i))
-
-;; /**
 ;;  * Signals an error unless an argument is a procedure.
 ;;  * @param {string} who - The procedure checking, for the message.
 ;;  * @param {*} f - The argument.
@@ -517,8 +498,8 @@
   (let loop ((l l) (acc '()))
     (if (null? l) (reverse acc) (loop (cdr l) (append (reverse (f (car l))) acc)))))
 
-;; bitwise-and bitwise-ior arithmetic-shift bit-set?:
+;; bitwise-not bitwise-and bitwise-ior arithmetic-shift bit-set?:
 ;; SRFI 151's reference implementation, copied in by the harness from the
 ;; files benchmarks/r7rs/fetch_references.js fetches.
-;;@reference srfi-151 srfi-151/bitwise-core.scm 1-34 55-71 73-76 78-82 85-100 102-118 137-143
+;;@reference srfi-151 srfi-151/bitwise-core.scm 1-34 35-35 55-71 73-76 78-82 85-100 102-118 137-143
 ;;@reference srfi-151 srfi-151/bitwise-33.scm 1-17 64-65

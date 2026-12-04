@@ -432,6 +432,19 @@
         op)))
 
 ;; /**
+;;  * Unary negation of a JavaScript expression, parenthesizing a negative
+;;  * numeric literal so `-` never merges with a leading `-` into `--`.
+;;  * @param {list} op - The operand's expression.
+;;  * @returns {list} An expression.
+;;  */
+(define (negate-js op)
+  (if (and (pair? op) (null? (cdr op)) (string? (car op))
+           (> (string-length (car op)) 0)
+           (char=? (string-ref (car op) 0) #\-))
+      (js "-(" op ")")
+      (js "-" op)))
+
+;; /**
 ;;  * Binary `min` or `max` expansion: against an inexact constant uses `Math.min`
 ;;  * / `Math.max` with `R.inexactReal`; on two 32-bit exact integers uses a direct
 ;;  * ternary; otherwise delegates to the 2-arg runtime helper (`R.min2`/`R.max2`)
@@ -562,6 +575,86 @@
          (iota 8 1))))
 
 ;; /**
+;;  * Binary SRFI 151 bitwise expansion (`bitwise-and`, `bitwise-ior`,
+;;  * `bitwise-xor`): runs JavaScript's 32-bit operator inline when both
+;;  * operands are 32-bit signed integers, and calls the direct 2-arg runtime
+;;  * helper (`R.bitAnd` / `R.bitIor` / `R.bitXor`) otherwise for 53-bit integers,
+;;  * BigInts, and type errors.
+;;  * @param {symbol} name - The Scheme name.
+;;  * @param {string} op - The JavaScript operator (`"&"`, `"|"`, `"^"`).
+;;  * @param {symbol} local - The runtime helper's local name.
+;;  * @returns {list} A table entry.
+;;  */
+(define (bitwise-binary name op local)
+  (list name 2 (lambda (ops) #f)
+        (cons local
+              (lambda (ops helper nodes)
+                (let* ((a (car ops)) (b (cadr ops))
+                       (small (small-integers-check ops nodes))
+                       (variable (filter-map (lambda (operand node)
+                                               (and (not (safe-integer-constant? node)) operand))
+                                             ops nodes))
+                       (numbers (map (lambda (x) (js "typeof " x " === 'number'")) variable)))
+                  (cond ((eq? small 'always) (js "(" a " " op " " b ")"))
+                        ((not small) (js helper "(" a ", " b ")"))
+                        (else (js "((" (all-of (append numbers (list small))) ") ? ("
+                                  a " " op " " b ") : " helper "(" a ", " b "))"))))))))
+
+;; /**
+;;  * SRFI 151 bitwise expansions registered under both their public library names
+;;  * and their internal `%`-prefixed primitive names (so both `(srfi 151)` itself
+;;  * and its importers inline them).
+;;  */
+(define bitwise-expansions
+  (append-map
+    (lambda (pair)
+      (let ((pub (car pair)) (priv (cdr pair)))
+        (append-map
+          (lambda (name)
+            (case pub
+              ((bitwise-and) (list (bitwise-binary name "&" '$bitAnd)))
+              ((bitwise-ior) (list (bitwise-binary name "|" '$bitIor)))
+              ((bitwise-xor) (list (bitwise-binary name "^" '$bitXor)))
+              ((bitwise-not)
+               (list (list name 1
+                           (lambda (ops)
+                             (let ((x (car ops)))
+                               (js "typeof " x " === 'number' && (" x " | 0) === " x)))
+                           (lambda (ops) (js "~" (car ops))))))
+              ((arithmetic-shift)
+               (list (list name 2
+                           (lambda (ops)
+                             (let ((i (car ops)) (k (cadr ops)))
+                               (js "typeof " i " === 'number' && (" i " | 0) === " i
+                                   " && typeof " k " === 'number' && (" k " | 0) === " k
+                                   " && (" k " <= 0 ? " k " >= -31 : (" k " < 32 && ((" i " << " k ") >> " k ") === " i "))")))
+                           (lambda (ops)
+                             (let ((i (car ops)) (k (cadr ops)))
+                               (js "(" k " <= 0 ? " i " >> " (negate-js k) " : " i " << " k ")"))))))
+              ((bit-set?)
+               (list (list name 2 (lambda (ops) #f)
+                           (cons '$bitSet
+                                 (lambda (ops helper nodes)
+                                   (let* ((k (car ops)) (i (cadr ops))
+                                          (k-node (car nodes))
+                                          (k-const-32? (and (eq? (car k-node) 'const)
+                                                            (exact-integer? (cadr k-node))
+                                                            (<= 0 (cadr k-node) 31))))
+                                     (cond ((and (eq? (car k-node) 'const) (not k-const-32?))
+                                            (js helper "(" k ", " i ")"))
+                                           (k-const-32?
+                                            (js "((typeof " i " === 'number' && (" i " | 0) === " i ") ? (((" i " >> " k ") & 1) !== 0) : " helper "(" k ", " i "))"))
+                                           (else
+                                            (js "((typeof " k " === 'number' && (" k " >>> 0) === " k " && " k " < 32 && typeof " i " === 'number' && (" i " | 0) === " i ") ? (((" i " >> " k ") & 1) !== 0) : " helper "(" k ", " i "))")))))))))))
+          (list pub priv))))
+    '((bitwise-and . %bitwise-and)
+      (bitwise-ior . %bitwise-ior)
+      (bitwise-xor . %bitwise-xor)
+      (bitwise-not . %bitwise-not)
+      (arithmetic-shift . %arithmetic-shift)
+      (bit-set? . %bit-set?))))
+
+;; /**
 ;;  * Every primitive with an inline expansion.
 ;;  */
 (define inline-expansions
@@ -576,7 +669,7 @@
       (list '- 1 held-double-test
             (lambda (ops)
               (let ((x (car ops)))
-                (js "(typeof " x " === 'number' ? (" x " === 0 ? 0 : -" x ") : new R.Flonum(-" (property-object x) ".value))"))))
+                (js "(typeof " x " === 'number' ? (" x " === 0 ? 0 : " (negate-js x) ") : new R.Flonum(-" (property-object x) ".value))"))))
       ;; Binary and unary division: inline on inexact doubles and exact
       ;; integer-divisible pairs; delegates exact fractions and errors to `$div`.
       (list '/ 2 (lambda (ops) #f)
@@ -607,7 +700,7 @@
       (list 'abs 1 held-double-test
             (lambda (ops)
               (let ((x (car ops)))
-                (js "(typeof " x " === 'number' ? (" x " < 0 ? -" x " : " x ") : R.inexactReal(Math.abs(" (property-object x) ".value)))"))))
+                (js "(typeof " x " === 'number' ? (" x " < 0 ? " (negate-js x) " : " x ") : R.inexactReal(Math.abs(" (property-object x) ".value)))"))))
       (unary-rounding 'floor "Math.floor")
       (unary-rounding 'ceiling "Math.ceil")
       (unary-rounding 'truncate "Math.trunc")
@@ -808,6 +901,7 @@
             (lambda (args) (any eqv-by-identity? args))))
     list-expansions
     string-append-expansions
+    bitwise-expansions
     ;; Characters, and what a value is.
     character-expansions))
 

@@ -516,7 +516,7 @@
      (builtin)
      (head)
      (supplies)
-     (reference bitwise-and bitwise-ior arithmetic-shift bit-set?))
+     (reference bitwise-not bitwise-and bitwise-ior arithmetic-shift bit-set?))
     (gambit
      ,(string-append "Gambit's interpreter and Gambit compiled to JavaScript: its own SRFI 1 and SRFI 13's "
                      "string procedures, and SRFI 151's built in. It has no SRFI 152, and SRFI 13 has no "
@@ -608,7 +608,7 @@
      (builtin drop every filter find fold string-join)
      (head)
      (supplies)
-     (reference bitwise-and bitwise-ior arithmetic-shift bit-set?))))
+     (reference bitwise-not bitwise-and bitwise-ior arithmetic-shift bit-set?))))
 
 ;; Scheme-JS's definitions of the SRFIs' procedures, and the reference's.
 (define ours-forms (append-map (lambda (l) (read-top-forms (caddr l))) srfi-libraries))

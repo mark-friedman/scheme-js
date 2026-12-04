@@ -1870,20 +1870,20 @@ for (const [name, fn] of Object.entries(mathPrimitives)) mathPrimitives[name] = 
  * @returns {Function}
  */
 function foldingReals(general, combine, empty, tower) {
-    return (...args) => {
-        if (args.length === 0) return empty === undefined ? general() : empty;
-        if (args.length === 1) return general(...args);
-        if (args.length === 2) {
-            const a = args[0], b = args[1];
+    return function (a, b) {
+        const n = arguments.length;
+        if (n === 2) {
             const r = combine(a, b);
             if (r !== undefined) return r;
             if (isNumber(a) && isNumber(b)) return fromTower(tower(toTower(a), toTower(b)));
             return general(a, b);
         }
-        let acc = args[0];
-        for (let i = 1; i < args.length; i++) {
-            acc = combine(acc, args[i]);
-            if (acc === undefined) return general(...args);
+        if (n === 0) return empty === undefined ? general() : empty;
+        if (n === 1) return general(a);
+        let acc = a;
+        for (let i = 1; i < n; i++) {
+            acc = combine(acc, arguments[i]);
+            if (acc === undefined) return general.apply(null, arguments);
         }
         return acc;
     };
@@ -1891,19 +1891,24 @@ function foldingReals(general, combine, empty, tower) {
 
 /**
  * A comparison of two reals by `compare` where it applies (`lessReals` and
- * the rest), and otherwise, and for any other number of arguments, what
- * `general` does.
+ * the rest), directly via `numericCompare` for two real rationals/reals
+ * without rest-array allocation, and otherwise what `general` does.
  * @param {Function} general - The primitive for any numbers.
  * @param {function(*, *): (boolean|undefined)} compare - Two reals' answer.
+ * @param {function(number): boolean} [accept] - Ordering predicate on `numericCompare`.
  * @returns {Function}
  */
-function comparingReals(general, compare) {
-    return (...args) => {
-        if (args.length === 2) {
-            const answer = compare(args[0], args[1]);
+function comparingReals(general, compare, accept) {
+    return function (a, b) {
+        if (arguments.length === 2) {
+            const answer = compare(a, b);
             if (answer !== undefined) return answer;
+            if (accept !== undefined && (isRational(a) || isRational(b)) &&
+                (isHeldReal(a) || isRational(a)) && (isHeldReal(b) || isRational(b))) {
+                return accept(numericCompare(toTower(a), toTower(b)));
+            }
         }
-        return general(...args);
+        return general.apply(null, arguments);
     };
 }
 
@@ -1934,18 +1939,18 @@ const general = { ...mathPrimitives };
     mathPrimitives['+'] = foldingReals(general['+'], addReals, 0, genericAdd);
     mathPrimitives['*'] = foldingReals(general['*'], mulReals, 1, genericMul);
     const subtract = foldingReals(general['-'], subReals, undefined, genericSub);
-    mathPrimitives['-'] = (...args) => {
-        if (args.length === 1 && typeof args[0] === 'number') {
-            const x = args[0];
-            return Number.isInteger(x) ? 0 - x : -x;
+    mathPrimitives['-'] = function (a, b) {
+        if (arguments.length === 1 && typeof a === 'number') {
+            return Number.isInteger(a) ? 0 - a : -a;
         }
-        return subtract(...args);
+        if (arguments.length === 2) return subtract(a, b);
+        return subtract.apply(null, arguments);
     };
-    mathPrimitives['='] = comparingReals(general['='], equalReals);
-    mathPrimitives['<'] = comparingReals(general['<'], lessReals);
-    mathPrimitives['>'] = comparingReals(general['>'], (a, b) => lessReals(b, a));
-    mathPrimitives['<='] = comparingReals(general['<='], lessEqualReals);
-    mathPrimitives['>='] = comparingReals(general['>='], (a, b) => lessEqualReals(b, a));
+    mathPrimitives['='] = comparingReals(general['='], equalReals, (c) => c === 0);
+    mathPrimitives['<'] = comparingReals(general['<'], lessReals, (c) => c < 0);
+    mathPrimitives['>'] = comparingReals(general['>'], (a, b) => lessReals(b, a), (c) => c > 0);
+    mathPrimitives['<='] = comparingReals(general['<='], lessEqualReals, (c) => c <= 0);
+    mathPrimitives['>='] = comparingReals(general['>='], (a, b) => lessEqualReals(b, a), (c) => c >= 0);
     // Truncated, exact for integers below 2^53, where the division's rounding
     // is less than the distance to the next integer; with `%`, JavaScriptCore
     // in Safari computes the remainder of doubles by calling `fmod`.

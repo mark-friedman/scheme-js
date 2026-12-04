@@ -26,7 +26,7 @@
  * and they are what a bit set's union, intersection and difference are made of.
  */
 
-import { isRational } from '../../core/primitives/rational.js';
+import { isRational, bitLength } from '../../core/primitives/rational.js';
 import { SchemeTypeError } from '../../core/interpreter/errors.js';
 import { exactInteger as schemeInteger } from '../../core/interpreter/number_representation.js';
 
@@ -199,17 +199,92 @@ function magnitude(n) {
  * integers. Each gives its result as Scheme holds an exact integer, a number
  * in the safe range (number_representation.js).
  */
+/**
+ * Direct 2-arg `bitwise-and` without rest-array allocation (used by both the
+ * `%bitwise-and` primitive and compiled code's runtime fallback).
+ * @param {*} a - First exact integer.
+ * @param {*} b - Second exact integer.
+ * @returns {number|bigint}
+ */
+export function bitAnd2(a, b) {
+  if (isSmall(a) && isSmall(b)) return and(a, b);
+  return schemeInteger(exactInteger('bitwise-and', 1, a) & exactInteger('bitwise-and', 2, b));
+}
+
+/**
+ * Direct 2-arg `bitwise-ior` without rest-array allocation.
+ * @param {*} a - First exact integer.
+ * @param {*} b - Second exact integer.
+ * @returns {number|bigint}
+ */
+export function bitIor2(a, b) {
+  if (isSmall(a) && isSmall(b)) return ior(a, b);
+  return schemeInteger(exactInteger('bitwise-ior', 1, a) | exactInteger('bitwise-ior', 2, b));
+}
+
+/**
+ * Direct 2-arg `bitwise-xor` without rest-array allocation.
+ * @param {*} a - First exact integer.
+ * @param {*} b - Second exact integer.
+ * @returns {number|bigint}
+ */
+export function bitXor2(a, b) {
+  if (isSmall(a) && isSmall(b)) return xor(a, b);
+  return schemeInteger(exactInteger('bitwise-xor', 1, a) ^ exactInteger('bitwise-xor', 2, b));
+}
+
+/**
+ * Direct 2-arg `bit-set?` testing bit `index` of exact integer `i` without
+ * allocating a shifted copy for small integers or out-of-range BigInt indices.
+ * @param {*} index - Non-negative exact integer bit position.
+ * @param {*} i - Exact integer.
+ * @returns {boolean}
+ */
+export function bitSet2(index, i) {
+  if (typeof index === 'number' && Number.isSafeInteger(index) && index >= 0) {
+    if (isSmall(i)) {
+      if (index < 32) return (((i >>> 0) >>> index) & 1) !== 0;
+      if (index < 53) return ((high(i) >> (index - 32)) & 1) !== 0;
+      return i < 0;
+    }
+    const n = exactInteger('bit-set?', 2, i);
+    return ((n >> BigInt(index)) & 1n) !== 0n;
+  }
+  const k = exactInteger('bit-set?', 1, index);
+  if (k < 0n) throw new SchemeTypeError('bit-set?', 1, 'non-negative exact integer', index);
+  const n = exactInteger('bit-set?', 2, i);
+  return ((n >> k) & 1n) !== 0n;
+}
+
 export const bitwisePrimitives = {
+  /**
+   * SRFI 151's `bitwise-not`: every bit inverted (`-1 - i`).
+   * @param {number|bigint} i - An exact integer.
+   * @returns {number|bigint}
+   */
+  '%bitwise-not': function (i) {
+    if (typeof i === 'number') {
+      if ((i | 0) === i) return ~i;
+      if (Number.isSafeInteger(i)) {
+        const r = -1 - i;
+        return Number.isSafeInteger(r) ? r : schemeInteger(-1n - BigInt(i));
+      }
+    }
+    return schemeInteger(~exactInteger('bitwise-not', 1, i));
+  },
+
   /**
    * SRFI 151's `bitwise-and`: the bits set in every argument.
    * @param {...(number|bigint)} is - Exact integers.
    * @returns {number|bigint} -1 for none.
    */
-  '%bitwise-and': (...is) => {
+  '%bitwise-and': function (a, b) {
+    const len = arguments.length;
+    if (len === 2) return bitAnd2(a, b);
     let acc = -1;
-    for (let k = 0; k < is.length; k++) {
-      const i = is[k];
-      if (!isSmall(i) || !isSmall(acc)) return onBigInts('bitwise-and', bigAnd, -1, acc, is, k);
+    for (let k = 0; k < len; k++) {
+      const i = arguments[k];
+      if (!isSmall(i) || !isSmall(acc)) return onBigInts('bitwise-and', bigAnd, -1, acc, arguments, k);
       acc = and(acc, i);
     }
     return acc;
@@ -220,11 +295,13 @@ export const bitwisePrimitives = {
    * @param {...(number|bigint)} is - Exact integers.
    * @returns {number|bigint} 0 for none.
    */
-  '%bitwise-ior': (...is) => {
+  '%bitwise-ior': function (a, b) {
+    const len = arguments.length;
+    if (len === 2) return bitIor2(a, b);
     let acc = 0;
-    for (let k = 0; k < is.length; k++) {
-      const i = is[k];
-      if (!isSmall(i) || !isSmall(acc)) return onBigInts('bitwise-ior', bigIor, 0, acc, is, k);
+    for (let k = 0; k < len; k++) {
+      const i = arguments[k];
+      if (!isSmall(i) || !isSmall(acc)) return onBigInts('bitwise-ior', bigIor, 0, acc, arguments, k);
       acc = ior(acc, i);
     }
     return acc;
@@ -235,15 +312,25 @@ export const bitwisePrimitives = {
    * @param {...(number|bigint)} is - Exact integers.
    * @returns {number|bigint} 0 for none.
    */
-  '%bitwise-xor': (...is) => {
+  '%bitwise-xor': function (a, b) {
+    const len = arguments.length;
+    if (len === 2) return bitXor2(a, b);
     let acc = 0;
-    for (let k = 0; k < is.length; k++) {
-      const i = is[k];
-      if (!isSmall(i) || !isSmall(acc)) return onBigInts('bitwise-xor', bigXor, 0, acc, is, k);
+    for (let k = 0; k < len; k++) {
+      const i = arguments[k];
+      if (!isSmall(i) || !isSmall(acc)) return onBigInts('bitwise-xor', bigXor, 0, acc, arguments, k);
       acc = xor(acc, i);
     }
     return acc;
   },
+
+  /**
+   * SRFI 151's `bit-set?`: whether bit `index` of `i` is 1.
+   * @param {number|bigint} index - Non-negative exact integer.
+   * @param {number|bigint} i - Exact integer.
+   * @returns {boolean}
+   */
+  '%bit-set?': bitSet2,
 
   /**
    * SRFI 151's `arithmetic-shift`: shifted left by `count`, or right, rounding

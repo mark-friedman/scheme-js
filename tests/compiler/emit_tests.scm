@@ -1330,4 +1330,17 @@
   (test "N-ary string-append builds a fresh SchemeString via +"
         '("(typeof a === 'string' || a instanceof R.SchemeString) && (typeof b === 'string' || b instanceof R.SchemeString) && (typeof c === 'string' || c instanceof R.SchemeString)"
           "new R.SchemeString((typeof a === 'string' ? a : a.toString()) + (typeof b === 'string' ? b : b.toString()) + (typeof c === 'string' ? c : c.toString()))")
-        (parts 'string-append '(a b c))))
+        (parts 'string-append '(a b c)))
+  (test "SRFI 151 bitwise-and/ior/xor inline 32-bit fast path with runtime fallback"
+        '("((typeof a === 'number' && typeof b === 'number' && (a | 0) === a && (b | 0) === b) ? (a & b) : $h(a, b))"
+          "((typeof a === 'number' && typeof b === 'number' && (a | 0) === a && (b | 0) === b) ? (a | b) : $h(a, b))"
+          "((typeof a === 'number' && typeof b === 'number' && (a | 0) === a && (b | 0) === b) ? (a ^ b) : $h(a, b))")
+        (list (cadr (parts 'bitwise-and '(a b)))
+              (cadr (parts 'bitwise-ior '(a b)))
+              (cadr (parts 'bitwise-xor '(a b)))))
+  (test "SRFI 151 bitwise-not inlines 32-bit ~x"
+        '("typeof x === 'number' && (x | 0) === x" "~x")
+        (parts 'bitwise-not '(x)))
+  (test "SRFI 151 bit-set? inlines 32-bit shift-and-mask with runtime fallback"
+        "((typeof k === 'number' && (k >>> 0) === k && k < 32 && typeof i === 'number' && (i | 0) === i) ? (((i >> k) & 1) !== 0) : $h(k, i))"
+        (cadr (parts 'bit-set? '(k i)))))

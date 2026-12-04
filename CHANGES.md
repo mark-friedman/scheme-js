@@ -18508,3 +18508,59 @@ Language balance (`npm run audit:languages -- HEAD`): Scheme +386/-177; JavaScri
 (`src/compiler/runtime.js` +70/-2, `src/core/primitives/math.js` +45/-0).
 
 ---
+
+# P2.2: SRFI 151 bitwise inlining, direct `%bit-set?`, fixed 2-arg tower slow paths & safe-integer `Rational` fast path (2026-12-04)
+
+Inlined SRFI 151 bitwise operations in compiled code, promoted `bitwise-not` and `bit-set?` to
+zero-allocation native primitives, eliminated rest-array allocations on 2-arg numeric-tower slow
+paths, and gave small `Rational` values unboxed safe-integer fast paths with lazy `BigInt`
+materialization:
+
+- **Built**:
+  - `src/compiler/inline.scm`, `src/compiler/emit.scm`, `src/compiler/runtime.js` (`+2/-0` JS,
+    `src/compiler/runtime.js`): exported `bitAnd`, `bitIor`, `bitXor`, `bitSet` runtime helpers
+    (`$bitAnd`, `$bitIor`, `$bitXor`, `$bitSet`), added `bitwise-expansions` for both public
+    `(srfi 151)` names and `%`-prefixed internal names (`bitwise-and`, `bitwise-ior`,
+    `bitwise-xor`, `bitwise-not`, `arithmetic-shift`, `bit-set?`), and added `negate-js` so unary
+    negation of negative literals (e.g., `arithmetic-shift` with negative shift constants) emits
+    `-(-1)` instead of invalid `--1`.
+  - `src/extras/primitives/bitwise.js` (`+100/-13` JS, whole-value/BigInt primitives),
+    `src/core/primitives/index.js` (`+9/-0` JS, primitive cell registration),
+    `src/extras/scheme/151.sld`, `src/extras/scheme/bitwise.scm`: added `bitAnd2`, `bitIor2`,
+    `bitXor2`, `bitSet2` (zero-allocation 32-bit/53-bit/BigInt bit tests via O(1) right-shift),
+    `%bitwise-not`, and `%bit-set?`; converted `%bitwise-and`/`%bitwise-ior`/`%bitwise-xor` to
+    fixed-parameter 2-arg fast paths; registered SRFI 151 public export cells via
+    `registerPrimitive` without polluting the default global environment. Updated
+    `benchmarks/r7rs/sjscompiler/make.scm` so `main`/`lips` glue pulls `bitwise-not` from the SRFI
+    151 reference implementation.
+  - `src/core/primitives/rational.js` (`+347/-53` JS, numeric value representation),
+    `src/core/interpreter/number_representation.js` (`+62/-18` JS, numeric value representation),
+    `src/core/primitives/math.js` (`+31/-26` JS, numeric primitives): stored small reduced
+    rationals (`|num| < 2^26`, `den < 2^26`) in monomorphic JS number fields (`_n`, `_d`) with
+    lazy `BigInt` getters for `.numerator`/`.denominator`, unboxed `gcdNumber`, and coercion-free
+    integer operands in `add`/`subtract`/`multiply`/`divide`/`compareTo`/`equals`; handled
+    `Rational` directly inside `addReals`/`subReals`/`mulReals`/`lessReals`/`equalReals`/`lessEqualReals`;
+    converted `foldingReals`, `comparingReals`, and `-` to zero-rest-array 2-arg functions.
+  - Added TDD tier tests (`tests/tiers/bitwise_inline_tests.scm`), compiler unit tests
+    (`tests/compiler/emit_tests.scm`), and `run_codegen.js` rational/BigInt `bit-set?` workloads;
+    updated `tests/functional/prebuilt_library_tests.js` runtime-value count (`26 -> 30`).
+- **Timed**:
+  - `run_codegen.js` (`bitwise` & `arithmetic`): `rational + and <` **207.3 -> 49.2 ns** (**4.21x**);
+    `rational and flonum: + and =` **63.6 -> 16.5 ns** (**3.85x**); `bit-set? up to 2^53`
+    **20.8 -> 6.1 ns** (**3.41x**); `bit-set? beyond 2^53` **90.0 -> 29.2 ns** (**3.08x**);
+    `bitwise-ior up to 2^53` **24.5 -> 8.0 ns** (**3.06x**); `bit-set? within 32 bits`
+    **10.0 -> 3.7 ns** (**2.70x** compiled, **2.31x** interpreted); `bitwise-and within 32 bits`
+    **8.9 -> 4.0 ns** (**2.23x**); `bitwise-ior within 32 bits` **6.6 -> 4.0 ns** (**1.65x**);
+    `bitwise-ior beyond 2^53` **52.8 -> 46.2 ns** (**1.14x**).
+  - Paired A-B-B-A `benchmark:task` vs. `e3d7444`: `sjscompiler` **1.024x** (`216.0 -> 211.0 ms`),
+    `maze` **1.024x**, `primes` **1.028x**, `simplex` **1.028x**, zero class regressions;
+    self-host **68.7 ms** (**110.6x**, `2569/2569` agreement).
+
+Node: **11,307 passed, 0 failed, 8 skipped**; browser (`web/tests.html` in headless Chrome):
+**10,720 passed, 0 failed, 43 skipped**.
+Language balance (`npm run audit:languages -- HEAD`): Scheme +109/-27; JavaScript +551/-110
+(`src/compiler/runtime.js` +2/-0, `src/core/interpreter/number_representation.js` +62/-18,
+`src/core/primitives/index.js` +9/-0, `src/core/primitives/math.js` +31/-26,
+`src/core/primitives/rational.js` +347/-53, `src/extras/primitives/bitwise.js` +100/-13).
+
+---

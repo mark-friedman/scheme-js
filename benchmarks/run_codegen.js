@@ -575,21 +575,26 @@ const GROUPS = [
       (define (one x) 1)
       (define (union a b) (if (= (%bitwise-ior a b) 0) 0 1))
       (define (meet a b) (if (= (%bitwise-and a b) -1) 0 1))
-      (define (bit? index i) (if (odd? (%arithmetic-shift i (- index))) 1 0))
+      (define (bit? index i) (if (%bit-set? index i) 1 0))
+      (define (rat-add a b) (if (< (+ a b) 2) 1 0))
       (define key-a 'a)
       (define small 12345)
       (define other 678)
       (define wide 4398046511104)
       (define huge 18446744073709551616)
       (define three 3)
-      (define seven 7)`,
+      (define seven 7)
+      (define r1 1/3)
+      (define r2 1/5)`,
     workloads: [
       ['bitwise-ior within 32 bits', '(union small other)'],
       ['bitwise-and within 32 bits', '(meet small other)'],
       ['bitwise-ior up to 2^53', '(union wide three)'],
       ['bit-set? within 32 bits', '(bit? seven small)'],
       ['bit-set? up to 2^53', '(bit? seven wide)'],
-      ['bitwise-ior beyond 2^53', '(union huge three)']
+      ['bit-set? beyond 2^53', '(bit? seven huge)'],
+      ['bitwise-ior beyond 2^53', '(union huge three)'],
+      ['rational + and <', '(rat-add r1 r2)']
     ]
   },
   {
