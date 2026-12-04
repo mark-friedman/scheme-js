@@ -49,7 +49,7 @@ export { TailCall, Cons, SCHEME_RAW_CALL, SCHEME_PRIMITIVE, UNWIND, reify, Schem
 // What generated code tests a value against, for the inline expansions of the
 // character procedures and the type predicates ("Characters, and what a value
 // is" in inline.scm).
-export { Char } from '../core/primitives/char_class.js';
+export { Char, makeChar } from '../core/primitives/char_class.js';
 // What `real-part`, `imag-part`, `number?`, `real?`, and `eof-object?` test a value against, inline.
 export { Complex, Rational, EOF_OBJECT };
 export { Symbol as SchemeSymbol } from '../core/interpreter/symbol.js';

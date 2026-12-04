@@ -185,6 +185,7 @@ export const tieredSchemeTestFiles = [
     'tests/tiers/nested_procedure_tests.scm',
     'tests/tiers/phase2_inlines_tests.scm',
     'tests/tiers/bitwise_inline_tests.scm',
+    'tests/tiers/phase2_text_ports_tests.scm',
 ];
 
 // Scheme tests of the compiler's own Scheme, run in the environment the

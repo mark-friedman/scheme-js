@@ -14,7 +14,7 @@ import { Cons, toArray } from '../interpreter/cons.js';
 import { Values } from '../interpreter/values.js';
 // From its own module: the reader's starts the library system's seed.
 import { parseNumber } from '../interpreter/reader/number_parser.js';
-import { Char } from './char_class.js';
+import { Char, makeChar } from './char_class.js';
 import { foldString } from './char.js';
 import { SchemeString, stringValue, stringSlice, freshString } from './string_class.js';
 import {
@@ -208,7 +208,7 @@ export const stringPrimitives = {
         if (idx < 0 || idx >= str.length) {
             throw new SchemeRangeError('string-ref', 'index', 0, str.length - 1, k);
         }
-        return new Char(str.codePointAt(idx));
+        return makeChar(str.codePointAt(idx));
     },
 
     /**
@@ -227,7 +227,7 @@ export const stringPrimitives = {
         if (idx < 0 || idx >= str.length) {
             throw new SchemeRangeError('string-set!', 'index', 0, str.length - 1, k);
         }
-        str.replace(idx, char.toString());
+        str.setChar(idx, char.codePoint);
         return undefined;
     },
 
@@ -417,7 +417,7 @@ export const stringPrimitives = {
         // long string's characters would overflow the call stack.
         let result = null;
         for (let i = chars.length - 1; i >= 0; i--) {
-            result = new Cons(new Char(chars[i].codePointAt(0)), result);
+            result = new Cons(makeChar(chars[i].codePointAt(0)), result);
         }
         return result;
     },
@@ -514,6 +514,88 @@ export const stringPrimitives = {
     'string-foldcase': (str) => {
         assertString('string-foldcase', 1, str);
         return freshString(foldString(stringValue(str)));
+    },
+
+    // -------------------------------------------------------------------------
+    // Whole-String Host Search & Split Primitives (for SRFI 152)
+    // -------------------------------------------------------------------------
+
+    /**
+     * Checks whether `s1[start1..end1)` is a prefix of `s2[start2..end2)`
+     * using `String.prototype.startsWith`.
+     * @param {string|SchemeString} s1
+     * @param {string|SchemeString} s2
+     * @param {number} start1
+     * @param {number} end1
+     * @param {number} start2
+     * @param {number} end2
+     * @returns {boolean}
+     */
+    '%string-prefix?': (s1, s2, start1, end1, start2, end2) => {
+        const t1 = stringValue(s1);
+        const t2 = stringValue(s2);
+        const len = end1 - start1;
+        if (len > end2 - start2) return false;
+        const needle = (start1 === 0 && end1 === t1.length) ? t1 : t1.slice(start1, end1);
+        return t2.startsWith(needle, start2);
+    },
+
+    /**
+     * Checks whether `s1[start1..end1)` is a suffix of `s2[start2..end2)`
+     * using `String.prototype.endsWith`.
+     * @param {string|SchemeString} s1
+     * @param {string|SchemeString} s2
+     * @param {number} start1
+     * @param {number} end1
+     * @param {number} start2
+     * @param {number} end2
+     * @returns {boolean}
+     */
+    '%string-suffix?': (s1, s2, start1, end1, start2, end2) => {
+        const t1 = stringValue(s1);
+        const t2 = stringValue(s2);
+        const len = end1 - start1;
+        if (len > end2 - start2) return false;
+        const needle = (start1 === 0 && end1 === t1.length) ? t1 : t1.slice(start1, end1);
+        return t2.endsWith(needle, end2);
+    },
+
+    /**
+     * Finds the first occurrence of `s2[start2..end2)` within `s1[start1..end1)`
+     * using `String.prototype.indexOf`, or returns `false`.
+     * @param {string|SchemeString} s1
+     * @param {string|SchemeString} s2
+     * @param {number} start1
+     * @param {number} end1
+     * @param {number} start2
+     * @param {number} end2
+     * @returns {number|boolean}
+     */
+    '%string-contains': (s1, s2, start1, end1, start2, end2) => {
+        const t1 = stringValue(s1);
+        const t2 = stringValue(s2);
+        const needle = (start2 === 0 && end2 === t2.length) ? t2 : t2.slice(start2, end2);
+        if (needle.length === 0) return start1 <= end1 ? start1 : false;
+        const idx = t1.indexOf(needle, start1);
+        return (idx === -1 || idx + needle.length > end1) ? false : idx;
+    },
+
+    /**
+     * Splits a whole non-empty string on a non-empty delimiter using
+     * `String.prototype.split`, returning a Scheme list of fresh mutable strings.
+     * @param {string|SchemeString} s
+     * @param {string|SchemeString} delimiter
+     * @returns {Cons|null}
+     */
+    '%string-split': (s, delimiter) => {
+        const t = stringValue(s);
+        if (t.length === 0) return null;
+        const parts = t.split(stringValue(delimiter));
+        let list = null;
+        for (let i = parts.length - 1; i >= 0; i--) {
+            list = new Cons(freshString(parts[i]), list);
+        }
+        return list;
     }
 };
 

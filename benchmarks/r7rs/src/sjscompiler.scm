@@ -3239,6 +3239,35 @@
             (lambda (args) (any eqv-by-identity? args))))
     list-expansions
     string-append-expansions
+    (list
+      (list 'string-length 1
+            (lambda (ops)
+              (let ((s (car ops)))
+                (and (not (string-literal? s))
+                     (js "typeof " s " === 'string' || " s " instanceof R.SchemeString"))))
+            (lambda (ops) (js (property-object (car ops)) ".length")))
+      (list 'string-ref 2
+            (lambda (ops)
+              (let ((s (car ops)) (i (cadr ops)))
+                (js (if (string-literal? s)
+                        '()
+                        (js "(typeof " s " === 'string' || " s " instanceof R.SchemeString) && "))
+                    (if (natural-literal? i)
+                        '()
+                        (js "typeof " i " === 'number' && (" i " >>> 0) === " i " && "))
+                    i " < " (property-object s) ".length")))
+            (lambda (ops)
+              (js "R.makeChar(" (property-object (car ops)) ".codePointAt(" (cadr ops) "))")))
+      (list 'string-set! 3
+            (lambda (ops)
+              (let ((s (car ops)) (i (cadr ops)) (c (caddr ops)))
+                (js s " instanceof R.SchemeString && "
+                    (if (natural-literal? i)
+                        '()
+                        (js "typeof " i " === 'number' && (" i " >>> 0) === " i " && "))
+                    i " < " (property-object s) ".length && " c " instanceof R.Char")))
+            (lambda (ops)
+              (js "(" (property-object (car ops)) ".setChar(" (cadr ops) ", " (caddr ops) ".codePoint), undefined)"))))
     bitwise-expansions
     ;; Characters, and what a value is.
     character-expansions))

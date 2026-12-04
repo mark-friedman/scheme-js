@@ -479,24 +479,15 @@
            (error "string-join: an empty list cannot be joined with a strict-infix grammar"))
           ((null? strings) "")
           ((eq? grammar 'prefix)
-           (string-concatenate (append-map-strings (lambda (s) (list delimiter s)) strings)))
+           (let loop ((xs strings) (acc ""))
+             (if (null? xs) acc (loop (cdr xs) (string-append acc delimiter (car xs))))))
           ((eq? grammar 'suffix)
-           (string-concatenate (append-map-strings (lambda (s) (list s delimiter)) strings)))
+           (let loop ((xs strings) (acc ""))
+             (if (null? xs) acc (loop (cdr xs) (string-append acc (car xs) delimiter)))))
           ((memq grammar '(infix strict-infix))
-           (string-concatenate
-             (cons (car strings) (append-map-strings (lambda (s) (list delimiter s)) (cdr strings)))))
+           (let loop ((xs (cdr strings)) (acc (car strings)))
+             (if (null? xs) acc (loop (cdr xs) (string-append acc delimiter (car xs))))))
           (else (error "string-join: unknown grammar" grammar)))))
-
-;; /**
-;;  * Maps a procedure returning a list of strings over a list and appends
-;;  * the results.
-;;  * @param {procedure} f - Takes an element; returns a list.
-;;  * @param {list} l - The list.
-;;  * @returns {list} The results, appended.
-;;  */
-(define (append-map-strings f l)
-  (let loop ((l l) (acc '()))
-    (if (null? l) (reverse acc) (loop (cdr l) (append (reverse (f (car l))) acc)))))
 
 ;; bitwise-not bitwise-and bitwise-ior arithmetic-shift bit-set?:
 ;; SRFI 151's reference implementation, copied in by the harness from the

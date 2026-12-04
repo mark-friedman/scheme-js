@@ -37,6 +37,9 @@ export class StringInputPort extends Port {
     /** @returns {boolean} Whether there's more to read. */
     hasMore() { return this._pos < this._string.length; }
 
+    /** @returns {boolean} Whether `_string` holds the complete port contents. */
+    get isFullyBuffered() { return true; }
+
     /**
      * Reads the next character.
      * @returns {string|object} The character, as a string of its one or two

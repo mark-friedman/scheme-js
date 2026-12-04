@@ -64,3 +64,21 @@ export class Char {
         return other instanceof Char && this.codePoint === other.codePoint;
     }
 }
+
+// Pre-populate the 128 ASCII characters once at load so `makeChar` returns an
+// existing object directly without constructing and discarding a `new Char`.
+for (let cp = 0; cp < 128; cp++) {
+    new Char(cp);
+}
+
+/**
+ * Returns the interned `Char` for `codePoint` without allocating on cache hits.
+ * @param {number} codePoint - Unicode code point (`0..0x10FFFF`).
+ * @returns {Char}
+ */
+export function makeChar(codePoint) {
+    if (codePoint >= 0 && codePoint < 128) return ASCII_CHARS[codePoint];
+    const made = OTHER_CHARS.get(codePoint);
+    if (made !== undefined) return made;
+    return new Char(codePoint);
+}

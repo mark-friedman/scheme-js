@@ -1343,4 +1343,15 @@
         (parts 'bitwise-not '(x)))
   (test "SRFI 151 bit-set? inlines 32-bit shift-and-mask with runtime fallback"
         "((typeof k === 'number' && (k >>> 0) === k && k < 32 && typeof i === 'number' && (i | 0) === i) ? (((i >> k) & 1) !== 0) : $h(k, i))"
-        (cadr (parts 'bit-set? '(k i)))))
+        (cadr (parts 'bit-set? '(k i))))
+  (test "string-length inlines string or SchemeString .length"
+        '("typeof s === 'string' || s instanceof R.SchemeString" "s.length")
+        (parts 'string-length '(s)))
+  (test "string-ref inlines bounds check and R.makeChar(s.codePointAt(i))"
+        '("(typeof s === 'string' || s instanceof R.SchemeString) && typeof i === 'number' && (i >>> 0) === i && i < s.length"
+          "R.makeChar(s.codePointAt(i))")
+        (parts 'string-ref '(s i)))
+  (test "string-set! checks SchemeString mutability, bounds, and Char"
+        '("s instanceof R.SchemeString && typeof i === 'number' && (i >>> 0) === i && i < s.length && c instanceof R.Char"
+          "(s.setChar(i, c.codePoint), undefined)")
+        (parts 'string-set! '(s i c))))

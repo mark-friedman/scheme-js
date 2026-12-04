@@ -11,7 +11,7 @@ import {
     assertArity,
     isChar
 } from '../interpreter/type_check.js';
-import { Char } from './char_class.js';
+import { Char, makeChar } from './char_class.js';
 import { SchemeRangeError } from '../interpreter/errors.js';
 
 // =============================================================================
@@ -348,7 +348,7 @@ export const charPrimitives = {
         if (code < 0 || code > 0x10FFFF) {
             throw new SchemeRangeError('integer->char', 'code point', 0, 0x10FFFF, n);
         }
-        return new Char(code);
+        return makeChar(code);
     },
 
     // -------------------------------------------------------------------------
@@ -362,7 +362,7 @@ export const charPrimitives = {
      */
     'char-upcase': (char) => {
         assertChar('char-upcase', 1, char);
-        return new Char(simpleUpcase(char.valueOf()));
+        return makeChar(simpleUpcase(char.valueOf()));
     },
 
     /**
@@ -372,7 +372,7 @@ export const charPrimitives = {
      */
     'char-downcase': (char) => {
         assertChar('char-downcase', 1, char);
-        return new Char(simpleDowncase(char.valueOf()));
+        return makeChar(simpleDowncase(char.valueOf()));
     },
 
     /**
@@ -383,7 +383,7 @@ export const charPrimitives = {
      */
     'char-foldcase': (char) => {
         assertChar('char-foldcase', 1, char);
-        return new Char(foldCodePoint(char.valueOf()));
+        return makeChar(foldCodePoint(char.valueOf()));
     },
 
     // -------------------------------------------------------------------------

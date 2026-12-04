@@ -14,7 +14,10 @@
 
 (define-library (srfi 152)
   (import (scheme base)
-          (scheme char))
+          (scheme char)
+          (scheme case-lambda)
+          (only (scheme primitives)
+                %string-prefix? %string-suffix? %string-contains %string-split))
   (export
     ;; Predicates
     string? string-null? string-every string-any

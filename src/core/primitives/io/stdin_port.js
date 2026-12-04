@@ -65,6 +65,9 @@ export class StandardInputPort extends StringInputPort {
         this._isFile = null;
     }
 
+    /** @returns {boolean} Streaming stdin does not hold the complete input up front. */
+    get isFullyBuffered() { return false; }
+
     /**
      * Reads more input into the string until it answers a test, or the input
      * ends.

@@ -122,10 +122,17 @@
                 #f '()))
 
 ;; /**
-;;  * A reader of a port.
+;;  * A reader of a port. Buffered input ports (`StringInputPort` and
+;;  * `FileInputPort`) expose their backing string and cursor so reading uses the
+;;  * bulk `%string-skip-any`/`%string-find-any` scanners directly; unbuffered
+;;  * ports fall back to per-character `peek-char`/`read-char`.
 ;;  */
 (define (make-port-reader port fold-case? dot-notation?)
-  (%make-reader #f 0 0 #f 0 #f fold-case? dot-notation? '() port '()))
+  (let ((buf (%port-buffer-string port)))
+    (if buf
+        (%make-reader buf (string-length buf) (%port-buffer-pos port) #f 0 #f
+                      fold-case? dot-notation? '() #f '())
+        (%make-reader #f 0 0 #f 0 #f fold-case? dot-notation? '() port '()))))
 
 ;; /**
 ;;  * The character where the reader is, or #f at the end of the text.
@@ -217,9 +224,9 @@
 ;;  * @returns {pair} (line . column)
 ;;  */
 (define (line-and-column r position)
-  (if (reader-port r)
-      (cons #f #f)
-      (text-line-and-column r position)))
+  (if (reader-line-starts r)
+      (text-line-and-column r position)
+      (cons #f #f)))
 
 ;; /**
 ;;  * The line and column of a place in a reader's text.
@@ -249,7 +256,7 @@
 ;;  * port.
 ;;  */
 (define (span-from r from)
-  (and (not (reader-port r))
+  (and (reader-line-starts r)
        (let ((to (line-and-column r (reader-position r))))
          (js-obj "filename" (reader-filename r)
                  "line" (inexact (car from))
@@ -372,7 +379,7 @@
 ;;  * no such syntax, and its directives begin with neither.
 ;;  */
 (define (skip-script-header! r)
-  (if (and (not (reader-port r)) (or (looking-at? r "#!/") (looking-at? r "#! ")))
+  (if (and (reader-line-starts r) (or (looking-at? r "#!/") (looking-at? r "#! ")))
       (set-reader-position! r (%string-find-any (reader-text r) line-endings (reader-position r)))))
 
 ;; ---------------------------------------------------------------------------
@@ -949,6 +956,8 @@
          (dot-notation (js-ref port "schemeReaderDotNotation"))
          (r (make-port-reader port (eq? fold-case #t) (eq? dot-notation #t)))
          (item (read-item r)))
+    (if (not (reader-port r))
+        (%port-buffer-set-pos! port (reader-position r)))
     (js-set! port "schemeReaderFoldCase" (reader-fold-case? r))
     (js-set! port "schemeReaderDotNotation" (reader-dot-notation? r))
     (cond ((eq? item end-of-input) (eof-object))

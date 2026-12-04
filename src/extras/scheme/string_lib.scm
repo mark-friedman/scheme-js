@@ -357,9 +357,15 @@
 ;;  * @param {...integer} range - start1 end1 start2 end2, all optional.
 ;;  * @returns {boolean}
 ;;  */
-(define (string-prefix? s1 s2 . range)
-  (let ((r (two-ranges "string-prefix?" s1 s2 range)))
-    (= (apply string-prefix-length s1 s2 r) (- (cadr r) (car r)))))
+(define string-prefix?
+  (case-lambda
+    ((s1 s2)
+     (unless (string? s1) (error "string-prefix?: expected a string" s1))
+     (unless (string? s2) (error "string-prefix?: expected a string" s2))
+     (%string-prefix? s1 s2 0 (string-length s1) 0 (string-length s2)))
+    ((s1 s2 . range)
+     (let ((r (two-ranges "string-prefix?" s1 s2 range)))
+       (%string-prefix? s1 s2 (car r) (cadr r) (caddr r) (cadddr r))))))
 
 ;; /**
 ;;  * Whether a range of s1 is a suffix of a range of s2.
@@ -368,9 +374,15 @@
 ;;  * @param {...integer} range - start1 end1 start2 end2, all optional.
 ;;  * @returns {boolean}
 ;;  */
-(define (string-suffix? s1 s2 . range)
-  (let ((r (two-ranges "string-suffix?" s1 s2 range)))
-    (= (apply string-suffix-length s1 s2 r) (- (cadr r) (car r)))))
+(define string-suffix?
+  (case-lambda
+    ((s1 s2)
+     (unless (string? s1) (error "string-suffix?: expected a string" s1))
+     (unless (string? s2) (error "string-suffix?: expected a string" s2))
+     (%string-suffix? s1 s2 0 (string-length s1) 0 (string-length s2)))
+    ((s1 s2 . range)
+     (let ((r (two-ranges "string-suffix?" s1 s2 range)))
+       (%string-suffix? s1 s2 (car r) (cadr r) (caddr r) (cadddr r))))))
 
 ;; ---------------------------------------------------------------------------
 ;; Searching
@@ -432,14 +444,15 @@
 ;;  * @param {...integer} range - start1 end1 start2 end2, all optional.
 ;;  * @returns {integer|boolean} The index, or #f.
 ;;  */
-(define (string-contains s1 s2 . range)
-  (let* ((r (two-ranges "string-contains" s1 s2 range))
-         (start1 (car r)) (end1 (cadr r)) (start2 (caddr r)) (end2 (cadddr r))
-         (last (- end1 (- end2 start2))))
-    (let loop ((i start1))
-      (cond ((> i last) #f)
-            ((occurs-at? s1 i s2 start2 end2) i)
-            (else (loop (+ i 1)))))))
+(define string-contains
+  (case-lambda
+    ((s1 s2)
+     (unless (string? s1) (error "string-contains: expected a string" s1))
+     (unless (string? s2) (error "string-contains: expected a string" s2))
+     (%string-contains s1 s2 0 (string-length s1) 0 (string-length s2)))
+    ((s1 s2 . range)
+     (let ((r (two-ranges "string-contains" s1 s2 range)))
+       (%string-contains s1 s2 (car r) (cadr r) (caddr r) (cadddr r))))))
 
 ;; /**
 ;;  * The index in s1 at which a range of s2 last occurs within a range of s1.
@@ -500,24 +513,15 @@
            (error "string-join: an empty list cannot be joined with a strict-infix grammar"))
           ((null? strings) "")
           ((eq? grammar 'prefix)
-           (string-concatenate (append-map-strings (lambda (s) (list delimiter s)) strings)))
+           (let loop ((xs strings) (acc ""))
+             (if (null? xs) acc (loop (cdr xs) (string-append acc delimiter (car xs))))))
           ((eq? grammar 'suffix)
-           (string-concatenate (append-map-strings (lambda (s) (list s delimiter)) strings)))
+           (let loop ((xs strings) (acc ""))
+             (if (null? xs) acc (loop (cdr xs) (string-append acc (car xs) delimiter)))))
           ((memq grammar '(infix strict-infix))
-           (string-concatenate
-             (cons (car strings) (append-map-strings (lambda (s) (list delimiter s)) (cdr strings)))))
+           (let loop ((xs (cdr strings)) (acc (car strings)))
+             (if (null? xs) acc (loop (cdr xs) (string-append acc delimiter (car xs))))))
           (else (error "string-join: unknown grammar" grammar)))))
-
-;; /**
-;;  * Maps a procedure returning a list of strings over a list and appends
-;;  * the results.
-;;  * @param {procedure} f - Takes an element; returns a list.
-;;  * @param {list} l - The list.
-;;  * @returns {list} The results, appended.
-;;  */
-(define (append-map-strings f l)
-  (let loop ((l l) (acc '()))
-    (if (null? l) (reverse acc) (loop (cdr l) (append (reverse (f (car l))) acc)))))
 
 ;; ---------------------------------------------------------------------------
 ;; Fold and map
@@ -628,27 +632,35 @@
 ;;  * @param {integer} [end] - Where it ends.
 ;;  * @returns {list} The fields.
 ;;  */
-(define (string-split s delimiter . options)
-  (let* ((grammar (if (pair? options) (car options) 'infix))
-         (rest (if (pair? options) (cdr options) '()))
-         (limit (if (pair? rest) (car rest) #f))
-         (r (string-range "string-split" s (if (pair? rest) (cdr rest) '())))
-         (start (car r)) (end (cdr r))
-         (d (string-length delimiter)))
-    (if (= d 0) (error "string-split: the delimiter cannot be empty"))
-    (if (not (memq grammar '(infix strict-infix prefix suffix)))
-        (error "string-split: unknown grammar" grammar))
-    (if (= start end)
-        (if (eq? grammar 'strict-infix)
-            (error "string-split: an empty string cannot be split with a strict-infix grammar")
-            '())
-        (let* ((start (if (and (eq? grammar 'prefix) (string-prefix? delimiter s 0 d start end))
-                          (+ start d) start))
-               (end (if (and (eq? grammar 'suffix) (string-suffix? delimiter s 0 d start end))
-                        (- end d) end)))
-          (let loop ((from start) (splits 0) (fields '()))
-            (let ((at (and (or (not limit) (< splits limit))
-                           (string-contains s delimiter from end))))
-              (if at
-                  (loop (+ at d) (+ splits 1) (cons (substring s from at) fields))
-                  (reverse (cons (substring s from end) fields)))))))))
+(define string-split
+  (case-lambda
+    ((s delimiter)
+     (unless (string? s) (error "string-split: expected a string" s))
+     (unless (string? delimiter) (error "string-split: expected a string" delimiter))
+     (when (= (string-length delimiter) 0)
+       (error "string-split: the delimiter cannot be empty"))
+     (%string-split s delimiter))
+    ((s delimiter . options)
+     (let* ((grammar (car options))
+            (rest (cdr options))
+            (limit (if (pair? rest) (car rest) #f))
+            (r (string-range "string-split" s (if (pair? rest) (cdr rest) '())))
+            (start (car r)) (end (cdr r))
+            (d (string-length delimiter)))
+       (if (= d 0) (error "string-split: the delimiter cannot be empty"))
+       (if (not (memq grammar '(infix strict-infix prefix suffix)))
+           (error "string-split: unknown grammar" grammar))
+       (if (= start end)
+           (if (eq? grammar 'strict-infix)
+               (error "string-split: an empty string cannot be split with a strict-infix grammar")
+               '())
+           (let* ((start (if (and (eq? grammar 'prefix) (%string-prefix? delimiter s 0 d start end))
+                             (+ start d) start))
+                  (end (if (and (eq? grammar 'suffix) (%string-suffix? delimiter s 0 d start end))
+                           (- end d) end)))
+             (let loop ((from start) (splits 0) (fields '()))
+               (let ((at (and (or (not limit) (< splits limit))
+                              (%string-contains s delimiter from end 0 d))))
+                 (if at
+                     (loop (+ at d) (+ splits 1) (cons (substring s from at) fields))
+                     (reverse (cons (substring s from end) fields)))))))))))

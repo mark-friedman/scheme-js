@@ -11,7 +11,7 @@ import {
 import { ConsoleOutputPort } from './console_port.js';
 import { standardInputPort } from './stdin_port.js';
 import { standardOutputPort, standardErrorPort } from './stdout_port.js';
-import { Char } from '../char_class.js';
+import { Char, makeChar } from '../char_class.js';
 import { isString, stringValue, freshString } from '../string_class.js';
 
 /**
@@ -45,7 +45,7 @@ function freshRead(result) {
  * @returns {Char|object} The result.
  */
 function charRead(result) {
-    return typeof result === 'string' ? new Char(result.codePointAt(0)) : result;
+    return typeof result === 'string' ? makeChar(result.codePointAt(0)) : result;
 }
 
 // ============================================================================
@@ -343,6 +343,41 @@ export const portPrimitives = {
     '%flush-output-port': (port) => {
         if (!isOutputPort(port)) throw new Error('flush-output-port: expected output port');
         if (port.flush) port.flush();
+        return undefined;
+    },
+
+    // --------------------------------------------------------------------------
+    // Buffered Input Port Window (for bulk scanning in reader.scm)
+    // --------------------------------------------------------------------------
+
+    /**
+     * Returns the backing string of an open `StringInputPort` (including
+     * `FileInputPort`), or `#f` for unbuffered or closed ports.
+     * @param {*} port
+     * @returns {string|boolean}
+     */
+    '%port-buffer-string': (port) => {
+        return port instanceof StringInputPort && port.isFullyBuffered && port.isOpen ? port._string : false;
+    },
+
+    /**
+     * Returns the current code-unit cursor of a buffered `StringInputPort`.
+     * @param {StringInputPort} port
+     * @returns {number}
+     */
+    '%port-buffer-pos': (port) => {
+        return port._pos;
+    },
+
+    /**
+     * Updates the code-unit cursor of a buffered `StringInputPort` after a
+     * bulk read finishes.
+     * @param {StringInputPort} port
+     * @param {number} pos
+     * @returns {undefined}
+     */
+    '%port-buffer-set-pos!': (port, pos) => {
+        port._pos = pos;
         return undefined;
     },
 

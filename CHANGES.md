@@ -18564,3 +18564,56 @@ Language balance (`npm run audit:languages -- HEAD`): Scheme +109/-27; JavaScrip
 `src/core/primitives/rational.js` +347/-53, `src/extras/primitives/bitwise.js` +100/-13).
 
 ---
+
+# P2.3: Buffered port bulk scanning in `reader.scm`, `makeChar` factory, `Uint16Array` `SchemeString`, string inlines & SRFI 152 host fast paths (2026-12-04)
+
+Removed per-character reading overhead on buffered input ports, eliminated wasted `new Char`
+allocations and per-unit string arrays on mutable BMP strings, inlined `string-length`/
+`string-ref`/`string-set!`, and backed SRFI 152's hottest string searches and splits with native
+host string primitives:
+
+- **Built**:
+  - `src/core/primitives/io/string_port.js` (`+3/-0` JS, I/O port representation),
+    `src/core/primitives/io/stdin_port.js` (`+3/-0` JS, I/O port representation),
+    `src/core/primitives/io/port_primitives.js` (`+37/-2` JS, host I/O primitives),
+    `src/core/scheme/reader.scm`: added `isFullyBuffered` (`true` on `StringInputPort` /
+    `FileInputPort`, `false` on streaming `StandardInputPort`) and `%port-buffer-string`,
+    `%port-buffer-pos`, `%port-buffer-set-pos!`; updated `make-port-reader` and `read-from-port`
+    to scan buffered ports directly via `%string-skip-any`/`%string-find-any` without computing
+    line-starts or source spans, syncing `port._pos` back on return.
+  - `src/core/primitives/char_class.js` (`+18/-0` JS, character value representation),
+    `src/core/primitives/char.js` (`+5/-5` JS, character primitives),
+    `src/compiler/runtime.js` (`+1/-1` JS, `src/compiler/runtime.js`): pre-populated
+    `ASCII_CHARS[0..127]` at load and exported `makeChar(codePoint)` so ASCII and cached Unicode
+    lookups never construct and discard a `new Char`.
+  - `src/core/primitives/string_class.js` (`+130/-17` JS, string value representation),
+    `src/core/primitives/string.js` (`+86/-4` JS, whole-string primitives),
+    `src/compiler/inline.scm`: backed mutated BMP `SchemeString`s with a `Uint16Array` (`this.codes`,
+    promoting to `this.units` only on astral length-changing splices), added `setChar(index, cp)`
+    and `codesToString` (direct loop for slices <= 32 units, chunked `String.fromCharCode.apply`
+    above), and inlined `string-length`, `string-ref` (via `R.makeChar`), and `string-set!` (via
+    `.setChar`) in `inline.scm`.
+  - `src/extras/scheme/152.sld` & `src/extras/scheme/string_lib.scm`: backed `string-prefix?`,
+    `string-suffix?`, `string-contains`, and 2-arg `string-split` with whole-string host
+    primitives (`%string-prefix?`, `%string-suffix?`, `%string-contains`, `%string-split` via
+    `startsWith`/`endsWith`/`indexOf`/`split`) using `case-lambda` fast paths, and rewrote
+    `string-join` in portable `(scheme base)` with a zero-consing accumulator loop.
+  - Added TDD tier tests (`tests/tiers/phase2_text_ports_tests.scm`) and compiler inline unit
+    tests (`tests/compiler/emit_tests.scm`).
+- **Timed**:
+  - Paired A-B-B-A `benchmark:task` vs. `fa04373`: `string` class **1.300x** (`read1` **2.232x**
+    `5.52 -> 2.48 ms`, `parsing` **1.33x** `6.15 -> 4.62 ms`), `sjscompiler` **1.261x**
+    (`256.0 -> 203.0 ms`, `list` class **1.129x**), `compiler` 1.010x, `bv2string` 1.003x.
+  - `modern-scheme`: `hash-text` **29.9 -> 4.9 ms** (**6.10x** faster; tier vs. interp jumped
+    **2.33x -> 9.94x**, class speedup **7.36x -> 9.48x**); self-host **68.6 ms** (**110.91x**,
+    `2569/2569` agreement); `compiled_compiler.js` shrank `5,577 -> 5,561 KB`.
+
+Node: **11,344 passed, 0 failed, 8 skipped**; browser (`web/tests.html` in headless Chrome):
+**10,757 passed, 0 failed, 43 skipped**.
+Language balance (`npm run audit:languages -- HEAD`): Scheme +114/-61; JavaScript +283/-29
+(`src/compiler/runtime.js` +1/-1, `src/core/primitives/char.js` +5/-5,
+`src/core/primitives/char_class.js` +18/-0, `src/core/primitives/io/port_primitives.js` +37/-2,
+`src/core/primitives/io/stdin_port.js` +3/-0, `src/core/primitives/io/string_port.js` +3/-0,
+`src/core/primitives/string.js` +86/-4, `src/core/primitives/string_class.js` +130/-17).
+
+---
