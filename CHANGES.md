@@ -18663,3 +18663,33 @@ Node: **11,366 passed, 0 failed, 8 skipped**; browser (`web/tests.html` in headl
 Language balance (`npm run audit:languages -- HEAD`): Scheme +461/-48; **JavaScript +0/-0**.
 
 ---
+
+# Phase 2 Checkpoint & `mbrotZ` complex dispatch order fix (2026-12-04)
+
+The full 46-program Phase 2 checkpoint comparison against the Phase 1 checkpoint (`203f84d`) caught
+a `0.73x` regression on `mbrotZ` (`9.88 -> 13.52 ms`), which bisected to `P2.2`: `otherwise()` in
+`src/compiler/runtime.js` was calling `addReals`/`mulReals` (now carrying `Rational` fast-path
+checks) ahead of `addComplex`/`mulComplex`. Checking `slow.complex` before `slow.op` in
+`src/compiler/runtime.js` (`+2/-2` JS) turned `mbrotZ` into a **1.09x** win over Phase 1
+(`9.88 -> 9.04 ms`) with zero impact on `rational + and <` (`50.3 ns`).
+
+- **Phase 2 cumulative checkpoint (all 46 canonical R7RS programs + `modern-scheme` + `host-js` +
+  `self-host` vs. Phase 1 checkpoint `203f84d`):**
+  - `string` class: **1.434x** (`read1` **2.16x**, `parsing` **1.58x**, `slatex` **1.19x**, `string` **1.05x**)
+  - `vector` class: **1.121x** (`bv2string` **1.40x**, `array1` **1.04x**)
+  - `continuation` class: **1.106x** (`dynamic` **1.36x**)
+  - `flonum` class: **~1.09x** after `mbrotZ` fix (`simplex` **1.18x**, `mbrot` **1.10x**, `mbrotZ` **1.09x**, `pnpoly` **1.08x**)
+  - `list` class: **1.090x** (`destruc` **1.69x**, `browse` **1.41x**, `nboyer` **1.15x**, `sboyer` **1.11x**, `earley` **1.11x**, `lattice` **1.07x**)
+  - `bignum` class: **1.025x** (`chudnovsky` **1.05x**)
+  - `call` class: **1.011x** (`deriv` **1.10x**)
+  - `fixnum` class: `0.991x` (neutral)
+  - `modern-scheme`: **6.50x -> 9.41x** (`hash-text` **6.0x** `29.9 -> 5.0 ms`, `values-pipeline` `89.0 -> 64.0 ms`, `modular-adt` `39.3 -> 37.1 ms`)
+  - `host-js`: **4.72x** tier gain (`event-loop` `23.80 ms` / `29.2x` vs. `plain-js`, `dom-scene` `95.72 ms`)
+  - `self-host`: **69.4 ms** (**110.17x**, `2578/2578` agreement)
+
+Node: **11,366 passed, 0 failed, 8 skipped**; browser (`web/tests.html` in headless Chrome):
+**10,779 passed, 0 failed, 43 skipped**.
+Language balance (`npm run audit:languages -- HEAD`): Scheme +0/-0; JavaScript +2/-2
+(`src/compiler/runtime.js` +2/-2).
+
+---

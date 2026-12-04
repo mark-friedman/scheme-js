@@ -356,12 +356,12 @@ export function roundDouble(x) {
  * @returns {*}
  */
 function otherwise(slow, a, b) {
-  const r = slow.op(a, b);
-  if (r !== undefined) return r;
   if (slow.complex !== null) {
     const z = slow.complex(a, b);
     if (z !== undefined) return z;
   }
+  const r = slow.op(a, b);
+  if (r !== undefined) return r;
   return (slow.primitive ?? (slow.primitive = primitiveCell(slow.name).primitive))(a, b);
 }
 
