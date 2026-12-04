@@ -17,11 +17,11 @@ import { Environment } from './environment.js';
 import { globalContext } from './context.js';
 import { GlobalRef, GLOBAL_SCOPE_ID, globalScopeRegistry } from './syntax_object.js';
 import { SchemeApplicationError, SchemeArityError, SchemeError } from './errors.js';
-import { UNWIND, finishUnwind, nativeFrameStack, openCompiledSegment, suspendFlush, restoreFlush, noteResume } from './unwind.js';
+import { UNWIND, finishUnwind, nativeFrameStack, openCompiledSegment, suspendFlush, restoreFlush, noteResume, windList, commonWinds } from './unwind.js';
 
 // Import AST nodes needed by frames (Literal, TailApp, RestoreContinuation)
 // Note: This creates a dependency on ast_nodes, but it's a one-way dependency
-import { LiteralNode, VariableNode, LibraryVariableNode, TailAppNode, RestoreContinuation, RaiseNode } from './ast_nodes.js';
+import { LiteralNode, VariableNode, LibraryVariableNode, TailAppNode, RestoreContinuation, RaiseNode, takeCompiledRaise } from './ast_nodes.js';
 
 // =============================================================================
 // Helper Functions
@@ -433,6 +433,23 @@ function invokeContinuationFrom(func, args, env, registers, interpreter) {
         actions.push(new TailAppNode(new LiteralNode(frame.before), []));
     }
 
+    const fromWinds = windList.v;
+    const targetWinds = func.winds ?? null;
+    if (fromWinds !== targetWinds) {
+        const common = commonWinds(fromWinds, targetWinds);
+        for (let w = fromWinds; w !== common; w = w.cdr) {
+            actions.push(new SetWindsNode(w.cdr));
+            actions.push(new TailAppNode(new LiteralNode(w.car.cdr), []));
+        }
+        const entered = [];
+        for (let w = targetWinds; w !== common; w = w.cdr) entered.push(w);
+        for (let i = entered.length - 1; i >= 0; i--) {
+            actions.push(new SetWindsNode(entered[i].cdr));
+            actions.push(new TailAppNode(new LiteralNode(entered[i].car.car), []));
+            actions.push(new SetWindsNode(entered[i]));
+        }
+    }
+
     if (withinRun) {
         if (actions.length === 0) {
             registers[FSTACK] = [...targetStack];
@@ -477,6 +494,24 @@ function invokeContinuationFrom(func, args, env, registers, interpreter) {
     }
 
     return true;
+}
+
+/**
+ * Restores `windList.v` between wind thunk steps during continuation invocation.
+ */
+class SetWindsNode extends Executable {
+    /**
+     * @param {Cons|null} winds - The winds list to set in force.
+     */
+    constructor(winds) {
+        super();
+        this.winds = winds;
+    }
+
+    step() {
+        windList.v = this.winds;
+        return false;
+    }
 }
 
 /**
@@ -1105,19 +1140,42 @@ export class MovedFrames extends Executable {
 }
 
 /**
- * Puts compiled frames moved to the heap onto the frame stack, as a
- * `MovedFrames` linked to an earlier one on top if there is one.
+ * Links one contiguous sequence of `CompiledFrame`s onto a `MovedFrames` frame,
+ * extending an earlier `MovedFrames` on top of the stack if present.
  * @param {Array} fstack - The frame stack.
- * @param {Array<CompiledFrame>} frames - The frames, outermost first.
+ * @param {Array<CompiledFrame>} frames - Outermost-first compiled frames.
  * @returns {void}
  */
-function pushMovedFrames(fstack, frames) {
-    if (frames.length === 0) return;
+function pushCompiledRun(fstack, frames) {
     const top = fstack[fstack.length - 1];
     if (top instanceof MovedFrames) {
         fstack[fstack.length - 1] = new MovedFrames(frames, frames.length - 1, top);
     } else {
         fstack.push(new MovedFrames(frames, frames.length - 1, null));
+    }
+}
+
+/**
+ * Puts frames moved to the heap onto the frame stack: contiguous runs of
+ * `CompiledFrame`s are packed into `MovedFrames`, while interpreter frames
+ * (such as `ExceptionHandlerFrame` or `WindFrame` from unwound nested runs)
+ * stay directly on `fstack` so stack searches still see them.
+ * @param {Array} fstack - The frame stack.
+ * @param {Array<Executable>} frames - The frames, outermost first.
+ * @returns {void}
+ */
+function pushMovedFrames(fstack, frames) {
+    if (frames.length === 0) return;
+    let start = 0;
+    for (let i = 0; i < frames.length; i++) {
+        if (!(frames[i] instanceof CompiledFrame)) {
+            if (i > start) pushCompiledRun(fstack, frames.slice(start, i));
+            fstack.push(frames[i]);
+            start = i + 1;
+        }
+    }
+    if (start < frames.length) {
+        pushCompiledRun(fstack, start === 0 ? frames : frames.slice(start));
     }
 }
 
@@ -1146,6 +1204,11 @@ const CAPTURE_HOOKS = {
     takeTailCall: (result, registers) => takeTailCall(result, registers),
     nativeContinuation: createNativeContinuation,
     isTailCall: (x) => x instanceof TailCall,
+    raisedValue: (e) => {
+        const r = takeCompiledRaise(e);
+        if (r !== null) return r.exception;
+        return e instanceof SchemeError ? e : new SchemeError(e.message, [], e.name);
+    },
     // A run's stack is its parent's, then the sentinel it started on, then its
     // own frames; the parent's are there already, where the unwind ends.
     segmentOf: (fstack) => {

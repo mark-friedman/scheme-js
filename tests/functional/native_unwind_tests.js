@@ -98,11 +98,11 @@ export async function runNativeUnwindTests(logger) {
   assert(logger, 'invoked after its driver has returned, the interpreter way, giving the same answer',
     [after.value, after.jumps], ['(10 11 12 15)', 0]);
 
-  // `between` is interpreted: it names `dynamic-wind`, which the compiler
+  // `between` is interpreted: it names `eval`, which the compiler
   // declines, so its frames are the interpreter's.
   const mixed = program(`
     (define (capture-here) (call/cc (lambda (k) (k 7))))
-    (define (between f) (dynamic-wind (lambda () #f) f (lambda () #f)))
+    (define (between f) (if #f (eval #f) (f)))
     (define (outer) (+ 1 (between capture-here)))`);
   const handed = mixed.run('(outer)');
   assert(logger, 'a capture beneath interpreter frames is handed to the interpreter',

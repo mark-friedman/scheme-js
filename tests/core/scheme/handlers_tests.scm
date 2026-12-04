@@ -33,13 +33,14 @@
   (test "the thunk's values are with-exception-handler's" '(1 2)
         (call-with-values (lambda () (h:with-exception-handler (lambda (c) c) (lambda () (values 1 2))))
           list))
-  (let ((before (%handlers)))
-    (test "a handler is in force within its extent, before those outside it" #t
+  (test "a handler is in force within its extent, before those outside it" #t
+        (let ((before (%handlers)))
           (h:with-exception-handler (lambda (c) c)
-            (lambda () (and (pair? (%handlers)) (eq? (cdr (%handlers)) before)))))
-    (test "and the handlers outside it after it" #t
-          (begin (h:with-exception-handler (lambda (c) c) (lambda () 'done))
-                 (eq? (%handlers) before))))
+            (lambda () (and (pair? (%handlers)) (eq? (cdr (%handlers)) before))))))
+  (test "and the handlers outside it after it" #t
+        (let ((before (%handlers)))
+          (h:with-exception-handler (lambda (c) c) (lambda () 'done))
+          (eq? (%handlers) before)))
   (let ((log '()))
     (define (note x) (set! log (cons x log)))
     (test "a continuable raise leaves no extent" '(6 (in (handler x) out))
@@ -63,8 +64,8 @@
                                                (lambda () (h:raise 'x))
                                                (lambda () (note 'out))))))))
             (list message (reverse log) (eq? (%handlers) before)))))
-  (test "a raise with no handler of these goes on as a raise nobody handles" "Unhandled exception: nobody"
-        (guard (e ((error-object? e) (error-object-message e))) (h:raise 'nobody)))
+  (test "a raise reaches an enclosing guard handler directly" 'nobody
+        (guard (e (#t e)) (h:raise 'nobody)))
   (test "an error object is raised as itself" #t
         (let ((object (guard (e (#t e)) (error "made" 1))))
           (eq? object (guard (e (#t e)) (h:raise object)))))

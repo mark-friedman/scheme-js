@@ -21,7 +21,7 @@
 
 import { systemLibrary } from '../core/interpreter/library_seed.js';
 import { callSchemeProcedure, callWithSchemeValues, settleTailCalls, SCHEME_PRIMITIVE } from '../core/interpreter/values.js';
-import { suspendFlush, restoreFlush } from '../core/interpreter/unwind.js';
+import { suspendFlush, restoreFlush, handlerList } from '../core/interpreter/unwind.js';
 import { Cons } from '../core/interpreter/cons.js';
 import { ENV } from '../core/interpreter/stepables_base.js';
 import { globalMacroRegistry } from '../core/interpreter/macro_registry.js';
@@ -237,7 +237,7 @@ export class SchemeDebugRuntime {
      */
     shouldBreakOnException(exception, fstack) {
         if (!this.enabled) return false;
-        const caught = Array.isArray(fstack) && handlerInForce(fstack) !== -1;
+        const caught = handlerList.v !== null || (Array.isArray(fstack) && handlerInForce(fstack) !== -1);
         return debuggerCall('breaks-on-exception?', this.scheme, caught);
     }
 

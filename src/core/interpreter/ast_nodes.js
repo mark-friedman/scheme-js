@@ -14,7 +14,7 @@ import * as FrameRegistry from './frame_registry.js';
 import { GlobalRef } from './syntax_object.js';
 import { globalContext, GLOBAL_SCOPE_ID } from './context.js';
 import { SchemeError } from './errors.js';
-import { CaptureUnwind, beginCapture, CAPTURE_UNDER_PRIMITIVE } from './unwind.js';
+import { CaptureUnwind, beginCapture, CAPTURE_UNDER_PRIMITIVE, handlerList, errorRaiser, hasHandlerAbove } from './unwind.js';
 
 // =============================================================================
 // Helper Function
@@ -819,6 +819,11 @@ export class RaiseNode extends Executable {
             interpreter.debugRuntime.pauseOnException(this, registers);
             // After pause, execution will continue from here when resumed
             // The exception handling will proceed normally
+        }
+
+        if (!this.continuable && hasHandlerAbove(handlerList.v, interpreter.handlersBeneath) && errorRaiser.v !== null) {
+            registers[CTL] = new TailAppNode(new LiteralNode(errorRaiser.v), [new LiteralNode(this.exception)]);
+            return true;
         }
 
         const handlerIndex = handlerInForce(fstack);

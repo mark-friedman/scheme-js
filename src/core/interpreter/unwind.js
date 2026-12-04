@@ -725,6 +725,7 @@ function drive(registers, interpreter, hooks) {
   let args = null;
   let result = UNWIND;
   let handDown = false;
+  const handlersBeneath = handlerList.v;
   const savedDriver = currentDriver;
   const flush = flushState();
   currentDriver = driver;
@@ -761,10 +762,17 @@ function drive(registers, interpreter, hooks) {
             result = hooks.call(result.func, result.args);
           }
         } catch (e) {
-          if (!(e instanceof NativeJump) || e.driver !== driver) throw e;
-          nativeUnwinds.jumps++;
-          stack = e.stack;
-          result = e.value;
+          if (e instanceof NativeJump && e.driver === driver) {
+            nativeUnwinds.jumps++;
+            stack = e.stack;
+            result = e.value;
+          } else if (hasHandlerAbove(handlerList.v, handlersBeneath) && errorRaiser.v !== null && e instanceof Error) {
+            callee = errorRaiser.v;
+            args = [hooks.raisedValue(e)];
+            continue;
+          } else {
+            throw e;
+          }
         }
       }
       if (result === UNWIND) {
@@ -890,7 +898,7 @@ function ahead(hooks, frames, value, first, firstArgs) {
             nativeUnwinds.jumps++;
             stack = e.stack;
             result = e.value;
-          } else if (handlerList.v !== handlersBeneath && errorRaiser.v !== null && e instanceof Error) {
+          } else if (hasHandlerAbove(handlerList.v, handlersBeneath) && errorRaiser.v !== null && e instanceof Error) {
             // An error JavaScript threw -- a primitive's, or what `error`
             // raises, which compiled code throws (`raiseFromCompiledCode`) --
             // raised as Scheme raises, while a handler this driver's code
@@ -1023,7 +1031,7 @@ export const windList = { v: null };
  * @param {Cons|null} b - Another.
  * @returns {Cons|null}
  */
-function commonWinds(a, b) {
+export function commonWinds(a, b) {
   let la = 0;
   let lb = 0;
   for (let w = a; w !== null; w = w.cdr) la++;
@@ -1082,6 +1090,22 @@ export function travelTo(continuation) {
  * @type {{v: (Cons|null)}}
  */
 export const handlerList = { v: null };
+
+/**
+ * Whether `current` has at least one handler installed above `beneath`
+ * (i.e. `current` is non-empty and has `beneath` as a proper tail).
+ * @param {Cons|null} current - Active `handlerList.v`.
+ * @param {Cons|null} beneath - `handlerList.v` saved at entry.
+ * @returns {boolean}
+ */
+export function hasHandlerAbove(current, beneath) {
+  if (current === null || current === beneath) return false;
+  if (beneath === null) return true;
+  for (let h = current; h !== null; h = h.cdr) {
+    if (h === beneath) return true;
+  }
+  return false;
+}
 
 /**
  * The procedure a driver with no interpreter hands an error JavaScript threw

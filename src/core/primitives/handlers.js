@@ -10,6 +10,7 @@
 import { handlerList, errorRaiser } from '../interpreter/unwind.js';
 import { Cons } from '../interpreter/cons.js';
 import { SchemeTypeError } from '../interpreter/errors.js';
+import { isCompiledProcedure } from '../interpreter/values.js';
 
 /**
  * The handlers primitives.
@@ -45,7 +46,12 @@ export const handlerPrimitives = {
         if (typeof raise !== 'function') {
             throw new SchemeTypeError('%set-error-raiser!', 1, 'procedure', raise);
         }
-        errorRaiser.v = raise;
+        // Keep the prebuilt compiled raiser if one is already installed so a
+        // fresh interpreted library load in tests never binds errorRaiser to an
+        // interpreted closure on a private interpreter.
+        if (errorRaiser.v === null || !isCompiledProcedure(errorRaiser.v) || isCompiledProcedure(raise)) {
+            errorRaiser.v = raise;
+        }
         return undefined;
     }
 };

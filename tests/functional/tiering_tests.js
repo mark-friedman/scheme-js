@@ -165,10 +165,24 @@ export async function runTieringTests(logger) {
     assert(logger, 'every top-level name holding a compiled closure is given the compiled procedure',
       [t.compiled('twice'), t.compiled('twice-too')].join(' '), 'true true');
 
-    t.run('(define (wound x) (dynamic-wind (lambda () #f) (lambda () x) (lambda () #f)))');
-    assert(logger, 'a procedure the tier declines stays interpreted', t.compiled('wound'), false);
-    assert(logger, 'with its reason recorded', /dynamic-wind/.test(t.tier.outcomes.get('wound')), true);
-    assert(logger, 'and answers', t.run('(wound 7)'), '7');
+    t.run('(define (evaluates x) (let ((f (lambda () (eval x)))) (f)))');
+    assert(logger, 'a procedure the tier declines stays interpreted', t.compiled('evaluates'), false);
+    assert(logger, 'with its reason recorded', /eval/.test(t.tier.outcomes.get('evaluates')), true);
+    assert(logger, 'and answers', t.run('(evaluates 7)'), '7');
+
+    t.run('(define p-tier (make-parameter 10))');
+    t.run('(define (wound x) (let ((log (quote ()))) (dynamic-wind (lambda () (set! log (cons (quote b) log))) (lambda () (set! log (cons x log))) (lambda () (set! log (cons (quote a) log)))) (reverse log)))');
+    t.run('(define (with-param x) (parameterize ((p-tier x)) (+ (p-tier) 1)))');
+    t.run('(define (guarded x) (guard (e (#t (list (quote caught) e))) (if (< x 0) (raise (quote neg)) (+ x 1))))');
+    t.run('(define (handled x) (with-exception-handler (lambda (e) (+ e 10)) (lambda () (+ x (raise-continuable 5)))))');
+    assert(logger, 'dynamic-wind procedure compiles in sjs-tier and runs',
+      [t.compiled('wound'), t.run('(wound 7)')], [true, '(b 7 a)']);
+    assert(logger, 'parameterize procedure compiles in sjs-tier and runs',
+      [t.compiled('with-param'), t.run('(with-param 41)'), t.run('(p-tier)')], [true, '42', '10']);
+    assert(logger, 'guard + raise procedure compiles in sjs-tier and runs',
+      [t.compiled('guarded'), t.run('(guarded -1)'), t.run('(guarded 4)')], [true, '(caught neg)', '5']);
+    assert(logger, 'with-exception-handler + raise-continuable procedure compiles in sjs-tier and runs',
+      [t.compiled('handled'), t.run('(handled 3)')], [true, '18']);
   }
 
   logger.title('Tiering - Top-Level Expressions');

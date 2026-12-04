@@ -1,7 +1,7 @@
 import { Values, isSchemeClosure, callSchemeProcedure, registerGlobalEnvironment, methodReceiver, innermostRun } from './values.js';
 import { LiteralNode, TailAppNode, DefineNode, ANS, CTL, ENV, FSTACK, RaiseNode } from './ast.js';
 import { SchemeError } from './errors.js';
-import { CaptureUnwind, UNWIND, completeCapture, unwinding, compiledStack, flushState, restoreFlush, beginStepAgain, openCompiledSegment, enterRun, leaveRun } from './unwind.js';
+import { CaptureUnwind, UNWIND, completeCapture, unwinding, compiledStack, flushState, restoreFlush, beginStepAgain, openCompiledSegment, enterRun, leaveRun, windList, handlerList, errorRaiser, hasHandlerAbove } from './unwind.js';
 import { CompiledEntryRemainder } from './frames.js';
 import { TailCall } from './values.js';
 import { takeCompiledRaise, handlerInForce } from './ast_nodes.js';
@@ -330,6 +330,15 @@ export class Interpreter {
      * @type {{which: boolean, generation: number}}
      */
     this.fallbackCell = { which: false, generation: 0 };
+
+    /**
+     * The Scheme handler chain active beneath the run currently executing on
+     * this interpreter (`run` / `runAsync`). Used by `RaiseNode.step` so it
+     * only delegates to `errorRaiser` when a handler was installed within the
+     * current run.
+     * @type {Cons|null}
+     */
+    this.handlersBeneath = null;
   }
 
 
@@ -432,6 +441,10 @@ export class Interpreter {
     // Compiled code reads `this` as this run's receiver.
     const receiver = methodReceiver.v;
     methodReceiver.v = thisContext;
+    const handlersBeneath = options.handlersBeneath !== undefined ? options.handlersBeneath : handlerList.v;
+    const windsBeneath = options.windsBeneath !== undefined ? options.windsBeneath : windList.v;
+    const prevHandlersBeneath = this.handlersBeneath;
+    this.handlersBeneath = handlersBeneath;
 
     // The Top-Level Trampoline
     try {
@@ -478,6 +491,9 @@ export class Interpreter {
           // Check for Continuation Unwind
           // We check the constructor name to avoid circular dependency imports if possible.
           if (e.constructor.name === 'ContinuationUnwind') {
+            if (e.continuation?.interpreter && e.continuation.interpreter !== this) {
+              throw e;
+            }
             // A continuation captured in this run, invoked from a run nested
             // in it -- by compiled code, which calls a continuation through a
             // run of its own -- is this run's to take: its stack holds this
@@ -531,10 +547,15 @@ export class Interpreter {
 
           // Compiled code raised, and threw the raise here for this run to
           // perform from where it called compiled code, with the handlers on
-          // this frame stack; see `raiseFromCompiledCode`.
+          // this frame stack or in `handlerList`; see `raiseFromCompiledCode`.
           const raise = takeCompiledRaise(e);
           if (raise !== null) {
             registers[CTL] = raise;
+            continue;
+          }
+
+          if (hasHandlerAbove(handlerList.v, handlersBeneath) && errorRaiser.v !== null) {
+            registers[CTL] = new TailAppNode(new LiteralNode(errorRaiser.v), [new LiteralNode(wrapJsError(e))]);
             continue;
           }
 
@@ -550,7 +571,11 @@ export class Interpreter {
             continue;
           }
 
-          // No handler found - propagate to JS caller
+          // No handler found - restore empty-beneath wind/handler state and propagate
+          if (handlersBeneath === null) {
+            windList.v = windsBeneath;
+            handlerList.v = handlersBeneath;
+          }
           if (!(e instanceof SchemeError)) {
             console.error("Native JavaScript error caught in interpreter:", e);
           }
@@ -558,6 +583,7 @@ export class Interpreter {
         }
       }
     } finally {
+      this.handlersBeneath = prevHandlersBeneath;
       this.depth--;
       restoreFlush(flush);
       this.unwindsOut = unwindsOut;
@@ -653,6 +679,8 @@ export class Interpreter {
     methodReceiver.v = thisContext;
     try {
       const flush = openCompiledSegment(false);
+      const handlersBefore = handlerList.v;
+      const windsBefore = windList.v;
       let result;
       // The code runs as a run of this interpreter would, inside whatever
       // called it.
@@ -665,13 +693,20 @@ export class Interpreter {
         restoreFlush(flush);
         this.depth--;
         innermostRun.v = outerRun;
-        return this.runWithSentinel(new CompiledEntryRemainder('throw', e), thisContext);
+        return this.runWithSentinel(new CompiledEntryRemainder('throw', e), thisContext,
+          { handlersBeneath: handlersBefore, windsBeneath: windsBefore });
       }
       restoreFlush(flush);
       this.depth--;
       innermostRun.v = outerRun;
-      if (result === UNWIND) return this.runWithSentinel(new CompiledEntryRemainder('unwind', null), thisContext);
-      if (result instanceof TailCall) return this.runWithSentinel(new CompiledEntryRemainder('tail', result), thisContext);
+      if (result === UNWIND) {
+        return this.runWithSentinel(new CompiledEntryRemainder('unwind', null), thisContext,
+          { handlersBeneath: handlersBefore, windsBeneath: windsBefore });
+      }
+      if (result instanceof TailCall) {
+        return this.runWithSentinel(new CompiledEntryRemainder('tail', result), thisContext,
+          { handlersBeneath: handlersBefore, windsBeneath: windsBefore });
+      }
       return unpackForJs(result);
     } finally {
       methodReceiver.v = receiver;
@@ -822,6 +857,10 @@ export class Interpreter {
     innermostRun.v = this;
     const receiver = methodReceiver.v;
     methodReceiver.v = undefined;
+    const handlersBeneath = options.handlersBeneath !== undefined ? options.handlersBeneath : handlerList.v;
+    const windsBeneath = options.windsBeneath !== undefined ? options.windsBeneath : windList.v;
+    const prevHandlersBeneath = this.handlersBeneath;
+    this.handlersBeneath = handlersBeneath;
 
     try {
       let stepCount = 0;
@@ -864,10 +903,16 @@ export class Interpreter {
           continue;
 
         } catch (e) {
-          if (e instanceof EvaluationAborted) throw e;
+          if (e instanceof EvaluationAborted) {
+            if (handlersBeneath === null) {
+              windList.v = windsBeneath;
+              handlerList.v = handlersBeneath;
+            }
+            throw e;
+          }
 
           if (e.constructor.name === 'ContinuationUnwind') {
-            if (this.depth > 1) throw e;
+            if ((e.continuation?.interpreter && e.continuation.interpreter !== this) || this.depth > 1) throw e;
 
             const newRegisters = e.registers;
             registers[ANS] = newRegisters[ANS];
@@ -903,8 +948,17 @@ export class Interpreter {
           if (this.debugRuntime?.isPaused()) {
             await this.debugRuntime.waitForResume();
             if (this.debugRuntime.isAborted()) {
+              if (handlersBeneath === null) {
+                windList.v = windsBeneath;
+                handlerList.v = handlersBeneath;
+              }
               throw new EvaluationAborted();
             }
+          }
+
+          if (hasHandlerAbove(handlerList.v, handlersBeneath) && errorRaiser.v !== null) {
+            registers[CTL] = new TailAppNode(new LiteralNode(errorRaiser.v), [new LiteralNode(wrapJsError(e))]);
+            continue;
           }
 
           const handlerIndex = handlerInForce(registers[FSTACK]);
@@ -913,10 +967,15 @@ export class Interpreter {
             continue;
           }
 
+          if (handlersBeneath === null) {
+            windList.v = windsBeneath;
+            handlerList.v = handlersBeneath;
+          }
           throw e;
         }
       }
     } finally {
+      this.handlersBeneath = prevHandlersBeneath;
       this.depth--;
       restoreFlush(flush);
       this.unwindsOut = unwindsOut;

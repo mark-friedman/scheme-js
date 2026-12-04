@@ -25,20 +25,22 @@
           (lambda () (winds:dynamic-wind (lambda () #f) (lambda () (values 1 2 3)) (lambda () #f)))
           list))
   (let ((before (lambda () #f))
-        (after (lambda () #f))
-        (outside (%winds)))
+        (after (lambda () #f)))
     (test "within the extent, its wind is the innermost"
-          #t (winds:dynamic-wind before
-                                 (lambda () (let ((w (%winds))) (and (eq? (caar w) before) (eq? (cdar w) after)
-                                                                      (eq? (cdr w) outside))))
-                                 after))
+          #t (let ((outside (%winds)))
+               (winds:dynamic-wind before
+                                   (lambda () (let ((w (%winds))) (and (eq? (caar w) before) (eq? (cdar w) after)
+                                                                        (eq? (cdr w) outside))))
+                                   after)))
     (test "nested, each wind is in force within its own extent" 2
-          (winds:dynamic-wind before
-                              (lambda () (winds:dynamic-wind before (lambda () (length (%winds))) after))
-                              after))
+          (let ((outside (%winds)))
+            (winds:dynamic-wind before
+                                (lambda () (winds:dynamic-wind before (lambda () (- (length (%winds)) (length outside))) after))
+                                after)))
     (test "after it, the winds are those before it" #t
-          (begin (winds:dynamic-wind before (lambda () 'done) after)
-                 (eq? (%winds) outside))))
+          (let ((outside (%winds)))
+            (winds:dynamic-wind before (lambda () 'done) after)
+            (eq? (%winds) outside))))
   (test-error "before must be a procedure" "dynamic-wind" (winds:dynamic-wind 1 (lambda () 1) (lambda () 1)))
   (test-error "the thunk must be a procedure" "dynamic-wind" (winds:dynamic-wind (lambda () 1) 1 (lambda () 1)))
   (test-error "after must be a procedure" "dynamic-wind" (winds:dynamic-wind (lambda () 1) (lambda () 1) 1))

@@ -147,41 +147,51 @@ function primitiveEnvironment(primitives) {
  */
 export function runProgram(program, primitives = AHEAD_PRIMITIVES) {
   const base = primitiveEnvironment(primitives);
+  const savedWinds = windList.v;
+  const savedHandlers = handlerList.v;
+  const savedRaiser = errorRaiser.v;
   // No wind or handler is in force as a program begins, whatever one before
   // it left, and no procedure takes the errors JavaScript throws until
-  // (scheme-js handlers) loads.
+  // (scheme-js handlers) loads. Restore them when it finishes so running an
+  // AOT program leaves the caller's runtime state intact.
   windList.v = null;
   handlerList.v = null;
   errorRaiser.v = null;
-  const libraries = new Map();
-  const supplied = program.supplied ?? [];
-  let value;
-  for (const unit of program.units) {
-    const env = new Environment(base);
-    const key = unit.library === undefined ? null : unit.library.join('.');
-    if (key !== null) libraries.set(key, env);
-    for (const [local, from, name] of unit.imports) {
-      env.define(local, (from === null ? base : libraries.get(from)).lookup(name));
-    }
-    for (const item of unit.items) {
-      // A library's environment, which code referring to a library's own
-      // binding reads it from, is written as the library's name.
-      const pool = item.constants(CONSTRUCTORS).map((constant) => (constant !== null && typeof constant === 'object'
-        && Array.isArray(constant.library) ? libraries.get(constant.library.join('.')) : constant));
-      const made = item.make(RUNTIME, env, pool);
-      if (item.procedure !== undefined) {
-        env.define(item.procedure, made);
-      } else if (item.define !== undefined) {
-        env.define(item.define, R.runAhead(made, []));
-      } else {
-        value = R.runAhead(made, []);
+  try {
+    const libraries = new Map();
+    const supplied = program.supplied ?? [];
+    let value;
+    for (const unit of program.units) {
+      const env = new Environment(base);
+      const key = unit.library === undefined ? null : unit.library.join('.');
+      if (key !== null) libraries.set(key, env);
+      for (const [local, from, name] of unit.imports) {
+        env.define(local, (from === null ? base : libraries.get(from)).lookup(name));
+      }
+      for (const item of unit.items) {
+        // A library's environment, which code referring to a library's own
+        // binding reads it from, is written as the library's name.
+        const pool = item.constants(CONSTRUCTORS).map((constant) => (constant !== null && typeof constant === 'object'
+          && Array.isArray(constant.library) ? libraries.get(constant.library.join('.')) : constant));
+        const made = item.make(RUNTIME, env, pool);
+        if (item.procedure !== undefined) {
+          env.define(item.procedure, made);
+        } else if (item.define !== undefined) {
+          env.define(item.define, R.runAhead(made, []));
+        } else {
+          value = R.runAhead(made, []);
+        }
+      }
+      for (const [name, from, procedure] of supplied) {
+        if (from === key) base.define(name, env.lookup(procedure));
       }
     }
-    for (const [name, from, procedure] of supplied) {
-      if (from === key) base.define(name, env.lookup(procedure));
-    }
+    return value;
+  } finally {
+    windList.v = savedWinds;
+    handlerList.v = savedHandlers;
+    errorRaiser.v = savedRaiser;
   }
-  return value;
 }
 
 /**

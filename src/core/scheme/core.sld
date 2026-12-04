@@ -7,6 +7,8 @@
   (include "cxr.scm")        ; caar, cadr, etc.
   (include "numbers.scm")    ; =, <, >, predicates, min/max
   (include "list.scm")       ; map, for-each, memq, assq, etc.
+  (include "winds.scm")      ; dynamic-wind over windList
+  (include "handlers.scm")   ; with-exception-handler, raise, raise-continuable
   (include "parameter.scm")  ; make-parameter, parameterize
   (include "ports.scm")      ; the current ports, reading and writing them, call-with-port, the file procedures
   (include "printer.scm")    ; the text write and display write a datum as
@@ -63,8 +65,9 @@
     ;; Rounding
     round inexact->exact
     
-    ;; Parameter objects
+    ;; Parameter objects, dynamic-wind & exception handlers
     make-parameter parameterize
+    dynamic-wind with-exception-handler raise raise-continuable
     
     ;; Misc
     native-report-test-result

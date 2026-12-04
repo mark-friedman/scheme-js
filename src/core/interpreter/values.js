@@ -531,6 +531,7 @@ export function createContinuation(fstack, interpreter) {
     // Attach marker and continuation data
     continuation[SCHEME_CONTINUATION] = true;
     continuation.fstack = [...fstack];  // Store a copy
+    continuation.winds = windList.v;
     // For callers that hold Scheme values (`invokeWithSchemeValues`): a
     // property rather than an entry of its own, since a program may capture a
     // continuation at every call.
@@ -572,15 +573,20 @@ export function createNativeContinuation(driver, frames, interpreter) {
     continuation.frames = frames;
     continuation.interpreter = interpreter;
     // The winds in force as it was captured, which invoking it goes back to
-    // (`travelTo`): with no interpreter, the runtime's; under one, none, its
-    // winds being frames on the interpreter's stack.
+    // (`travelTo` with no interpreter, or `invokeContinuationFrom` under one).
     continuation.winds = windList.v;
     continuation.toString = continuationText;
     continuation[SCHEME_RAW_CALL] = (...args) => {
         const value = continuationValue(args);
-        travelTo(continuation);
-        jumpIfDriving(continuation, value);
-        return interpreter === null ? driver.reenter(continuation, value) : invokeWithSchemeValues(continuation, args);
+        if (interpreter === null) {
+            travelTo(continuation);
+            jumpIfDriving(continuation, value);
+            return driver.reenter(continuation, value);
+        }
+        if (windList.v === continuation.winds) {
+            jumpIfDriving(continuation, value);
+        }
+        return invokeWithSchemeValues(continuation, args);
     };
     return continuation;
 }

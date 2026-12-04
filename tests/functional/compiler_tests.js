@@ -374,9 +374,8 @@ const CONTINUATION_CASES = [
     '(define (search n) (let* ((x (in-range 0 n)) (y (in-range 0 n)))' +
     '  (if (< (+ x y) (* n 2)) (fail) (cons x y))))' +
     '(search 5)', '(5 . 5)', ['in-range', 'search']],
-  // `f` names `dynamic-wind`, which has no IR, so it is still declined, for
-  // that reason (`MUST_DECLINE`); the answer is what is tested here.
-  ['dynamic-wind', '(define (f) (dynamic-wind (lambda () 1) (lambda () 2) (lambda () 3))) (f)', '2', []],
+  // `f` names `dynamic-wind`, which is now a compiled core procedure over `windList`.
+  ['dynamic-wind', '(define (f) (dynamic-wind (lambda () 1) (lambda () 2) (lambda () 3))) (f)', '2', ['f']],
   // The escape variant, and the one that bites in practice. `caller` never
   // mentions `call/cc`, so a per-procedure rule compiles it happily -- but the
   // escape unwinds past its frame and the escape value becomes *its* result.
@@ -760,7 +759,7 @@ const ERROR_CASES = [
 const MUST_DECLINE = [
   // A capture is not declined: nearly every capture is an escape, which
   // compiled code pays for easily (tests/functional/capture_policy_tests.js).
-  ['dynamic-wind', '(define (f) (dynamic-wind (lambda () 1) (lambda () 2) (lambda () 3)))', 'dynamic-wind'],
+  ['eval', '(define (f x) (eval x))', 'eval'],
   // `call-with-values` is compiled when it is *called* directly, by rewriting
   // it away; a reference by any other route still has to decline, because the
   // primitive itself returns something only the interpreter can continue.

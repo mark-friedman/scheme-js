@@ -52,8 +52,16 @@
 (test-group "driver - why a lowered procedure is declined"
   (test "a plain procedure is not" #f (lowering-decline (lower-lambda (analyze-lambda '(define (f x) (* x x)))) #f))
   (test "one naming a control global is, saying which"
-        "references control global 'dynamic-wind'"
+        "references control global 'eval'"
+        (lowering-decline (lower-lambda (analyze-lambda '(define (f g) (eval g)))) #f))
+  (test "one naming dynamic-wind is not declined"
+        #f
         (lowering-decline (lower-lambda (analyze-lambda '(define (f g) (dynamic-wind g g g)))) #f))
+  (test "one naming with-exception-handler, raise, or raise-continuable is not declined"
+        '(#f #f #f)
+        (list (lowering-decline (lower-lambda (analyze-lambda '(define (f h t) (with-exception-handler h t)))) #f)
+              (lowering-decline (lower-lambda (analyze-lambda '(define (f x) (raise x)))) #f)
+              (lowering-decline (lower-lambda (analyze-lambda '(define (f x) (raise-continuable x)))) #f)))
   ;; `make-parameter` is a procedure of (scheme core)'s that makes a closure
   ;; over a cell (parameter.scm); it transfers no control.
   (test "one making a parameter is not" #f
@@ -67,15 +75,14 @@
   ;; look into: `(var)` is one parameter, named `var`.
   (test "nor one making a lambda whose only parameter is named var" #f
         (lowering-decline (lower-lambda (analyze-lambda '(define (f) (lambda (var) var)))) #f))
-  ;; A program built ahead of time has `dynamic-wind` as a procedure of
-  ;; (scheme-js winds) in the primitive's place (`library-primitives` in
-  ;; scripts/lib/ahead.scm), and its build says so.
+  ;; An ordinary procedure substituted in a build (e.g. from library-primitives)
+  ;; is not declined when listed as ordinary.
   (test "nor one naming a control global that is an ordinary procedure where it runs" #f
-        (lowering-decline (lower-lambda (analyze-lambda '(define (f g) (dynamic-wind g g g)))) #f
-                          '(dynamic-wind)))
-  (test "though one naming another still is" "references control global 'eval'"
-        (lowering-decline (lower-lambda (analyze-lambda '(define (f g) (dynamic-wind g g g) (eval g))))
-                          #f '(dynamic-wind)))
+        (lowering-decline (lower-lambda (analyze-lambda '(define (f g) (eval g)))) #f
+                          '(eval)))
+  (test "though one naming another still is" "references control global 'exit'"
+        (lowering-decline (lower-lambda (analyze-lambda '(define (f g) (eval g) (exit g))))
+                          #f '(eval)))
   (let ((captures (lower-lambda (analyze-lambda '(define (f) (call/cc (lambda (k) (k 1))))))))
     (test "one that captures is compiled by default" #f (lowering-decline captures #f))
     (test "and declined when captures are"
@@ -125,7 +132,7 @@
     (test "and keeps that failure" '("g") (map car (take-compiler-failures!))))
   (test "a procedure the compiler declines for a reason of its own is no failure"
         '() (begin (with-error-text
-                    (lambda () (generate-lambda (analyze-lambda '(define (f g) (dynamic-wind g g g)))
+                    (lambda () (generate-lambda (analyze-lambda '(define (f g) (eval g)))
                                                 "f" #f #f #f #f)))
                    (take-compiler-failures!))))
 
@@ -142,8 +149,8 @@
 
 (test-group "safety - declining what a capture could unwind through"
   (test "a procedure naming a control global is declined"
-        '((f . "references control global 'dynamic-wind'"))
-        (unsafe-from-facts (list (cons 'f (make-facts '(dynamic-wind) '() #f 'dynamic-wind #f))) none #f))
+        '((f . "references control global 'eval'"))
+        (unsafe-from-facts (list (cons 'f (make-facts '(eval) '() #f 'eval #f))) none #f))
   (test "so is one that captures"
         '(f) (map car (unsafe-from-facts (list (cons 'f (make-facts '() '() #f #f #t))) none #f)))
   (test "a caller of a declined procedure in the unit is declined, with the path"

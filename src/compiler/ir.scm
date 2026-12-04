@@ -94,15 +94,18 @@
 ;;  * continuation. A procedure that references one is left to the interpreter.
 ;;  */
 (define control-globals
-  '(call/cc call-with-current-continuation dynamic-wind
+  '(call/cc call-with-current-continuation
     call-with-values eval
-    with-exception-handler raise raise-continuable guard
-    call-with-escape-continuation exit emergency-exit
-    parameterize))
+    call-with-escape-continuation exit emergency-exit))
 
 ;; `values` is not here. It builds a multiple-values object and returns it,
-;; which is an ordinary value; it never transfers control. `apply` is not here
-;; either, although it returns a tail call rather than a value: it transfers to
+;; which is an ordinary value; it never transfers control. `dynamic-wind`,
+;; `with-exception-handler`, `raise`, and `raise-continuable` (and therefore
+;; `guard` and `parameterize`) are ordinary Scheme procedures of `(scheme core)`
+;; over `windList` and `handlerList` (winds.scm, handlers.scm), so compiled
+;; procedures that name them no longer need to be declined.
+;;
+;; `apply` is not here either, although it returns a tail call rather than a value: it transfers to
 ;; an ordinary procedure with ordinary arguments, and a compiled trampoline can
 ;; continue that itself. What used to keep `apply` on the list was the shape of
 ;; the tail call it built -- one carrying an expression for the interpreter to
