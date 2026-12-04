@@ -1355,3 +1355,66 @@
         '("s instanceof R.SchemeString && typeof i === 'number' && (i >>> 0) === i && i < s.length && c instanceof R.Char"
           "(s.setChar(i, c.codePoint), undefined)")
         (parts 'string-set! '(s i c))))
+
+(test-group "case dispatch to switch and ranges"
+  (define (compile-closed-case definition)
+    (let* ((lowered (lower-lambda (analyze-lambda definition)))
+           (ir (lowered-ir lowered))
+           (globals (lowered-globals lowered))
+           (lib-globals (lowered-library-globals lowered))
+           (guarded (filter (lambda (g) (memq (global-written-name lib-globals g) (inline-expansion-names))) globals)))
+      (car (generate-unit ir globals lib-globals "test" guarded #f #f '() guarded))))
+
+  (test "multi-clause character case compiles to switch on codePoint"
+        #t
+        (let ((code (compile-closed-case
+                      '(define (f c)
+                         (case c
+                           ((#\a #\b) 1)
+                           ((#\0 #\1 #\2) 2)
+                           (else 3))))))
+          (and (string-contains code "switch ((")
+               (string-contains code "instanceof R.Char ? ")
+               (string-contains code ".codePoint : -1)")
+               (string-contains code "case 97:")
+               (string-contains code "case 48:")
+               #t)))
+
+  (test "exact integer case compiles to switch on typeof number"
+        #t
+        (let ((code (compile-closed-case
+                      '(define (f n)
+                         (case n
+                           ((1 2) 'a)
+                           ((3) 'b)
+                           (else 'c))))))
+          (and (string-contains code "switch ((typeof ")
+               (string-contains code "case 1:")
+               (string-contains code "case 3:")
+               #t)))
+
+  (test "large 26-clause symbol case compiles to Map lookup + switch"
+        #t
+        (let ((code (compile-closed-case
+                      '(define (f s)
+                         (case s
+                           ((s0) 0) ((s1) 1) ((s2) 2) ((s3) 3) ((s4) 4) ((s5) 5)
+                           ((s6) 6) ((s7) 7) ((s8) 8) ((s9) 9) ((s10) 10) ((s11) 11)
+                           ((s12) 12) ((s13) 13) ((s14) 14) ((s15) 15) ((s16) 16) ((s17) 17)
+                           ((s18) 18) ((s19) 19) ((s20) 20) ((s21) 21) ((s22) 22) ((s23) 23)
+                           ((s24) 24) ((s25) 25)
+                           (else -1))))))
+          (and (string-contains code "new Map([")
+               (string-contains code "switch ($sw")
+               #t)))
+
+  (test "small multi-datum symbol case collapses eqv? disjunction into ||"
+        #t
+        (let ((code (compile-closed-case
+                      '(define (f s)
+                         (case s
+                           ((a b c) 1)
+                           (else 2))))))
+          (and (string-contains code " === ")
+               (string-contains code " || ")
+               #t))))

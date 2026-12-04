@@ -18617,3 +18617,49 @@ Language balance (`npm run audit:languages -- HEAD`): Scheme +114/-61; JavaScrip
 `src/core/primitives/string.js` +86/-4, `src/core/primitives/string_class.js` +130/-17).
 
 ---
+
+# P2.4: Compile `case` to JS `switch` jump tables, character code-point ranges & collapsed disjunctions (2026-12-04)
+
+Compiled closed-unit R7RS `case` chains (expanded to nested `(eqv? key 'datum)` tests by
+`(scheme control)`) directly into V8-friendly `switch` jump tables, contiguous code-point range
+checks, and flat `||` disjunctions — in 100% pure Scheme (**0 lines of JavaScript added**):
+
+- **Built**:
+  - `src/compiler/emit.scm`: recognized fixed-`eqv?` `case` dispatch chains in `emit-value-if!`,
+    `emit-tail-if!`, `emit-twin-value-if!`, and `emit-twin-tail-if!` (deduplicating datums across
+    clauses to preserve R7RS first-clause-wins semantics):
+    - **Character `case` (`>= 3` datums):** emits compact range tests `(k instanceof R.Char &&
+      (k.codePoint >= lo && k.codePoint <= hi))` for single-clause contiguous runs (`#\0..#\9`,
+      `#\a..#\z`), and `switch (k instanceof R.Char ? k.codePoint : -1)` with integer code-point
+      labels for multi-clause lexers (`parsing`'s `state0`, `reader.scm`'s `blank?`/`delimiter?`),
+      compiling to a single O(1) V8 `SwitchOnSmiNoFeedback` jump table with zero body duplication.
+    - **Exact 32-bit integer `case` (`>= 3` datums):** emits `switch (typeof k === 'number' ? k :
+      NaN)` with integer labels (rejecting boxed `Flonum`s and `BigInt`s).
+    - **Large symbol `case` (`>= 24` datums):** emits a unit-level `const $sw<n> = new Map(...)`
+      lookup + integer `switch` in the fast form (after hot global cells to preserve ARM64 context
+      reach), and `switch (k)` against `K[i]` in the resumable twin (compatible with late twins).
+    - **Smaller multi-datum `eqv?` tests (`>= 2` datums):** collapses nested test `if`s and
+      intermediate temporaries into a single flat `(k === c1 || k === c2 ...)` expression.
+    - Extended `statement-lines`, `render-statement`, `return-count`, and `deferred-exits-in` for
+      `switch` and `switch-branch` statements.
+  - `src/compiler/liveness.scm`: added `switch` and `switch-branch` support in `statement-reads`,
+    `block-successors`, `nest-until-close`, `fast-frames`, and `last-site` (verified by
+    `check-resumable-frames!` across every library and compiler procedure).
+  - Added TDD tier tests (`tests/tiers/case_switch_tests.scm`, including `call/cc` capture and
+    resumption inside value-position character and 26-clause symbol `Map` switches) and compiler
+    unit tests (`tests/compiler/emit_tests.scm`).
+- **Timed**:
+  - `run_codegen.js --only case` (vs. `5a536ff`): `character, 8 clauses, last matches`
+    **3.3 -> 2.0 ns** (**1.65x**); `symbol, 8 clauses, falls to else` **3.2 -> 2.6 ns** (**1.23x**);
+    `symbol, 3 data a clause, last matches` **4.9 -> 4.2 ns** (**1.17x**); `symbol, 8 clauses,
+    last matches` **3.0 -> 2.6 ns** (**1.15x**).
+  - Paired serial A-B-B-A `benchmark:task` vs. `5a536ff`: `parsing` **1.048x** (`3.98 -> 3.80 ms`,
+    decisive), `scheme` 1.009x, `read1` 1.01x (`2.18 -> 2.16 ms`), `sjscompiler` 1.01x (`176 -> 175
+    ms`), `slatex` 1.005x, `compiler` 1.000x; zero regressions.
+  - Prebuilt `scheme-js.reader` shrank `663 -> 654 KB` and `scheme-js.expander` `981 -> 978 KB`.
+
+Node: **11,366 passed, 0 failed, 8 skipped**; browser (`web/tests.html` in headless Chrome):
+**10,779 passed, 0 failed, 43 skipped**.
+Language balance (`npm run audit:languages -- HEAD`): Scheme +461/-48; **JavaScript +0/-0**.
+
+---

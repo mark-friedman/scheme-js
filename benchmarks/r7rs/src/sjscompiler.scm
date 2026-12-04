@@ -3514,7 +3514,7 @@
     ((assign) (append (if (statement-def st) '() (expr-locals (cadr st)))
                       (expr-locals (caddr st))))
     ((eval return raw) (expr-locals (cadr st)))
-    ((branch) (expr-locals (cadr st)))
+    ((branch switch-branch) (expr-locals (cadr st)))
     ((spill) (if (cadr st) (expr-locals (cadr st)) '()))
     ;; Its own statements are a path of their own (`statement-transfer`).
     ((guarded) (expr-locals (cadr st)))
@@ -3545,6 +3545,7 @@
     (case (and last (car last))
       ((goto) (list (cadr last)))
       ((branch) (delete-duplicates (list (caddr last) (cadddr last)) eqv?))
+      ((switch-branch) (delete-duplicates (cons (cadddr last) (map cdr (caddr last))) eqv?))
       ((return tail) '())
       (else (list (+ index 1))))))
 
@@ -3605,6 +3606,12 @@
             ((if) (walk (cdr sts) (cons (list 'if (cadr st) (nested-statements (caddr st))
                                               (nested-statements (cadddr st)))
                                         out)))
+            ((switch)
+             (walk (cdr sts)
+                   (cons (list 'switch (cadr st)
+                               (map (lambda (c) (cons (car c) (nested-statements (cdr c)))) (caddr st))
+                               (nested-statements (cadddr st)))
+                         out)))
             ((guarded) (walk (cdr sts) (cons (list 'guarded (cadr st) (nested-statements (caddr st))) out)))
             (else (walk (cdr sts) (cons st out))))))))
 
@@ -3654,6 +3661,12 @@
         ((if) (bitwise-ior (reads (cadr st))
                            (before (caddr st) live around)
                            (before (cadddr st) live around)))
+        ((switch)
+         (let loop ((cases (caddr st))
+                    (acc (bitwise-ior (reads (cadr st)) (before (cadddr st) live around))))
+           (if (null? cases)
+               acc
+               (loop (cdr cases) (bitwise-ior acc (before (cdar cases) live around))))))
         ((guarded) (bitwise-ior (reads (cadr st)) live (before (caddr st) live around)))
         ((block) (before (caddr st) live (cons (cons* (cadr st) live #f) around)))
         ((loop) (loop-head-of st live around))
@@ -3707,6 +3720,10 @@
           (case (car st)
             ((suspend) (max n (caddr st)))
             ((if) (max n (last-site (caddr st)) (last-site (cadddr st))))
+            ((switch)
+             (fold (lambda (c m) (max m (last-site (cdr c))))
+                   (max n (last-site (cadddr st)))
+                   (caddr st)))
             ((guarded) (max n (last-site (caddr st))))
             (else n)))
         0
@@ -4562,6 +4579,16 @@
       ((goto) (goto-text (cadr st)))
       ((branch) (string-append "if (" (expr (cadr st)) " !== false) { "
                                (goto-text (caddr st)) " } " (goto-text (cadddr st))))
+      ((switch-branch)
+       (string-append "switch (" (expr (cadr st)) ") { "
+                      (string-join
+                        (map (lambda (c)
+                               (string-append
+                                 (string-join (map (lambda (l) (string-append "case " l ":")) (car c)) " ")
+                                 " " (goto-text (cdr c))))
+                             (caddr st))
+                        " ")
+                      " default: " (goto-text (cadddr st)) " }"))
       ((spill)
        (let ((reify (string-append "R.reify(" (form-name form) ", "
                                    (number->string (caddr st)) ", "
@@ -4772,15 +4799,34 @@
 ;;  * @returns {list}
 ;;  */
 (define (statement-lines form st)
-  (let ((lines (if (eq? (car st) 'if)
-                   (list (spanned (string-append "if (" (expr->string (cadr st))
-                                                 (if (boolean-test? form (cadr st)) ") {" " !== false) {"))
-                                  (statement-span st))
-                         (vector "  " (append-map (lambda (s) (statement-lines form s)) (caddr st)))
-                         "} else {"
-                         (vector "  " (append-map (lambda (s) (statement-lines form s)) (cadddr st)))
-                         "}")
-                   (list (spanned (render-statement form st) (statement-span st)))))
+  (let ((lines (cond
+                 ((eq? (car st) 'if)
+                  (list (spanned (string-append "if (" (expr->string (cadr st))
+                                                (if (boolean-test? form (cadr st)) ") {" " !== false) {"))
+                                 (statement-span st))
+                        (vector "  " (append-map (lambda (s) (statement-lines form s)) (caddr st)))
+                        "} else {"
+                        (vector "  " (append-map (lambda (s) (statement-lines form s)) (cadddr st)))
+                        "}"))
+                 ((eq? (car st) 'switch)
+                  (append (list (spanned (string-append "switch (" (expr->string (cadr st)) ") {")
+                                         (statement-span st)))
+                          (append-map
+                            (lambda (c)
+                              (let* ((stmts (cdr c))
+                                     (ends? (and (pair? stmts)
+                                                 (memq (car (last stmts)) '(return tail break continue))))
+                                     (body (append-map (lambda (s) (statement-lines form s)) stmts)))
+                                (append (map (lambda (l) (string-append "  case " l ":")) (car c))
+                                        (list "  {"
+                                              (vector "    " (if ends? body (append body (list "break;"))))
+                                              "  }"))))
+                            (caddr st))
+                          (list "  default: {"
+                                (vector "    " (append-map (lambda (s) (statement-lines form s)) (cadddr st)))
+                                "  }"
+                                "}")))
+                 (else (list (spanned (render-statement form st) (statement-span st))))))
         (scope (statement-scope st)))
     (if scope (list (make-scoped-items scope lines)) lines)))
 
@@ -5628,18 +5674,292 @@
 ;;  * @param {list} node - An `if` IR node.
 ;;  * @returns {list} The expression holding its value.
 ;;  */
+;; ---------------------------------------------------------------------------
+;; Case dispatch: switch jump tables, character code-point ranges & disjunctions
+;; ---------------------------------------------------------------------------
+;;
+;; R7RS `case` expands in `(scheme control)` into a nested chain of `if`s whose
+;; tests are disjunctions of `(eqv? key 'datum)` on the same immutable local
+;; `key`. When `eqv?` is a fixed primitive in this unit and every datum tests
+;; by identity (`eqv-by-identity?`):
+;;   - Character dispatches emit either a compact code-point range test (for a
+;;     single contiguous clause such as `#\0..#\9`) or `switch (k instanceof
+;;     R.Char ? k.codePoint : -1)` with integer labels (compiling to a single
+;;     V8 jump table with zero body duplication).
+;;   - Exact 32-bit integer dispatches emit `switch (typeof k === 'number' ? k
+;;     : NaN)` with integer labels (rejecting boxed `Flonum`s and `BigInt`s).
+;;   - Large symbol dispatches (>= 24 datums) emit a unit-level `Map` from
+;;     interned symbol to dense clause index followed by an integer `switch` in
+;;     the fast form, and `switch (k)` against `K[i]` in the resumable twin.
+;;   - Smaller multi-datum `eqv?` tests collapse their nested test `if`s into a
+;;     single `||` expression with no intermediate temporaries.
+
+;; /**
+;;  * Matches `(call (global eqv?) (a b))` where `eqv?` is a fixed primitive in
+;;  * `u`, one operand is an unboxed local `(var k)`, and the other is a constant
+;;  * satisfying `eqv-by-identity?`.
+;;  * @param {unit} u - The unit.
+;;  * @param {list} node - An IR node.
+;;  * @returns {pair|boolean} `(local-sym . datum)` or #f.
+;;  */
+(define (eqv-datum-test u node)
+  (and (eq? (car node) 'call)
+       (let ((fn (cadr node))
+             (args (caddr node)))
+         (and (= (length args) 2)
+              (eq? (guarded-primitive u fn) 'eqv?)
+              (not (primitive-guard u (cadr fn)))
+              (let ((a (car args)) (b (cadr args)))
+                (cond ((and (eq? (car a) 'local) (eqv-by-identity? b)) (cons (cadr a) (cadr b)))
+                      ((and (eq? (car b) 'local) (eqv-by-identity? a)) (cons (cadr b) (cadr a)))
+                      (else #f)))))))
+
+;; /**
+;;  * Extracts `(local-sym . datums)` from an `eqv?` test or nested `case` `"any"`
+;;  * disjunction `(if (eqv? k 'd1) #t (if (eqv? k 'd2) #t ...))` on the same
+;;  * local variable.
+;;  * @param {unit} u - The unit.
+;;  * @param {list} node - Test IR node.
+;;  * @returns {pair|boolean} `(local-sym . datums)` or #f.
+;;  */
+(define (extract-eqv-clause u node)
+  (let ((single (eqv-datum-test u node)))
+    (if single
+        (list (car single) (cdr single))
+        (and (eq? (car node) 'if)
+             (let ((head (eqv-datum-test u (cadr node)))
+                   (then (caddr node)))
+               (and head
+                    (eq? (car then) 'const)
+                    (eq? (cadr then) #t)
+                    (let ((rest (extract-eqv-clause u (cadddr node))))
+                      (and rest
+                           (eq? (car rest) (car head))
+                           (cons (car head) (cons (cdr head) (cdr rest)))))))))))
+
+;; /**
+;;  * Whether a value is an exact 32-bit signed integer (safe for JS `switch`
+;;  * integer labels).
+;;  * @param {*} x
+;;  * @returns {boolean}
+;;  */
+(define (switch-int32? x)
+  (and (exact-integer? x) (<= -2147483648 x 2147483647)))
+
+;; /**
+;;  * Collects a chain of `if` nodes dispatching on the same local via fixed
+;;  * `eqv?` tests, deduplicating datums so R7RS first-clause-wins semantics hold.
+;;  * @param {unit} u - The unit.
+;;  * @param {list} node - Outer `if` IR node.
+;;  * @returns {list|boolean} `(key-sym clauses default-node)` or #f.
+;;  */
+(define (collect-case-chain u node)
+  (let ((first (and (eq? (car node) 'if) (extract-eqv-clause u (cadr node)))))
+    (and first
+         (let ((key (car first)))
+           (let loop ((cur node) (seen '()) (clauses '()))
+             (let ((matched (and (eq? (car cur) 'if) (extract-eqv-clause u (cadr cur)))))
+               (if (and matched (eq? (car matched) key))
+                   (let* ((fresh (let keep ((ds (cdr matched)) (seen seen) (acc '()))
+                                   (if (null? ds)
+                                       (cons (reverse acc) seen)
+                                       (let ((d (car ds)))
+                                         (if (memv d seen)
+                                             (keep (cdr ds) seen acc)
+                                             (keep (cdr ds) (cons d seen) (cons d acc)))))))
+                          (ds (car fresh))
+                          (seen2 (cdr fresh)))
+                     (loop (cadddr cur) seen2
+                           (if (pair? ds) (cons (cons ds (caddr cur)) clauses) clauses)))
+                   (and (pair? clauses)
+                        (list key (reverse clauses) cur)))))))))
+
+;; /**
+;;  * Sorts unique integers and groups them into contiguous `(lo . hi)` runs.
+;;  * @param {list} nums - Distinct exact integers.
+;;  * @returns {list} Pairs `(lo . hi)` in ascending order.
+;;  */
+(define (integer-runs nums)
+  (define (insert x sorted)
+    (cond ((null? sorted) (list x))
+          ((< x (car sorted)) (cons x sorted))
+          (else (cons (car sorted) (insert x (cdr sorted))))))
+  (let ((sorted (fold insert '() nums)))
+    (let group ((xs (cdr sorted)) (lo (car sorted)) (hi (car sorted)) (acc '()))
+      (cond ((null? xs) (reverse (cons (cons lo hi) acc)))
+            ((= (car xs) (+ hi 1)) (group (cdr xs) lo (car xs) acc))
+            (else (group (cdr xs) (car xs) (car xs) (cons (cons lo hi) acc)))))))
+
+;; /**
+;;  * Decides how a collected `case` chain should compile:
+;;  *   - `(char-range key-sym runs body default)` for a single character clause
+;;  *     compressing to <= 2 runs containing a run of length >= 4;
+;;  *   - `(char-switch key-sym clauses default)` for >= 3 character datums;
+;;  *   - `(int-switch key-sym clauses default)` for >= 3 32-bit exact integers;
+;;  *   - `(sym-map-switch key-sym clauses default)` for >= 24 symbol datums;
+;;  *   - #f otherwise.
+;;  * @param {unit} u - The unit.
+;;  * @param {list} node - Outer `if` IR node.
+;;  * @returns {list|boolean}
+;;  */
+(define (plan-case-dispatch u node)
+  (let ((chain (collect-case-chain u node)))
+    (and chain
+         (let* ((key (car chain))
+                (clauses (cadr chain))
+                (default (caddr chain))
+                (all-datums (append-map car clauses))
+                (total (length all-datums)))
+           (cond
+             ((and (>= total 3) (every char? all-datums))
+              (if (= (length clauses) 1)
+                  (let ((runs (integer-runs (map char->integer all-datums))))
+                    (if (and (<= (length runs) 2)
+                             (any (lambda (r) (>= (- (cdr r) (car r)) 3)) runs))
+                        (list 'char-range key runs (cdar clauses) default)
+                        (list 'char-switch key clauses default)))
+                  (list 'char-switch key clauses default)))
+             ((and (>= total 3) (every switch-int32? all-datums))
+              (list 'int-switch key clauses default))
+             ((and (>= total 24) (every symbol? all-datums))
+              (list 'sym-map-switch key clauses default))
+             (else #f))))))
+
+;; /**
+;;  * Builds the JavaScript switch expression and per-clause label lists for a
+;;  * planned switch dispatch (`char-switch`, `int-switch`, or `sym-map-switch`).
+;;  * @param {form} form - The emission (fast or twin).
+;;  * @param {list} plan - From `plan-case-dispatch`.
+;;  * @returns {pair} `(switch-expr . labelled-clauses)` where each entry is
+;;  *   `(labels-list . body-node)`.
+;;  */
+(define (switch-dispatch-parts form plan)
+  (let* ((kind (car plan))
+         (key-expr (read-local form (cadr plan)))
+         (clauses (caddr plan))
+         (u (form-unit form)))
+    (case kind
+      ((char-switch)
+       (cons (js "(" key-expr " instanceof R.Char ? " key-expr ".codePoint : -1)")
+             (map (lambda (c)
+                    (cons (map (lambda (ch) (number->string (char->integer ch))) (car c))
+                          (cdr c)))
+                  clauses)))
+      ((int-switch)
+       (cons (js "(typeof " key-expr " === 'number' ? " key-expr " : NaN)")
+             (map (lambda (c)
+                    (cons (map number->string (car c)) (cdr c)))
+                  clauses)))
+      ((sym-map-switch)
+       (if (twin? form)
+           (cons key-expr
+                 (map (lambda (c)
+                        (cons (map (lambda (sym) (constant u sym)) (car c)) (cdr c)))
+                      clauses))
+           (let* ((table-name (string-append "$sw" (number->string (length (unit-factories u)))))
+                  (indexed (let loop ((cs clauses) (i 0) (pairs '()) (arms '()))
+                             (if (null? cs)
+                                 (cons (reverse pairs) (reverse arms))
+                                 (let* ((ds (caar cs))
+                                        (idx (number->string i))
+                                        (ps (map (lambda (sym)
+                                                   (string-append "[" (constant u sym) ", " idx "]"))
+                                                 ds)))
+                                   (loop (cdr cs) (+ i 1)
+                                         (append (reverse ps) pairs)
+                                         (cons (cons (list idx) (cdar cs)) arms)))))))
+             (set-unit-factories!
+               u (cons (list (string-append "const " table-name " = new Map(["
+                                            (string-join (car indexed) ", ") "]);"))
+                       (unit-factories u)))
+             (cons (js table-name ".get(" key-expr ")")
+                   (cdr indexed))))))))
+
+;; /**
+;;  * Builds the compact JavaScript boolean expression for a `char-range` plan.
+;;  * @param {form} form - The emission.
+;;  * @param {symbol} key - Local variable.
+;;  * @param {list} runs - Contiguous `(lo . hi)` code-point runs.
+;;  * @returns {list} JS expression.
+;;  */
+(define (char-range-expr form key runs)
+  (let* ((k (read-local form key))
+         (parts (map (lambda (r)
+                       (let ((lo (number->string (car r)))
+                             (hi (number->string (cdr r))))
+                         (if (= (car r) (cdr r))
+                             (js k ".codePoint === " lo)
+                             (js "(" k ".codePoint >= " lo " && " k ".codePoint <= " hi ")"))))
+                     runs))
+         (check (fold (lambda (p acc) (js acc " || " p)) (car parts) (cdr parts))))
+    (js "(" k " instanceof R.Char && (" check "))")))
+
+;; /**
+;;  * If `test-node` is a multi-datum `eqv?` disjunction on one local (from `case`
+;;  * with fixed `eqv?`), returns a single flat `||` JavaScript expression with no
+;;  * intermediate temporaries; otherwise `#f`.
+;;  * @param {form} form - The emission.
+;;  * @param {list} test-node - The `if` test IR node.
+;;  * @returns {list|boolean}
+;;  */
+(define (collapsed-eqv-test form test-node)
+  (and (eq? (car test-node) 'if)
+       (let ((matched (extract-eqv-clause (form-unit form) test-node)))
+         (and matched
+              (>= (length (cdr matched)) 2)
+              (let* ((u (form-unit form))
+                     (k (read-local form (car matched)))
+                     (checks (map (lambda (d) (js k " === " (constant u d)))
+                                  (delete-duplicates (cdr matched) eqv?))))
+                (js "(" (fold (lambda (e acc) (js acc " || " e)) (car checks) (cdr checks)) ")"))))))
+
+;; /**
+;;  * Emits an `if` whose value is wanted, as a JavaScript `if` (or `switch` for
+;;  * qualifying `case` chains) assigning a temporary in each branch.
+;;  * @param {form} form - The emission.
+;;  * @param {list} node - An `if` IR node.
+;;  * @returns {list} The expression holding its value.
+;;  */
 (define (emit-value-if! form node)
-  (let* ((test (emit-value! form (cadr node)))
-         (result (temp! form))
-         (arm (lambda (branch)
-                (collect-statements form
-                  (lambda ()
-                    (let ((value (emit-value! form branch)))
-                      (emit! form (list 'assign (js result) value)))))))
-         (then (arm (caddr node)))
-         (other (arm (cadddr node))))
-    (emit! form (list 'if test then other))
-    (js result)))
+  (let ((plan (plan-case-dispatch (form-unit form) node)))
+    (cond
+      ((and plan (eq? (car plan) 'char-range))
+       (let* ((test (char-range-expr form (cadr plan) (caddr plan)))
+              (result (temp! form))
+              (arm (lambda (branch)
+                     (collect-statements form
+                       (lambda ()
+                         (let ((value (emit-value! form branch)))
+                           (emit! form (list 'assign (js result) value)))))))
+              (then (arm (cadddr plan)))
+              (other (arm (car (cddddr plan)))))
+         (emit! form (list 'if test then other))
+         (js result)))
+      (plan
+       (let* ((parts (switch-dispatch-parts form plan))
+              (result (temp! form))
+              (arm (lambda (branch)
+                     (collect-statements form
+                       (lambda ()
+                         (let ((value (emit-value! form branch)))
+                           (emit! form (list 'assign (js result) value)))))))
+              (cases (map (lambda (c) (cons (car c) (arm (cdr c)))) (cdr parts)))
+              (other (arm (cadddr plan))))
+         (emit! form (list 'switch (car parts) cases other))
+         (js result)))
+      (else
+       (let* ((test (or (collapsed-eqv-test form (cadr node))
+                        (emit-value! form (cadr node))))
+              (result (temp! form))
+              (arm (lambda (branch)
+                     (collect-statements form
+                       (lambda ()
+                         (let ((value (emit-value! form branch)))
+                           (emit! form (list 'assign (js result) value)))))))
+              (then (arm (caddr node)))
+              (other (arm (cadddr node))))
+         (emit! form (list 'if test then other))
+         (js result))))))
 
 ;; /**
 ;;  * Attempts to expand a call to a primitive inline, returning #f when the
@@ -6354,10 +6674,27 @@
 ;;  * @returns {unspecified}
 ;;  */
 (define (emit-tail-if! form node)
-  (let* ((test (emit-value! form (cadr node)))
-         (then (collect-statements form (lambda () (emit-statement! form (caddr node)))))
-         (other (collect-statements form (lambda () (emit-statement! form (cadddr node))))))
-    (emit! form (list 'if test then other))))
+  (let ((plan (plan-case-dispatch (form-unit form) node)))
+    (cond
+      ((and plan (eq? (car plan) 'char-range))
+       (let* ((test (char-range-expr form (cadr plan) (caddr plan)))
+              (then (collect-statements form (lambda () (emit-statement! form (cadddr plan)))))
+              (other (collect-statements form (lambda () (emit-statement! form (car (cddddr plan)))))))
+         (emit! form (list 'if test then other))))
+      (plan
+       (let* ((parts (switch-dispatch-parts form plan))
+              (cases (map (lambda (c)
+                            (cons (car c)
+                                  (collect-statements form (lambda () (emit-statement! form (cdr c))))))
+                          (cdr parts)))
+              (other (collect-statements form (lambda () (emit-statement! form (cadddr plan))))))
+         (emit! form (list 'switch (car parts) cases other))))
+      (else
+       (let* ((test (or (collapsed-eqv-test form (cadr node))
+                        (emit-value! form (cadr node))))
+              (then (collect-statements form (lambda () (emit-statement! form (caddr node)))))
+              (other (collect-statements form (lambda () (emit-statement! form (cadddr node))))))
+         (emit! form (list 'if test then other)))))))
 
 ;; /**
 ;;  * Emits a call in tail position.
@@ -7519,6 +7856,8 @@
           (+ n (case (car st)
                  ((return) 1)
                  ((if) (+ (return-count (caddr st)) (return-count (cadddr st))))
+                 ((switch) (+ (fold (lambda (c m) (+ m (return-count (cdr c)))) 0 (caddr st))
+                              (return-count (cadddr st))))
                  ((guarded) (return-count (caddr st)))
                  (else 0))))
         0
@@ -7569,6 +7908,16 @@
                      (cons (with-span-of st (cons* 'if (cadr st) then-statements else-statements (cddddr st)))
                            out)
                      found)))
+            ((switch)
+             (let loop-cases ((cases (caddr st)) (acc '()) (found found))
+               (if (null? cases)
+                   (let-values (((def-stmts found) (deferred-exits-in (cadddr st) label note found)))
+                     (walk (cdr sts)
+                           (cons (with-span-of st (cons* 'switch (cadr st) (reverse acc) def-stmts (cddddr st)))
+                                 out)
+                           found))
+                   (let-values (((arm-stmts found) (deferred-exits-in (cdar cases) label note found)))
+                     (loop-cases (cdr cases) (cons (cons (caar cases) arm-stmts) acc) found)))))
             ((guarded)
              (let-values (((inner found) (deferred-exits-in (caddr st) label note found)))
                (walk (cdr sts)
@@ -7681,14 +8030,40 @@
 ;;  * @returns {unspecified}
 ;;  */
 (define (emit-twin-tail-if! form node)
-  (let* ((test (emit-value! form (cadr node)))
-         (then (new-block! form))
-         (other (new-block! form)))
-    (emit! form (list 'branch test then other))
-    (switch-to! form then)
-    (emit-statement! form (caddr node))
-    (switch-to! form other)
-    (emit-statement! form (cadddr node))))
+  (let ((plan (plan-case-dispatch (form-unit form) node)))
+    (cond
+      ((and plan (eq? (car plan) 'char-range))
+       (let* ((test (char-range-expr form (cadr plan) (caddr plan)))
+              (then (new-block! form))
+              (other (new-block! form)))
+         (emit! form (list 'branch test then other))
+         (switch-to! form then)
+         (emit-statement! form (cadddr plan))
+         (switch-to! form other)
+         (emit-statement! form (car (cddddr plan)))))
+      (plan
+       (let* ((parts (switch-dispatch-parts form plan))
+              (arm-blocks (map (lambda (c) (cons (car c) (cons (new-block! form) (cdr c)))) (cdr parts)))
+              (other (new-block! form)))
+         (emit! form (list 'switch-branch (car parts)
+                           (map (lambda (a) (cons (car a) (cadr a))) arm-blocks)
+                           other))
+         (for-each (lambda (a)
+                     (switch-to! form (cadr a))
+                     (emit-statement! form (cddr a)))
+                   arm-blocks)
+         (switch-to! form other)
+         (emit-statement! form (cadddr plan))))
+      (else
+       (let* ((test (or (collapsed-eqv-test form (cadr node))
+                        (emit-value! form (cadr node))))
+              (then (new-block! form))
+              (other (new-block! form)))
+         (emit! form (list 'branch test then other))
+         (switch-to! form then)
+         (emit-statement! form (caddr node))
+         (switch-to! form other)
+         (emit-statement! form (cadddr node)))))))
 
 ;; /**
 ;;  * An `if` whose value is wanted, in the twin: each arm assigns a temporary
@@ -7700,21 +8075,59 @@
 ;;  * @returns {list} The expression holding its value.
 ;;  */
 (define (emit-twin-value-if! form node)
-  (let* ((test (emit-value! form (cadr node)))
-         (result (temp! form))
-         (then (new-block! form))
-         (other (new-block! form))
-         (join (new-block! form))
-         (arm (lambda (block branch)
-                (switch-to! form block)
-                (let ((value (emit-value! form branch)))
-                  (emit! form (list 'assign (js result) value))
-                  (emit! form (list 'goto join))))))
-    (emit! form (list 'branch test then other))
-    (arm then (caddr node))
-    (arm other (cadddr node))
-    (switch-to! form join)
-    (js result)))
+  (let ((plan (plan-case-dispatch (form-unit form) node)))
+    (cond
+      ((and plan (eq? (car plan) 'char-range))
+       (let* ((test (char-range-expr form (cadr plan) (caddr plan)))
+              (result (temp! form))
+              (then (new-block! form))
+              (other (new-block! form))
+              (join (new-block! form))
+              (arm (lambda (block branch)
+                     (switch-to! form block)
+                     (let ((value (emit-value! form branch)))
+                       (emit! form (list 'assign (js result) value))
+                       (emit! form (list 'goto join))))))
+         (emit! form (list 'branch test then other))
+         (arm then (cadddr plan))
+         (arm other (car (cddddr plan)))
+         (switch-to! form join)
+         (js result)))
+      (plan
+       (let* ((parts (switch-dispatch-parts form plan))
+              (result (temp! form))
+              (arm-blocks (map (lambda (c) (cons (car c) (cons (new-block! form) (cdr c)))) (cdr parts)))
+              (other (new-block! form))
+              (join (new-block! form))
+              (arm (lambda (block branch)
+                     (switch-to! form block)
+                     (let ((value (emit-value! form branch)))
+                       (emit! form (list 'assign (js result) value))
+                       (emit! form (list 'goto join))))))
+         (emit! form (list 'switch-branch (car parts)
+                           (map (lambda (a) (cons (car a) (cadr a))) arm-blocks)
+                           other))
+         (for-each (lambda (a) (arm (cadr a) (cddr a))) arm-blocks)
+         (arm other (cadddr plan))
+         (switch-to! form join)
+         (js result)))
+      (else
+       (let* ((test (or (collapsed-eqv-test form (cadr node))
+                        (emit-value! form (cadr node))))
+              (result (temp! form))
+              (then (new-block! form))
+              (other (new-block! form))
+              (join (new-block! form))
+              (arm (lambda (block branch)
+                     (switch-to! form block)
+                     (let ((value (emit-value! form branch)))
+                       (emit! form (list 'assign (js result) value))
+                       (emit! form (list 'goto join))))))
+         (emit! form (list 'branch test then other))
+         (arm then (caddr node))
+         (arm other (cadddr node))
+         (switch-to! form join)
+         (js result))))))
 
 ;; ---------------------------------------------------------------------------
 ;; Whole procedures

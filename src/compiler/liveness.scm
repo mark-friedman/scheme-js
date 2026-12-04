@@ -263,7 +263,7 @@
     ((assign) (append (if (statement-def st) '() (expr-locals (cadr st)))
                       (expr-locals (caddr st))))
     ((eval return raw) (expr-locals (cadr st)))
-    ((branch) (expr-locals (cadr st)))
+    ((branch switch-branch) (expr-locals (cadr st)))
     ((spill) (if (cadr st) (expr-locals (cadr st)) '()))
     ;; Its own statements are a path of their own (`statement-transfer`).
     ((guarded) (expr-locals (cadr st)))
@@ -294,6 +294,7 @@
     (case (and last (car last))
       ((goto) (list (cadr last)))
       ((branch) (delete-duplicates (list (caddr last) (cadddr last)) eqv?))
+      ((switch-branch) (delete-duplicates (cons (cadddr last) (map cdr (caddr last))) eqv?))
       ((return tail) '())
       (else (list (+ index 1))))))
 
@@ -354,6 +355,12 @@
             ((if) (walk (cdr sts) (cons (list 'if (cadr st) (nested-statements (caddr st))
                                               (nested-statements (cadddr st)))
                                         out)))
+            ((switch)
+             (walk (cdr sts)
+                   (cons (list 'switch (cadr st)
+                               (map (lambda (c) (cons (car c) (nested-statements (cdr c)))) (caddr st))
+                               (nested-statements (cadddr st)))
+                         out)))
             ((guarded) (walk (cdr sts) (cons (list 'guarded (cadr st) (nested-statements (caddr st))) out)))
             (else (walk (cdr sts) (cons st out))))))))
 
@@ -403,6 +410,12 @@
         ((if) (bitwise-ior (reads (cadr st))
                            (before (caddr st) live around)
                            (before (cadddr st) live around)))
+        ((switch)
+         (let loop ((cases (caddr st))
+                    (acc (bitwise-ior (reads (cadr st)) (before (cadddr st) live around))))
+           (if (null? cases)
+               acc
+               (loop (cdr cases) (bitwise-ior acc (before (cdar cases) live around))))))
         ((guarded) (bitwise-ior (reads (cadr st)) live (before (caddr st) live around)))
         ((block) (before (caddr st) live (cons (cons* (cadr st) live #f) around)))
         ((loop) (loop-head-of st live around))
@@ -456,6 +469,10 @@
           (case (car st)
             ((suspend) (max n (caddr st)))
             ((if) (max n (last-site (caddr st)) (last-site (cadddr st))))
+            ((switch)
+             (fold (lambda (c m) (max m (last-site (cdr c))))
+                   (max n (last-site (cadddr st)))
+                   (caddr st)))
             ((guarded) (max n (last-site (caddr st))))
             (else n)))
         0
