@@ -551,6 +551,13 @@ Scheme, and handed to the emitter as flags on the IR:
   are of this shape, 47 of them inside another loop; of the corpus's 1,011, 159
   (`benchmarks/results/loop-shapes-2026-11-25/`). Such a loop is not run on raw doubles (below):
   that copy leaves only by returning.
+- **Nested value-position loops, lifted flat.** When a value-position loop itself contains an inner
+  placed loop, inlining the outer loop too stacks multiple loops into one JavaScript function, which
+  can push the enclosing function past JavaScriptCore's 10,000-byte caller inlining budget (or
+  60,000-byte FTL compilation budget, as in `fft` and `simplex`). `inline-loop?` marks such a group
+  `lifted`: emitted as a flat unit-level helper taking its free variables and loop parameters
+  directly, with no closure factory, no closure context, and no suspension/trampoline protocol when
+  the helper is pure (`emit-lifted-loop!` and `render-lifted-loop` in `emit.scm`).
 
 A loop placed inside its procedure is that procedure's code, so a tail call from its body to a loop
 around it -- the one it was entered from, or the procedure itself -- is a jump too: to that loop's head,
@@ -928,10 +935,10 @@ only -- was worth `call` 1.50x and 1.12–1.24x on four other classes.
 So the question is turned round, as it was for primitives: **the frame keeps a cell current rather
 than compiled code asking it.** `Environment.cellFor(name)` hands out one cell per name, created the
 first time compiled code asks; `define`, `set`, and `rebind` update it. Generated code declares, per
-global, a cell and its resolver, `let C0 = R.UNRESOLVED; const G0 = () => (C0 =
-R.globalCell(E, "fib")).v;`, and reads `(C0.v ?? G0())`. The first read resolves the cell; every
-later read is one property load. A value that is `null` -- the empty list -- or `undefined` looks
-unresolved and takes the resolver every time, which is slower and still right. A name that is only
+global, a cell and its resolver, `let C0 = null; const G0 = () => (C0 =
+R.globalCell(E, "fib")).v;`, and reads `(C0 ? C0.v : G0())`. The first read resolves the cell; every
+later read is one null check and property load, including when the cell holds `'()` (`null`) or
+`undefined` (checking `C0.v ?? G0()` previously re-ran `G0()` on every read of `'()`). A name that is only
 a JavaScript global has no frame to keep a cell, so its cell reads the name afresh each time.
 
 The frame is found once, as the lookup it replaces found it once, so a later definition of the same
@@ -1202,14 +1209,11 @@ capture does, running `dynamic-wind` after-thunks on the way out. What makes tha
 looks is that the same continuation may be called again after the capture has returned, and must
 then re-enter, so a fast path has to fall back to the full protocol rather than refuse.
 
-The other forms need different things. `guard`'s escape into its clauses, and `exit`, are one-shot
-and upward, the escape just described. The others are not escapes at all: a `with-exception-handler`
-handler runs in `raise`'s dynamic context before anything unwinds, `raise-continuable` returns to its
-raiser, a `guard` with no matching clause re-raises in the original `raise`'s context, and
-`dynamic-wind` must rerun its before-thunks when a full continuation re-enters. Those need the
-handler stack and the wind list to be runtime state compiled code can call through. Several of
-these names are on the list for how they are implemented, not for what they do: `raise`'s primitive
-returns a node for the interpreter to run, and `guard` expands through `call/cc`.
+The other control forms -- `dynamic-wind`, `parameterize`, `with-exception-handler`, `guard`,
+`raise`, and `raise-continuable` -- are now compiled in both ahead-of-time builds and the live tier.
+Their wind and handler stacks (`windList` and `handlerList`) are shared runtime state read and
+updated by both interpreted and compiled frames, so only `eval` remains in `control-globals` as a
+tier decline.
 
 ## A program compiled ahead of time
 

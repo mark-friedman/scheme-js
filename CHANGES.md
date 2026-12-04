@@ -18328,3 +18328,158 @@ included: Scheme 272 lines added and 129 removed; JavaScript 38 added, all of it
 loop, which the user decided *Scheme first* lets be JavaScript.
 
 ---
+
+# Modern Scheme SRFIs (`2`, `26`, `133`, `241`) (2026-12-03)
+
+Shipped four standard SRFIs in pure Scheme and documented modern R7RS Scheme idioms in
+`.agent/rules/rules.md`:
+
+- **`(srfi 2)`** (`and-let*` guarded sequential bindings): `src/extras/scheme/2.sld`,
+  `src/extras/scheme/and_let.scm`, `tests/extras/scheme/srfi_2_tests.scm`.
+- **`(srfi 26)`** (`cut` / `cute` partial specialization): `src/extras/scheme/26.sld`,
+  `src/extras/scheme/cut.scm`, `tests/extras/scheme/srfi_26_tests.scm`.
+- **`(srfi 133)`** (full R7RS vector library): `src/extras/scheme/133.sld`,
+  `src/extras/scheme/vector_lib.scm`, `tests/extras/scheme/srfi_133_tests.scm`.
+- **`(srfi 241)`** (hygienic pattern matching with catamorphisms, guards, and ellipsis):
+  `src/extras/scheme/241.sld`, `src/extras/scheme/match.scm`,
+  `tests/extras/scheme/srfi_241_tests.scm`.
+
+All four are bundled in `src/packaging/bundled_libraries.js` and prebuilt in
+`src/packaging/compiled_libraries.js`. Commit `6c00dcc`. JavaScript under `src/`: none.
+
+---
+
+# P0.1 & P0.2: Fast differential benchmark runner and blind-spot suites (2026-12-03)
+
+Built a fast 3-tier benchmark harness (`benchmark:quick`, `benchmark:task`, `benchmark:phase`) and
+added benchmark suites covering modern Scheme and JS interop workloads not exercised by the
+canonical R7RS suite:
+
+- **P0.1 (`230fe51`)**: `benchmarks/run_fast.js`, `benchmarks/lib/fast_harness_logic.js`,
+  `benchmarks/lib/counts_cache.js`, `benchmarks/lib/r7rs_hasher.js`,
+  `benchmarks/lib/fast_worker.js`, and unit tests (`tests/unit/fast_harness_logic_tests.js`).
+  Warm-cache `npm run benchmark:quick` finishes in ~4.1 s; differential `--base-dir` hashes all 46
+  programs in ~3.9 s and skips byte-identical AOT outputs.
+- **P0.2 (`fc37a36`)**:
+  - `benchmarks/modern/` (`hash_text.scm`, `lazy_streams.scm`, `modular_adt.scm` + 3 library files
+    under `benchmarks/modern/libs/`, `symbolic_rewriter.scm`, `values_pipeline.scm`) and
+    `benchmarks/run_modern.js`. Baseline: 6.54x tier vs. interpreted; `lazy-streams` 56,055 KB heap.
+  - `benchmarks/host_js/` (`dom_scene.{scm,js}`, `event_loop.{scm,js}`) and
+    `benchmarks/run_host_js.js` + `benchmarks/lib/host_js_worker.js`. Baseline: `dom-scene` 79.9x
+    and `event-loop` 86.9x vs. `plain-js`.
+  - Targeted microbenchmark groups added to `benchmarks/run_codegen.js` (`globals`, `min/max`,
+    exact `/`, `let-values`, `lazy`, `case-lambda`) and unit tests in
+    `tests/unit/new_benchmarks_tests.js`.
+
+JavaScript under `src/`: none (all additions under `benchmarks/` and `tests/`).
+
+---
+
+# P1.1: Fix `'()` (`null`) global-cell trap (2026-12-03)
+
+Global reads emitted `(C<i>.v ?? G<i>())` with `C<i>` initialized to `R.UNRESOLVED`, so a global
+holding the empty list `'()` (`null`) or `undefined` re-ran its resolver `G<i>()` on every read.
+
+- **Built (`09db0ad`)**: `src/compiler/emit.scm` now initializes each cell as `let C<i> = null;`
+  and reads `(C<i> ? C<i>.v : G<i>())`. Updated `tests/compiler/emit_tests.scm`,
+  `tests/compiler/scopes_tests.scm`, and added `tests/functional/global_cell_tests.js`.
+- **Measured**: `run_codegen.js --only globals`: `'()` global read 12.5 ns -> 2.5 ns; `later cells`
+  neutral (24.2 -> 23.9 ns).
+
+JavaScript under `src/`: none. Scheme under `src/`: +9/-7 lines (`src/compiler/emit.scm`).
+
+---
+
+# P1.2: Guard `storedToScheme` & `noteSchemeStore` `WeakMap` lookups with `anyFlonumStored` (2026-12-03)
+
+`storedToScheme` and `noteSchemeStore` queried a `WeakMap` on every integer read/write across the
+record and JS-interop boundary, even when no `Flonum` box had ever been stored.
+
+- **Built (`d21e4ae`)**: Added a module-level `anyFlonumStored` fast-path flag in
+  `src/core/interpreter/js_interop.js` so `WeakMap.get`/`WeakMap.has` are skipped whenever no
+  integral `Flonum` has been recorded.
+- **Measured**: `run_codegen.js --only records`: integer record read 18.3 ns -> 6.9 ns, write
+  15.0 ns -> 5.0 ns; `dom-scene` 99.49 -> 93.70 ms; `modular-adt` 40.4 -> 39.3 ms.
+
+JavaScript under `src/`: +12/-6 lines (`src/core/interpreter/js_interop.js`, value representation /
+interop boundary).
+
+---
+
+# P1.3: Space-safe SRFI 45 `delay-force` & single-record promises in `(scheme lazy)` (2026-12-03)
+
+Replaced the two-record promise representation and recursive `force` in `(scheme lazy)` with the
+SRFI 45 shared mutable-box algorithm so deep `delay-force` chains run in O(1) space.
+
+- **Built (`9a32226`)**: `src/core/scheme/lazy.scm` and `src/core/scheme/lazy.sld` now represent a
+  promise as a single `<promise>` record wrapping a mutable pair `(state . value)` (inlined at
+  macro expansion time) and update chains iteratively via box relinking in `force`. Added 7 SRFI 45
+  and 100k-chain space-safety tests.
+- **Measured**: `run_codegen.js --only lazy`: `force-cached` 19.3 -> 15.0 ns, `force-fresh`
+  54.6 -> 53.6 ns; `lazy-streams` tier heap 56,055 KB -> 48,209 KB.
+
+JavaScript under `src/`: none. Scheme under `src/`: +68/-44 lines (`src/core/scheme/lazy.{scm,sld}`).
+
+---
+
+# P1.4: Compile `dynamic-wind`, `parameterize`, `guard`, `with-exception-handler`, `raise` & `raise-continuable` in `sjs-tier` (2026-12-03)
+
+Removed the six control-form declines from `control-globals` in `src/compiler/ir.scm` by unifying
+interpreted and compiled `dynamic-wind` and exception-handler stacks on shared `windList` /
+`handlerList` state in the runtime.
+
+- **Built (`45835f5`)**:
+  - Scheme (`+24/-34` lines): Removed `dynamic-wind`, `with-exception-handler`, `raise`,
+    `raise-continuable`, `guard`, and `parameterize` from `control-globals` in `src/compiler/ir.scm`;
+    moved `(scheme-js winds)` and `(scheme-js handlers)` bindings into `(scheme core)` (`core.sld`,
+    `winds.sld`, `handlers.sld`).
+  - JavaScript (`+230/-57` lines, all within the evaluator, save-and-resume unwind protocol,
+    exception primitives, and debugger boundary): `src/core/interpreter/frames.js` (+70/-7),
+    `src/core/interpreter/interpreter.js` (+67/-8), `src/compiler/ahead.js` (+37/-27),
+    `src/core/interpreter/unwind.js` (+30/-6), `src/core/interpreter/values.js` (+11/-5),
+    `src/core/primitives/handlers.js` (+7/-1), `src/core/interpreter/ast_nodes.js` (+6/-1),
+    `src/debug/scheme_debug_runtime.js` (+2/-2).
+  - Updated tests in `tests/compiler/driver_tests.scm`, `tests/core/scheme/{handlers,winds}_tests.scm`,
+    `tests/functional/{compiler,native_unwind,tiering}_tests.js`.
+- **Measured**: **0** control-form declines across `scheme.core` (137 procs), `scheme-js.expander`
+  (122), `scheme-js.reader` (70), `scheme-js.library-system` (75), and `compiler` (439).
+  `symbolic-rewriter` **4.03x** faster (133.4 -> 33.1 ms); `event-loop` **3.17x** faster
+  (81.00 -> 25.57 ms, closing the gap vs. `plain-js` from 86.9x to 34.0x).
+
+---
+
+# P1.5 (Task 171): Lift nested value-position loops & tighten inline guards for JavaScriptCore parity (2026-12-04)
+
+Bisection on JavaScriptCore falsified Task 171's initial float-check hypothesis (R192): placing
+nested value-position loops inline (`3fd39cd`, task 149) pushed `four1` past JSC's 10,000-byte
+`maximumInliningCallerBytecodeCost` (killing DFG/FTL inlining of `$mul`/`$sub`/`$add`) and
+`simplex` past JSC's 60,000-byte `maximumFTLCandidateBytecodeCost`.
+
+- **Built (`6f2801f`)**:
+  - `src/compiler/ir.scm` (`contains-placed-loop?`, `inline-loop?`): mark value-position loops that
+    contain an inner placed loop as `'lifted` while keeping leaf value-position loops inline (`'value`).
+  - `src/compiler/emit.scm` & `src/compiler/scopes.scm`: emit `'lifted` loops as flat unit-level
+    helpers taking free variables and loop parameters directly (no `$mk` closure factory, no closure
+    context, and no `$stack.room`/`$TailCall`/`$UNWIND` protocol when pure; full descriptor/twin/flush
+    support when impure). Moved `late-declarations` after unit factories to avoid TDZ on `const`-bound
+    lifted helpers.
+  - `src/compiler/inline.scm`: factor duplicated `typeof x === 'number'` checks out once in
+    `numeric-arithmetic`; replace `Number.isInteger(i) && i >= 0` with
+    `typeof i === 'number' && (i >>> 0) === i` in `vector-index-test`.
+  - Added compiler, functional, and tier tests in `tests/compiler/{emit,loop}_tests.scm`,
+    `tests/functional/loop_compilation_tests.js`, and `tests/tiers/placed_loop_tests.scm`.
+- **Timed** (3-engine A-B-B-A, `P1.5` vs. `45835f5` base and vs. `2026-11-24` `246c912`):
+  - `fft`: JSC **1.228x** vs. base (**1.084x** vs. 11-24), V8 **1.012x** (**1.201x** vs. 11-24),
+    SM **1.054x** (**1.293x** vs. 11-24).
+  - `simplex`: JSC **1.538x** vs. base (**1.487x** vs. 11-24), V8 **1.176x** (**1.622x** vs. 11-24),
+    SM **1.184x** (**1.818x** vs. 11-24).
+  - `array1`: JSC 1.000x, V8 **1.069x**, SM **1.150x**; `triangl`: JSC 0.984x, V8 1.015x, SM 1.143x.
+
+Node: **11,230 passed, 0 failed, 8 skipped**; browser (`web/tests.html` in headless Chrome):
+**10,643 passed, 0 failed, 43 skipped**.
+Language balance (`npm run audit:languages -- 6c00dcc~1`, across all of SRFIs + P0 + Phase 1):
+Scheme +1,873/-157 lines; JavaScript +242/-63 lines (all in `P1.2` `js_interop.js` +12/-6 and
+`P1.4` evaluator/unwind/handler/ahead/debug boundary +230/-57; `P1.5` itself added **0** JS lines,
++249/-72 Scheme).
+
+---

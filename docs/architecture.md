@@ -149,6 +149,11 @@ compile the page's own code as it runs (`src/compiler/tier.scm`, attached by `sr
 │   ├── startup/                    # probe.js, one start phase by phase; page.html, a page as pages are written
 │   ├── run_debugger.js             # The debugger-on axis: kernels under four states of the debugger, both tiers
 │   ├── run_coverage.js             # How fitted each suite is to the compiler's inline expansions (R20's measures)
+│   ├── run_fast.js                 # 3-tier fast differential benchmark runner (--preset quick / task / phase) with count caching and zero-diff skipping
+│   ├── run_modern.js               # Modern R7RS/SRFI benchmark suite (hash tables, lazy streams, modular ADTs, symbolic rewriting, values)
+│   ├── run_host_js.js              # Host JS interop and callback benchmark suite against plain JavaScript
+│   ├── modern/                     # Modern idiomatic Scheme benchmark programs and multi-library ADT modules (libs/)
+│   ├── host_js/                    # DOM-scene and event-loop benchmarks, each in Scheme and plain JavaScript
 │   ├── tier_programs/              # Synthetic programs in the shapes of a page's code, for run_tier.js --set page
 │   │   ├── events.scm              # Handlers made once by a setup procedure, then called by a stream of events
 │   │   ├── messages.scm            # A model updated by messages through a dispatch table; selectors made once
@@ -156,6 +161,13 @@ compile the page's own code as it runs (`src/compiler/tier.scm`, attached by `sr
 │   ├── record_progress.js          # Regenerates docs/performance_progress.md
 │   ├── lib/
 │   │   ├── harness.js              # A run as the REPL runs a program, the standard libraries imported, each in a registry of its own; timing
+│   │   ├── fast_harness_logic.js   # Pure logic for run_fast.js: preset filtering, paired worker scheduling, adaptive early stopping
+│   │   ├── counts_cache.js         # Persistent calibrated repetition count cache for run_fast.js
+│   │   ├── r7rs_hasher.js          # AOT source hashing for differential zero-diff skipping
+│   │   ├── fast_worker.js          # Paired A/B worker process for run_fast.js
+│   │   ├── modern_worker.js        # Worker process for run_modern.js
+│   │   ├── modern_env.js           # Environment helper for modern-scheme benchmarks
+│   │   ├── host_js_worker.js       # Worker process for run_host_js.js
 │   │   ├── benchmark_interpreter.js # The benchmark interpreter, built as a page builds one; no Node, so it runs in other engines' shells too
 │   │   ├── r7rs_protocol.js        # Canonical-suite protocol, apart from any interpreter: assembling, input, result line, calibration
 │   │   ├── r7rs_harness.js         # One program under this branch, in a mode: nothing compiled, interpreted, tier, up front
