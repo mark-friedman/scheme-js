@@ -28,6 +28,8 @@ import {
 import { SchemeError, SchemeApplicationError, SchemeArityError, SchemeUnboundError } from '../core/interpreter/errors.js';
 import { Cons } from '../core/interpreter/cons.js';
 import { Complex } from '../core/primitives/complex.js';
+import { Rational } from '../core/primitives/rational.js';
+import { EOF_OBJECT } from '../core/primitives/io/ports.js';
 // Kept by the interpreter, which sees every binding write; generated code only
 // reads a cell, once per inlined primitive.
 import { primitiveCell } from '../core/interpreter/primitive_bindings.js';
@@ -46,8 +48,8 @@ export { TailCall, Cons, SCHEME_RAW_CALL, SCHEME_PRIMITIVE, UNWIND, reify, Schem
 // character procedures and the type predicates ("Characters, and what a value
 // is" in inline.scm).
 export { Char } from '../core/primitives/char_class.js';
-// What `real-part` and `imag-part` test a value against, inline.
-export { Complex };
+// What `real-part`, `imag-part`, `number?`, `real?`, and `eof-object?` test a value against, inline.
+export { Complex, Rational, EOF_OBJECT };
 export { Symbol as SchemeSymbol } from '../core/interpreter/symbol.js';
 export { SchemeString } from '../core/primitives/string_class.js';
 // What a record's accessor and modifier carry, and what reading and writing a
@@ -275,6 +277,72 @@ const GT = slowPath('>', (a, b) => lessReals(b, a));
 const LE = slowPath('<=', lessEqualReals);
 const GE = slowPath('>=', (a, b) => lessEqualReals(b, a));
 const NUM_EQ = slowPath('=', equalReals);
+let divPrimitive = null;
+let minPrimitive = null;
+let maxPrimitive = null;
+
+/**
+ * `/` of two operands: divides inexact reals directly as doubles and delegates
+ * exact fractions, BigInts, complexes, and errors to the `/` primitive.
+ * @param {*} a - Dividend.
+ * @param {*} b - Divisor.
+ * @returns {*}
+ */
+export function div(a, b) {
+  const x = heldDouble(a), y = heldDouble(b);
+  if (x !== undefined && y !== undefined) {
+    if ((typeof a === 'number' && !Number.isInteger(a)) ||
+        (typeof b === 'number' && !Number.isInteger(b)) ||
+        typeof a !== 'number' || typeof b !== 'number') {
+      return inexactReal(x / y);
+    }
+    if (y !== 0 && x % y === 0) return (x / y) + 0;
+  }
+  return (divPrimitive ?? (divPrimitive = primitiveCell('/').primitive))(a, b);
+}
+
+/**
+ * `min` of two operands, preserving R7RS exactness contagion and NaN.
+ * @param {*} a - One operand.
+ * @param {*} b - The other.
+ * @returns {*}
+ */
+export function min2(a, b) {
+  if (typeof a === 'number' && typeof b === 'number') {
+    if (Number.isInteger(a) && Number.isInteger(b)) return a < b ? a : b;
+    return inexactReal(Math.min(a, b));
+  }
+  const x = heldDouble(a), y = heldDouble(b);
+  if (x !== undefined && y !== undefined) return inexactReal(Math.min(x, y));
+  return (minPrimitive ?? (minPrimitive = primitiveCell('min').primitive))(a, b);
+}
+
+/**
+ * `max` of two operands, preserving R7RS exactness contagion and NaN.
+ * @param {*} a - One operand.
+ * @param {*} b - The other.
+ * @returns {*}
+ */
+export function max2(a, b) {
+  if (typeof a === 'number' && typeof b === 'number') {
+    if (Number.isInteger(a) && Number.isInteger(b)) return a > b ? a : b;
+    return inexactReal(Math.max(a, b));
+  }
+  const x = heldDouble(a), y = heldDouble(b);
+  if (x !== undefined && y !== undefined) return inexactReal(Math.max(x, y));
+  return (maxPrimitive ?? (maxPrimitive = primitiveCell('max').primitive))(a, b);
+}
+
+/**
+ * Rounds an inexact JS double to the nearest even integer (R7RS §6.2.6) and
+ * returns the Scheme inexact real representation.
+ * @param {number} x - Non-integral double.
+ * @returns {number|Flonum}
+ */
+export function roundDouble(x) {
+  const r = Math.round(x);
+  return inexactReal(r - x === 0.5 && r % 2 !== 0 ? r - 1 : r);
+}
 
 /**
  * An operation on two operands that are not both held as numbers or Flonums:

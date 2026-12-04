@@ -18483,3 +18483,28 @@ Scheme +1,873/-157 lines; JavaScript +242/-63 lines (all in `P1.2` `js_interop.j
 +249/-72 Scheme).
 
 ---
+
+# P2.1: Inline `/`, unary `-`, `min`/`max`, `(scheme inexact)`/rounding, `list`, `set-car!`/`set-cdr!`, bytevectors & N-ary `string-append` (2026-12-04)
+
+Added inline expansions across core numeric, pair/list, bytevector, and N-ary string primitives
+while moving `min` and `max` to native numeric primitives (eliminating their two-rest-list
+`apply` recursion in `numbers.scm`):
+
+- **Built**:
+  - `src/core/primitives/math.js` (`+45/-0` JS, numeric primitive over JS numbers, matching `<`/`>`/`zero?`/`odd?`): added `extremaPrimitive` for `min` and `max` with R7RS exactness contagion, `NaN` propagation, and zero-rest-array 2-arg fast path; removed Scheme `m-min`/`min`/`m-max`/`max` from `src/core/scheme/numbers.scm`.
+  - `src/compiler/runtime.js` (`+70/-2` JS, `src/compiler/runtime.js`): exported `Rational` and `EOF_OBJECT`; added `div`, `min2`, `max2`, and `roundDouble` (R7RS half-to-even).
+  - `src/compiler/inline.scm`: added inline expansions for unary `-` (preserving exact `+0` vs. `Flonum(-0)`), binary & unary `/` (inexact-constant fast path, exact integer-divisible fast path, `$div` fallback), 2-arg `min`/`max` (`$min2`/`$max2` + inexact-constant + 32-bit exact fast path), `abs`, `floor`, `ceiling`, `truncate`, `round`, inexact-only `sqrt`/`log` (keeping `(sqrt 4)` exact `2`), `sin`/`cos`/`tan`/`exp`/`atan` (1 & 2 args), `inexact`, `exact`, `number?`, `real?`, `exact?`, `inexact?`, `eof-object?`, fixed-arity `list` (`0..8` args), `set-car!`, `set-cdr!`, `bytevector?`, `bytevector-length`, `bytevector-u8-ref`, `bytevector-u8-set!` (with `(b & 255) === b`), and N-ary `string-append` (`0..8` args, omitting checks on string literals). Also wrapped `.value` accesses in `(property-object x)` so numeric literals like `0` in `(/ 1. 0)` emit `(0).value` cleanly.
+  - `src/compiler/emit.scm` & `src/compiler/driver.scm`: declared `$div`/`$min2`/`$max2` in `runtime-constants`, extended `emit-folded-arithmetic!` to fold 3+ arg `min`/`max` (requiring `real?` constants), and guarded `guarded-globals` when `env` is `#f`.
+  - Added TDD tier tests (`tests/tiers/phase2_inlines_tests.scm`) and compiler unit tests (`tests/compiler/emit_tests.scm`); updated `tests/functional/prebuilt_library_tests.js` runtime-value count (`23 -> 26`).
+- **Timed**:
+  - `run_codegen.js`: `(min a b) + (max a b)` **372.1 -> 7.6 ns** (**49.0x** compiled, **2.1x** interpreted); exact `(/ a b)` **168.0 -> 5.4 ns** (**31.1x**); unary `(- a)` **5.6 -> 1.5 ns** (**3.7x**); `(list x x x)` **9.5 -> 4.9 ns** (**1.94x**); flonum `(/ a b)` **15.2 -> 10.1 ns** (**1.50x**); `lazy` `force-fresh` **53.6 -> 39.9 ns** and 20-step chain **1396.5 -> 1119.7 ns** (**1.25x** from `set-car!`/`set-cdr!`).
+  - Paired A-B-B-A `benchmark:task` (46 canonical R7RS programs vs. `203f84d`): `destruc` **1.724x**, `bv2string` **1.366x**, `nboyer` **1.228x**, `simplex` **1.194x**, `mbrot` **1.108x**, `earley` **1.105x**, `string` **1.102x**, `deriv` **1.096x**, `sjscompiler` **1.088x**, `pnpoly` **1.08x**; per-class means `list` **1.075x**, `vector` **1.065x**, `flonum` **1.057x**, `string` **1.040x**.
+  - `modern-scheme`: **6.50x -> 7.56x** class speedup (`values-pipeline` **89.0 -> 61.1 ms**, `lazy-streams` **90.6 -> 82.7 ms**, `hash-text` **30.6 -> 29.1 ms**).
+  - Self-host: **70.4 -> 67.6 ms** (**112.24x**, 2567/2567 agreement); `compiled_compiler.js` shrank **5,827 -> 5,587 KB** (-240 KB).
+
+Node: **11,284 passed, 0 failed, 8 skipped**; browser (`web/tests.html` in headless Chrome):
+**10,697 passed, 0 failed, 43 skipped**.
+Language balance (`npm run audit:languages -- HEAD`): Scheme +386/-177; JavaScript +115/-2
+(`src/compiler/runtime.js` +70/-2, `src/core/primitives/math.js` +45/-0).
+
+---

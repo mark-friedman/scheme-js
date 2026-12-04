@@ -31,50 +31,10 @@
 ;; =============================================================================
 ;; Min/Max
 ;; =============================================================================
-
-;; /**
-;;  * Maximum. Returns the largest of its arguments.
-;;
-;;  * @param {number} x - First number.
-;;  * @param {...number} rest - Additional numbers.
-;;  * @returns {number} Maximum value.
-;;  */
-(define (m-max x . rest)
-  (if (null? rest)
-      x
-      (let ((res (apply m-max rest)))
-        (let ((m (if (> x res) x res)))
-          ;; R7RS: If any argument is inexact, result is inexact
-          (if (or (inexact? x) (inexact? res))
-              (inexact m)
-              m)))))
-
-(define (max x . rest)
-  (if (not (number? x))
-      (error "max: expected number" x))
-  (apply m-max x rest))
-
-;; /**
-;;  * Minimum. Returns the smallest of its arguments.
-;;
-;;  * @param {number} x - First number.
-;;  * @param {...number} rest - Additional numbers.
-;;  * @returns {number} Minimum value.
-;;  */
-(define (m-min x . rest)
-  (if (null? rest)
-      x
-      (let ((res (apply m-min rest)))
-        (let ((m (if (< x res) x res)))
-          ;; R7RS: If any argument is inexact, result is inexact
-          (if (or (inexact? x) (inexact? res))
-              (inexact m)
-              m)))))
-
-(define (min x . rest)
-  (if (not (number? x))
-      (error "min: expected number" x))
-  (apply m-min x rest))
+;; `min` and `max` are native primitives (`extremaPrimitive` in
+;; `src/core/primitives/math.js`), like `<`, `>`, `zero?` and `odd?`, so that
+;; compiled code answers them inline on numbers and interpreted code avoids
+;; allocating rest lists and recursing through `apply`.
 
 ;; =============================================================================
 ;; GCD/LCM

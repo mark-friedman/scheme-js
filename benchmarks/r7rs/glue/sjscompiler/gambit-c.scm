@@ -14,7 +14,7 @@
     ((_ ((formals expression) binding ...) body ...)
      (receive formals expression (let*-values (binding ...) body ...)))))
 
-;; drop-right append-map filter-map map-in-order find any every take-while delete delete-duplicates string-every string-contains-right string-concatenate string-concatenate-reverse string-join:
+;; drop-right fold-right append-map filter-map map-in-order find any every take-while delete delete-duplicates string-every string-contains-right string-concatenate string-concatenate-reverse string-join:
 ;; Scheme-JS's, from src/extras/scheme/.
 
 ;; /**
@@ -63,6 +63,23 @@
 ;;  * @returns {*} The result.
 ;;  */
 (define (concatenate lists) (reduce-right append '() lists))
+
+;; /**
+;;  * Folds a procedure over lists from the right: `(kons elt ... acc)` from the
+;;  * last element to the first.
+;;  * @param {procedure} kons - Takes the elements and the accumulator.
+;;  * @param {*} knil - The initial accumulator.
+;;  * @param {list} l - A list.
+;;  * @param {...list} lists - More lists.
+;;  * @returns {*} The final accumulator.
+;;  */
+(define (fold-right kons knil l . lists)
+  (check-procedure "fold-right" kons)
+  (if (null? lists)
+      (fold kons knil (reverse l))
+      (fold (lambda (group acc) (apply kons (append group (list acc))))
+            knil
+            (reverse (apply map list l lists)))))
 
 ;; /**
 ;;  * `fold-right` without an initial value: `(f x1 (f x2 ... (f xn-1 xn)))`.

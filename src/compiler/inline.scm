@@ -81,7 +81,7 @@
         (let ((x (if ka (cadr ops) (car ops)))
               (on-x (lambda (v) (if ka (on ka v) (on v kb)))))
           (js "(typeof " x " === 'number' ? " (on-x x)
-              " : " x " instanceof R.Flonum ? " (on-x (js x ".value"))
+              " : " x " instanceof R.Flonum ? " (on-x (js (property-object x) ".value"))
               " : " helper "(" (car ops) ", " (cadr ops) "))")))))
 
 ;; /**
@@ -386,7 +386,7 @@
 ;;  * @returns {list} An expression.
 ;;  */
 (define (held-double op)
-  (js "(typeof " op " === 'number' ? " op " : " op ".value)"))
+  (js "(typeof " op " === 'number' ? " op " : " (property-object op) ".value)"))
 
 ;; /**
 ;;  * The test that a vector and an index are an array and an index inside it:
@@ -432,137 +432,382 @@
         op)))
 
 ;; /**
+;;  * Binary `min` or `max` expansion: against an inexact constant uses `Math.min`
+;;  * / `Math.max` with `R.inexactReal`; on two 32-bit exact integers uses a direct
+;;  * ternary; otherwise delegates to the 2-arg runtime helper (`R.min2`/`R.max2`)
+;;  * which handles mixed exactness contagion, `Flonum` boxes, `NaN`, and tower
+;;  * fallbacks without rest-array allocation.
+;;  * @param {symbol} name - `'min` or `'max`.
+;;  * @param {string} cmp - `"<"` or `">"`.
+;;  * @param {string} math-fn - `"Math.min"` or `"Math.max"`.
+;;  * @param {symbol} local - Runtime helper local (`$min2` or `$max2`).
+;;  * @returns {list} A table entry.
+;;  */
+(define (numeric-extrema name cmp math-fn local)
+  (list name 2 (lambda (ops) #f)
+        (cons local
+              (lambda (ops helper nodes)
+                (let ((ka (inexact-literal (car nodes)))
+                      (kb (inexact-literal (cadr nodes)))
+                      (a (car ops)) (b (cadr ops)))
+                  (cond
+                    ((and ka kb) (js "R.inexactReal(" math-fn "(" ka ", " kb "))"))
+                    ((or ka kb)
+                     (let* ((x (if ka b a))
+                            (on-x (lambda (v)
+                                    (js "R.inexactReal(" math-fn "(" (if ka ka v) ", " (if ka v kb) "))"))))
+                       (js "(typeof " x " === 'number' ? " (on-x x)
+                           " : " x " instanceof R.Flonum ? " (on-x (js (property-object x) ".value"))
+                           " : " helper "(" a ", " b "))")))
+                    (else
+                     (let* ((small (small-integers-check ops nodes))
+                            (variable (filter-map (lambda (operand node)
+                                                    (and (not (safe-integer-constant? node)) operand))
+                                                  ops nodes))
+                            (numbers (map (lambda (x) (js "typeof " x " === 'number'")) variable)))
+                       (cond
+                         ((eq? small 'always) (js "(" a " " cmp " " b " ? " a " : " b ")"))
+                         (small (js "(" (all-of (append numbers (list small)))
+                                    " ? (" a " " cmp " " b " ? " a " : " b ") : "
+                                    helper "(" a ", " b "))"))
+                         (else (js helper "(" a ", " b ")")))))))))))
+
+;; /**
+;;  * A unary real math function (`sin`, `cos`, `tan`, `exp`, `atan`) whose result
+;;  * is always an inexact real on any held number or `Flonum`.
+;;  * @param {symbol} name - The Scheme name.
+;;  * @param {string} math-fn - The `Math.*` function name.
+;;  * @returns {list} A table entry.
+;;  */
+(define (unary-real-math name math-fn)
+  (list name 1 held-double-test
+        (lambda (ops) (js "R.inexactReal(" math-fn "(" (held-double (car ops)) "))"))))
+
+;; /**
+;;  * A unary rounding primitive (`floor`, `ceiling`, `truncate`): exact integers
+;;  * and `Flonum` boxes return themselves unchanged; non-integral doubles round
+;;  * and box as an inexact real.
+;;  * @param {symbol} name - The Scheme name.
+;;  * @param {string} math-fn - The `Math.*` function name.
+;;  * @returns {list} A table entry.
+;;  */
+(define (unary-rounding name math-fn)
+  (list name 1 held-double-test
+        (lambda (ops)
+          (let ((x (car ops)))
+            (js "(typeof " x " === 'number' ? (Number.isInteger(" x ") ? " x
+                " : R.inexactReal(" math-fn "(" x "))) : " x ")")))))
+
+;; /**
+;;  * Whether an operand is a JavaScript string literal written out.
+;;  * @param {list} op - The operand's expression.
+;;  * @returns {boolean}
+;;  */
+(define (string-literal? op)
+  (and (pair? op) (null? (cdr op)) (string? (car op))
+       (>= (string-length (car op)) 2)
+       (char=? (string-ref (car op) 0) #\")))
+
+;; /**
+;;  * The test that a bytevector and an index are a `Uint8Array` and an exact
+;;  * unsigned 32-bit integer inside it.
+;;  * @param {list} ops - The bytevector and index (plus optional byte value).
+;;  * @returns {list} An expression.
+;;  */
+(define (bytevector-index-test ops)
+  (let ((bv (car ops)) (i (cadr ops)))
+    (js bv " instanceof Uint8Array && "
+        (if (natural-literal? i) '() (js "typeof " i " === 'number' && (" i " >>> 0) === " i " && "))
+        i " < " (property-object bv) ".length")))
+
+;; /**
+;;  * Fixed-arity `(list e1 ... ek)` expansions for 0 through 8 arguments,
+;;  * building nested `new R.Cons(...)` cells directly without a rest array or
+;;  * generic call site.
+;;  */
+(define list-expansions
+  (map (lambda (arity)
+         (total 'list arity
+                (lambda (ops)
+                  (fold-right (lambda (op tail) (js "new R.Cons(" op ", " tail ")"))
+                              (js "null")
+                              ops))))
+       (iota 9)))
+
+;; /**
+;;  * Fixed-arity `(string-append s1 ... sk)` expansions for 0 through 8
+;;  * arguments, chaining JavaScript `+` into a fresh mutable `R.SchemeString`
+;;  * while omitting redundant type/toString checks on string literals.
+;;  */
+(define string-append-expansions
+  (cons
+    (total 'string-append 0 (lambda (ops) (js "new R.SchemeString(\"\")")))
+    (map (lambda (arity)
+           (list 'string-append arity
+                 (lambda (ops)
+                   (let ((vars (remove string-literal? ops)))
+                     (and (pair? vars)
+                          (all-of (map (lambda (s)
+                                         (js "(typeof " s " === 'string' || " s " instanceof R.SchemeString)"))
+                                       vars)))))
+                 (lambda (ops)
+                   (let ((parts (map (lambda (s)
+                                       (if (string-literal? s)
+                                           s
+                                           (js "(typeof " s " === 'string' ? " s " : " (property-object s) ".toString())")))
+                                     ops)))
+                     (js "new R.SchemeString("
+                         (fold (lambda (e acc) (js acc " + " e)) (car parts) (cdr parts))
+                         ")")))))
+         (iota 8 1))))
+
+;; /**
 ;;  * Every primitive with an inline expansion.
 ;;  */
 (define inline-expansions
-  (cons*
-    ;; Arithmetic and comparison: inline on two numbers, the runtime's
-    ;; otherwise, tower fallback.
-    (numeric-arithmetic '+ "+" '$add)
-    (numeric-arithmetic '- "-" '$sub)
-    (numeric-arithmetic '* "*" '$mul)
-    (numeric-comparison '< "<" '$lt)
-    (numeric-comparison '> ">" '$gt)
-    (numeric-comparison '<= "<=" '$le)
-    (numeric-comparison '>= ">=" '$ge)
-    (numeric-comparison '= "===" '$numEq)
-    ;; The parts of an inexact complex number, which are doubles, read
-    ;; directly and made Scheme's inexact reals; any other number, the
-    ;; primitive. Called as global procedures, they were an eighth of
-    ;; benchmarks/r7rs/src/mbrotZ.scm's time.
-    (list 'real-part 1 inexact-complex-test
-          (lambda (ops) (js "R.inexactReal(" (property-object (car ops)) ".real)")))
-    (list 'imag-part 1 inexact-complex-test
-          (lambda (ops) (js "R.inexactReal(" (property-object (car ops)) ".imag)")))
-    ;; Pairs: the representation is a plain class, so these are direct.
-    (list 'car 1
-          (lambda (ops) (js (car ops) " instanceof R.Cons"))
-          (lambda (ops) (js (property-object (car ops)) ".car")))
-    (list 'cdr 1
-          (lambda (ops) (js (car ops) " instanceof R.Cons"))
-          (lambda (ops) (js (property-object (car ops)) ".cdr")))
-    (total 'cons 2 (lambda (ops) (js "new R.Cons(" (car ops) ", " (cadr ops) ")")))
-    (total 'pair? 1 (lambda (ops) (js (car ops) " instanceof R.Cons")))
-    (total 'null? 1 (lambda (ops) (js (car ops) " === null")))
-    (total 'not 1 (lambda (ops) (js (car ops) " === false")))
-    (total 'eq? 2 (lambda (ops) (js (car ops) " === " (cadr ops))))
-    ;; Vectors are JavaScript arrays. A read and a write are the array's,
-    ;; inline where the vector is an array and the index an exact integer
-    ;; inside it, and the primitive's otherwise, so every error is its own
-    ;; (`vector-index-test`); calling the primitive through the generic call
-    ;; path cost vector-heavy programs up to half their time.
-    ;;
-    ;; Each was a helper of the runtime first, and V8 keeps one record of the
-    ;; arrays a function has read or written, for every caller in the process,
-    ;; which inlining the helper copies into each: the compiler's own reads of
-    ;; its vectors, run in the process before the program, cost `puzzle`
-    ;; compiled there 1.07 times its time. A read inline, where each site has
-    ;; a record of its own, made `puzzle` 1.07 times faster under the tier
-    ;; and compiled in the process, `array1` 1.08, `quicksort` 1.04-1.09,
-    ;; but `triangl`, which reads a board through vectors of indices,
-    ;; 1.06-1.12 times slower, for no reason found
-    ;; (`benchmarks/results/up-front-gap-2026-11-28/`). A write inline as
-    ;; well, built ahead of time: `triangl` 1.16 times faster on V8 in Node,
-    ;; `fft` 1.11 there and 1.09 on SpiderMonkey's shell, `array1` 1.38 on
-    ;; SpiderMonkey's; but `array1` 1.08 slower on V8, in the loop of its
-    ;; `create-x`, whose vector is held in a box: with V8's middle tier,
-    ;; Maglev, turned off, or the vector out of its box, the store inline was
-    ;; as fast as the helper's (`benchmarks/results/vector-writes-2026-11-29/`).
-    (list 'vector-ref 2 vector-index-test
-          (lambda (ops) (js (property-object (car ops)) "[" (cadr ops) "]")))
-    (list 'vector-set! 3 vector-index-test
-          (lambda (ops)
-            (js "(" (property-object (car ops)) "[" (cadr ops) "] = " (caddr ops) ", null)")))
-    (list 'vector-length 1
-          (lambda (ops) (js "Array.isArray(" (car ops) ")"))
-          (lambda (ops) (js (property-object (car ops)) ".length")))
-    ;; Signs and parities, inline on the double of a real held as a number --
-    ;; an exact integer, or an inexact real that is not an integer -- or of an
-    ;; inexact integer's box, and for parity of an integer held either way,
-    ;; its lowest bit, which `& 1` keeps for any integer a double holds, since
-    ;; one past 2^53 is even; the primitive otherwise (`signPredicate` and
-    ;; `parityPredicate` in src/core/primitives/math.js). As procedures of
-    ;; `(scheme base)`, they were called through the generic call path: `odd?`
-    ;; 6% of `benchmarks/r7rs/src/maze.scm`'s time in Chrome. A box sent to
-    ;; the primitive, through `R.callBinding`, cost `simplex` and `ray`, whose
-    ;; reals are often integral, 1.04 times their time, where the Scheme
-    ;; procedures had compared it with zero through the runtime's `R.gt` and
-    ;; the rest (`benchmarks/results/followups-2026-11-29/`).
-    (list 'zero? 1 held-double-test (lambda (ops) (js (held-double (car ops)) " === 0")))
-    (list 'positive? 1 held-double-test (lambda (ops) (js (held-double (car ops)) " > 0")))
-    (list 'negative? 1 held-double-test (lambda (ops) (js (held-double (car ops)) " < 0")))
-    (list 'odd? 1 held-integer-test (lambda (ops) (js "(" (held-double (car ops)) " & 1) !== 0")))
-    (list 'even? 1 held-integer-test (lambda (ops) (js "(" (held-double (car ops)) " & 1) === 0")))
-    ;; Exact division, inline on two integers and a divisor that is not zero,
-    ;; as the primitives' own fast paths are (`dividingIntegers` in
-    ;; src/core/primitives/math.js), the primitive otherwise: V8 in Node inlines
-    ;; the primitive into compiled code, and V8 in Chrome does not, where
-    ;; `benchmarks/r7rs/src/bv2string.scm` spent nearly half its time calling
-    ;; it. `+ 0` makes JavaScript's -0 exact zero; `modulo` takes the sign of
-    ;; the divisor, adding it to a remainder of the other sign.
-    ;;
-    ;; A quotient is the division truncated. An integer a number holds exactly
-    ;; is below 2^53, so the division's rounding is less than the distance from
-    ;; the true quotient to the next integer, and truncating it is exact. Of
-    ;; two 32-bit integers it is truncated by `| 0`, JavaScript's idiom for
-    ;; integer division, but for -2^31 over -1, whose quotient 32 bits cannot
-    ;; hold; of others by `Math.trunc`, whose -0 `+ 0` makes zero.
-    ;;
-    ;; As `(a - a % b) / b`, JavaScriptCore in Safari computed the `%` on
-    ;; doubles by calling `fmod`, a fifth of `benchmarks/r7rs/src/maze.scm`'s
-    ;; time there, which divides by 2 to emulate bitwise operations. With
-    ;; `Math.trunc` alone, V8 in Node ran `benchmarks/r7rs/src/bv2string.scm`,
-    ;; whose random numbers divide by 8 and 16384, 1.09 times slower,
-    ;; presumably dividing doubles where it had divided integers. As they are,
-    ;; against `%`: `maze` 1.8-1.9 times faster in Safari, 1.6 on
-    ;; JavaScriptCore's shell, 1.1 on V8 in Node; `bv2string` 1.04 in Safari,
-    ;; 1.2 in Chrome and as fast in Node.
-    (list 'quotient 2 exact-division-test
-          (lambda (ops)
-            (let ((a (car ops)) (b (cadr ops)))
-              (js "((" a " | 0) === " a " && (" b " | 0) === " b " && " a " !== -2147483648 ? ("
-                  a " / " b ") | 0 : Math.trunc(" a " / " b ") + 0)"))))
-    (list 'remainder 2 exact-division-test
-          (lambda (ops) (js "(" (car ops) " % " (cadr ops) " + 0)")))
-    (list 'modulo 2 exact-division-test
-          (lambda (ops) (let ((a (car ops)) (b (cadr ops)))
-                          (js "((" a " % " b ") * " b " < 0 ? " a " % " b " + " b " : " a " % " b " + 0)"))))
-    ;; An exact integer is a JavaScript number that is an integer, or a
-    ;; `BigInt` past the safe range, and an inexact integer is boxed, so the
-    ;; question is two of JavaScript's own, of any value. Called, it went
-    ;; through the generic call path to a wrapper that reads `arguments`,
-    ;; which SpiderMonkey makes an object for on every call:
-    ;; `benchmarks/r7rs/src/maze.scm`'s `div` and `mod` ask it of each operand.
-    (total 'exact-integer? 1
-           (lambda (ops)
-             (let ((x (car ops)))
-               (js "(typeof " x " === 'number' ? Number.isInteger(" x ") : typeof " x " === 'bigint')"))))
-    ;; Only against a constant `===` is exact for. That is what `case` tests
-    ;; its key with, one datum at a time; anything else calls the primitive.
-    (list 'eqv? 2
-          (lambda (ops) #f)
-          (lambda (ops) (js (car ops) " === " (cadr ops)))
-          (lambda (args) (any eqv-by-identity? args)))
+  (append
+    (list
+      ;; Arithmetic and comparison: inline on two numbers, the runtime's
+      ;; otherwise, tower fallback.
+      (numeric-arithmetic '+ "+" '$add)
+      (numeric-arithmetic '- "-" '$sub)
+      (numeric-arithmetic '* "*" '$mul)
+      ;; Unary negation: preserves exact +0 while flipping Flonum -0.0 / +0.0.
+      (list '- 1 held-double-test
+            (lambda (ops)
+              (let ((x (car ops)))
+                (js "(typeof " x " === 'number' ? (" x " === 0 ? 0 : -" x ") : new R.Flonum(-" (property-object x) ".value))"))))
+      ;; Binary and unary division: inline on inexact doubles and exact
+      ;; integer-divisible pairs; delegates exact fractions and errors to `$div`.
+      (list '/ 2 (lambda (ops) #f)
+            (cons '$div
+                  (lambda (ops helper nodes)
+                    (if (inexact-constant-operand? nodes)
+                        (against-inexact-constant ops nodes "/" helper
+                                                  (lambda (e) (js "R.inexactReal(" e ")")))
+                        (let ((a (car ops)) (b (cadr ops)))
+                          (js "(typeof " a " === 'number' && typeof " b " === 'number'"
+                              " ? (!Number.isInteger(" a ") || !Number.isInteger(" b ")"
+                              " ? R.inexactReal(" a " / " b ")"
+                              " : (" b " !== 0 && " a " % " b " === 0 ? (" a " / " b ") + 0 : "
+                              helper "(" a ", " b "))) : " helper "(" a ", " b "))"))))))
+      (list '/ 1
+            (lambda (ops)
+              (let ((x (car ops)))
+                (js "(typeof " x " === 'number' && !Number.isInteger(" x ")) || " x " instanceof R.Flonum")))
+            (lambda (ops) (js "R.inexactReal(1 / " (held-double (car ops)) ")")))
+      (numeric-extrema 'min "<" "Math.min" '$min2)
+      (numeric-extrema 'max ">" "Math.max" '$max2)
+      (numeric-comparison '< "<" '$lt)
+      (numeric-comparison '> ">" '$gt)
+      (numeric-comparison '<= "<=" '$le)
+      (numeric-comparison '>= ">=" '$ge)
+      (numeric-comparison '= "===" '$numEq)
+      ;; Inexact math, rounding, conversions, and numeric predicates.
+      (list 'abs 1 held-double-test
+            (lambda (ops)
+              (let ((x (car ops)))
+                (js "(typeof " x " === 'number' ? (" x " < 0 ? -" x " : " x ") : R.inexactReal(Math.abs(" (property-object x) ".value)))"))))
+      (unary-rounding 'floor "Math.floor")
+      (unary-rounding 'ceiling "Math.ceil")
+      (unary-rounding 'truncate "Math.trunc")
+      (list 'round 1 held-double-test
+            (lambda (ops)
+              (let ((x (car ops)))
+                (js "(typeof " x " === 'number' ? (Number.isInteger(" x ") ? " x " : R.roundDouble(" x ")) : " x ")"))))
+      ;; Only inexact arguments take `Math.sqrt`/`Math.log` inline so exact
+      ;; squares like `(sqrt 4)` and `(log 1)` stay exact via the primitive.
+      (list 'sqrt 1
+            (lambda (ops)
+              (let ((x (car ops)))
+                (js "(typeof " x " === 'number' && !Number.isInteger(" x ") && " x " >= 0) || (" x " instanceof R.Flonum && " (property-object x) ".value >= 0)")))
+            (lambda (ops) (js "R.inexactReal(Math.sqrt(" (held-double (car ops)) "))")))
+      (list 'log 1
+            (lambda (ops)
+              (let ((x (car ops)))
+                (js "(typeof " x " === 'number' && !Number.isInteger(" x ") && " x " > 0) || (" x " instanceof R.Flonum && " (property-object x) ".value > 0)")))
+            (lambda (ops) (js "R.inexactReal(Math.log(" (held-double (car ops)) "))")))
+      (unary-real-math 'sin "Math.sin")
+      (unary-real-math 'cos "Math.cos")
+      (unary-real-math 'tan "Math.tan")
+      (unary-real-math 'exp "Math.exp")
+      (unary-real-math 'atan "Math.atan")
+      (list 'atan 2
+            (lambda (ops) (js "(" (held-double-test (list (car ops))) ") && (" (held-double-test (list (cadr ops))) ")"))
+            (lambda (ops) (js "R.inexactReal(Math.atan2(" (held-double (car ops)) ", " (held-double (cadr ops)) "))")))
+      (list 'inexact 1 held-double-test
+            (lambda (ops)
+              (let ((x (car ops)))
+                (js "(typeof " x " === 'number' ? (Number.isInteger(" x ") ? R.inexactReal(" x ") : " x ") : " x ")"))))
+      (list 'exact 1
+            (lambda (ops)
+              (let ((x (car ops)))
+                (js "(typeof " x " === 'number' && Number.isInteger(" x ")) || (" x " instanceof R.Flonum && Number.isSafeInteger(" (property-object x) ".value))")))
+            (lambda (ops)
+              (let ((x (car ops)))
+                (js "(typeof " x " === 'number' ? " x " : " (property-object x) ".value + 0)"))))
+      (total 'number? 1
+             (lambda (ops)
+               (let ((x (car ops)))
+                 (js "typeof " x " === 'number' || typeof " x " === 'bigint' || " x " instanceof R.Flonum || " x " instanceof R.Rational || " x " instanceof R.Complex"))))
+      (list 'real? 1
+            (lambda (ops) (js "!(" (car ops) " instanceof R.Complex)"))
+            (lambda (ops)
+              (let ((x (car ops)))
+                (js "typeof " x " === 'number' || typeof " x " === 'bigint' || " x " instanceof R.Flonum || " x " instanceof R.Rational"))))
+      (list 'exact? 1
+            (lambda (ops)
+              (let ((x (car ops)))
+                (js "typeof " x " === 'number' || typeof " x " === 'bigint' || " x " instanceof R.Flonum")))
+            (lambda (ops)
+              (let ((x (car ops)))
+                (js "(typeof " x " === 'number' ? Number.isInteger(" x ") : typeof " x " === 'bigint')"))))
+      (list 'inexact? 1
+            (lambda (ops)
+              (let ((x (car ops)))
+                (js "typeof " x " === 'number' || typeof " x " === 'bigint' || " x " instanceof R.Flonum")))
+            (lambda (ops)
+              (let ((x (car ops)))
+                (js "(typeof " x " === 'number' ? !Number.isInteger(" x ") : " x " instanceof R.Flonum)"))))
+      (total 'eof-object? 1 (lambda (ops) (js (car ops) " === R.EOF_OBJECT")))
+      ;; The parts of an inexact complex number, which are doubles, read
+      ;; directly and made Scheme's inexact reals; any other number, the
+      ;; primitive. Called as global procedures, they were an eighth of
+      ;; benchmarks/r7rs/src/mbrotZ.scm's time.
+      (list 'real-part 1 inexact-complex-test
+            (lambda (ops) (js "R.inexactReal(" (property-object (car ops)) ".real)")))
+      (list 'imag-part 1 inexact-complex-test
+            (lambda (ops) (js "R.inexactReal(" (property-object (car ops)) ".imag)")))
+      ;; Pairs: the representation is a plain class, so these are direct.
+      (list 'car 1
+            (lambda (ops) (js (car ops) " instanceof R.Cons"))
+            (lambda (ops) (js (property-object (car ops)) ".car")))
+      (list 'cdr 1
+            (lambda (ops) (js (car ops) " instanceof R.Cons"))
+            (lambda (ops) (js (property-object (car ops)) ".cdr")))
+      (list 'set-car! 2
+            (lambda (ops) (js (car ops) " instanceof R.Cons"))
+            (lambda (ops) (js "(" (property-object (car ops)) ".car = " (cadr ops) ", null)")))
+      (list 'set-cdr! 2
+            (lambda (ops) (js (car ops) " instanceof R.Cons"))
+            (lambda (ops) (js "(" (property-object (car ops)) ".cdr = " (cadr ops) ", null)")))
+      (total 'cons 2 (lambda (ops) (js "new R.Cons(" (car ops) ", " (cadr ops) ")")))
+      (total 'pair? 1 (lambda (ops) (js (car ops) " instanceof R.Cons")))
+      (total 'null? 1 (lambda (ops) (js (car ops) " === null")))
+      (total 'not 1 (lambda (ops) (js (car ops) " === false")))
+      (total 'eq? 2 (lambda (ops) (js (car ops) " === " (cadr ops))))
+      ;; Bytevectors are Uint8Arrays: inline type, length, ref, and u8-checked set!.
+      (total 'bytevector? 1 (lambda (ops) (js (car ops) " instanceof Uint8Array")))
+      (list 'bytevector-length 1
+            (lambda (ops) (js (car ops) " instanceof Uint8Array"))
+            (lambda (ops) (js (property-object (car ops)) ".length")))
+      (list 'bytevector-u8-ref 2 bytevector-index-test
+            (lambda (ops) (js (property-object (car ops)) "[" (cadr ops) "]")))
+      (list 'bytevector-u8-set! 3
+            (lambda (ops)
+              (let ((b (caddr ops)))
+                (js (bytevector-index-test ops) " && typeof " b " === 'number' && (" b " & 255) === " b)))
+            (lambda (ops)
+              (js "(" (property-object (car ops)) "[" (cadr ops) "] = " (caddr ops) ", undefined)")))
+      ;; Vectors are JavaScript arrays. A read and a write are the array's,
+      ;; inline where the vector is an array and the index an exact integer
+      ;; inside it, and the primitive's otherwise, so every error is its own
+      ;; (`vector-index-test`); calling the primitive through the generic call
+      ;; path cost vector-heavy programs up to half their time.
+      ;;
+      ;; Each was a helper of the runtime first, and V8 keeps one record of the
+      ;; arrays a function has read or written, for every caller in the process,
+      ;; which inlining the helper copies into each: the compiler's own reads of
+      ;; its vectors, run in the process before the program, cost `puzzle`
+      ;; compiled there 1.07 times its time. A read inline, where each site has
+      ;; a record of its own, made `puzzle` 1.07 times faster under the tier
+      ;; and compiled in the process, `array1` 1.08, `quicksort` 1.04-1.09,
+      ;; but `triangl`, which reads a board through vectors of indices,
+      ;; 1.06-1.12 times slower, for no reason found
+      ;; (`benchmarks/results/up-front-gap-2026-11-28/`). A write inline as
+      ;; well, built ahead of time: `triangl` 1.16 times faster on V8 in Node,
+      ;; `fft` 1.11 there and 1.09 on SpiderMonkey's shell, `array1` 1.38 on
+      ;; SpiderMonkey's; but `array1` 1.08 slower on V8, in the loop of its
+      ;; `create-x`, whose vector is held in a box: with V8's middle tier,
+      ;; Maglev, turned off, or the vector out of its box, the store inline was
+      ;; as fast as the helper's (`benchmarks/results/vector-writes-2026-11-29/`).
+      (list 'vector-ref 2 vector-index-test
+            (lambda (ops) (js (property-object (car ops)) "[" (cadr ops) "]")))
+      (list 'vector-set! 3 vector-index-test
+            (lambda (ops)
+              (js "(" (property-object (car ops)) "[" (cadr ops) "] = " (caddr ops) ", null)")))
+      (list 'vector-length 1
+            (lambda (ops) (js "Array.isArray(" (car ops) ")"))
+            (lambda (ops) (js (property-object (car ops)) ".length")))
+      ;; Signs and parities, inline on the double of a real held as a number --
+      ;; an exact integer, or an inexact real that is not an integer -- or of an
+      ;; inexact integer's box, and for parity of an integer held either way,
+      ;; its lowest bit, which `& 1` keeps for any integer a double holds, since
+      ;; one past 2^53 is even; the primitive otherwise (`signPredicate` and
+      ;; `parityPredicate` in src/core/primitives/math.js). As procedures of
+      ;; `(scheme base)`, they were called through the generic call path: `odd?`
+      ;; 6% of `benchmarks/r7rs/src/maze.scm`'s time in Chrome. A box sent to
+      ;; the primitive, through `R.callBinding`, cost `simplex` and `ray`, whose
+      ;; reals are often integral, 1.04 times their time, where the Scheme
+      ;; procedures had compared it with zero through the runtime's `R.gt` and
+      ;; the rest (`benchmarks/results/followups-2026-11-29/`).
+      (list 'zero? 1 held-double-test (lambda (ops) (js (held-double (car ops)) " === 0")))
+      (list 'positive? 1 held-double-test (lambda (ops) (js (held-double (car ops)) " > 0")))
+      (list 'negative? 1 held-double-test (lambda (ops) (js (held-double (car ops)) " < 0")))
+      (list 'odd? 1 held-integer-test (lambda (ops) (js "(" (held-double (car ops)) " & 1) !== 0")))
+      (list 'even? 1 held-integer-test (lambda (ops) (js "(" (held-double (car ops)) " & 1) === 0")))
+      ;; Exact division, inline on two integers and a divisor that is not zero,
+      ;; as the primitives' own fast paths are (`dividingIntegers` in
+      ;; src/core/primitives/math.js), the primitive otherwise: V8 in Node inlines
+      ;; the primitive into compiled code, and V8 in Chrome does not, where
+      ;; `benchmarks/r7rs/src/bv2string.scm` spent nearly half its time calling
+      ;; it. `+ 0` makes JavaScript's -0 exact zero; `modulo` takes the sign of
+      ;; the divisor, adding it to a remainder of the other sign.
+      ;;
+      ;; A quotient is the division truncated. An integer a number holds exactly
+      ;; is below 2^53, so the division's rounding is less than the distance from
+      ;; the true quotient to the next integer, and truncating it is exact. Of
+      ;; two 32-bit integers it is truncated by `| 0`, JavaScript's idiom for
+      ;; integer division, but for -2^31 over -1, whose quotient 32 bits cannot
+      ;; hold; of others by `Math.trunc`, whose -0 `+ 0` makes zero.
+      ;;
+      ;; As `(a - a % b) / b`, JavaScriptCore in Safari computed the `%` on
+      ;; doubles by calling `fmod`, a fifth of `benchmarks/r7rs/src/maze.scm`'s
+      ;; time there, which divides by 2 to emulate bitwise operations. With
+      ;; `Math.trunc` alone, V8 in Node ran `benchmarks/r7rs/src/bv2string.scm`,
+      ;; whose random numbers divide by 8 and 16384, 1.09 times slower,
+      ;; presumably dividing doubles where it had divided integers. As they are,
+      ;; against `%`: `maze` 1.8-1.9 times faster in Safari, 1.6 on
+      ;; JavaScriptCore's shell, 1.1 on V8 in Node; `bv2string` 1.04 in Safari,
+      ;; 1.2 in Chrome and as fast in Node.
+      (list 'quotient 2 exact-division-test
+            (lambda (ops)
+              (let ((a (car ops)) (b (cadr ops)))
+                (js "((" a " | 0) === " a " && (" b " | 0) === " b " && " a " !== -2147483648 ? ("
+                    a " / " b ") | 0 : Math.trunc(" a " / " b ") + 0)"))))
+      (list 'remainder 2 exact-division-test
+            (lambda (ops) (js "(" (car ops) " % " (cadr ops) " + 0)")))
+      (list 'modulo 2 exact-division-test
+            (lambda (ops) (let ((a (car ops)) (b (cadr ops)))
+                            (js "((" a " % " b ") * " b " < 0 ? " a " % " b " + " b " : " a " % " b " + 0)"))))
+      ;; An exact integer is a JavaScript number that is an integer, or a
+      ;; `BigInt` past the safe range, and an inexact integer is boxed, so the
+      ;; question is two of JavaScript's own, of any value. Called, it went
+      ;; through the generic call path to a wrapper that reads `arguments`,
+      ;; which SpiderMonkey makes an object for on every call:
+      ;; `benchmarks/r7rs/src/maze.scm`'s `div` and `mod` ask it of each operand.
+      (total 'exact-integer? 1
+             (lambda (ops)
+               (let ((x (car ops)))
+                 (js "(typeof " x " === 'number' ? Number.isInteger(" x ") : typeof " x " === 'bigint')"))))
+      ;; Only against a constant `===` is exact for. That is what `case` tests
+      ;; its key with, one datum at a time; anything else calls the primitive.
+      (list 'eqv? 2
+            (lambda (ops) #f)
+            (lambda (ops) (js (car ops) " === " (cadr ops)))
+            (lambda (args) (any eqv-by-identity? args))))
+    list-expansions
+    string-append-expansions
     ;; Characters, and what a value is.
     character-expansions))
 

@@ -1291,3 +1291,43 @@
   (test "a call with no raw entry calls directly whatever is marked as taking Scheme values" '(#t #f)
         (let ((text (unit-of '(define (f h) (list (h 1))))))
           (list (has? text "[$PRIM] ? ") (has? text "[$PRIM] === true")))))
+
+(test-group "inline - P2.1 numeric, pair, bytevector, and string expansions"
+  (define (parts name args)
+    (let* ((nodes (map (lambda (a) (list 'local a #f #f)) args))
+           (entry (inline-expansion name nodes))
+           (test (and entry ((caddr entry) (map js args))))
+           (val (and entry (cadddr entry))))
+      (list (and test (expr->string test))
+            (cond ((not entry) #f)
+                  ((pair? val) (expr->string ((cdr val) (map js args) "$h" nodes)))
+                  (else (expr->string (val (map js args))))))))
+  (test "list of 3 expands directly to nested R.Cons without a shape test"
+        '(#f "new R.Cons(a, new R.Cons(b, new R.Cons(c, null)))")
+        (parts 'list '(a b c)))
+  (test "list of 0 expands to null"
+        '(#f "null")
+        (parts 'list '()))
+  (test "set-car! and set-cdr! check Cons and mutate directly"
+        '(("p instanceof R.Cons" "(p.car = x, null)")
+          ("p instanceof R.Cons" "(p.cdr = x, null)"))
+        (list (parts 'set-car! '(p x)) (parts 'set-cdr! '(p x))))
+  (test "bytevector? and eof-object? are total inline checks"
+        '(("#f" "x instanceof Uint8Array") ("#f" "x === R.EOF_OBJECT"))
+        (list (list (if (car (parts 'bytevector? '(x))) "yes" "#f") (cadr (parts 'bytevector? '(x))))
+              (list (if (car (parts 'eof-object? '(x))) "yes" "#f") (cadr (parts 'eof-object? '(x))))))
+  (test "bytevector-u8-ref uses Uint8Array and uint32 index test"
+        '("bv instanceof Uint8Array && typeof i === 'number' && (i >>> 0) === i && i < bv.length" "bv[i]")
+        (parts 'bytevector-u8-ref '(bv i)))
+  (test "bytevector-u8-set! also checks byte range 0..255"
+        '("bv instanceof Uint8Array && typeof i === 'number' && (i >>> 0) === i && i < bv.length && typeof b === 'number' && (b & 255) === b"
+          "(bv[i] = b, undefined)")
+        (parts 'bytevector-u8-set! '(bv i b)))
+  (test "unary minus handles exact 0, numbers, and Flonum boxes"
+        '("typeof x === 'number' || x instanceof R.Flonum"
+          "(typeof x === 'number' ? (x === 0 ? 0 : -x) : new R.Flonum(-x.value))")
+        (parts '- '(x)))
+  (test "N-ary string-append builds a fresh SchemeString via +"
+        '("(typeof a === 'string' || a instanceof R.SchemeString) && (typeof b === 'string' || b instanceof R.SchemeString) && (typeof c === 'string' || c instanceof R.SchemeString)"
+          "new R.SchemeString((typeof a === 'string' ? a : a.toString()) + (typeof b === 'string' ? b : b.toString()) + (typeof c === 'string' ? c : c.toString()))")
+        (parts 'string-append '(a b c))))

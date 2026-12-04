@@ -279,9 +279,11 @@
 (define (guarded-globals globals library-globals env)
   (filter (lambda (g)
             (let* ((library (assq g library-globals))
+                   (holder (if library (cddr library) env))
                    (name (if library (cadr library) g)))
-              (and (memq name expandable-globals)
-                   (bound-to-primitive? (if library (cddr library) env) (symbol->string name)))))
+              (and holder
+                   (memq name expandable-globals)
+                   (bound-to-primitive? holder (symbol->string name)))))
           globals))
 
 ;; /**

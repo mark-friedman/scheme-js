@@ -2236,3 +2236,48 @@ mathPrimitives['positive?'] = signPredicate('positive?', (x) => x > 0, '>', 'rea
 mathPrimitives['negative?'] = signPredicate('negative?', (x) => x < 0, '<', 'real?', 'real number');
 mathPrimitives['odd?'] = parityPredicate('odd?', true);
 mathPrimitives['even?'] = parityPredicate('even?', false);
+
+/**
+ * Variadic `min` or `max` primitive over real numbers with R7RS exactness
+ * contagion (if any argument is inexact, the result is inexact) and NaN
+ * propagation. Fast-paths two numbers or Flonums directly on JavaScript's
+ * comparisons without rest-array allocation.
+ * @param {string} name - `'min'` or `'max'`.
+ * @param {boolean} isMax - True for `max`, false for `min`.
+ * @returns {Function}
+ */
+function extremaPrimitive(name, isMax) {
+    const compare = isMax ? '>' : '<';
+    const mathFn = isMax ? Math.max : Math.min;
+    return function (first) {
+        const n = arguments.length;
+        if (n === 0) assertArity(name, arguments, 1);
+        if (n === 2) {
+            const a = arguments[0], b = arguments[1];
+            if (typeof a === 'number' && typeof b === 'number') {
+                if (Number.isInteger(a) && Number.isInteger(b)) return isMax ? (a > b ? a : b) : (a < b ? a : b);
+                return inexactReal(mathFn(a, b));
+            }
+            const da = heldDouble(a), db = heldDouble(b);
+            if (da !== undefined && db !== undefined) return inexactReal(mathFn(da, db));
+        }
+        if (!mathPrimitives['real?'](first)) throw new SchemeTypeError(name, 1, 'real number', first);
+        let best = first;
+        let anyInexact = mathPrimitives['inexact?'](first);
+        for (let i = 1; i < n; i++) {
+            const x = arguments[i];
+            if (!mathPrimitives['real?'](x)) throw new SchemeTypeError(name, i + 1, 'real number', x);
+            if (mathPrimitives['inexact?'](x)) anyInexact = true;
+            if (typeof x === 'number' && Number.isNaN(x)) {
+                best = NaN;
+            } else if (!(typeof best === 'number' && Number.isNaN(best)) && mathPrimitives[compare](x, best)) {
+                best = x;
+            }
+        }
+        if (typeof best === 'number' && Number.isNaN(best)) return NaN;
+        return anyInexact ? mathPrimitives['inexact'](best) : best;
+    };
+}
+
+mathPrimitives['min'] = extremaPrimitive('min', false);
+mathPrimitives['max'] = extremaPrimitive('max', true);
