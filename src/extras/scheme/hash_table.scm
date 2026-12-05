@@ -12,13 +12,22 @@
 ;;
 ;; Any other table is *general*. The store is keyed by hash value and holds a
 ;; bucket per hash: a list of `(key . value)` pairs searched with the table's
-;; own equality predicate. `equal?` tables are general, since comparing
-;; structure needs `equal?` itself. Keeping the bucket search in Scheme is
-;; deliberate: the predicate and hash function can be any Scheme procedures,
-;; and calling them from here rather than from JavaScript means they behave as
-;; they would anywhere else -- including under `call/cc`.
+;; own equality predicate. Keeping the bucket search in Scheme is deliberate:
+;; the predicate and hash function can be any Scheme procedures, and calling
+;; them from here rather than from JavaScript means they behave as they would
+;; anywhere else -- including under `call/cc`.
 ;;
 ;; A general table keeps its own count, because the store counts buckets.
+;;
+;; An `equal?` table is native until a key with parts arrives. `equal?`
+;; compares a symbol, number, boolean, character or the empty list as `eqv?`
+;; does, so a table holding only such keys keeps them in an `eqv` store, where
+;; a lookup costs what it costs in an `eqv?` table, under a third of the general
+;; path's; a lookup of any other key there finds nothing, as no key with parts
+;; is `equal?` to one without. The first key with parts -- a pair, string,
+;; vector or anything else -- makes the table general for good, its
+;; associations spread into buckets (`spread!`), since comparing structure
+;; needs `equal?` itself.
 
 ;; ============================================================================
 ;; The table record
@@ -27,10 +36,10 @@
 (define-record-type <hash-table>
   (make-raw-hash-table store kind equality hash comparator mutable? count)
   hash-table?
-  ;; The JavaScript store.
-  (store table-store)
+  ;; The JavaScript store; replaced as an `equal?` table becomes general.
+  (store table-store set-table-store!)
   ;; The store's kind for a native table; #f for a general one.
-  (kind table-kind)
+  (kind table-kind set-table-kind!)
   (equality table-equality)
   ;; The hash function, or #f where a native table was given none.
   (hash table-hash)
@@ -85,7 +94,10 @@
                                 (or hash (standard-hash kind)) comparator #t 0))
           ((or hash (and (eq? equality equal?) default-hash))
            => (lambda (hash)
-                (make-raw-hash-table (%make-hash-store 'eqv) #f equality hash comparator #t 0)))
+                ;; An `equal?` table starts native, as an `eqv` store.
+                (let ((kind (and (eq? equality equal?) 'eqv)))
+                  (make-raw-hash-table (%make-hash-store 'eqv) kind equality hash
+                                       comparator #t 0))))
           (else
            (error (string-append who ": no hash function was given for this equality predicate")
                   equality)))))
@@ -111,23 +123,33 @@
                   #f)))
 
 ;; /**
-;;  * Signals an error unless a value is a hash table.
+;;  * Signals an error unless a value is a hash table. Syntax rather than a
+;;  * procedure, so that the record test is made in the procedure checking,
+;;  * where it is inline, rather than in a call of its own.
+;;  * @syntax (check-table who ht)
 ;;  * @param {string} who - The calling procedure.
-;;  * @param {*} ht - The value.
+;;  * @param {*} ht - The value: an identifier, as it is evaluated twice.
 ;;  */
-(define (check-table who ht)
-  (unless (hash-table? ht)
-    (error (string-append who ": not a hash table") ht)))
+(define-syntax check-table
+  (syntax-rules ()
+    ((_ who ht)
+     (unless (hash-table? ht)
+       (error (string-append who ": not a hash table") ht)))))
 
 ;; /**
 ;;  * Signals an error unless a value is a mutable hash table.
+;;  * @syntax (check-mutable who ht)
 ;;  * @param {string} who - The calling procedure.
-;;  * @param {*} ht - The value.
+;;  * @param {*} ht - The value: an identifier, as it is evaluated more than
+;;  *   once.
 ;;  */
-(define (check-mutable who ht)
-  (check-table who ht)
-  (unless (table-mutable? ht)
-    (error (string-append who ": hash table is immutable") ht)))
+(define-syntax check-mutable
+  (syntax-rules ()
+    ((_ who ht)
+     (begin
+       (check-table who ht)
+       (unless (table-mutable? ht)
+         (error (string-append who ": hash table is immutable") ht))))))
 
 ;; ============================================================================
 ;; The primitive operations, for both kinds
@@ -135,16 +157,27 @@
 
 ;; /**
 ;;  * The pair holding a key's association in a general table.
+;;  *
+;;  * A table whose equality is `equal?` searches its bucket with `equal?`
+;;  * itself, which compiled code calls as the primitive it is, rather than as
+;;  * an unknown procedure; any other searches with its own predicate.
+;;  *
 ;;  * @param {hash-table} ht - A general table.
 ;;  * @param {*} key - The key.
 ;;  * @returns {pair|#f}
 ;;  */
 (define (general-entry ht key)
-  (let ((same? (table-equality ht)))
-    (let loop ((bucket (%hash-store-ref (table-store ht) ((table-hash ht) key) '())))
-      (cond ((null? bucket) #f)
-            ((same? (caar bucket) key) (car bucket))
-            (else (loop (cdr bucket)))))))
+  (let ((same? (table-equality ht))
+        (bucket (%hash-store-ref (table-store ht) ((table-hash ht) key) '())))
+    (if (eq? same? equal?)
+        (let search ((bucket bucket))
+          (cond ((null? bucket) #f)
+                ((equal? (car (car bucket)) key) (car bucket))
+                (else (search (cdr bucket)))))
+        (let search ((bucket bucket))
+          (cond ((null? bucket) #f)
+                ((same? (car (car bucket)) key) (car bucket))
+                (else (search (cdr bucket))))))))
 
 ;; /**
 ;;  * A key's value, or `missing`.
@@ -166,18 +199,52 @@
 ;;  * @param {*} value - The value.
 ;;  */
 (define (put! ht key value)
-  (if (table-kind ht)
-      (%hash-store-set! (table-store ht) key value)
-      (let* ((store (table-store ht))
-             (h ((table-hash ht) key))
-             (bucket (%hash-store-ref store h '()))
-             (same? (table-equality ht)))
-        (let loop ((b bucket))
-          (cond ((null? b)
-                 (%hash-store-set! store h (cons (cons key value) bucket))
-                 (set-table-count! ht (+ (table-count ht) 1)))
-                ((same? (caar b) key) (set-cdr! (car b) value))
-                (else (loop (cdr b))))))))
+  (cond ((not (table-kind ht)) (put-general! ht key value))
+        ((and (eq? (table-equality ht) equal?) (not (without-parts? key)))
+         (spread! ht)
+         (put-general! ht key value))
+        (else (%hash-store-set! (table-store ht) key value))))
+
+;; /**
+;;  * Whether `equal?` compares a key as `eqv?` does, so that an `equal?`
+;;  * table can keep it in an `eqv` store.
+;;  * @param {*} key - The key.
+;;  * @returns {boolean}
+;;  */
+(define (without-parts? key)
+  (or (symbol? key) (number? key) (boolean? key) (char? key) (null? key)))
+
+;; /**
+;;  * Makes a native `equal?` table general: its associations move into
+;;  * buckets in a new store, where a key with parts can join them.
+;;  * @param {hash-table} ht - A native table whose equality is `equal?`.
+;;  */
+(define (spread! ht)
+  (let ((associations (entries ht)))
+    (set-table-store! ht (%make-hash-store 'eqv))
+    (set-table-kind! ht #f)
+    (set-table-count! ht 0)
+    (for-each (lambda (association)
+                (put-general! ht (car association) (cdr association)))
+              associations)))
+
+;; /**
+;;  * Associates a value with a key in a general table, as `put!` does.
+;;  * @param {hash-table} ht - A general table.
+;;  * @param {*} key - The key.
+;;  * @param {*} value - The value.
+;;  */
+(define (put-general! ht key value)
+  (let* ((store (table-store ht))
+         (h ((table-hash ht) key))
+         (bucket (%hash-store-ref store h '()))
+         (same? (table-equality ht)))
+    (let loop ((b bucket))
+      (cond ((null? b)
+             (%hash-store-set! store h (cons (cons key value) bucket))
+             (set-table-count! ht (+ (table-count ht) 1)))
+            ((same? (caar b) key) (set-cdr! (car b) value))
+            (else (loop (cdr b)))))))
 
 ;; /**
 ;;  * Removes a key's association. Assumes the table has been checked for

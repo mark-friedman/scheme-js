@@ -219,6 +219,40 @@
   (test "default-hash of the empty list" #t (valid-hash? (default-hash '())))
   (test "default-hash of a bytevector" #t (valid-hash? (default-hash (bytevector 1 2)))))
 
+(test-group "default comparator: equality by content"
+  (define d (make-default-comparator))
+  (test "numbers inside structures use =" #t
+    (=? d (list 1 (vector 2. "x") #\c) (list 1. (vector 2 "x") #\c)))
+  (test "a shorter list is not equal" #f (=? d '(1 2) '(1 2 3)))
+  (test "a longer list is not equal" #f (=? d '(1 2 3) '(1 2)))
+  (test "improper tails compare with =" #t (=? d '(1 . 2) '(1 . 2.)))
+  (test "a list differing in its last element" #f (=? d '(a b c) '(a b d)))
+  (test "a shorter vector is not equal" #f (=? d #(1 2) #(1 2 3)))
+  (test "equal bytevectors" #t (=? d (bytevector 1 2) (bytevector 1 2)))
+  (test "bytevectors differing in a byte" #f (=? d (bytevector 1 2) (bytevector 1 3)))
+  (test "bytevectors of different lengths" #f (=? d (bytevector 1) (bytevector 1 2)))
+  (test "complex numbers by both parts, with =" #t (=? d 1+2i 1.+2i))
+  (test "complex numbers differing in the imaginary part" #f (=? d 1+2i 1+3i))
+  (test "a NaN is not equal to itself, as under =" #f (=? d +nan.0 +nan.0))
+  (test "symbols by name" #t (=? d 'abc (string->symbol "abc")))
+  (test "a string is not equal to a symbol of its name" #f (=? d "abc" 'abc))
+  (test "the empty list" #t (=? d '() '()))
+  (test "booleans" #f (=? d #t #f))
+  ;; Procedures have no default order; two are equal when they are eqv?,
+  ;; wherever they sit in the values compared.
+  (test "the same procedure" #t (=? d car car))
+  (test "different procedures" #f (=? d car cdr))
+  (test "the same procedure inside a list" #t (=? d (list car) (list car)))
+  (test "different procedures inside a list, unequal rather than an error" #f
+    (=? d (list car 1) (list cdr 1)))
+  (test "default-hash accepts and ignores a second argument" #t
+    (= (default-hash '(a "b" 3) 1000) (default-hash '(a "b" 3))))
+  (test "default-hash of equal lists of every kind of atom" #t
+    (= (default-hash (list 'a "b" 3 #\c #t '() 2.5))
+       (default-hash (list 'a "b" 3 #\c #t '() 2.5))))
+  (test "default-hash agrees with = inside a list" #t
+    (= (default-hash '(1 2)) (default-hash '(1. 2.)))))
+
 (test-group "registering a type with the default comparator"
   (define-record-type point (make-point x y) point? (x point-x) (y point-y))
   ;; A default comparator consults the registry when it compares, not when it
@@ -236,4 +270,8 @@
   (test "a registered type hashes by its own hash" (number-hash 5)
     (default-hash (make-point 5 0)))
   (test "a registered type is not equal to a built-in value" #f
-    (=? d (make-point 1 2) 1)))
+    (=? d (make-point 1 2) 1))
+  (test "a registered type inside a list compares by its own equality" #t
+    (=? d (list 'p (make-point 1 2)) (list 'p (make-point 1 2))))
+  (test "and a list holding different points is not equal" #f
+    (=? d (list 'p (make-point 1 2)) (list 'p (make-point 1 3)))))

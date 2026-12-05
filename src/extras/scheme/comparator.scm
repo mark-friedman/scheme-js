@@ -186,13 +186,18 @@
 (define bound (%hash-bound))
 
 ;; /**
-;;  * Mixes one hash into another.
+;;  * Mixes one hash into another. Syntax rather than a procedure, so that a
+;;  * hash function's loop does the arithmetic where it is rather than in a
+;;  * call: as a procedure it was a fifth of the time a lookup of a list in an
+;;  * `equal?` table took.
+;;  * @syntax (combine h x)
 ;;  * @param {integer} h - The hash so far.
 ;;  * @param {integer} x - The hash to mix in.
 ;;  * @returns {integer} A hash below the bound.
 ;;  */
-(define (combine h x)
-  (modulo (+ (* h 31) x) bound))
+(define-syntax combine
+  (syntax-rules ()
+    ((_ h x) (modulo (+ (* h 31) x) bound))))
 
 ;; /**
 ;;  * Hashes a boolean.
@@ -242,8 +247,32 @@
         (loop (+ i 1) (combine h (element-hash (ref i)))))))
 
 ;; /**
-;;  * The hash function of default comparators, consistent with both their
-;;  * equality and with `equal?`.
+;;  * The hash of a value with no parts -- a symbol, string, number, the empty
+;;  * list, a boolean or a character -- or else what `otherwise` evaluates to.
+;;  * Each is the hash its standard hash function gives. Syntax, so that a list's
+;;  * elements are hashed in the loop walking it rather than each in a call of
+;;  * its own, which costs more than the hash of a symbol.
+;;  * @syntax (atom-hash-or obj otherwise)
+;;  * @param {*} obj - The value: an identifier, as it is evaluated more than
+;;  *   once.
+;;  * @param {*} otherwise - Evaluated when the value has parts or is of
+;;  *   another type.
+;;  */
+(define-syntax atom-hash-or
+  (syntax-rules ()
+    ((_ obj otherwise)
+     (cond ((symbol? obj) (string-hash (symbol->string obj)))
+           ((string? obj) (string-hash obj))
+           ((number? obj) (number-hash obj))
+           ((null? obj) 3)
+           ((boolean? obj) (if obj 1 0))
+           ((char? obj) (char->integer obj))
+           (else otherwise)))))
+
+;; /**
+;;  * The hash of default comparators: `default-hash` without its optional
+;;  * argument, which a procedure with a rest parameter would take on every
+;;  * call, the recursive ones included.
 ;;  *
 ;;  * A list is walked iteratively rather than recursed down, so a long list does
 ;;  * not cost stack depth. Values of types registered with
@@ -253,27 +282,36 @@
 ;;  * @param {*} obj - The value.
 ;;  * @returns {integer}
 ;;  */
-(define (default-hash obj . ignored)
+(define (hash-of obj)
   (cond ((pair? obj)
          (let loop ((x obj) (h 7))
            (if (pair? x)
-               (loop (cdr x) (combine h (default-hash (car x))))
-               (combine h (default-hash x)))))
-        ((null? obj) 3)
-        ((boolean? obj) (boolean-hash obj))
-        ((char? obj) (char-hash obj))
-        ((string? obj) (string-hash obj))
-        ((symbol? obj) (symbol-hash obj))
-        ((number? obj) (number-hash obj))
+               (loop (cdr x) (combine h (let ((element (car x)))
+                                          (atom-hash-or element (hash-of element)))))
+               (combine h (atom-hash-or x (hash-of x))))))
         ((vector? obj)
-         (hash-sequence default-hash (vector-length obj)
+         (hash-sequence hash-of (vector-length obj)
                         (lambda (i) (vector-ref obj i))))
         ((bytevector? obj)
          (hash-sequence (lambda (b) b) (bytevector-length obj)
                         (lambda (i) (bytevector-u8-ref obj i))))
-        ((registered-comparator obj)
-         => (lambda (comparator) (comparator-hash comparator obj)))
-        (else (%identity-hash obj))))
+        (else
+         (atom-hash-or obj
+                       (cond ((registered-comparator obj)
+                              => (lambda (comparator) (comparator-hash comparator obj)))
+                             (else (%identity-hash obj)))))))
+
+;; /**
+;;  * The hash function of default comparators, consistent with both their
+;;  * equality and with `equal?`. Like every hash function here, it accepts and
+;;  * ignores a second argument.
+;;  * @param {*} obj - The value.
+;;  * @returns {integer}
+;;  */
+(define default-hash
+  (case-lambda
+    ((obj) (hash-of obj))
+    ((obj . ignored) (hash-of obj))))
 
 ;; ============================================================================
 ;; Comparators built from others
@@ -505,18 +543,52 @@
           (else (error "default comparator: these values have no order" a b)))))
 
 ;; /**
-;;  * The equality of default comparators. Separate from `default-compare` so
-;;  * that asking whether two unorderable values are equal is not an error.
+;;  * The equality of default comparators: whether `default-compare` would
+;;  * find two values equal, found by walking them rather than by ordering
+;;  * them. Built-in values are compared as `default-compare` compares them --
+;;  * numbers with `=`, symbols by name, structures element by element -- and
+;;  * anything else by its registered comparator's equality, or by `eqv?` if
+;;  * it has none. Separate from `default-compare` so that asking whether two
+;;  * values with no order are equal is not an error, wherever in a structure
+;;  * they are, and so that a hash table's lookup does not rank every value it
+;;  * compares.
 ;;  * @param {*} a - The first value.
 ;;  * @param {*} b - The second value.
 ;;  * @returns {boolean}
 ;;  */
 (define (default-equality a b)
-  (let ((ra (type-rank a)) (rb (type-rank b)))
-    (and (= ra rb)
-         (if (< ra 1000000)
-             (= (default-compare a b) 0)
-             (eqv? a b)))))
+  (cond ((pair? a)
+         (and (pair? b)
+              (default-equality (car a) (car b))
+              (default-equality (cdr a) (cdr b))))
+        ((symbol? a)
+         (and (symbol? b)
+              (or (eq? a b) (string=? (symbol->string a) (symbol->string b)))))
+        ((string? a) (and (string? b) (string=? a b)))
+        ((number? a) (and (number? b) (= (compare-numbers a b) 0)))
+        ((null? a) (null? b))
+        ((boolean? a) (eq? a b))
+        ((char? a) (and (char? b) (char=? a b)))
+        ((vector? a)
+         (and (vector? b)
+              (= (vector-length a) (vector-length b))
+              (let loop ((i 0))
+                (or (= i (vector-length a))
+                    (and (default-equality (vector-ref a i) (vector-ref b i))
+                         (loop (+ i 1)))))))
+        ((bytevector? a)
+         (and (bytevector? b)
+              (= (bytevector-length a) (bytevector-length b))
+              (let loop ((i 0))
+                (or (= i (bytevector-length a))
+                    (and (= (bytevector-u8-ref a i) (bytevector-u8-ref b i))
+                         (loop (+ i 1)))))))
+        (else
+         (let ((rank (type-rank a)))
+           (and (= rank (type-rank b))
+                (if (< rank 1000000)
+                    (= (default-compare a b) 0)
+                    (eqv? a b)))))))
 
 (define default-comparator
   (make-raw-comparator any?

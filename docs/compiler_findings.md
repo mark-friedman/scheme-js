@@ -5066,3 +5066,20 @@ found; the constructor's properties are fast.
 *Consequence:* §C3.1 is not built: a record type made inside a procedure keeps its procedures, called,
 and `P3.3` closes without it. Should a program with a record type at the top level allocate as
 `gcbench` does, the inline constructor is the first thing to measure.
+
+**R201. The plan's §C5 put SRFI 125's cost in the rest lists of `hash-table-ref/default` and
+`hash-table-set!` and in tables with `eq?`, symbol and string keys. Both procedures already had
+fixed arities and those tables native stores; the cost was in tables of any other equality, where a
+lookup through the default comparator took 629 ns and one through `equal?` 330.**
+
+`run_codegen.js --only "hash tables"`, compiled, at `03e4dd8`: `eq?` 31 ns a lookup, `string=?`
+43, against 330 for a three-element list in an `equal?` table, 629 in a default comparator's and 132
+for a symbol in an `equal?` table holding only symbols. Profiled, the default comparator's equality
+ranked both values (`type-rank`) and then ordered them (`default-compare`), each symbol in a key by
+`string<?` and `string=?` on its name; `default-hash` took a rest argument, and its recursion and
+`combine` were calls, `combine` alone a fifth of an `equal?` lookup. An `equal?` table of symbols
+hashed each one's name, where an `eqv?` table compares it as it is.
+
+*Consequence:* the fast paths are where the time was: an equality that walks values rather than
+ordering them, a hash without a rest argument or calls for atoms, and `equal?` tables kept native
+until a key with parts arrives (`P3.4`).

@@ -11,6 +11,7 @@
 
 (define-library (srfi 128)
   (import (scheme base)
+          (scheme case-lambda)
           (scheme char)
           (scheme complex)
           (only (scheme primitives) %hash-bound %hash-salt %identity-hash

@@ -929,6 +929,54 @@ const GROUPS = [
     ]
   },
   {
+    name: 'hash tables',
+    about: 'SRFI 125 lookups and updates through the shipped library, by kind of table and key',
+    definitions: `
+      (import (srfi 125) (srfi 128))
+      (define (one x) 1)
+      (define symbols '(alpha beta gamma delta epsilon zeta eta theta))
+      (define eq-table (make-hash-table eq?))
+      (define string-table (make-hash-table string=?))
+      (define equal-table (make-hash-table equal?))
+      (define default-table (make-hash-table (make-default-comparator)))
+      (define symbol-equal-table (make-hash-table equal?))
+      (define counts (make-hash-table eq?))
+      (for-each (lambda (s)
+                  (hash-table-set! eq-table s 1)
+                  (hash-table-set! string-table (symbol->string s) 1)
+                  (hash-table-set! equal-table s 1)
+                  (hash-table-set! symbol-equal-table s 1)
+                  (hash-table-set! equal-table (list 'node s #t) 1)
+                  (hash-table-set! default-table (list 'node s #t) 1))
+                symbols)
+      (define key-a 'delta)
+      (define key-string "delta")
+      (define (eq-ref k) (hash-table-ref/default eq-table k 0))
+      (define (eq-ref-thunk k) (hash-table-ref eq-table k (lambda () 0)))
+      (define (eq-contains k) (if (hash-table-contains? eq-table k) 1 0))
+      (define (eq-set k) (hash-table-set! eq-table k 1) 1)
+      (define (count k) (hash-table-update!/default counts k (lambda (c) (+ c 1)) 0) 1)
+      (define (string-ref k) (hash-table-ref/default string-table k 0))
+      (define (equal-symbol-ref k) (hash-table-ref/default equal-table k 0))
+      (define (symbol-equal-ref k) (hash-table-ref/default symbol-equal-table k 0))
+      (define (equal-list-ref k) (hash-table-ref/default equal-table (list 'node k #t) 0))
+      (define (default-list-ref k) (hash-table-ref/default default-table (list 'node k #t) 0))
+      (define (list-only k) (if (pair? (list 'node k #t)) 1 0))`,
+    workloads: [
+      ['eq?: ref/default', '(eq-ref key-a)'],
+      ['eq?: ref with a failure thunk', '(eq-ref-thunk key-a)'],
+      ['eq?: contains?', '(eq-contains key-a)'],
+      ['eq?: set! of a key present', '(eq-set key-a)'],
+      ['eq?: update!/default, counting', '(count key-a)'],
+      ['string=?: ref/default', '(string-ref key-string)'],
+      ['equal?: ref/default of a symbol', '(equal-symbol-ref key-a)'],
+      ['equal?, symbols only: ref/default of a symbol', '(symbol-equal-ref key-a)'],
+      ['equal?: ref/default of a fresh 3-element list', '(equal-list-ref key-a)'],
+      ['default comparator: ref/default of a fresh 3-element list', '(default-list-ref key-a)'],
+      ['the fresh list alone, for comparison', '(list-only key-a)']
+    ]
+  },
+  {
     name: 'match-and-quasiquote',
     about: 'SRFI 241 match dispatch, quasiquote constant tails, and equal? on literals (Phase 4 targets)',
     scale: 0.25,

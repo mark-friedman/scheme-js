@@ -18984,3 +18984,60 @@ where compiled code inlines it and where it calls its procedures.
   to measure should a program with a top-level record type allocate as `gcbench` does.
 
 No code changed. Tests and gates as at the second checkpoint (`b7b75a8`). Language balance: none.
+
+# P3.4 checkpoint: SRFI 125 fast paths where the time was (R201) (2026-12-05)
+
+The rest lists `docs/new_compiler_optimizer_plan.md` §C5 named on `hash-table-ref/default` and
+`hash-table-set!` were already gone, and tables of `eq?`, symbols and strings already native
+stores. The time was in tables of other equalities: a lookup through the default comparator took
+629 ns, one through `equal?` 330 (R201). In `src/extras/scheme/comparator.scm` and
+`hash_table.scm`:
+
+- **The default comparator's equality walks values** (`default-equality`) rather than ranking both
+  (`type-rank`) and ordering them (`default-compare`): pairs and vectors element by element,
+  symbols by `eq?` and then by name, numbers by `compare-numbers`, anything else as before. Two
+  structures holding values with no default order -- `(list car)` and `(list cdr)` -- are now
+  unequal, where comparing them raised "these values have no order"; the comment had promised that
+  asking whether two such values are equal is not an error.
+- **`default-hash` takes no rest argument**: it is a `case-lambda` over `hash-of`, which hashes a
+  list's atoms in the loop walking it (`atom-hash-or`, syntax) rather than each in a call. Every
+  value hashes as it did. `combine`, the hash mixing step, is syntax rather than a procedure.
+- **The table checks are syntax** (`check-table`, `check-mutable`), so each procedure tests the
+  record inline rather than calling a checker.
+- **An `equal?` table searches its buckets with `equal?` itself**, which compiled code calls as the
+  primitive, rather than as an unknown procedure.
+- **An `equal?` table is native until a key with parts arrives**: `equal?` compares symbols,
+  numbers, booleans, characters and the empty list as `eqv?` does, so a table holding only those
+  keeps them in an `eqv` store, and a lookup of anything else there finds nothing. The first pair,
+  string, vector or other key makes it general for good (`spread!`). A copy taken before keeps its
+  own representation.
+
+- **Timed** (side-by-side copies, `03e4dd8` and this):
+  - `run_codegen.js --only "hash tables"` (new group, through the shipped library), compiled,
+    A-B-B-A, ns a call: an `equal?` table of symbols **132.1 -> 40.2** (3.29x), the default
+    comparator, a fresh three-element list **630.4 -> 285.9** (2.21x), an `equal?` table, the same
+    list 330.3 -> 269.3 (1.23x), a symbol in an `equal?` table that also holds lists 128.6 -> 122.0;
+    `eq?` ref/default 31.2 -> 27.9, with a failure thunk 44.5 -> 40.9, `contains?` 29.9 -> 26.6,
+    `set!` 48.3 -> 45.7, `update!/default` 74.1 -> 73.1, `string=?` 42.7 -> 39.1. Interpreted,
+    level or faster.
+  - `hash-text` (`run_modern.js`), A-B-B-A-A-B: under the tier **4.20 -> 3.53 ms** (1.19x),
+    interpreted 40.7 -> 38.9 ms.
+  - `run_hash_tables.js`: `equal?` lookups 1.2-1.27x; its `eq?` column takes one of two steady
+    states, about 40 and 85 ns, in either copy, its record column with it.
+  - `benchmark:task`: 38 programs' code unchanged (none imports SRFI 125 or 128), the 8 sentinels
+    0.983-1.016x. `run_tier.js --set all`: `r7rs` 3,212.9 -> 3,233.0 ms, `tests` 17,646 -> 17,886,
+    `corpus` 1,731 -> 1,755, `page` 107.9 -> 113.7 in that run and level rerun B-A-B-A
+    (134.6/136.0 against 134.7/141.3); the one wrong answer, `control_tests`, in both, task 177's.
+    `npm run benchmark:self-host`: compiled 3,976 -> 3,967 ms, with the standard library compiled
+    63.4 -> 59.6: level.
+- **Found**: R201.
+
+Tests: `tests/extras/scheme/srfi_128_tests.scm` (the default comparator's equality by content --
+numbers by `=` inside structures, lengths, improper tails, bytevectors, complex numbers, NaN,
+symbols, procedures inside lists -- registered types inside lists, `default-hash`'s second
+argument); `srfi_125_tests.scm` (`equal?` tables of atoms and of colliding keys, an `equal?` table
+of keys without parts that then gains keys with parts, copies, an immutable table of both, `pop!`,
+the default comparator's tables, the argument checks). Written first, the one failing test was
+procedures inside lists, which raised. `benchmarks/run_codegen.js` group `hash tables`. Node 11,677
+passed, 0 failed, 8 skipped; the browser suite (headless) 11,090 passed, 0 failed, 43 skipped.
+Language balance (`npm run audit:languages -- HEAD`): Scheme +201/-61, JavaScript none.

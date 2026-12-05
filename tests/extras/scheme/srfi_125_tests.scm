@@ -384,6 +384,98 @@
   (test "delete an equal key" 1 (hash-table-delete! ht (vector 1 "a")))
   (test "it is gone" #f (hash-table-contains? ht (vector 1 "a"))))
 
+(test-group "equivalence: equal? on atoms and colliding keys"
+  (define ht (make-hash-table equal?))
+  (hash-table-set! ht 'sym 'symbol)
+  (hash-table-set! ht #t 'true)
+  (hash-table-set! ht #\x 'char)
+  (hash-table-set! ht '() 'empty)
+  (test "a symbol" 'symbol (hash-table-ref ht (string->symbol "sym")))
+  (test "a boolean" 'true (hash-table-ref ht #t))
+  (test "a character" 'char (hash-table-ref ht #\x))
+  (test "the empty list" 'empty (hash-table-ref ht '()))
+  (test "an absent symbol" #f (hash-table-ref/default ht 'other #f))
+  ;; Every key in one bucket, so that a lookup compares past keys equal? does
+  ;; not take to be the same.
+  (let ((one (make-hash-table equal? (lambda (key . bound) 0))))
+    (for-each (lambda (i) (hash-table-set! one (list 'node i) i)) '(0 1 2 3 4))
+    (test "a list found past colliding lists" 3 (hash-table-ref one (list 'node 3)))
+    (test "an absent list among colliding lists" #f
+      (hash-table-ref/default one (list 'node 9) #f))
+    (test "contains? past colliding lists" #t (hash-table-contains? one (list 'node 4)))))
+
+(test-group "equivalence: equal? with keys of no parts, and then a key with parts"
+  ;; An `equal?` table holding only keys `equal?` compares as `eqv?` does
+  ;; keeps them as an `eqv?` table does, until a key with parts arrives.
+  (define ht (make-hash-table equal?))
+  (hash-table-set! ht 'a 1 5 'five 5. 'five-inexact #\c 'char #f 'false '() 'empty)
+  (test "a symbol" 1 (hash-table-ref ht 'a))
+  (test "exact and inexact numbers stay apart" '(five five-inexact)
+    (list (hash-table-ref ht 5) (hash-table-ref ht 5.)))
+  (test "a list is absent" #f (hash-table-ref/default ht (list 'a) #f))
+  (test "a string is absent" #f (hash-table-ref/default ht "a" #f))
+  (test "contains? of a vector" #f (hash-table-contains? ht (vector 1)))
+  (test "deleting a list that is absent" 0 (hash-table-delete! ht (list 1)))
+  (test "the size" 6 (hash-table-size ht))
+  (test "the hash function is still reported" #t (procedure? (hash-table-hash-function ht)))
+  (define before (hash-table-copy ht #t))
+  (hash-table-set! ht (list 'a 1) 'list)
+  (test "after a list arrives, the list is found" 'list (hash-table-ref ht (list 'a 1)))
+  (test "and every key before it" '(1 five five-inexact char false empty)
+    (map (lambda (k) (hash-table-ref ht k)) (list 'a 5 5. #\c #f '())))
+  (test "the size counts them all" 7 (hash-table-size ht))
+  (hash-table-set! ht "s" 'string (vector 1 2) 'vector)
+  (test "then a string and a vector" '(string vector)
+    (list (hash-table-ref ht (string #\s)) (hash-table-ref ht (vector 1 2))))
+  (test "replacing a symbol keeps the size" 9
+    (begin (hash-table-set! ht 'a 'again) (hash-table-size ht)))
+  (test "deleting a number" 1 (hash-table-delete! ht 5.))
+  (test "exact 5 is still there" 'five (hash-table-ref ht 5))
+  (test "the keys" 8 (length (hash-table-keys ht)))
+  (test "a fold sees every value" 8 (hash-table-fold (lambda (k v n) (+ n 1)) 0 ht))
+  (test "a copy taken before the list is untouched" '(6 #f 1)
+    (list (hash-table-size before)
+          (hash-table-ref/default before (list 'a 1) #f)
+          (hash-table-ref before 'a)))
+  (hash-table-set! before (list 'b) 'b-list)
+  (test "the copy takes a list of its own" '(b-list 7 #f)
+    (list (hash-table-ref before (list 'b)) (hash-table-size before)
+          (hash-table-ref/default ht (list 'b) #f)))
+  (let ((fixed (hash-table (make-equal-comparator) 'x 1 (list 'y) 2)))
+    (test "an immutable table built with keys of both kinds" '(1 2 2)
+      (list (hash-table-ref fixed 'x) (hash-table-ref fixed (list 'y)) (hash-table-size fixed))))
+  (let ((one (make-hash-table equal?)))
+    (hash-table-set! one 'only 1)
+    (let-values (((k v) (hash-table-pop! one)))
+      (test "hash-table-pop! of the one key" '(only 1 0) (list k v (hash-table-size one))))))
+
+(test-group "equivalence: the default comparator"
+  (define ht (make-hash-table (make-default-comparator)))
+  (let loop ((i 0))
+    (when (< i 16)
+      (hash-table-set! ht (list 'node i (even? i)) (* i 11))
+      (loop (+ i 1))))
+  (test "all sixteen keys are stored" 16 (hash-table-size ht))
+  (test "a key found by a fresh list" 55 (hash-table-ref ht (list 'node 5 #f)))
+  (test "numbers in a key compare with =" 44 (hash-table-ref/default ht (list 'node 4. #t) #f))
+  (test "a list differing in one element is absent" #f
+    (hash-table-ref/default ht (list 'node 5 #t) #f))
+  (test "replacing under an equal key keeps the size" 16
+    (begin (hash-table-set! ht (list 'node 6. #t) 'six) (hash-table-size ht)))
+  (test "the replaced value" 'six (hash-table-ref ht (list 'node 6 #t)))
+  (test "deleting by an equal key" 1 (hash-table-delete! ht (list 'node 7. #f)))
+  (test "size after deletion" 15 (hash-table-size ht)))
+
+(test-group "the argument checks"
+  (test-error "hash-table-ref/default checks its argument" "not a hash table"
+    (hash-table-ref/default 'not-a-table 'k 0))
+  (test-error "hash-table-ref checks its argument" "not a hash table"
+    (hash-table-ref (vector) 'k (lambda () 0)))
+  (test-error "hash-table-set! checks its argument" "not a hash table"
+    (hash-table-set! '() 'k 1))
+  (test-error "hash-table-update!/default checks mutability" "hash table is immutable"
+    (hash-table-update!/default (hash-table (make-default-comparator) 'k 1) 'k (lambda (v) v) 0)))
+
 (test-group "equivalence: string=? and string-ci=?"
   (define cs (make-hash-table string=?))
   (define ci (make-hash-table string-ci=?))
