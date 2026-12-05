@@ -29,6 +29,7 @@ import {
 import {
   SchemeError, SchemeApplicationError, SchemeArityError, SchemeUnboundError, SchemeTypeError
 } from '../core/interpreter/errors.js';
+import { assertProcedure } from '../core/interpreter/type_check.js';
 import { Cons } from '../core/interpreter/cons.js';
 import { Complex } from '../core/primitives/complex.js';
 import { Rational } from '../core/primitives/rational.js';
@@ -756,6 +757,22 @@ export function tailCall(callee, args) {
  */
 export function notAProcedure(callee) {
   throw new SchemeApplicationError(callee);
+}
+
+/**
+ * Reports an operand of `call-with-values` that is not a procedure, as the
+ * primitive reports it, for compiled code, which calls the producer and
+ * applies the consumer itself (`lower-call-with-values` in
+ * src/compiler/ir.scm). Generated code tests the operand first
+ * (`emit-argument-check!` in src/compiler/emit.scm) and calls this only for
+ * one that is not a function.
+ * @param {*} value - The operand.
+ * @param {number} position - Which operand: 1 the producer, 2 the consumer.
+ * @returns {Function} The operand, where it is a procedure.
+ * @throws {SchemeTypeError} If it is not a procedure.
+ */
+export function callWithValuesArgument(value, position) {
+  return assertProcedure('call-with-values', position, value);
 }
 
 /**

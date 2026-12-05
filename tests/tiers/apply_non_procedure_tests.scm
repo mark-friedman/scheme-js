@@ -72,7 +72,8 @@
 
 ;; /**
 ;;  * Gives two values to `f`, for its value: compiled code makes
-;;  * `call-with-values` an `apply` of the consumer to the producer's values.
+;;  * `call-with-values` an `apply` of the consumer to the producer's values,
+;;  * once it has checked the consumer.
 ;;  * @param {*} f - The consumer.
 ;;  * @returns {list} What `f` returns, in a list.
 ;;  */
@@ -140,12 +141,11 @@
     (let ((r (raised (lambda () (apply-in-tail '() '(1))))))
       (list (car r))))
 
-  ;; The interpreter's `call-with-values` checks its consumer itself, and
-  ;; names it in its message; compiled code applies the consumer, and reports
-  ;; an application. Both name the consumer as the irritant.
+  ;; `call-with-values` checks its consumer before it applies it, in either
+  ;; tier, and names it in its message (tests/tiers/call_with_values_check_tests.scm).
   (test "a consumer of values"
-    '(5)
-    (cdr (raised (lambda () (consume-two 5)))))
+    '("call-with-values: expected procedure at argument 2, got number" 5)
+    (raised (lambda () (consume-two 5))))
 
   (test "inside guard"
     '("application: not a procedure: number" 5)

@@ -1039,6 +1039,7 @@
 ;;  */
 (define runtime-globals
   '((%apply . "R.applyProcedure") (%values->list . "R.valuesToList")
+    (%call-with-values-argument . "R.callWithValuesArgument")
     (%this-at . "R.thisAt") (%this-of . "R.thisOf")))
 
 ;; /**
@@ -2065,9 +2066,35 @@
                     (js result))))
             (else #f))
       (emit-rest-view! form node)
+      (emit-argument-check! form node)
       (emit-guarded-inline! form node)
       (emit-folded-arithmetic! form node)
       (emit-record-access! form node)))
+
+;; /**
+;;  * The lowering's check that an operand of `call-with-values` is a procedure
+;;  * (`lower-call-with-values` in ir.scm), inline, or #f for any other call
+;;  * (`emit-inline!`): a statement that passes an operand that is a function,
+;;  * as every procedure is, and otherwise has the runtime report it, naming
+;;  * the operand as the primitive does. Not a call, so it is no call site,
+;;  * with no resume point; and not guarded, since what it reads is the
+;;  * runtime's.
+;;  * @param {form} form - The emission.
+;;  * @param {list} node - A `call` IR node.
+;;  * @returns {list|boolean} The expression holding the operand, or #f.
+;;  */
+(define (emit-argument-check! form node)
+  (let ((fn (cadr node)))
+    (and (eq? (car fn) 'global)
+         (eq? (cadr fn) '%call-with-values-argument)
+         (let* ((args (caddr node))
+                (value (emit-repeatable! form (car args)))
+                ;; Which operand, a constant the lowering wrote.
+                (position (cadr (cadr args))))
+           (emit! form (list 'raw (js "if (typeof " value " !== 'function') "
+                                      (global-read (form-unit form) '%call-with-values-argument)
+                                      "(" value ", " (number->string position) ");")))
+           value))))
 
 ;; /**
 ;;  * An inline expansion of a call to a primitive whose binding is guarded, or

@@ -189,6 +189,7 @@ export const tieredSchemeTestFiles = [
     'tests/tiers/case_switch_tests.scm',
     'tests/tiers/interop_inline_tests.scm',
     'tests/tiers/apply_non_procedure_tests.scm',
+    'tests/tiers/call_with_values_check_tests.scm',
 ];
 
 // Scheme tests of the compiler's own Scheme, run in the environment the

@@ -18817,3 +18817,60 @@ JavaScript under `src/`: `src/core/primitives/apply.js` +12/-1, the check, in a 
 the primitives that operate on the value representations stay JavaScript). No Scheme under `src/`.
 
 ---
+
+# Task 178: `call-with-values` of what is not a procedure, alike in both tiers (2026-12-05)
+
+Found by 177. Given an operand that is not a procedure, the two tiers disagreed twice over. The interpreter's
+primitive (`src/core/primitives/control.js`) checks both operands before it calls either, and names the one that
+is not: "call-with-values: expected procedure at argument 2, got number". Compiled code makes the call
+`(apply consumer (%values->list (producer)))` (`lower-call-with-values` in `src/compiler/ir.scm`), so it
+reported "application: not a procedure: number" for either operand, and for a consumer only after the producer
+had run and done whatever it does. The user chose the interpreter's behaviour for both.
+
+The lowering now binds the producer, then the consumer if it is to be checked, and checks each operand that is
+not a `lambda` written in place before calling the producer (`procedure-check`, `written-lambda?`). The check is
+a call of `%call-with-values-argument`, a global the lowering introduces and the runtime reads, like `%apply`
+(`runtime-globals` in `src/compiler/emit.scm`); the emitter writes it as one statement and no call site, with no
+resume point (`emit-argument-check!`):
+
+    if (typeof _cwv0 !== 'function') R.callWithValuesArgument(_cwv0, 1);
+
+`R.callWithValuesArgument` (`src/compiler/runtime.js`) throws the primitive's own error, through the same
+`assertProcedure`. A `lambda` is a procedure whatever it does, and `let-values`, `receive` and `define-values`
+write both operands so: their calls get no check, no binding and no new local, and the code generated for them is
+byte for byte what it was. The shipped libraries have one call that is checked, `dynamic-wind`'s
+`(call-with-values thunk ...)` in `(scheme core)`, whose thunk `dynamic-wind` has checked already.
+
+## Tests
+
+`tests/tiers/call_with_values_check_tests.scm` (12 tests, both tiers): a producer and a consumer that are not
+procedures, from compiled procedures, for the value and from tail position; both not procedures, the producer
+named; the empty list; one operand written in place and the other given, the producer not run when the consumer
+is wrong; both operands evaluated before either is checked; procedures still called, and `let-values`' shape.
+Before the change, 10 failed with the tier attached; interpreted, all passed. `apply_non_procedure_tests.scm`'s
+consumer of values now expects the message too, where it had checked the irritant only.
+
+## Measured
+
+- `run_codegen.js --only call-with-values`, a new group, compiled, two copies side by side, alike but for the
+  change (a third, identical to the first, agreed with it within 0.5 ns): the candidate's process is about 2 ns
+  a call slower on every row, the one whose generated code is byte for byte the same included, and level on the
+  `calls` group; against that row, both operands given and checked +0.0 ns, the consumer given and checked
+  +0.5 ns. Interpreted, unchanged. The base copy with only the new `runtime.js`, its tables rebuilt, was level
+  with the base: the shift is not the runtime object's new property.
+- `benchmark:task` A-B: every class 0.993-1.005x; its outliers in the parallel run -- `maze` 0.94x,
+  `bv2string` 0.93x, `paraffins` 0.94x, `array1` 1.11x -- were 0.99-1.01x rerun serially. No built program was
+  skipped as unchanged, since each carries `(scheme core)`'s `dynamic-wind`.
+- `run_tier.js`: no wrong answer in `tests` (114 files), `corpus`, `canonical` or `page`.
+
+## Verification
+
+Node (`node --expose-gc run_tests_node.js`): **11,516 passed, 0 failed, 8 skipped**. The browser suite was not
+run. Rebuilt: the prebuilt tables (`npm run prebuild`, then the library and compiler tables once more with the
+compiled compiler current, so that only what changed differs) and `sjscompiler`'s input
+(`npm run build:sjscompiler`), which a test checks is what the compiler makes now.
+
+Language balance (`npm run audit:languages -- HEAD`): Scheme +80/-12 (`ir.scm`, `emit.scm`); JavaScript +17/-0,
+`src/compiler/runtime.js`'s `callWithValuesArgument` (*Scheme first*: `src/compiler/runtime.js`).
+
+---
