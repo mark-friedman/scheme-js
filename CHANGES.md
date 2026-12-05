@@ -18955,3 +18955,32 @@ procedure. Compiled code now calls a compiled method as it calls a compiled proc
 
 Tests: Node 11,611 passed, 0 failed, 8 skipped; the browser suite (headless) 11,024 passed, 0 failed, 43 skipped.
 Language balance (`npm run audit:languages -- HEAD`): Scheme +61/-2 (`emit.scm`, `inline.scm`), JavaScript +253/-20, all `src/compiler/runtime.js` (sanctioned as it is): the six `schemeInvoke` helpers and their documentation are most of it, with `compiledEntry`, `settleMethod`, `METHOD_CALL_ROOM` and `withReceiver`.
+
+# P3.3 done: closed-world records not built, on a ceiling (R200) (2026-12-05)
+
+`P3.3` closes with its two checkpoints and without its first half, closed-world
+`define-record-type` (§C3.1 of `docs/new_compiler_optimizer_plan.md`): compiled code that makes,
+reads and writes the records of a record type it cannot see as it compiles -- one made inside a
+procedure, or any record type built ahead of time -- inline, as it does a top-level record type's
+whose live value it can see. Before building it, a ceiling: the same program with its record type
+where compiled code inlines it and where it calls its procedures.
+
+- **Measured**, side-by-side copies of `b7b75a8`, one with switches in `emit.scm` choosing which of a
+  record type's procedures are inlined (not kept); `run_r7rs.js --profile full`, two runs each:
+  - `gcbench` compiled up front: **1.21 s** as written, its record type made inside the procedure;
+    **1.69 s** with it moved to the top level and every kind of its procedures inlined; **1.32 s** at
+    the top level with none inlined. Each kind inlined alone: the constructor 1.68 s, the accessor
+    1.36, the modifier 1.36. The constructor made three other ways: given the fields to set itself
+    1.67 s, called directly once its key is checked 1.73 s, by the emitter's ordinary call 1.40 s.
+  - `gcbench` built ahead of time, where R158 had found record procedures 60% of the time: 1,235 ms,
+    against 1,203 ms under the tier.
+  - `sjscompiler` 40-41 ms and `modular-adt` 79-81 ms with every kind inlined, none, or all but the
+    constructor; `run_codegen.js` groups `records` and `local records`, compiled: the procedures cost
+    0 to 2.5 ns a call more than inline code.
+- **Decided**: §C3.1 is not built. R158's fix -- each record type's procedures made from text -- took
+  its premise, and making records inline is slower than calling those procedures where it makes any
+  difference. Also not built, recorded at the second checkpoint: a `$self` parameter (§C3.2).
+- **Found**: R200. Why the inline constructor costs `gcbench` 27% was not found; it is the first thing
+  to measure should a program with a top-level record type allocate as `gcbench` does.
+
+No code changed. Tests and gates as at the second checkpoint (`b7b75a8`). Language balance: none.

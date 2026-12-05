@@ -5041,3 +5041,28 @@ JavaScript method takes that branch. Moved to a function of its own (`schemeInvo
 either way).
 
 *Consequence:* a helper on a hot path keeps its rare case out of its own body, as a call.
+
+**R200. The plan's §C3.1 took a record type the compiler cannot see as it compiles -- one made
+inside a procedure, or any built ahead of time -- for a bottleneck that compiled code making and
+reading the records inline would remove, after R158's 60% of `gcbench`. Since R158 made each record
+type's procedures from text, calling them is the fastest way to make a record that was measured, and
+making them inline is the slowest.**
+
+`gcbench` compiled up front (`run_r7rs.js --profile full`), two runs each of side-by-side copies:
+1.21 s as written, its record type made inside the procedure, so that compiled code calls its
+procedures; 1.69 s with the record type moved to the top level, where compiled code makes, reads and
+writes its records inline ("Records" in emit.scm); 1.32 s at the top level with nothing inline, the
+rest the cost of reading globals. With each kind inlined alone, the constructor is the whole of the
+difference, 1.32 -> 1.68 s, the accessor and the modifier 1.36 each. Making the record inline by
+passing the fields to the record type's class, so that its constructor sets them (1.67 s), or by
+calling the constructor directly once its key is checked (1.73 s), is as slow as setting them after
+(1.69 s); the call the emitter makes of any procedure is not (1.40 s). Built ahead of time, where R158
+had found 60%, `gcbench` takes 1,235 ms against 1,203 ms under the tier. Elsewhere inlining is
+neutral: `sjscompiler` 40-41 ms and `modular-adt` 79-81 ms with every kind inlined, none, or all but
+the constructor. In `run_codegen.js` the record type's procedures cost 0 to 2.5 ns a call more than
+inline code (`records`, `local records`). What makes the inline constructor slow in `gcbench` was not
+found; the constructor's properties are fast.
+
+*Consequence:* §C3.1 is not built: a record type made inside a procedure keeps its procedures, called,
+and `P3.3` closes without it. Should a program with a record type at the top level allocate as
+`gcbench` does, the inline constructor is the first thing to measure.
