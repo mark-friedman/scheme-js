@@ -144,8 +144,15 @@
 (test-group "expander - applications and dot notation"
   (test "an application" '(app (var f) ((lit 1) (var x))) (expand '(f 1 x)))
   (test "a method call" '(app (var js-invoke) ((var o) (lit "m") (lit 1))) (expand '(o.m 1)))
-  (test "a call of the superclass's method"
-        '(app (var class-super-call) ((var this) (lit m) (lit 1))) (expand '(super.m 1))))
+  (test "a super call, given the class define-class names around a method"
+        '(app (lambda () #f "let"
+                (app (var class-super-call) ((var c) (var this) (lit m) (lit 1)))
+                () #f)
+              ())
+        (expanded '(let-syntax ((%class-home (syntax-rules () ((_) c)))) (super.m 1))))
+  (test "a super call where no class is named is an error"
+        "super: not in a define-class method or constructor body"
+        (expand-failure '(super.m 1))))
 
 (test-group "expander - libraries and features"
   (test "import" '(import ((scheme base))) (expand '(import (scheme base))))

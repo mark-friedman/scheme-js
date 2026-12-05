@@ -19123,3 +19123,75 @@ Language balance (`npm run audit:languages -- HEAD`): Scheme +566/-59, JavaScrip
 - `src/core/interpreter/values.js` (+12/-1): `callSchemeProcedure`'s direct entry into compiled
   code -- fixing JavaScript in place, the public interop into compiled code, so that it does what
   its comment said.
+
+# `define-class`: a grandchild built as its own class, and super calls resolved from the class that wrote them (2026-12-05)
+
+Two bugs found in passing during `P3.3`, fixed, and the `define-class` section of
+`docs/Interoperability.md` rewritten from the code.
+
+- **A grandchild was built with its parent's prototype.** A class with a constructor clause is a
+  constructor function (`make-class-with-init` in `src/core/primitives/class.js`) that makes its
+  instance by constructing its parent, and did so with `Reflect.construct(parent, args, CustomClass)`
+  -- its own function, not `new.target`. Run as the parent of a subclass's construction, it made the
+  subclass's instance with its own prototype. So with A, B2 extending A and C2 extending B2, `(C2 1)`
+  was a B2: `((C2 1).who)` answered B2's `(b2 a)`, `(c2? (C2 1))` was #f, and C2's own accessors
+  refused it. It now constructs for `new.target`, as `super(...)` does. A class with no constructor
+  clause is a JavaScript `class ... extends`, which always did.
+- **A super call looked above the instance's class, not above the class that wrote it.**
+  `class-super-call` took the parent from `instance.constructor._schemeParent`. Only the
+  constructor-clause form set that, so `(super.m)` in a subclass with no constructor clause failed with
+  "no parent class"; and it is the instance's class, so a middle class's method that calls `super`,
+  run on a grandchild's instance, called itself until the stack overflowed (as a constructor-clause
+  class extending one with no clause did). A super call is now resolved as JavaScript's `super.m()`
+  is, from the class whose method it is in. `define-class` makes each method and each constructor
+  body inside a `let-syntax` that binds the keyword `%class-home` to a macro expanding into the
+  class's name (`define-class-method` in `src/core/scheme/macros.scm`). The expander finds that local
+  macro by name, as it finds any, and passes what it expands into to `class-super-call`
+  (`expand-application` in `src/core/scheme/expander.scm`). A keyword and not a variable bound to the
+  class: a constructor body is made before its class exists -- it is an argument of
+  `make-class-with-init` -- so the class is read where the super call runs, as any other reference to
+  it in the body is. `class-super-call` looks the method up on the prototype the class's prototype
+  inherits from, which each class now records as it is made (`PROTOTYPE_ABOVE` in
+  `src/core/primitives/class.js`); a class it did not make, it reads there at each call.
+  `_schemeParent` is gone. A super call outside a `define-class` method or constructor body is now a
+  syntax error, where it had been a call that failed or reached a method chosen by the instance;
+  `super` alone is still no variable.
+- **In passing**, two more in super calls:
+  - `(super.m x)` was expanded into a call of `class-super-call`, which no library exported, so a
+    program with import declarations -- any the CLI runs, for one -- found it unbound, with
+    `(scheme-js interop)` imported or not. `(scheme-js interop)` exports it now, beside `js-ref`,
+    `js-set!` and `js-invoke`, which the rest of dot notation is written with.
+  - A JavaScript parent's method got the caller's Scheme values unconverted -- `2.0` as a boxed
+    flonum -- and its result came back unconverted. It now gets and returns values as through
+    `js-invoke`.
+- **Docs**: `docs/Interoperability.md`'s `define-class` section described a syntax the macro never had
+  (`(make-colored-point x y color)`, methods taking `((self))`). It now gives the form, the fields,
+  the two kinds of constructor, methods and `this`, super calls, and JavaScript extending a class;
+  the dot-notation table and *What it needs imported* gain the super call. `macros.scm`'s comment on
+  `define-class` says what `(super arg ...)` and super calls do.
+
+Timed (`node benchmarks/run_codegen.js --only methods`, ns per call with the baseline subtracted,
+best of five; this commit's parent and this commit alternated A-B-B-A on a quiet machine): a compiled
+super call 49.9 and 48.3 before, 53.9 and 53.7 after -- about 5 ns, a tenth, for the class it now
+reads and passes; interpreted, 1633/1609 before and 1633/1603 after. The group's other ten rows,
+in both tiers, are level within their noise. Reading the prototype above from the class at each call,
+as JavaScript does from a method's home object, had cost a compiled super call 68 ns; recording it
+on the class as the class is made is what brought it to 54.
+
+Tests: `tests/tiers/class_super_tests.scm`, 26 tests run interpreted and compiled by the tier
+(`tieredSchemeTestFiles`): super calls in classes with no constructor clause; a hierarchy of four
+classes with constructor clauses -- which method answers, which predicates accept an instance, which
+fields each constructor sets, a middle class's super call on a grandchild's instance, a super call
+in a procedure a method made, called after the method returned; each kind of class extending the
+other; a super call in a constructor body; and super calls into a JavaScript class's methods, with
+the values they get and give. Written before the fixes: 12 failed interpreted and 13 with the tier,
+one by overflowing the stack; the two on a JavaScript method's values were added, and failed, before
+that fix. `tests/core/scheme/expander_tests.scm`: a super call's expansion where `%class-home` is
+a keyword, and its syntax error where it is not. `node --expose-gc run_tests_node.js`: 11,862
+passed, 0 failed, 8 skipped; `web/tests.html` in headless Chrome, served on a port not used before:
+11,275 passed, 0 failed, 43 skipped, the new tests among them by name.
+Language balance (`npm run audit:languages -- HEAD`): Scheme +56/-14, JavaScript +45/-21, all in
+`src/core/primitives/class.js` -- fixing JavaScript in place, the core of a library that needs a
+JavaScript feature, JavaScript classes: the instance made for `new.target`, a super call looked up
+above the class it is given, the prototype above recorded on each class as it is made, and a
+JavaScript method's values converted as `js-invoke` converts them. No function was added.

@@ -10,7 +10,7 @@ import { toArray } from '../interpreter/cons.js';
 import { assertString, assertSymbol } from '../interpreter/type_check.js';
 import { SchemeTypeError } from '../interpreter/errors.js';
 import { SCHEME_PRIMITIVE, takesSchemeValues, callSchemeMethod, argumentsFittedTo } from '../interpreter/values.js';
-import { noteSchemeStore, schemeToJs } from '../interpreter/js_interop.js';
+import { noteSchemeStore, schemeToJs, schemeToJsDeep, jsToScheme } from '../interpreter/js_interop.js';
 
 // ============================================================================
 // Construction from Scheme
@@ -34,6 +34,14 @@ import { noteSchemeStore, schemeToJs } from '../interpreter/js_interop.js';
 // construction -- one a JavaScript parent's constructor performs, say -- from
 // taking it.
 let schemeConstruction = null;
+
+// What a class records, as it is made, of the prototype its own prototype
+// inherits from: where a super call written in its methods looks
+// (`class-super-call`). JavaScript finds it from the method's home object at
+// each call; reading it there costs a compiled super call a fifth of its time,
+// and a class's prototype chain is not changed once the class is made, short
+// of `Object.setPrototypeOf` from JavaScript, which this does not follow.
+const PROTOTYPE_ABOVE = Symbol('prototypeAbove');
 
 /**
  * Constructs an instance of a class for a Scheme caller.
@@ -169,6 +177,7 @@ export const classPrimitives = {
         // Ensure instanceof and static members work
         Object.setPrototypeOf(Wrapper, InternalClass);
         Wrapper.prototype = InternalClass.prototype;
+        Wrapper[PROTOTYPE_ABOVE] = Object.getPrototypeOf(Wrapper.prototype);
         // Mark it so we can identify it's a class wrapper
         Wrapper.isSchemeClass = true;
         Wrapper[SCHEME_PRIMITIVE] = true;
@@ -194,31 +203,46 @@ export const classPrimitives = {
     },
 
     /**
-     * Calls a parent method on the current instance.
+     * Calls a method as `super.m(...)` in a JavaScript method does: the
+     * method found from the prototype the home class's prototype inherits
+     * from, called with the current instance as `this`.
+     * @param {Function} home - The class whose method or constructor body
+     *   the call is written in.
      * @param {Object} instance - The current instance (this).
      * @param {string|Symbol} methodName - The method name to call.
      * @param {...*} args - Arguments to pass to the method.
-     * @returns {*} The result of calling the parent method.
+     * @returns {*} The result of calling the method.
      */
-    'class-super-call': (instance, methodName, ...args) => {
+    'class-super-call': (home, instance, methodName, ...args) => {
         const name = isString(methodName) ? stringValue(methodName) : methodName.name;
-        const cls = instance.constructor;
-        const parent = cls._schemeParent;
-        if (!parent) {
-            throw new Error('class-super-call: no parent class');
+        // Resolved from the class that wrote the call, not from the
+        // instance's class: a middle class's method that calls `super` runs
+        // on its subclasses' instances too, and must still reach the class
+        // above its own. A class with no parent has Object.prototype above it,
+        // as a JavaScript base class does. A class `define-class` made has
+        // recorded what is above it; any other has it looked up.
+        let above = home?.[PROTOTYPE_ABOVE];
+        if (above === undefined) {
+            if (typeof home !== 'function' || home.prototype == null) {
+                throw new SchemeTypeError('class-super-call', 1, 'class', home);
+            }
+            above = Object.getPrototypeOf(home.prototype);
         }
-        const method = parent.prototype[name];
+        const method = above === null ? undefined : above[name];
         if (typeof method !== 'function') {
-            throw new Error(`class-super-call: parent has no method '${name}'`);
+            throw new Error(`class-super-call: no method '${name}' above ${home.schemeName ?? home.name}`);
         }
-        // A Scheme method gets the caller's values unconverted, as through
-        // dot notation.
+        // A Scheme method gets the caller's values unconverted, and a
+        // JavaScript method -- a JavaScript parent's -- gets them converted
+        // and its result converted back, as through dot notation
+        // (`js-invoke`).
         if (takesSchemeValues(method)) {
             return callSchemeMethod(method, instance, args);
         }
+        const jsArgs = args.map(arg => schemeToJsDeep(arg));
         const flush = suspendFlush();
         try {
-            return method.call(instance, ...args);
+            return jsToScheme(method.apply(instance, jsArgs));
         } finally {
             restoreFlush(flush);
         }
@@ -254,16 +278,21 @@ export const classPrimitives = {
 
                 // Phase 2: Construct with parent using computed super args,
                 // handing a Scheme construction on to the parent's constructor.
+                // The instance is made for `new.target`, the class actually
+                // being constructed, as `super(...)` makes it: for a subclass
+                // of this class, that is the subclass, whose prototype its
+                // instance must have.
+                const newTarget = new.target;
                 let instance;
                 if (fromScheme) {
                     schemeConstruction = parent;
                     try {
-                        instance = Reflect.construct(parent, superArgs, CustomClass);
+                        instance = Reflect.construct(parent, superArgs, newTarget);
                     } finally {
                         schemeConstruction = null;
                     }
                 } else {
-                    instance = Reflect.construct(parent, superArgs, CustomClass);
+                    instance = Reflect.construct(parent, superArgs, newTarget);
                 }
 
                 // Phase 3: Run init with this bound to instance
@@ -279,9 +308,6 @@ export const classPrimitives = {
             CustomClass.prototype.constructor = CustomClass;
             Object.setPrototypeOf(CustomClass, parent);
             Object.defineProperty(CustomClass, 'schemeName', { get: () => typeName });
-
-            // Store parent for super.method access
-            CustomClass._schemeParent = parent;
 
             InternalClass = CustomClass;
         } else {
@@ -307,11 +333,9 @@ export const classPrimitives = {
 
         Object.setPrototypeOf(Wrapper, InternalClass);
         Wrapper.prototype = InternalClass.prototype;
+        Wrapper[PROTOTYPE_ABOVE] = Object.getPrototypeOf(Wrapper.prototype);
         Wrapper.isSchemeClass = true;
         Wrapper[SCHEME_PRIMITIVE] = true;
-        if (parent) {
-            Wrapper._schemeParent = parent;
-        }
 
         return Wrapper;
     }

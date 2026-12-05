@@ -632,6 +632,14 @@
 ;;  * An application's core form. A property's method called -- `(o.m x)`, read
 ;;  * as `((js-ref o "m") x)` -- is a call of `js-invoke`, and the
 ;;  * superclass's, `(super.m x)`, of `class-super-call`.
+;;  *
+;;  * A super call is resolved, as JavaScript's `super.m(x)` is, from the class
+;;  * whose method or constructor body it is written in, not from the class of
+;;  * the instance it runs on, which may be a subclass of that class. So it is
+;;  * given that class: `define-class` makes each method and constructor body
+;;  * where a local macro, `%class-home`, expands into a reference to it (in
+;;  * macros.scm), and a local macro is found by name. A super call where
+;;  * there is none is an error, as `super` outside a method is in JavaScript.
 ;;  * @param {pair} form - The application.
 ;;  * @param {syntactic-env} env - Where it is.
 ;;  * @returns {list}
@@ -643,9 +651,14 @@
         (let ((object (cadr operator))
               (method (caddr operator)))
           (if (named? object 'super)
-              (let ((arguments (expand-each operands env)))
+              (begin
+                (if (not (local-macro env '%class-home))
+                    (raise-syntax-error "not in a define-class method or constructor body" form 'super))
                 (list 'app (list 'var 'class-super-call)
-                      (cons (list 'var 'this) (cons (list 'lit (string->symbol method)) arguments))))
+                      (cons (expand-form (list '%class-home) env)
+                            (cons (list 'var 'this)
+                                  (cons (list 'lit (string->symbol method))
+                                        (expand-each operands env))))))
               (let* ((target (expand-form object env))
                      (arguments (expand-each operands env)))
                 (list 'app (list 'var 'js-invoke) (cons target (cons (list 'lit method) arguments))))))
