@@ -13,7 +13,7 @@
 
 import { TailCall, Values, NO_VALUES, SCHEME_PRIMITIVE } from '../interpreter/values.js';
 import { Cons, toArray } from '../interpreter/cons.js';
-import { SchemeTypeError } from '../interpreter/errors.js';
+import { SchemeApplicationError, SchemeTypeError } from '../interpreter/errors.js';
 
 /**
  * apply: Apply a procedure to a list of arguments.
@@ -21,6 +21,8 @@ import { SchemeTypeError } from '../interpreter/errors.js';
  * @param {Function} proc - The procedure.
  * @param {...*} args - Its arguments, the last a list of the rest.
  * @returns {TailCall} The call.
+ * @throws {SchemeTypeError} If the last argument is not a list.
+ * @throws {SchemeApplicationError} If `proc` is not a procedure.
  */
 export function applyProcedure(proc, ...args) {
     if (args.length === 0) {
@@ -38,6 +40,15 @@ export function applyProcedure(proc, ...args) {
     } else {
         throw new SchemeTypeError('apply', args.length + 2, 'list', lastArg);
     }
+
+    // What is not a procedure is reported here as an application of it is,
+    // by the interpreter and by compiled code's own tail calls (`tailCall`
+    // in src/compiler/runtime.js). Returned as a `TailCall`, it would reach a
+    // trampoline that takes a `TailCall` of something other than a function
+    // for one of the control primitives' expressions to evaluate: compiled
+    // code's (`step`) would hand it to a nested run of the interpreter, which
+    // would fail on it with "ctl.step is not a function".
+    if (typeof proc !== 'function') throw new SchemeApplicationError(proc);
 
     // A `TailCall` naming the procedure and its arguments, rather than one
     // carrying an expression for the interpreter to evaluate. Both shapes

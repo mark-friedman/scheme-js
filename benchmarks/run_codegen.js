@@ -1030,6 +1030,24 @@ const GROUPS = [
     ]
   },
   {
+    name: 'call-with-values',
+    about: 'call-with-values written out: compiled code checks an operand that is not a lambda written in place before calling the producer, as the primitive does',
+    definitions: `
+      (define (one x) 1)
+      (define (produce-two) (values key-a 1))
+      (define (both-written n)
+        (call-with-values (lambda () (values n 1)) (lambda (a b) (+ a b))))
+      (define (both-given p c) (call-with-values p c))
+      (define (consumer-given n c)
+        (call-with-values (lambda () (values n 1)) c))
+      (define key-a 25)`,
+    workloads: [
+      ['both written in place, nothing checked', '(both-written key-a)'],
+      ['both given, both checked', '(both-given produce-two +)'],
+      ['the consumer given, it checked', '(consumer-given key-a +)']
+    ]
+  },
+  {
     name: 'match-and-quasiquote',
     about: 'SRFI 241 match dispatch, quasiquote constant tails, and equal? on literals (Phase 4 targets)',
     scale: 0.25,

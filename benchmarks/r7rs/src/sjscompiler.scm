@@ -1523,6 +1523,13 @@
 ;;  * The producer expression is bound first so the operands are still evaluated
 ;;  * left to right, matching the interpreter.
 ;;  *
+;;  * The primitive checks that both operands are procedures before it calls
+;;  * either, and names the one that is not: "call-with-values: expected
+;;  * procedure at argument 2, got number". So does this, for each operand that
+;;  * is not a `lambda` written in place, once both are evaluated; the call
+;;  * itself would otherwise report an application of what is not a procedure,
+;;  * and for a consumer only after the producer had run.
+;;  *
 ;;  * `%apply` and `%values->list` are the primitives, read from the runtime
 ;;  * rather than the environment (`runtime-globals` in emit.scm): a library sees
 ;;  * only what it imports, and need not import `apply` to call
@@ -1545,23 +1552,57 @@
                   (= (length (ast-2 node)) 2)))
         'not-this-shape
         (let* ((producer (lower-node (car (ast-2 node)) scope #f st))
-               (consumer (lower-node (cadr (ast-2 node)) scope #f st)))
+               (consumer (lower-node (cadr (ast-2 node)) scope #f st))
+               (nm (synthesized-name! st))
+               ;; A consumer that is checked is bound first, so that both
+               ;; operands are evaluated before either is checked.
+               (nc (and (not (written-lambda? consumer)) (synthesized-name! st)))
+               (checks (append (if (written-lambda? producer) '() (list (procedure-check nm 1)))
+                               (if nc (list (procedure-check nc 2)) '())))
+               (application
+                (list 'call (list 'global '%apply #f #t)
+                      (list (if nc (list 'local nc #f #f) consumer)
+                            (list 'call
+                                  (list 'global '%values->list #f #t)
+                                  (list (list 'call (list 'local nm #f #f) '() #f))
+                                  #f))
+                      tail))
+               (checked (if (null? checks)
+                            application
+                            (list 'seq (append checks (list application)) tail #f))))
           ;; Neither `call-with-values`, which would decline the procedure for
-          ;; mentioning what it no longer mentions, nor the two primitives is
+          ;; mentioning what it no longer mentions, nor the primitives is
           ;; recorded as a global: the primitives are read from the runtime.
           ;; The producer is whatever the caller was handed, so calling it is
           ;; calling something this pass cannot name.
           (state-calls-unknown! st)
-          (let ((nm (synthesized-name! st)))
-            (list 'let nm producer
-                  (list 'call (list 'global '%apply #f #t)
-                        (list consumer
-                              (list 'call
-                                    (list 'global '%values->list #f #t)
-                                    (list (list 'call (list 'local nm #f #f) '() #f))
-                                    #f))
-                        tail)
-                  tail #f))))))
+          (list 'let nm producer
+                (if nc (list 'let nc consumer checked tail #f) checked)
+                tail #f)))))
+
+;; /**
+;;  * Whether an operand of `call-with-values` is a `lambda` written in place,
+;;  * which is a procedure whatever it does: `let-values`, `receive` and
+;;  * `define-values` write both, so their calls are checked for nothing.
+;;  * @param {list} node - The operand's IR node.
+;;  * @returns {boolean}
+;;  */
+(define (written-lambda? node)
+  (eq? (car node) 'lambda))
+
+;; /**
+;;  * The check that an operand of `call-with-values` is a procedure, made
+;;  * before the producer is called, as the primitive makes it: the operand,
+;;  * or the primitive's error, which names it by its position
+;;  * (`emit-argument-check!` in emit.scm).
+;;  * @param {symbol} name - The local holding the operand.
+;;  * @param {integer} position - 1 for the producer, 2 for the consumer.
+;;  * @returns {list} IR.
+;;  */
+(define (procedure-check name position)
+  (list 'call (list 'global '%call-with-values-argument #f #t)
+        (list (list 'local name #f #f) (list 'const position #f))
+        #f))
 
 ;; /**
 ;;  * A name this pass invents, distinct from anything the expander produces.
@@ -5245,6 +5286,7 @@
 ;;  */
 (define runtime-globals
   '((%apply . "R.applyProcedure") (%values->list . "R.valuesToList")
+    (%call-with-values-argument . "R.callWithValuesArgument")
     (%this-at . "R.thisAt") (%this-of . "R.thisOf")))
 
 ;; /**
@@ -6208,6 +6250,7 @@
             (else #f))
       (emit-rest-view! form node)
       (emit-plain-runtime-call! form node)
+      (emit-argument-check! form node)
       (emit-guarded-inline! form node)
       (emit-folded-arithmetic! form node)
       (emit-record-access! form node)))
@@ -6242,6 +6285,31 @@
                              (js (global-read (form-unit form) (cadr fn))
                                  "(" (join-exprs operands ", ") ")")))
            (js result)))))
+
+;; /**
+;;  * The lowering's check that an operand of `call-with-values` is a procedure
+;;  * (`lower-call-with-values` in ir.scm), inline, or #f for any other call
+;;  * (`emit-inline!`): a statement that passes an operand that is a function,
+;;  * as every procedure is, and otherwise has the runtime report it, naming
+;;  * the operand as the primitive does. Not a call, so it is no call site,
+;;  * with no resume point; and not guarded, since what it reads is the
+;;  * runtime's.
+;;  * @param {form} form - The emission.
+;;  * @param {list} node - A `call` IR node.
+;;  * @returns {list|boolean} The expression holding the operand, or #f.
+;;  */
+(define (emit-argument-check! form node)
+  (let ((fn (cadr node)))
+    (and (eq? (car fn) 'global)
+         (eq? (cadr fn) '%call-with-values-argument)
+         (let* ((args (caddr node))
+                (value (emit-repeatable! form (car args)))
+                ;; Which operand, a constant the lowering wrote.
+                (position (cadr (cadr args))))
+           (emit! form (list 'raw (js "if (typeof " value " !== 'function') "
+                                      (global-read (form-unit form) '%call-with-values-argument)
+                                      "(" value ", " (number->string position) ");")))
+           value))))
 
 ;; /**
 ;;  * An inline expansion of a call to a primitive whose binding is guarded, or

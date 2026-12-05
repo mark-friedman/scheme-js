@@ -19123,3 +19123,126 @@ Language balance (`npm run audit:languages -- HEAD`): Scheme +566/-59, JavaScrip
 - `src/core/interpreter/values.js` (+12/-1): `callSchemeProcedure`'s direct entry into compiled
   code -- fixing JavaScript in place, the public interop into compiled code, so that it does what
   its comment said.
+# Task 177: `apply` of what is not a procedure, under the tier (2026-12-05)
+
+Found while checking P3.1: `node benchmarks/run_tier.js --set tests` reported `control_tests` as a wrong
+answer, at `576f5f8` and at `a44cba9` alike. With the tier attached, the group "apply of what is not a
+procedure" logged `Native JavaScript error caught in interpreter: TypeError: ctl.step is not a function`
+twice, and its two `apply` tests failed: the `guard` around `(apply 5 '(1))` received that `TypeError`,
+where the interpreter gives "application: not a procedure: number".
+
+`apply` answers with a pending call for its caller to make, `TailCall(proc, args)`
+(`src/core/primitives/apply.js`). The interpreter checks the callee as it takes the call (`takeTailCall` in
+`src/core/interpreter/frames.js`, since 2026-10-11). Compiled code did not: its trampoline (`step` in
+`src/compiler/runtime.js`) makes a pending call through `callWithSchemeValues`, whose `callForeign` takes a
+callee that is not a function for one of the expressions the control primitives answer with, and evaluates
+it in a run of the interpreter nested in the compiled code (`runPendingExpression` in
+`src/core/interpreter/values.js`). That run put the `5` in its CTL register, and its first step called
+`5.step`. A tail call compiled code makes itself has been checked since task 111 (`R.tailCall`); `apply`'s,
+made by the primitive, was not. In the test, the thunk `test` wraps around the expression was compiled by the
+tier, and its `(apply 5 '(1))` is a tail call, so the pending call went to the trampoline of `guard`'s
+`dynamic-wind`, compiled in the shipped libraries' table. A pending call that went back to interpreted code
+was right already.
+
+`apply` now reports what is not a procedure itself, as an application of it is (`SchemeApplicationError`),
+after checking its list as before, so that neither tier's trampoline meets a pending call to a value that
+is not a procedure. That covers compiled `call-with-values`, which the compiler makes an `apply` of the
+consumer.
+
+Found on the way, not fixed (178 in `docs/compiler_plan.md`): the tiers report `call-with-values` of what is
+not a procedure differently. The interpreter's primitive checks both arguments -- "call-with-values: expected
+procedure at argument 2, got number" -- while compiled code, which makes it `(apply c (%values->list (p)))`,
+reports an application, "application: not a procedure: number", for the producer and the consumer alike.
+Both name the value as the irritant.
+
+## Tests
+
+`tests/tiers/apply_non_procedure_tests.scm` (11 tests, both tiers): `apply` of a number, a string and the
+empty list from procedures the tier compiled -- in tail position, back to an interpreted caller and to a
+compiled one; for its value; with an argument given apart; inside `guard`, with arguments and with none --
+and a consumer of `call-with-values` that is not a procedure, checked by its irritant. Before the fix, five
+failed with the tier attached, each receiving "ctl.step is not a function" (the consumer's, an error with no
+irritants), each with a line on the console; interpreted, all passed.
+
+## Verification
+
+- `node benchmarks/run_tier.js --set tests --only control_tests,apply_non_procedure_tests`: no wrong answer,
+  where `control_tests` was one.
+- `node benchmarks/run_tier.js --set tests`, all 113 files: no wrong answer.
+- Node (`node --expose-gc run_tests_node.js`): **11,492 passed, 0 failed, 8 skipped**. The browser suite was
+  not run.
+
+JavaScript under `src/`: `src/core/primitives/apply.js` +12/-1, the check, in a primitive (*Scheme first*:
+the primitives that operate on the value representations stay JavaScript). No Scheme under `src/`.
+
+---
+
+# Task 178: `call-with-values` of what is not a procedure, alike in both tiers (2026-12-05)
+
+Found by 177. Given an operand that is not a procedure, the two tiers disagreed twice over. The interpreter's
+primitive (`src/core/primitives/control.js`) checks both operands before it calls either, and names the one that
+is not: "call-with-values: expected procedure at argument 2, got number". Compiled code makes the call
+`(apply consumer (%values->list (producer)))` (`lower-call-with-values` in `src/compiler/ir.scm`), so it
+reported "application: not a procedure: number" for either operand, and for a consumer only after the producer
+had run and done whatever it does. The user chose the interpreter's behaviour for both.
+
+The lowering now binds the producer, then the consumer if it is to be checked, and checks each operand that is
+not a `lambda` written in place before calling the producer (`procedure-check`, `written-lambda?`). The check is
+a call of `%call-with-values-argument`, a global the lowering introduces and the runtime reads, like `%apply`
+(`runtime-globals` in `src/compiler/emit.scm`); the emitter writes it as one statement and no call site, with no
+resume point (`emit-argument-check!`):
+
+    if (typeof _cwv0 !== 'function') R.callWithValuesArgument(_cwv0, 1);
+
+`R.callWithValuesArgument` (`src/compiler/runtime.js`) throws the primitive's own error, through the same
+`assertProcedure`. A `lambda` is a procedure whatever it does, and `let-values`, `receive` and `define-values`
+write both operands so: their calls get no check, no binding and no new local, and the code generated for them is
+byte for byte what it was. The shipped libraries have one call that is checked, `dynamic-wind`'s
+`(call-with-values thunk ...)` in `(scheme core)`, whose thunk `dynamic-wind` has checked already.
+
+## Tests
+
+`tests/tiers/call_with_values_check_tests.scm` (12 tests, both tiers): a producer and a consumer that are not
+procedures, from compiled procedures, for the value and from tail position; both not procedures, the producer
+named; the empty list; one operand written in place and the other given, the producer not run when the consumer
+is wrong; both operands evaluated before either is checked; procedures still called, and `let-values`' shape.
+Before the change, 10 failed with the tier attached; interpreted, all passed. `apply_non_procedure_tests.scm`'s
+consumer of values now expects the message too, where it had checked the irritant only.
+
+## Measured
+
+- `run_codegen.js --only call-with-values`, a new group, compiled, two copies side by side, alike but for the
+  change (a third, identical to the first, agreed with it within 0.5 ns): the candidate's process is about 2 ns
+  a call slower on every row, the one whose generated code is byte for byte the same included, and level on the
+  `calls` group; against that row, both operands given and checked +0.0 ns, the consumer given and checked
+  +0.5 ns. Interpreted, unchanged. The base copy with only the new `runtime.js`, its tables rebuilt, was level
+  with the base: the shift is not the runtime object's new property.
+- `benchmark:task` A-B: every class 0.993-1.005x; its outliers in the parallel run -- `maze` 0.94x,
+  `bv2string` 0.93x, `paraffins` 0.94x, `array1` 1.11x -- were 0.99-1.01x rerun serially. No built program was
+  skipped as unchanged, since each carries `(scheme core)`'s `dynamic-wind`.
+- `run_tier.js`: no wrong answer in `tests` (114 files), `corpus`, `canonical` or `page`.
+
+## Verification
+
+Node (`node --expose-gc run_tests_node.js`): **11,516 passed, 0 failed, 8 skipped**. The browser suite was not
+run. Rebuilt: the prebuilt tables (`npm run prebuild`, then the library and compiler tables once more with the
+compiled compiler current, so that only what changed differs) and `sjscompiler`'s input
+(`npm run build:sjscompiler`), which a test checks is what the compiler makes now.
+
+Language balance (`npm run audit:languages -- HEAD`): Scheme +80/-12 (`ir.scm`, `emit.scm`); JavaScript +17/-0,
+`src/compiler/runtime.js`'s `callWithValuesArgument` (*Scheme first*: `src/compiler/runtime.js`).
+
+---
+
+# Merged: tasks 177-178 into compiler-investigation (2026-12-05)
+
+The branch with tasks 177 and 178, made beside P3.2-P3.4, merged after `3950b8e`. Conflicts in
+`emit.scm` (P3.3's plain calls of the runtime's receiver procedures and 178's inline check of a
+`call-with-values` operand are separate cases of `emit-inline!`, both kept), `run_codegen.js` (the
+`hash tables`, `async` and `call-with-values` groups, all kept), the test manifest, and the plan
+documents; every generated table rebuilt until a second build changed nothing, and
+`sjscompiler.scm` regenerated from the merged compiler. Node 11,855 passed, 0 failed, 8 skipped;
+the browser suite (headless) 11,268 passed, 0 failed, 43 skipped. `benchmark:task` against
+`3950b8e`, side by side: every class 0.973-1.053x. `run_tier.js --set all` gives no wrong answer
+now (`control_tests` was 177's); its times, and self-host's, were taken while another session ran
+its tests, and are retaken after the next merge.
