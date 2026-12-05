@@ -16,16 +16,19 @@
 import {
   TailCall, Values, SCHEME_PRIMITIVE, SCHEME_RAW_CALL, callWithSchemeValues, callForeign, createCompiledProcedure,
   compiledProcedureText, CompiledLambda,
-  createNativeContinuation, callSchemeProcedure, methodReceiver, interpreterOf
+  createNativeContinuation, callSchemeProcedure, methodReceiver, interpreterOf,
+  takesSchemeValues, callSchemeMethod
 } from '../core/interpreter/values.js';
-import { schemeToJsDeep } from '../core/interpreter/js_interop.js';
+import { schemeToJsDeep, jsToScheme } from '../core/interpreter/js_interop.js';
 // The capture protocol belongs to the interpreter, which owns what a
 // continuation is; this module only makes it reachable from generated code.
 import {
-  UNWIND, reify, beginCompiledCapture, beginFlush, compiledStack, suspendForPrimitive, restoreFlush,
+  UNWIND, reify, beginCompiledCapture, beginFlush, compiledStack, suspendForPrimitive, suspendFlush, restoreFlush,
   CAPTURE_UNDER_PRIMITIVE, runAhead as runAheadWith
 } from '../core/interpreter/unwind.js';
-import { SchemeError, SchemeApplicationError, SchemeArityError, SchemeUnboundError } from '../core/interpreter/errors.js';
+import {
+  SchemeError, SchemeApplicationError, SchemeArityError, SchemeUnboundError, SchemeTypeError
+} from '../core/interpreter/errors.js';
 import { Cons } from '../core/interpreter/cons.js';
 import { Complex } from '../core/primitives/complex.js';
 import { Rational } from '../core/primitives/rational.js';
@@ -59,6 +62,9 @@ export { SchemeString } from '../core/primitives/string_class.js';
 // itself ("Records" in emit.scm).
 export { RECORD_READS, RECORD_WRITES, RECORD_TESTS, RECORD_MAKES, RECORD_TYPE } from '../core/primitives/record.js';
 export { storedToScheme, noteSchemeStore } from '../core/interpreter/js_interop.js';
+// What a value stored in a JavaScript object's property inline is made
+// ("JavaScript objects" in inline.scm).
+export { storable } from '../extras/primitives/interop.js';
 
 // =============================================================================
 // A way back to the interpreter, for the REPL's debugger
@@ -177,6 +183,258 @@ export function callBinding(fn, args) {
   }
   if (value === UNWIND) captureUnderPrimitive();
   return value;
+}
+
+// ============================================================================
+// JavaScript methods and constructors, called inline
+// ============================================================================
+
+// `(o.m a ...)`, with the method named in the code, reads the method at a site
+// of its own and calls it here, and `(js-new C a ...)` constructs here
+// ("JavaScript objects" in src/compiler/inline.scm): one function for each
+// count of arguments, so that none is passed in an array, doing what
+// `js-invoke` and `js-new` do (src/extras/primitives/interop.js). A
+// JavaScript function's arguments are converted out of Scheme throughout and
+// its result one level back in, a constructed object is not converted, and
+// compiled frames may not move to the heap while it runs, since a compiled
+// procedure it calls back would find no interpreter beneath it to finish the
+// move. A Scheme procedure stored as a method -- a `define-class` method --
+// is Scheme calling Scheme, and gets its arguments as they are.
+
+/**
+ * An argument for a JavaScript function, converted (`schemeToJsDeep`), with
+ * a number, a string literal and a boolean, which cross as they are, asked
+ * about here, where V8 inlines the question.
+ * @param {*} value - A Scheme value.
+ * @returns {*} The JavaScript value.
+ */
+function jsArgument(value) {
+  return typeof value === 'number' || typeof value === 'string' || typeof value === 'boolean'
+    ? value : schemeToJsDeep(value);
+}
+
+/**
+ * A method that is no JavaScript function: a Scheme procedure, called with
+ * the receiver and its arguments as they are; anything else, the error
+ * `js-invoke` signals.
+ * @param {*} object - The receiver.
+ * @param {*} method - What its property holds.
+ * @param {Array<*>} args - The arguments, Scheme values.
+ * @returns {*} The method's value.
+ */
+function schemeMethod(object, method, args) {
+  if (typeof method !== 'function') throw new SchemeTypeError('js-invoke', 2, 'function', method);
+  return callSchemeMethod(method, object, args);
+}
+
+/**
+ * Calls a method of no arguments.
+ * @param {*} object - The receiver.
+ * @param {*} method - Its method, read by the caller.
+ * @returns {*} The method's value, as a Scheme value.
+ */
+export function invoke0(object, method) {
+  if (typeof method !== 'function' || takesSchemeValues(method)) return schemeMethod(object, method, []);
+  const flush = suspendFlush();
+  try {
+    return jsToScheme(method.call(object));
+  } finally {
+    restoreFlush(flush);
+  }
+}
+
+/**
+ * Calls a method of one argument.
+ * @param {*} object - The receiver.
+ * @param {*} method - Its method, read by the caller.
+ * @param {*} a - The argument, a Scheme value.
+ * @returns {*} The method's value, as a Scheme value.
+ */
+export function invoke1(object, method, a) {
+  if (typeof method !== 'function' || takesSchemeValues(method)) return schemeMethod(object, method, [a]);
+  const flush = suspendFlush();
+  try {
+    return jsToScheme(method.call(object, jsArgument(a)));
+  } finally {
+    restoreFlush(flush);
+  }
+}
+
+/**
+ * Calls a method of two arguments.
+ * @param {*} object - The receiver.
+ * @param {*} method - Its method, read by the caller.
+ * @param {*} a - The first argument, a Scheme value.
+ * @param {*} b - The second.
+ * @returns {*} The method's value, as a Scheme value.
+ */
+export function invoke2(object, method, a, b) {
+  if (typeof method !== 'function' || takesSchemeValues(method)) return schemeMethod(object, method, [a, b]);
+  const flush = suspendFlush();
+  try {
+    return jsToScheme(method.call(object, jsArgument(a), jsArgument(b)));
+  } finally {
+    restoreFlush(flush);
+  }
+}
+
+/**
+ * Calls a method of three arguments.
+ * @param {*} object - The receiver.
+ * @param {*} method - Its method, read by the caller.
+ * @param {*} a - The first argument, a Scheme value.
+ * @param {*} b - The second.
+ * @param {*} c - The third.
+ * @returns {*} The method's value, as a Scheme value.
+ */
+export function invoke3(object, method, a, b, c) {
+  if (typeof method !== 'function' || takesSchemeValues(method)) return schemeMethod(object, method, [a, b, c]);
+  const flush = suspendFlush();
+  try {
+    return jsToScheme(method.call(object, jsArgument(a), jsArgument(b), jsArgument(c)));
+  } finally {
+    restoreFlush(flush);
+  }
+}
+
+/**
+ * Calls a method of four arguments.
+ * @param {*} object - The receiver.
+ * @param {*} method - Its method, read by the caller.
+ * @param {*} a - The first argument, a Scheme value.
+ * @param {*} b - The second.
+ * @param {*} c - The third.
+ * @param {*} d - The fourth.
+ * @returns {*} The method's value, as a Scheme value.
+ */
+export function invoke4(object, method, a, b, c, d) {
+  if (typeof method !== 'function' || takesSchemeValues(method)) return schemeMethod(object, method, [a, b, c, d]);
+  const flush = suspendFlush();
+  try {
+    return jsToScheme(method.call(object, jsArgument(a), jsArgument(b), jsArgument(c), jsArgument(d)));
+  } finally {
+    restoreFlush(flush);
+  }
+}
+
+/**
+ * Calls a method of five arguments.
+ * @param {*} object - The receiver.
+ * @param {*} method - Its method, read by the caller.
+ * @param {*} a - The first argument, a Scheme value.
+ * @param {*} b - The second.
+ * @param {*} c - The third.
+ * @param {*} d - The fourth.
+ * @param {*} e - The fifth.
+ * @returns {*} The method's value, as a Scheme value.
+ */
+export function invoke5(object, method, a, b, c, d, e) {
+  if (typeof method !== 'function' || takesSchemeValues(method)) return schemeMethod(object, method, [a, b, c, d, e]);
+  const flush = suspendFlush();
+  try {
+    return jsToScheme(method.call(object, jsArgument(a), jsArgument(b), jsArgument(c), jsArgument(d), jsArgument(e)));
+  } finally {
+    restoreFlush(flush);
+  }
+}
+
+/**
+ * Constructs with no arguments.
+ * @param {Function} constructor - The class or constructor function.
+ * @returns {Object} The object made.
+ */
+export function construct0(constructor) {
+  const flush = suspendFlush();
+  try {
+    return new constructor();
+  } finally {
+    restoreFlush(flush);
+  }
+}
+
+/**
+ * Constructs with one argument.
+ * @param {Function} constructor - The class or constructor function.
+ * @param {*} a - The argument, a Scheme value.
+ * @returns {Object} The object made.
+ */
+export function construct1(constructor, a) {
+  const flush = suspendFlush();
+  try {
+    return new constructor(jsArgument(a));
+  } finally {
+    restoreFlush(flush);
+  }
+}
+
+/**
+ * Constructs with two arguments.
+ * @param {Function} constructor - The class or constructor function.
+ * @param {*} a - The first argument, a Scheme value.
+ * @param {*} b - The second.
+ * @returns {Object} The object made.
+ */
+export function construct2(constructor, a, b) {
+  const flush = suspendFlush();
+  try {
+    return new constructor(jsArgument(a), jsArgument(b));
+  } finally {
+    restoreFlush(flush);
+  }
+}
+
+/**
+ * Constructs with three arguments.
+ * @param {Function} constructor - The class or constructor function.
+ * @param {*} a - The first argument, a Scheme value.
+ * @param {*} b - The second.
+ * @param {*} c - The third.
+ * @returns {Object} The object made.
+ */
+export function construct3(constructor, a, b, c) {
+  const flush = suspendFlush();
+  try {
+    return new constructor(jsArgument(a), jsArgument(b), jsArgument(c));
+  } finally {
+    restoreFlush(flush);
+  }
+}
+
+/**
+ * Constructs with four arguments.
+ * @param {Function} constructor - The class or constructor function.
+ * @param {*} a - The first argument, a Scheme value.
+ * @param {*} b - The second.
+ * @param {*} c - The third.
+ * @param {*} d - The fourth.
+ * @returns {Object} The object made.
+ */
+export function construct4(constructor, a, b, c, d) {
+  const flush = suspendFlush();
+  try {
+    return new constructor(jsArgument(a), jsArgument(b), jsArgument(c), jsArgument(d));
+  } finally {
+    restoreFlush(flush);
+  }
+}
+
+/**
+ * Constructs with five arguments.
+ * @param {Function} constructor - The class or constructor function.
+ * @param {*} a - The first argument, a Scheme value.
+ * @param {*} b - The second.
+ * @param {*} c - The third.
+ * @param {*} d - The fourth.
+ * @param {*} e - The fifth.
+ * @returns {Object} The object made.
+ */
+export function construct5(constructor, a, b, c, d, e) {
+  const flush = suspendFlush();
+  try {
+    return new constructor(jsArgument(a), jsArgument(b), jsArgument(c), jsArgument(d), jsArgument(e));
+  } finally {
+    restoreFlush(flush);
+  }
 }
 
 // ============================================================================

@@ -4905,3 +4905,22 @@ base / 1.084x vs 11-24, V8 1.012x, SM 1.054x; `simplex` JSC 1.538x vs base / 1.4
 10,000-byte caller inlining cliff on JavaScriptCore (distinct from V8's callee inlining limit).
 Value-position loops containing an inner placed loop are lifted as flat direct-parameter helpers
 (`lifted` in `inline-loop?`), and inline guards should stay compact (task 171 / `P1.5`).
+
+**R193. A closure the tier compiled did not run compiled however it was called: called as a method
+from Scheme -- `(obj.m ...)` on a `define-class` instance, `js-invoke` of a Scheme procedure, a
+`super` call -- it ran through the interpreter every time, and that was 65% of `dom-scene`'s time
+once its property reads, writes and JavaScript calls were inline (`P3.1`).**
+
+`runCompiled` (`src/core/interpreter/values.js`) makes a closure answer as its compiled procedure
+for every entry but one: it replaces the raw entry (`SCHEME_RAW_CALL`) and the plain call goes to
+the compiled procedure, but the method entry (`SCHEME_RAW_METHOD_CALL`), which `callSchemeMethod`
+tries first, was left as the closure made it -- a `TailAppNode` of the closure run with
+`runWithSentinel`. The interpreter then applied the closure, now compiled, so the answer was right
+and the tier's counters showed the methods compiled; only a profile shows the run. A CPU profile of
+`dom-scene` under the tier after `P3.1` put 65% of its samples under `runWithSentinel` beneath
+`callSchemeMethod`, for `translate` and `step`, which compiled code calls through `R.invoke0` and
+`R.invoke2`.
+
+*Consequence:* a compiled closure's method calls are the next thing `dom-scene` measures (`P3.3`):
+`callSchemeMethod` has to take a closure run compiled for the compiled procedure it is, as it already
+takes one `markProcedure` made.

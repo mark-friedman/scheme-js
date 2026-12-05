@@ -18693,3 +18693,73 @@ Language balance (`npm run audit:languages -- HEAD`): Scheme +0/-0; JavaScript +
 (`src/compiler/runtime.js` +2/-2).
 
 ---
+
+# P3.1: Site-local inline `js-ref`, `js-set!`, `js-invoke`, `js-obj` & `js-new`, and a cheaper `schemeToJsDeep` (2026-12-04)
+
+Every `.prop` read, `(set! o.prop v)`, `o.method(...)`, `#{...}` literal and `js-new` in compiled code
+was a call of its primitive: one site in the process for every property and method name, so V8's
+inline caches there went megamorphic at once, and each call took its arguments as an array and
+converted every one through `schemeToJsDeep`.
+
+- **Built**:
+  - `src/compiler/inline.scm`: a "JavaScript objects" section of the inline table. A call whose
+    property or method name is a string literal reads the property at a site of its own --
+    `o.name` for an identifier, `o["data-id"]` otherwise -- guarded by `o != null`, as the
+    primitive is:
+    - `(js-ref o "p")` is `R.storedToScheme(o, "p", o.p)`;
+    - `(js-set! o "p" v)` is `o.p = R.storable(v)`, noting the store
+      (`R.noteSchemeStore`) only when the value is a number or a boxed flonum, and storing a string
+      literal or `#t`/`#f`/null/undefined as it is written;
+    - `(js-invoke o "m" a ...)` with up to five arguments calls `R.invoke0`..`R.invoke5` with the
+      method read at the site, and `(js-new C a ...)` calls `R.construct0`..`R.construct5`;
+    - `(js-obj 'k v ...)` with up to sixteen pairs of constant keys (no `__proto__`) is a JavaScript
+      object literal, its values `R.storable`;
+    - `js-typeof`, `js-null?` and `js-undefined?` are their one-line tests.
+
+    Anything else -- a computed name, six or more arguments, a key `__proto__` -- calls the
+    primitive, as does every expansion when the global no longer holds the primitive.
+  - `src/compiler/runtime.js`: `invoke0`..`invoke5` and `construct0`..`construct5`, one function a
+    count of arguments so that none is passed in an array, doing what `js-invoke` and `js-new` do:
+    a JavaScript method's arguments converted out (numbers, strings and booleans asked about first,
+    where V8 inlines the question) and its result one level in, the flush suspended in a
+    `try`/`finally` while JavaScript runs, and a Scheme procedure stored as a method -- a
+    `define-class` method -- called with Scheme values (`callSchemeMethod`).
+  - `src/core/interpreter/js_interop.js`: `schemeToJsDeep` returns a scalar at once, and converts an
+    array by scanning it first, returning `slice()` when nothing in it converts. The plan's
+    copy-on-write would have handed JavaScript the vector itself, which
+    `docs/Interoperability.md` promises it does not: JavaScript gets a copy, and the tier tests
+    check that a method mutating its argument leaves the vector alone.
+  - Tests: `tests/tiers/interop_inline_tests.scm` (104 tests, both tiers: conversions, receivers,
+    errors, names that are not identifiers, the primitive path past five arguments, `__proto__`);
+    `benchmarks/run_codegen.js` group `interop`, written before the expansions.
+- **Timed**:
+  - `run_codegen.js --only interop`, compiled, before -> after (ns a call): read an integer
+    **16.0 -> 1.8** (8.9x), a string 17.3 -> 4.1, a flonum 19.7 -> 2.1; write an integer
+    **14.9 -> 1.8**; a method of no arguments 23.1 -> 9.9, of two **51.3 -> 10.8** (4.75x); an
+    object of two properties **42.8 -> 5.0** (8.6x); `js-new` and a read **60.5 -> 7.3**; `js-typeof`
+    7.0 -> 3.7. Interpreted, 8-22% faster from the cheaper conversions.
+  - `run_interop.scm`, compiled, before -> after (ns a crossing): a method through `js-invoke`
+    **43.5 -> 12.7**, a property read **18.7 -> 4.9**, a property written **17.2 -> 5.7**, an object
+    through `js-obj` **22.6 -> 2.3**, an instance through `js-new` **47.7 -> 6.0**, a string passed
+    and one returned 52.6 -> 39.4; JavaScript calling Scheme 57.5 -> 53.2 for a number.
+  - `host-js` under the tier: `dom-scene` **90.66 -> 65.02 ms** (1.39x); `event-loop` 23.2 -> 23.3 ms.
+  - `benchmark:task` against `576f5f8` in side-by-side copies: the parallel run's dips (`sjscompiler`,
+    `read1`, `peval` 0.90x) were noise -- rerun serially, all seven were 0.99-1.02x.
+  - `run_tier.js`, each set in both copies: `canonical` 3,500 -> 3,479 ms, `tests` 18.1 -> 18.5 s
+    (one file more), `corpus` 1,881 -> 1,894 ms, `page` 152 -> 149 ms. The `tests` set's one wrong
+    answer, `control_tests`, is in both: with the tier, `(apply 5 '(1))` logs "ctl.step is not a
+    function" from a nested run of the interpreter before the guard gets the right error.
+  - `benchmark:self-host`: 73.7 and 68.0 ms -> 60.9 and 64.1 ms, 2,578 of 2,578 lambdas agreeing.
+- **Found** (R193): a closure the tier compiled still ran through the interpreter when called as a
+  method -- `callSchemeMethod` takes its method entry, which `runCompiled` left as the closure made
+  it -- and that is 65% of what is left of `dom-scene`'s time. It is `P3.3`'s.
+
+Node: **11,469 passed, 1 failed, 8 skipped**, the failure a DevTools stepping test run while the
+browser suite loaded the machine, which passed alone (83 of 83); browser (`web/tests.html` in headless Chrome): **10,883 passed, 0 failed, 43
+skipped**.
+Language balance (`npm run audit:languages -- HEAD`): Scheme +204/-1; JavaScript +294/-10
+(`src/compiler/runtime.js` +262/-4, the inline call helpers -- `runtime.js`;
+`src/core/interpreter/js_interop.js` +31/-5, the value boundary; `src/extras/primitives/interop.js`
++1/-1, `storable` exported for `runtime.js`).
+
+---

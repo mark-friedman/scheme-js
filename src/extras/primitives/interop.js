@@ -21,7 +21,7 @@ import { Flonum } from '../../core/interpreter/number_representation.js';
  * @param {*} value - A Scheme value.
  * @returns {*} What to store.
  */
-function storable(value) {
+export function storable(value) {
     if (value instanceof SchemeString) return value.toString();
     // A procedure compiled code made nested in another takes Scheme values;
     // what JavaScript reads from the property is the function facing it.

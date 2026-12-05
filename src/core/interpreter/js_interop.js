@@ -111,12 +111,18 @@ export function schemeProcedure(fn) {
  * - Other: returned as-is
  *
  * @param {*} val - Value to convert
- * @param {Object} [options={}] - Conversion options
+ * @param {Object} [options] - Conversion options
  * @param {boolean} [options.convertBigInt=true] - Whether to convert BigInt to Number
  * @returns {*} Converted value
  */
-export function schemeToJsDeep(val, options = {}) {
-    const convertBigInt = options.convertBigInt !== false;
+export function schemeToJsDeep(val, options = undefined) {
+    // What JavaScript holds as Scheme does -- a number, a string literal, a
+    // boolean, undefined, null -- crosses as it is, with nothing more asked:
+    // most arguments a JavaScript function is passed are one.
+    if (val === null || (typeof val !== 'object' && typeof val !== 'function' && typeof val !== 'bigint')) {
+        return val;
+    }
+    const convertBigInt = options === undefined || options.convertBigInt !== false;
     if (val instanceof Values) val = val.first();
     if (val instanceof Flonum) return val.value;
 
@@ -134,9 +140,11 @@ export function schemeToJsDeep(val, options = {}) {
     if (val instanceof Rational) return val.toNumber();
     if (typeof val === 'function') return facingProcedure(val);
 
-    // Vectors are Arrays in this implementation - recursively convert elements
+    // Vectors are Arrays in this implementation. JavaScript is given a new
+    // array, so that its changes reach no Scheme vector
+    // (docs/Interoperability.md).
     if (Array.isArray(val)) {
-        return val.map(v => schemeToJsDeep(v, options));
+        return arrayToJs(val, options);
     }
 
     // 4. js-object Record -> JS Object (Unwrap)
@@ -158,6 +166,24 @@ export function schemeToJsDeep(val, options = {}) {
 
     // 5. General Fallback (Identity for unknown records, opaque types)
     return val;
+}
+
+/**
+ * A vector as JavaScript is given it: a new array of its elements, each
+ * converted (`schemeToJsDeep`). One whose elements need no converting, which
+ * is most, is copied with `slice`, a native copy.
+ * @param {Array<*>} vector - The vector.
+ * @param {Object|undefined} options - As for `schemeToJsDeep`.
+ * @returns {Array<*>} The array.
+ */
+function arrayToJs(vector, options) {
+    for (let i = 0; i < vector.length; i++) {
+        const element = vector[i];
+        if (schemeToJsDeep(element, options) !== element) {
+            return vector.map((v) => schemeToJsDeep(v, options));
+        }
+    }
+    return vector.slice();
 }
 
 // ============================================================================

@@ -465,6 +465,69 @@ const GROUPS = [
     ]
   },
   {
+    // JavaScript calling Scheme procedures of no, one, two and three
+    // parameters, as an event loop calls its handlers, ten times a workload:
+    // each call fits what JavaScript passes to the procedure's parameters and
+    // converts it, and each had made an array of the arguments to do so.
+    name: 'callbacks',
+    about: 'JavaScript calling Scheme procedures of 0-3 parameters, ten calls a workload',
+    definitions: `
+      (define (one x) 1)
+      (define (none) 1)
+      (define (unary x) x)
+      (define (binary x y) y)
+      (define (ternary x y z) z)
+      (define (rest-of x . more) 1)
+      (define calls-none (js-eval "(f) => { let s = 0; for (let i = 0; i < 10; i++) s += f(); return s; }"))
+      (define calls-one (js-eval "(f) => { let s = 0; for (let i = 0; i < 10; i++) s += f(i); return s; }"))
+      (define calls-two (js-eval "(f) => { let s = 0; for (let i = 0; i < 10; i++) s += f(i, 1); return s; }"))
+      (define calls-three (js-eval "(f) => { let s = 0; for (let i = 0; i < 10; i++) s += f(i, i, 1); return s; }"))
+      (define maps (js-eval "(f) => { const a = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]; return a.map(f)[9]; }"))
+      (define key-a 'a)`,
+    workloads: [
+      ['no arguments', '(calls-none none)'],
+      ['one argument', '(calls-one unary)'],
+      ['two arguments', '(calls-two binary)'],
+      ['three arguments', '(calls-three ternary)'],
+      ['Array.prototype.map, three passed to one parameter', '(maps unary)'],
+      ['a rest parameter', '(calls-two rest-of)']
+    ]
+  },
+  {
+    // Scheme reading, writing and calling JavaScript objects, as dot notation
+    // and `#{...}` read: `(js-ref o "p")`, `(js-set! o "p" v)`, `(js-invoke o
+    // "m" ...)`, `(js-obj 'k v ...)` and `(js-new C ...)`. Each was a call of
+    // its primitive, one site for every property and method in the process.
+    name: 'interop',
+    about: 'reading, writing and calling JavaScript objects, object literals and js-new',
+    definitions: `
+      (define (one x) 1)
+      (define js-thing
+        (js-eval "({n: 7, s: 'seven', f: 0.5, add(a, b) { return a + b; }, one() { return 1; }})"))
+      (define Point (js-eval "(class Point { constructor(x, y) { this.x = x; this.y = y; } })"))
+      (define (read-integer o) (js-ref o "n"))
+      (define (read-string o) (if (string? (js-ref o "s")) 1 0))
+      (define (read-flonum o) (if (< (js-ref o "f") 1) 1 0))
+      (define (write-integer o) (js-set! o "n" 7) 1)
+      (define (call-none o) (js-invoke o "one"))
+      (define (call-two o) (js-invoke o "add" 1 0))
+      (define (make-object x) (if (js-null? (js-obj 'fill "red" 'alpha x)) 0 1))
+      (define (construct o) (js-ref (js-new Point 1 2) "x"))
+      (define (js-type o) (if (string? (js-typeof o)) 1 0))
+      (define key-a js-thing)`,
+    workloads: [
+      ['read an integer property', '(read-integer key-a)'],
+      ['read a string property', '(read-string key-a)'],
+      ['read a flonum property', '(read-flonum key-a)'],
+      ['write an integer property', '(write-integer key-a)'],
+      ['call a method of no arguments', '(call-none key-a)'],
+      ['call a method of two arguments', '(call-two key-a)'],
+      ['make an object of two properties', '(make-object key-a)'],
+      ['construct with js-new, read a property', '(construct key-a)'],
+      ['js-typeof', '(js-type key-a)']
+    ]
+  },
+  {
     // Writing with no port looks up the current output port, a parameter
     // object, at each call. A string port is made current, so that nothing
     // reaches the console.

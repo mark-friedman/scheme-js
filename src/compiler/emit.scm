@@ -5352,7 +5352,12 @@
     ($notProc . "R.notAProcedure") ($foreign . "R.callForeign")
     ($dbg . "R.debuggingCell(E)") ($fb . "R.fallbackCell(E)")
     ($READS . "R.RECORD_READS") ($WRITES . "R.RECORD_WRITES") ($TESTS . "R.RECORD_TESTS")
-    ($MAKES . "R.RECORD_MAKES") ($RTYPE . "R.RECORD_TYPE")))
+    ($MAKES . "R.RECORD_MAKES") ($RTYPE . "R.RECORD_TYPE")
+    ($stored . "R.storedToScheme") ($storable . "R.storable")
+    ($invoke0 . "R.invoke0") ($invoke1 . "R.invoke1") ($invoke2 . "R.invoke2")
+    ($invoke3 . "R.invoke3") ($invoke4 . "R.invoke4") ($invoke5 . "R.invoke5")
+    ($construct0 . "R.construct0") ($construct1 . "R.construct1") ($construct2 . "R.construct2")
+    ($construct3 . "R.construct3") ($construct4 . "R.construct4") ($construct5 . "R.construct5")))
 
 ;; /**
 ;;  * The declaration of the runtime values a unit's code uses, in the order

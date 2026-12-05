@@ -574,6 +574,203 @@
                          ")")))))
          (iota 8 1))))
 
+;; ---------------------------------------------------------------------------
+;; JavaScript objects
+;; ---------------------------------------------------------------------------
+;;
+;; Dot notation and object literals read as calls of primitives: `o.p` as
+;; `(js-ref o "p")`, `(set! o.p v)` as `(js-set! o "p" v)`, `(o.m a)` as
+;; `(js-invoke o "m" a)` (reader.scm, expander.scm), and `#{(k v) ...}` as
+;; `(js-obj 'k v ...)`. Each primitive reads, writes or calls `obj[prop]` with
+;; the name it is given as it runs, so every property any program in the
+;; process reads is read at one site, which V8 looks up by hashing once it has
+;; seen more than four shapes of object, and every method called is called
+;; from one. Where the name is a string written in the code, as dot notation
+;; always writes it, the read, the write and the method's lookup are the
+;; code's own instead, each at a site of its own that keeps to the shapes of
+;; objects it meets; an object literal is a JavaScript one, made with its
+;; shape known; and the arguments are passed as JavaScript passes them, with
+;; no array.
+;;
+;; The conversions are the primitives' own: a value read is converted by
+;; `storedToScheme`, a value stored by `storable` and noted by
+;; `noteSchemeStore` (src/core/interpreter/js_interop.js,
+;; src/extras/primitives/interop.js), and a method or constructor is called by
+;; the runtime's fixed-arity helpers, which convert its arguments and result
+;; as `js-invoke` and `js-new` do and keep compiled frames from moving while it
+;; runs (`invoke0` and the rest in src/compiler/runtime.js). Anything else --
+;; no object, no function, a name computed as the code runs -- is the
+;; primitive's, which signals its errors.
+
+;; /**
+;;  * Whether an operand is a string written in the code: a property's name.
+;;  * @param {list} node - The operand's IR node.
+;;  * @returns {boolean}
+;;  */
+(define (property-name-node? node)
+  (and (eq? (car node) 'const) (string? (cadr node))))
+
+;; /**
+;;  * Whether a string can follow a `.` in JavaScript: an identifier of ASCII
+;;  * letters, digits, `$` and `_`, not beginning with a digit. JavaScript's
+;;  * reserved words are property names too.
+;;  * @param {string} s - The name.
+;;  * @returns {boolean}
+;;  */
+(define (dot-name? s)
+  (and (> (string-length s) 0)
+       (let ((ascii-word? (lambda (c)
+                            (or (char<=? #\a c #\z) (char<=? #\A c #\Z) (char=? c #\$) (char=? c #\_)))))
+         (and (ascii-word? (string-ref s 0))
+              (string-every (lambda (c) (or (ascii-word? c) (char<=? #\0 c #\9))) s)))))
+
+;; /**
+;;  * A property of an object, as JavaScript reads or writes it by a name
+;;  * written in the code: `o.name`, or `o["name"]` where the name is no
+;;  * identifier, which V8 compiles to the same named access.
+;;  * @param {list} object - The object's expression.
+;;  * @param {string} name - The property's name.
+;;  * @returns {list} An expression.
+;;  */
+(define (named-property object name)
+  (if (dot-name? name)
+      (js (property-object object) "." name)
+      (js (property-object object) "[" (js-string name) "]")))
+
+;; /**
+;;  * The test that an operand is an object a property can be read of, as the
+;;  * primitives require: neither null, which is also the empty list, nor
+;;  * undefined.
+;;  * @param {list} ops - The object first.
+;;  * @returns {list} An expression.
+;;  */
+(define (property-holder-test ops)
+  (js (car ops) " != null"))
+
+;; /**
+;;  * Whether an operand is written as a JavaScript value Scheme would store
+;;  * as it is: a string literal, a boolean, null or undefined. Any other is
+;;  * made `storable` as it is stored.
+;;  * @param {list} op - The operand's expression.
+;;  * @returns {boolean}
+;;  */
+(define (stored-as-written? op)
+  (or (string-literal? op)
+      (and (pair? op) (null? (cdr op)) (string? (car op))
+           (member (car op) '("true" "false" "null" "undefined")))))
+
+;; /**
+;;  * The keys of a `js-obj` call whose keys are all written in the code, each
+;;  * a symbol or a string, as JavaScript strings, or #f. A key `__proto__`
+;;  * sets an object literal's prototype rather than a property, so a call
+;;  * with one is left to the primitive, which assigns it.
+;;  * @param {list} nodes - The call's operands' IR nodes, keys and values
+;;  *   alternating.
+;;  * @returns {list|boolean}
+;;  */
+(define (object-literal-keys nodes)
+  (let loop ((nodes nodes) (keys '()))
+    (cond ((null? nodes) (reverse keys))
+          ((null? (cdr nodes)) #f)
+          (else
+           (let* ((node (car nodes))
+                  (key (and (eq? (car node) 'const)
+                            (cond ((symbol? (cadr node)) (symbol->string (cadr node)))
+                                  ((string? (cadr node)) (cadr node))
+                                  (else #f)))))
+             (and key
+                  (not (string=? key "__proto__"))
+                  (loop (cddr nodes) (cons key keys))))))))
+
+;; /**
+;;  * The values of a `js-obj` call, every second operand.
+;;  * @param {list} ops - Keys and values alternating.
+;;  * @returns {list}
+;;  */
+(define (object-literal-values ops)
+  (if (null? ops) '() (cons (cadr ops) (object-literal-values (cddr ops)))))
+
+;; /**
+;;  * The most arguments a method called or a class constructed inline is
+;;  * given: one more than `fillRect` takes. Beyond, the primitive.
+;;  */
+(define most-inline-arguments 5)
+
+;; /**
+;;  * The name an operand that is a property's name writes (`property-name-node?`).
+;;  * @param {list} node - The operand's IR node.
+;;  * @returns {string}
+;;  */
+(define (property-name node) (cadr node))
+
+;; /**
+;;  * The entries for reading, writing and calling JavaScript objects. Each
+;;  * names the property by its operand's IR node, so its value is the form
+;;  * that is given the nodes, with the runtime value it calls.
+;;  */
+(define interop-expansions
+  (append
+    (list
+      (list 'js-ref 2 property-holder-test
+            (cons '$stored
+                  (lambda (ops helper nodes)
+                    (let ((o (car ops)))
+                      (js helper "(" o ", " (cadr ops) ", "
+                          (named-property o (property-name (cadr nodes))) ")"))))
+            (lambda (nodes) (property-name-node? (cadr nodes))))
+      (list 'js-set! 3 property-holder-test
+            (cons '$storable
+                  (lambda (ops helper nodes)
+                    (let ((o (car ops)) (key (cadr ops)) (v (caddr ops)))
+                      (js "(" (named-property o (property-name (cadr nodes))) " = "
+                          (if (stored-as-written? v) v (js helper "(" v ")"))
+                          (if (stored-as-written? v)
+                              '()
+                              (js ", (typeof " v " === 'number' || " v " instanceof R.Flonum) && R.noteSchemeStore("
+                                  o ", " key ", " v ")"))
+                          ", undefined)"))))
+            (lambda (nodes) (property-name-node? (cadr nodes))))
+      (total 'js-null? 1 (lambda (ops) (js (car ops) " === null")))
+      (total 'js-undefined? 1 (lambda (ops) (js (car ops) " === undefined")))
+      ;; What JavaScript will see: a Scheme string arrives as a string.
+      (total 'js-typeof 1
+             (lambda (ops)
+               (let ((x (car ops)))
+                 (js "(" x " instanceof R.SchemeString ? \"string\" : typeof " x ")")))))
+    ;; A method's call and a construction, of each arity inline.
+    (map (lambda (n helper)
+           (list 'js-invoke (+ n 2) property-holder-test
+                 (cons helper
+                       (lambda (ops helper nodes)
+                         (let ((o (car ops)))
+                           (js helper "(" o ", " (named-property o (property-name (cadr nodes)))
+                               (append-map (lambda (a) (js ", " a)) (cddr ops)) ")"))))
+                 (lambda (nodes) (property-name-node? (cadr nodes)))))
+         (iota (+ most-inline-arguments 1))
+         '($invoke0 $invoke1 $invoke2 $invoke3 $invoke4 $invoke5))
+    (map (lambda (n helper)
+           (list 'js-new (+ n 1)
+                 (lambda (ops) (js "typeof " (car ops) " === 'function'"))
+                 helper))
+         (iota (+ most-inline-arguments 1))
+         '($construct0 $construct1 $construct2 $construct3 $construct4 $construct5))
+    ;; An object literal of keys written in the code, of up to sixteen
+    ;; properties: JavaScript's own literal.
+    (map (lambda (n)
+           (list 'js-obj (* 2 n) (lambda (ops) #f)
+                 (cons '$storable
+                       (lambda (ops helper nodes)
+                         (js "{"
+                             (join-exprs (map (lambda (key value)
+                                                (js (if (dot-name? key) key (js-string key)) ": "
+                                                    (if (stored-as-written? value) value (js helper "(" value ")"))))
+                                              (object-literal-keys nodes)
+                                              (object-literal-values ops))
+                                         ", ")
+                             "}")))
+                 object-literal-keys))
+         (iota 17))))
+
 ;; /**
 ;;  * Binary SRFI 151 bitwise expansion (`bitwise-and`, `bitwise-ior`,
 ;;  * `bitwise-xor`): runs JavaScript's 32-bit operator inline when both
@@ -931,6 +1128,7 @@
             (lambda (ops)
               (js "(" (property-object (car ops)) ".setChar(" (cadr ops) ", " (caddr ops) ".codePoint), undefined)"))))
     bitwise-expansions
+    interop-expansions
     ;; Characters, and what a value is.
     character-expansions))
 
