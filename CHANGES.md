@@ -18763,3 +18763,57 @@ Language balance (`npm run audit:languages -- HEAD`): Scheme +204/-1; JavaScript
 +1/-1, `storable` exported for `runtime.js`).
 
 ---
+
+# Task 177: `apply` of what is not a procedure, under the tier (2026-12-05)
+
+Found while checking P3.1: `node benchmarks/run_tier.js --set tests` reported `control_tests` as a wrong
+answer, at `576f5f8` and at `a44cba9` alike. With the tier attached, the group "apply of what is not a
+procedure" logged `Native JavaScript error caught in interpreter: TypeError: ctl.step is not a function`
+twice, and its two `apply` tests failed: the `guard` around `(apply 5 '(1))` received that `TypeError`,
+where the interpreter gives "application: not a procedure: number".
+
+`apply` answers with a pending call for its caller to make, `TailCall(proc, args)`
+(`src/core/primitives/apply.js`). The interpreter checks the callee as it takes the call (`takeTailCall` in
+`src/core/interpreter/frames.js`, since 2026-10-11). Compiled code did not: its trampoline (`step` in
+`src/compiler/runtime.js`) makes a pending call through `callWithSchemeValues`, whose `callForeign` takes a
+callee that is not a function for one of the expressions the control primitives answer with, and evaluates
+it in a run of the interpreter nested in the compiled code (`runPendingExpression` in
+`src/core/interpreter/values.js`). That run put the `5` in its CTL register, and its first step called
+`5.step`. A tail call compiled code makes itself has been checked since task 111 (`R.tailCall`); `apply`'s,
+made by the primitive, was not. In the test, the thunk `test` wraps around the expression was compiled by the
+tier, and its `(apply 5 '(1))` is a tail call, so the pending call went to the trampoline of `guard`'s
+`dynamic-wind`, compiled in the shipped libraries' table. A pending call that went back to interpreted code
+was right already.
+
+`apply` now reports what is not a procedure itself, as an application of it is (`SchemeApplicationError`),
+after checking its list as before, so that neither tier's trampoline meets a pending call to a value that
+is not a procedure. That covers compiled `call-with-values`, which the compiler makes an `apply` of the
+consumer.
+
+Found on the way, not fixed (178 in `docs/compiler_plan.md`): the tiers report `call-with-values` of what is
+not a procedure differently. The interpreter's primitive checks both arguments -- "call-with-values: expected
+procedure at argument 2, got number" -- while compiled code, which makes it `(apply c (%values->list (p)))`,
+reports an application, "application: not a procedure: number", for the producer and the consumer alike.
+Both name the value as the irritant.
+
+## Tests
+
+`tests/tiers/apply_non_procedure_tests.scm` (11 tests, both tiers): `apply` of a number, a string and the
+empty list from procedures the tier compiled -- in tail position, back to an interpreted caller and to a
+compiled one; for its value; with an argument given apart; inside `guard`, with arguments and with none --
+and a consumer of `call-with-values` that is not a procedure, checked by its irritant. Before the fix, five
+failed with the tier attached, each receiving "ctl.step is not a function" (the consumer's, an error with no
+irritants), each with a line on the console; interpreted, all passed.
+
+## Verification
+
+- `node benchmarks/run_tier.js --set tests --only control_tests,apply_non_procedure_tests`: no wrong answer,
+  where `control_tests` was one.
+- `node benchmarks/run_tier.js --set tests`, all 113 files: no wrong answer.
+- Node (`node --expose-gc run_tests_node.js`): **11,492 passed, 0 failed, 8 skipped**. The browser suite was
+  not run.
+
+JavaScript under `src/`: `src/core/primitives/apply.js` +12/-1, the check, in a primitive (*Scheme first*:
+the primitives that operate on the value representations stay JavaScript). No Scheme under `src/`.
+
+---
