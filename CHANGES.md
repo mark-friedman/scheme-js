@@ -18811,3 +18811,76 @@ Language balance (`npm run audit:languages -- HEAD`): Scheme +0/-0; JavaScript +
 representations; `src/compiler/runtime.js` +1/-1).
 
 ---
+
+# P3.3 checkpoint: compiled `define-class` methods run compiled when called as methods (R193), and runs counted out however the stack fills (2026-12-05)
+
+A `define-class` method is a lambda on the class's prototype, and Scheme calling it -- `(obj.m ...)`,
+`js-invoke`, a `super` call, a constructor body -- calls it through `callSchemeMethod`. That took the
+closure's method entry first, which `runCompiled` leaves as the closure made it: a run of the
+interpreter, every call, though the tier had compiled the method (R193).
+
+- **Built**:
+  - `src/core/interpreter/values.js`: `callSchemeMethod` takes a compiled procedure -- a closure the
+    tier compiled, or one compiled code made -- to `Interpreter.callCompiledEntry` with the receiver,
+    asking for its value as a Scheme value. A procedure compiled code made had gone to its raw entry
+    with the flush suspended, where a deep recursion inside it could not move its frames; it now
+    can, as through any call of compiled code from JavaScript.
+  - `src/core/interpreter/interpreter.js`: `callCompiledEntry` takes the options `runWithSentinel`
+    takes, and with `jsAutoConvert: 'raw'` leaves the value, several values included, as it is, and
+    the run that finishes an unwind, a pending tail call or an error does the same. The ahead
+    runner (`src/compiler/runtime.js`) does too.
+  - `src/core/interpreter/interpreter.js`: a run counts itself in progress (`depth`) only after the
+    calls of its setup, next to the `try` whose `finally` counts it out, and its `finally` sets back
+    what it sets back by assignment before what it sets back by a call; `callCompiledEntry` likewise.
+    A run started with JavaScript's stack all but full, as a recursion through methods starts them,
+    could fill it at `flushState` and be counted in progress forever, and a `guard`'s continuation
+    taken later then escaped every run (R196).
+  - `src/core/interpreter/interpreter.js`, `src/core/interpreter/unwind.js`: `callCompiledEntry` throws
+    a driver's jump to its continuation on past (`isNativeJump`) rather than handing it to a run, as
+    every exception of the code it calls had been; and a run reports an error of JavaScript's only if
+    no run nested in it already has (`firstReport`) (R197).
+  - Tests: `tests/tiers/class_method_tests.scm` (50 tests over both tiers: that the methods are
+    compiled with the tier, and only then; exactness, bignums, the caller's own vector and list,
+    `this`, a method calling another, `js-invoke`; a recursion 100,000 deep inside a method, a
+    continuation escaping through one, an error, `dynamic-wind`, several values; constructor bodies
+    and `super` calls; and a recursion through methods deep enough to fill the stack, after which a
+    `guard`, an escape and a method still work). Written first, its only failure was that the
+    methods were not compiled -- a method is a lambda the tier has no name for, compiled after 200
+    calls, not 2. `benchmarks/run_codegen.js` group `methods` (`methodsOf` compiles a class's
+    methods as the tier does), timed before and after, with a method calling itself on `this` 20 deep
+    added for what is left of `P3.3`. `tests/functional/native_unwind_tests.js`: a
+    raise out of a compiled method caught by a guard in the driver, by a jump nothing logs (failed
+    before, one line logged); `tests/functional/js_exception_tests.js`: an error through twenty runs
+    nested by JavaScript calling back reaches JavaScript reported once (21 times before).
+- **Timed** (side-by-side copies, `32e68cc` and this):
+  - `run_codegen.js --only methods`, compiled, ns a call: a method reading a field **424.1 ->
+    35.3** (12x), writing one 479.0 -> 37.8, given an argument back 483.9 -> 31.2, of three arguments
+    499.6 -> 31.2, calling another on `this` twice **1,464 -> 115** (12.7x), a `super` call **920.6 ->
+    76.6**; the accessor, construction and a method JavaScript calls unchanged (5.7, 22, 95).
+    Interpreted, unchanged.
+  - `host-js` under the tier, A-B-B-A: `dom-scene` **67.3 -> 11.6 ms** (5.8x), checksum unchanged;
+    `event-loop` 18.8 -> 18.8 ms.
+  - `run_tier.js --set all`, A then B: `r7rs` 3,182.5 -> 3,130.1 ms (1.017x), `tests` level with the new
+    file left out (17,543.8 ms against 17,568.7, `class_method_tests` 68.9 ms with the tier, 901.4
+    without), `corpus` 1,751.4 -> 1,747.9, `page` 110.1 -> 107.2 (1.027x); the one wrong answer,
+    `control_tests`, in both, is `apply` of what is not a procedure, task 177's.
+  - `benchmark:task` A-B, both tiers, five workers: classes 0.970-1.024x; its outliers (`slatex` 0.90,
+    `diviter` 0.93, `sjscompiler` 0.93, `matrix` 0.95, `array1`, `maze`) rerun serially 0.98-1.09x.
+  - `npm run benchmark:self-host`: interpreted 7,260 -> 7,268 ms, compiled 3,996 -> 3,967, with the
+    standard library compiled 59.7 -> 60.2: level.
+- **Found**:
+  - R195: R193's 65% was of a profile with start-up in it; beneath the benchmark itself the methods
+    were 91.5% of `dom-scene`.
+  - R196: a recursion through methods fills JavaScript's stack below 1,000 levels interpreted, and
+    between 1,000 and 10,000 compiled: each call of compiled code from JavaScript opens a segment with
+    the whole room, whatever is beneath it. Compiled code calling compiled methods as Scheme calls
+    is the rest of `P3.3`.
+  - R197: a driver's jump reached a run through `callCompiledEntry`, and was logged as an error;
+    an error through nested runs was logged by each.
+  - In passing, not changed here: `super.m` in a subclass defined with no constructor clause fails
+    with "no parent class" (`make-class` records no parent), and in a hierarchy of three classes
+    with constructor clauses a grandchild's own method is not the one called: `((C2 1).who)`
+    answered the middle class's `(b2 a)` for `(c2 b2 a)`.
+
+Tests: Node 11,591 passed, 0 failed, 8 skipped; the browser suite (headless) 11,004 passed, 0 failed, 43 skipped.
+Language balance (`npm run audit:languages -- HEAD`): Scheme +0/-0, JavaScript +92/-18: `interpreter.js` +61/-16 and `unwind.js` +11 (the evaluator and the save-and-resume protocol), `values.js` +15 (the value boundary), `runtime.js` +5/-2.

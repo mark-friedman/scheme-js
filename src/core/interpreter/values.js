@@ -981,6 +981,13 @@ export const methodReceiver = { v: undefined };
 export const innermostRun = { v: null };
 
 /**
+ * The options of a call of compiled code made for a caller that holds Scheme
+ * values (`Interpreter.callCompiledEntry`).
+ * @type {Object}
+ */
+const SCHEME_VALUES = Object.freeze({ jsAutoConvert: 'raw' });
+
+/**
  * Calls a procedure for which `takesSchemeValues` holds, from a primitive that
  * holds Scheme values, binding `this`. Nothing is converted in either
  * direction.
@@ -990,6 +997,14 @@ export const innermostRun = { v: null };
  * @returns {*} The procedure's result, as a Scheme value.
  */
 export function callSchemeMethod(proc, thisArg, args) {
+    // Compiled -- made by compiled code, or a closure the tier compiled -- it
+    // runs its compiled code, on the boundary JavaScript's calls of compiled
+    // code use, so that a run of the interpreter finishes only what the code
+    // cannot on the JavaScript stack, rather than every call being one.
+    if (proc.$compiled === true) {
+        return interpreterOf(proc.$environment).callHost()
+            .callCompiledEntry(proc[SCHEME_RAW_CALL], args, thisArg, SCHEME_VALUES);
+    }
     const method = proc[SCHEME_RAW_METHOD_CALL];
     if (method !== undefined) {
         return method(thisArg, args);

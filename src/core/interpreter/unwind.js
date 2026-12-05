@@ -651,6 +651,17 @@ class NativeJump {
 }
 
 /**
+ * Whether an exception is a driver's jump to one of its continuations
+ * (`jumpIfDriving`), which goes on through compiled code and JavaScript to
+ * the driver beneath them, as any exception does, and is no error.
+ * @param {*} e - What was thrown.
+ * @returns {boolean}
+ */
+export function isNativeJump(e) {
+  return e instanceof NativeJump;
+}
+
+/**
  * Finishes an unwind that has reached a run of the interpreter: in a driver,
  * where it can be (above), and otherwise as `completeCapture` does.
  * @param {Array} registers - The run's registers.

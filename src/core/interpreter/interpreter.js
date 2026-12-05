@@ -1,7 +1,7 @@
 import { Values, isSchemeClosure, callSchemeProcedure, registerGlobalEnvironment, methodReceiver, innermostRun } from './values.js';
 import { LiteralNode, TailAppNode, DefineNode, ANS, CTL, ENV, FSTACK, RaiseNode } from './ast.js';
 import { SchemeError } from './errors.js';
-import { CaptureUnwind, UNWIND, completeCapture, unwinding, compiledStack, flushState, restoreFlush, beginStepAgain, openCompiledSegment, enterRun, leaveRun, windList, handlerList, errorRaiser, hasHandlerAbove } from './unwind.js';
+import { CaptureUnwind, UNWIND, completeCapture, unwinding, compiledStack, flushState, restoreFlush, beginStepAgain, openCompiledSegment, enterRun, leaveRun, windList, handlerList, errorRaiser, hasHandlerAbove, isNativeJump } from './unwind.js';
 import { CompiledEntryRemainder } from './frames.js';
 import { TailCall } from './values.js';
 import { takeCompiledRaise, handlerInForce } from './ast_nodes.js';
@@ -47,6 +47,28 @@ function wrapJsError(e) {
   }
   // Wrap generic JS errors
   return new SchemeError(e.message, [], e.name);
+}
+
+/**
+ * The errors of JavaScript's a run has reported as they passed through it.
+ * @type {WeakSet<Object>}
+ */
+const reportedErrors = new WeakSet();
+
+/**
+ * Whether a run reports an error of JavaScript's that passes through it: the
+ * first run it passes through does, and the runs that run is nested in do
+ * not, as the error goes on through them -- a recursion through methods that
+ * fills JavaScript's stack passes through thousands. A value that is no
+ * object cannot be remembered, and is reported by each.
+ * @param {*} e - What was thrown.
+ * @returns {boolean}
+ */
+function firstReport(e) {
+  if (typeof e !== 'object' || e === null) return true;
+  if (reportedErrors.has(e)) return false;
+  reportedErrors.add(e);
+  return true;
 }
 
 import { schemeToJs, schemeToJsDeep } from './js_interop.js';
@@ -420,16 +442,17 @@ export class Interpreter {
     const bottom = initialStack[initialStack.length - 1];
     const ownSentinel = bottom !== undefined && bottom.isSentinel === true ? bottom : null;
 
-    // Track recursion depth
-    this.depth++;
     // Whether compiled code may move its frames to the heap belongs to whoever
     // called this run, and is theirs again however it ends.
     const flush = flushState();
+    // No driver beneath this run takes a continuation by a jump through it.
+    // Called, as `flushState` is, before anything is changed that only the
+    // `finally` below sets back: a run started with the JavaScript stack all
+    // but full may find it full at any call.
+    const driver = enterRun();
     const unwindsOut = this.unwindsOut;
     this.unwindsOut = initialStack.length > 0
       && initialStack[initialStack.length - 1].compiledBoundary === true;
-    // No driver beneath this run takes a continuation by a jump through it.
-    const driver = enterRun();
     const outerRun = innermostRun.v;
     innermostRun.v = this;
     // A run JavaScript started on an interpreter that joins the run in
@@ -445,6 +468,9 @@ export class Interpreter {
     const windsBeneath = options.windsBeneath !== undefined ? options.windsBeneath : windList.v;
     const prevHandlersBeneath = this.handlersBeneath;
     this.handlersBeneath = handlersBeneath;
+
+    // Track recursion depth.
+    this.depth++;
 
     // The Top-Level Trampoline
     try {
@@ -576,21 +602,23 @@ export class Interpreter {
             windList.v = windsBeneath;
             handlerList.v = handlersBeneath;
           }
-          if (!(e instanceof SchemeError)) {
+          if (!(e instanceof SchemeError) && firstReport(e)) {
             console.error("Native JavaScript error caught in interpreter:", e);
           }
           throw e;
         }
       }
     } finally {
+      // What is set back by assignment first, then what is set back by a
+      // call, which an overflow of the JavaScript stack can stop.
       this.handlersBeneath = prevHandlersBeneath;
       this.depth--;
-      restoreFlush(flush);
       this.unwindsOut = unwindsOut;
-      leaveRun(driver);
       innermostRun.v = outerRun;
       this.nestedInAnother = nestedInAnother;
       methodReceiver.v = receiver;
+      restoreFlush(flush);
+      leaveRun(driver);
       // A run at the top level ended: the debugger lets go of its calls, and
       // of a step still in progress, which the next run would otherwise stop at
       if (this.depth === 0) this.debugRuntime?.runEnded?.();
@@ -668,12 +696,21 @@ export class Interpreter {
    * run's depth is counted as the run's would be, so that a run nested in it
    * passes a continuation's unwinding on as it did.
    *
+   * Scheme calls a compiled procedure here too, when it calls one stored as a
+   * method -- a `define-class` method -- through JavaScript's property
+   * (`callSchemeMethod` in values.js): with `jsAutoConvert: 'raw'`, its
+   * value is left a Scheme value, several values included, as a run holding
+   * Scheme values leaves it.
+   *
    * @param {Function} raw - The procedure's raw entry.
    * @param {Array<*>} args - Its arguments, Scheme values.
    * @param {*} [thisContext] - The JavaScript `this` it was called with.
-   * @returns {*} Its value, converted for JavaScript.
+   * @param {Object} [options] - As for `runWithSentinel`: `jsAutoConvert:
+   *   'raw'` for a caller holding Scheme values.
+   * @returns {*} Its value, converted for JavaScript unless the caller holds
+   *   Scheme values.
    */
-  callCompiledEntry(raw, args, thisContext = undefined) {
+  callCompiledEntry(raw, args, thisContext = undefined, options = {}) {
     // What the code reads as `this` is the receiver it was called with.
     const receiver = methodReceiver.v;
     methodReceiver.v = thisContext;
@@ -690,24 +727,32 @@ export class Interpreter {
       try {
         result = raw(...args);
       } catch (e) {
-        restoreFlush(flush);
+        // The run's own count is set back first, by assignment: `e` may be an
+        // overflow of the JavaScript stack, which a call here could meet
+        // again, and a later run would take this one for still running.
         this.depth--;
         innermostRun.v = outerRun;
+        restoreFlush(flush);
+        // A driver's jump to its continuation goes on to the driver beneath
+        // this call, as it goes through any JavaScript: a run would take it
+        // for an error of the code's, and log it, or with a handler of its
+        // own in force raise it.
+        if (isNativeJump(e)) throw e;
         return this.runWithSentinel(new CompiledEntryRemainder('throw', e), thisContext,
-          { handlersBeneath: handlersBefore, windsBeneath: windsBefore });
+          { handlersBeneath: handlersBefore, windsBeneath: windsBefore, jsAutoConvert: options.jsAutoConvert });
       }
-      restoreFlush(flush);
       this.depth--;
       innermostRun.v = outerRun;
+      restoreFlush(flush);
       if (result === UNWIND) {
         return this.runWithSentinel(new CompiledEntryRemainder('unwind', null), thisContext,
-          { handlersBeneath: handlersBefore, windsBeneath: windsBefore });
+          { handlersBeneath: handlersBefore, windsBeneath: windsBefore, jsAutoConvert: options.jsAutoConvert });
       }
       if (result instanceof TailCall) {
         return this.runWithSentinel(new CompiledEntryRemainder('tail', result), thisContext,
-          { handlersBeneath: handlersBefore, windsBeneath: windsBefore });
+          { handlersBeneath: handlersBefore, windsBeneath: windsBefore, jsAutoConvert: options.jsAutoConvert });
       }
-      return unpackForJs(result);
+      return unpackForJs(result, options);
     } finally {
       methodReceiver.v = receiver;
     }

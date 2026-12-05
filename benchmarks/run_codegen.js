@@ -38,7 +38,7 @@ import { parse } from '../src/core/interpreter/reader.js';
 import { analyze } from '../src/core/interpreter/expand.js';
 import { settle } from '../src/compiler/runtime.js';
 import { LambdaNode } from '../src/core/interpreter/ast_nodes.js';
-import { runCompiled } from '../src/core/interpreter/values.js';
+import { runCompiled, isSchemeClosure } from '../src/core/interpreter/values.js';
 import { schemeToJs } from '../src/core/interpreter/js_interop.js';
 
 const args = process.argv.slice(2);
@@ -528,6 +528,55 @@ const GROUPS = [
     ]
   },
   {
+    // `define-class` methods called from Scheme, as `(c.m ...)` reads them:
+    // each a lambda on the class's prototype, called through its property
+    // (`callSchemeMethod` in src/core/interpreter/values.js). The tier
+    // compiles a method once it is hot, over itself; compiled, `methodsOf`
+    // names the classes whose methods are compiled so.
+    name: 'methods',
+    about: 'define-class methods called from Scheme: reading a field, writing one, a method calling another on this, a super call, a method calling itself on this, and a method JavaScript calls',
+    methodsOf: ['Counter', 'Doubling'],
+    definitions: `
+      (define (one x) 1)
+      (define-class <Counter> Counter counter?
+        (fields (n counter-n set-counter-n!))
+        (methods
+          (get () this.n)
+          (put! (k) (set! this.n k) 1)
+          (echo (x) x)
+          (twice (k) (this.put! k) (this.put! k))
+          (sum3 (a b c) c)
+          (down (k) (if (= k 0) 0 (+ 1 (this.down (- k 1)))))))
+      (define-class <Doubling> <Counter> Doubling doubling? (fields)
+        (constructor (n) (super n))
+        (methods (get () (super.get))))
+      (define (read-field c) (c.get))
+      (define (write-field c) (c.put! 1))
+      (define (pass-through c) (if (eq? (c.echo c) c) 1 0))
+      (define (on-this c) (c.twice 1))
+      (define (three c) (c.sum3 1 2 1))
+      (define (super-call c) (c.get))
+      (define (descend c) (if (= (c.down 20) 20) 1 0))
+      (define (accessor c) (counter-n c))
+      (define (construct c) (if (counter? (Counter 1)) 1 0))
+      (define calls-get (js-eval "(c) => c.get()"))
+      (define (from-javascript c) (calls-get c))
+      (define a-doubling (Doubling 1))
+      (define key-a (Counter 1))`,
+    workloads: [
+      ['a method reading a field', '(read-field key-a)'],
+      ['a method writing a field', '(write-field key-a)'],
+      ['a method given an argument back', '(pass-through key-a)'],
+      ['a method calling another on this twice', '(on-this key-a)'],
+      ['a method of three arguments', '(three key-a)'],
+      ['a super call', '(super-call a-doubling)'],
+      ['a method calling itself on this, 20 deep', '(descend key-a)'],
+      ['the accessor, for comparison', '(accessor key-a)'],
+      ['constructing an instance', '(construct key-a)'],
+      ['a method JavaScript calls', '(from-javascript key-a)']
+    ]
+  },
+  {
     // Writing with no port looks up the current output port, a parameter
     // object, at each call. A string port is made current, so that nothing
     // reaches the console.
@@ -887,7 +936,9 @@ function loopDefinition(name, call) {
  * Defines a group in an environment, compiled or interpreted. Compiled, a
  * procedure is bound as a build binds it, to the compiled procedure, but one
  * the group names in `overClosures`, which is bound as the tier binds it: the
- * closure, defined interpreted, then run compiled.
+ * closure, defined interpreted, then run compiled; and the methods of the
+ * classes it names in `methodsOf` are compiled as the tier compiles them, each
+ * over itself.
  * @param {Object} group - The group.
  * @param {boolean} compiled - Whether to compile its procedures.
  * @param {Object} interpreter - The interpreter.
@@ -915,6 +966,17 @@ function build(group, compiled, interpreter, env) {
         if (!outcome.compiled) throw new Error(`the tier declined ${ast.name}: ${outcome.reason}`);
         runCompiled(closure, outcome.procedure);
       }
+    }
+  }
+  if (!compiled) return;
+  for (const name of group.methodsOf ?? []) {
+    const prototype = env.lookup(name).prototype;
+    for (const method of Object.getOwnPropertyNames(prototype)) {
+      const closure = prototype[method];
+      if (!isSchemeClosure(closure)) continue;
+      const outcome = tryCompileClosure(closure, method);
+      if (!outcome.compiled) throw new Error(`the tier declined ${name}.${method}: ${outcome.reason}`);
+      runCompiled(closure, outcome.procedure);
     }
   }
 }

@@ -4947,3 +4947,67 @@ path changed it.
 *Consequence:* the next cost of a callback is `callCompiledEntry` -- its `try`/`catch`/`finally`,
 the receiver, depth and innermost-run saves, `interpreterOf`'s walk to the root and `WeakMap` lookup
 -- and a measure of callbacks has to say which kind of procedure it calls.
+
+**R195. R193 put the methods run through the interpreter at 65% of `dom-scene`'s time; they were
+91.5% of the benchmark's own run, and running them compiled took `dom-scene` from 67.3 to 11.6 ms
+(5.8x) under the tier, not the 2.9x that 65% would allow.**
+
+The 65% was of every sample of the profile, start-up included: loading and compiling the program and
+restoring the prebuilt libraries, a third of a profile of a few hundred iterations. Of the samples
+beneath `run-host-benchmark` itself, 91.5% were beneath `callSchemeMethod`, in a CPU profile of 400
+iterations at `32e68cc` (71.8% of all its samples). `callSchemeMethod` now
+takes a compiled procedure -- a closure the tier compiled, or one compiled code made -- to
+`Interpreter.callCompiledEntry`, its value left a Scheme value (`P3.3`); `run_codegen.js --only
+methods`, compiled: a method reading a field 424.1 -> 35.3 ns, a method calling another on `this`
+twice 1,464 -> 115 ns, a `super` call 921 -> 77 ns.
+
+*Consequence:* a share of a profile is a share of the benchmark only when start-up is left out of
+it; the profile of a host benchmark is read beneath its entry procedure.
+
+**R196. A recursion through `define-class` methods did not go as deep as memory allows in either
+tier: called through JavaScript's property, each call nests on the JavaScript stack, and it filled
+below 1,000 levels interpreted and with the tier; running the methods compiled takes it past 1,000,
+not past 10,000.**
+
+A recursion inside a method moves its frames to the heap as any compiled recursion does
+(`tests/tiers/class_method_tests.scm`, 100,000 deep). One through the methods themselves, `(this.m
+...)` calling `m`, does not: each call is `js-invoke`'s, or `R.invoke1`'s in compiled code, and
+JavaScript calling Scheme. Interpreted, each is a run of the interpreter nested in the last, which
+filled the stack before 1,000 levels. Compiled, each is `callCompiledEntry`, which opens a segment
+with the whole room (`openCompiledSegment(false)` sets `room` to `limit`), as if the JavaScript stack
+beneath it were empty; so no level ever runs out of room, nothing moves to the heap, and the stack
+fills between 1,000 and 10,000 levels. The same holds for any recursion that goes through
+JavaScript calling compiled code -- a compiled callback that calls JavaScript that calls it back.
+
+Filling the stack there also found a run of the interpreter that counted itself in progress
+(`Interpreter.depth`) before calls that can fill it, outside the `try` whose `finally` counts it
+out, and set the count back after calls in that `finally`: a stack filled at one of them left the
+run counted forever, and a `guard`'s continuation taken later escaped every run. Both are ordered
+now so that the count changes only by assignment next to the `try`.
+
+*Consequence:* the room of a segment opened beneath JavaScript says nothing about the JavaScript
+stack. Compiled code calling a compiled method as a Scheme call -- the receiver passed, the call made
+by the call protocol, not through JavaScript -- would let a recursion through methods move its frames
+as any other does; that is the rest of `P3.3`.
+
+**R197. A driver's jump to one of its continuations was thought never to reach a run of the
+interpreter -- it is thrown only where compiled code runs with no run between it and the driver
+(`jumpIfDriving`) -- but `Interpreter.callCompiledEntry` handed every exception of the compiled code
+it called to a run, the jump included; and an error of JavaScript's thrown on through runs nested in
+each other was reported by every one.**
+
+With `define-class` methods running compiled (`P3.3`), a `guard` in compiled code around a compiled
+method that raises is caught by a jump: the guard's handler takes its continuation, made by the
+driver beneath, while the method runs on `callCompiledEntry`, which opens no run. The jump left the
+method as an exception, `callCompiledEntry` gave it to a run to rethrow there, and the run took it
+for an error of the code's: it logged it ("Native JavaScript error caught in interpreter: NativeJump"),
+once for each of the 50 such calls in `tests/tiers/class_method_tests.scm`, and with a handler of the
+run's own in force it would have raised it as an error. `callCompiledEntry` now throws a jump on
+past (`isNativeJump`), as JavaScript between the driver and the jump does. And a recursion through
+methods that fills JavaScript's stack, interpreted, passes the `RangeError` through as many runs as
+it has levels, each of which logged it: 4,373 lines in the same file. A run now reports an error
+only if no run nested in it has (`firstReport`); the suite's log went from 4,401 such lines to 32.
+
+*Consequence:* what a boundary between JavaScript and compiled code does with an exception has to
+tell the control signals that only pass through it -- a driver's jump -- from errors, as the drivers
+themselves do.

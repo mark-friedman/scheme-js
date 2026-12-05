@@ -166,5 +166,27 @@ export async function runNativeUnwindTests(logger) {
   assert(logger, 'the frames a continuation keeps, their locals, and the list of them, are not object literals',
     [inProcess.length > 0, inProcess.some(literal), built.length > 0, built.some(literal)],
     [true, false, true, false]);
+
+  // A compiled procedure stored as a method, as a `define-class` method is,
+  // that raises: `js-invoke` calls it from the driver's compiled code on the
+  // boundary JavaScript's calls of compiled code use
+  // (`Interpreter.callCompiledEntry`), with no run between, so the guard's
+  // escape is a jump that goes back out through that boundary to the driver,
+  // as any exception goes through JavaScript. Handed to a run there, it was
+  // taken for an error of the JavaScript's, and logged.
+  const methods = program(`(define (fail-it) (raise 'failed))
+                           (define (catch-it o) (guard (e (#t e)) (js-invoke o "fail")))`);
+  methods.env.define('holder', { fail: methods.env.lookup('fail-it') });
+  const logged = [];
+  const realError = console.error;
+  console.error = (...args) => logged.push(args);
+  let caught;
+  try {
+    caught = methods.run('(catch-it holder)');
+  } finally {
+    console.error = realError;
+  }
+  assert(logger, 'a raise out of a compiled method, caught by a guard in the driver, by a jump that nothing logs',
+    [caught.value, caught.jumps, logged.length], ['failed', 1, 0]);
 }
 

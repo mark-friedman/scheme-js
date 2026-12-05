@@ -134,6 +134,36 @@ export function runJsExceptionTests(interpreter, logger) {
         `);
         assert(logger, "JS Interop: Error from callback caught", result, "caught-js");
     }
+
+    // === An error of JavaScript's thrown on through runs nested in each other ===
+    // Each time JavaScript calls a Scheme procedure back, the procedure runs
+    // in a run of its own, nested in the one that called the JavaScript. With
+    // no handler, an error thrown twenty such runs down passes through every
+    // one to the JavaScript that started the outermost, and is reported once,
+    // by the first.
+    {
+        interpreter.globalEnv.define('js-call-back', (f, n) => f(n));
+        interpreter.globalEnv.define('js-throws-deep', () => {
+            throw new Error("boom twenty runs down");
+        });
+        run(interpreter, `
+            (define (down-through-javascript n)
+              (if (= n 0) (js-throws-deep) (js-call-back down-through-javascript (- n 1))))
+        `);
+        const logged = [];
+        const realError = console.error;
+        console.error = (...args) => logged.push(args);
+        let message;
+        try {
+            run(interpreter, '(down-through-javascript 20)');
+        } catch (e) {
+            message = e.message;
+        } finally {
+            console.error = realError;
+        }
+        assert(logger, "JS Interop: an error through twenty nested runs reaches JavaScript, reported once",
+            [message, logged.length], ["boom twenty runs down", 1]);
+    }
 }
 
 // Allow running directly via node

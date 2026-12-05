@@ -1144,19 +1144,22 @@ export function runAhead(procedure, args) {
  * converted for JavaScript. It is the only runner such a program has, so a
  * call is made on it whatever else is running (`callHost`, which an
  * interpreter of libraries shared by the process answers otherwise).
- * @type {{callHost: function(): Object, callCompiledEntry: function(Function, Array<*>, *): *}}
+ * Scheme calling a compiled method through it (`callSchemeMethod`) passes
+ * `jsAutoConvert: 'raw'`, and gets the value as it is.
+ * @type {{callHost: function(): Object, callCompiledEntry: function(Function, Array<*>, *, Object=): *}}
  */
 export const aheadRunner = {
   callHost() {
     return this;
   },
-  callCompiledEntry(raw, args, thisContext = undefined) {
+  callCompiledEntry(raw, args, thisContext = undefined, options = {}) {
     // What the code reads as `this` is the receiver it was called with.
     const receiver = methodReceiver.v;
     methodReceiver.v = thisContext;
     try {
       // The raw entry as a procedure whose raw entry it is, for `callWithSchemeValues`.
       let result = runAhead({ [SCHEME_RAW_CALL]: raw }, args);
+      if (options.jsAutoConvert === 'raw') return result;
       if (result instanceof Values) result = result.first();
       return schemeToJsDeep(result);
     } finally {
