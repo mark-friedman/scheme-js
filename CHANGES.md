@@ -19328,3 +19328,11 @@ build). Node 11,908 passed, 0 failed, 8 skipped; the browser suite (headless) 11
 failed, 43 skipped, `class_super_tests.scm` and tasks 177-178's tests among them. The super call's
 cost, 48-50 ns compiled before and 54 after, is the branch's own measure; the timings left over
 from the last merge are retaken against `3950b8e` with both merges in.
+
+Retaken on a quiet machine (load 1.2-2.4), side by side and A B B A, `3950b8e` against both merges
+(`50705db`): `run_tier.js --set all` totals, tier column -- canonical 3,163 and 3,159 ms against
+3,181 and 3,152; tests 17,993 and 17,857 against 18,043 and 18,024, three more test programs in B;
+corpus 1,753 and 1,720 against 1,741 and 1,721; pages 114 and 108 against 109 and 111. B gives no
+wrong answer; A gives `control_tests`', which was task 177's. Self-host: interpreted 7,340 and 7,374
+ms against 7,405 and 7,374, compiled 3,984 and 3,937 against 3,977 and 3,988, with the standard
+library compiled 60.5 and 59.5 against 60.0 and 60.1. Level.
