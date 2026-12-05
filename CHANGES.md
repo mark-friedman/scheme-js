@@ -18884,3 +18884,74 @@ interpreter, every call, though the tier had compiled the method (R193).
 
 Tests: Node 11,591 passed, 0 failed, 8 skipped; the browser suite (headless) 11,004 passed, 0 failed, 43 skipped.
 Language balance (`npm run audit:languages -- HEAD`): Scheme +0/-0, JavaScript +92/-18: `interpreter.js` +61/-16 and `unwind.js` +11 (the evaluator and the save-and-resume protocol), `values.js` +15 (the value boundary), `runtime.js` +5/-2.
+
+# P3.3 second checkpoint: `this` read as plain calls, and compiled code calling compiled methods directly (R196) (2026-12-05)
+
+At the first checkpoint a compiled method called as a method ran compiled, but every such call still
+went through `Interpreter.callCompiledEntry`, and every read of `this` was a call of a Scheme
+procedure. Compiled code now calls a compiled method as it calls a compiled procedure, and reads
+`this` with plain JavaScript calls.
+
+- **Built**:
+  - `src/compiler/emit.scm`: a call of `%this-at` or `%this-of`, the runtime's receiver reads
+    (`receiver-binding`, `receiver-read` in ir.scm), is a JavaScript call (`emit-plain-runtime-call!`,
+    `plain-runtime-globals`): no test of the callee, no room stored, no place to suspend. Each had
+    made every method reading a field a procedure with a frame and a resume point.
+  - `src/compiler/emit.scm`, `src/compiler/inline.scm`: an expansion of `js-invoke`, `(o.m a ...)`,
+    is a call site (`call-site-expansion?`): it stores the room it leaves, as a call does, and may
+    suspend after it, resuming in the twin.
+  - `src/compiler/runtime.js`: `invoke0` to `invoke5` call a method that is a compiled procedure by
+    its entry (`compiledEntry`: the raw entry of a closure the tier compiled, or the fast form of one
+    compiled code made nested in another, as a class defined in a compiled procedure has), with the
+    receiver set as dynamic state around the call and the frame taken from the caller's room less
+    the helpers' own (`METHOD_CALL_ROOM`), its pending tail calls run with that room
+    (`settleMethod`). That code is in a helper of its own for each arity (`schemeInvoke0` to
+    `schemeInvoke5`), out of the `invoke` (R199). A recursion through methods now moves its frames
+    to the heap as one through procedures does (R196).
+  - `src/compiler/runtime.js`: `flush` records a procedure entered with a receiver as one that sets
+    it back when called again where the move ends (`withReceiver`) (R198). The marks that made
+    `thisAt` and `thisOf` Scheme procedures are gone.
+  - Deviation from the plan's §C3.2: no `$self` parameter. The receiver stays dynamic state, set by
+    the caller and read by plain calls. A compiled method reading a field now costs 10.9 ns, against
+    a global procedure's call at 10.4 and the accessor's field read at 5.7, which leaves a register
+    at most 5 ns to save, and a parameter would change every method's arity as JavaScript sees it.
+  - Tests: `tests/compiler/emit_tests.scm`, groups "emit - reading this" (`R.thisAt()` and `R.thisOf(`
+    called directly, no `$notProc`, no frame in a leaf) and "emit - a method's call" (`$invoke1`
+    after a room store, with a suspension after it). `tests/tiers/class_method_tests.scm`, 62 tests:
+    the receiver set back after a method raised and after a continuation left one; a recursion
+    through methods on `this`, through 100,000 linked objects each with its own receiver, and through
+    the methods of a class defined in a compiled procedure, 100,000 deep with the tier and 100
+    interpreted, where each call of a method is a run nested in the last; after JavaScript's stack has
+    filled through a function that calls back, a guard, a raise, an escape and a method still work.
+    `benchmarks/run_codegen.js` group `local records`, for what is left of `P3.3`.
+- **Timed** (side-by-side copies: `32e68cc`, the first checkpoint `3c63d18`, and this):
+  - `run_codegen.js --only methods`, compiled, ns a call, against the first checkpoint: a method
+    reading a field **35.0 -> 10.9** (3.2x; 428.5 at `32e68cc`, 39x), writing one 37.2 -> 12.7, given
+    an argument back 31.6 -> 10.5, of three arguments 30.9 -> 7.4, calling another on `this` twice
+    113.9 -> 36.8, a `super` call 75.4 -> 46.2, a method calling itself on `this` 20 deep **777.9 ->
+    243.6**; the accessor, construction and a method JavaScript calls unchanged. Interpreted,
+    unchanged.
+  - `run_codegen.js --only interop`, compiled: unchanged, a JavaScript method of two arguments 10.8
+    -> 11.0 (12.1 with the Scheme branch inside `invoke2`, R199).
+  - `host-js` under the tier, B-C-C-B: `dom-scene` **10.81 -> 7.15 ms** (1.51x), checksum unchanged;
+    `event-loop` 18.20 -> 18.32 ms.
+  - `benchmark:task`, first checkpoint against this, both tiers, five workers: classes 0.981-1.025x;
+    the outlier `array1` (0.896x) and the next worst (`takl`, `puzzle`, `compiler`, `read1`), rerun
+    serially, 0.99-1.01x.
+  - `run_tier.js --set all`, B then C: `canonical` 3,141.6 -> 3,265.5 ms, all of it compiling; rerun
+    with the tier alone in the order C-B-C-B, 3,163 against 3,159 (level). `tests` 17,572 -> 17,657
+    with the new tests, `corpus` 1,723.6 -> 1,729.1, `page` 107.7 -> 109.1. `class_method_tests` was a
+    wrong answer -- not a failing test: it printed differently with the tier, where the recursions
+    through methods went 100,000 deep, and without, where they filled the stack and the error was
+    logged -- until the interpreted run went 100 deep; its run without the tier went from 1,455 to 936
+    ms.
+  - `npm run benchmark:self-host`: interpreted 7,124 -> 7,224 ms, compiled 3,915 -> 3,974, with the
+    standard library compiled 61.1 -> 59.6, over two lambdas more: level.
+- **Found**:
+  - R198: a procedure whose frames move as it is entered was called again without its receiver, and a
+    recursion through linked objects recursed until the heap was spent.
+  - R199: the Scheme branch written inside `invoke2` made its JavaScript path 1.4 ns slower, though
+    no JavaScript method takes it.
+
+Tests: Node 11,611 passed, 0 failed, 8 skipped; the browser suite (headless) 11,024 passed, 0 failed, 43 skipped.
+Language balance (`npm run audit:languages -- HEAD`): Scheme +61/-2 (`emit.scm`, `inline.scm`), JavaScript +253/-20, all `src/compiler/runtime.js` (sanctioned as it is): the six `schemeInvoke` helpers and their documentation are most of it, with `compiledEntry`, `settleMethod`, `METHOD_CALL_ROOM` and `withReceiver`.

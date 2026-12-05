@@ -717,6 +717,51 @@
   (test "goes through $foreign" #t (and (string-contains call "$foreign($t0, [") #t))
   (test "which the procedure declares" #t (and (string-contains call "$foreign = R.callForeign") #t)))
 
+;; A lambda that reads `this` takes its receiver as it is entered, and each
+;; read checks that there was one (`R.thisAt`, `R.thisOf` in
+;; src/compiler/runtime.js). Neither calls Scheme, captures or returns a
+;; pending tail call, so each is a plain JavaScript call: no callee tested, no
+;; room stored, no place to suspend.
+(test-group "emit - reading this"
+  (define (unit-source ast)
+    (car (generate-unit (lowered-ir (lower-lambda ast)) '() '() "f" '())))
+  (define (count-of source text)
+    (let loop ((from 0) (n 0))
+      (let ((at (string-contains source text from)))
+        (if at (loop (+ at 1) (+ n 1)) n))))
+  ;; (lambda () this)
+  (define reads (unit-source '(lambda () #f #f (var this))))
+  (test "the receiver is taken as the procedure is entered, in both forms" 2 (count-of reads "R.thisAt()"))
+  (test "and read through the runtime's check" #t (and (string-contains reads "R.thisOf(") #t))
+  (test "each a plain call, not a call of what might not be a procedure" #f
+        (and (string-contains reads "$notProc") #t))
+  (test "so a procedure that calls nothing else takes no room" #f (and (string-contains reads "$d") #t)))
+
+;; `(o.m a)` reads the method at a site of its own and calls it through the
+;; runtime's helper for its count of arguments (`invoke1` in
+;; src/compiler/runtime.js), which calls a method that is a compiled procedure
+;; -- a `define-class` method the tier compiled -- as compiled code calls one.
+;; So the call is a call site of the procedure making it: it stores the room it
+;; leaves first, and may suspend after.
+(test-group "emit - a method's call"
+  (define (unit-source ast)
+    (car (generate-unit (lowered-ir (lower-lambda ast)) '(js-invoke) '() "f" '(js-invoke))))
+  (define (count-of source text)
+    (let loop ((from 0) (n 0))
+      (let ((at (string-contains source text from)))
+        (if at (loop (+ at 1) (+ n 1)) n))))
+  ;; (lambda (o) (o.m 1) 2)
+  (define call
+    (unit-source '(lambda (o) #f #f (seq ((app (var js-invoke) ((var o) (lit "m") (lit 1))) (lit 2))))))
+  (test "the method is read at the call, and called by the helper of its count of arguments" #t
+        (and (string-contains call "$invoke1(o, o.m, 1)") #t))
+  (test "the procedure takes its frame from the room it is entered with" #t
+        (and (string-contains call "const $d = $stack.room - ") #t))
+  (test "and stores the room it leaves before the call, in both forms" 2
+        (count-of call "$stack.room = $d;"))
+  (test "a place the fast form suspends at" #t
+        (and (string-contains call "return $UNWIND; }") #t)))
+
 ;; Operands are evaluated left to right, the procedure first, as the
 ;; interpreter evaluates them: a global read or a boxed local's read written
 ;; into the call itself would happen after every operand to its right, and see

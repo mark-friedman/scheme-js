@@ -598,7 +598,9 @@
 ;; src/extras/primitives/interop.js), and a method or constructor is called by
 ;; the runtime's fixed-arity helpers, which convert its arguments and result
 ;; as `js-invoke` and `js-new` do and keep compiled frames from moving while it
-;; runs (`invoke0` and the rest in src/compiler/runtime.js). Anything else --
+;; runs (`invoke0` and the rest in src/compiler/runtime.js); a method that is a
+;; compiled procedure they call as compiled code calls one, so a method's call
+;; is a call site (`call-site-expansion?`). Anything else --
 ;; no object, no function, a name computed as the code runs -- is the
 ;; primitive's, which signals its errors.
 
@@ -1145,6 +1147,20 @@
                (let ((applies? (cddddr entry)))
                  (or (null? applies?) ((car applies?) args)))))
         inline-expansions))
+
+;; /**
+;;  * Whether an expansion is a call site of the procedure making it: a place
+;;  * it may suspend, which stores the room it leaves for what it calls first,
+;;  * as a call does (`emit-guarded-inline!` in emit.scm). A method's call is
+;;  * one: a method that is a compiled procedure -- a `define-class` method the
+;;  * tier compiled -- is called as compiled code calls one (`invoke0` and the
+;;  * rest in src/compiler/runtime.js), and may capture a continuation or move
+;;  * its frames to the heap.
+;;  * @param {list} entry - An entry of `inline-expansions`.
+;;  * @returns {boolean}
+;;  */
+(define (call-site-expansion? entry)
+  (eq? (car entry) 'js-invoke))
 
 ;; /**
 ;;  * The names that have an expansion at any arity, for the JavaScript side

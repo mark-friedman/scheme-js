@@ -199,7 +199,10 @@ export function callBinding(fn, args) {
 // compiled frames may not move to the heap while it runs, since a compiled
 // procedure it calls back would find no interpreter beneath it to finish the
 // move. A Scheme procedure stored as a method -- a `define-class` method --
-// is Scheme calling Scheme, and gets its arguments as they are.
+// is Scheme calling Scheme, and gets its arguments as they are; one compiled
+// is called as compiled code calls a compiled procedure (`settleMethod`), so
+// that each call is a call site of the caller's, which may suspend there
+// (`emit-guarded-inline!` in src/compiler/emit.scm).
 
 /**
  * An argument for a JavaScript function, converted (`schemeToJsDeep`), with
@@ -228,13 +231,204 @@ function schemeMethod(object, method, args) {
 }
 
 /**
+ * The entry compiled code calls a method by directly, if the method is a
+ * procedure compiled code is: the raw entry of one facing JavaScript -- a
+ * `define-class` method the tier compiled -- or the fast form alone of one
+ * compiled code made nested in another -- a method of a class defined in
+ * compiled code, as a program built ahead of time defines its classes. Each
+ * takes Scheme values.
+ * @param {*} method - What the method's property holds.
+ * @returns {Function|undefined} The entry, or undefined for anything else.
+ */
+function compiledEntry(method) {
+  if (typeof method !== 'function') return undefined;
+  if (method.$compiled === true) return method[SCHEME_RAW_CALL];
+  return method[SCHEME_PRIMITIVE] instanceof CompiledLambda ? method : undefined;
+}
+
+/**
+ * The room the helpers calling a method compiled code is take (`invoke0`
+ * and `schemeInvoke0`, and the rest), in slots: their frames lie between the
+ * caller's and the method's on JavaScript's stack, and a recursion through
+ * methods makes them at every level, which the room has to count or it is
+ * spent only after the stack is.
+ * @type {number}
+ */
+const METHOD_CALL_ROOM = 24;
+
+/**
+ * What a method compiled code is (`$compiled`) answers, called from compiled
+ * code by its raw entry with the receiver set (each `invokeN`): its pending
+ * tail calls made, each with the room the helper left, as the caller's own
+ * call site would make them, so that what they read as `this` is the method's
+ * receiver too, as it is where the interpreter runs the method; and its value,
+ * or the signal of a capture or a move, which the caller joins. Called this
+ * way the method takes its frame from the room the caller left, and a
+ * recursion through methods moves its frames to the heap as one through
+ * procedures does; through the boundary JavaScript's calls of compiled code
+ * use, each call started with the whole room again, and such a recursion
+ * filled JavaScript's stack a few thousand calls deep.
+ * @param {*} result - What the raw entry returned.
+ * @param {number} room - The room the caller left (`stack`), less the
+ *   helper's own (`METHOD_CALL_ROOM`).
+ * @returns {*} The value, or `UNWIND`.
+ */
+function settleMethod(result, room) {
+  while (result instanceof TailCall) {
+    compiledStack.room = room;
+    result = invoke(result.func, result.args);
+  }
+  return result;
+}
+
+/**
+ * Calls a method that takes Scheme values, with no arguments: a compiled
+ * procedure by its entry (`compiledEntry`), with the receiver set and its
+ * frame taken from the caller's room (`settleMethod`); anything else as
+ * `js-invoke` calls it (`schemeMethod`). Apart from its `invoke`: written
+ * inside it, it made each call of a JavaScript method of two arguments 1.4
+ * ns slower, 10.6 to 12.1 (`run_codegen.js`'s `interop` group).
+ * @param {*} object - The receiver.
+ * @param {*} method - What its property holds.
+ * @returns {*} The method's value, or `UNWIND`.
+ */
+function schemeInvoke0(object, method) {
+  const entry = compiledEntry(method);
+  if (entry === undefined) return schemeMethod(object, method, []);
+  const receiver = methodReceiver.v, room = compiledStack.room - METHOD_CALL_ROOM;
+  methodReceiver.v = object;
+  compiledStack.room = room;
+  try {
+    return settleMethod(entry(), room);
+  } finally {
+    methodReceiver.v = receiver;
+  }
+}
+
+/**
+ * Calls a method that takes Scheme values, with one argument, as
+ * `schemeInvoke0` calls one with none.
+ * @param {*} object - The receiver.
+ * @param {*} method - What its property holds.
+ * @param {*} a - The argument, a Scheme value.
+ * @returns {*} The method's value, or `UNWIND`.
+ */
+function schemeInvoke1(object, method, a) {
+  const entry = compiledEntry(method);
+  if (entry === undefined) return schemeMethod(object, method, [a]);
+  const receiver = methodReceiver.v, room = compiledStack.room - METHOD_CALL_ROOM;
+  methodReceiver.v = object;
+  compiledStack.room = room;
+  try {
+    return settleMethod(entry(a), room);
+  } finally {
+    methodReceiver.v = receiver;
+  }
+}
+
+/**
+ * Calls a method that takes Scheme values, with two arguments, as
+ * `schemeInvoke0` calls one with none.
+ * @param {*} object - The receiver.
+ * @param {*} method - What its property holds.
+ * @param {*} a - The first argument, a Scheme value.
+ * @param {*} b - The second.
+ * @returns {*} The method's value, or `UNWIND`.
+ */
+function schemeInvoke2(object, method, a, b) {
+  const entry = compiledEntry(method);
+  if (entry === undefined) return schemeMethod(object, method, [a, b]);
+  const receiver = methodReceiver.v, room = compiledStack.room - METHOD_CALL_ROOM;
+  methodReceiver.v = object;
+  compiledStack.room = room;
+  try {
+    return settleMethod(entry(a, b), room);
+  } finally {
+    methodReceiver.v = receiver;
+  }
+}
+
+/**
+ * Calls a method that takes Scheme values, with three arguments, as
+ * `schemeInvoke0` calls one with none.
+ * @param {*} object - The receiver.
+ * @param {*} method - What its property holds.
+ * @param {*} a - The first argument, a Scheme value.
+ * @param {*} b - The second.
+ * @param {*} c - The third.
+ * @returns {*} The method's value, or `UNWIND`.
+ */
+function schemeInvoke3(object, method, a, b, c) {
+  const entry = compiledEntry(method);
+  if (entry === undefined) return schemeMethod(object, method, [a, b, c]);
+  const receiver = methodReceiver.v, room = compiledStack.room - METHOD_CALL_ROOM;
+  methodReceiver.v = object;
+  compiledStack.room = room;
+  try {
+    return settleMethod(entry(a, b, c), room);
+  } finally {
+    methodReceiver.v = receiver;
+  }
+}
+
+/**
+ * Calls a method that takes Scheme values, with four arguments, as
+ * `schemeInvoke0` calls one with none.
+ * @param {*} object - The receiver.
+ * @param {*} method - What its property holds.
+ * @param {*} a - The first argument, a Scheme value.
+ * @param {*} b - The second.
+ * @param {*} c - The third.
+ * @param {*} d - The fourth.
+ * @returns {*} The method's value, or `UNWIND`.
+ */
+function schemeInvoke4(object, method, a, b, c, d) {
+  const entry = compiledEntry(method);
+  if (entry === undefined) return schemeMethod(object, method, [a, b, c, d]);
+  const receiver = methodReceiver.v, room = compiledStack.room - METHOD_CALL_ROOM;
+  methodReceiver.v = object;
+  compiledStack.room = room;
+  try {
+    return settleMethod(entry(a, b, c, d), room);
+  } finally {
+    methodReceiver.v = receiver;
+  }
+}
+
+/**
+ * Calls a method that takes Scheme values, with five arguments, as
+ * `schemeInvoke0` calls one with none.
+ * @param {*} object - The receiver.
+ * @param {*} method - What its property holds.
+ * @param {*} a - The first argument, a Scheme value.
+ * @param {*} b - The second.
+ * @param {*} c - The third.
+ * @param {*} d - The fourth.
+ * @param {*} e - The fifth.
+ * @returns {*} The method's value, or `UNWIND`.
+ */
+function schemeInvoke5(object, method, a, b, c, d, e) {
+  const entry = compiledEntry(method);
+  if (entry === undefined) return schemeMethod(object, method, [a, b, c, d, e]);
+  const receiver = methodReceiver.v, room = compiledStack.room - METHOD_CALL_ROOM;
+  methodReceiver.v = object;
+  compiledStack.room = room;
+  try {
+    return settleMethod(entry(a, b, c, d, e), room);
+  } finally {
+    methodReceiver.v = receiver;
+  }
+}
+
+/**
  * Calls a method of no arguments.
  * @param {*} object - The receiver.
  * @param {*} method - Its method, read by the caller.
- * @returns {*} The method's value, as a Scheme value.
+ * @returns {*} The method's value, as a Scheme value, or `UNWIND` from a
+ *   compiled method.
  */
 export function invoke0(object, method) {
-  if (typeof method !== 'function' || takesSchemeValues(method)) return schemeMethod(object, method, []);
+  if (typeof method !== 'function' || takesSchemeValues(method)) return schemeInvoke0(object, method);
   const flush = suspendFlush();
   try {
     return jsToScheme(method.call(object));
@@ -248,10 +442,11 @@ export function invoke0(object, method) {
  * @param {*} object - The receiver.
  * @param {*} method - Its method, read by the caller.
  * @param {*} a - The argument, a Scheme value.
- * @returns {*} The method's value, as a Scheme value.
+ * @returns {*} The method's value, as a Scheme value, or `UNWIND` from a
+ *   compiled method.
  */
 export function invoke1(object, method, a) {
-  if (typeof method !== 'function' || takesSchemeValues(method)) return schemeMethod(object, method, [a]);
+  if (typeof method !== 'function' || takesSchemeValues(method)) return schemeInvoke1(object, method, a);
   const flush = suspendFlush();
   try {
     return jsToScheme(method.call(object, jsArgument(a)));
@@ -266,10 +461,11 @@ export function invoke1(object, method, a) {
  * @param {*} method - Its method, read by the caller.
  * @param {*} a - The first argument, a Scheme value.
  * @param {*} b - The second.
- * @returns {*} The method's value, as a Scheme value.
+ * @returns {*} The method's value, as a Scheme value, or `UNWIND` from a
+ *   compiled method.
  */
 export function invoke2(object, method, a, b) {
-  if (typeof method !== 'function' || takesSchemeValues(method)) return schemeMethod(object, method, [a, b]);
+  if (typeof method !== 'function' || takesSchemeValues(method)) return schemeInvoke2(object, method, a, b);
   const flush = suspendFlush();
   try {
     return jsToScheme(method.call(object, jsArgument(a), jsArgument(b)));
@@ -285,10 +481,11 @@ export function invoke2(object, method, a, b) {
  * @param {*} a - The first argument, a Scheme value.
  * @param {*} b - The second.
  * @param {*} c - The third.
- * @returns {*} The method's value, as a Scheme value.
+ * @returns {*} The method's value, as a Scheme value, or `UNWIND` from a
+ *   compiled method.
  */
 export function invoke3(object, method, a, b, c) {
-  if (typeof method !== 'function' || takesSchemeValues(method)) return schemeMethod(object, method, [a, b, c]);
+  if (typeof method !== 'function' || takesSchemeValues(method)) return schemeInvoke3(object, method, a, b, c);
   const flush = suspendFlush();
   try {
     return jsToScheme(method.call(object, jsArgument(a), jsArgument(b), jsArgument(c)));
@@ -305,10 +502,11 @@ export function invoke3(object, method, a, b, c) {
  * @param {*} b - The second.
  * @param {*} c - The third.
  * @param {*} d - The fourth.
- * @returns {*} The method's value, as a Scheme value.
+ * @returns {*} The method's value, as a Scheme value, or `UNWIND` from a
+ *   compiled method.
  */
 export function invoke4(object, method, a, b, c, d) {
-  if (typeof method !== 'function' || takesSchemeValues(method)) return schemeMethod(object, method, [a, b, c, d]);
+  if (typeof method !== 'function' || takesSchemeValues(method)) return schemeInvoke4(object, method, a, b, c, d);
   const flush = suspendFlush();
   try {
     return jsToScheme(method.call(object, jsArgument(a), jsArgument(b), jsArgument(c), jsArgument(d)));
@@ -326,10 +524,11 @@ export function invoke4(object, method, a, b, c, d) {
  * @param {*} c - The third.
  * @param {*} d - The fourth.
  * @param {*} e - The fifth.
- * @returns {*} The method's value, as a Scheme value.
+ * @returns {*} The method's value, as a Scheme value, or `UNWIND` from a
+ *   compiled method.
  */
 export function invoke5(object, method, a, b, c, d, e) {
-  if (typeof method !== 'function' || takesSchemeValues(method)) return schemeMethod(object, method, [a, b, c, d, e]);
+  if (typeof method !== 'function' || takesSchemeValues(method)) return schemeInvoke5(object, method, a, b, c, d, e);
   const flush = suspendFlush();
   try {
     return jsToScheme(method.call(object, jsArgument(a), jsArgument(b), jsArgument(c), jsArgument(d), jsArgument(e)));
@@ -873,15 +1072,52 @@ export const stack = compiledStack;
  * stack, from a procedure entered too deep to run. Every compiled frame
  * beneath it saves itself on seeing the unwind sentinel, as it would for a
  * continuation capture, and the interpreter then calls the procedure again
- * with the JavaScript stack empty.
+ * with the JavaScript stack empty -- with the receiver it was entered with,
+ * where there was one (`withReceiver`).
  *
  * @param {Function} procedure - The procedure that was entered.
  * @param {Array<*>} args - Its arguments.
  * @returns {symbol} `UNWIND`, always.
  */
 export function flush(procedure, args) {
-  beginFlush(procedure, args);
+  const receiver = methodReceiver.v;
+  beginFlush(receiver === undefined ? procedure : withReceiver(procedure, receiver), args);
   return UNWIND;
+}
+
+/**
+ * A procedure entered too deep to run, to be called again where its frames
+ * moved to the heap end (`flush`), with the receiver it was entered with: a
+ * method compiled code called (`invoke0` and the rest) is moved as it is
+ * entered, before it reads `this`, and called again by the run or driver that
+ * finishes the move, whose own receiver is another's -- in a recursion through
+ * methods, the outermost method's object. Like `invoke0` and the rest, it
+ * holds the receiver for the call and its pending tail calls, and sets it back
+ * however the call ends.
+ * @param {Function} procedure - The compiled procedure entered.
+ * @param {*} receiver - The receiver it was entered with.
+ * @returns {Function} A function making the call, called as a compiled
+ *   procedure is.
+ */
+function withReceiver(procedure, receiver) {
+  // A procedure compiled code made nested in another is its fast form alone.
+  const raw = procedure[SCHEME_RAW_CALL] ?? procedure;
+  const call = function (...args) {
+    const outer = methodReceiver.v, room = compiledStack.room;
+    methodReceiver.v = receiver;
+    try {
+      return settleMethod(raw(...args), room);
+    } finally {
+      methodReceiver.v = outer;
+    }
+  };
+  // Called as compiled code is, by its raw entry, which takes Scheme values,
+  // in a segment whose frames may move to the heap.
+  call[SCHEME_PRIMITIVE] = true;
+  call[SCHEME_RAW_CALL] = call;
+  call.$compiled = true;
+  call.schemeName = procedure.schemeName;
+  return call;
 }
 
 
@@ -1203,8 +1439,5 @@ export function thisOf(receiver) {
   return receiver;
 }
 
-// Called by generated code as primitives are, through their raw entries.
-for (const fn of [thisAt, thisOf]) {
-  fn[SCHEME_PRIMITIVE] = true;
-  fn[SCHEME_RAW_CALL] = fn;
-}
+// Generated code calls both as JavaScript calls a function, never through a
+// call's protocol (`plain-runtime-globals` in src/compiler/emit.scm).

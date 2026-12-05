@@ -128,31 +128,123 @@
   (test "a subclass's constructor passing on to its parent's" 3 (counter-n (Doubling 3)))
   (test "a super call from a compiled method" 6 ((Doubling 3).get)))
 
-;; A method that calls itself on `this`: each call is a call through
-;; JavaScript's property, which the JavaScript stack holds, so a recursion deep
-;; enough fills the stack, and the error is caught as any other is. What
-;; follows it then has to find each run of the interpreter, and each call of
-;; compiled code, counted out as it ended, however near the stack's end it was
+;; A method's call sets the receiver a lambda reading `this` finds as it is
+;; entered, and sets it back however the call ends: returning, raising, or
+;; left by a continuation.
+(define-class <Tagged> Tagged tagged?
+  (fields (tag tagged-tag))
+  (constructor (tag) (set! this.tag tag))
+  (methods
+    (fail () (raise 'failed))
+    (escape (k) (k 'escaped))
+    (after-raise (other)
+      (guard (e (#t #f)) (other.fail))
+      ((lambda () this.tag)))
+    (after-escape (other)
+      (call/cc (lambda (k) (other.escape k)))
+      ((lambda () this.tag)))))
+
+(define tagged-a (Tagged 'a))
+(define tagged-b (Tagged 'b))
+(warm-method (lambda () (tagged-a.after-raise tagged-b)))
+(warm-method (lambda () (tagged-a.after-escape tagged-b)))
+
+(test-group "the receiver set back as a method's call ends"
+  (test "after a method raised" 'a (tagged-a.after-raise tagged-b))
+  (test "after a continuation left one" 'a (tagged-a.after-escape tagged-b)))
+
+;; A method that calls itself on `this`. Compiled, a compiled method's call
+;; of a compiled method is a call of compiled code (`invoke0` and the rest in
+;; src/compiler/runtime.js), which moves its frames to the heap as a recursion
+;; through procedures does, so it goes deeper than JavaScript's stack.
+;; Interpreted, each call is a run of the interpreter of its own, on
+;; JavaScript's stack, which fills below 1,000 levels; there the recursions
+;; go 100 deep, which checks their answers, and fill no stack, so that both
+;; runs print the same (`benchmarks/run_tier.js` compares them). Through a
+;; JavaScript function that calls back,
+;; each level a call of Scheme from JavaScript, a recursion fills the stack in
+;; either, and the error is caught as any other is. What follows it then has
+;; to find each run of the interpreter, and each call of compiled code,
+;; counted out as it ended, however near the stack's end it was
 ;; (`Interpreter.run` and `Interpreter.callCompiledEntry`): a continuation that
 ;; escapes, as `guard` takes one, is taken by the run it belongs to.
+(define call-back (js-eval "(f) => f()"))
+
 (define-class <Descent> Descent descent?
   (fields)
   (methods
     (down (k) (if (= k 0) 0 (+ 1 (this.down (- k 1)))))
+    (down-through-javascript (k)
+      (if (= k 0) 0 (+ 1 (call-back (lambda () (this.down-through-javascript (- k 1)))))))
     (pair (a b) (cons a b))))
 
 (define descent (Descent))
+
+;; How deep the recursions through methods go.
+(define method-depth (if *tier-attached* 100000 100))
+
+;; /**
+;;  * The sum of the integers from 1 to n.
+;;  * @param {integer} n - The last.
+;;  * @returns {integer}
+;;  */
+(define (sum-to n) (quotient (* n (+ n 1)) 2))
+
+(define-class <Link> Link link?
+  (fields (value link-value) (next link-next))
+  (constructor (value next)
+    (set! this.value value)
+    (set! this.next next))
+  (methods
+    (total () (if (null? this.next) this.value (+ this.value (this.next.total))))))
+
+;; Links holding 1 to n, the first holding 1.
+(define (chain-of n)
+  (do ((i n (- i 1)) (rest '() (Link i rest))) ((= i 0) rest)))
+;; A class defined in a procedure: compiled, its methods are procedures the
+;; procedure's compiled code makes nested in it.
+(define (local-chain-total n)
+  (define-class <LocalLink> LocalLink local-link?
+    (fields (value local-link-value) (next local-link-next))
+    (constructor (value next)
+      (set! this.value value)
+      (set! this.next next))
+    (methods
+      (total () (if (null? this.next) this.value (+ this.value (this.next.total))))))
+  (let ((links (do ((i n (- i 1)) (rest '() (LocalLink i rest))) ((= i 0) rest))))
+    (links.total)))
+(local-chain-total 3)
+(local-chain-total 3)
+
+(define short-chain (chain-of 3))
+(warm-method (lambda () (short-chain.total)))
+(define chain (chain-of method-depth))
 (warm-method (lambda () (descent.down 3)))
+(warm-method (lambda () (descent.down-through-javascript 3)))
 (warm-method (lambda () (descent.pair 1 2)))
 
+(test-group "a recursion through methods"
+  (test "100,000 deep compiled, its frames moved to the heap; 100 interpreted"
+        method-depth
+        (descent.down method-depth))
+  ;; Each call's receiver is another object. A method moved to the heap as it
+  ;; is entered, before it reads `this`, is called again where the move ends,
+  ;; and has to be called with its own receiver there, not the outermost's.
+  (test "through as many objects, each call with its own receiver"
+        (sum-to method-depth)
+        (chain.total))
+  (test "and through the methods of a class defined in a compiled procedure, procedures nested in it"
+        (sum-to method-depth)
+        (local-chain-total method-depth)))
+
 (test-group "after the JavaScript stack has filled"
-  (test "a recursion through methods answers, or is an error caught"
-        #t
-        (and (memv (guard (e (#t 'overflowed)) (descent.down 10000)) '(10000 overflowed)) #t))
-  (test "and again, deeper"
-        #t
-        (and (memv (guard (e (#t 'overflowed)) (descent.down 100000)) '(100000 overflowed)) #t))
+  (test "a recursion through a JavaScript function that calls back, an error caught"
+        'overflowed
+        (guard (e (#t 'overflowed)) (descent.down-through-javascript 100000)))
+  (test "and again" 'overflowed
+        (guard (e (#t 'overflowed)) (descent.down-through-javascript 100000)))
   (test "a guard still catches what is raised" 'caught (guard (e (#t 'caught)) (raise 'again)))
   (test "and what a compiled method raises" 'caught (guard (e (#t 'caught)) (descent.pair 1)))
   (test "a continuation still escapes" 'escaped (call/cc (lambda (k) (k 'escaped))))
-  (test "a method still answers" 3 (descent.down 3)))
+  (test "a method still answers" 3 (descent.down 3))
+  (test "and one through JavaScript" 3 (descent.down-through-javascript 3)))

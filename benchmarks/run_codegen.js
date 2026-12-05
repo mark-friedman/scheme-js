@@ -249,6 +249,40 @@ const GROUPS = [
     ]
   },
   {
+    name: 'local records',
+    about: 'a record type made inside a procedure, as gcbench makes its own: its constructor, accessor, modifier and predicate are the procedure\'s locals, called by the procedures it makes (P3.3), beside a record type made at the top level',
+    definitions: `
+      (define (one x) 1)
+      (define made #f)
+      (define (local-record-procedures)
+        (define-record-type cell (make-cell a b) cell? (a cell-a set-cell-a!) (b cell-b))
+        (vector (lambda (x) (set! made (make-cell x x)) 1)
+                (lambda (c) (if (eq? (cell-a c) 'a) 0 1))
+                (lambda (c) (set-cell-a! c 'b) 1)
+                (lambda (c) (if (cell? c) 1 0))
+                (make-cell 'b 2)))
+      (define local (local-record-procedures))
+      (define local-make (vector-ref local 0))
+      (define local-read (vector-ref local 1))
+      (define local-write (vector-ref local 2))
+      (define local-test (vector-ref local 3))
+      (define a-cell (vector-ref local 4))
+      (define-record-type top-cell (make-top-cell a b) top-cell? (a top-cell-a set-top-cell-a!) (b top-cell-b))
+      (define (top-make x) (set! made (make-top-cell x x)) 1)
+      (define (top-read c) (if (eq? (top-cell-a c) 'a) 0 1))
+      (define a-top-cell (make-top-cell 'b 2))
+      (define key-a 'a)`,
+    workloads: [
+      ['a local constructor: two fields', '(local-make key-a)'],
+      ['a local accessor', '(local-read a-cell)'],
+      ['a local modifier', '(local-write a-cell)'],
+      ['a local predicate', '(local-test a-cell)'],
+      ['a local predicate, of what is not its record', '(local-test key-a)'],
+      ['a top-level constructor, for comparison', '(top-make key-a)'],
+      ['a top-level accessor, for comparison', '(top-read a-top-cell)']
+    ]
+  },
+  {
     name: 'nested loops',
     about: 'a loop inside a loop, the inner one going round the outer one again, beside one loop (task 110)',
     definitions: `

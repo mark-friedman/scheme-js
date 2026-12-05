@@ -5011,3 +5011,33 @@ only if no run nested in it has (`firstReport`); the suite's log went from 4,401
 *Consequence:* what a boundary between JavaScript and compiled code does with an exception has to
 tell the control signals that only pass through it -- a driver's jump -- from errors, as the drivers
 themselves do.
+
+**R198. A procedure whose frames move to the heap as it is entered was thought to need only itself
+and its arguments to be called again where the move ends (`flush`, `beginFlush`); a compiled method
+also needs its receiver, and called again without it read another's.**
+
+Compiled code now calls a compiled `define-class` method directly, the receiver set as dynamic state
+around the call (`R.invoke0` and the rest), so that a recursion through methods takes its frames
+from the caller's room and moves them to the heap as one through procedures does (`P3.3`, after
+R196). A method entered with no room left moves before it has read `this`, and the run or driver
+that finishes the move calls it again from an empty stack -- where the receiver was the run's own,
+the outermost method's. A recursion through 100,000 linked objects, each `(this.next.total)`, then
+called the first object's method at every level after the first move, and recursed until the heap
+was spent. `flush` now records a procedure entered with a receiver as one that sets it back as it is
+called (`withReceiver` in src/compiler/runtime.js); the recursion answers 5000050000
+(`tests/tiers/class_method_tests.scm`).
+
+*Consequence:* what a call made again after a move needs is everything the call was made with that
+the callee reads, the dynamic state it is entered with included, not just what is passed.
+
+**R199. A branch a helper's common path never takes was thought to cost that path nothing.**
+
+`R.invoke2` calls a JavaScript method compiled code names, `(o.m a b)`. With compiled methods called
+directly (`P3.3`), its test for a method that takes Scheme values gained the dozen lines that call a
+compiled one, and the call of a plain JavaScript method of two arguments went from 10.6 to 12.1 ns
+(`run_codegen.js`'s `interop` group, two runs each, every run of the change at 12.1), though no
+JavaScript method takes that branch. Moved to a function of its own (`schemeInvoke2`), the call took
+11.0. The method calls themselves were unchanged by the move (a method reading a field 10.9 ns
+either way).
+
+*Consequence:* a helper on a hot path keeps its rare case out of its own body, as a call.

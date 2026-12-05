@@ -2936,7 +2936,9 @@
 ;; src/extras/primitives/interop.js), and a method or constructor is called by
 ;; the runtime's fixed-arity helpers, which convert its arguments and result
 ;; as `js-invoke` and `js-new` do and keep compiled frames from moving while it
-;; runs (`invoke0` and the rest in src/compiler/runtime.js). Anything else --
+;; runs (`invoke0` and the rest in src/compiler/runtime.js); a method that is a
+;; compiled procedure they call as compiled code calls one, so a method's call
+;; is a call site (`call-site-expansion?`). Anything else --
 ;; no object, no function, a name computed as the code runs -- is the
 ;; primitive's, which signals its errors.
 
@@ -3483,6 +3485,20 @@
                (let ((applies? (cddddr entry)))
                  (or (null? applies?) ((car applies?) args)))))
         inline-expansions))
+
+;; /**
+;;  * Whether an expansion is a call site of the procedure making it: a place
+;;  * it may suspend, which stores the room it leaves for what it calls first,
+;;  * as a call does (`emit-guarded-inline!` in emit.scm). A method's call is
+;;  * one: a method that is a compiled procedure -- a `define-class` method the
+;;  * tier compiled -- is called as compiled code calls one (`invoke0` and the
+;;  * rest in src/compiler/runtime.js), and may capture a continuation or move
+;;  * its frames to the heap.
+;;  * @param {list} entry - An entry of `inline-expansions`.
+;;  * @returns {boolean}
+;;  */
+(define (call-site-expansion? entry)
+  (eq? (car entry) 'js-invoke))
 
 ;; /**
 ;;  * The names that have an expansion at any arity, for the JavaScript side
@@ -6191,9 +6207,41 @@
                     (js result))))
             (else #f))
       (emit-rest-view! form node)
+      (emit-plain-runtime-call! form node)
       (emit-guarded-inline! form node)
       (emit-folded-arithmetic! form node)
       (emit-record-access! form node)))
+
+;; /**
+;;  * The procedures of the runtime's the lowering calls that are called as
+;;  * JavaScript calls a function (`runtime-globals`): each returns a value,
+;;  * and never calls Scheme, captures or returns a pending tail call, so a
+;;  * call of one needs nothing a call of a procedure does (`emit-call!`) -- no
+;;  * test of the callee, no room stored, no place to suspend. They read the
+;;  * receiver: a lambda that reads `this` calls one as it is entered, and the
+;;  * other at each read (`receiver-binding`, `receiver-read` in ir.scm), so
+;;  * each read of a field of a `define-class` method's object made both
+;;  * through the whole protocol of a call.
+;;  */
+(define plain-runtime-globals '(%this-at %this-of))
+
+;; /**
+;;  * A call of one of `plain-runtime-globals`, as a JavaScript call, or #f
+;;  * for any other call (`emit-inline!`).
+;;  * @param {form} form - The emission.
+;;  * @param {list} node - A `call` IR node.
+;;  * @returns {list|boolean} The expression holding the value, or #f.
+;;  */
+(define (emit-plain-runtime-call! form node)
+  (let ((fn (cadr node)))
+    (and (eq? (car fn) 'global)
+         (memq (cadr fn) plain-runtime-globals)
+         (let ((operands (emit-operands! form (caddr node)))
+               (result (temp! form)))
+           (emit! form (list 'assign (js result)
+                             (js (global-read (form-unit form) (cadr fn))
+                                 "(" (join-exprs operands ", ") ")")))
+           (js result)))))
 
 ;; /**
 ;;  * An inline expansion of a call to a primitive whose binding is guarded, or
@@ -6225,12 +6273,23 @@
                             (binding binding)
                             (shape shape)
                             (else #f)))
-                (result (temp! form)))
+                (result (temp! form))
+                (site? (call-site-expansion? entry)))
+           ;; A call site stores the room it leaves, as a call does
+           ;; (`emit-call!`), and is a place to suspend: what the binding is
+           ;; called with otherwise answers with a value, settled.
+           (when site?
+             (set-form-depth! form 'call)
+             (emit! form (list 'text (string-append (runtime form '$stack) ".room = $d;"))))
            (emit! form (list 'assign (js result)
                              (if test
                                  (js test " ? (" fast ") : R.callBinding(" read ", ["
                                      (join-exprs operands ", ") "])")
                                  (js "(" fast ")"))))
+           (when site?
+             (if (twin? form)
+                 (resume-after! form node result)
+                 (emit! form (suspension form node (js result) result))))
            (js result)))))
 
 ;; /**

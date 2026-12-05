@@ -108,8 +108,10 @@ export async function runDeepRecursionTests(logger) {
   // moves its frames. JavaScript calling a compiled procedure as a plain
   // function goes through the procedure's JavaScript-facing entry, which runs
   // it on an interpreter that receives the unwind, so there it may; and so
-  // does `js-invoke` calling one as a method, on the same boundary
-  // (`callSchemeMethod` and `Interpreter.callCompiledEntry`).
+  // does `js-invoke` calling one as a method: from the interpreter on the same
+  // boundary (`callSchemeMethod` and `Interpreter.callCompiledEntry`), from
+  // compiled code as compiled code calls a compiled procedure, its frame
+  // beneath the method's (`invoke0` in src/compiler/runtime.js).
   const { env } = compiled;
   // A primitive, so that compiled code calls it directly and it sees what the
   // compiled frame sees: a JavaScript function is called as the interpreter
@@ -129,7 +131,7 @@ export async function runDeepRecursionTests(logger) {
     run(compiled, '(depth-here)'), '"may"');
   assert(logger, 'called back by JavaScript the interpreter called, it may, since its plain call runs it on an interpreter',
     run(compiled, '(call-back depth-here)'), '"may"');
-  assert(logger, 'nor as a method js-invoke calls from compiled code, which calls it on that boundary too',
+  assert(logger, 'nor as a method js-invoke calls from compiled code, which calls it as compiled code calls one',
     run(compiled, '(depth-in-method)'), '"may"');
   env.define('js-holder', { run: (f) => f() });
   compile('(define (depth-in-js-method) (js-invoke js-holder "run" depth-here))', env);
