@@ -188,6 +188,7 @@ export const tieredSchemeTestFiles = [
     'tests/tiers/phase2_text_ports_tests.scm',
     'tests/tiers/case_switch_tests.scm',
     'tests/tiers/interop_inline_tests.scm',
+    'tests/tiers/callback_arity_tests.scm'
 ];
 
 // Scheme tests of the compiler's own Scheme, run in the environment the

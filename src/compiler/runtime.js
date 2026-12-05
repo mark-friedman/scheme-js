@@ -1063,7 +1063,7 @@ export function listFrom(items) {
  */
 export function markProcedure(code, name, env, rest = false) {
   code[SCHEME_PRIMITIVE] = true;
-  const procedure = createCompiledProcedure(code, env);
+  const procedure = createCompiledProcedure(code, env, rest);
   procedure.$compiled = true;
   procedure.$rest = rest;
   procedure.schemeName = name;

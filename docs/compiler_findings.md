@@ -4924,3 +4924,26 @@ and the tier's counters showed the methods compiled; only a profile shows the ru
 *Consequence:* a compiled closure's method calls are the next thing `dom-scene` measures (`P3.3`):
 `callSchemeMethod` has to take a closure run compiled for the compiled procedure it is, as it already
 takes one `markProcedure` made.
+
+**R194. `event-loop` was not the measure of JavaScript calling Scheme procedures of 0-3 parameters
+that the plan took it for: the two arrays each such call made were a third of what the call cost,
+and `event-loop` spends almost none of its time on such calls.**
+
+Taking the arguments as parameters of the wrapper's own (`P3.2`, `createCompiledProcedure` and
+`createClosure` in `src/core/interpreter/values.js`) made a compiled procedure called from
+JavaScript 1.47-1.84x faster a call (`run_codegen.js --only callbacks`, three arguments 70.7 ->
+38.5 ns), and `event-loop` 1.02x. Its handlers are not what the plan's description of it says:
+`on-move`, called most, is a `case-lambda` whose second clause has a rest parameter, so it is a
+procedure with a rest parameter, which still takes its arguments as an array, and `on-score` spends
+its time in `parameterize` and `guard`. What is left of a compiled call from JavaScript is
+`Interpreter.callCompiledEntry`'s own bookkeeping (17% of the samples of the `callbacks` group), not
+the arguments.
+
+Also: the five wrappers share `callCompiledEntry`, and a procedure with a rest parameter called
+after the fixed ones in the same process is 0.90x (`64.9 -> 72.1 ns`), though alone it is
+unchanged (`607 -> 605 ns` ten calls). Neither an unfrozen empty array nor a packed array on the rest
+path changed it.
+
+*Consequence:* the next cost of a callback is `callCompiledEntry` -- its `try`/`catch`/`finally`,
+the receiver, depth and innermost-run saves, `interpreterOf`'s walk to the root and `WeakMap` lookup
+-- and a measure of callbacks has to say which kind of procedure it calls.

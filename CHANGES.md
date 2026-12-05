@@ -18763,3 +18763,51 @@ Language balance (`npm run audit:languages -- HEAD`): Scheme +204/-1; JavaScript
 +1/-1, `storable` exported for `runtime.js`).
 
 ---
+
+# P3.2: Fixed-arity JavaScript-facing wrappers for procedures of 0-3 parameters (2026-12-05)
+
+JavaScript calling a Scheme procedure -- a handler, a `map` callback, a comparator -- called a
+function that took its arguments as a rest parameter, fitted them to the procedure's parameters
+(`fitToParameters`) and converted them with `map`: two arrays a call, three when the counts
+differed, and for a closure the tier had compiled, a second rest array as the closure's wrapper
+passed them on to its compiled procedure.
+
+- **Built** (`src/core/interpreter/values.js`):
+  - `createCompiledProcedure` takes whether the procedure has a rest parameter, and makes a
+    procedure of up to three parameters and no rest parameter a function of that many parameters:
+    JavaScript's own binding drops what is passed beyond them and leaves a missing one undefined,
+    and the arguments reach `callCompiledEntry` as one array literal of the converted values. A
+    procedure of no parameters passes one shared empty array. `markProcedure`
+    (`src/compiler/runtime.js`) and `facingFunction` pass the rest flag.
+  - `createClosure` does the same for an interpreted closure, so a closure the tier compiled passes
+    its parameters on with `call`, and one still interpreted builds its run in `interpretCall`.
+  - Both tiers make the same functions, so JavaScript reads the same `length` whichever runs a
+    procedure: 0-3 for a procedure of up to three parameters and no rest parameter, 0 for any other.
+    `docs/Interoperability.md` says so.
+  - Tests: `tests/tiers/callback_arity_tests.scm` (68 tests over both tiers: top-level procedures and
+    callbacks made nested, each given as many arguments as it takes, fewer and more, `map`'s index
+    reaching a second parameter, a rest parameter, the receiver, and `length`); written first, it
+    failed only its `length` tests before the change.
+- **Timed**:
+  - `run_codegen.js --only callbacks` (written ahead, in `a44cba9`), compiled, A-B-B-A against
+    `a44cba9`, ns a call: no arguments **47.5 -> 31.0** (1.53x), one 54.2 -> 37.0 (1.47x), two
+    **63.0 -> 37.7** (1.67x), three **70.7 -> 38.5** (1.84x), `Array.prototype.map` passing three to
+    one parameter 71.0 -> 47.7 (1.49x). Interpreted, unchanged within noise.
+  - A procedure with a rest parameter called after those in the same process: 64.9 -> 72.1 ns
+    (0.90x); alone, 60.9 -> 60.8 ns. Neither an unfrozen empty array nor a packed array on the rest
+    path changed it (R194).
+  - `host-js` A-B-B-A: `event-loop` 23.42 -> 23.03 ms (1.02x) -- its most-called handler is a
+    `case-lambda` with a rest clause (R194); `dom-scene` 66.9 -> 65.7 ms.
+  - `run_tier.js`, both copies: `page` **136.8/137.9 -> 133.5/134.5 ms** (1.025x), `tests` 17.64 ->
+    17.69 s (one file more), `corpus` 1,698 -> 1,718 ms, `canonical` 3,168 -> 3,143 ms.
+  - Serial `benchmark:task` against `a44cba9`: every class 0.987-1.008x; `browse`, `diviter` and
+    `divrec`, low at the round limit, re-timed twice at 1.00x, 0.95-1.04x and 0.97-0.98x.
+  - `benchmark:self-host`: 59.6 -> 60.0 ms.
+
+Node: **11,538 passed, 0 failed, 8 skipped**; browser (`web/tests.html` in headless Chrome):
+**10,951 passed, 0 failed, 43 skipped**.
+Language balance (`npm run audit:languages -- HEAD`): Scheme +0/-0; JavaScript +113/-23
+(`src/core/interpreter/values.js` +112/-22, how a procedure faces JavaScript -- the value
+representations; `src/compiler/runtime.js` +1/-1).
+
+---

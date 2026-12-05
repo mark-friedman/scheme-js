@@ -140,6 +140,31 @@ function fitToParameters(args, required, rest) {
 }
 
 /**
+ * The arguments of a call of a procedure of no parameters, shared by every
+ * such call, since nothing writes them.
+ * @type {Array<*>}
+ */
+const NO_ARGUMENTS = Object.freeze([]);
+
+/**
+ * A call JavaScript makes of an interpreted closure, run by the interpreter:
+ * its arguments, already fitted to its parameters, converted into Scheme, and
+ * the closure applied to them in a run of the interpreter with a sentinel
+ * frame beneath it, whose result is converted out. A closure of the libraries
+ * the process shares runs on the program's interpreter, if one is running
+ * (`callHost`).
+ * @param {Function} closure - The closure.
+ * @param {Interpreter} interpreter - The interpreter that made it.
+ * @param {Array<*>} args - The arguments, as JavaScript passed them.
+ * @param {*} thisArg - The receiver JavaScript called it on.
+ * @returns {*} Its result, as a JavaScript value.
+ */
+function interpretCall(closure, interpreter, args, thisArg) {
+    const ast = new TailAppNode(new LiteralNode(closure), args.map((val) => new LiteralNode(jsToScheme(val))));
+    return interpreter.callHost().runWithSentinel(ast, thisArg);
+}
+
+/**
  * Arguments fitted to a Scheme procedure's parameters, as a JavaScript
  * caller's are (`fitToParameters`), for a caller that passes them as
  * JavaScript does -- a class's constructor, passing its arguments on to its
@@ -181,22 +206,50 @@ export function createClosure(params, body, env, restParam, interpreter, name = 
     // which leaves a function's properties in V8's slow dictionary form: every
     // read of one -- the interpreter's of its parameters and body at each
     // call, compiled code's of its raw entry -- a hash lookup.
-    const closure = { [name]: function (...jsArgs) {
-        // Run compiled, it is its compiled procedure (`runCompiled`); the
-        // property is absent from a closure never compiled.
-        if (closure.compiled !== undefined) return closure.compiled.apply(this, jsArgs);
-        // Build the invocation AST: apply this closure to the given args
-        // Normalize args entering Scheme from JS
-        const argLiterals = fitToParameters(jsArgs, params.length, restParam !== null && restParam !== undefined)
-            .map(val => new LiteralNode(jsToScheme(val)));
-        const ast = new TailAppNode(new LiteralNode(closure), argLiterals);
-
-        // Run through the interpreter with a sentinel frame to capture result.
-        // Unpacking will respect the default interop policy (deep conversion by default).
-        // A closure of the libraries the process shares runs on the program's
-        // interpreter, if one is running (`callHost`).
-        return interpreter.callHost().runWithSentinel(ast, this);
-    } }[name];
+    //
+    // Run compiled, it is its compiled procedure (`runCompiled`); the
+    // property is absent from a closure never compiled. A closure of up to
+    // three parameters and no rest parameter takes them as its own, as a
+    // compiled procedure does (`createCompiledProcedure`), so that
+    // JavaScript's binding fits what it is given and no array of it is made.
+    const rest = restParam !== null && restParam !== undefined;
+    let closure;
+    switch (rest ? -1 : params.length) {
+        case 0:
+            closure = { [name]: function () {
+                const compiled = closure.compiled;
+                return compiled !== undefined ? compiled.call(this)
+                    : interpretCall(closure, interpreter, NO_ARGUMENTS, this);
+            } }[name];
+            break;
+        case 1:
+            closure = { [name]: function (a) {
+                const compiled = closure.compiled;
+                return compiled !== undefined ? compiled.call(this, a)
+                    : interpretCall(closure, interpreter, [a], this);
+            } }[name];
+            break;
+        case 2:
+            closure = { [name]: function (a, b) {
+                const compiled = closure.compiled;
+                return compiled !== undefined ? compiled.call(this, a, b)
+                    : interpretCall(closure, interpreter, [a, b], this);
+            } }[name];
+            break;
+        case 3:
+            closure = { [name]: function (a, b, c) {
+                const compiled = closure.compiled;
+                return compiled !== undefined ? compiled.call(this, a, b, c)
+                    : interpretCall(closure, interpreter, [a, b, c], this);
+            } }[name];
+            break;
+        default:
+            closure = { [name]: function (...jsArgs) {
+                const compiled = closure.compiled;
+                return compiled !== undefined ? compiled.apply(this, jsArgs)
+                    : interpretCall(closure, interpreter, fitToParameters(jsArgs, params.length, rest), this);
+            } }[name];
+    }
 
     // Entry point for callers that already hold Scheme values -- today, the
     // compiler tier. The wrapper above exists for JavaScript callers and so
@@ -387,15 +440,52 @@ export function interpreterOf(env) {
  * library system's seed's, runs on the program's interpreter, if one is running
  * (`Interpreter.callHost`).
  *
+ * A procedure of up to three parameters and no rest parameter takes them as
+ * parameters of its own, so that JavaScript's binding fits what it is given --
+ * those beyond them dropped, one given none undefined -- and no array of what
+ * JavaScript passed is made, nor one of them fitted, as taking them as a rest
+ * parameter makes both. JavaScript calls a handler, a `map` callback or a
+ * comparator so, often enough for the two arrays to be much of what a call
+ * costs (`callbacks` in benchmarks/run_codegen.js). One of more parameters, or
+ * a rest parameter, takes what it is given as an array and fits it.
+ *
  * @param {Function} raw - The compiled code.
  * @param {Environment} env - The environment the procedure closes over.
+ * @param {boolean} [rest=false] - Whether it has a rest parameter, which its
+ *   code's `length` does not count.
  * @returns {Function} The procedure.
  */
-export function createCompiledProcedure(raw, env) {
-    const procedure = function (...jsArgs) {
-        return interpreterOf(env).callHost().callCompiledEntry(raw,
-            fitToParameters(jsArgs, raw.length, procedure.$rest === true).map(jsToScheme), this);
-    };
+export function createCompiledProcedure(raw, env, rest = false) {
+    let procedure;
+    switch (rest ? -1 : raw.length) {
+        case 0:
+            procedure = function () {
+                return interpreterOf(env).callHost().callCompiledEntry(raw, NO_ARGUMENTS, this);
+            };
+            break;
+        case 1:
+            procedure = function (a) {
+                return interpreterOf(env).callHost().callCompiledEntry(raw, [jsToScheme(a)], this);
+            };
+            break;
+        case 2:
+            procedure = function (a, b) {
+                return interpreterOf(env).callHost().callCompiledEntry(raw,
+                    [jsToScheme(a), jsToScheme(b)], this);
+            };
+            break;
+        case 3:
+            procedure = function (a, b, c) {
+                return interpreterOf(env).callHost().callCompiledEntry(raw,
+                    [jsToScheme(a), jsToScheme(b), jsToScheme(c)], this);
+            };
+            break;
+        default:
+            procedure = function (...jsArgs) {
+                return interpreterOf(env).callHost().callCompiledEntry(raw,
+                    fitToParameters(jsArgs, raw.length, rest).map(jsToScheme), this);
+            };
+    }
     procedure[SCHEME_RAW_CALL] = raw;
     // For `callSchemeProcedure`, which runs it on the same interpreter.
     procedure.$environment = env;
@@ -482,7 +572,7 @@ export function isCompiledProcedure(x) {
 export function facingFunction(fn, lambda) {
     let facing = fn[FACING_FUNCTION];
     if (facing === undefined) {
-        facing = createCompiledProcedure(fn, lambda.env);
+        facing = createCompiledProcedure(fn, lambda.env, lambda.rest);
         facing.$compiled = true;
         facing.$rest = lambda.rest;
         facing.schemeName = lambda.name;

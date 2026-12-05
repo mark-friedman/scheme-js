@@ -141,6 +141,12 @@ not use.
 (js-invoke #(1 2 3) "map" (lambda (x) (* x 10)))   ; called with x, index and array
 ```
 
+A procedure of up to three parameters and no rest parameter is a JavaScript function of that many
+parameters, in either tier, so JavaScript's own binding does the fitting and the `length` it reads
+is that many: `(lambda (done) ...)` is a function of `length` 1, as some JavaScript checks before
+deciding how to call it. Any other procedure -- four parameters or more, or a rest parameter --
+takes what it is given as an array and fits it, and its `length` is 0.
+
 A class's constructor passes its arguments on to its parent's, as `super(...args)` does, so a
 parent's constructor body takes the same way the ones it has parameters for.
 
