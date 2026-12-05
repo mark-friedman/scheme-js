@@ -190,6 +190,7 @@ export const tieredSchemeTestFiles = [
     'tests/tiers/interop_inline_tests.scm',
     'tests/tiers/callback_arity_tests.scm',
     'tests/tiers/class_method_tests.scm',
+    'tests/tiers/class_super_tests.scm',
     'tests/tiers/async_lambda_tests.scm',
     'tests/tiers/apply_non_procedure_tests.scm',
     'tests/tiers/call_with_values_check_tests.scm',

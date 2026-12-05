@@ -253,12 +253,22 @@
 ;;  */
 (define-syntax define-class-method
   (syntax-rules ()
-    ;; With parent (ignored for now - super access via class-super-call primitive)
+    ;; The parent is not needed: a super call looks above the class itself.
     ((define-class-method type parent (name (param ...) body ...))
-     (class-method-set! type 'name (lambda (param ...) body ...)))
-    ;; Without parent
+     (define-class-method type (name (param ...) body ...)))
+    ;; The method is made where the keyword `%class-home` names its class:
+    ;; a super call in its body, `(super.m x)`, is resolved from the class
+    ;; whose method it is written in, as JavaScript's `super` is, and the
+    ;; expander finds the class by this keyword, by name, as it finds any
+    ;; local macro (`expand-application` in expander.scm). A keyword and not
+    ;; a variable bound to the class: a constructor body is made before its
+    ;; class exists, as an argument of `make-class-with-init`, so the keyword
+    ;; expands into the class's name, read when the super call runs, as any
+    ;; other reference to the class in the body is.
     ((define-class-method type (name (param ...) body ...))
-     (class-method-set! type 'name (lambda (param ...) body ...)))))
+     (class-method-set! type 'name
+                        (let-syntax ((%class-home (syntax-rules () ((_) type))))
+                          (lambda (param ...) body ...))))))
 
 ;; /**
 ;;  * Defines a new JS-compatible class.
@@ -278,8 +288,18 @@
 ;;  *   - With parent: passes all field params to super, then sets own fields
 ;;  *
 ;;  * If constructor clause is present:
-;;  *   - With parent: must call (super args...) before using this
-;;  *   - Body can initialize fields and perform other setup
+;;  *   - With parent: a first body form `(super arg ...)` gives the parent's
+;;  *     constructor arguments, computed from the parameters before the
+;;  *     instance exists; without it, the parent's constructor gets all of
+;;  *     the constructor's arguments
+;;  *   - The rest of the body runs with `this` the new instance, to
+;;  *     initialize fields and perform other setup
+;;  *
+;;  * In a method or the rest of a constructor body, `(super.m arg ...)`
+;;  * calls the method `m` found above the class the call is written in --
+;;  * from the prototype its prototype inherits from, as JavaScript's
+;;  * `super.m(...)` does -- with `this` as its receiver, whichever subclass
+;;  * the instance belongs to.
 ;;  *
 ;;  * constructor-name is bound to the class itself, which is also a
 ;;  * JavaScript constructor. Called from Scheme it receives Scheme values
@@ -305,7 +325,9 @@
        (define-class-field type field-tag-spec accessor . more) ...
        (define-class-method type parent (method-name method-params . method-body)) ...))
 
-    ;; Form with parent + constructor with (super ...) AND body
+    ;; Form with parent + constructor with (super ...) AND body. The body, as
+    ;; a method's is, is made where `%class-home` names the class, for the
+    ;; super calls in it (`define-class-method`).
     ((define-class type parent
        constructor-name
        predicate
@@ -315,7 +337,8 @@
      (begin
        (define type (make-class-with-init 'type parent '(field-tag-spec ...) '(param ...)
                       (lambda (param ...) (vector super-arg ...))  ;; superArgsFn
-                      (lambda (param ...) body0 body ...)))        ;; initFn
+                      (let-syntax ((%class-home (syntax-rules () ((_) type))))  ;; initFn
+                        (lambda (param ...) body0 body ...))))
        (define constructor-name type)
        (define predicate (record-predicate type))
        (define-class-field type field-tag-spec accessor . more) ...
@@ -331,7 +354,8 @@
      (begin
        (define type (make-class-with-init 'type parent '(field-tag-spec ...) '(param ...)
                       #f                                  ;; superArgsFn = null, use all args
-                      (lambda (param ...) body ...)))     ;; initFn
+                      (let-syntax ((%class-home (syntax-rules () ((_) type))))  ;; initFn
+                        (lambda (param ...) body ...))))
        (define constructor-name type)
        (define predicate (record-predicate type))
        (define-class-field type field-tag-spec accessor . more) ...
@@ -347,7 +371,8 @@
      (begin
        (define type (make-class-with-init 'type #f '(field-tag-spec ...) '(param ...)
                       #f                                  ;; no super for no-parent
-                      (lambda (param ...) body ...)))     ;; initFn
+                      (let-syntax ((%class-home (syntax-rules () ((_) type))))  ;; initFn
+                        (lambda (param ...) body ...))))
        (define constructor-name type)
        (define predicate (record-predicate type))
        (define-class-field type field-tag-spec accessor . more) ...

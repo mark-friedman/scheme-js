@@ -349,6 +349,7 @@ The reader transforms dot notation into property access. When used in the operat
 | `(obj.method arg)` | `((js-ref obj "method") arg)` | `(js-invoke obj "method" arg)` |
 | `obj.a.b` | `(js-ref (js-ref obj "a") "b")` | - |
 | `(set! obj.prop val)` | `(js-set! obj "prop" val)` | - |
+| `(super.method arg)` | `((js-ref super "method") arg)` | `(class-super-call class this 'method arg)`, in a `define-class` method (*Super calls*) |
 
 > [!NOTE]
 > Standard Scheme number syntax takes precedence. `3.14` is a number, not a property access on `3`.
@@ -368,7 +369,8 @@ A library defined inline, in a program's file, is read as the program is. Anywhe
 identifier.
 
 **What it needs imported.** Dot notation is written as calls to `js-ref`, `js-invoke` and
-`js-set!`, which `(scheme-js interop)` exports. A program or page script with no import
+`js-set!`, and a super call in a `define-class` method as one to `class-super-call`, which
+`(scheme-js interop)` exports. A program or page script with no import
 declarations sees everything, these included; one that begins with them, and a library, sees only
 what it imports (R7RS 5.6.1), so imports `(scheme-js interop)` to use dot notation:
 
@@ -409,23 +411,88 @@ This syntax expands to calls to `js-obj` and `js-obj-merge` at read-time.
 
 ## Class Interoperability: `define-class`
 
-You can define Scheme classes that are compatible with JavaScript's class system and inheritance.
+`define-class`, which `(scheme base)` exports, defines a class that is a JavaScript class:
+JavaScript can construct it with `new`, call its methods and extend it, and it can extend a
+JavaScript class or another `define-class` class. Its methods and constructor body use dot notation,
+so a program with import declarations imports `(scheme-js interop)` too (*What it needs imported*).
 
 ```scheme
-(define-class ColoredPoint Point
-  (make-colored-point x y color)
-  colored-point?
-  (fields
-    (color point-color set-point-color!))
+(import (scheme base) (scheme-js interop))
+
+(define-class <Point> Point point?
+  (fields (x point-x set-point-x!)
+          (y point-y))
+  (constructor (x y)
+    (set! this.x x)
+    (set! this.y y))
   (methods
-    (get-description ((self))
-      (string-append (point-color self) " point"))))
+    (magnitude () (sqrt (+ (* this.x this.x) (* this.y this.y))))
+    (describe () (list 'point this.x this.y))))
+
+(define-class <ColoredPoint> <Point> ColoredPoint colored-point?
+  (fields (color point-color))
+  (constructor (x y color)
+    (super x y)
+    (set! this.color color))
+  (methods
+    (describe () (cons this.color (super.describe)))))
+
+((ColoredPoint 3 4 'red).describe)    ; => (red point 3 4)
+((ColoredPoint 3 4 'red).magnitude)   ; => 5
 ```
 
-- **Inheritance:** `ColoredPoint` can extend a JS class or another Scheme class.
-- **Constructors:** `make-colored-point` calls `super()` automatically if a parent exists.
-- **Methods:** Methods are added to the JavaScript prototype, making them accessible to JS code.
-- **`this` Binding:** Methods are called with `self` explicitly passed, but also have access to the JS `this` if needed via the implementation details.
+The form is
+
+```
+(define-class type [parent]
+  constructor-name
+  predicate
+  (fields (field accessor [modifier]) ...)
+  [(constructor (param ...) [(super arg ...)] body ...)]
+  (methods (method-name (param ...) body ...) ...))
+```
+
+- **The class.** `type` and `constructor-name` are both bound to the class, a JavaScript constructor
+  whose `prototype` holds the methods. `parent`, if given, is an expression for the parent class,
+  evaluated once: another `define-class` class or any JavaScript constructor.
+- **The predicate** is true of an instance of the class or of any subclass of it (`instanceof`).
+- **Fields** are properties of the instance, named as the fields are. The accessor reads one and the
+  optional modifier sets it, each checking that its argument is an instance of the class; dot
+  notation reads and sets them too, `this.x` and `(set! p.x 1)`. A number keeps its exactness
+  through a field, as through any property (*Numbers at the boundary*).
+- **Constructing.** Scheme calls the class as a procedure, `(Point 1 2)`, and its arguments reach
+  the constructor as they are. JavaScript constructs it with `new Point(1, 2)`, and its integer
+  arguments read as exact. JavaScript calling the class without `new` is taken for a Scheme caller.
+- **With no constructor clause**, the constructor's parameters are the class's own fields, in order.
+  With no parent, it sets each field. With a parent, it first passes the same arguments to the
+  parent's constructor, then sets its own fields: a subclass with one field `z` constructs as
+  `(Sub 7)`, and the parent's constructor receives the `7` as its first argument.
+- **With a constructor clause**, the body runs with `this` the new instance and sets the fields
+  itself; none is set for it. With a parent, the parent's constructor runs first. Its arguments are
+  given by an optional first form `(super arg ...)`, computed from the parameters before the
+  instance exists, so they cannot use `this`; without that form, the parent's constructor receives
+  all of the constructor's arguments.
+- **Methods** are put on the class's prototype, so subclasses inherit them, a subclass's own method
+  of the same name overrides its parent's, and JavaScript calls them as methods, `p.magnitude()`,
+  its values converted as for any Scheme procedure JavaScript calls. Scheme calls them by dot
+  notation, `(p.magnitude)`, or `js-invoke`, and its values reach the method as they are. In the
+  body, `this` is the receiver. A method or constructor body is a procedure like any other, which
+  the tier compiles; called as a method, it runs its compiled code.
+- **Super calls.** In a method, or in a constructor body after `(super arg ...)`,
+  `(super.m arg ...)` calls the method `m` found above the class the call is written in -- from the
+  prototype that class's prototype inherits from, as JavaScript's `super.m(...)` finds it -- with
+  `this` as its receiver. It is resolved from the class that wrote it, not from the instance's
+  class: a parent's method that calls `super` reaches the grandparent's method whichever subclass's
+  instance it runs on, and a procedure a method makes reaches it from a super call after the method
+  has returned. A Scheme method gets the arguments as they are; a JavaScript parent's method gets
+  them converted, and its result converted back, as through `js-invoke`. Above a class with no
+  parent is `Object.prototype`, as in JavaScript: `(super.toString)` answers `"[object Object]"`.
+  `super` is not a variable -- `super.x` and `super` alone are unbound -- and a super call outside a
+  `define-class` method or constructor body is a syntax error. The call is written as one of
+  `class-super-call`, given the class, which `(scheme-js interop)` exports.
+- **JavaScript extends it** as any class: `class Twice extends Point { magnitude() { return 2 *
+  super.magnitude(); } }` overrides a Scheme method and calls it, and `new Twice(3, 4)` is an
+  instance of `Point`.
 
 ---
 
