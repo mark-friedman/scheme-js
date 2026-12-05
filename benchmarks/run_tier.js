@@ -232,7 +232,8 @@ const TEST_IMPORTS = `(import (scheme base) (scheme write) (scheme read) (scheme
  */
 const TESTS_LEFT_OUT = {
   'tests/core/scheme/dynamic_wind_interop_tests.scm': 'needs a browser window',
-  'tests/scripts/table_writer_tests.scm': 'tests a build tool, from scripts/lib/, which no page loads'
+  'tests/scripts/table_writer_tests.scm': 'tests a build tool, from scripts/lib/, which no page loads',
+  'tests/tiers/async_lambda_tests.scm': 'its tests settle in promise reactions, after the run this harness times'
 };
 
 /**

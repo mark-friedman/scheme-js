@@ -5083,3 +5083,36 @@ hashed each one's name, where an `eqv?` table compares it as it is.
 *Consequence:* the fast paths are where the time was: an equality that walks values rather than
 ordering them, a hash without a rest argument or calls for atoms, and `equal?` tables kept native
 until a key with parts arrives (`P3.4`).
+
+**R202. The plan's §C4 took native JavaScript `async` functions, emitted where no continuation
+crosses a wait, for the fast path of a general `async-lambda`. Measured once `async-lambda` was
+general, the cost of a call was elsewhere: about 700 ns of the 870 a call costs before it waits is
+the `guard` that turns a raise into a rejected promise, which an `async` function would need too.
+A wait costs 145-215 ns, where an `await` in an `async` function costs 53.**
+
+`run_codegen.js --only async`, compiled, ns a call with its promise waited for, two runs: no wait
+868/886, one wait 903/938, two 1,059/1,082 against 270/282 for the same two written with
+`js-promise-then`, five 1,761/1,731, ten in a named `let` 2,335/2,342. A `guard` alone, in a
+procedure timed the same way, 695 ns; `call/cc` alone 508. In plain JavaScript, an `async` function
+awaiting five times took 265 ns and five nested `then` callbacks 425. So emitting `async` could save
+at most 100-160 ns a wait, less the entry into compiled code that the code after an `await` would
+still make, from a microtask, as a reaction does. And it would leave the `guard`: without one, a
+handler that `with-exception-handler` installs around the call would be called for a raise inside
+the body, and a raise would leave the caller rather than reject the promise.
+
+*Consequence:* native `async` is not built, and `P3.4` closes on the Scheme transform onto promises.
+The lever on `async-lambda` is a cheaper compiled `guard`, which `P6.2` covers.
+
+**R203. `callSchemeProcedure`'s comment said that, values aside, it does what a procedure's plain
+call does. For a compiled procedure it did not: it built an expression and started a run of the
+interpreter every call, where the plain call enters the compiled code and starts a run only if the
+code needs one -- about 400 ns more a call.**
+
+`run_codegen.js --only async`, compiled, where every wait's reaction is called through it: the
+baseline, which calls through it a procedure returning 1 and waits for that, 510 -> 98 ns once it entered compiled code
+as the plain call does; two waits 1,640 -> 1,059, five 3,424 -> 1,761, ten in a named `let` 6,267 ->
+2,335. The evaluator's hooks into the tier, the expander and the library system call Scheme through
+it too.
+
+*Consequence:* given a compiled procedure and as many arguments as it has parameters, it now calls
+`callCompiledEntry`, as the plain call does.

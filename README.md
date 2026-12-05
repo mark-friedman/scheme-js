@@ -395,7 +395,8 @@ Provides transparent interoperability with JavaScript Promises.
 | `(js-promise-all-settled list)` | Wait for all to settle |
 | `(js-promise-map f p)` | Apply function to resolved value |
 | `(js-promise-chain p f ...)` | Chain promise-returning functions |
-| `(async-lambda formals body ...)` | Macro for CPS transformation |
+| `(async-lambda formals body ...)` | A procedure returning a promise of its body, which can `await` |
+| `(await expr)` | In an `async-lambda`, the value the promise `expr` fulfils with |
 
 **Example:**
 ```scheme
@@ -411,6 +412,14 @@ Provides transparent interoperability with JavaScript Promises.
 (js-promise-chain (fetch-url "http://example.com")
   (lambda (response) (parse-json response))
   (lambda (data) (process data)))
+
+;; Wait for promises anywhere in a body
+(define fetch-all
+  (async-lambda (urls)
+    (let loop ((urls urls) (pages '()))
+      (if (null? urls)
+          (reverse pages)
+          (loop (cdr urls) (cons (await (fetch-url (car urls))) pages))))))
 ```
 
 ---

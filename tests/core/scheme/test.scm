@@ -293,6 +293,74 @@
              (report-test-result name #f text "no error raised")))))))
 
 
+;; ---------------------------------------------------------------------------
+;; Tests of promises
+;; ---------------------------------------------------------------------------
+
+;; /**
+;;  * The `test-async` tests not yet collected by a runner: for each, a promise
+;;  * that fulfils once the test has been reported. They are reported when
+;;  * their promises settle, after the file has run, so a runner that can wait
+;;  * waits for `pending-tests-settled` before it asks for `test-report`.
+;;  * @type {list}
+;;  */
+(define *pending-tests* '())
+
+;; /**
+;;  * What a rejected promise's reason says, for a report: an error object's
+;;  * message, or the reason itself.
+;;  * @param {*} reason - The reason.
+;;  * @returns {*}
+;;  */
+(define (rejection-text reason)
+  (if (error-object? reason) (error-object-message reason) reason))
+
+;; /**
+;;  * Runs a `test-async` test: its expression is to give a promise, and the
+;;  * test passes once the promise fulfils with the expected value. A
+;;  * rejection fails it, reported as `(rejected reason)`, as does an
+;;  * expression that raises, or gives what is not a promise.
+;;  * @param {*} name - The test's name.
+;;  * @param {*} expected - The value the promise is to fulfil with.
+;;  * @param {procedure} thunk - Evaluates the test's expression.
+;;  */
+(define (run-async-test name expected thunk)
+  (guard (e (#t (report-test-result name #f expected (list 'raised (rejection-text e)))))
+    (let ((p (thunk)))
+      (if (js-promise? p)
+          (set! *pending-tests*
+                (cons (js-promise-then
+                       p
+                       (lambda (value) (assert-equal name expected value))
+                       (lambda (reason)
+                         (report-test-result name #f expected
+                                             (list 'rejected (rejection-text reason)))))
+                      *pending-tests*))
+          (report-test-result name #f expected (list 'not-a-promise p))))))
+
+;; /**
+;;  * Test that an expression gives a promise that fulfils with a value. The
+;;  * test is reported when the promise settles.
+;;  *
+;;  * @param {string} name - Test description.
+;;  * @param {*} expected - The value expected.
+;;  * @param {*} expr - Expression that gives a promise.
+;;  */
+(define-syntax test-async
+  (syntax-rules ()
+    ((test-async name expected expr)
+     (run-async-test name expected (lambda () expr)))))
+
+;; /**
+;;  * A promise that fulfils once every `test-async` test begun so far has
+;;  * been reported; the tests are then no longer pending.
+;;  * @returns {promise}
+;;  */
+(define (pending-tests-settled)
+  (let ((pending *pending-tests*))
+    (set! *pending-tests* '())
+    (js-promise-all pending)))
+
 ;; Compatibility definitions for Chibi tests
 ;; (test-begin and test-end removed as we standardized on test-group)
 

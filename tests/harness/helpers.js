@@ -213,3 +213,28 @@ export function loadSpecialForms(interpreter, globalEnv) {
     }
 }
 
+
+/**
+ * Waits for the promise `(pending-tests-settled)` gives, which fulfils once
+ * every `test-async` test of a file has been reported, but not for longer
+ * than a time: a promise a test is given that never settles is never
+ * reported, and would otherwise stop the run.
+ * @param {Promise} promise - The promise.
+ * @param {number} [ms=10000] - How long to wait.
+ * @returns {Promise<string|null>} Why the tests could not all be reported,
+ *   or null once they have been.
+ */
+export async function settled(promise, ms = 10000) {
+    let timer;
+    const timeout = new Promise((resolve) => {
+        timer = setTimeout(() => resolve(`its async tests had not all settled after ${ms / 1000} s`), ms);
+    });
+    try {
+        return await Promise.race([
+            promise.then(() => null, (e) => `reporting its async tests failed: ${e?.message ?? e}`),
+            timeout
+        ]);
+    } finally {
+        clearTimeout(timer);
+    }
+}

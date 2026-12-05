@@ -271,3 +271,21 @@ export class SchemeApplicationError extends SchemeError {
         this.notAProc = notAProc;
     }
 }
+
+/**
+ * What a raise nobody handles throws when what was raised is not an error:
+ * an error describing it, for JavaScript, which keeps what was raised as
+ * `raised`. Code that hands the raise back to Scheme hands that back, as the
+ * reactions an `async-lambda` attaches to promises reject their promises
+ * with it (`src/extras/primitives/promise.js`), so that a `guard` waiting on
+ * one is given what was raised, as it would have been without the wait.
+ */
+export class SchemeUnhandledRaise extends SchemeError {
+    /**
+     * @param {*} raised - What was raised.
+     */
+    constructor(raised) {
+        super(`Unhandled exception: ${raised}`, [raised]);
+        this.raised = raised;
+    }
+}

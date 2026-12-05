@@ -19041,3 +19041,85 @@ the default comparator's tables, the argument checks). Written first, the one fa
 procedures inside lists, which raised. `benchmarks/run_codegen.js` group `hash tables`. Node 11,677
 passed, 0 failed, 8 skipped; the browser suite (headless) 11,090 passed, 0 failed, 43 skipped.
 Language balance (`npm run audit:languages -- HEAD`): Scheme +201/-61, JavaScript none.
+
+# P3.4 done: `async-lambda` with `await` anywhere, a Scheme transform onto promises (R202, R203) (2026-12-05)
+
+`async-lambda` was a `syntax-rules` macro that took `await` only as the value of a `let` binding at
+the top of its body, and a catch-all rule matched before that one, so even that shape fell through
+(`docs/new_compiler_optimizer_plan.md` §C4). It is now a procedural macro
+(`er-macro-transformer`) in `src/extras/scheme/promise.scm`, a transform to continuation-passing
+style over promises, and `await` may appear wherever the body computes a value:
+
+- **What it covers**: bindings (`let`, `let*`, `letrec`, `letrec*`, `let-values`, `let*-values`,
+  internal `define`, and `define-values` in a body none of whose definitions waits), sequences, arguments (left to right; an operator that is
+  a variable is read after its arguments, as the evaluator reads it), `if`, `cond` (with `=>`),
+  `case` (with `=>`), `and`, `or`, `when`, `unless`, `do`, `set!`, named `let`, and `guard`, whose
+  body and clauses may wait. A named `let` whose body waits is a loop of promises, and a call of it
+  that is not in tail position is waited for. `await` inside a `lambda`, a quasiquote or a
+  `parameterize`, or outside an `async-lambda`, is a syntax error naming where it cannot wait.
+- **How**: each wait becomes a reaction (`%async-then`) that runs the rest of the body; a
+  continuation that would be copied into both arms of an `if`, or into a binding's scope, is
+  made a procedure first (a join point), so the expansion grows linearly. Code that does not wait
+  is left as written, run at once, without a microtask: an `async-lambda` whose body never waits
+  returns a promise already fulfilled. The whole body is inside a `guard`, so a raise before the
+  first wait rejects the promise rather than escaping to the caller.
+- **Values cross a wait unchanged**: a reaction is called as Scheme calls a procedure
+  (`callSchemeProcedure`), not as a JavaScript callback, so a character stays a character, an
+  inexact integer inexact, and an exact integer beyond 2^53 is not refused. A raise of something
+  that is not an error rejects the promise with what was raised, so a `guard` waiting on it sees
+  what it would have seen without the wait (`SchemeUnhandledRaise` keeps it).
+- **`callSchemeProcedure` enters compiled code as the plain call does** (R203): given a compiled
+  procedure and as many arguments as it has parameters, it calls `callCompiledEntry`, which starts
+  a run only if the code needs one, rather than building an expression and starting a run every
+  call. Its comment already said it did what the plain call does.
+- **Decided**: native `async` functions are not emitted (R202). The fixed cost of a call is the
+  `guard`, about 700 ns of 870, which an `async` function would need as well, to keep the caller's
+  handlers from seeing a raise in the body; a wait costs 160-215 ns, of which an `async` function
+  could save part, and code after an `await` would enter compiled code from a microtask as a
+  reaction does. The lever is a cheaper compiled `guard` (`P6.2`).
+
+- **Timed** (side-by-side copies, `5fe88aa` and this):
+  - `run_codegen.js --only async` (new group: each call's promise waited for, the reactions
+    counted), compiled, ns a call, two runs: no wait 868/886, one wait 903/938, two waits
+    1,059/1,082 against 270/282 for the same two written with `js-promise-then`, five waits
+    1,761/1,731, a wait in an argument 853/873, in an `if`'s test 877/886, ten in a named `let`
+    2,335/2,342, in a `guard` 1,395/1,387. Before `callSchemeProcedure` entered compiled code
+    directly: two waits 1,640, five 3,424, ten in a named `let` 6,267. Interpreted: no wait about
+    3,700-4,000, ten in a named `let` 37,500. The old macro cannot expand most of these shapes, so
+    there is no before for the group as a whole.
+  - `run_codegen.js --only callbacks`, A-B-B-A: level (no arguments 340.3/342.8 against
+    340.4/355.1).
+  - `benchmark:task` (all 46 programs, the compiled libraries having changed): every class
+    0.986-1.029x; the three below 0.95x, rerun serially, level (`maze` 263.3 against 263.3 us,
+    `read1` 1.02x, `diviter` 1.13x at 4-5 us), as are `quicksort` and `compiler`, which had read
+    1.10x and 1.07x. `page` 135.6 ms, `event-loop` under the tier 27.4 ms (28.1 at the checkpoint).
+  - `run_tier.js --set all`: `r7rs` 3,163.7 -> 3,154.7 ms, `corpus` 1,744.9 -> 1,726.2, `page`
+    108.6 -> 108.2; `tests` 17,722 -> 17,850, every test program compiling the two procedures the
+    harness gained (1,096 -> 1,324 compiled, 757 -> 861 ms compiling); the one wrong answer,
+    `control_tests`, in both, task 177's.
+  - `npm run benchmark:self-host`: compiled 3,989 -> 3,997 ms, with the standard library compiled
+    59.4 -> 59.9: level; 2,588 of 2,588 lambdas agree.
+- **Size**: the transformer compiled is 755 KB of `src/packaging/compiled_libraries.js` (8.12 ->
+  8.87 MB), about what SRFI 125's 406 lines compile to for its 383. The `page` set, whose pages import it as they start, is level.
+- **Found**: R202, R203.
+
+Tests: `tests/tiers/async_lambda_tests.scm`, 66 tests run interpreted and compiled by the tier
+(`tieredSchemeTestFiles`): what it returns, `await` in bindings, sequences, expressions and loops,
+errors before and after a wait, calling and composing, the other binding forms, what crosses a wait
+(characters, inexact integers, exact integers beyond 2^53, a string's identity, a raise of a
+non-error, which a `guard` sees as raised), and the syntax errors. The harness gains `test-async`
+(`tests/core/scheme/test.scm`), whose result is checked when its promise settles, and both runners
+wait for those before reporting a file (`settled` in `tests/harness/helpers.js`); `run_tier.js`
+leaves the file out, since it times a run, and these tests finish in reactions after it.
+`benchmarks/run_codegen.js` group `async`. Written after the transformer, not before. Node 11,809
+passed, 0 failed, 8 skipped; the browser suite (headless) 11,222 passed, 0 failed, 43 skipped.
+Language balance (`npm run audit:languages -- HEAD`): Scheme +566/-59, JavaScript +92/-6:
+
+- `src/extras/primitives/promise.js` (+60/-3): `%async-then` and `%async-catch`, the reactions an
+  expansion attaches -- the core of a library that needs a JavaScript feature, promises.
+- `src/core/interpreter/errors.js` (+18): `SchemeUnhandledRaise`, the value an unhandled raise
+  throws, keeping what was raised -- a value representation.
+- `src/core/interpreter/ast_nodes.js` (+2/-2): the evaluator throws it -- the evaluator.
+- `src/core/interpreter/values.js` (+12/-1): `callSchemeProcedure`'s direct entry into compiled
+  code -- fixing JavaScript in place, the public interop into compiled code, so that it does what
+  its comment said.

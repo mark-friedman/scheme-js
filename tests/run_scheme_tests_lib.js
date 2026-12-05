@@ -1,4 +1,4 @@
-import { run } from './harness/helpers.js';
+import { run, settled } from './harness/helpers.js';
 import { loadLibrary, applyImports, setFileResolver, registerBuiltinLibrary, createPrimitiveExports } from '../src/core/interpreter/library_loader.js';
 import { analyze } from '../src/core/interpreter/expand.js';
 import { parse } from '../src/core/interpreter/reader.js';
@@ -154,6 +154,10 @@ export async function runSchemeTests(interpreter, logger, testFiles, fileLoader)
         // a library the file defines is loaded, and the macros it exports
         // known, before the forms after it are analyzed.
         for (const form of parse(code)) interpreter.run(analyze(form, interpreter.globalEnv));
+
+        // A `test-async` test is reported when its promise settles.
+        const unsettled = await settled(run(interpreter, '(pending-tests-settled)'));
+        if (unsettled) logger.fail(`${file}: ${unsettled}`);
 
         const result = run(interpreter, '(test-report)');
         if (result !== true) {

@@ -8,10 +8,10 @@
 
 import { suspendFlush, restoreFlush } from '../../core/interpreter/unwind.js';
 import { toArray } from '../../core/interpreter/cons.js';
-import { Closure } from '../../core/interpreter/values.js';
+import { Closure, callSchemeProcedure } from '../../core/interpreter/values.js';
 import { assertProcedure, isList } from '../../core/interpreter/type_check.js';
-import { SchemeTypeError } from '../../core/interpreter/errors.js';
-import { schemeToJs } from '../../core/interpreter/js_interop.js';
+import { SchemeTypeError, SchemeUnhandledRaise } from '../../core/interpreter/errors.js';
+import { schemeToJs, jsToScheme } from '../../core/interpreter/js_interop.js';
 
 /**
  * A Scheme procedure as a callback for JavaScript: every Scheme procedure is
@@ -29,6 +29,31 @@ function wrapSchemeCallback(proc) {
     }
 
     throw new SchemeTypeError('wrapSchemeCallback', 1, 'procedure', proc);
+}
+
+/**
+ * A Scheme procedure as a reaction to a promise that an `async-lambda`
+ * attaches, to run the rest of its body: called as Scheme calls a procedure
+ * (`callSchemeProcedure`), its result unconverted, so that the value the body
+ * goes on with or returns is the Scheme value it was -- an inexact integer
+ * still inexact, a character still a character -- where a callback's plain
+ * call would convert it for JavaScript. What it is given is converted as a
+ * plain call converts its argument, since a promise of JavaScript's may give
+ * it a JavaScript value. A raise nobody handles inside it rejects the promise
+ * with what was raised, as a `guard` would have been given it, rather than
+ * with the error describing it that JavaScript is thrown.
+ *
+ * @param {Function} proc - The procedure, of one argument.
+ * @returns {Function} The reaction.
+ */
+function asyncReaction(proc) {
+    return (value) => {
+        try {
+            return callSchemeProcedure(proc, [jsToScheme(value)]);
+        } catch (e) {
+            throw e instanceof SchemeUnhandledRaise ? e.raised : e;
+        }
+    };
 }
 
 /**
@@ -150,6 +175,38 @@ export const promisePrimitives = {
 
         const wrappedFinally = wrapSchemeCallback(onFinally);
         return promise.finally(wrappedFinally);
+    },
+
+    /**
+     * What an `await` in an `async-lambda` expands into: runs the rest of the
+     * body once what it waits for is fulfilled. Only the expansion calls it;
+     * (scheme-js promise) does not export it.
+     *
+     * @param {*} awaited - What is waited for: a promise, or any other value,
+     *   waited for as a promise fulfilled with it.
+     * @param {Function} reaction - The rest of the body, of the value.
+     * @returns {Promise} A promise of what the reaction returns.
+     */
+    '%async-then': (awaited, reaction) => {
+        assertProcedure('%async-then', 2, reaction);
+        return Promise.resolve(awaited).then(asyncReaction(reaction));
+    },
+
+    /**
+     * What a `guard` in an `async-lambda` whose body or clauses wait expands
+     * into: runs the clauses once the promise of the body is rejected. Only
+     * the expansion calls it; (scheme-js promise) does not export it.
+     *
+     * @param {Promise} promise - The promise of the guard's body.
+     * @param {Function} handler - The clauses, of what was raised.
+     * @returns {Promise} A promise of the body's value, or of the handler's.
+     */
+    '%async-catch': (promise, handler) => {
+        if (!(promise instanceof Promise)) {
+            throw new SchemeTypeError('%async-catch', 1, 'Promise', promise);
+        }
+        assertProcedure('%async-catch', 2, handler);
+        return promise.then(undefined, asyncReaction(handler));
     },
 
     /**

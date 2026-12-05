@@ -434,3 +434,42 @@ You can define Scheme classes that are compatible with JavaScript's class system
 The Promise library provides CPS-style hooks for working with JS Promises. While `call/cc` cannot jump back *into* an awaited JavaScript frame (due to JS engine limitations), the `(scheme-js promise)` library provides safe patterns for asynchronous execution in Scheme.
 
 See the README for a full list of `js-promise-` procedures.
+
+### `async-lambda` and `await`
+
+`(async-lambda formals body ...)` is a procedure that returns a promise of its body's value, as a
+JavaScript `async` function does, and in its body `(await expr)` is the value the promise `expr`
+fulfils with (or `expr` itself, if it is not a promise). An `await` can be anywhere the body
+evaluates an expression: in a binding, an `if`'s test or arm, `cond`, `case`, `and`, `or`, `when`,
+`unless`, a procedure's argument, `let`, `let*`, `letrec`, `let-values`, a named `let` or `do`
+loop, `set!`, `guard`, or a definition at the head of a body.
+
+```scheme
+(define total-size
+  (async-lambda (urls)
+    (let loop ((urls urls) (total 0))
+      (if (null? urls)
+          total
+          (loop (cdr urls)
+                (+ total (string-length (await (fetch-text (car urls))))))))))
+```
+
+What it means:
+
+- **The body runs at once**, up to its first wait, as an `async` function's does; the rest runs as
+  the promises it waits for settle. Code with no `await` in it is left as written.
+- **Values cross a wait unchanged.** What an `await` gives and what the promise is fulfilled with
+  are Scheme's values as they were -- an inexact integer stays inexact, a character a character, a
+  string the same string -- rather than converted as a callback's are.
+- **A raise rejects the promise**, before the first wait or after it, with what was raised, and a
+  rejected `await` raises its reason: a `guard` around an `await` takes a rejection as it takes a
+  raise, and what none of its clauses takes rejects the promise again.
+- **A named `let` whose body waits is an async procedure.** A call of it in its body waits for
+  it, unless the call is the body's result; called from anywhere else it returns a promise.
+- **An `await` cannot wait** inside a `lambda` (use another `async-lambda`), a quasiquote,
+  `parameterize`, or a definition after an expression; there, and outside an `async-lambda`, it
+  is a syntax error. A form whose head is not one of those above is taken for a procedure call, so
+  an `await` in the use of another macro is waited for before the macro's use runs, which is right
+  only where the macro evaluates that expression first and once.
+- **Each wait is a promise reaction**, as a `then` callback is: a loop that waits on every turn
+  makes a promise for each turn, which settles when the loop ends.

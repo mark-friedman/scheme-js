@@ -28,6 +28,7 @@ import { attachTier } from '../src/compiler/tiering.js';
 import { SCHEME_PRIMITIVE } from '../src/core/interpreter/values.js';
 import { BUNDLED_SOURCES } from '../src/packaging/bundled_libraries.js';
 import { pageLibraries } from './harness/page_libraries.js';
+import { settled } from './harness/helpers.js';
 
 /**
  * The two runs.
@@ -124,12 +125,22 @@ export function compiledSince(tier, earlier) {
 /**
  * Runs Scheme test files in one configuration, in a library registry of its
  * own.
+ *
+ * A file's `test-async` tests are reported when their promises settle, which
+ * is after the registry is left, since leaving it is synchronous: what is
+ * returned is a promise, for each file that has any, that fulfils once they
+ * are reported, for the caller to wait for. Their reports are counted then;
+ * the file's own report, made before, has not seen them.
+ *
  * @param {Object} logger - A logger for this configuration.
  * @param {boolean} withTier - Whether to attach the tier.
  * @param {string} harness - The source of `tests/core/scheme/test.scm`.
  * @param {Array<{file: string, source: string}>} files - The test files.
+ * @returns {Array<{file: string, reported: Promise}>} The files with
+ *   `test-async` tests.
  */
 function runConfiguration(logger, withTier, harness, files) {
+  const pending = [];
   const libraries = pageLibraries({ resolve: bundledSource, isShipped: isPrebuilt });
   withPrivateLibraries({ resolver: libraries.resolve, hook: libraries.hook, restorer: libraries.restorer, share: libraries.share }, () => {
     const { interpreter, env } = createInterpreter();
@@ -163,6 +174,9 @@ function runConfiguration(logger, withTier, harness, files) {
       } catch (e) {
         logger.fail(`${file} crashed: ${e.message}`);
       }
+      if (evaluate('(null? *pending-tests*)') !== true) {
+        pending.push({ file, reported: evaluate('(pending-tests-settled)') });
+      }
       if (evaluate('(test-report)') !== true) logger.fail(`${file} FAILED`);
       if (withTier && compiledSince(tier, earlier).length === 0) {
         logger.fail(`${file}: the tier compiled nothing from it, so this run tested the interpreter again`);
@@ -174,6 +188,7 @@ function runConfiguration(logger, withTier, harness, files) {
     logger.fail(`${[...libraries.fromSource].join(', ')} read from source, where a page restores it `
       + 'from its table: the table is stale, so this run tested what no page runs');
   }
+  return pending;
 }
 
 /**
@@ -190,6 +205,10 @@ export async function runTieredSchemeTests(logger, testFiles, fileLoader) {
   for (const file of testFiles) files.push({ file, source: await fileLoader(file) });
   for (const { label, tier } of CONFIGURATIONS) {
     logger.title(`Running Scheme Tests in Both Tiers -- ${label}`);
-    runConfiguration(labelled(logger, label), tier, harness, files);
+    const configurationLogger = labelled(logger, label);
+    for (const { file, reported } of runConfiguration(configurationLogger, tier, harness, files)) {
+      const unsettled = await settled(reported);
+      if (unsettled) configurationLogger.fail(`${file}: ${unsettled}`);
+    }
   }
 }

@@ -875,9 +875,20 @@ function runPendingExpression(expression, env) {
  * @returns {*} Its result, a Scheme value.
  */
 export function callSchemeProcedure(proc, args) {
+    const lambda = proc.$compiled === true ? undefined : compiledLambdaOf(proc);
     const env = proc.$compiled === true ? proc.$environment
-        : proc[SCHEME_CLOSURE] === true ? proc.env : compiledLambdaOf(proc)?.env;
+        : proc[SCHEME_CLOSURE] === true ? proc.env : lambda?.env;
     if (env !== undefined) {
+        // A compiled procedure given as many arguments as it has parameters
+        // is entered as its plain call enters it, a run started only if the
+        // code needs one (`callCompiledEntry`); any other call is made by a
+        // run, which checks its arguments and gathers a rest list.
+        const compiled = proc.$compiled === true || lambda !== undefined;
+        const rest = proc.$compiled === true ? proc.$rest : lambda?.rest;
+        const raw = proc[SCHEME_RAW_CALL];
+        if (compiled && !rest && typeof raw === 'function' && raw.length === args.length) {
+            return interpreterOf(env).callCompiledEntry(raw, args, undefined, { jsAutoConvert: 'raw' });
+        }
         const ast = new TailAppNode(new LiteralNode(proc), args.map((value) => new LiteralNode(value)));
         return interpreterOf(env).runWithSentinel(ast, undefined, { jsAutoConvert: 'raw' });
     }

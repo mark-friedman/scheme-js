@@ -28,6 +28,12 @@
  * `docs/compiler_plan.md`. A group whose calls are long can take fewer of them
  * with `scale`.
  *
+ * A group marked `async` is of calls that give promises. Its loop is
+ * JavaScript's, which waits for each call's promise before making the next,
+ * so that a figure counts the reactions the promise settles through as well
+ * as the call; its baseline waits for `(one key-a)`, which is not a promise,
+ * and so counts the wait the loop makes.
+ *
  * Usage:
  *   node benchmarks/run_codegen.js [--ops N] [--runs N] [--only group] [--json]
  */
@@ -38,7 +44,7 @@ import { parse } from '../src/core/interpreter/reader.js';
 import { analyze } from '../src/core/interpreter/expand.js';
 import { settle } from '../src/compiler/runtime.js';
 import { LambdaNode } from '../src/core/interpreter/ast_nodes.js';
-import { runCompiled, isSchemeClosure } from '../src/core/interpreter/values.js';
+import { runCompiled, isSchemeClosure, callSchemeProcedure } from '../src/core/interpreter/values.js';
 import { schemeToJs } from '../src/core/interpreter/js_interop.js';
 
 const args = process.argv.slice(2);
@@ -977,6 +983,53 @@ const GROUPS = [
     ]
   },
   {
+    name: 'async',
+    about: 'async-lambda: each call\'s promise waited for, its reactions counted; "then by hand" is the same two waits written with js-promise-then',
+    async: true,
+    scale: 0.05,
+    definitions: `
+      (import (scheme-js promise))
+      (define (one x) 1)
+      (define key-a 3)
+      (define (soon x) (js-promise-resolve x))
+      (define no-wait (async-lambda (x) (+ x 1)))
+      (define one-wait (async-lambda (x) (let ((v (await (soon x)))) (+ v 1))))
+      (define two-waits
+        (async-lambda (x)
+          (let ((a (await (soon x))))
+            (let ((b (await (soon (* a 2)))))
+              (+ a b)))))
+      (define (then-two x)
+        (js-promise-then (soon x)
+          (lambda (a) (js-promise-then (soon (* a 2)) (lambda (b) (+ a b))))))
+      (define five-waits
+        (async-lambda (x)
+          (let ((a (await (soon x))))
+            (let ((b (await (soon a))))
+              (let ((c (await (soon b))))
+                (let ((d (await (soon c))))
+                  (let ((e (await (soon d))))
+                    (+ a e))))))))
+      (define in-argument (async-lambda (x) (+ 1 (* 2 (await (soon x))))))
+      (define in-test (async-lambda (x) (if (await (soon (> x 0))) x (- x))))
+      (define ten-in-a-loop
+        (async-lambda (x)
+          (let loop ((i 0) (acc 0))
+            (if (= i 10) acc (loop (+ i 1) (+ acc (await (soon x))))))))
+      (define guarded (async-lambda (x) (guard (e (#t 0)) (+ 1 (await (soon x))))))`,
+    workloads: [
+      ['no wait', '(no-wait key-a)'],
+      ['one wait', '(one-wait key-a)'],
+      ['two waits', '(two-waits key-a)'],
+      ['two waits, then by hand', '(then-two key-a)'],
+      ['five waits', '(five-waits key-a)'],
+      ['a wait in an argument', '(in-argument key-a)'],
+      ['a wait in an if\'s test', '(in-test key-a)'],
+      ['ten waits in a named let', '(ten-in-a-loop key-a)'],
+      ['a wait in a guard', '(guarded key-a)']
+    ]
+  },
+  {
     name: 'match-and-quasiquote',
     about: 'SRFI 241 match dispatch, quasiquote constant tails, and equal? on literals (Phase 4 targets)',
     scale: 0.25,
@@ -1028,7 +1081,7 @@ function loopDefinition(name, call) {
  */
 function build(group, compiled, interpreter, env) {
   const loops = [['baseline', '(one key-a)'], ...group.workloads]
-    .map(([, call], i) => loopDefinition(`workload-${i}`, call));
+    .map(([, call], i) => (group.async ? `(define (workload-${i}) ${call})` : loopDefinition(`workload-${i}`, call)));
   for (const form of parse(group.definitions + loops.join('\n'))) {
     const ast = analyze(form, env);
     const overClosure = compiled && (group.overClosures ?? []).includes(ast.name);
@@ -1090,24 +1143,82 @@ function time(interpreter, env, loop, ops) {
 }
 
 /**
+ * Times an async group's workload: the best of several runs, in nanoseconds
+ * per call, each call's promise waited for before the next call is made.
+ * @param {Object} env - The environment it is defined in.
+ * @param {string} workload - The name of the procedure of no arguments that
+ *   makes the call.
+ * @param {number} ops - Calls per run.
+ * @returns {Promise<{ns: number, total: number}>} Per-call time, and the sum of
+ *   what the promises fulfilled with.
+ */
+async function timeAsync(env, workload, ops) {
+  const thunk = env.lookup(workload);
+  const run = async (n) => {
+    let total = 0;
+    for (let i = 0; i < n; i++) total += Number(schemeToJs(await callSchemeProcedure(thunk, [])));
+    return total;
+  };
+  await run(Math.max(1, Math.floor(ops / 10)));
+  let best = Infinity;
+  let total;
+  for (let r = 0; r < RUNS; r++) {
+    const start = process.hrtime.bigint();
+    total = await run(ops);
+    best = Math.min(best, Number(process.hrtime.bigint() - start) / ops);
+  }
+  return { ns: best, total };
+}
+
+/**
+ * Net per-call figures from a group's raw ones, the baseline subtracted.
+ * Totals scale with the count, so they are compared per call: as JavaScript
+ * numbers, which an inexact integer, boxed, is not until converted.
+ * @param {Array<{label: string, ns: number, total: *}>} raw - The raw figures.
+ * @param {number} ops - Calls per run.
+ * @returns {Array<{label: string, ns: number, perCall: number}>}
+ */
+function net(raw, ops) {
+  return raw.map((r) => ({
+    label: r.label,
+    ns: r.label === 'baseline' ? r.ns : r.ns - raw[0].ns,
+    perCall: Number(schemeToJs(r.total)) / ops
+  }));
+}
+
+/**
  * Measures one group in one tier.
+ *
+ * An async group is built in the benchmark's library registry, which is left
+ * when `withBenchmarkInterpreter` returns, and timed after: its promises
+ * settle only once the code running now has returned. What their reactions
+ * run was expanded and compiled while the registry was current, and needs
+ * nothing of it.
+ *
  * @param {Object} group - The group.
  * @param {boolean} compiled - Which tier.
- * @returns {Array<{label: string, ns: number, total: *}>} Net per-call figures.
+ * @returns {Array<{label: string, ns: number, perCall: number}>|Promise} Net
+ *   per-call figures, or, for an async group, a promise of them.
  */
 function measure(group, compiled) {
+  const ops = Math.max(5, Math.floor((compiled ? OPS : INTERPRETER_OPS) * (group.scale ?? 1)));
+  const labels = ['baseline', ...group.workloads.map(([label]) => label)];
+  if (group.async) {
+    const env = withBenchmarkInterpreter({ compileStdlib: true }, ({ interpreter, env }) => {
+      build(group, compiled, interpreter, env);
+      return env;
+    });
+    return (async () => {
+      const raw = [];
+      for (let i = 0; i < labels.length; i++) {
+        raw.push({ label: labels[i], ...(await timeAsync(env, `workload-${i}`, ops)) });
+      }
+      return net(raw, ops);
+    })();
+  }
   return withBenchmarkInterpreter({ compileStdlib: true }, ({ interpreter, env }) => {
     build(group, compiled, interpreter, env);
-    const ops = Math.max(5, Math.floor((compiled ? OPS : INTERPRETER_OPS) * (group.scale ?? 1)));
-    const labels = ['baseline', ...group.workloads.map(([label]) => label)];
-    const raw = labels.map((label, i) => ({ label, ...time(interpreter, env, `workload-${i}`, ops) }));
-    // Totals scale with the count, so compare them per call: as JavaScript
-    // numbers, which an inexact integer, boxed, is not until converted.
-    return raw.map((r) => ({
-      label: r.label,
-      ns: r.label === 'baseline' ? r.ns : r.ns - raw[0].ns,
-      perCall: Number(schemeToJs(r.total)) / ops
-    }));
+    return net(labels.map((label, i) => ({ label, ...time(interpreter, env, `workload-${i}`, ops) })), ops);
   });
 }
 
@@ -1118,8 +1229,8 @@ console.log(`best of ${RUNS}; ns per call, the baseline loop subtracted `
 
 for (const group of GROUPS) {
   if (ONLY && group.name !== ONLY) continue;
-  const compiled = measure(group, true);
-  const interpreted = measure(group, false);
+  const compiled = await measure(group, true);
+  const interpreted = await measure(group, false);
   results[group.name] = compiled.map((c, i) => ({
     label: c.label, compiled: c.ns, interpreted: interpreted[i].ns
   }));

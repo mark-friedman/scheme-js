@@ -13,7 +13,7 @@ import {
 import * as FrameRegistry from './frame_registry.js';
 import { GlobalRef } from './syntax_object.js';
 import { globalContext, GLOBAL_SCOPE_ID } from './context.js';
-import { SchemeError } from './errors.js';
+import { SchemeError, SchemeUnhandledRaise } from './errors.js';
 import { CaptureUnwind, beginCapture, CAPTURE_UNDER_PRIMITIVE, handlerList, errorRaiser, hasHandlerAbove } from './unwind.js';
 
 // =============================================================================
@@ -929,7 +929,7 @@ export function handlerInForce(fstack) {
  */
 export function unhandled(exception) {
     if (exception instanceof Error) return exception;
-    return new SchemeError(`Unhandled exception: ${exception}`, [exception]);
+    return new SchemeUnhandledRaise(exception);
 }
 
 // =============================================================================
