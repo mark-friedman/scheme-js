@@ -5,10 +5,11 @@
 ;;; - Its `define-record-type` takes a field with no modifier. Upstream's turns
 ;;;   every field into a mutable one and accepts only a field with both an
 ;;;   accessor and a modifier; the compiler's records mostly have none.
-;;; - Its import of R6RS leaves out the four procedures SRFI 1 names the
+;;; - Its import of R6RS leaves out the five procedures SRFI 1 names the
 ;;;   program's glue defines (chez.scm): R6RS has `cons*`, `filter` and `find`
-;;;   as well, and a `remove` that removes an element rather than what a
-;;;   predicate picks, and a top-level program may not define what it imports.
+;;;   as well, a `fold-right` that takes only lists of one length, and a
+;;;   `remove` that removes an element rather than what a predicate picks, and
+;;;   a top-level program may not define what it imports.
 ;;;   It keeps R6RS's bitwise operations, which upstream leaves out, since the
 ;;;   program's are Chez's own, and takes R7RS's string ports, which R6RS has
 ;;;   not, from Chez.
@@ -31,6 +32,7 @@
     cons*
     filter
     find
+    fold-right
     remove)
   (rnrs mutable-pairs)
   (rnrs mutable-strings)
