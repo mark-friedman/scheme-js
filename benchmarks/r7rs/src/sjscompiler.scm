@@ -4071,9 +4071,17 @@
             (lambda (ops)
               (let ((x (car ops)))
                 (js "(typeof " x " === 'number' && Number.isInteger(" x ")) || (" x " instanceof R.Flonum && Number.isSafeInteger(" (property-object x) ".value))")))
+            ;; An inexact integer's exact value is its box's number, with
+            ;; `+ 0` making -0 0. Where it fits in 32 bits it is `| 0`
+            ;; instead: the same number, but one V8 holds as a small
+            ;; integer, where the box's is a double, and every vector or
+            ;; record field it is stored in would hold doubles from then on
+            ;; -- quicksort's vector of `(exact (floor ...))` ran 1.07x
+            ;; faster so.
             (lambda (ops)
-              (let ((x (car ops)))
-                (js "(typeof " x " === 'number' ? " x " : " (property-object x) ".value + 0)"))))
+              (let* ((x (car ops))
+                     (v (js (property-object x) ".value")))
+                (js "(typeof " x " === 'number' ? " x " : (" v " | 0) === " v " ? " v " | 0 : " v " + 0)"))))
       (total 'number? 1
              (lambda (ops)
                (let ((x (car ops)))

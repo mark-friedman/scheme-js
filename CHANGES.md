@@ -20172,3 +20172,111 @@ A B B A in copies side by side, against `fab9853`:
 Node 12,305 passed, 0 failed; the browser 11,701 passed, 0 failed.
 
 JavaScript added: none. `npm run audit:languages -- fab9853` counts Scheme +707/-47 under `src/`.
+
+# P5.2 done: a unit's small procedures written where they are called (R214) (2026-12-06)
+
+Phase 5's second step. Its gate named three pieces -- a shared `(R, E, K)` unit, inlining across
+libraries through summaries of their exports, and batched `new Function` in the tier -- and
+`modular-adt` as the program to gain. Measured first, none was worth building: a shared unit had
+measured 1.00-1.03x as known calls (R153); batching could save at most about 6% of the tier's time;
+and `modular-adt` ran no faster with its small procedures written in by hand (R214). What the
+measurements favoured was what E1 named and P5.1 left out: a unit's own small procedures written
+where they are called.
+
+## The copies
+
+`src/compiler/cp0.scm` writes a call of a procedure defined at the top level of the caller's own
+unit -- the program, or the library compiled -- as the procedure's body, its parameters bound to the
+operands by a `let`, which the lowering makes no procedure of. The body must be at most 8 forms, each
+a constant `eq?` cannot tell from a copy, a reference, an `if`, a sequence or a call, with no rest
+parameter, no `this`, no call of its own name, and no global it names defined as a local around the
+call. The copy is simplified in turn, so its own calls are copied too, 3 bodies deep. Whether a
+procedure may be copied at all is answered once for each and kept (`copyable-procedure-of` in
+`driver.scm`); asked at every call, it cost the tier's compiling of `compiler` about 20 ms more.
+
+Eight forms takes in `simplex`'s `matrix-ref` (seven) and `matrix-set!` (eight). At 6 `simplex`
+ran 0.61x as fast as at 8; at 10 no program ran faster than at 8, and the tier compiled `compiler`,
+`dynamic` and `slatex` 19 ms slower; at 20 `modular-adt` ran 0.93x.
+
+## When a copy is good
+
+A copy is good while the variable holds the procedure copied, and a program can change that: by
+defining the name again, by `set!`, or by running a definition of a name it imported, the variable
+holding the import until then. Each is expanded before it runs, and the expander now notes it, in
+the unit's environment (`expand-define`, `expand-set`, `bind-defined-variable!` in `expander.scm`;
+`%environment-note-assigned!`, `%environment-note-defined!` and `%environment-assigned?` in
+`src/core/primitives/library.js`). Only a variable no code expanded so far assigns is copied from.
+
+- Under the tier and up front, the callee is the compiled closure the variable holds, made in the
+  unit's environment, and the call's global is taken for good, as an import taken for its primitive
+  is. Code expanded later that assigns it -- a form not reached yet, an `eval`, the debugger -- makes
+  the code that copied it run as interpreted closures from each procedure's next entry.
+- Built ahead of time every form is known, and the copies are of the procedures the program defines
+  once, as lambdas, and assigns nowhere (`unit-procedures`, set for the program's unit in
+  `scripts/lib/ahead.scm`). A procedure the program only calls, every call copied, is then left out
+  of the build.
+- The prebuilt library tables copy nothing: an exported macro can expand to a `set!` of its
+  library's variable in code the library never sees.
+
+A guard at each copy, `(if (eq? f K) copy (f args))`, was tried first and dropped: up front
+`compiler` 0.94x and `dynamic` 0.97x against no copying, where without it they are 1.16x and
+1.03x. The call it keeps, for when the guard fails, leaves in a caller that otherwise calls nothing
+what a call costs it, which is the likely reason, not measured apart.
+
+The first full run of the tests found two faults, both of programs built ahead: a program that
+defines `car` over its import had the calls made before the definition ran copy the program's own
+`car` (now a definition over an import counts as assigning the variable); and a test looked for the
+text of `second`, which every call now copied had left out of the build (the test passes it as a
+value too).
+
+## `exact` as a small integer
+
+`exact` of a boxed inexact integer gave the box's number, `+ 0` making -0 0, which V8 holds as a
+double, and a vector or record field storing it holds doubles from then on. Where it fits in 32 bits
+it is `| 0` instead (`inline.scm`): `quicksort`, whose vector is filled from `(exact (floor ...))`,
+1.05-1.07x for it alone.
+
+## Tests
+
+- `tests/compiler/cp0_tests.scm`: a call copied, its parameter bound by a `let`, the global taken;
+  copies three deep; a library procedure in the copy rewritten; and each refusal -- a list
+  constant, a body over the budget, one that makes a procedure or binds a local, a rest parameter,
+  another number of operands, a call of itself, `this`, a global or the callee's name defined around
+  the call; the driver's
+  view, built ahead, of which procedures may be copied, and `unit-procedures`.
+- `tests/core/scheme/eval_tests.scm`: what the expander notes as assigned -- a `set!` as soon as it
+  is expanded, a second definition, a definition over an import -- and what it does not.
+- `tests/functional/cli_program_tests.js`: under the tier, a program whose copied procedures are
+  defined again, assigned by a `set!` in compiled code and at the top level, each call seeing what
+  the variable holds.
+- `tests/functional/ahead_program_tests.js`: the same built ahead, and that only the procedures the
+  program defines once and assigns nowhere are copied.
+- `benchmarks/run_codegen.js`: a group, `small procedures`.
+
+## Measured
+
+A B B A in copies side by side, against `b476025`:
+- Built ahead of time, twice over: `simplex` 1.70x (1.402 -> 0.825 s), `compiler` 1.30x, `maze`
+  1.21x, `quicksort` 1.12x, `dynamic` and `modular-adt` 1.05x, `sjscompiler` 1.01x, `deriv` and
+  `peval` level; the nine's geometric mean 1.14x.
+- `run_codegen.js --only 'small procedures'`, compiled: four calls of `matrix-ref` 21.2 -> 11.9 ns,
+  an accessor in a loop of ten 46.8 -> 27.1; `library rewrites`, `calls`, `closures` and `globals`
+  level.
+- `run_fast.js --preset task`, up front, serially: `flonum` 1.079x (`simplex` 1.66x), `continuation`
+  1.034x (`dynamic` 1.07x), `list` 1.028x (`compiler` 1.19x, `maze` 1.16x, `quicksort` 1.10x),
+  `vector` 1.004x, `fixnum` and `bignum` 1.001x, `string` 0.995x, `call` 0.984x. The low spots run
+  again on their own: `divrec` 0.99-1.22x, `slatex` 0.99x, `symbolic-rewriter` 1.00x. `diviter`
+  took 1.6-1.9 µs an iteration in four runs and 3.1 and 3.6 in two, against 1.6-1.7 in all six of
+  the other copy's, though its procedures are the same text in both and built ahead it runs level
+  (182).
+- `run_tier.js --set all`: canonical 0.975x (3,139 -> 3,220 ms, compiling 1,837 -> 1,928), corpus
+  0.991x, tests 0.996x, page 1.026x. The copies make their callers larger, and the tier compiles
+  them as a page runs (181).
+- `run_modern.js` level; `npm run benchmark:self-host` 66.7 -> 63.9 ms.
+
+Node 12,339 passed, 0 failed; the browser 11,732 passed, 0 failed.
+
+JavaScript added, in `src/core/primitives/library.js`, +78/-5 (`npm run audit:languages --
+b476025`; Scheme +446/-53): the expander's notes of what code assigns, two `WeakMap`s of names
+beside the imports' and three primitives over them. They are primitives on the environment, one of
+the value representations, and the fallback they trigger is the evaluator's cell.

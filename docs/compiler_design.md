@@ -872,8 +872,77 @@ of a lambda over ten elements 162.1 ns -> 52.8, `filter` 134.6 -> 42.5, `any` 10
 time, `deriv` 1.46 times faster, `peval` 1.18, `modular-adt` 1.12, `sjscompiler` 1.09.
 
 The name is Chez Scheme's, for the pass that simplifies a program before its compiler's others
-(Waddell and Dybvig, "Fast and Effective Procedure Inlining", 1997); this one inlines only these
-library procedures, and nothing a program defines.
+(Waddell and Dybvig, "Fast and Effective Procedure Inlining", 1997); this one inlines these library
+procedures, and a program's small procedures (below), with no score of what a copy saves: what it
+copies is small enough that it never makes the code larger by much.
+
+## Small procedures written where they are called
+
+A program's accessors are procedures of one line, `(define (matrix-ref a i j) (vector-ref
+(vector-ref a i) j))` in `simplex`, `cell:walls` in `maze`, called in its inner loops, and each
+call costs a compiled procedure's entry -- its arity test, its room on the stack, its check for a
+way back -- for a body that is two `vector-ref`s. `cp0.scm` writes such a call as the callee's
+body, its parameters bound to the operands by a `let` the lowering makes no procedure of, and
+simplifies the copy in turn, so a call in it of another small procedure is copied too, three
+bodies deep (`inlining-depth`).
+
+What may be copied is narrow, so that no score of size against savings is needed:
+
+- the callee is defined at the top level of the caller's own unit -- the program, or the library
+  being compiled -- by a lambda with no rest parameter, called with as many operands as it has
+  parameters;
+- its body is at most eight forms (`inlining-budget`), each a constant that a copy cannot tell from
+  the original (a number, a string, a symbol, a character, a boolean, `'()`), a reference, an `if`,
+  a sequence, or a call: no local but the parameters, and no procedure made;
+- it names neither itself nor `this`, and no global it names is defined by a body around the call.
+
+Eight takes in `simplex`'s `matrix-ref`, of seven, and `matrix-set!`, of eight; at six `simplex`
+ran 0.61 times as fast. Each copy makes its caller larger, and the tier compiles the caller as a
+page runs it: at ten no program ran faster than at eight, and the tier's compiling of `compiler`,
+`dynamic` and `slatex` took 50 ms more than with no copying, where at eight it takes 31 ms more. At
+twenty, `modular-adt` ran 0.93 times as fast up front, its `shape-contains?` taking in copies of
+`vec2-sub` and `vec2-dot`; why that is slower was not found.
+
+Whether a procedure may be copied at all -- its rest parameter, its size, a `this` -- is the same
+at every call of it, and is answered once for each procedure and kept (`copyable-procedure` in
+`cp0.scm`, `copyable-procedure-of` in `driver.scm`); asked again at every call, it cost the tier's
+compiling of `compiler` about 20 ms more. What depends on the call -- the number of operands, the
+procedure's own name in its body, the locals around the call -- is checked at each.
+
+A copy is good only while the variable holds the procedure copied. A program can change that by
+defining the name again, by a `set!`, or, for a name it defines over an import, simply by running
+the definition, since the variable held the import until then. Each of these is expanded before it
+runs, and the expander notes it (`%environment-assigned?` in `src/core/primitives/library.js`;
+`expand-define`, `expand-set` and `bind-defined-variable!` in `expander.scm`), so a procedure is
+copied only from a variable no code expanded so far assigns. Under the tier, and compiled up front,
+the call's global is then taken as an import taken for its primitive is (*Inlined primitives*):
+code expanded later that assigns it -- a form the tier has not reached yet, an `eval`, the
+debugger -- makes the code that copied it run as interpreted closures from each procedure's next
+entry. The callee is copied from the closure the variable holds, which must be compiled and made
+in the unit's own environment (`inlinable-callee` in `driver.scm`). Built ahead of time, every form
+of the program is known, and the copies are of the procedures it defines once, as lambdas, and
+assigns nowhere (`unit-procedures`); one the program only calls, every call copied, is then left
+out of the build. The prebuilt library tables copy nothing: an exported macro can expand to a
+`set!` of its library's variable in code the library never sees.
+
+A guard at each copy, `(if (eq? f K) copy (f args))`, was tried first: against no copying, up
+front, `compiler` ran 0.94 times as fast with it and `dynamic` 0.97, where without it they run 1.16
+and 1.03 times as fast, and `simplex` 1.31 against 1.59. The call it keeps, for when the guard fails,
+leaves in a caller that otherwise calls nothing what a call costs it -- its room on the stack, its
+test for a suspension -- which is the likely reason, not measured apart.
+
+In `run_codegen.js --only 'small procedures'`, compiled, four calls of `matrix-ref` 21.2 ns ->
+11.9 and an accessor in a loop of ten 46.8 -> 27.1. Built ahead of time, `simplex` 1.70 times as
+fast, `compiler` 1.30, `maze` 1.21, `quicksort` 1.12 (with the change to `exact` below),
+`modular-adt` and `dynamic` 1.05; `deriv`, `peval` and `sjscompiler` level. Under the tier the
+copies cost compiling: the canonical programs, each run once as a page runs it, take 3,220 ms
+against 3,139, their compiling 1,928 against 1,837, most of it `compiler`'s and `sjscompiler`'s.
+
+**`exact` of an inexact integer.** `exact` of a boxed inexact integer gave the box's number, `+ 0`
+making -0 0: a double, to V8, and a vector or record field it is stored in holds doubles from then
+on. Where the number fits in 32 bits it is `| 0` instead, the same number, which V8 holds as a
+small integer; `quicksort`, whose vector is filled with `(exact (floor ...))`, ran 1.05-1.07 times
+as fast for it alone.
 
 **A procedure over no variables is made once.** A nested procedure is made by calling its factory
 with its free variables (*Lambda lifting*); one with none makes the same procedure every time, so

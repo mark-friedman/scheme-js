@@ -381,18 +381,47 @@
               (%forget-keyword! 0 name))))))
 
 ;; /**
+;;  * The environment of the library being expanded, or of the program at
+;;  * whose top level forms are expanded, or #f.
+;;  * @returns {object|boolean}
+;;  */
+(define (unit-environment)
+  (%library-environment (or (current-scope) 0)))
+
+;; /**
+;;  * Notes, where a top-level definition's form is expanded, that the unit
+;;  * defines the name, and so, if it defined it before, that this definition
+;;  * assigns it, as a `set!` would (`%environment-note-defined!`): code is
+;;  * expanded before it runs, so the compiler knows by these notes which of a
+;;  * unit's variables hold what their one definition made. Noted here, once
+;;  * for each definition expanded, and not where a body's definitions are
+;;  * bound before it is expanded (`hoist-definitions`), which would note each
+;;  * twice.
+;;  * @param {symbol} name - The name defined.
+;;  */
+(define (note-top-level-definition! name)
+  (let ((env (unit-environment)))
+    (if env (%environment-note-defined! env name))))
+
+;; /**
 ;;  * Notes a top-level definition where it is made, in the library being
 ;;  * expanded or at a program's top level: a name bound to a macro there, or
 ;;  * naming one for the process, now names the variable, as a local
 ;;  * definition's does; and a name imported there is its own now, which it
-;;  * may assign.
+;;  * may assign. The variable held the import until the definition runs, so
+;;  * the definition is noted as assigning it: no call of the name is written
+;;  * as the definition's body (src/compiler/cp0.scm), which code run before
+;;  * the definition would not have called.
 ;;  * @param {symbol} name - The name defined.
 ;;  */
 (define (bind-defined-variable! name)
   (let* ((scope (or (current-scope) 0))
          (entry (%keyword-entry scope name))
          (env (%library-environment scope)))
-    (if env (%environment-forget-import! env name))
+    (if env
+        (begin
+          (if (%environment-imported? env name) (%environment-note-assigned! env name))
+          (%environment-forget-import! env name)))
     (if (if entry (cdr entry) (%process-macro name))
         (%bind-keyword! scope name #f #f))))
 
@@ -1043,7 +1072,11 @@
               (let* ((name (identifier-name target))
                      (library-scope (library-scope-of target))
                      (library-env (and library-scope (library-binding-env target library-scope))))
-                (cond (library-env (list 'library-set name library-env value))
+                ;; An assignment of a unit's own variable is noted, for the
+                ;; compiler (`%environment-note-assigned!`).
+                (cond (library-env
+                       (%environment-note-assigned! library-env name)
+                       (list 'library-set name library-env value))
                       ((closed-unit-importing name)
                        => (lambda (unit-env)
                             (if (assignments-checked?)
@@ -1057,7 +1090,10 @@
                                 (begin
                                   (%environment-import-assigned! unit-env name)
                                   (list 'set name value)))))
-                      (else (list 'set name value)))))))))
+                      (else
+                       (let ((env (unit-environment)))
+                         (if env (%environment-note-assigned! env name)))
+                       (list 'set name value)))))))))
 
 ;; /**
 ;;  * The environment of the closed unit whose imported binding assigning a
@@ -1098,11 +1134,11 @@
     (if (pair? head)
         (let ((name (identifier-name (car head))))
           ;; Before the body, which may call the procedure by its name.
-          (if (env-top-level? env) (bind-defined-variable! name))
+          (if (env-top-level? env) (begin (bind-defined-variable! name) (note-top-level-definition! name)))
           (let ((procedure (expand-lambda (cons 'lambda (cons (cdr head) (cddr form))) env)))
             (list 'define name (name-lambda! (with-source procedure form) name))))
         (let ((name (identifier-name head)))
-          (if (env-top-level? env) (bind-defined-variable! name))
+          (if (env-top-level? env) (begin (bind-defined-variable! name) (note-top-level-definition! name)))
           (let ((value (expand-form (caddr form) env)))
             (list 'define name (if (lambda-form? value) (name-lambda! value name) value)))))))
 

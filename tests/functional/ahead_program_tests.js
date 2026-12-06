@@ -67,6 +67,28 @@ const REDEFINES = `(import (scheme base) (scheme write))
 (write (list (first '(1 2)) (g '(1 2)) (use first) (use g) ((make) '(1 2))))
 (newline)`;
 
+// Small procedures a program defines, which a call is written as the body of
+// where the program defines the procedure once and assigns it nowhere
+// (src/compiler/cp0.scm): `first-of`, `twice` and `quad`, and `twice` again
+// inside `quad`'s copy; not `second-of`, which `swap!` assigns, nor
+// `third-of`, defined twice. Each call answers with the procedure its
+// variable holds when it is made, and an error inside a copy is the error
+// the procedure raises.
+export const SMALL_PROCEDURES = `(import (scheme base) (scheme write))
+(define (first-of l) (car l))
+(define (second-of l) (car (cdr l)))
+(define (third-of l) (car (cddr l)))
+(define (twice x) (* 2 x))
+(define (quad x) (twice (twice x)))
+(define (use l) (list (first-of l) (second-of l) (third-of l) (quad (first-of l))))
+(define (swap!) (set! second-of (lambda (l) 'assigned)))
+(define (first-of-anything x) (guard (e (#t (error-object-message e))) (first-of x)))
+(write (list (use '(1 2 3)) (first-of-anything 5)))
+(define (third-of l) 'redefined)
+(swap!)
+(write (use '(1 2 3)))
+(newline)`;
+
 // The imported primitives a closed program's code expands inline: `+` and
 // `/` in ordinary code, `+` and `<` in a loop on raw doubles (`sumfp`'s
 // shape), `null?` and `car` of a rest list, and `cadr`, which the program
@@ -317,7 +339,7 @@ export const LIBRARY_REWRITES = `(import (scheme base) (scheme write) (scheme cx
 (newline)
 (define (odds l) (filter (lambda (x) (odd? x)) l))
 (define (second l) (cadr l))
-(write (list (odds '(1 2 3)) (second '(1 2 3))))`;
+(write (list (odds '(1 2 3)) (second '(1 2 3)) (map second '((4 5 6)))))`;
 
 // What it prints.
 export const LIBRARY_REWRITES_OUTPUT = [
@@ -332,7 +354,7 @@ export const LIBRARY_REWRITES_OUTPUT = [
   "(((error \"cdr: expected pair at argument 1, got null\" (())) (error \"cdr: expected pair at argument 1, got null\" (())) (error \"cdr: expected pair at argument 1, got null\" (()))) (2 (3) 3) (#f (3) 3) (2 3 (error \"car: expected pair at argument 1, got number\" (3))) ((error \"car: expected pair at argument 1, got number\" (2)) (error \"cdr: expected pair at argument 1, got number\" (2)) (error \"cdr: expected pair at argument 1, got number\" (2))) ((error \"cdr: expected pair at argument 1, got number\" (5)) (error \"cdr: expected pair at argument 1, got number\" (5)) (error \"cdr: expected pair at argument 1, got number\" (5))) ((error \"cdr: expected pair at argument 1, got string\" (\"abc\")) (error \"cdr: expected pair at argument 1, got string\" (\"abc\")) (error \"cdr: expected pair at argument 1, got string\" (\"abc\"))))",
   "(((1 2 3) (1 10 3) (1 20 3)) ((1 2 3) (1 10 3) (1 20 3)) ((3 2 1) (3 10 1) (3 20 1)) (#f 2 2) (#t #f #f))",
   "((1 2 3) bottom bottom)",
-  "((1 3) 2)"
+  "((1 3) 2 (5))"
 ].join("\n");
 
 export async function runAheadProgramTests(logger) {
@@ -398,6 +420,8 @@ export async function runAheadProgramTests(logger) {
     // The calls are rewritten: the procedure calling `filter` names neither
     // it nor its lambda's procedure, and the one calling `cadr` names `cdr`
     // and not `cadr`; and each answers what the library procedure does.
+    // `second` is passed as a value too, since a call of it is written as its
+    // body, and a procedure the program only calls is not built.
     const rewrites = build(dir, 'rewrites', LIBRARY_REWRITES);
     assert(logger, 'calls of library procedures rewritten as their code answer what the procedures do',
       rewrites.file === null ? rewrites.refusals : run(rewrites.file), [LIBRARY_REWRITES_OUTPUT, '', 0]);
@@ -412,6 +436,22 @@ export async function runAheadProgramTests(logger) {
         [procedure('odds').includes('"filter"'), procedure('odds').includes('"reverse"'),
           procedure('second').includes('"cadr"'), procedure('second').includes('"cdr"')],
         [false, true, false, true]);
+    }
+
+    // A call of a small procedure the program defines for good is its body:
+    // `use` names neither `first-of` nor `quad`, nor `twice` inside `quad`'s
+    // copy, but calls `second-of` and `third-of`, which the program assigns.
+    const small = build(dir, 'small', SMALL_PROCEDURES);
+    assert(logger, 'calls of small procedures written as their bodies answer as the procedures do',
+      small.file === null ? small.refusals : run(small.file),
+      ['((1 2 3 4) "car: expected pair at argument 1, got number")(1 assigned redefined 4)', '', 0]);
+    if (small.file !== null) {
+      const text = fs.readFileSync(small.file, 'utf8');
+      const start = text.indexOf('{procedure: "use"');
+      const use = text.slice(start, text.indexOf('{procedure:', start + 1));
+      assert(logger, 'and only those the program defines once and assigns nowhere are copied',
+        ['"first-of"', '"quad"', '"twice"', '"second-of"', '"third-of"'].map((name) => use.includes(name)),
+        [false, false, false, true, true]);
     }
 
     const continuations = build(dir, 'continuations', CONTINUATIONS);

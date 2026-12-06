@@ -105,3 +105,25 @@
         'done)
       (eval 'eval-defined-from-a-procedure (interaction-environment)))
     'there))
+
+;; The expander notes which of a closed unit's variables the code it expands
+;; assigns, by `set!` or by a definition after the first, before that code
+;; runs: the compiler copies a small procedure's body where it is called only
+;; from a variable none assigns (`inlinable-callee` in src/compiler/driver.scm).
+(test-group "eval - the variables expanded code assigns"
+  (let ((env (environment '(scheme base))))
+    (eval '(define (kept x) x) env)
+    (eval '(define (redefined x) x) env)
+    (eval '(define (assigned x) x) env)
+    (eval '(define (assigner) (set! assigned car)) env)
+    (test "not a variable defined once" #f (%environment-assigned? env 'kept))
+    (test "a variable a set! assigns, as soon as the set! is expanded, before it runs" #t
+          (%environment-assigned? env 'assigned))
+    (test "and not the procedure the set! is in" #f (%environment-assigned? env 'assigner))
+    (test "a variable defined once so far is not" #f (%environment-assigned? env 'redefined))
+    (eval '(define (redefined x) 'again) env)
+    (test "but defined again, it is" #t (%environment-assigned? env 'redefined))
+    (test "an import is not" #f (%environment-assigned? env 'cadr))
+    (eval '(define (cadr x) 'own) env)
+    (test "but defined over, it is: the variable held the import first" #t
+          (%environment-assigned? env 'cadr))))

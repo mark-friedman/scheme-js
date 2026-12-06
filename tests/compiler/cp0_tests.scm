@@ -15,6 +15,9 @@
 (define (always ref kind) #t)
 (define (never ref kind) #f)
 
+;; The procedure a reference holds that a call may be written as: none.
+(define (no-callee ref) #f)
+
 ;; /**
 ;;  * Names in the order of their text, each once. (Not by SRFI 1's `span`:
 ;;  * these files share one environment, and sourcemap_tests.scm defines a
@@ -38,7 +41,7 @@
 ;;  * @returns {list} The lambda's core form.
 ;;  */
 (define (simplified-lambda definition usable?)
-  (let-values (((form taken) (simplify-core (analyze-lambda definition) usable?)))
+  (let-values (((form taken) (simplify-core (analyze-lambda definition) usable? no-callee)))
     form))
 
 ;; /**
@@ -48,7 +51,7 @@
 ;;  * @returns {list} Symbols.
 ;;  */
 (define (taken-names definition usable?)
-  (let-values (((form taken) (simplify-core (analyze-lambda definition) usable?)))
+  (let-values (((form taken) (simplify-core (analyze-lambda definition) usable? no-callee)))
     (sorted-names (map ast-1 taken))))
 
 ;; /**
@@ -175,12 +178,98 @@
                                            (lambda (ref kind) (not (eq? (ast-1 ref) 'reverse))))))
   (test "a lambda the rewrite made from one it changed is noted as made from it" #t
         (let ((node (analyze-lambda '(define (f l) (map (lambda (x) x) l)))))
-          (let-values (((form taken) (simplify-core node always)))
+          (let-values (((form taken) (simplify-core node always no-callee)))
             (and (not (eq? form node)) (eq? (original-core form) node)))))
   (test "and a lambda left as it was is itself" #t
         (let ((node (analyze-lambda '(define (f l) (car l)))))
-          (let-values (((form taken) (simplify-core node always)))
+          (let-values (((form taken) (simplify-core node always no-callee)))
             (eq? form node)))))
+
+;; /**
+;;  * A callee lookup over some definitions (`knowledge-callee` in cp0.scm):
+;;  * each `(define (name ...) ...)` the procedure its name holds, if calls of
+;;  * it may be written as its body (`copyable-procedure`).
+;;  * @param {list} definitions - The definitions, as data.
+;;  * @returns {procedure} A reference to a copyable procedure, or #f.
+;;  */
+(define (callees definitions)
+  (let ((procedures (map (lambda (d) (cons (caadr d) (copyable-procedure (analyze-lambda d)))) definitions)))
+    (lambda (ref)
+      (cond ((assq (ast-1 ref) procedures) => cdr)
+            (else #f)))))
+
+;; /**
+;;  * A definition's lambda simplified, given the procedures some definitions
+;;  * make for its calls to be written as, and the references it took.
+;;  * @param {list} definition - A `define` form, as data.
+;;  * @param {list} definitions - The callees' definitions, as data.
+;;  * @returns {values} The lambda's core form, and the taken globals' names,
+;;  *   sorted.
+;;  */
+(define (inlined definition definitions)
+  (let-values (((form taken) (simplify-core (analyze-lambda definition) always (callees definitions))))
+    (values form (sorted-names (map ast-1 taken)))))
+
+;; /**
+;;  * The globals a definition's lambda names once calls of the procedures
+;;  * some definitions make are written as their bodies.
+;;  * @param {list} definition - A `define` form, as data.
+;;  * @param {list} definitions - The callees' definitions, as data.
+;;  * @returns {list} Symbols.
+;;  */
+(define (globals-inlined definition definitions)
+  (let-values (((form taken) (inlined definition definitions)))
+    (globals-named form)))
+
+(test-group "cp0 - small procedures"
+  (define first-of '(define (first-of p) (car p)))
+  (test "a call is its callee's body: it calls car, not first-of" '(car)
+        (globals-inlined '(define (f l) (first-of l)) (list first-of)))
+  (test "its parameter bound to the operand by a let, which makes no procedure" 0
+        (let-values (((form taken) (inlined '(define (f l) (first-of l)) (list first-of))))
+          (procedures-made form '(p))))
+  (test "and the call's global taken for the procedure copied" '(first-of)
+        (let-values (((form taken) (inlined '(define (f l) (first-of l)) (list first-of))))
+          taken))
+  (test "a copy's own calls are copied too, three bodies deep" '(d)
+        (globals-inlined '(define (f l) (a l))
+                         '((define (a x) (b x)) (define (b x) (c x)) (define (c x) (d x))
+                           (define (d x) (e x)) (define (e x) (car x)))))
+  (test "and a library procedure called in the copy is rewritten" '(car cdr)
+        (globals-inlined '(define (f l) (second-of l)) '((define (second-of p) (cadr p)))))
+  (test "a call of a constant's body: a symbol is copied" '()
+        (globals-inlined '(define (f) (k)) '((define (k) 'sym))))
+  (test "not a list, which eq? would tell from a copy" '(k)
+        (globals-inlined '(define (f) (k)) '((define (k) '(1 2)))))
+  (test "nor a body of more forms than the budget" '(big)
+        (globals-inlined '(define (f x) (big x)) '((define (big x) (+ x x x x x x x x x x x)))))
+  (test "nor one that makes a procedure" '(make)
+        (globals-inlined '(define (f x) (make x)) '((define (make x) (lambda () x)))))
+  (test "nor one that binds a local" '(local)
+        (globals-inlined '(define (f x) (local x)) '((define (local x) (let ((y x)) y)))))
+  (test "nor one with a rest parameter" '(rest)
+        (globals-inlined '(define (f x) (rest x)) '((define (rest . xs) xs))))
+  (test "nor called with another number of operands" '(first-of)
+        (globals-inlined '(define (f l) (first-of l l)) (list first-of)))
+  (test "nor one that calls itself" '(again)
+        (globals-inlined '(define (f x) (again x)) '((define (again x) (again x)))))
+  (test "nor one that reads this" '(receiver)
+        (globals-inlined '(define (f) (receiver)) '((define (receiver) this))))
+  (test "nor where a body around the call defines a global the copy names" #t
+        (and (memq 'first-of (globals-inlined '(define (f l) (define (car x) x) (first-of l)) (list first-of)))
+             #t))
+  (test "nor where it defines the callee's name" #t
+        (and (memq 'first-of (globals-inlined '(define (f l) (define (first-of x) x) (first-of l))
+                                              (list first-of)))
+             #t))
+  (test "a call through a library's binding copies the body naming the library's bindings"
+        '(app (library-var car lib) ((var p)))
+        (let* ((call '(app (library-var first-of lib) ((var l_$1))))
+               (node (list 'lambda '(l_$1) #f "f" call '(l) #f)))
+          (let-values (((form taken) (simplify-core node always (callees (list first-of)))))
+            ;; The let's body, its local named as written.
+            (let ((body (ast-4 (ast-1 (ast-4 form)))))
+              (list 'app (ast-1 body) '((var p))))))))
 
 (test-group "cp0 - the driver"
   ;; These run in the compiler's library environment, which is closed and
@@ -209,3 +298,38 @@
   (test "but not while the tier compiles for DevTools" '()
         (let-values (((form taken) (simplified-core (analyze-lambda '(define (f l) (cadr l))) here #t)))
           taken)))
+
+(test-group "cp0 - the procedures a call may be written as"
+  (define (probe) #f)
+  (define here
+    (let up ((env (closure-environment probe)))
+      (let ((parent (environment-parent env)))
+        (if parent (up parent) env))))
+  (define twice (analyze-lambda '(define (twice x) (+ x x))))
+  (define (names-of cores) (map car (unit-procedures cores)))
+  (test "not an imported primitive" #f (inlinable-callee '(var car) here))
+  (test "nor in an environment that is not closed" #f
+        (parameterize ((generating-ahead? #t) (ahead-procedures (cons (js-obj) (list (cons 'twice twice)))))
+          (inlinable-callee '(var twice) (js-obj))))
+  (test "built ahead, a procedure the program defines for good" #t
+        (parameterize ((generating-ahead? #t) (ahead-procedures (cons here (list (cons 'twice twice)))))
+          (eq? (copyable-form (inlinable-callee '(var twice) here)) twice)))
+  (test "but not the program's procedure where another environment's is named" #f
+        (parameterize ((generating-ahead? #t) (ahead-procedures (cons (js-obj) (list (cons 'twice twice)))))
+          (inlinable-callee '(var twice) here)))
+  (test "nor one the program does not define" #f
+        (parameterize ((generating-ahead? #t) (ahead-procedures (cons here '())))
+          (inlinable-callee '(var twice) here)))
+  (test "a program's procedures for good: each defined once, as a lambda, assigned nowhere" '(kept assigner nested)
+        (names-of (map analyze-form
+                       '((define (kept x) x)
+                         (define (twice-defined x) x)
+                         (define (twice-defined x) 1)
+                         (define not-a-lambda 5)
+                         (define (assigned-at-top x) x)
+                         (set! assigned-at-top car)
+                         (define (assigned-inside x) x)
+                         (define (assigner) (set! assigned-inside car))
+                         (begin (define (nested x) x))))))
+  (test "a name looking assigned in a constant is not" '(quoted)
+        (names-of (map analyze-form '((define (quoted x) '(set quoted 1)))))))

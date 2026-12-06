@@ -30,10 +30,15 @@
 ;; library's test that its argument is a procedure is left out: a lambda
 ;; written in place is one, of the arity it is called with.
 ;;
+;; A call of a small procedure the program defines at its top level -- an
+;; accessor, as simplex's `matrix-ref` is -- is written as the procedure's
+;; body, its parameters bound to the operands (`Small procedures`, below).
+;;
 ;; Named after Chez Scheme's pass that simplifies so before its compiler's
 ;; others (Waddell and Dybvig, "Fast and Effective Procedure Inlining",
-;; Static Analysis Symposium, 1997); this one rewrites only these library
-;; procedures, and inlines nothing a program defines.
+;; Static Analysis Symposium, 1997); this one rewrites these library
+;; procedures, and copies only bodies small enough to need no score of what
+;; copying them saves: no local but the parameters, no procedure made.
 
 ;; ---------------------------------------------------------------------------
 ;; The library procedures a rewrite takes a global for
@@ -311,6 +316,223 @@
                      '(vector? = + vector-ref vector-length car) vector-fold-loop)))
 
 ;; ---------------------------------------------------------------------------
+;; Small procedures
+;; ---------------------------------------------------------------------------
+;;
+;; A call of a procedure that the caller's own unit -- the program, or the
+;; library -- defines at its top level, whose body is a few constants,
+;; references, calls and `if`s and no more, is written as the body, with its
+;; parameters bound to the operands by a `let`. Such procedures are mostly
+;; accessors, called in a program's inner loops: simplex's `matrix-ref`
+;; (benchmarks/r7rs/src/simplex.scm), maze's `cell:walls`, dynamic's
+;; `gen-type`. Each call copied saves a compiled procedure's entry -- its
+;; arity test, its frame, its test for a way back -- and puts the body where
+;; the lowering sees its operands, so that, say, a `vector-ref` of a vector
+;; just tested is one test and not two.
+;;
+;; A copy is good only while the global holds the procedure copied, and a
+;; program may change that: by defining the name again, or by `set!`; and a
+;; name it defines over an import held the import until the definition ran.
+;; Each is expanded before it runs, and the expander notes it
+;; (`%environment-assigned?` in src/core/primitives/library.js), so a
+;; procedure is copied only from a variable no code expanded so far assigns.
+;; Code expanded later that does --
+;; a form the tier has not reached yet, an `eval`, the debugger -- makes what
+;; was compiled copying it run as interpreted closures, from each
+;; procedure's next entry, as a change to an import taken for its primitive
+;; does (`fixed-primitives` in driver.scm): the call's global is taken, as a
+;; rewrite's is. Built ahead of time, every form of the program is known, and
+;; a procedure defined once and assigned nowhere is the global's for good
+;; (`unit-procedures` in driver.scm).
+;;
+;; A copied body is simplified in turn, so a call in it of another small
+;; procedure is copied too, to a depth of `inlining-depth`.
+
+;; /**
+;;  * What may be assumed, as a procedure is simplified, of the globals it
+;;  * names.
+;;  * @property {procedure} usable? - Given a reference, a `var` or
+;;  *   `library-var` form, and what it must hold, a known procedure or
+;;  *   `primitive`, whether it holds that for good where the procedure runs.
+;;  * @property {procedure} callee - Given a reference, the procedure it
+;;  *   holds, if a call may be written as its body (`copyable-procedure`), or
+;;  *   #f.
+;;  * @property {integer} depth - How many copied bodies deep a call may still
+;;  *   be written as its callee's body.
+;;  */
+(define-record-type knowledge
+  (make-knowledge usable? callee depth)
+  knowledge?
+  (usable? knowledge-usable?)
+  (callee knowledge-callee)
+  (depth knowledge-depth))
+
+;; The most forms a body may have to be copied (`body-size`). The accessors
+;; copying pays for have four to eight: simplex's `matrix-ref` seven and
+;; `matrix-set!` eight (benchmarks/r7rs/src/simplex.scm), and at six simplex
+;; ran 0.61x as fast as at eight. At ten no program ran faster than at
+;; eight, and the tier's compiling of compiler, dynamic and slatex, whose
+;; callers grow by each copy, took 50 ms more than with no copying where at
+;; eight it takes 31 ms more. At twenty, the eighteen forms of a vector
+;; difference in modular-adt.scm were copied too, and that program ran 0.93x
+;; as fast.
+(define inlining-budget 8)
+
+;; How many bodies deep a copied body's own calls are copied.
+(define inlining-depth 3)
+
+;; /**
+;;  * Whether a constant may be copied into another procedure: one `eq?`
+;;  * cannot tell from its copy. A pair, a vector or a bytevector it can, and
+;;  * a build ahead of time writes such a constant down once for each
+;;  * procedure that holds it.
+;;  * @param {*} v - The constant.
+;;  * @returns {boolean}
+;;  */
+(define (copyable-constant? v)
+  (or (null? v) (boolean? v) (number? v) (string? v) (symbol? v) (char? v) (js-undefined? v)))
+
+;; /**
+;;  * The number of forms in a body that may be copied where its procedure is
+;;  * called: one made of copyable constants, references, calls, `if` and
+;;  * `seq` only, so that copying it renames no local but the parameters and
+;;  * makes no procedure. #f for any other, or one of more forms than a
+;;  * limit, which is counted no further.
+;;  * @param {list} form - The body's core form.
+;;  * @param {integer} limit - The limit.
+;;  * @returns {integer|boolean}
+;;  */
+(define (body-size form limit)
+  ;; Forms' sizes added to n, until they pass the limit.
+  (define (sum forms n)
+    (cond ((> n limit) #f)
+          ((null? forms) (and (<= n limit) n))
+          ((body-size (car forms) (- limit n)) => (lambda (k) (sum (cdr forms) (+ n k))))
+          (else #f)))
+  (case (ast-tag form)
+    ((var library-var) 1)
+    ((lit) (and (copyable-constant? (ast-1 form)) 1))
+    ((if) (sum (cdr form) 1))
+    ((seq) (sum (ast-1 form) 1))
+    ((app) (sum (cons (ast-1 form) (ast-2 form)) 1))
+    (else #f)))
+
+;; /**
+;;  * The names of a body's references -- `var` and `library-var` -- other
+;;  * than to its parameters: the globals it names.
+;;  * @param {list} form - A body `body-size` accepts.
+;;  * @param {list} params - The parameters.
+;;  * @returns {list} Symbols, perhaps more than once.
+;;  */
+(define (body-globals form params)
+  (case (ast-tag form)
+    ((var) (if (memq (ast-1 form) params) '() (list (ast-1 form))))
+    ((library-var) (list (ast-1 form)))
+    ((if) (append-map (cut body-globals <> params) (cdr form)))
+    ((seq) (append-map (cut body-globals <> params) (ast-1 form)))
+    ((app) (append-map (cut body-globals <> params) (cons (ast-1 form) (ast-2 form))))
+    (else '())))
+
+;; /**
+;;  * A body copied to where its procedure is called: each parameter renamed,
+;;  * and each global named as the call names the procedure (`referrer`),
+;;  * which, the procedure being of the caller's own unit, is the same binding.
+;;  * @param {list} form - A body `body-size` accepts.
+;;  * @param {list} renames - (parameter . new name) for each parameter.
+;;  * @param {procedure} refer - How to refer to a global.
+;;  * @returns {list} The copy.
+;;  */
+(define (copied-body form renames refer)
+  (let copy ((form form))
+    (case (ast-tag form)
+      ((var) (cond ((assq (ast-1 form) renames) => (lambda (rename) (list 'var (cdr rename))))
+                   (else (refer (ast-1 form)))))
+      ((if) (cons 'if (map copy (cdr form))))
+      ((seq) (list 'seq (map copy (ast-1 form))))
+      ((app) (list 'app (copy (ast-1 form)) (map copy (ast-2 form))))
+      (else form))))
+
+;; /**
+;;  * A procedure a call may be written as the body of, as far as the
+;;  * procedure alone decides (`copyable-procedure`): its lambda, and the
+;;  * globals its body names.
+;;  * @property {list} form - The lambda's core form.
+;;  * @property {list} globals - Symbols (`body-globals`).
+;;  */
+(define-record-type copyable
+  (make-copyable form globals)
+  copyable?
+  (form copyable-form)
+  (globals copyable-globals))
+
+;; /**
+;;  * Whether calls of a procedure may be written as its body, as far as the
+;;  * procedure alone decides: no rest parameter, a body of no more than
+;;  * `inlining-budget` forms (`body-size`), and no `this` read. The same for
+;;  * every call of it, so the driver asks once for each procedure
+;;  * (`inlinable-callee` in driver.scm).
+;;  * @param {list} lam - The procedure's lambda, as a core form.
+;;  * @returns {copyable|boolean} The procedure, or #f.
+;;  */
+(define (copyable-procedure lam)
+  (and (not (ast-2 lam))
+       (body-size (ast-4 lam) inlining-budget)
+       (not (mentions-this? (ast-4 lam)))
+       (make-copyable lam (body-globals (ast-4 lam) (ast-1 lam)))))
+
+;; /**
+;;  * The procedure a call may be written as, if its operator names one the
+;;  * caller's unit defines whose body may be copied (`knowledge-callee`),
+;;  * and the call allows it here: as many operands as the procedure has
+;;  * parameters, a body naming no procedure of the operator's name, and no
+;;  * global the body names defined as a local by a body around the call.
+;;  * @param {list} call - The `app` form.
+;;  * @param {list} shadowed - The names defined by the bodies around it.
+;;  * @param {knowledge} known - What may be assumed.
+;;  * @returns {list|boolean} The procedure's lambda, or #f.
+;;  */
+(define (copyable-callee call shadowed known)
+  (and-let* ((operator (ast-1 call))
+             ((> (knowledge-depth known) 0))
+             ((memq (ast-tag operator) '(var library-var)))
+             ((not (shadowed-reference? operator shadowed)))
+             (callee ((knowledge-callee known) operator))
+             (lam (copyable-form callee))
+             ((= (length (ast-1 lam)) (length (ast-2 call))))
+             (globals (copyable-globals callee))
+             ((not (memq (ast-1 operator) globals)))
+             ((or (eq? (ast-tag operator) 'library-var)
+                  (not (any (cut memq <> shadowed) globals)))))
+    lam))
+
+;; /**
+;;  * A call written as its callee's body (`copyable-callee`): its parameters
+;;  * bound to the operands, in their order, by a `let`, and the copy
+;;  * simplified in turn, a body less deep. The call's operator is taken for
+;;  * the procedure copied.
+;;  * @param {list} call - The `app` form, its parts simplified.
+;;  * @param {list} shadowed - The names defined by the bodies around it.
+;;  * @param {knowledge} known - What may be assumed.
+;;  * @param {list} taken - The references taken so far.
+;;  * @returns {values} The form and the references taken, with the operator
+;;  *   and any the copy took; or #f and `taken`.
+;;  */
+(define (inlined-call call shadowed known taken)
+  (let ((lam (copyable-callee call shadowed known)))
+    (if lam
+        (let*-values (((operator) (ast-1 call))
+                      ((locals) (map fresh-local (ast-1 lam)))
+                      ((copy taken)
+                       (simplified (copied-body (ast-4 lam) (map cons (ast-1 lam) locals) (referrer operator))
+                                   shadowed
+                                   (make-knowledge (knowledge-usable? known) (knowledge-callee known)
+                                                   (- (knowledge-depth known) 1))
+                                   taken)))
+          (values (made-from call `(app (lambda ,locals #f "let" ,copy ,(list-ref lam 5) #f) ,(ast-2 call)))
+                  (cons operator taken)))
+        (values #f taken))))
+
+;; ---------------------------------------------------------------------------
 ;; The rewriting
 ;; ---------------------------------------------------------------------------
 
@@ -447,15 +669,15 @@
 ;;  * changed.
 ;;  * @param {list} forms - The core forms.
 ;;  * @param {list} shadowed - The names defined by the bodies around them.
-;;  * @param {procedure} usable? - As for `taken-references`.
+;;  * @param {knowledge} known - What may be assumed.
 ;;  * @param {list} taken - The references taken so far.
 ;;  * @returns {values} The forms, and the references.
 ;;  */
-(define (simplified-each forms shadowed usable? taken)
+(define (simplified-each forms shadowed known taken)
   (if (null? forms)
       (values forms taken)
-      (let*-values (((first taken) (simplified (car forms) shadowed usable? taken))
-                    ((rest taken) (simplified-each (cdr forms) shadowed usable? taken)))
+      (let*-values (((first taken) (simplified (car forms) shadowed known taken))
+                    ((rest taken) (simplified-each (cdr forms) shadowed known taken)))
         (values (if (and (eq? first (car forms)) (eq? rest (cdr forms))) forms (cons first rest))
                 taken))))
 
@@ -464,12 +686,12 @@
 ;;  * theirs throughout it.
 ;;  * @param {list} body - The body's core form.
 ;;  * @param {list} shadowed - The names defined by the bodies around it.
-;;  * @param {procedure} usable? - As for `taken-references`.
+;;  * @param {knowledge} known - What may be assumed.
 ;;  * @param {list} taken - The references taken so far.
 ;;  * @returns {values} The body, and the references.
 ;;  */
-(define (simplified-body body shadowed usable? taken)
-  (simplified body (append (defined-names (body-forms body)) shadowed) usable? taken))
+(define (simplified-body body shadowed known taken)
+  (simplified body (append (defined-names (body-forms body)) shadowed) known taken))
 
 ;; /**
 ;;  * A core form simplified, and the references taken so far with those its
@@ -477,70 +699,77 @@
 ;;  * one made from it (`made-from`) with its parts simplified.
 ;;  * @param {list} form - The core form.
 ;;  * @param {list} shadowed - The names defined by the bodies around it.
-;;  * @param {procedure} usable? - As for `taken-references`.
+;;  * @param {knowledge} known - What may be assumed.
 ;;  * @param {list} taken - The references taken so far.
 ;;  * @returns {values} The form, and the references.
 ;;  */
-(define (simplified form shadowed usable? taken)
+(define (simplified form shadowed known taken)
   ;; The form, or one made by `make` of its part simplified, `new`, if that
   ;; is not the part `old` it had.
   (define (rebuilt old new taken make)
     (values (if (eq? new old) form (made-from form (make new))) taken))
   (case (ast-tag form)
     ((if)
-     (let-values (((parts taken) (simplified-each (cdr form) shadowed usable? taken)))
+     (let-values (((parts taken) (simplified-each (cdr form) shadowed known taken)))
        (rebuilt (cdr form) parts taken (cut cons 'if <>))))
     ((seq)
-     (let-values (((forms taken) (simplified-each (ast-1 form) shadowed usable? taken)))
+     (let-values (((forms taken) (simplified-each (ast-1 form) shadowed known taken)))
        (rebuilt (ast-1 form) forms taken (cut list 'seq <>))))
     ((set define)
-     (let-values (((value taken) (simplified (ast-2 form) shadowed usable? taken)))
+     (let-values (((value taken) (simplified (ast-2 form) shadowed known taken)))
        (rebuilt (ast-2 form) value taken (cut list (ast-tag form) (ast-1 form) <>))))
     ((library-set)
-     (let-values (((value taken) (simplified (ast-3 form) shadowed usable? taken)))
+     (let-values (((value taken) (simplified (ast-3 form) shadowed known taken)))
        (rebuilt (ast-3 form) value taken (cut list 'library-set (ast-1 form) (ast-2 form) <>))))
     ;; (lambda params rest name body original-params original-rest)
     ((lambda)
-     (let-values (((body taken) (simplified-body (ast-4 form) shadowed usable? taken)))
+     (let-values (((body taken) (simplified-body (ast-4 form) shadowed known taken)))
        (rebuilt (ast-4 form) body taken
                 (lambda (body)
                   (cons* 'lambda (ast-1 form) (ast-2 form) (ast-3 form) body (list-tail form 5))))))
     ;; (letrec names inits body original-names)
     ((letrec)
-     (let*-values (((inits taken) (simplified-each (ast-2 form) shadowed usable? taken))
-                   ((body taken) (simplified-body (ast-3 form) shadowed usable? taken)))
+     (let*-values (((inits taken) (simplified-each (ast-2 form) shadowed known taken))
+                   ((body taken) (simplified-body (ast-3 form) shadowed known taken)))
        (values (if (and (eq? inits (ast-2 form)) (eq? body (ast-3 form)))
                    form
                    (made-from form (cons* 'letrec (ast-1 form) inits body (list-tail form 4))))
                taken)))
     ((app)
-     (let*-values (((operator taken) (simplified (ast-1 form) shadowed usable? taken))
-                   ((operands taken) (simplified-each (ast-2 form) shadowed usable? taken)))
+     (let*-values (((operator taken) (simplified (ast-1 form) shadowed known taken))
+                   ((operands taken) (simplified-each (ast-2 form) shadowed known taken)))
        (let ((call (if (and (eq? operator (ast-1 form)) (eq? operands (ast-2 form)))
                        form
                        (made-from form (list 'app operator operands))))
              (rewrite (and (memq (ast-tag operator) '(var library-var))
                            (assq (ast-1 operator) rewritable))))
          (if rewrite
-             (let-values (((rewritten rewrite-taken) (rewritten-call call (cdr rewrite) shadowed usable?)))
+             (let-values (((rewritten rewrite-taken)
+                           (rewritten-call call (cdr rewrite) shadowed (knowledge-usable? known))))
                (if rewritten
                    (values (made-from form rewritten) (append rewrite-taken taken))
                    (values call taken)))
-             (values call taken)))))
+             (let-values (((inlined taken) (inlined-call call shadowed known taken)))
+               (values (or inlined call) taken))))))
     (else (values form taken))))
 
 ;; /**
 ;;  * A procedure's core form with each call this file rewrites rewritten, and
-;;  * the references to globals the rewrites took for the procedures they
+;;  * each call of a small procedure of its unit written as the procedure's
+;;  * body, and the references to globals these took for the procedures they
 ;;  * name, which must go on holding them: the operator of each call
-;;  * rewritten, for its library procedure, and each primitive the rewrite
-;;  * calls instead.
+;;  * rewritten, for its library procedure, each primitive the rewrite calls
+;;  * instead, and the operator of each call written as its callee's body, for
+;;  * the procedure copied.
 ;;  * @param {list} node - A lambda's core form.
 ;;  * @param {procedure} usable? - Given a reference, a `var` or
 ;;  *   `library-var` form, and what it must hold, a known procedure or
 ;;  *   `primitive`, whether it holds it for good where the procedure runs.
+;;  * @param {procedure} callee - Given a reference, the lambda of the
+;;  *   procedure it holds, if its unit defines it at top level and a call may
+;;  *   be written as its body; else #f.
 ;;  * @returns {values} The core form, and the references, each a `var` or
 ;;  *   `library-var` form, in no order and perhaps more than once.
 ;;  */
-(define (simplify-core node usable?)
-  (simplified node '() usable? '()))
+(define (simplify-core node usable? callee)
+  (simplified node '() (make-knowledge usable? callee inlining-depth) '()))

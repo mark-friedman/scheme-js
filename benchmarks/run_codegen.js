@@ -1256,6 +1256,43 @@ const GROUPS = [
       ['passing a procedure over no variables', '(over-nothing ex-1 ex-2)'],
       ['passing one over a variable, for comparison', '(over-a-variable ex-1 ex-2)']
     ]
+  },
+  {
+    // A call of a small procedure the program defines, assigned nowhere, is
+    // written as the procedure's body (src/compiler/cp0.scm): simplex's
+    // `matrix-ref` (benchmarks/r7rs/src/simplex.scm) and an accessor in a
+    // loop, as maze's `cell:walls`. Each beside the same calls through a
+    // local holding the procedure, which are not. The two are bound as the
+    // tier binds them, closures run compiled, which keep the lambda a call
+    // is written as; the baseline's `one`, bound to compiled code, is called.
+    name: 'small procedures',
+    about: 'calls of small procedures the program defines, written as their bodies, and through a variable',
+    imports: '(import (scheme base))',
+    overClosures: ['matrix-ref', 'cell-walls'],
+    definitions: `
+      (define (one x) 1)
+      (define key-a '(1 2 3 4 5 6 7 8 9 10))
+      (define (matrix-ref m i j) (vector-ref (vector-ref m i) j))
+      (define (corners m) (+ (matrix-ref m 0 0) (matrix-ref m 0 1) (matrix-ref m 1 0) (matrix-ref m 1 1)))
+      (define (corners-through m)
+        (let ((ref matrix-ref)) (+ (ref m 0 0) (ref m 0 1) (ref m 1 0) (ref m 1 1))))
+      (define (cell-walls c) (vector-ref c 1))
+      (define (walls cells)
+        (let loop ((i 0) (n 0))
+          (if (= i (vector-length cells)) n (loop (+ i 1) (+ n (cell-walls (vector-ref cells i)))))))
+      (define (walls-through cells)
+        (let ((get cell-walls))
+          (let loop ((i 0) (n 0))
+            (if (= i (vector-length cells)) n (loop (+ i 1) (+ n (get (vector-ref cells i))))))))
+      (define key-m (vector (vector 1 2) (vector 3 4)))
+      (define key-cells (vector (vector 0 1) (vector 0 2) (vector 0 3) (vector 0 4) (vector 0 5)
+                                (vector 0 6) (vector 0 7) (vector 0 8) (vector 0 9) (vector 0 10)))`,
+    workloads: [
+      ['matrix-ref of a vector of vectors, four calls', '(corners key-m)'],
+      ['the same calls through a variable, for comparison', '(corners-through key-m)'],
+      ['an accessor in a loop, ten elements', '(walls key-cells)'],
+      ['the same through a variable, for comparison', '(walls-through key-cells)']
+    ]
   }
 ];
 

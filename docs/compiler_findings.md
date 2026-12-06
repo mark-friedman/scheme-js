@@ -5310,3 +5310,20 @@ own form is not: the image runs that form through the interpreter as it loads, s
 is interpreted -- 159 in `inline.scm`'s tables, called at every expansion (180). Nothing tests that the
 image holds what the compiler calls; the build's report of what it left out, 3 procedures now, none of
 them called by the compiler, is the check.
+
+**R214. P5.2's gate (§E2) took inlining procedures of up to 15 nodes across libraries to be what
+`modular-adt` needs, the modern program furthest from the native compilers. Its calls of its small
+procedures cost it nothing measurable: with them written in by hand it ran as fast as written.**
+
+Built ahead of time at `b476025`, alternating runs: `modular-adt` as written 0.768-0.772 s, and with
+`vec2-sub`, `vec2-norm2` and `vec2-dot` -- the small procedures that `shape-contains?` and
+`scene-query-score` call -- written in where they are called, 0.765-0.768 s. The suite's copy of the
+program holds its three libraries' definitions in one program, so what crossing a library would
+add, it is this. R200 found the same of its records' procedures made inline. The inliner P5.2 built,
+within a unit, gains it 1.05x built ahead of time and 1.01x up front; with its budget at twenty
+forms rather than eight it ran 0.93 times as fast up front.
+
+*Consequence:* no summaries across libraries and no copying in the prebuilt library tables, where an
+exported macro can expand to a `set!` of the library's variable in code the library never sees. What
+does gain from copying small procedures is a program's own accessors in its inner loops: `simplex`
+1.70x, `compiler` 1.30x, `maze` 1.21x built ahead of time.

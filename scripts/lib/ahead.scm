@@ -167,7 +167,8 @@
 ;;  * build's environment, to a placeholder before its code is generated, since
 ;;  * its forms are not run: the compiler expands a primitive inline only where
 ;;  * the environment binds the name to the primitive, and the program may
-;;  * define one of the same name.
+;;  * define one of the same name. The procedures it defines for good
+;;  * (`unit-procedures`) the compiler may write a call of as the body.
 ;;  * @param {list} imports - Its import sets, parsed.
 ;;  * @param {object} env - Its environment.
 ;;  * @param {list} cores - Its forms after the imports, expanded.
@@ -177,7 +178,8 @@
   (let ((specs (append-map top-level-items cores)))
     (for-each (lambda (spec) (if (cadr spec) (%environment-define! env (cadr spec) #f))) specs)
     (make-unit #f #f env (imported-variables imports) '()
-               (map (lambda (spec) (compile-item spec env)) specs))))
+               (parameterize ((ahead-procedures (cons env (unit-procedures cores))))
+                 (map (lambda (spec) (compile-item spec env)) specs)))))
 
 ;; /**
 ;;  * Whether a unit defines a name with an item of its own.

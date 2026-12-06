@@ -435,12 +435,128 @@
              (library-procedure? (environment-value holder (symbol->string name)) kind)))))
 
 ;; /**
+;;  * The procedures that the program being built ahead of time defines for
+;;  * good, as `(environment . definitions)`, each definition `(name .
+;;  * lambda)` (`unit-procedures`), or #f: what a call of one of them is
+;;  * written as, where generating ahead (`inlinable-callee`). The build sets
+;;  * it for a program only. A library's own variable may be assigned too by
+;;  * the expansion of a macro it exports, in a unit built after it, which its
+;;  * own forms do not show.
+;;  * @type {parameter}
+;;  */
+(define ahead-procedures (make-parameter #f))
+
+;; /**
+;;  * The names some core forms assign: each a `set` or `library-set` form
+;;  * names, wherever it is in them. Every list in the forms is searched but a
+;;  * constant's, whatever its shape: a list that only looks like an
+;;  * assignment -- a lambda's parameters as written, `(set x)` -- adds a
+;;  * name that is not assigned, which can only keep a procedure from being
+;;  * copied, while a search by the forms' shapes could miss an assignment in
+;;  * a form it does not know.
+;;  * @param {list} forms - Core forms.
+;;  * @returns {list} Symbols, perhaps more than once.
+;;  */
+(define (assigned-anywhere forms)
+  (let search ((tree forms) (found '()))
+    (cond ((not (pair? tree)) found)
+          ((eq? (car tree) 'lit) found)
+          ((and (memq (car tree) '(set library-set)) (pair? (cdr tree)) (symbol? (cadr tree)))
+           (search (cddr tree) (cons (cadr tree) found)))
+          (else (search (cdr tree) (search (car tree) found))))))
+
+;; /**
+;;  * The procedures a program defines for good, as `(name . lambda)`: each
+;;  * name its top level defines once, as a lambda, that nothing in its forms
+;;  * assigns. Built ahead of time, a program runs no REPL and no debugger,
+;;  * and every assignment of a variable of its own is written in its forms,
+;;  * those its macros expand into among them, so such a name holds its lambda's
+;;  * procedure from its definition on.
+;;  * @param {list} cores - The program's forms, expanded.
+;;  * @returns {list}
+;;  */
+(define (unit-procedures cores)
+  (let* ((definitions (filter (lambda (form) (eq? (ast-tag form) 'define))
+                              (append-map body-forms cores)))
+         (defined (map ast-1 definitions))
+         (assigned (assigned-anywhere cores)))
+    (filter-map (lambda (definition)
+                  (let ((name (ast-1 definition))
+                        (value (ast-2 definition)))
+                    (and (eq? (ast-tag value) 'lambda)
+                         (= (count (cut eq? name <>) defined) 1)
+                         (not (memq name assigned))
+                         (cons name value))))
+                definitions)))
+
+;; /**
+;;  * What `copyable-procedure` (cp0.scm) answered of each procedure asked
+;;  * about, keyed by its closure, or generating ahead by its lambda: the
+;;  * copyable procedure, or `none`. Asked at every call of a global that
+;;  * holds a procedure of the unit, the question needs its lambda and walks
+;;  * its body, so it is answered once for each.
+;;  * @type {WeakMap}
+;;  */
+(define copyable-procedures (make-weak-table))
+
+;; /**
+;;  * Whether calls of a procedure may be written as its body, as far as the
+;;  * procedure alone decides (`copyable-procedure` in cp0.scm), answered once
+;;  * for each.
+;;  * @param {object} key - The procedure's closure, or its lambda.
+;;  * @param {procedure} lambda-of - Gives its lambda, as a core form.
+;;  * @returns {copyable|boolean} The procedure, or #f.
+;;  */
+(define (copyable-procedure-of key lambda-of)
+  (let ((answer (weak-table-ref copyable-procedures key)))
+    (if answer
+        (and (copyable? answer) answer)
+        (let ((procedure (copyable-procedure (lambda-of))))
+          (weak-table-set! copyable-procedures key (or procedure 'none))
+          procedure))))
+
+;; /**
+;;  * The procedure a global names, if a call of it may be written as its
+;;  * body (`inlined-call` in cp0.scm): one defined at the top level of the
+;;  * unit the call is in, a closed environment, assigned by no code expanded
+;;  * so far (`%environment-assigned?`), and copyable (`copyable-procedure`).
+;;  * Generating ahead, one the program defines for good (`ahead-procedures`).
+;;  * Otherwise the procedure the global holds as the call is compiled, a
+;;  * lambda of the unit's made, while code here that took a name for good has
+;;  * not fallen back: the call's global is taken (`simplified-core`), so that
+;;  * the code falls back should code expanded later assign it.
+;;  * @param {list} ref - A `var` or `library-var` core form.
+;;  * @param {object} env - The environment the procedure runs in.
+;;  * @returns {copyable|boolean} The procedure, or #f.
+;;  */
+(define (inlinable-callee ref env)
+  (let* ((binding (reference-binding ref env))
+         (holder (car binding))
+         (name (cdr binding)))
+    (and holder
+         (%environment-strict? holder)
+         (not (%environment-assigned? holder name))
+         (if (generating-ahead?)
+             (and-let* ((unit (ahead-procedures))
+                        ((eq? (car unit) holder))
+                        (definition (assq name (cdr unit))))
+               (copyable-procedure-of (cdr definition) (lambda () (cdr definition))))
+             (and-let* (((not (%fallen-back? holder)))
+                        (value (environment-value holder (symbol->string name)))
+                        ((procedure? value))
+                        ((not (js-undefined? (js-ref value "body"))))
+                        ((eq? (closure-environment value) holder)))
+               (copyable-procedure-of value (lambda () (closure-lambda value (symbol->string name)))))))))
+
+;; /**
 ;;  * A procedure's core form with the calls cp0.scm rewrites rewritten where
 ;;  * the globals they name are known for good (`usable-reference?`), and the
-;;  * globals taken so, each as (environment . name), which its code is to
-;;  * fall back on should one change, as on an import `fixed-primitives`
-;;  * takes. Not while the tier compiles for DevTools, whose ways back are the
-;;  * debugger's, and which steps through the code the program wrote.
+;;  * calls of small procedures of its unit written as their bodies
+;;  * (`inlinable-callee`), and the globals taken so, each as (environment .
+;;  * name), which its code is to fall back on should one change, as on an
+;;  * import `fixed-primitives` takes. Not while the tier compiles for
+;;  * DevTools, whose ways back are the debugger's, and which steps through
+;;  * the code the program wrote.
 ;;  * @param {list} node - A lambda's core form.
 ;;  * @param {object|boolean} env - The environment it will run in, or #f.
 ;;  * @param {boolean|symbol} for-devtools? - As for `emit-lowered`.
@@ -448,7 +564,8 @@
 ;;  */
 (define (simplified-core node env for-devtools?)
   (if (and env (not for-devtools?))
-      (let-values (((form taken) (simplify-core node (cut usable-reference? <> <> env))))
+      (let-values (((form taken) (simplify-core node (cut usable-reference? <> <> env)
+                                                (cut inlinable-callee <> env))))
         (values form (delete-duplicates (map (cut reference-binding <> env) taken))))
       (values node '())))
 

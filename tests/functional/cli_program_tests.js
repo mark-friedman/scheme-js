@@ -116,6 +116,33 @@ export async function runCliProgramTests(logger) {
       [0, '(((2 4) (2 4) (2 4)) ((1) (1) (1)) (2 2 2) ((2 3) (2 3) (2 3)))'
         + '(mine mine own mine (mine mine mine) (mine mine mine) (own own own) (mine mine mine) mine)']);
 
+    // The tier writes a call of a small procedure the program defines as the
+    // procedure's body (src/compiler/cp0.scm), where no code expanded so far
+    // assigns its variable: here `first-of` and `third-of`, which `use` is
+    // compiled copying once called twice; `second-of` is assigned by `swap!`,
+    // expanded before `use` is compiled. Each later definition or `set!` of
+    // one is expanded before it runs, and `use` falls back to its
+    // interpreted closure: a definition again, a `set!` in compiled code, a
+    // `set!` at the top level.
+    logger.title('CLI - calls of small procedures written as their bodies, then assigned');
+    const small = await runCli([program('small.scm', `(import (scheme base) (scheme write))
+(define (first-of l) (car l))
+(define (second-of l) (car (cdr l)))
+(define (third-of l) (car (cddr l)))
+(define (use l) (let loop ((i 0) (acc '())) (if (< i 2) (loop (+ i 1) (cons (list (first-of l) (second-of l) (third-of l)) acc)) acc)))
+(define (swap!) (set! second-of (lambda (l) 'assigned)))
+(write (list (use '(1 2 3)) (use '(1 2 3))))
+(define (first-of l) 'redefined)
+(write (use '(1 2 3)))
+(swap!)
+(write (use '(1 2 3)))
+(set! third-of (lambda (l) 'set))
+(write (use '(1 2 3)))`)]);
+    assert(logger, 'each call sees the procedure the variable holds when it is made',
+      [small.status, small.stdout],
+      [0, '(((1 2 3) (1 2 3)) ((1 2 3) (1 2 3)))((redefined 2 3) (redefined 2 3))'
+        + '((redefined assigned 3) (redefined assigned 3))((redefined assigned set) (redefined assigned set))']);
+
     // The CLI looks for libraries in the directory it runs in first; a file
     // there named like one a library of the system's includes is not
     // included in its place: what a library includes is found beside it.

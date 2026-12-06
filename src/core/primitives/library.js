@@ -44,9 +44,45 @@ const importedNames = new WeakMap();
 const assumedFixed = new WeakMap();
 
 /**
- * Makes the code the tier compiled in an environment's interpreter with an
- * imported primitive taken for the primitive run as interpreted closures, if
- * it took this name of this environment so: each such procedure asks on entry
+ * The variables of each environment that code expanded since it was made
+ * assigns: by `set!`, or by a top-level definition after the first of the
+ * name. The expander notes each as it expands it
+ * (`%environment-note-assigned!`, `%environment-note-defined!`), and code has
+ * to be expanded before it runs, so a variable not here holds what its one
+ * definition made, unless code expanded later assigns it -- which falls back
+ * what the tier compiled copying it (`inlinable-callee` in
+ * src/compiler/driver.scm).
+ * @type {WeakMap<Environment, Set<string>>}
+ */
+const assignedNames = new WeakMap();
+
+/**
+ * The names each environment's top-level definitions define, as the expander
+ * expanded them, for a second definition of one to be noted as assigning it.
+ * @type {WeakMap<Environment, Set<string>>}
+ */
+const definedNames = new WeakMap();
+
+/**
+ * Adds a name to an environment's set in one of these tables.
+ * @param {WeakMap<Environment, Set<string>>} table - The table.
+ * @param {Environment} env - The environment.
+ * @param {string} name - The name.
+ * @returns {boolean} Whether the set held it already.
+ */
+function noteName(table, env, name) {
+    let names = table.get(env);
+    if (names === undefined) table.set(env, names = new Set());
+    if (names.has(name)) return true;
+    names.add(name);
+    return false;
+}
+
+/**
+ * Makes the code the tier compiled in an environment's interpreter taking
+ * this name of this environment for good -- an imported primitive taken for
+ * the primitive, or a procedure of its own copied where it is called -- run
+ * as interpreted closures: each such procedure asks on entry
  * (`Interpreter.fallbackCell`).
  * @param {Environment} env - The environment.
  * @param {string} name - The name whose binding changes.
@@ -56,6 +92,17 @@ function fallBackIfAssumed(env, name) {
     const cell = interpreterOf(env).fallbackCell;
     cell.which = true;
     cell.generation++;
+}
+
+/**
+ * Notes that code just expanded assigns an environment's variable, and falls
+ * back code the tier compiled taking it for good (`fallBackIfAssumed`).
+ * @param {Environment} env - The environment.
+ * @param {string} name - The variable's name.
+ */
+function noteAssigned(env, name) {
+    noteName(assignedNames, env, name);
+    fallBackIfAssumed(env, name);
 }
 
 /**
@@ -250,8 +297,34 @@ export const libraryPrimitives = {
     },
 
     /**
-     * Notes the imports of an environment the tier compiles code taking for
-     * the primitives they hold.
+     * Notes that a `set!` of an environment's own variable was just expanded
+     * (`assignedNames`).
+     */
+    '%environment-note-assigned!': (env, name) => {
+        noteAssigned(env, name.name);
+        return undefined;
+    },
+
+    /**
+     * Notes that a top-level definition of an environment's was just
+     * expanded: after the first of the name, one that assigns it
+     * (`assignedNames`).
+     */
+    '%environment-note-defined!': (env, name) => {
+        if (noteName(definedNames, env, name.name)) noteAssigned(env, name.name);
+        return undefined;
+    },
+
+    /**
+     * Whether code has been expanded that assigns an environment's variable
+     * (`assignedNames`).
+     */
+    '%environment-assigned?': (env, name) => assignedNames.get(env)?.has(name.name) === true,
+
+    /**
+     * Notes the names of an environment the tier compiles code taking for
+     * good: imports, for the primitives they hold, and procedures of its own,
+     * copied where they are called.
      */
     '%environment-assume-fixed!': (env, names) => {
         let assumed = assumedFixed.get(env);
