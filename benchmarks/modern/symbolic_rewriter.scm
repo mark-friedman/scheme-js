@@ -45,11 +45,12 @@
       (,s (guard (symbol? s)) (if (memv s '(zero nil)) 0 s))
       ((add 0 ,(b)) b)
       ((add ,(a) 0) a)
+      ;; The operands' simplified forms are tested in the body: SRFI 241 binds
+      ;; a catamorphism's variables only after the clause's guards have passed,
+      ;; so a guard cannot see them.
       ((add ,(a) ,(b))
-       (guard (number? a) (number? b))
-       (+ a b))
-      ((add ,(a) ,(b))
-       (cond ((equal? a 0) b)
+       (cond ((and (number? a) (number? b)) (+ a b))
+             ((equal? a 0) b)
              ((equal? b 0) a)
              ((equal? a '(const-one)) `(add 1 ,b))
              (else `(add ,a ,b))))
@@ -58,9 +59,7 @@
       ((mul 1 ,(b)) b)
       ((mul ,(a) 1) a)
       ((mul ,(a) ,(b))
-       (guard (number? a) (number? b))
-       (* a b))
-      ((mul ,(a) ,(b)) `(mul ,a ,b))
+       (if (and (number? a) (number? b)) (* a b) `(mul ,a ,b)))
       ((seq ,xs ...)
        (let ((simplified (map recur xs)))
          `(seq ,@simplified)))

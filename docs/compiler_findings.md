@@ -5189,3 +5189,22 @@ tables"`, B C C B): what it saves is lost in the 290 ns.
 
 *Consequence:* a `case-lambda` form gains only where the whole procedure is small enough for V8 to
 inline; elsewhere the dispatch is under a nanosecond, and entries for each arity would save less.
+
+**R208. `symbolic-rewriter`, in `run_modern.js`'s modern-scheme suite, was taken to measure `match`,
+`quasiquote`, literal `equal?` and `member`, and `guard` around a rewrite. Every iteration it ran
+raised an unbound-variable error, which its `guard` caught: two of `simplify-expr`'s clauses test the
+variables a catamorphism binds, `,(a)` and `,(b)`, in the clause's guard, and SRFI 241 binds those
+only after the guard has passed, so the guard read a global `a` that does not exist.**
+
+Profiled under the tier, 34% of its time was making the error object and 23% the failed lookup; its
+checksum was the number of iterations, each answering the `guard`'s 1. Our `match` binds as SRFI 241
+says ("Specification", the semantics of a clause: the guards are evaluated in the environment
+extended by the pattern variables, the catamorphisms invoked and their variables bound after), and
+the benchmark was written that way from the start. With the tests moved into the clauses' bodies it
+rewrites what it builds: checksum 111,175 for 1,200 iterations. At 6,000 iterations, the median of
+nine runs, it takes 17.5 ms under the tier and 1,662 ms interpreted (95x), where raising and catching
+took 122.7 and 601 (4.9x).
+
+*Consequence:* every figure for `symbolic-rewriter` before this one measured raising and catching an
+error: P1.4's 4.03x (133.4 -> 33.1 ms) among them, which measured compiling `guard`, and every
+modern-scheme class figure that includes it.

@@ -19709,3 +19709,16 @@ JavaScript, `npm run audit:languages -- 6f2d391`: Scheme +98/-5, JavaScript +166
 `src/compiler/runtime.js` +156, `applyList`, `applyList1`, `applyList2`, `applyList3` and what they
 share (`runtime.js`, sanctioned as it stands); `src/core/primitives/apply.js` +10/-10, the list walked
 in place of `toArray` (a fix in place, in a primitive that checks its arguments).
+
+# `symbolic-rewriter` fixed: it had measured an error raised and caught (R208) (2026-12-05)
+
+`symbolic-rewriter`, in the modern-scheme suite, never rewrote anything: two of `simplify-expr`'s clauses
+tested a catamorphism's variables, `,(a)` and `,(b)`, in the clause's guard, and SRFI 241 binds those only
+after the guards have passed, so every iteration raised "unbound variable: a" and the benchmark's own
+`guard` answered 1. Its checksum was its iteration count. The tests now sit in the clauses' bodies, one
+`cond` for `add` and one `if` for `mul`, and it rewrites what it builds: checksum 111,175 for 1,200
+iterations, 557,575 for 6,000.
+
+At 6,000 iterations, the median of nine runs: 17.5 ms under the tier and 1,662 ms interpreted, where the
+error path took 122.7 and 601. Every earlier figure for the program, P1.4's 4.03x among them, measured
+compiling `guard`; the living plans' P1.4 entries now say so.
