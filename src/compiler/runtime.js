@@ -49,7 +49,7 @@ export { bitAnd2 as bitAnd, bitIor2 as bitIor, bitXor2 as bitXor, bitSet2 as bit
 // in binds under their names.
 export { applyProcedure, valuesToList } from '../core/primitives/apply.js';
 
-export { TailCall, Cons, SCHEME_RAW_CALL, SCHEME_PRIMITIVE, UNWIND, reify, SchemeError, primitiveCell, callForeign };
+export { TailCall, Cons, Values, SCHEME_RAW_CALL, SCHEME_PRIMITIVE, UNWIND, reify, SchemeError, primitiveCell, callForeign };
 // What generated code tests a value against, for the inline expansions of the
 // character procedures and the type predicates ("Characters, and what a value
 // is" in inline.scm).
@@ -972,6 +972,55 @@ export function notAProcedure(callee) {
  */
 export function callWithValuesArgument(value, position) {
   return assertProcedure('call-with-values', position, value);
+}
+
+/**
+ * The one value a producer returned, for compiled code that runs a consumer
+ * of one parameter, written in place, where it is written
+ * (`lower-values-in-place` in src/compiler/ir.scm). A producer of any other
+ * number of values returns a `Values` -- `values` of one value is the value
+ * -- so a `Values` here is always the wrong number, reported as applying the
+ * consumer to them would report it. A consumer written in place is a lambda
+ * the expander names "anonymous".
+ * @param {*} result - What the producer returned.
+ * @returns {*} The value.
+ * @throws {SchemeArityError} If the producer returned none or several.
+ */
+export function singleValue(result) {
+  if (result instanceof Values) wrongArity('anonymous', 1, false, result.values.length);
+  return result;
+}
+
+/**
+ * The values a producer returned, as an array, for compiled code that runs a
+ * consumer written in place where it is written, its parameters read from the
+ * array (`lower-values-in-place` in src/compiler/ir.scm): as many as the
+ * consumer has parameters, or, if it has a rest parameter, at least as many
+ * as it has before it, checked as applying the consumer would check them. The
+ * array is the `Values`' own, read and never kept or changed.
+ * @param {*} result - What the producer returned.
+ * @param {number} count - The consumer's parameters, besides a rest one.
+ * @param {boolean} rest - Whether it has a rest parameter.
+ * @returns {Array} The values.
+ * @throws {SchemeArityError} If their number is not what the consumer takes.
+ */
+export function spreadValues(result, count, rest) {
+  const items = result instanceof Values ? result.values : [result];
+  if (rest ? items.length < count : items.length !== count) wrongArity('anonymous', count, rest, items.length);
+  return items;
+}
+
+/**
+ * The values after a consumer's fixed parameters, as the list its rest
+ * parameter is bound to (`spreadValues`).
+ * @param {Array} items - The values.
+ * @param {number} start - How many fixed parameters there are.
+ * @returns {Cons|null} The list.
+ */
+export function valuesFrom(items, start) {
+  let list = null;
+  for (let i = items.length - 1; i >= start; i--) list = new Cons(items[i], list);
+  return list;
 }
 
 /**

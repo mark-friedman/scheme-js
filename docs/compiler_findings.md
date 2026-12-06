@@ -5151,3 +5151,21 @@ loop's looping call is inside a `let-values` consumer, so the loop is not placed
 
 *Consequence:* a box read is cheap in V8; a box costs where it hides a procedure from the
 lowering. P4.1's targets were the loops and closures, not the boxes as such.
+
+*Annotation:* the heap figures for `values-pipeline` above are `run_modern.js`'s `heap(tier)`
+column, which does not measure allocation (R206).
+
+**R206. `run_modern.js`'s `heap(tier)` column was read as what a program keeps or allocates under the
+tier (R205: `values-pipeline`'s "heap 1.7 MB -> 1.0 MB"). It is the growth of the used heap over the
+last timed run, measured after a collection before the run and none after, so it counts whatever the
+young generation holds when the run ends: it says when the last scavenge happened as much as what was
+allocated.**
+
+P4.2 made `values-pipeline` 3.6x faster under the tier by allocating less, and its column went from
+1.0 MB to 10.9 MB. Counted with `--trace-gc`, as what the scavenges of a run of 400,000 steps freed less
+what a run of none freed, the program allocated 2,382 MB before P4.2 (149 scavenges) and 414 MB after
+(26): the faster run had ended before its young generation was next collected, so the column showed
+nearly everything it had allocated, where the slower one's showed what came after its last scavenge.
+
+*Consequence:* the column is not evidence of allocation either way; allocation is counted from
+`--trace-gc`, at two sizes, so that start-up's share cancels.

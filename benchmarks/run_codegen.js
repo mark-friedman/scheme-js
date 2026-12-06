@@ -1095,6 +1095,39 @@ const GROUPS = [
     ]
   },
   {
+    name: 'let-values',
+    about: 'let-values, let*-values and define-values, whose producer and consumer are lambdas written in place: values from a call spread into the consumer, a loop receiving values, two clauses, and a body\'s definitions of values',
+    definitions: `
+      (define (one x) 1)
+      (define (pair-of n) (values n (+ n 1)))
+      (define (from-call n)
+        (let-values (((a b) (pair-of n))) (+ a b)))
+      (define (one-from-call n)
+        (let-values (((a) (one n))) a))
+      (define (two-clauses n)
+        (let-values (((a b) (pair-of n)) ((c) (one n))) (+ a b c)))
+      (define (sequential n)
+        (let*-values (((a b) (pair-of n)) ((c d) (pair-of a))) (+ b d)))
+      (define (values-loop n)
+        (let loop ((i 0) (acc 0))
+          (if (= i n)
+              acc
+              (let-values (((a b) (pair-of i)))
+                (loop (+ i 1) (+ acc a b))))))
+      (define (defined-values n)
+        (define-values (q r) (floor/ n 7))
+        (+ q r))
+      (define key-a 25)`,
+    workloads: [
+      ['two values from a call', '(from-call key-a)'],
+      ['one value from a call', '(one-from-call key-a)'],
+      ['two clauses', '(two-clauses key-a)'],
+      ['let*-values, two clauses', '(sequential key-a)'],
+      ['a loop of 100 receiving two values', '(values-loop 100)'],
+      ['define-values of floor/ in a body', '(defined-values key-a)']
+    ]
+  },
+  {
     name: 'match-and-quasiquote',
     about: 'SRFI 241 match dispatch, quasiquote constant tails, and equal? on literals (Phase 4 targets)',
     scale: 0.25,

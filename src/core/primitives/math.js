@@ -2154,6 +2154,35 @@ mathPrimitives['/'] = function divide(a, b) {
     return general['/'].apply(null, arguments);
 };
 
+// `floor/` and `truncate/` of two exact integers held as numbers, computed on
+// the numbers: the wrapped primitives convert both to BigInts and divide
+// those, 170 ns a call against 4 for `quotient` and `remainder` inline. In a
+// double an integer's remainder by another is exact, and so is the dividend
+// less that remainder, no larger than the dividend, divided by the divisor,
+// of which it is a multiple; `+ 0` makes a -0 exact zero. A floor quotient is
+// one less than the truncated one where the remainder's sign is not the
+// divisor's, and then no smaller than half the dividend.
+
+mathPrimitives['floor/'] = function floorDivide(n1, n2) {
+    if (arguments.length === 2 && typeof n1 === 'number' && typeof n2 === 'number'
+        && Number.isInteger(n1) && Number.isInteger(n2) && n2 !== 0) {
+        const r = n1 % n2;
+        const q = (n1 - r) / n2;
+        if (r !== 0 && (r < 0) !== (n2 < 0)) return new Values([q - 1, r + n2]);
+        return new Values([q + 0, r + 0]);
+    }
+    return general['floor/'].apply(null, arguments);
+};
+
+mathPrimitives['truncate/'] = function truncateDivide(n1, n2) {
+    if (arguments.length === 2 && typeof n1 === 'number' && typeof n2 === 'number'
+        && Number.isInteger(n1) && Number.isInteger(n2) && n2 !== 0) {
+        const r = n1 % n2;
+        return new Values([(n1 - r) / n2 + 0, r + 0]);
+    }
+    return general['truncate/'].apply(null, arguments);
+};
+
 // The predicates on numbers. A number is an exact integer if it is an
 // integer, and otherwise inexact; a Flonum is an inexact integer; a BigInt an
 // exact integer.

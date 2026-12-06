@@ -1041,25 +1041,11 @@
 ;;  * The primitive returns something only the interpreter can continue, and it
 ;;  * cannot be a plain procedure either, because the pending consumer
 ;;  * application would then sit in a frame a captured continuation could not
-;;  * restore. Rewriting it as `(apply consumer (%values->list (producer)))`
-;;  * avoids both: every part is something the compiler already emits, and the
-;;  * producer call becomes an ordinary call site, which is what gives a capture
-;;  * inside it somewhere to resume.
-;;  *
-;;  * The producer expression is bound first so the operands are still evaluated
-;;  * left to right, matching the interpreter.
-;;  *
-;;  * The primitive checks that both operands are procedures before it calls
-;;  * either, and names the one that is not: "call-with-values: expected
-;;  * procedure at argument 2, got number". So does this, for each operand that
-;;  * is not a `lambda` written in place, once both are evaluated; the call
-;;  * itself would otherwise report an application of what is not a procedure,
-;;  * and for a consumer only after the producer had run.
-;;  *
-;;  * `%apply` and `%values->list` are the primitives, read from the runtime
-;;  * rather than the environment (`runtime-globals` in emit.scm): a library sees
-;;  * only what it imports, and need not import `apply` to call
-;;  * `call-with-values`, nor be stopped by defining an `apply` of its own.
+;;  * restore. The lowering does what the primitive does, with what the
+;;  * compiler already emits: where both operands are lambdas written in place,
+;;  * as `let-values` and `receive` write them, it runs their bodies where the
+;;  * call is (`lower-values-in-place`); otherwise it calls the producer and
+;;  * applies the consumer to its values (`lower-values-by-call`).
 ;;  *
 ;;  * @param {list} node - An `app` AST node.
 ;;  * @param {list} scope - The enclosing lexical scope.
@@ -1077,34 +1063,178 @@
                   (not (and (eq? (ast-tag fn) 'var) (scope-has? scope (ast-1 fn))))
                   (= (length (ast-2 node)) 2)))
         'not-this-shape
-        (let* ((producer (lower-node (car (ast-2 node)) scope #f st))
-               (consumer (lower-node (cadr (ast-2 node)) scope #f st))
-               (nm (synthesized-name! st))
-               ;; A consumer that is checked is bound first, so that both
-               ;; operands are evaluated before either is checked.
-               (nc (and (not (written-lambda? consumer)) (synthesized-name! st)))
-               (checks (append (if (written-lambda? producer) '() (list (procedure-check nm 1)))
-                               (if nc (list (procedure-check nc 2)) '())))
-               (application
-                (list 'call (list 'global '%apply #f #t)
-                      (list (if nc (list 'local nc #f #f) consumer)
-                            (list 'call
-                                  (list 'global '%values->list #f #t)
-                                  (list (list 'call (list 'local nm #f #f) '() #f))
-                                  #f))
-                      tail))
-               (checked (if (null? checks)
-                            application
-                            (list 'seq (append checks (list application)) tail #f))))
-          ;; Neither `call-with-values`, which would decline the procedure for
-          ;; mentioning what it no longer mentions, nor the primitives is
-          ;; recorded as a global: the primitives are read from the runtime.
-          ;; The producer is whatever the caller was handed, so calling it is
-          ;; calling something this pass cannot name.
-          (state-calls-unknown! st)
-          (list 'let nm producer
-                (if nc (list 'let nc consumer checked tail #f) checked)
-                tail #f)))))
+        (let ((producer (car (ast-2 node)))
+              (consumer (cadr (ast-2 node))))
+          (if (received-in-place? producer consumer st)
+              (lower-values-in-place producer consumer scope tail st)
+              (lower-values-by-call producer consumer scope tail st))))))
+
+;; /**
+;;  * Whether `call-with-values` can run its producer's body and its
+;;  * consumer's where the call is (`lower-values-in-place`): both are lambdas
+;;  * written there; the producer takes nothing and defines nothing, so that
+;;  * its body means there what it means inside it; and neither reads `this`,
+;;  * which inside each is that lambda's own receiver.
+;;  * @param {list} producer - The first operand's AST.
+;;  * @param {list} consumer - The second operand's AST.
+;;  * @param {vector} st - Lowering state.
+;;  * @returns {boolean}
+;;  */
+(define (received-in-place? producer consumer st)
+  (and (eq? (ast-tag producer) 'lambda)
+       (null? (ast-1 producer))
+       (not (ast-2 producer))
+       (not (body-defines? (ast-4 producer)))
+       (eq? (ast-tag consumer) 'lambda)
+       ;; The runtime's checks of how many values there are name the
+       ;; consumer as the expander names a lambda written as an operand.
+       (equal? (ast-3 consumer) "anonymous")
+       (not (and (vector-ref st 19)
+                 (or (mentions-this? (ast-4 producer))
+                     (mentions-this? (ast-4 consumer)))))))
+
+;; /**
+;;  * Lowers `call-with-values` with its producer's body and its consumer's
+;;  * run where the call is (`received-in-place?`), neither lambda made.
+;;  *
+;;  * Values the producer's body writes, `(values e ...)`, as many as the
+;;  * consumer takes, are the consumer's arguments, bound as a direct
+;;  * application binds them, with nothing allocated: `let-values` of values
+;;  * written in place is a `let`. Any other producer's result is spread into
+;;  * the consumer's parameters, its number checked as applying the consumer
+;;  * would check it: one parameter is bound to the value itself
+;;  * (`%single-value`), parameters with or without a rest parameter are read
+;;  * from the array of the values (`%spread-values`, `%value-at`,
+;;  * `%values-from`), and a rest parameter alone is bound to them as a list
+;;  * (`%values->list`). These are the runtime's (`runtime-globals` in
+;;  * emit.scm), called as JavaScript calls a function, no call sites.
+;;  *
+;;  * The producer's body is not in tail position, and the consumer's is if
+;;  * the call is, so a loop whose looping call is in a consumer -- a
+;;  * `let-values` in a named `let` -- calls itself in tail position. A
+;;  * continuation captured in the producer, run again, resumes in the
+;;  * procedure and spreads the values it is given.
+;;  *
+;;  * @param {list} producer - The producer's AST.
+;;  * @param {list} consumer - The consumer's AST.
+;;  * @param {list} scope - The enclosing lexical scope.
+;;  * @param {boolean} tail - Whether the call is in tail position.
+;;  * @param {vector} st - Lowering state.
+;;  * @returns {list} IR.
+;;  */
+(define (lower-values-in-place producer consumer scope tail st)
+  (let ((params (ast-1 consumer))
+        (rest (ast-2 consumer))
+        (written (written-values (ast-4 producer) scope)))
+    (if (and written (not rest) (= (length written) (length params)))
+        (lower-direct-application (list 'app consumer written) scope tail st)
+        (let ((produced (lower-node (ast-4 producer) scope #f st))
+              (count (length params)))
+          (cond
+            ((and (= count 1) (not rest))
+             (lower-applied consumer (list (runtime-call '%single-value (list produced)))
+                            scope tail st))
+            ((and (= count 0) rest)
+             (lower-applied consumer (list (runtime-call '%values->list (list produced)))
+                            scope tail st))
+            (else
+             (let* ((items (synthesized-name! st))
+                    (item (lambda (i)
+                            (runtime-call '%value-at (list (list 'local items #f #f) (list 'const i #f)))))
+                    (inits (append (map item (iota count))
+                                   (if rest
+                                       (list (runtime-call '%values-from
+                                                           (list (list 'local items #f #f)
+                                                                 (list 'const count #f))))
+                                       '())))
+                    (body (lower-applied consumer inits scope tail st)))
+               (list 'let items
+                     (runtime-call '%spread-values
+                                   (list produced (list 'const count #f) (list 'const (if rest #t #f) #f)))
+                     body tail (if (ir-callable? body) #t #f)))))))))
+
+;; /**
+;;  * The operands of a producer's body that is `(values e ...)`, or #f. A
+;;  * `values` that is not a local is taken to be the primitive, as
+;;  * `call-with-values` itself is (`lower-call-with-values`).
+;;  * @param {list} body - The producer's body's AST.
+;;  * @param {list} scope - The scope the call is in.
+;;  * @returns {list|boolean} The operands' ASTs.
+;;  */
+(define (written-values body scope)
+  (and (eq? (ast-tag body) 'app)
+       (let ((fn (ast-1 body)))
+         (and (memq (ast-tag fn) '(var library-var))
+              (eq? (ast-1 fn) 'values)
+              (not (and (eq? (ast-tag fn) 'var) (scope-has? scope 'values)))
+              (ast-2 body)))))
+
+;; /**
+;;  * A call of one of the runtime's procedures the lowering introduces
+;;  * (`runtime-globals` in emit.scm).
+;;  * @param {symbol} name - The procedure's global name.
+;;  * @param {list} operands - Lowered operands.
+;;  * @returns {list} IR.
+;;  */
+(define (runtime-call name operands)
+  (list 'call (list 'global name #f #t) operands #f))
+
+;; /**
+;;  * Lowers `call-with-values` whose operands are not both lambdas the
+;;  * lowering can run in place, as `(apply consumer (%values->list
+;;  * (producer)))`: every part is something the compiler already emits, and
+;;  * the producer call becomes an ordinary call site, which is what gives a
+;;  * capture inside it somewhere to resume.
+;;  *
+;;  * The producer expression is bound first so the operands are still evaluated
+;;  * left to right, matching the interpreter.
+;;  *
+;;  * The primitive checks that both operands are procedures before it calls
+;;  * either, and names the one that is not: "call-with-values: expected
+;;  * procedure at argument 2, got number". So does this, for each operand that
+;;  * is not a `lambda` written in place, once both are evaluated; the call
+;;  * itself would otherwise report an application of what is not a procedure,
+;;  * and for a consumer only after the producer had run.
+;;  *
+;;  * `%apply` and `%values->list` are the primitives, read from the runtime
+;;  * rather than the environment (`runtime-globals` in emit.scm): a library sees
+;;  * only what it imports, and need not import `apply` to call
+;;  * `call-with-values`, nor be stopped by defining an `apply` of its own.
+;;  *
+;;  * @param {list} producer-node - The producer's AST.
+;;  * @param {list} consumer-node - The consumer's AST.
+;;  * @param {list} scope - The enclosing lexical scope.
+;;  * @param {boolean} tail - Whether the call is in tail position.
+;;  * @param {vector} st - Lowering state.
+;;  * @returns {list} IR.
+;;  */
+(define (lower-values-by-call producer-node consumer-node scope tail st)
+  (let* ((producer (lower-node producer-node scope #f st))
+         (consumer (lower-node consumer-node scope #f st))
+         (nm (synthesized-name! st))
+         ;; A consumer that is checked is bound first, so that both
+         ;; operands are evaluated before either is checked.
+         (nc (and (not (written-lambda? consumer)) (synthesized-name! st)))
+         (checks (append (if (written-lambda? producer) '() (list (procedure-check nm 1)))
+                         (if nc (list (procedure-check nc 2)) '())))
+         (application
+          (list 'call (list 'global '%apply #f #t)
+                (list (if nc (list 'local nc #f #f) consumer)
+                      (runtime-call '%values->list
+                                    (list (list 'call (list 'local nm #f #f) '() #f))))
+                tail))
+         (checked (if (null? checks)
+                      application
+                      (list 'seq (append checks (list application)) tail #f))))
+    ;; Neither `call-with-values`, which would decline the procedure for
+    ;; mentioning what it no longer mentions, nor the primitives is
+    ;; recorded as a global: the primitives are read from the runtime.
+    ;; The producer is whatever the caller was handed, so calling it is
+    ;; calling something this pass cannot name.
+    (state-calls-unknown! st)
+    (list 'let nm producer
+          (if nc (list 'let nc consumer checked tail #f) checked)
+          tail #f)))
 
 ;; /**
 ;;  * Whether an operand of `call-with-values` is a `lambda` written in place,
@@ -1126,9 +1256,8 @@
 ;;  * @returns {list} IR.
 ;;  */
 (define (procedure-check name position)
-  (list 'call (list 'global '%call-with-values-argument #f #t)
-        (list (list 'local name #f #f) (list 'const position #f))
-        #f))
+  (runtime-call '%call-with-values-argument
+                (list (list 'local name #f #f) (list 'const position #f))))
 
 ;; /**
 ;;  * A name this pass invents, distinct from anything the expander produces.
@@ -1238,14 +1367,28 @@
                   (args (ast-2 node)))
               (if (not (= (length params) (length args)))
                   'not-this-shape
-                  (let ((inits (lower-each args scope st))
-                        (inner (make-scope scope)))
-                    (declare-bindings! inner params inits st)
-                    (wrap-bindings params inits
-                                   (if (weak-table-ref arranged-forms fn)
-                                       (lower-node (ast-4 fn) inner tail st)
-                                       (lower-body-in (ast-4 fn) inner st tail))
-                                   tail))))))))
+                  (lower-applied fn (lower-each args scope st) scope tail st)))))))
+
+;; /**
+;;  * Lowers a lambda written in place applied to arguments already lowered:
+;;  * each parameter, the rest parameter last, bound to its argument, and the
+;;  * body lowered in their scope, where the application is.
+;;  * @param {list} fn - The lambda's AST.
+;;  * @param {list} inits - The lowered arguments, one for each parameter.
+;;  * @param {list} scope - The enclosing lexical scope.
+;;  * @param {boolean} tail - Whether the application is in tail position.
+;;  * @param {vector} st - Lowering state.
+;;  * @returns {list} IR.
+;;  */
+(define (lower-applied fn inits scope tail st)
+  (let ((params (if (ast-2 fn) (append (ast-1 fn) (list (ast-2 fn))) (ast-1 fn)))
+        (inner (make-scope scope)))
+    (declare-bindings! inner params inits st)
+    (wrap-bindings params inits
+                   (if (weak-table-ref arranged-forms fn)
+                       (lower-node (ast-4 fn) inner tail st)
+                       (lower-body-in (ast-4 fn) inner st tail))
+                   tail)))
 
 ;; /**
 ;;  * Declares each parameter, noting the ones bound to a lambda, and those

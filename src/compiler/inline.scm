@@ -534,6 +534,20 @@
         i " < " (property-object bv) ".length")))
 
 ;; /**
+;;  * `(values e1 ... ek)` of one value, which is the value itself, and of 2
+;;  * through 8, a `Values` made directly rather than by the primitive, which
+;;  * makes a rest array of its arguments and is called through a call site:
+;;  * the values a procedure returns to a `let-values` that takes them apart
+;;  * where it is written (`lower-values-in-place` in ir.scm).
+;;  */
+(define values-expansions
+  (cons (total 'values 1 (lambda (ops) (car ops)))
+        (map (lambda (arity)
+               (total 'values arity
+                      (lambda (ops) (js "new R.Values([" (join-exprs ops ", ") "])"))))
+             (iota 7 2))))
+
+;; /**
 ;;  * Fixed-arity `(list e1 ... ek)` expansions for 0 through 8 arguments,
 ;;  * building nested `new R.Cons(...)` cells directly without a rest array or
 ;;  * generic call site.
@@ -1099,6 +1113,7 @@
             (lambda (ops) (js (car ops) " === " (cadr ops)))
             (lambda (args) (any eqv-by-identity? args))))
     list-expansions
+    values-expansions
     string-append-expansions
     (list
       (list 'string-length 1

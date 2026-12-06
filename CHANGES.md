@@ -19460,3 +19460,135 @@ Side by side, A (`156c2d3`'s compiler and tables, with the new benchmark group a
 - Generated tables rebuilt from the sources until they stopped changing.
 
 No JavaScript under `src/` (`npm run audit:languages -- 156c2d3`: Scheme +461/-47, JavaScript 0/0).
+
+
+# P4.2 done: multiple values received where they are produced, `floor/` and `truncate/` on numbers (R206) (2026-12-05)
+
+Compiled code cannot call `call-with-values` -- the primitive returns something only the interpreter can
+continue -- so the lowering rewrote every call as `(apply consumer (%values->list (producer)))`: the
+producer and the consumer each a closure, the producer called through the protocol of an unknown call,
+its values made a list and the list spread again by `apply`. `let-values`, `let*-values` and
+`define-values` all expand into such calls, with both operands lambdas written in place, so each paid for
+all of it: 70-80 ns for two values, 9.8 us for a loop of 100 that received two values a step, against
+4 ns for the work. And a loop whose looping call was in a `let-values` consumer was not a loop the
+lowering could place inline, since the call was in another procedure (P4.1's note on `values-pipeline`).
+
+`lower-call-with-values` (`src/compiler/ir.scm`) now runs both bodies where the call is when both
+operands are lambdas written in place, the producer taking nothing and defining nothing and neither
+reading `this` (`received-in-place?`), after Ashley and Dybvig (LFP 1994):
+
+- Values the producer writes, `(values e ...)`, as many as the consumer takes, are the consumer's
+  arguments, bound as a direct application binds them: a `let`, nothing allocated.
+- Any other producer's result is taken apart by the runtime, its count checked as applying the consumer
+  would check it, with the interpreter's message: one parameter is bound to the value itself
+  (`R.singleValue`), several, with or without a rest parameter, are read from the `Values`' own array
+  (`R.spreadValues`, an inline `items[i]`, `R.valuesFrom` for the rest), and a rest parameter alone is
+  bound to the values as a list (`R.valuesToList`). These are called as JavaScript calls a function, with
+  no call site's protocol (`plain-runtime-globals` in `emit.scm`).
+- Anything else keeps the old rewriting (`lower-values-by-call`), with task 178's checks.
+
+The consumer's body is in tail position where the call is, so `values-pipeline`'s loop is now placed
+inline; a continuation captured in the producer, run again, resumes in the procedure and takes apart the
+values it is given. `lower-direct-application`'s binding of a lambda's parameters is shared
+(`lower-applied`). `define-values` takes its values as a list with a lambda written in place, `(lambda vals
+vals)`, rather than `list`, so that its list is made without either closure.
+
+Found on the way: `let-values` nested its clauses, so a later clause's producer saw an earlier clause's
+bindings -- `(let ((a 1)) (let-values (((a) (values 2)) ((b) (values a))) (list a b)))` gave `(2 2)` for
+`(2 1)`, in both tiers. It now expands as R7RS 7.3 does, binding each clause's values to temporaries and
+the formals to the temporaries once every producer has run (`control.scm`); one clause, as before, needs
+none.
+
+`floor/` and `truncate/` converted both arguments to BigInts and divided those, through the wrapper every
+numeric primitive of the tower shares, then made the `Values` twice: 105 ns of the 112 a `let-values`
+over `floor/` took once the rest was gone. Two exact integers held as numbers are now divided as numbers
+(`src/core/primitives/math.js`, beside the other primitives that take numbers directly): the remainder of
+an integer by another is exact in a double, and so is the dividend less it divided by the divisor.
+
+`values` written with one operand is now the operand, and with two to eight a `Values` made where it is
+written, `new R.Values([...])` (`values-expansions` in `src/compiler/inline.scm`), rather than a call of
+the primitive through its rest parameter: what a producer that is a procedure returns still has to be
+a `Values`, but it is the only thing made.
+
+Interpreted, two costs: a `let-values` of two clauses is 13% slower, the temporaries' `let` that R7RS's
+scoping needs (one clause is as before), and `define-values` 9%, its lambda written in place made and
+called where `list` was called.
+
+## Tests
+
+- `tests/tiers/multiple_values_tests.scm`, 28 tests in each tier: written values and values from calls
+  against one, several, no and rest parameters, the order operands are evaluated in, a wrong count of
+  values in each direction, a loop receiving values, a continuation captured in a producer and run
+  again, values passed out through `dynamic-wind`, the scope of `let-values`' and `let*-values`'
+  clauses, `define-values` in a body and at the top level, a consumer defining a name the procedure
+  defines too, and `floor/`, `truncate/` and `exact-integer-sqrt`. The scope test failed in both tiers
+  before.
+- `tests/compiler/values_lowering_tests.scm`, 12 tests of which calls run in place and what each takes
+  its values apart with.
+- `tests/core/scheme/number_tests.scm`, `floor/` and `truncate/` of exact integers: the four signs, an
+  exact zero from a division of a negative number, the largest and smallest exact numbers, a dividend
+  past 2^53, division by zero and an inexact non-integer.
+
+## Measured
+
+A against P4.1's compiler (`7be6418`), B this one, side-by-side copies, A B B A.
+
+- `run_codegen.js`, ns a call compiled, A's two runs against B's:
+
+  | workload | A | B | |
+  |---|---|---|---|
+  | `let-values`, two values from a call | 78.9, 79.4 | 12.4, 12.9 | 6.3x |
+  | one value from a call | 57.6, 57.4 | 3.2, 3.2 | 18x |
+  | two clauses | 153.5, 154.9 | 14.9, 15.0 | 10.3x |
+  | `let*-values`, two clauses | 167.4, 170.7 | 23.1, 23.1 | 7.3x |
+  | a loop of 100 receiving two values | 9,912, 9,822 | 1,013, 1,023 | 9.7x |
+  | `define-values` of `floor/` in a body | 186.0, 184.7 | 16.6, 17.2 | 11.0x |
+  | `let-values` over `floor/` | 175.8, 179.0 | 12.4, 12.6 | 14.2x |
+  | `call-with-values`, both written in place | 70.3, 69.9 | 1.2, 1.2 | 58x |
+  | both given | 71.8, 73.3 | 67.3, 67.3 | 1.08x |
+  | the consumer given | 74.3, 76.0 | 76.6, 76.4 | 0.98x |
+
+  `quotient` and `remainder` called separately, for comparison, 4.4 ns. Each step from its own A B B A:
+  running the bodies in place took two values from a call from 78.8 to 16.2 ns and the loop from 9,761
+  to 1,430; `floor/` on numbers took `define-values` of it from 113.8 to 16.7; `values` inline took two
+  values from a call from 17.1 to 12.3 and the loop from 1,441 to 1,014. Interpreted, two clauses
+  3,029/3,049 against 3,397/3,454 ns, `define-values` 2,639/2,637 against 2,856/2,912; the group's other
+  interpreted rows, whose code is unchanged, moved up to 10% either way between processes.
+- `run_modern.js --runs 5`, ms under the tier: `values-pipeline` 41.0/41.2 against 3.0/3.1, **13.5x**;
+  `hash-text` 4.5/4.5 against 4.3/3.7; `modular-adt` 80.3/79.0 against 80.5/81.8, `lazy-streams` and
+  `symbolic-rewriter` level; the class 8.55/8.75x against 14.87/15.12x faster than the interpreter.
+  Counted with `--trace-gc` (R206), 400,000 steps of `values-pipeline` allocated 2,381 MB with A's
+  compiler (157 scavenges) and 158 MB with B's (18): 5.95 KB a step to 0.40.
+- `run_fast.js --preset task`, B against A, per class: call 1.000x, fixnum 1.007x, bignum 1.013x, flonum
+  1.014x, list 0.999x, vector 1.001x, string 1.010x, continuation 1.041x. Best `deriv` 1.17x, the
+  harness's `hide`, a `call-with-values`, now run in place (0.6 -> 0.5 us an iteration); `slatex` 1.09x,
+  `ctak` 1.06x. Worst `diviter` 0.89x, `divrec`, `string` 0.96x, `sjscompiler` 0.93x -- B's is the
+  larger compiler. Rerun serially: `diviter` 0.97x, then 1.07x and 1.05x, at 4.5 us an iteration and
+  its own procedures' code byte for byte the same, only `hide` changed; `divrec` 0.99x, 1.00x, 1.10x;
+  `string`, `scheme` 1.00x; `sjscompiler` with A's program on both sides 0.99x.
+- `run_tier.js --set all`, best of three, ms with the tier: `canonical` 3,177/3,196 against 3,175/3,189;
+  `tests` 18,078/18,067 against 18,135/18,147; `corpus` 1,748/1,727 against 1,711/1,746, its compiling
+  520/528 against 524/529; `page` 109.0/111.1 against 108.0/111.6. Level.
+- The lowering on the same corpus (2,618 lambdas, `selfprof.scm --root A`, three runs each), compiled
+  with its library: 63.7, 63.6, 64.5 ms a pass against 63.4, 64.0, 63.3. Level. `npm run
+  benchmark:self-host` in B: 2,631 of 2,631 lambdas agree, 71.9 ms a pass, 114x the interpreter.
+
+## Not built
+
+Ashley and Dybvig's registers (`R.MV`). Two values from a call now cost 12.4 ns, one 3.2, so returning
+values without a `Values` could save about 9 ns a call. Every caller that does not take values apart
+-- the interpreter, a primitive, `dynamic-wind`'s after thunk, which runs between a producer's return
+and its consumer -- would have to make the registers a `Values` before anything else ran. That waits
+for a program in which 9 ns a call matters.
+
+## Verification
+
+- Node (`node --expose-gc run_tests_node.js`): **12,062 passed, 0 failed, 8 skipped**.
+- Browser suite (headless): **11,475 passed, 0 failed, 43 skipped**, the new files' groups among them.
+- Generated tables rebuilt from the sources until they stopped changing; `sjscompiler` regenerated.
+
+JavaScript, `npm run audit:languages -- 7be6418`: Scheme +273/-70, JavaScript +79/-1 --
+`src/compiler/runtime.js` +50/-1, `singleValue`, `spreadValues` and `valuesFrom` and the `Values`
+export (`runtime.js`, sanctioned as it stands); `src/core/primitives/math.js` +29, `floor/` and
+`truncate/` of two exact integers held as numbers (a primitive that checks its arguments and divides
+with JavaScript's own arithmetic).

@@ -1034,12 +1034,16 @@
 ;; /**
 ;;  * The globals the lowering itself introduces, which are the runtime's
 ;;  * procedures whatever the environment binds under their names
-;;  * (`lower-call-with-values` and `receiver-binding` in ir.scm), each with
-;;  * what reads it.
+;;  * (`lower-call-with-values`, `lower-values-in-place` and
+;;  * `receiver-binding` in ir.scm), each with what reads it. `%value-at` is
+;;  * not among them: it is never read, only emitted inline
+;;  * (`emit-value-read!`).
 ;;  */
 (define runtime-globals
   '((%apply . "R.applyProcedure") (%values->list . "R.valuesToList")
     (%call-with-values-argument . "R.callWithValuesArgument")
+    (%single-value . "R.singleValue") (%spread-values . "R.spreadValues")
+    (%values-from . "R.valuesFrom")
     (%this-at . "R.thisAt") (%this-of . "R.thisOf")))
 
 ;; /**
@@ -2068,6 +2072,7 @@
       (emit-rest-view! form node)
       (emit-plain-runtime-call! form node)
       (emit-argument-check! form node)
+      (emit-value-read! form node)
       (emit-guarded-inline! form node)
       (emit-folded-arithmetic! form node)
       (emit-record-access! form node)))
@@ -2077,13 +2082,17 @@
 ;;  * JavaScript calls a function (`runtime-globals`): each returns a value,
 ;;  * and never calls Scheme, captures or returns a pending tail call, so a
 ;;  * call of one needs nothing a call of a procedure does (`emit-call!`) -- no
-;;  * test of the callee, no room stored, no place to suspend. They read the
+;;  * test of the callee, no room stored, no place to suspend. Two read the
 ;;  * receiver: a lambda that reads `this` calls one as it is entered, and the
 ;;  * other at each read (`receiver-binding`, `receiver-read` in ir.scm), so
 ;;  * each read of a field of a `define-class` method's object made both
-;;  * through the whole protocol of a call.
+;;  * through the whole protocol of a call. The others take a producer's
+;;  * values apart for a consumer run where it is written
+;;  * (`lower-values-in-place` in ir.scm), as many times as a `let-values`
+;;  * runs.
 ;;  */
-(define plain-runtime-globals '(%this-at %this-of))
+(define plain-runtime-globals
+  '(%this-at %this-of %single-value %spread-values %values-from %values->list))
 
 ;; /**
 ;;  * A call of one of `plain-runtime-globals`, as a JavaScript call, or #f
@@ -2127,6 +2136,24 @@
                                       (global-read (form-unit form) '%call-with-values-argument)
                                       "(" value ", " (number->string position) ");")))
            value))))
+
+;; /**
+;;  * A read of one of a producer's values from their array, which the
+;;  * lowering's spreading of them into a consumer's parameters makes
+;;  * (`lower-values-in-place` in ir.scm), inline, or #f for any other call
+;;  * (`emit-inline!`): an element of the array `R.spreadValues` checked holds
+;;  * as many as the consumer takes, which nothing changes, at a position the
+;;  * lowering wrote as a constant.
+;;  * @param {form} form - The emission.
+;;  * @param {list} node - A `call` IR node.
+;;  * @returns {list|boolean} The expression holding the value, or #f.
+;;  */
+(define (emit-value-read! form node)
+  (let ((fn (cadr node)))
+    (and (eq? (car fn) 'global)
+         (eq? (cadr fn) '%value-at)
+         (let ((args (caddr node)))
+           (js (emit-repeatable! form (car args)) "[" (number->string (cadr (cadr args))) "]")))))
 
 ;; /**
 ;;  * An inline expansion of a call to a primitive whose binding is guarded, or

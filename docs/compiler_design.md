@@ -540,6 +540,39 @@ body that defines a name another body of the procedure defined first now renames
 (`definition-renames!`), to the name with `_$0` and a number after it, a shape the expander's renaming
 never makes.
 
+## Multiple values
+
+A procedure returns several values as one `Values` object, holding them in an array, and one value as
+itself, so a call site that wants one value needs to know nothing. Compiled code cannot call
+`call-with-values`: the primitive returns something only the interpreter can continue, and a
+pending consumer would sit in a frame a captured continuation could not restore. So the lowering does
+what it does (`lower-call-with-values` in `ir.scm`). Where both operands are lambdas written in place,
+which is how `let-values`, `let*-values`, `define-values` and `receive` write them, neither lambda is
+made: the producer's body runs where the call is, then the consumer's, its parameters bound like a
+`let`'s (Ashley and Dybvig, LFP 1994, in spirit). Values the producer writes, `(values e ...)`, as
+many as the consumer takes, are the consumer's arguments, with nothing allocated. Any other producer's
+result is taken apart by the runtime -- the value itself for one parameter, otherwise the `Values`'
+own array, its length checked as applying the consumer would check it, with the message the
+interpreter gives -- and the parameters read from it. The producer must take nothing and define
+nothing, so that its body means where the call is what it meant inside it, and neither body may read
+`this`, which inside each is that lambda's receiver. Otherwise the call is `(apply consumer
+(%values->list (producer)))`, the producer's call an ordinary call site, each operand that is not a
+lambda written in place checked first, as the primitive checks it.
+
+Run in place, the consumer's body is in tail position where the call is, so a loop whose looping call
+is in a `let-values` -- a named `let` receiving each step's values -- is a loop the lowering places
+inline; and a continuation captured in the producer, run again, resumes in the procedure, where the
+values it is given are taken apart as the producer's were. The values a procedure returns are still
+allocated, as a `Values` and its array, made where `(values e ...)` is written rather than by the
+primitive (`values-expansions` in `inline.scm`): Ashley and Dybvig return them in registers, which here would
+mean a value standing for "the rest are in the runtime's registers", and every caller that does not
+take values apart -- the interpreter, a primitive, `dynamic-wind`'s after thunk running between a
+producer's return and its consumer -- having to make them a `Values` before anything else runs.
+
+`let-values` binds every clause's formals to temporaries and the formals to the temporaries once every
+producer has run, as R7RS 7.3 expands it, so that no producer sees another clause's bindings; one
+clause needs no temporaries.
+
 ## Lambda lifting
 
 A procedure is emitted twice, and so is every procedure nested inside it, once within each form of

@@ -894,6 +894,34 @@
     "modulo: division by zero"
     (guard (e ((error-object? e) (error-object-message e))) (modulo 1 0))))
 
+;; floor/ and truncate/ of two exact integers held as numbers are computed on
+;; the numbers, every other argument through BigInts: the four signs, an exact
+;; division of a negative number, whose remainder is exact zero and not -0,
+;; and the largest integers a number holds exactly.
+(test-group "floor/ and truncate/ of exact integers"
+  (test "floor/ of the four signs" '((3 1) (-4 1) (-4 -1) (3 -1))
+        (map (lambda (n d) (call-with-values (lambda () (floor/ n d)) list))
+             '(7 -7 7 -7) '(2 2 -2 -2)))
+  (test "truncate/ of the four signs" '((3 1) (-3 -1) (-3 1) (3 -1))
+        (map (lambda (n d) (call-with-values (lambda () (truncate/ n d)) list))
+             '(7 -7 7 -7) '(2 2 -2 -2)))
+  (test "an exact division of a negative number leaves exact zero" '(#t #t #t #t)
+        (let-values (((fq fr) (floor/ -6 3)) ((tq tr) (truncate/ 0 -3)))
+          (list (eqv? fr 0) (exact? fr) (eqv? tq 0) (eqv? tr 0))))
+  (test "a divisor of one less than zero" '(-9007199254740991 0)
+        (call-with-values (lambda () (floor/ 9007199254740991 -1)) list))
+  (test "floor/ of the largest exact number, a remainder of the divisor's sign"
+        '(-4503599627370496 -1)
+        (call-with-values (lambda () (floor/ 9007199254740991 -2)) list))
+  (test "truncate/ of the smallest exact number" '(-4503599627370495 -1)
+        (call-with-values (lambda () (truncate/ -9007199254740991 2)) list))
+  (test "floor/ of a dividend past 2^53" '(12867427506772844285 5)
+        (call-with-values (lambda () (floor/ 90071992547409910000 7)) list))
+  (test "floor/ by exact zero names floor/" "floor/: division by zero"
+        (guard (e ((error-object? e) (error-object-message e))) (floor/ 1 0)))
+  (test "truncate/ of an inexact non-integer is refused" 'error
+        (guard (e (#t 'error)) (truncate/ 7.5 2))))
+
 ;; ===== round =====
 
 (test-group "round to even"

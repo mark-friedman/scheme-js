@@ -71,26 +71,41 @@
 
 ;; /**
 ;;  * Let-values binding form.
-;;  * Binds results from producers that return multiple values.
+;;  * Binds each clause's formals to the values its producer returns. Every
+;;  * producer is evaluated where the `let-values` is, seeing none of its
+;;  * bindings: as R7RS 7.3 expands it, each clause's values are bound to
+;;  * temporaries, and the formals to the temporaries once every producer has
+;;  * run. One clause needs no temporaries.
 ;;  *
 ;;  * @param {list} ((formals producer) ...) - Binding clauses.
 ;;  * @param {...expression} body - Body expressions.
 ;;  */
 (define-syntax let-values
   (syntax-rules ()
-    ;; Empty bindings
     ((let-values () body ...)
      (let () body ...))
-    ;; Single binding
     ((let-values ((formals producer)) body ...)
      (call-with-values
        (lambda () producer)
        (lambda formals body ...)))
-    ;; Multiple bindings - nest them
-    ((let-values ((formals producer) rest ...) body ...)
+    ((let-values (clause ...) body ...)
+     (let-values "bind" (clause ...) () (body ...)))
+    ;; Every producer has run: the formals are bound to the temporaries.
+    ((let-values "bind" () temps (body ...))
+     (let temps body ...))
+    ((let-values "bind" ((formals producer) clause ...) temps body)
+     (let-values "temps" formals producer () (clause ...) temps body))
+    ;; A temporary for each of a clause's formals, then its producer called.
+    ((let-values "temps" () producer args clauses temps body)
      (call-with-values
        (lambda () producer)
-       (lambda formals (let-values (rest ...) body ...))))))
+       (lambda args (let-values "bind" clauses temps body))))
+    ((let-values "temps" (formal . formals) producer (arg ...) clauses (temp ...) body)
+     (let-values "temps" formals producer (arg ... x) clauses (temp ... (formal x)) body))
+    ((let-values "temps" rest producer (arg ...) clauses (temp ...) body)
+     (call-with-values
+       (lambda () producer)
+       (lambda (arg ... . x) (let-values "bind" clauses (temp ... (rest x)) body))))))
 
 ;; /**
 ;;  * Sequential let-values binding form.
@@ -115,6 +130,9 @@
 ;;  * Uses a recursive pattern to support any number of variables.
 ;;  * Supports: (define-values () expr), (define-values (a b c ...) expr),
 ;;  * (define-values (a b . rest) expr), (define-values name expr).
+;;  * The values are taken as a list by a lambda written in place rather than
+;;  * by `list`, so that compiled code makes the list without making either
+;;  * lambda (`lower-values-in-place` in src/compiler/ir.scm).
 ;;  *
 ;;  * @param {list|symbol} formals - Variable(s) to define.
 ;;  * @param {expression} expr - Expression producing multiple values.
@@ -133,19 +151,19 @@
     ;; First capture all values as a list, then extract each one
     ((define-values (var0 var1 ...) expr)
      (begin
-       (define temp-vals (call-with-values (lambda () expr) list))
+       (define temp-vals (call-with-values (lambda () expr) (lambda vals vals)))
        (define-values "extract" (var0 var1 ...) temp-vals)))
 
     ;; Rest variable pattern: (a b . rest)
     ((define-values (var0 var1 ... . rest) expr)
      (begin
-       (define temp-vals (call-with-values (lambda () expr) list))
+       (define temp-vals (call-with-values (lambda () expr) (lambda vals vals)))
        (define-values "extract-rest" (var0 var1 ...) rest temp-vals)))
 
     ;; Single variable without parens (gets all values as list)
     ;; NOTE: This pattern must be LAST as bare `var` matches any expression
     ((define-values var expr)
-     (define var (call-with-values (lambda () expr) list)))
+     (define var (call-with-values (lambda () expr) (lambda vals vals))))
 
     ;; Recursive extraction helper - base case
     ((define-values "extract" (var) temp-vals)
