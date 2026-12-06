@@ -502,8 +502,11 @@ function report(records) {
   if (last?.versions) {
     lines.push('', ...Object.entries(last.versions).filter(([, v]) => v).map(([k, v]) => `- ${k}: ${v}`));
   }
-  if (last?.clocks) {
-    lines.push('', `- clocks (jiffies/s): ${Object.entries(last.clocks).map(([k, v]) => `${k} ${v ?? '?'}`).join(', ')}`);
+  // A session that measured some columns again names only their clocks, so the
+  // clocks are every session's, a later one's replacing an earlier's.
+  const clocks = Object.assign({}, ...sessions.map((s) => s.clocks ?? {}));
+  if (Object.keys(clocks).length > 0) {
+    lines.push('', `- clocks (jiffies/s): ${Object.entries(clocks).map(([k, v]) => `${k} ${v ?? '?'}`).join(', ')}`);
   }
   lines.push('');
 

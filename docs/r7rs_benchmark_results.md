@@ -21,6 +21,331 @@ target workload into every future decision — which is exactly how the eight mi
 
 ---
 
+## Taking stock, 2026-12-05
+
+The eighth stocktake, a week after the seventh. It was taken after tasks 168 to 178 and Phases 1 to 4 of
+[new_compiler_optimizer_plan.md](new_compiler_optimizer_plan.md), and it is the first with the five
+modern programs (`benchmarks/r7rs/README.md`, *The modern programs*), which this section reports apart
+from the canonical ones and with them. The canonical programs, sizes, method and machine are as on 2026-11-29
+(below). The run was at commit `e6a1c7e`, from 23:18 on 2026-12-05, for four hours and three quarters, on
+mains power and awake throughout. The one-minute load was 1.5 at the median run's end and 2.0 or less for
+nine runs in ten. Two programs and three cells were measured again afterwards, the later cells replacing
+the earlier (under *Coverage*). Every run is in [benchmarks/results/stock-2026-12-05.jsonl](../benchmarks/results/stock-2026-12-05.jsonl)
+(6,877 runs, 1,250 cells), the report beside it as [stock-2026-12-05.md](../benchmarks/results/stock-2026-12-05.md),
+and the charts as [stock-2026-12-05.html](../benchmarks/results/stock-2026-12-05.html), whose chips choose
+the canonical programs, the modern ones or both. Every other Scheme is the version it was on 2026-11-29.
+
+### What moved since 2026-11-29
+
+Of the canonical programs, ours compiled, by class: 2026-11-29's time over this run's, so above 1 is
+faster now. `sjscompiler` is left out: it is the compiler compiling its own lowering pass, both of which
+grew with the phases, so every other Scheme takes 1.4-1.8 times as long on it as on 2026-11-29, and
+ours compiled 1.03-1.08 times.
+
+| class | tier | up front | built ahead |
+|---|---|---|---|
+| call | 0.97 | 0.98 | 0.98 |
+| fixnum | 0.97 | 0.97 | 0.96 |
+| bignum | 1.02 | 1.01 | 1.01 |
+| flonum | 1.10 | 1.09 | 1.10 |
+| list | 1.13 | 1.11 | 1.10 |
+| vector | 1.17 | 1.18 | 1.17 |
+| string | 1.92 | 1.94 | 1.90 |
+| continuation | 1.14 | 1.14 | 1.16 |
+
+Faster: `parsing` 5.7-6.0 times, 3.4-3.8 of it from joining only the range of a changed string
+(`3d558ff`); `read1` 2.1, the reader scanning a buffered port's text in bulk (P2.3); `lattice` 1.9 under the tier and 1.4 up front and built ahead of time; `destruc` 1.7; `deriv`
+1.6-1.7; `dynamic` 1.5-1.6; `browse` 1.5; `simplex` 1.4-1.5, whose nested loops 171 lifted out (P1.5).
+The rest is tasks 169 to 176 and the phases' work, not taken apart program by program here.
+
+Slower: the call and fixnum classes, by `takl` 0.71-0.78, `puzzle` 0.77-0.80, `fib` 0.87 and `tak`
+0.93 in all three columns. Plain JavaScript's `fib` and `tak` ran as on 2026-11-29, so the machine did not
+change. This is a regression, bisected afterwards in copies of the tree at eleven commits since 2026-11-29,
+each compiled up front and timed in turns. The four programs ran as before up to `6c00dcc`, the last
+commit before the phases. From `09db0ad`, P1.1, they were 1.08-1.42 times slower (`takl` 0.77 s to 1.10 s
+for 400 iterations), and nothing since moved them. P1.1 read a global as `(C ? C.v : G())`, where it had
+been `(C.v ?? G())`, so that a global holding `'()` is not resolved again at every read. Built ahead of time
+and edited by hand to read `(C ?? G()).v`, the resolver returning the cell, which keeps P1.1's fix, `takl`
+ran 1.31 times faster than as built, `puzzle` 1.28 and `fib` 1.15, as fast as the read before P1.1. That is
+task 179. `conform` 0.88-0.92, `triangl` 0.86-0.93, `mazefun` 0.92-0.93, and `diviter` and `divrec` 0.90-0.91
+(tier, built ahead) make calls through globals too, but they were not bisected.
+
+Interpreted, within 3% in every class but strings and continuations: nothing compiled is 1.39 times
+faster on strings and 1.18 on continuations, the program interpreted 1.25 and 1.04. Both are the reader:
+`read1` 3.4 and 2.1, and `dynamic`, which reads its input, 1.57 and 1.08.
+
+Every other Scheme is within 3% in every class but two. Gambit's JavaScript's bignums are 1.07, by
+`pi` 1.25, unsteady both times (spreads 1.52 and 1.57). Kawa's strings are 0.91, by `slatex` 0.76,
+unsteady both times (1.25 and 1.31).
+
+### The canonical programs
+
+The 51 programs of upstream's suite and `sjscompiler`, 52 in all.
+
+#### Our progression
+
+| class | sjs-main -> sjs-pure | sjs-pure -> sjs-interp | sjs-interp -> sjs-tier | sjs-tier -> sjs-upfront | sjs-upfront -> sjs-ahead | sjs-main -> sjs-ahead |
+|---|---|---|---|---|---|---|
+| call | 2.35x [2.33-2.37] (8) | 1.17x [1.16-1.18] (8) | 113.6x [112.5-114.4] (8) | 1.00x [1.00-1.01] (8) | 1.07x [1.06-1.07] (8) | 331.9x [329.5-333.4] (8) |
+| fixnum | 2.41x [2.39-2.44] (4) | 1.01x [1.00-1.02] (4) | 346.8x [340.5-348.6] (4) | 1.00x [0.99-1.01] (4) | 1.03x [1.03-1.03] (4) | 868.6x [862.5-874.5] (4) |
+| bignum | 23.7x [23.1-23.8] (2) | 1.04x [1.04-1.07] (2) | 6.15x [6.11-6.20] (2) | 1.00x [0.99-1.00] (2) | 0.99x [0.98-0.99] (2) | 149.9x [149.3-150.5] (2) |
+| flonum | 2.48x [2.47-2.50] (9) | 1.02x [1.01-1.02] (9) | 200.0x [198.6-200.9] (9) | 1.01x [1.01-1.02] (9) | 1.04x [1.03-1.04] (9) | 532.9x [528.7-535.1] (9) |
+| list | 2.01x [2.00-2.02] (15) | 1.38x [1.37-1.39] (17) | 85.4x [85.1-85.7] (18) | 1.08x [1.08-1.08] (18) | 1.02x [1.02-1.02] (18) | 382.1x [380.9-383.8] (15) |
+| vector | 19.1x [18.9-19.4] (2) | 1.03x [1.02-1.03] (4) | 150.9x [149.8-151.8] (4) | 1.03x [1.02-1.04] (4) | 1.02x [1.01-1.03] (4) | 4010.2x [3979.0-4041.0] (2) |
+| string | 0.24x [0.24-0.24] (2) | 3.40x [3.36-3.42] (4) | 6.27x [6.01-6.35] (4) | 1.02x [1.00-1.06] (4) | 1.00x [0.98-1.02] (4) | 2.48x [2.40-2.54] (2) |
+| continuation | 2.87x [2.85-2.89] (3) | 1.50x [1.49-1.51] (3) | 10.2x [10.1-10.3] (3) | 1.04x [1.03-1.05] (3) | 1.08x [1.07-1.08] (3) | 49.0x [48.7-49.4] (3) |
+
+From the interpreter to the tier, floats are 200x from 186, lists 85.4 from 77.6, vectors 151 from 131,
+strings 6.27 from 4.08 and continuations 10.2 from 9.34. Calls are 114 from 119 and fixnums 347 from
+369: P1.1's global read (above). The tier is within 1.08 of up front in every class, lists from 1.10. Built
+ahead of time is within 1.08 of up front in every class. From `main`'s interpreter to built ahead of time,
+strings are 2.48x from 1.72.
+
+#### The groups
+
+`sjs-interp`, the program interpreted, runs in 0.41-0.71 times BiwaScheme's time, 2.7-14.4 times Gambit's
+interpreter's and 4.4-58 times Petite Chez's, as on 2026-11-29 within 3% but for strings: 4.21 times
+Gambit's interpreter's from 5.23, and 5.66 times Petite Chez's from 7.05.
+
+`sjs-tier` against the Schemes that compile as the program runs:
+
+| class | racket-jit | guile | kawa |
+|---|---|---|---|
+| call | 3.77x [3.75-3.81] (8) | 1.68x [1.67-1.70] (8) | 0.58x [0.57-0.59] (8) |
+| fixnum | 1.74x [1.73-1.77] (4) | 0.94x [0.94-0.96] (4) | 0.27x [0.26-0.27] (4) |
+| bignum | 0.72x [0.72-0.73] (2) | 2.89x [2.88-2.91] (2) | 0.0013x [0.0013-0.0013] (2) |
+| flonum | 1.06x [1.05-1.06] (9) | 0.44x [0.44-0.45] (9) | 0.17x [0.17-0.17] (9) |
+| list | 2.11x [2.10-2.12] (18) | 1.97x [1.97-1.98] (17) | 0.31x [0.31-0.31] (16) |
+| vector | 1.41x [1.39-1.41] (4) | 1.22x [1.21-1.23] (4) | 0.19x [0.18-0.19] (4) |
+| string | 0.66x [0.65-0.69] (4) | 0.98x [0.97-1.02] (4) | 0.38x [0.35-0.40] (3) |
+| continuation | 5.00x [4.98-5.05] (3) | 0.60x [0.60-0.61] (3) | 0.34x [0.34-0.35] (3) |
+
+Faster than Racket's JIT on strings, 0.66 from 1.28, and closer to it on floats (1.06 from 1.13), lists
+(2.11 from 2.38), vectors (1.41 from 1.64) and continuations (5.00 from 5.63). Further from it on calls,
+3.77 from 3.62, and fixnums, 1.74 from 1.67: P1.1's read. Against compiled Guile, strings are 0.98 from
+1.89, lists 1.97 from 2.25 and vectors 1.22 from 1.42. Faster than Kawa in every class.
+
+`sjs-ahead` on V8, against the Schemes compiled to run on it:
+
+| class | gambit-js | hoot | plain-js |
+|---|---|---|---|
+| call | 0.57x [0.55-0.57] (8) | 0.39x [0.38-0.39] (8) | 1.25x [1.24-1.26] (3) |
+| fixnum | 0.18x [0.16-0.19] (4) | 0.30x [0.30-0.30] (4) | 1.18x [1.17-1.18] (2) |
+| bignum | 0.015x [0.012-0.016] (2) | 0.0086x [0.0086-0.0086] (2) |  |
+| flonum | 0.11x [0.11-0.11] (9) | 0.37x [0.37-0.38] (9) | 0.91x [0.91-0.91] (2) |
+| list | 0.23x [0.23-0.24] (15) | 0.19x [0.19-0.19] (18) |  |
+| vector | 0.13x [0.12-0.13] (3) | 0.17x [0.17-0.18] (4) |  |
+| string | 0.074x [0.073-0.076] (4) | 0.015x [0.015-0.015] (4) |  |
+| continuation | 0.58x [0.57-0.59] (3) | 0.14x [0.14-0.14] (3) |  |
+
+Faster than Gambit's JavaScript and Hoot's WebAssembly in every class, and further ahead on strings
+(0.074 and 0.015 of their time, from 0.14 and 0.028), lists, vectors and continuations. Against plain
+JavaScript's hand-written programs, floats are 0.91 of its time as before and fixnums 1.18 from 1.22;
+calls are 1.25 from 1.15, by P1.1's read. Hoot is still faster on the same single programs: `cpstak` 0.39 ms to our
+1.33, `mbrotZ` 4.6 to 8.3, `fft` 3.2 to 7.1 (from 7.3) and `simplex` 0.0047 to 0.0050 (from 0.0073).
+
+`sjs-ahead` against the native compilers:
+
+| class | racket | chez | gambit-c |
+|---|---|---|---|
+| call | 3.99x [3.97-4.01] (8) | 4.92x [4.87-4.94] (8) | 4.06x [4.05-4.08] (8) |
+| fixnum | 1.77x [1.76-1.78] (4) | 2.00x [1.98-2.00] (4) | 1.99x [1.98-1.99] (4) |
+| bignum | 0.74x [0.73-0.74] (2) | 0.89x [0.88-0.89] (2) | 0.66x [0.64-0.66] (2) |
+| flonum | 1.10x [1.10-1.11] (9) | 1.32x [1.31-1.33] (9) | 1.49x [1.48-1.50] (9) |
+| list | 2.88x [2.87-2.89] (18) | 4.69x [4.67-4.70] (18) | 3.68x [3.66-3.69] (18) |
+| vector | 1.63x [1.61-1.64] (4) | 2.69x [2.68-2.71] (4) | 1.18x [1.17-1.18] (4) |
+| string | 0.69x [0.68-0.71] (4) | 1.72x [1.68-1.78] (4) | 1.89x [1.86-1.97] (4) |
+| continuation | 5.43x [5.41-5.46] (3) | 23.2x [23.1-23.3] (3) | 7.60x [7.56-7.64] (3) |
+
+Closer to all three in floats, lists, vectors, strings and continuations. Strings are now faster than
+Racket, 0.69 of its time from 1.32, and 1.72-1.89 times Chez's and Gambit's C from 3.35-3.63. Lists are
+2.88-4.69 from 3.16-5.18, continuations 5.43-23.2 from 6.24-26.7. Calls and fixnums are 2-5% further
+away, by P1.1's read.
+
+### The modern programs
+
+`modular-adt` (records and `case-lambda`; a call), `values-pipeline` (multiple values; fixnums),
+`lazy-streams` (promises; calls), `hash-text` (SRFI 125's hash tables and SRFI 152's strings; strings)
+and `symbolic-rewriter` (SRFI 241's `match`; lists). They are measured here for the first time, so
+nothing has moved. What R7RS-small lacks, each Scheme's glue gives, from its own libraries where it has
+them (`benchmarks/r7rs/README.md`, *Their glue*), so a figure against another Scheme is partly its
+libraries'. With one or two programs a class, a class's figure here is a program's.
+
+#### Our progression
+
+| class | sjs-main -> sjs-pure | sjs-pure -> sjs-interp | sjs-interp -> sjs-tier | sjs-tier -> sjs-upfront | sjs-upfront -> sjs-ahead | sjs-main -> sjs-ahead |
+|---|---|---|---|---|---|---|
+| call | 1.61x [1.59-1.62] (2) | 2.06x [2.04-2.08] (2) | 38.5x [38.3-39.0] (2) | 1.00x [0.99-1.00] (2) | 1.04x [1.03-1.04] (2) | 132.4x [131.4-133.2] (2) |
+| fixnum | 3.95x [3.89-4.00] (1) | 0.98x [0.98-1.00] (1) | 202.1x [199.0-202.9] (1) | 1.00x [1.00-1.02] (1) | 0.97x [0.97-0.98] (1) | 765.5x [755.1-773.7] (1) |
+| string | 10.9x [10.8-11.2] (1) | 5.03x [4.92-5.08] (1) | 21.5x [21.3-21.7] (1) | 1.00x [0.99-1.01] (1) | 1.03x [1.02-1.03] (1) | 1208.3x [1199.9-1226.3] (1) |
+| list |  | 1.37x [1.33-1.38] (1) | 158.0x [156.3-162.4] (1) | 0.99x [0.98-1.00] (1) | 1.10x [1.07-1.11] (1) |  |
+
+From the interpreter to the tier, 21.5x on strings (`hash-text`) to 202x on fixnums (`values-pipeline`).
+The tier is within 1.01 of up front on all five. Built ahead of time is within 1.10 of up front, the
+furthest `symbolic-rewriter`. `main` cannot run `symbolic-rewriter`, so its list row is empty: its
+`guard` rejects a clause whose test is `#t`.
+
+#### The groups
+
+`sjs-interp`, the program interpreted, runs in 1.5-18.9 times Gambit's interpreter's time, and
+2.6-31 times Petite Chez's.
+
+`sjs-tier` against the Schemes that compile as the program runs:
+
+| class | racket-jit | guile | kawa |
+|---|---|---|---|
+| call | 1.93x [1.91-1.94] (2) | 1.63x [1.61-1.64] (2) | 0.46x [0.45-0.47] (2) |
+| fixnum | 0.42x [0.42-0.43] (1) | 0.62x [0.62-0.63] (1) | 0.078x [0.077-0.079] (1) |
+| string | 0.67x [0.66-0.67] (1) | 0.22x [0.22-0.22] (1) | 0.29x [0.28-0.29] (1) |
+| list | 1.17x [1.16-1.18] (1) | 2.49x [2.48-2.51] (1) | 0.51x [0.51-0.52] (1) |
+
+`sjs-ahead` on V8, against the Schemes compiled to run on it:
+
+| class | gambit-js | hoot | plain-js |
+|---|---|---|---|
+| call | 0.28x [0.27-0.29] (2) | 0.12x [0.11-0.12] (2) |  |
+| fixnum | 0.065x [0.062-0.066] (1) | 0.23x [0.23-0.23] (1) |  |
+| string | 0.029x [0.029-0.030] (1) | 0.047x [0.047-0.047] (1) |  |
+| list | 0.14x [0.14-0.15] (1) | 0.45x [0.44-0.46] (1) |  |
+
+`sjs-ahead` against the native compilers:
+
+| class | racket | chez | gambit-c |
+|---|---|---|---|
+| call | 2.29x [2.28-2.30] (2) | 8.98x [8.87-9.00] (2) | 3.70x [3.67-3.71] (2) |
+| fixnum | 0.45x [0.45-0.46] (1) | 1.44x [1.44-1.45] (1) | 0.68x [0.67-0.69] (1) |
+| string | 0.82x [0.81-0.82] (1) | 1.02x [1.02-1.03] (1) | 0.90x [0.90-0.90] (1) |
+| list | 2.19x [2.15-2.25] (1) | 5.47x [5.43-5.62] (1) | 2.63x [2.60-2.70] (1) |
+
+Program by program, built ahead of time:
+- **`values-pipeline`:** faster than Racket and Gambit's C, 0.45 and 0.68 of their time, and 1.44 times
+  Chez's.
+- **`hash-text`:** level with Chez, 1.02, and faster than Racket and Gambit's C, 0.82 and 0.90.
+- **`lazy-streams`:** 5.6 times Chez's, and **`symbolic-rewriter`** 5.5 times.
+- **`modular-adt`:** 14.4 times Chez's 0.41 ms and 1.44 times Racket's. Its records and `case-lambda` are
+  the furthest of the five from the native compilers.
+
+Under the tier, `values-pipeline` and `hash-text` are faster than Racket's JIT and compiled Guile, and
+`symbolic-rewriter` 2.49 times Guile's time. On V8, all five are faster than Gambit's JavaScript
+(0.03-0.41 of its time) and Hoot (0.05-0.45).
+
+### Both suites together
+
+The 57 programs, the canonical and the modern, in their classes: never one figure over all of them.
+The modern programs add two calls, a fixnum, a string and a list to the canonical classes. The other
+four classes are as the canonical programs have them.
+
+#### Our progression
+
+| class | sjs-main -> sjs-pure | sjs-pure -> sjs-interp | sjs-interp -> sjs-tier | sjs-tier -> sjs-upfront | sjs-upfront -> sjs-ahead | sjs-main -> sjs-ahead |
+|---|---|---|---|---|---|---|
+| call | 2.18x [2.16-2.19] (10) | 1.31x [1.30-1.32] (10) | 91.5x [90.7-92.1] (10) | 1.00x [1.00-1.01] (10) | 1.06x [1.06-1.06] (10) | 276.2x [274.4-277.2] (10) |
+| fixnum | 2.66x [2.64-2.68] (5) | 1.00x [1.00-1.01] (5) | 311.3x [306.4-312.7] (5) | 1.00x [1.00-1.01] (5) | 1.02x [1.02-1.02] (5) | 846.9x [841.2-852.0] (5) |
+| bignum | 23.7x [23.1-23.8] (2) | 1.04x [1.03-1.07] (2) | 6.15x [6.12-6.21] (2) | 1.00x [0.99-1.00] (2) | 0.99x [0.98-0.99] (2) | 149.9x [149.3-150.4] (2) |
+| flonum | 2.48x [2.47-2.50] (9) | 1.02x [1.01-1.02] (9) | 200.0x [198.5-200.9] (9) | 1.01x [1.01-1.02] (9) | 1.04x [1.03-1.04] (9) | 532.9x [528.5-535.0] (9) |
+| list | 2.01x [2.00-2.02] (15) | 1.38x [1.37-1.39] (18) | 88.2x [87.9-88.5] (19) | 1.07x [1.07-1.08] (19) | 1.02x [1.02-1.03] (19) | 382.1x [380.8-383.7] (15) |
+| vector | 19.1x [18.9-19.3] (2) | 1.03x [1.02-1.04] (4) | 150.9x [149.8-151.8] (4) | 1.03x [1.02-1.03] (4) | 1.02x [1.01-1.03] (4) | 4010.2x [3979.0-4042.2] (2) |
+| string | 0.85x [0.85-0.87] (3) | 3.67x [3.63-3.69] (5) | 8.02x [7.75-8.11] (5) | 1.01x [1.00-1.05] (5) | 1.00x [0.99-1.02] (5) | 19.5x [19.1-19.8] (3) |
+| continuation | 2.87x [2.85-2.89] (3) | 1.50x [1.48-1.51] (3) | 10.2x [10.1-10.3] (3) | 1.04x [1.03-1.05] (3) | 1.08x [1.07-1.08] (3) | 49.0x [48.7-49.4] (3) |
+
+#### The groups
+
+`sjs-tier` against the Schemes that compile as the program runs:
+
+| class | racket-jit | guile | kawa |
+|---|---|---|---|
+| call | 3.30x [3.28-3.33] (10) | 1.67x [1.66-1.68] (10) | 0.55x [0.55-0.56] (10) |
+| fixnum | 1.31x [1.31-1.33] (5) | 0.87x [0.86-0.88] (5) | 0.21x [0.21-0.21] (5) |
+| bignum | 0.72x [0.72-0.73] (2) | 2.89x [2.87-2.91] (2) | 0.0013x [0.0013-0.0013] (2) |
+| flonum | 1.06x [1.05-1.06] (9) | 0.44x [0.44-0.45] (9) | 0.17x [0.17-0.17] (9) |
+| list | 2.05x [2.04-2.05] (19) | 2.00x [1.99-2.01] (18) | 0.32x [0.32-0.32] (17) |
+| vector | 1.41x [1.39-1.41] (4) | 1.22x [1.21-1.22] (4) | 0.19x [0.18-0.19] (4) |
+| string | 0.66x [0.66-0.68] (5) | 0.73x [0.72-0.75] (5) | 0.35x [0.33-0.37] (4) |
+| continuation | 5.00x [4.98-5.05] (3) | 0.60x [0.60-0.61] (3) | 0.34x [0.34-0.35] (3) |
+
+`sjs-ahead` on V8, against the Schemes compiled to run on it:
+
+| class | gambit-js | hoot | plain-js |
+|---|---|---|---|
+| call | 0.49x [0.48-0.50] (10) | 0.31x [0.30-0.31] (10) | 1.25x [1.24-1.26] (3) |
+| fixnum | 0.15x [0.14-0.15] (5) | 0.28x [0.28-0.28] (5) | 1.18x [1.17-1.18] (2) |
+| bignum | 0.015x [0.012-0.016] (2) | 0.0086x [0.0086-0.0086] (2) |  |
+| flonum | 0.11x [0.11-0.11] (9) | 0.37x [0.37-0.38] (9) | 0.91x [0.91-0.91] (2) |
+| list | 0.23x [0.22-0.23] (16) | 0.20x [0.20-0.20] (19) |  |
+| vector | 0.13x [0.12-0.13] (3) | 0.17x [0.17-0.18] (4) |  |
+| string | 0.062x [0.061-0.063] (5) | 0.018x [0.018-0.019] (5) |  |
+| continuation | 0.58x [0.57-0.59] (3) | 0.14x [0.14-0.14] (3) |  |
+
+`sjs-ahead` against the native compilers:
+
+| class | racket | chez | gambit-c |
+|---|---|---|---|
+| call | 3.57x [3.56-3.59] (10) | 5.54x [5.51-5.56] (10) | 3.99x [3.98-4.00] (10) |
+| fixnum | 1.35x [1.34-1.35] (5) | 1.87x [1.86-1.88] (5) | 1.61x [1.60-1.61] (5) |
+| bignum | 0.74x [0.73-0.74] (2) | 0.89x [0.88-0.89] (2) | 0.66x [0.64-0.66] (2) |
+| flonum | 1.10x [1.10-1.11] (9) | 1.32x [1.31-1.33] (9) | 1.49x [1.48-1.50] (9) |
+| list | 2.84x [2.82-2.85] (19) | 4.73x [4.71-4.74] (19) | 3.62x [3.60-3.63] (19) |
+| vector | 1.63x [1.61-1.64] (4) | 2.69x [2.68-2.71] (4) | 1.18x [1.17-1.18] (4) |
+| string | 0.72x [0.71-0.73] (5) | 1.55x [1.52-1.59] (5) | 1.63x [1.61-1.68] (5) |
+| continuation | 5.43x [5.41-5.46] (3) | 23.2x [23.1-23.3] (3) | 7.60x [7.56-7.64] (3) |
+
+With the modern programs, each class moves as its programs pull it:
+- **Calls against Racket's JIT:** 3.30 from 3.77. Under the tier `modular-adt` is 1.12 times its time
+  and `lazy-streams` 3.33. Against Chez they are 5.54 from 4.92, by `modular-adt`.
+- **Fixnums against Racket and Gambit's C:** 1.35 and 1.61 built ahead of time, from 1.77 and 1.99, by
+  `values-pipeline`.
+- **Strings against Chez:** 1.55 from 1.72.
+
+### What else it showed
+
+- **The tier against compiling up front:** `compiler` 2.52 times an iteration and `sjscompiler` 1.32,
+  each at unequal counts (R166). Then `dynamic` 1.14, `nucleic` 1.11 and `matrix` 1.10. Every other
+  program is within 1.07, `lattice` included, which was 1.41. All five modern programs are within 1.01.
+- **In-process against the build**, up front over built ahead of time: `takl` 1.21, `deriv` 1.19,
+  `mbrotZ` 1.16, `ray` 1.14, and `ctak`, `fibc` and `conform` 1.13; of the modern programs,
+  `symbolic-rewriter` 1.10 and `modular-adt` 1.07.
+- **Within reach of the native compilers on some programs.** Built ahead of time, against Chez's time:
+  `string` 0.15, `mbrot` 0.17, `sumfp` 0.21, `sum` 0.45, `fibfp` 0.60, `pi` 0.61 and `hash-text` 1.02.
+  The reader moved most: `parsing` 4.0 times from 22.9, `read1` 8.0 from 16.7, and `deriv` 5.3 from
+  8.9. The furthest are the continuations and records: `fibc` 38.2, `ctak` 35.2, `modular-adt` 14.4,
+  `compiler` 12.6, `cpstak` 9.6 and `dynamic` 9.2.
+
+### Coverage and caveats
+
+Every configuration of ours ran every program, with these exceptions, all as before:
+- `main`'s six canonical failures, plus `symbolic-rewriter`, above;
+- `equal`, over the budget for `main` and `sjs-pure`.
+
+Of the other Schemes:
+- **Gambit's C and interpreter, Racket's three modes, Chez, Petite Chez and Hoot:** all 57.
+- **Gambit's JavaScript:** 53, failing three canonical programs as before.
+- **Kawa:** 54, failing three canonical programs as before.
+- **Chibi and Guile:** 56 each.
+- **BiwaScheme:** 32. It fails `modular-adt` (its records are R6RS's), `values-pipeline` (its `syntax-rules`
+  does not substitute a pattern variable inside a `lambda`) and `symbolic-rewriter`.
+- **LIPS:** 29. It runs `modular-adt` and `lazy-streams`, in 55 and 132 s an iteration, and is over the
+  three-minute budget on the other three.
+
+Every canonical cell ran or failed as on 2026-11-29 but one. `sjscompiler` failed under Chez and Petite
+Chez: since P4.1 the compiler uses `fold-right`, so its glue defines SRFI 1's, and Chez refuses a program
+that defines what its prelude imports from R6RS. The prelude leaves `fold-right` out of R6RS's names, as it
+does `cons*`, `filter`, `find` and `remove` (`c2ab2cf`); both cells were measured again, Chez at 21.7 ms an
+iteration. One cell of ours was unsteady: `slatex` under the tier (spread 1.20).
+
+Measured again afterwards:
+- **`sjscompiler` under Chez and Petite Chez,** after the fix above.
+- **`conform` and `ctak`,** whose runs saw load to 5.8 and 13.4 (`ctak` runs after `slatex`, which raises
+  the load to 14 itself as it writes its files). Measured again at 1.2 to 2.4, from 04:10, they came back
+  within 2% of the first in every column, medians 1.001 and 1.000.
+- **Racket's `deriv`.** Its calibration doubled the count from readings of zero, and ran out of rounds
+  at 8,000 iterations, three ticks of its millisecond clock. Racket's `deriv` is 1e-7 s an iteration, and
+  on 2026-11-29 it had read one tick at 4,000. A zero now grows the count tenfold (`68b3a3b`), and the
+  cell is 94 ns an iteration at about 10 million, from 99.
+
+The caveats are 2026-10-16's: one machine, our sizes not upstream's, the tier's compiling in its
+figures, and preludes for the Schemes that need them. To them the modern programs add glue: a Scheme
+without SRFI 125, 133 or 241 runs portable Scheme for them, so its figure is partly that code's.
+
 ## On three engines, 2026-11-29
 
 The comparison of 2026-11-24 (below) again, after tasks 146 to 167: every Scheme of the stocktake that

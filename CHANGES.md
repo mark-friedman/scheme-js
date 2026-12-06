@@ -19975,3 +19975,51 @@ skip measured after, against B.
 
 JavaScript, `npm run audit:languages -- e9bd1dc`: Scheme +338/-171, JavaScript 0/0.
 `docs/compiler_design.md` is unchanged: the reasoning is the two modules' own, in their headers.
+
+# Taking stock, eighth time, with the modern programs (2026-12-05)
+
+Every program of the suite under every column of `benchmarks/lib/r7rs_columns.js`, at commit `e6a1c7e`,
+after tasks 168 to 178 and Phases 1 to 4 of `docs/new_compiler_optimizer_plan.md`. It ran from 23:18 on
+2026-12-05 for four hours and three quarters, on mains power and awake throughout; the one-minute load
+was 1.5 at the median run's end and 2.0 or less for nine runs in ten. The five modern programs ran beside
+the canonical 52 for the first time, and the report gives each suite's tables and then both together.
+Records, report and charts are `benchmarks/results/stock-2026-12-05.{jsonl,md,html}`; the section *Taking
+stock, 2026-12-05* at the top of `docs/r7rs_benchmark_results.md` has every table.
+
+- **Since 2026-11-29, ours compiled, of the canonical programs**, by class: floats 1.09-1.10 times
+  faster, lists 1.10-1.13, vectors 1.17-1.18, strings 1.90-1.94, continuations 1.14-1.16. Of programs,
+  `parsing` 5.7-6.0 and `read1` 2.1, `lattice` 1.4-1.9, `destruc` 1.7, `deriv` 1.6-1.7, `dynamic`
+  1.5-1.6, `browse` 1.5, `simplex` 1.4-1.5. `sjscompiler` is left out: the program grew with the
+  compiler, and every other Scheme takes 1.4-1.8 times as long on it.
+- **Slower: calls and fixnums**, 0.96-0.98, by `takl` 0.71-0.78, `puzzle` 0.77-0.80, `fib` 0.87 and
+  `tak` 0.93. Bisected in copies of the tree at eleven commits, each compiled up front and timed in turns
+  (`takl`, `fib`, `puzzle`, `tak`), it is P1.1 (`09db0ad`) alone, 1.08-1.42 times slower there and
+  level before and after. P1.1 reads a global as `(C ? C.v : G())`. Its builds edited by hand to read
+  `(C ?? G()).v`, the resolver returning the cell, ran `takl` 1.31 times faster, `puzzle` 1.28 and
+  `fib` 1.15, as fast as before P1.1, keeping its fix for a global holding `'()`. Task 179.
+- **The modern programs, built ahead of time:** `values-pipeline` and `hash-text` are faster than
+  Racket and Gambit's C, and `hash-text` is level with Chez. `lazy-streams` and `symbolic-rewriter` are
+  5.5-5.6 times Chez's time, and `modular-adt` 14.4, its records and `case-lambda`. On V8 all five are
+  faster than Gambit's JavaScript and Hoot. The tier is within 1.01 of up front on all five.
+- **The groups**, canonical programs: built ahead of time is faster than Gambit's JavaScript and Hoot
+  in every class, and closer to Chez, Racket and Gambit's C in floats, lists, vectors, strings and
+  continuations. Its strings are now faster than Racket's (0.69 of its time). The tier is faster than
+  Racket's JIT on strings (0.66 from 1.28).
+- **Measured again:**
+  - `sjscompiler` under Chez and Petite Chez, which failed: since P4.1 the compiler uses `fold-right`,
+    and Chez refused the program's glue defining what its prelude imports from R6RS. The prelude now
+    leaves it out (`c2ab2cf`).
+  - `conform` and `ctak`, which saw load to 5.8 and 13.4: within 2% in every column.
+  - Racket's `deriv`, which its calibration left at three ticks of the clock (below).
+
+  Every other canonical cell ran or failed as on 2026-11-29.
+
+Two fixes to the harness, besides the prelude:
+- **Calibration** (`68b3a3b`, `benchmarks/lib/r7rs_protocol.js`) grows a count tenfold from a reading of
+  zero, where it doubled it. Racket's `deriv`, 1e-7 s an iteration on a millisecond clock, read zero up to
+  4,000 iterations, and the doubling ran out of rounds at 8,000.
+- **The report's clocks** are every session's, a later one's replacing an earlier's. A session that
+  measures some columns again names only theirs, and the report had listed only the last.
+
+The ROADMAP's compiler row now gives this stocktake's standings. Code: none under `src/`. JavaScript
+under `benchmarks/`: the calibration's one line and the report's clocks, both the harness's own.
