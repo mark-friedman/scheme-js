@@ -8,7 +8,7 @@
 (define arithmetic-shift bitwise-arithmetic-shift)
 (define (bit-set? index n) (bitwise-bit-set? n index))
 
-;; cons* iota drop drop-right last fold fold-right append-map filter-map map-in-order filter remove find any every take-while delete delete-duplicates string-every string-contains-right string-concatenate string-concatenate-reverse string-join:
+;; cons* iota drop drop-right last count fold fold-right append-map filter-map map-in-order filter remove find any every take-while delete delete-duplicates string-every string-contains-right string-concatenate string-concatenate-reverse string-join:
 ;; Scheme-JS's, from src/extras/scheme/.
 
 ;; /**
@@ -125,6 +125,21 @@
 ;;  * @returns {*} The result.
 ;;  */
 (define (concatenate lists) (reduce-right append '() lists))
+
+;; /**
+;;  * How many elements, or groups of elements taken in step, satisfy a
+;;  * predicate.
+;;  * @param {procedure} pred - The predicate.
+;;  * @param {list} l - A list.
+;;  * @param {...list} lists - More lists.
+;;  * @returns {integer} The count.
+;;  */
+(define (count pred l . lists)
+  (check-procedure "count" pred)
+  (apply fold (lambda args
+                (let ((n (last args)))
+                  (if (apply pred (drop-right args 1)) (+ n 1) n)))
+         0 l lists))
 
 ;; /**
 ;;  * Folds a procedure over lists from the left: `(kons elt ... acc)` for each

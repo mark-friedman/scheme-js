@@ -505,6 +505,41 @@ Which locals must be boxed is decided in one place, `src/compiler/lift.scm`, fro
 the IR. That includes cases lowering has no view of: `letrec` names a sibling refers to, and
 internal definitions a nested procedure refers to.
 
+## A body's definitions
+
+A body's internal definitions mean `letrec*`. Lowered as written, each was a variable assigned where
+its definition is, boxed if a nested procedure refers to it, so a loop written `(define (loop i) ...)`
+was a closure in a box, called through the box, where the same loop written as a named `let` is placed
+inline. So `lower-body-in` in `ir.scm` first binds the definitions whose values are lambdas, and whose
+names are never assigned, as `letrec` groups (Waddell, Sarkar and Dybvig, *Fixing Letrec*, JFP 2005):
+one for each strongly connected component of the graph of which refers to which (Tarjan), each placed
+just before the first of the body's other forms that needs it, after the groups it needs. Making a
+closure has no effect anything could observe, so binding one sooner than written changes nothing a
+program can see but a variable read before its definition has run, which R7RS calls an error. A
+definition whose value is a literal, of a name never assigned that nothing before it refers to, is
+bound by `let` around the forms after it, so a reference to it is the literal and a procedure that
+refers to it captures nothing; a continuation run again binds it to the same literal, which nothing
+can tell from assigning it. The other definitions stay where they are. A `letrec` group is what the rest of the compiler already
+makes fast: a name boxed only where a sibling refers to it, a reference to itself free, a single loop
+entered by the body's tail call placed inline. `letrec*` is a body of definitions (`macros.scm`), so
+it is treated the same.
+
+The arrangement is paid for in the lowering's own time, which the tier spends as a program runs, so
+it does little: a body that defines nothing is lowered as it is, after one look at its forms; each of
+the others is walked once for the names of both kinds it mentions; the definitions' values only if
+there are two procedures to order or a literal to place; and the last form, which follows every
+definition, only if more than one of the groups no earlier form needs is needed by none of the others
+-- with one such, all of them are bound around the last form in the order they need each other, that
+one innermost, so that a loop the form enters is the group directly around it.
+
+Internal definitions keep the names they are written with -- the expander binds them unrenamed -- and
+the emitter names a function's locals by their symbols. Two bodies of one procedure that defined the
+same name, such as a procedure's and that of a `(let () ...)` inside it, which is placed in the same
+JavaScript function, shared one variable, and the inner definition's value replaced the outer's. A
+body that defines a name another body of the procedure defined first now renames its own definition
+(`definition-renames!`), to the name with `_$0` and a number after it, a shape the expander's renaming
+never makes.
+
 ## Lambda lifting
 
 A procedure is emitted twice, and so is every procedure nested inside it, once within each form of

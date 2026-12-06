@@ -194,6 +194,7 @@ export const tieredSchemeTestFiles = [
     'tests/tiers/async_lambda_tests.scm',
     'tests/tiers/apply_non_procedure_tests.scm',
     'tests/tiers/call_with_values_check_tests.scm',
+    'tests/tiers/internal_definition_tests.scm',
 ];
 
 // Scheme tests of the compiler's own Scheme, run in the environment the
@@ -206,6 +207,7 @@ export const compilerSchemeTestFiles = [
     'tests/compiler/sourcemap_tests.scm',
     'tests/compiler/scopes_tests.scm',
     'tests/compiler/lowering_walk_tests.scm',
+    'tests/compiler/fixing_letrec_tests.scm',
 ];
 
 // Scheme Test Files (paths relative to project root, used by file loader)

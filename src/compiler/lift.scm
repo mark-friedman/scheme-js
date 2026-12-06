@@ -292,8 +292,11 @@
 ;;  *
 ;;  * An internal definition has the difficulty a `letrec` group has: its name
 ;;  * takes its value when the definition runs, so a procedure created earlier
-;;  * in the same body that refers to it -- the way mutually recursive internal
-;;  * definitions are written -- would capture nothing.
+;;  * in the same body that refers to it would capture nothing. The procedures a
+;;  * body defines, never assigned, reach here as `letrec` groups instead
+;;  * (`arranged-body` in ir.scm); what is left as a definition is a value that is
+;;  * not a lambda, or a name assigned somewhere, which a procedure among those
+;;  * groups may refer to before the definition runs.
 ;;  *
 ;;  * A loop placed inside the procedure that enters it is no procedure: its
 ;;  * parameters are the procedure's locals and its body the procedure's code

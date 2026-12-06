@@ -85,3 +85,12 @@
 ;;  * @returns {boolean}
 ;;  */
 (define (js-null? x) #f)
+
+;; /**
+;;  * Sets a JavaScript object's property. Never called here: the compiler sets
+;;  * only a span it has read, and every property read here is undefined.
+;;  * @param {*} object - The object.
+;;  * @param {string} key - The property.
+;;  * @param {*} value - The value.
+;;  */
+(define (js-set! object key value) #f)

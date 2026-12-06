@@ -70,6 +70,15 @@
 ;;  * @returns {boolean}
 ;;  */
 (define (js-null? x) #f)
+
+;; /**
+;;  * Sets a JavaScript object's property. Never called here: the compiler sets
+;;  * only a span it has read, and every property read here is undefined.
+;;  * @param {*} object - The object.
+;;  * @param {string} key - The property.
+;;  * @param {*} value - The value.
+;;  */
+(define (js-set! object key value) #f)
 ;;; ==========================================================================
 ;;; The compiler's record types, from the files below. They come first, since Guile's
 ;;; SRFI 9 makes a record's procedures macros, which code above their definition
@@ -759,12 +768,18 @@
 ;;  17  deferred          a named `let`'s group, lowered as an operator, with
 ;;                        its tentative calls, until its call is lowered
 ;;                        (`lower-named-let-call`)
+;;  18  claimed           the names internal definitions define that are a
+;;                        binding's own: one another body defines again is
+;;                        renamed there (`definition-renames!`)
+;;  19  reads-this?       whether the procedure reads `this` anywhere, found
+;;                        before it is lowered, so that a lambda inside one
+;;                        that does not is not searched for it (`mentions-this?`)
 
 ;; /**
 ;;  * Creates an empty lowering state.
 ;;  * @returns {vector} The state.
 ;;  */
-(define (make-state) (vector '() #f '() '() #f 0 #f #f #f #f '() '() '() '() #f '() '() '()))
+(define (make-state) (vector '() #f '() '() #f 0 #f #f #f #f '() '() '() '() #f '() '() '() '() #t))
 
 (define (state-globals st) (vector-ref st 0))
 (define (state-calls-unknown? st) (vector-ref st 1))
@@ -1211,7 +1226,8 @@
 
 ;; /**
 ;;  * A core form's source span, or #f: its `source`, where the expander keeps
-;;  * the span of the text it was made from.
+;;  * the span of the text it was made from, and the lowering, of a form it
+;;  * rebuilt, that of the form it was made from (`rename-locals`).
 ;;  * @param {list} node - A core form.
 ;;  * @returns {object|boolean}
 ;;  */
@@ -1361,7 +1377,7 @@
              (outer-self (vector-ref st 8))
              (outer-enclosing (vector-ref st 15))
              (outer-receiver (vector-ref st 14))
-             (receiver (and (mentions-this? (ast-4 node)) (receiver-name! st))))
+             (receiver (and (vector-ref st 19) (mentions-this? (ast-4 node)) (receiver-name! st))))
          (declare-all! inner (ast-1 node))
          (if (ast-2 node) (scope-declare! inner (ast-2 node) #f) #f)
          (if receiver (scope-declare! inner receiver #f) #f)
@@ -1404,7 +1420,9 @@
          (let* ((inits (lower-letrec-inits (ast-1 node) (ast-2 node) inner st))
                 (calls (vector-ref st 16)))
            (vector-set! st 16 outside)
-           (let* ((body (lower-node (ast-3 node) inner tail st))
+           (let* ((body (if (weak-table-ref arranged-forms node)
+                            (lower-node (ast-3 node) inner tail st)
+                            (lower-body-in (ast-3 node) inner st tail)))
                   (inline (inline-loop? (ast-1 node) inits body tail st))
                   (group (list 'letrec (ast-1 node) inits body tail (if (ir-callable? body) #t #f) inline)))
              ;; A named `let`'s group is placed when its call is lowered.
@@ -1715,7 +1733,11 @@
                   (let ((inits (lower-each args scope st))
                         (inner (make-scope scope)))
                     (declare-bindings! inner params inits st)
-                    (wrap-bindings params inits (lower-body-in (ast-4 fn) inner st tail) tail))))))))
+                    (wrap-bindings params inits
+                                   (if (weak-table-ref arranged-forms fn)
+                                       (lower-node (ast-4 fn) inner tail st)
+                                       (lower-body-in (ast-4 fn) inner st tail))
+                                   tail))))))))
 
 ;; /**
 ;;  * Declares each parameter, noting the ones bound to a lambda, and those
@@ -1903,12 +1925,6 @@
 
 ;; /**
 ;;  * Lowers a procedure body, which is in tail position by definition.
-;;  *
-;;  * Internal definitions are declared before the body is lowered, or a forward
-;;  * reference between two internal procedures would be mistaken for a global.
-;;  * One naming a procedure is a callee this pass can name, so calling it is not
-;;  * calling an unknown.
-;;  *
 ;;  * @param {list} node - The body node.
 ;;  * @param {list} scope - The procedure's scope.
 ;;  * @param {vector} st - Lowering state.
@@ -1923,6 +1939,13 @@
 ;;  * A real procedure body is in tail position by definition; a body being
 ;;  * inlined into its caller is in whatever position the caller was.
 ;;  *
+;;  * Its definitions are first given names of their own where another body of
+;;  * the procedure's defined the same name (`definition-renames!`), and those
+;;  * that can be are bound as `letrec` groups or by `let` (`arranged-body`).
+;;  * The others are declared before the body is lowered, or a forward
+;;  * reference to one would be mistaken for a global; one naming a procedure is
+;;  * a callee this pass can name, so calling it is not calling an unknown.
+;;  *
 ;;  * @param {list} node - The body node.
 ;;  * @param {list} scope - The scope to lower in.
 ;;  * @param {vector} st - Lowering state.
@@ -1930,28 +1953,427 @@
 ;;  * @returns {list} An IR node.
 ;;  */
 (define (lower-body-in node scope st tail)
-  (let ((tag (ast-tag node)))
-    (cond ((eq? tag 'seq) (predeclare-definitions! (ast-1 node) scope))
-          ((eq? tag 'define)
-           (scope-declare! scope (ast-1 node) (eq? (car (ast-2 node)) 'lambda)))
-          (else #f))
-    (lower-node node scope tail st)))
+  ;; Most bodies define nothing, and are lowered as they are.
+  (if (body-defines? node)
+      (lower-definitions-body node scope st tail)
+      (lower-node node scope tail st)))
 
 ;; /**
-;;  * Declares the internal definitions among a body's expressions, those of a
-;;  * `begin` among them included: a macro used in a body that expands to
-;;  * definitions leaves them in a `begin` of their own, and they are the
-;;  * body's, in scope before they are reached as any other is.
-;;  * @param {list} exprs - The body's expressions.
-;;  * @param {list} scope - The procedure's scope.
-;;  * @returns {unspecified}
+;;  * Whether a body defines anything: a `define` among its forms, those of a
+;;  * `seq` it is made of included.
+;;  * @param {list} node - The body's core form.
+;;  * @returns {boolean}
 ;;  */
-(define (predeclare-definitions! exprs scope)
-  (for-each (lambda (expr)
-              (case (ast-tag expr)
-                ((define) (scope-declare! scope (ast-1 expr) (eq? (car (ast-2 expr)) 'lambda)))
-                ((seq) (predeclare-definitions! (ast-1 expr) scope))))
-            exprs))
+(define (body-defines? node)
+  (case (ast-tag node)
+    ((define) #t)
+    ((seq) (any body-defines? (ast-1 node)))
+    (else #f)))
+
+;; /**
+;;  * Lowers a body that defines something (`lower-body-in`): its definitions
+;;  * renamed where another body of the procedure defined the same name,
+;;  * arranged as `letrec` groups and `let`s where they can be (`arranged-body`),
+;;  * and the rest declared in the scope.
+;;  * @param {list} node - The body's core form.
+;;  * @param {list} scope - The scope the body is in.
+;;  * @param {vector} st - Lowering state.
+;;  * @param {boolean} tail - Whether the body is in tail position.
+;;  * @returns {list} An IR node.
+;;  */
+(define (lower-definitions-body node scope st tail)
+  (let* ((written (body-forms node))
+         (renames (definition-renames! st written))
+         (forms (if (null? renames)
+                    written
+                    (map (lambda (form) (rename-locals form renames)) written)))
+         (fixed (fixable-definitions forms (vector-ref st 13)))
+         (constant (constant-definitions forms (vector-ref st 13))))
+    (let-values (((body definitions)
+                  (if (and (null? fixed) (null? constant))
+                      (values (if (null? renames) node (body-of-forms forms))
+                              (filter (lambda (form) (eq? (ast-tag form) 'define)) forms))
+                      (arranged-body forms fixed constant))))
+      (for-each (lambda (form)
+                  (scope-declare! scope (ast-1 form) (eq? (ast-tag (ast-2 form)) 'lambda)))
+                definitions)
+      (lower-node body scope tail st))))
+
+;; ---------------------------------------------------------------------------
+;; A body's definitions
+;; ---------------------------------------------------------------------------
+;;
+;; A body's internal definitions are R7RS's `letrec*` (5.3.2): each name is
+;; bound across the whole body, and each value is computed and assigned in
+;; turn. Lowered as written, each is a variable assigned where its definition
+;; is, boxed if a nested procedure refers to it (`defined-and-captured` in
+;; lift.scm): a loop written `(define (loop i) ...)` is then a closure in a box,
+;; called through the box, where the same loop written as a named `let` is
+;; placed inline in its procedure (`inline-loop?`).
+;;
+;; Waddell, Sarkar and Dybvig's "Fixing Letrec" (JFP 15(4), 2005) is the cure.
+;; A definition whose value is a lambda and whose name is never assigned can be
+;; bound before it is reached, since making a closure has no effect anything
+;; could observe. Such definitions are bound as `letrec` groups, one for each
+;; strongly connected component of the graph of which of them refers to which,
+;; each group bound no later than the first of the body's other forms that
+;; refers to it, directly or through another group, and after the groups it
+;; refers to. A `letrec` group is what the rest of the compiler already makes
+;; fast: its names are boxed only where a sibling refers to them, a reference
+;; to itself costs nothing, and a single loop that the body enters by a tail
+;; call is placed inline.
+;;
+;; A definition whose value is a literal and whose name is never assigned is
+;; bound by `let`, around the rest of the body, where nothing before it refers
+;; to its name: a reference to it is then the literal (`constant-binding`), and
+;; a procedure that refers to it captures nothing. Its value cannot capture a
+;; continuation, and a continuation captured before it, run again, binds the
+;; name to the same literal again, which nothing can tell from the assignment
+;; a definition would make. Waddell, Sarkar and Dybvig bind such "simple"
+;; bindings by `let` too; their simple values are more than literals, but which
+;; calls cannot capture a continuation is not known here.
+;;
+;; The other definitions -- a value of any other kind, a name assigned
+;; somewhere or defined twice in the body -- stay definitions, in their order,
+;; between the groups.
+;;
+;; An internal definition keeps the name it was written with: the expander
+;; binds it unrenamed. Two bodies of a procedure that define the same name
+;; would then name two bindings alike in its code, which names a local by its
+;; symbol, so a body defining a name another has defined renames its own
+;; (`definition-renames!`). A name found anywhere in a body may still be
+;; another binding of the same name, nested; every question about it is
+;; answered as if it were the body's: a name assigned anywhere is not moved,
+;; and a mention anywhere counts. That errs only toward binding a group sooner,
+;; or not as a group at all.
+
+;; /**
+;;  * A body's forms, in order, those of a `seq` inside it -- a macro that
+;;  * expands to definitions leaves them in a `begin` of their own -- spliced
+;;  * in where it was.
+;;  * @param {list} node - The body's core form.
+;;  * @returns {list} Core forms.
+;;  */
+(define (body-forms node)
+  (if (eq? (ast-tag node) 'seq)
+      (append-map body-forms (ast-1 node))
+      (list node)))
+
+;; /**
+;;  * The core form of a body of these forms.
+;;  * @param {list} forms - Core forms, in order.
+;;  * @returns {list} A core form.
+;;  */
+(define (body-of-forms forms)
+  (if (and (pair? forms) (null? (cdr forms)))
+      (car forms)
+      (list 'seq forms)))
+
+;; /**
+;;  * The names a body's definitions define, in order, once for each.
+;;  * @param {list} forms - The body's forms (`body-forms`).
+;;  * @returns {list} Symbols.
+;;  */
+(define (defined-names forms)
+  (filter-map (lambda (form) (and (eq? (ast-tag form) 'define) (ast-1 form))) forms))
+
+;; /**
+;;  * The new names of a body's definitions that define a name another body of
+;;  * the procedure defined first, as (name . new); a name defined first here is
+;;  * claimed for this body, and kept. A new name is the old with `_$0` and a
+;;  * number after it: the expander's renaming appends `_$` and a number, which
+;;  * never begins with 0 (`rename` in src/core/scheme/expander.scm), so no
+;;  * local can have it already, and it reads as the old one does wherever a
+;;  * name is shown (`written-name` in emit.scm). A new name is assigned where
+;;  * the old one is, for all the procedure says.
+;;  * @param {vector} st - Lowering state.
+;;  * @param {list} forms - The body's forms.
+;;  * @returns {list} The renames.
+;;  */
+(define (definition-renames! st forms)
+  ;; In order, so that the numbers given are the same on any Scheme.
+  (let loop ((names (delete-duplicates (defined-names forms) eq?)) (renames '()))
+    (cond ((null? names) (reverse renames))
+          ((memq (car names) (vector-ref st 18))
+           (let* ((n (vector-ref st 5))
+                  (new (string->symbol (string-append (symbol->string (car names))
+                                                      "_$0" (number->string n)))))
+             (vector-set! st 5 (+ n 1))
+             (if (memq (car names) (vector-ref st 13))
+                 (vector-set! st 13 (cons new (vector-ref st 13))))
+             (loop (cdr names) (cons (cons (car names) new) renames))))
+          (else
+           (vector-set! st 18 (cons (car names) (vector-ref st 18)))
+           (loop (cdr names) renames)))))
+
+;; /**
+;;  * A core form with the locals named in `renames` renamed, wherever a
+;;  * reference, an assignment or a definition names one, except in a body
+;;  * that defines that name again, which binds it anew. A form rebuilt has
+;;  * the span of the one it was made from (`core-span`).
+;;  * @param {list} form - A core form.
+;;  * @param {list} renames - (name . new) for each local renamed.
+;;  * @returns {list} The core form.
+;;  */
+(define (rename-locals form renames)
+  (define (renamed name) (cond ((assq name renames) => cdr) (else name)))
+  (define (each forms) (map (lambda (form) (rename-locals form renames)) forms))
+  (define (in-body body)
+    (let* ((defined (defined-names (body-forms body)))
+           (kept (remove (lambda (entry) (memq (car entry) defined)) renames)))
+      (if (null? kept) body (rename-locals body kept))))
+  (define (rebuilt new)
+    (let ((span (core-span form)))
+      (if span (js-set! new "source" span))
+      new))
+  (case (ast-tag form)
+    ((var) (if (assq (ast-1 form) renames) (rebuilt (list 'var (renamed (ast-1 form)))) form))
+    ((set define) (rebuilt (list (ast-tag form) (renamed (ast-1 form)) (rename-locals (ast-2 form) renames))))
+    ((library-set) (rebuilt (list 'library-set (ast-1 form) (ast-2 form) (rename-locals (ast-3 form) renames))))
+    ((if) (rebuilt (cons 'if (each (cdr form)))))
+    ((seq) (rebuilt (list 'seq (each (ast-1 form)))))
+    ((app) (rebuilt (list 'app (rename-locals (ast-1 form) renames) (each (ast-2 form)))))
+    ;; (lambda params rest name body original-params original-rest)
+    ((lambda) (rebuilt (cons* 'lambda (ast-1 form) (ast-2 form) (ast-3 form) (in-body (ast-4 form))
+                              (list-tail form 5))))
+    ;; (letrec names inits body original-names)
+    ((letrec) (rebuilt (cons* 'letrec (ast-1 form) (each (ast-2 form)) (in-body (ast-3 form))
+                              (list-tail form 4))))
+    (else form)))
+
+;; /**
+;;  * Whether a body's form is a definition the body defines once, of a name
+;;  * never assigned, with a value of the given kind; none, if the body ends in
+;;  * a definition, which would leave a binding nothing to hold.
+;;  * @param {list} forms - The body's forms.
+;;  * @param {list} assigned - The names the procedure assigns anywhere.
+;;  * @param {symbol} kind - The tag of the value's core form.
+;;  * @returns {list} The `define` forms.
+;;  */
+(define (single-definitions forms assigned kind)
+  (if (or (null? forms) (eq? (ast-tag (last forms)) 'define))
+      '()
+      (let ((names (defined-names forms)))
+        (filter (lambda (form)
+                  (and (eq? (ast-tag form) 'define)
+                       (eq? (ast-tag (ast-2 form)) kind)
+                       (not (memq (ast-1 form) assigned))
+                       (= (count (lambda (name) (eq? name (ast-1 form))) names) 1)))
+                forms))))
+
+;; /**
+;;  * The definitions of a body that can be bound as `letrec` groups: each whose
+;;  * value is a lambda (`single-definitions`).
+;;  * @param {list} forms - The body's forms.
+;;  * @param {list} assigned - The names the procedure assigns anywhere.
+;;  * @returns {list} The `define` forms.
+;;  */
+(define (fixable-definitions forms assigned)
+  (single-definitions forms assigned 'lambda))
+
+;; /**
+;;  * The definitions of a body that can be bound by `let`, if nothing before
+;;  * them refers to them: each whose value is a literal (`single-definitions`).
+;;  * @param {list} forms - The body's forms.
+;;  * @param {list} assigned - The names the procedure assigns anywhere.
+;;  * @returns {list} The `define` forms.
+;;  */
+(define (constant-definitions forms assigned)
+  (single-definitions forms assigned 'lit))
+
+;; /**
+;;  * The `letrec` groups and `let` lambdas `arranged-body` made, which the
+;;  * lowering of a `letrec` or of a lambda applied in place knows not to treat
+;;  * as a body of its own again (`lower-body-in`): its definitions were renamed
+;;  * and declared already.
+;;  */
+(define arranged-forms (make-weak-table))
+
+;; /**
+;;  * A body with its fixable definitions (`fixable-definitions`) bound as
+;;  * `letrec` groups -- one for each strongly connected component of the graph
+;;  * of which refers to which, each placed just before the first of the body's
+;;  * other forms that needs it, after the groups it needs, and those no form
+;;  * before the last needs around the last, or, if more than one of them is
+;;  * needed by none of the others, those the last does not need around all --
+;;  * and each of its constant definitions
+;;  * (`constant-definitions`) that nothing before it refers to bound by `let`
+;;  * around the forms after it.
+;;  * @param {list} forms - The body's forms.
+;;  * @param {list} fixed - Its fixable definitions.
+;;  * @param {list} constant - Its constant definitions.
+;;  * @returns {list} Two values: the body's core form, and the definitions
+;;  *   left in it.
+;;  */
+(define (arranged-body forms fixed constant)
+  (let* ((names (map ast-1 fixed))
+         (constant-names (map ast-1 constant))
+         ;; Each form but the last with the names of both kinds it mentions,
+         ;; found in one walk of it. The last follows every definition, so
+         ;; what it mentions decides nothing about a literal's `let`, and it
+         ;; is walked only to order the groups bound around it (below).
+         ;; A lone procedure's definition, with no literals among them, is not
+         ;; walked either: nothing it could mention decides anything.
+         (last-form (last forms))
+         (walked (if (or (pair? constant) (and (pair? fixed) (pair? (cdr fixed))))
+                     (drop-right forms 1)
+                     (remove (lambda (form) (memq form fixed)) (drop-right forms 1))))
+         (mentions (let ((all (append names constant-names)))
+                     (map (lambda (form) (cons form (mentioned-among all form))) walked)))
+         (mentioned (lambda (among form)
+                      (cond ((assq form mentions)
+                             => (lambda (entry) (filter (lambda (name) (memq name among)) (cdr entry))))
+                            (else '()))))
+         (definition-of (lambda (name) (find (lambda (def) (eq? (ast-1 def) name)) fixed)))
+         (needs (map (lambda (def) (cons def (map definition-of (mentioned names def)))) fixed))
+         ;; Each group's definitions in the body's order, every group after
+         ;; those it needs.
+         (groups (map (lambda (component) (filter (lambda (def) (memq def component)) fixed))
+                      (strongly-connected-components fixed (lambda (def) (cdr (assq def needs))))))
+         (group-of (lambda (def) (find (lambda (group) (memq def group)) groups)))
+         ;; Each group with the groups it needs, directly or through another,
+         ;; itself among them.
+         (reach (fold (lambda (group reach)
+                        (let ((needed (append-map (lambda (def)
+                                                    (append-map (lambda (other)
+                                                                  (if (memq other group)
+                                                                      '()
+                                                                      (cdr (assq (group-of other) reach))))
+                                                                (cdr (assq def needs))))
+                                                  group)))
+                          (cons (cons group (cons group (delete-duplicates needed eq?))) reach)))
+                      '() groups))
+         ;; The groups needed by a form that mentions these of `names`.
+         (needed-by (lambda (mentioned-names)
+                      (let ((needed (append-map (lambda (name) (cdr (assq (group-of (definition-of name)) reach)))
+                                                mentioned-names)))
+                        (filter (lambda (group) (memq group needed)) groups))))
+         ;; The constant definitions' names each group refers to.
+         (group-mentions (map (lambda (group)
+                                (cons group (append-map (lambda (def) (mentioned constant-names def)) group)))
+                              groups))
+         ;; The body's other forms before the last, each with the groups it
+         ;; needs and the constant definitions' names it refers to.
+         (before (filter-map (lambda (form)
+                               (and (not (memq form fixed))
+                                    (not (eq? form last-form))
+                                    (list form
+                                          (needed-by (mentioned names form))
+                                          (mentioned constant-names form))))
+                             forms))
+         ;; The groups no form before the last needs, and those of them no
+         ;; other of them needs. With one such, the last form is not walked:
+         ;; all of them are bound around it in the order they need each
+         ;; other, that one innermost, so that a loop the form enters is the
+         ;; group directly around it (`inline-loop?`). With more, the groups
+         ;; it needs are bound around it and the others around everything.
+         (later (let ((needed-before (append-map cadr before)))
+                  (remove (lambda (group) (memq group needed-before)) groups)))
+         (later-roots (filter (lambda (group)
+                                (not (any (lambda (other)
+                                            (and (not (eq? other group))
+                                                 (memq group (cdr (assq other reach)))))
+                                          later)))
+                              later))
+         (last-needs (if (<= (length later-roots) 1)
+                         later
+                         (filter (lambda (group) (memq group later))
+                                 (needed-by (mentioned-among names last-form)))))
+         (unneeded (remove (lambda (group) (memq group last-needs)) later))
+         (rest (append before (list (list last-form last-needs '()))))
+         (mentions-of (lambda (groups) (append-map (lambda (group) (cdr (assq group group-mentions))) groups)))
+         (left '()))
+    (define (grouped group body)
+      (let ((form (list 'letrec (map ast-1 group) (map ast-2 group) body (map ast-1 group))))
+        (weak-table-set! arranged-forms form #t)
+        form))
+    (define (let-bound def body)
+      (let ((operator (list 'lambda (list (ast-1 def)) #f "let" body (list (ast-1 def)) #f)))
+        (weak-table-set! arranged-forms operator #t)
+        (list 'app operator (list (ast-2 def)))))
+    ;; The forms from here on, given the groups bound already and the constant
+    ;; definitions' names referred to already.
+    (define (placed rest bound seen)
+      (if (null? rest)
+          '()
+          (let* ((form (car (car rest)))
+                 (wanted (remove (lambda (group) (memq group bound)) (cadr (car rest))))
+                 (seen (append (caddr (car rest)) (mentions-of wanted) seen))
+                 (after (lambda () (placed (cdr rest) (append wanted bound) seen)))
+                 (here (cond ((and (memq form constant) (not (memq (ast-1 form) seen)))
+                              (list (let-bound form (body-of-forms (after)))))
+                             (else
+                              (if (eq? (ast-tag form) 'define) (set! left (cons form left)))
+                              (cons form (after))))))
+            (if (null? wanted)
+                here
+                (list (fold-right grouped (body-of-forms here) wanted))))))
+    (let ((body (fold-right grouped (body-of-forms (placed rest unneeded (mentions-of unneeded))) unneeded)))
+      (values body (reverse left)))))
+
+;; /**
+;;  * Those of some names that a core form mentions -- refers to or assigns --
+;;  * anywhere in it, nested procedures included.
+;;  * @param {list} names - The names.
+;;  * @param {list} form - A core form.
+;;  * @returns {list} The names mentioned.
+;;  */
+(define (mentioned-among names form)
+  (define (noted name found)
+    (if (and (memq name names) (not (memq name found))) (cons name found) found))
+  (define (walk form found)
+    (case (ast-tag form)
+      ((var) (noted (ast-1 form) found))
+      ((set) (walk (ast-2 form) (noted (ast-1 form) found)))
+      ((define) (walk (ast-2 form) found))
+      ((library-set) (walk (ast-3 form) found))
+      ((if) (walk-all (cdr form) found))
+      ((seq) (walk-all (ast-1 form) found))
+      ((app) (walk-all (ast-2 form) (walk (ast-1 form) found)))
+      ((lambda) (walk (ast-4 form) found))
+      ((letrec) (walk (ast-3 form) (walk-all (ast-2 form) found)))
+      (else found)))
+  (define (walk-all forms found)
+    (if (null? forms) found (walk-all (cdr forms) (walk (car forms) found))))
+  (walk form '()))
+
+;; /**
+;;  * The strongly connected components of a graph, each a list of its nodes,
+;;  * every component after those it reaches: Tarjan's algorithm ("Depth-first
+;;  * search and linear graph algorithms", SIAM J. Comput. 1(2), 1972), which
+;;  * finishes a component only once every component it reaches is finished.
+;;  * The nodes are visited in the order given, so components that do not
+;;  * reach each other keep that order.
+;;  * @param {list} nodes - The nodes, compared with `eq?`.
+;;  * @param {procedure} successors - A node's successors, a list of nodes.
+;;  * @returns {list} The components.
+;;  */
+(define (strongly-connected-components nodes successors)
+  ;; Each visited node's (number . lowest number reachable on the stack).
+  (define marks '())
+  (define stack '())
+  (define finished '())
+  (define (visit! node)
+    (let ((mark (cons (length marks) (length marks))))
+      (set! marks (cons (cons node mark) marks))
+      (set! stack (cons node stack))
+      (for-each (lambda (next)
+                  (let ((seen (assq next marks)))
+                    (cond ((not seen)
+                           (visit! next)
+                           (set-cdr! mark (min (cdr mark) (cddr (assq next marks)))))
+                          ((memq next stack)
+                           (set-cdr! mark (min (cdr mark) (cadr seen)))))))
+                (successors node))
+      (when (= (car mark) (cdr mark))
+        (let pop ((component '()))
+          (let ((top (car stack)))
+            (set! stack (cdr stack))
+            (if (eq? top node)
+                (set! finished (cons (cons top component) finished))
+                (pop (cons top component))))))))
+  (for-each (lambda (node) (unless (assq node marks) (visit! node))) nodes)
+  (reverse finished))
 
 
 ;; /**
@@ -1981,6 +2403,7 @@
 (define (lower-lambda node)
   (let ((st (make-state)))
     (vector-set! st 13 (assigned-names node '()))
+    (vector-set! st 19 (mentions-this? node))
     ;; A top-level procedure is bound to the global its definition names, for
     ;; as long as nobody redefines it -- which the emitter checks at run time.
     (if (string? (ast-3 node))
@@ -2305,8 +2728,11 @@
 ;;  *
 ;;  * An internal definition has the difficulty a `letrec` group has: its name
 ;;  * takes its value when the definition runs, so a procedure created earlier
-;;  * in the same body that refers to it -- the way mutually recursive internal
-;;  * definitions are written -- would capture nothing.
+;;  * in the same body that refers to it would capture nothing. The procedures a
+;;  * body defines, never assigned, reach here as `letrec` groups instead
+;;  * (`arranged-body` in ir.scm); what is left as a definition is a value that is
+;;  * not a lambda, or a name assigned somewhere, which a procedure among those
+;;  * groups may refer to before the definition runs.
 ;;  *
 ;;  * A loop placed inside the procedure that enters it is no procedure: its
 ;;  * parameters are the procedure's locals and its body the procedure's code
@@ -9942,6 +10368,7 @@
   (set! node-spans (make-weak-table))
   (set! lambda-cores (make-weak-table))
   (set! constant-origins (make-weak-table))
+  (set! arranged-forms (make-weak-table))
   (set! statement-spans (make-weak-table))
   (set! statement-scopes (make-weak-table))
   (set! raw-double-functions (make-weak-table))

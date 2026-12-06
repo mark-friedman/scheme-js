@@ -822,6 +822,53 @@ const GROUPS = [
     ]
   },
   {
+    name: 'internal define loops',
+    about: 'procedures defined inside a procedure -- a loop, a pair of mutually recursive ones, a helper called twice -- beside the same bound by named let, letrec and let',
+    definitions: `
+      (define (one x) 1)
+      (define (sum-defined n)
+        (define (loop i acc) (if (= i n) acc (loop (+ i 1) (+ acc i))))
+        (loop 0 0))
+      (define (sum-named-let n)
+        (let loop ((i 0) (acc 0)) (if (= i n) acc (loop (+ i 1) (+ acc i)))))
+      (define (parity-defined n)
+        (define (ev? k) (if (= k 0) #t (od? (- k 1))))
+        (define (od? k) (if (= k 0) #f (ev? (- k 1))))
+        (if (ev? n) 1 0))
+      (define (parity-letrec n)
+        (letrec ((ev? (lambda (k) (if (= k 0) #t (od? (- k 1)))))
+                 (od? (lambda (k) (if (= k 0) #f (ev? (- k 1))))))
+          (if (ev? n) 1 0)))
+      (define (helper-defined x)
+        (define (square y) (* y y))
+        (define (twice y) (+ (square y) (square (+ y 1))))
+        (twice x))
+      (define (helper-let x)
+        (let* ((square (lambda (y) (* y y)))
+               (twice (lambda (y) (+ (square y) (square (+ y 1))))))
+          (twice x)))
+      (define (escaping-defined x)
+        (define (add y) (+ x y))
+        (define (apply-twice f y) (f (f y)))
+        (apply-twice add 1))
+      (define (escaping-let x)
+        (let* ((add (lambda (y) (+ x y)))
+               (apply-twice (lambda (f y) (f (f y)))))
+          (apply-twice add 1)))
+      (define hundred 100)
+      (define key-a 20)`,
+    workloads: [
+      ['a loop of 100, defined inside', '(sum-defined hundred)'],
+      ['the same, a named let', '(sum-named-let hundred)'],
+      ['even?/odd? of 20, defined inside', '(parity-defined key-a)'],
+      ['the same, letrec', '(parity-letrec key-a)'],
+      ['a helper called twice, defined inside', '(helper-defined key-a)'],
+      ['the same, let*', '(helper-let key-a)'],
+      ['a closure passed on, defined inside', '(escaping-defined key-a)'],
+      ['the same, let*', '(escaping-let key-a)']
+    ]
+  },
+  {
     // A unit's variables take slots of its context in the order they are
     // declared, and on ARM64 a slot more than about 29 in takes an
     // instruction more to read; since task 169 the cells come before the

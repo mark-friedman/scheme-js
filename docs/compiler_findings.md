@@ -5116,3 +5116,38 @@ it too.
 
 *Consequence:* given a compiled procedure and as many arguments as it has parameters, it now calls
 `callCompiledEntry`, as the plain call does.
+
+**R204. The emitter names a JavaScript function's locals by their symbols, which was taken to be
+safe because the expander renames every binding apart. It does not rename internal definitions:
+two bodies of one procedure that defined the same name, such as the procedure's own and that of a
+`(let () ...)` inside it, which is placed in the same JavaScript function, shared one variable, and
+the inner definition's value replaced the outer's. The tier gave wrong answers.**
+
+`tests/tiers/internal_definition_tests.scm` against `156c2d3`'s compiler: interpreted, every test
+passed. With the tier, "a helper defined again inside" -- `(define (step i) (* i 2))` in a procedure
+and `(define (step i) (+ i 100))` in a `(let () ...)` inside it -- gave `(105 105)` for `(105 10)`,
+and "a loop defined again inside" 140 for 77. Neither the expander's renaming (`_$` and an id) nor
+the emitter's naming checked for it, and no test defined one name in two bodies of one procedure.
+
+*Consequence:* a body that defines a name another body of the procedure defined first renames its
+own definition, to the name with `_$0` and a number after it, a shape the expander's renaming never
+makes (`definition-renames!` in `src/compiler/ir.scm`, `P4.1`).
+
+**R205. The plan's §D1 named `nboyer`, `sboyer` and `earley` as programs that boxed internal
+definitions pay for. Removing those boxes bought `nboyer` and `sboyer` little, and `earley` has none
+that P4.1 removes.**
+
+Built ahead of time, `earley`'s code is byte for byte the same with P4.1's compiler and with
+`156c2d3`'s. `nboyer`'s reads of a box (`[0]` in its code) fall from 336 to 220 and `sboyer`'s from
+342 to 220, a third of them, all in the programs' own procedures; one-element arrays made, 76 to 34
+and 78 to 34. Under the tier, paired A-B, `nboyer` gained 1.03x and 1.01x, `sboyer` 1.06x and
+1.04x, `earley`, unchanged, 1.05x and 1.04x -- what moved for `earley` is the compiling, which the
+tier's time includes, or noise (load 3-6 during those runs). Where P4.1 does pay is where a box
+stood in the way of a form the compiler already makes fast: a loop defined inside, now placed
+inline as a named `let`'s is, 424 -> 54.5 ns for a loop of 100; a procedure passed on, 23.0 ->
+12.4 ns; and in the task preset `lattice` 1.17x, `quicksort` 1.11x, `parsing` and `slatex` 1.10x.
+`values-pipeline`, also named, is level in time, 41.9 -> 41.1 ms, its heap 1.7 MB -> 1.0 MB: its
+loop's looping call is inside a `let-values` consumer, so the loop is not placed (`P4.2`).
+
+*Consequence:* a box read is cheap in V8; a box costs where it hides a procedure from the
+lowering. P4.1's targets were the loops and closures, not the boxes as such.

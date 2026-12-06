@@ -19336,3 +19336,127 @@ corpus 1,753 and 1,720 against 1,741 and 1,721; pages 114 and 108 against 109 an
 wrong answer; A gives `control_tests`', which was task 177's. Self-host: interpreted 7,340 and 7,374
 ms against 7,405 and 7,374, compiled 3,984 and 3,937 against 3,977 and 3,988, with the standard
 library compiled 60.5 and 59.5 against 60.0 and 60.1. Level.
+
+---
+
+# P4.1 done: a body's definitions as `letrec` groups, *Fixing Letrec* (R204, R205) (2026-12-05)
+
+A body's internal definitions mean `letrec*`, and the lowering took them as written: each was a variable
+assigned where its definition is, predeclared in the procedure's scope, and boxed if a nested procedure
+referred to it (`defined-and-captured` in `src/compiler/lift.scm`). So a loop written `(define (loop i) ...)`
+was a closure in a one-element array, called through the array, where the same loop written as a named
+`let` is placed inline in its procedure; and `letrec*`, a macro that assigned each name in turn, was the same.
+
+`lower-body-in` (`src/compiler/ir.scm`, the new section "A body's definitions") now arranges a body before
+lowering it, after Waddell, Sarkar and Dybvig's *Fixing Letrec* (JFP 2005):
+
+- The definitions whose values are lambdas, whose names are never assigned and defined once, are bound as
+  `letrec` groups, one for each strongly connected component of the graph of which refers to which
+  (Tarjan's algorithm, `strongly-connected-components`). Each group is placed just before the first of the
+  body's other forms that needs it, directly or through another group, after the groups it needs; a group
+  nothing needs goes outermost. Making a closure has no effect anything could observe, so binding one sooner
+  than written changes nothing a program can see but a variable read before its definition has run, which
+  R7RS calls an error. A reference to a name is over-approximated as any mention of it, which only binds
+  a group sooner.
+- A definition whose value is a literal, of a name never assigned that nothing before it mentions, is bound
+  by `let` around the forms after it: a reference to it is the literal, and a procedure that refers to it
+  captures nothing. A continuation that runs the body again binds it to the same literal, which nothing can
+  tell from assigning it.
+- Every other definition stays a definition, where it is.
+
+A `letrec` group is what the rest of the compiler already makes fast: a name boxed only where a sibling
+refers to it, a reference to itself free, a single loop entered by the body's tail call placed inline
+(`inline-loop?`). `letrec*` is now a body of definitions (`src/core/scheme/macros.scm`), so it is arranged
+the same way. The forms the arrangement builds are marked (`arranged-forms`), so that the `letrec` and the
+direct application lowering them do not arrange them again, and a form it rebuilds is given its original's
+source span. `predeclare-definitions!` is gone: what stays a definition is declared as the arrangement
+returns it.
+
+Found on the way (R204): internal definitions keep the names they are written with -- the expander binds
+them unrenamed -- and the emitter names a JavaScript function's locals by their symbols, so two bodies of
+one procedure that defined the same name shared one variable, and under the tier the inner definition's
+value replaced the outer's: a procedure defining `step` with a `(let () (define (step i) ...) ...)` inside
+it gave `(105 105)` for `(105 10)`. A body that defines a name another body of the procedure defined first
+now renames its own definition, to the name with `_$0` and a number after it, a shape the expander's
+renaming never makes (`definition-renames!`, `rename-locals`); `written-name` shows it as written.
+
+`benchmarks/r7rs/src/sjscompiler.scm`, the compiler as a benchmark, is regenerated from the compiler's
+sources, so it changes with them: the program is 22,880 characters longer for the new section, and its
+corpus, the procedures of `ir.scm`, has 69 where it had 63, compiled to 380,570 characters where it was
+352,768. Its time before and after is not the same program's (see *Measured*). Its host shim
+(`benchmarks/r7rs/sjscompiler/host.scm`) gains a `js-set!` that is never called, since every property read
+there is undefined.
+
+## The lowering's own cost
+
+The tier lowers a program's procedures as it runs, so the lowering's speed is part of a program's time,
+and `npm run benchmark:self-host` measures it on 2,593 lambdas of real Scheme. As first written the
+arrangement made a pass 1.48x slower (57.0 -> 84.2 ms, the standard library compiled, the same corpus on
+both sides), all of it in the lowering's own work: with the old `ir.scm` compiled by the new compiler a pass
+took 57.3 ms against 56.8. Profiled over the timed passes alone, the cost was every body, most of which
+define nothing, paying for the arrangement's look at its definitions; a weak-table lookup in `core-span`
+for every form without a span, to find a rebuilt form's original; and each form walked two or three times
+for the names it mentions. Now a body that defines nothing is lowered at once (`body-defines?`); a
+rebuilt form carries its original's span itself; each form is walked once for both kinds of name, a lone
+procedure's definition with no literals beside it not at all, and the body's last form only to order more
+than one root group around it. And one cost found on the way was older: every lambda searched its whole
+body, nested lambdas included, for a read of `this` (`mentions-this?`, the receiver of a procedure called
+as a method), quadratic in the nesting, which the arrangement's extra nesting made dearer; a procedure that reads
+no `this` anywhere is now searched once (slot 19 of the lowering state). A pass now takes 61.9 ms against 55.0 (61.6, 62.2 and 61.8
+against 55.2, 55.0 and 54.8, A41's corpus on both sides): 1.13x, the work of the bodies that do define
+something, and the nodes and scopes their groups add. `npm run benchmark:self-host` itself gives 71.8 ms
+against 60.9, but on B's own, larger compiler -- 2,618 lambdas where A's has 2,593 -- so not the same work;
+both agree with the interpreter on every lambda.
+
+## Tests
+
+- `tests/tiers/internal_definition_tests.scm` (27 tests, both tiers): a loop, a mutually recursive pair,
+  helpers before and after their callers, a recursion deeper than the stack and a procedure passed on,
+  defined inside; a definition shadowing a parameter, a counter, procedures referring to variables
+  defined after them and a variable defined from a procedure, definitions evaluated in order, a procedure
+  assigned after its definition; the same name defined in nested bodies; definitions a macro leaves in a
+  `begin`, a body entered again by its continuation, an escape from a loop; `letrec*` in order, binding a
+  loop and binding a literal; procedures in a top-level `let`. Against `156c2d3`'s compiler two failed with
+  the tier, R204's.
+- `tests/compiler/fixing_letrec_tests.scm` (23 tests, in the compiler's environment): the components
+  Tarjan's algorithm finds and their order; which definitions become groups and which stay; literals bound
+  by `let`; where groups are placed, which loops are placed inline -- one beside a procedure nothing calls
+  included -- and that a loop with a helper boxes nothing; a nested body's definition renamed.
+
+## Measured
+
+Side by side, A (`156c2d3`'s compiler and tables, with the new benchmark group and tests) against B (P4.1).
+
+- `run_codegen.js --only "internal define loops"`, A B B A, ns a call, compiled: a loop of 100 defined
+  inside 424 -> 54.5 (a named `let`, 54.6); a procedure passed on, defined inside, 23.0 -> 12.4 (the same
+  with `let*` 23.2); a helper called twice 25.0 -> 20.9 (`let*` 21.1); `even?`/`odd?` of 20, a group of two,
+  213 and 213 (`letrec`, 213). Interpreted, level.
+- `run_fast.js --preset task`, B against A, compiled tier, per class: call 1.001x, fixnum 1.009x, bignum
+  0.992x, flonum 1.005x, list 1.019x, vector 1.026x, string 0.994x, continuation 0.991x. Best `lattice`
+  1.17x, `array1` 1.11x, `quicksort` 1.08x, `parsing` and `diviter` 1.06x, `cpstak`, `nqueens` and `scheme`
+  1.05x. Worst `divrec` 0.93x, `sjscompiler` and `read1` 0.96x, `slatex`, `fibc` and `graphs` 0.97x;
+  rerun serially, `divrec` 0.99x, `read1` 0.99x, `slatex` 0.98x, `graphs` 1.00x, `fibc` 1.01x. With the same `sjscompiler.scm` on both sides -- B's is the larger compiler -- `sjscompiler`
+  is 1.01x, twice. (A first run, before the lowering's cost was cut and groups no form needs were placed outermost,
+  gave classes 1.000-1.050x, `string` 1.050x.)
+- `nboyer`, `sboyer`, `earley`, five rounds each: 1.01x, 1.04x, 1.04x. Built ahead of time, `earley`'s code
+  is the same with either compiler, and `nboyer` and `sboyer` read a box a third less often (R205).
+- `run_modern.js --runs 5`, A B B A, ms under the tier: `values-pipeline` 41.4/42.4 against 41.1/41.0, its
+  heap 1,688/1,720 KB against 1,034/991; `hash-text` 4.4/4.6 against 3.9/3.7; `modular-adt`,
+  `lazy-streams` and `symbolic-rewriter` level. `values-pipeline`'s `step-mask` is now the literal and its
+  `mix` unboxed, but its loop is not placed: the looping call is inside a `let-values` consumer (`P4.2`).
+- `run_tier.js --set all`, A B B A, best of three, ms with the tier (compiling in brackets): `canonical`
+  3,231.6 (1,926) and 3,223.7 (1,905) against 3,234.5 (1,935) and 3,288.4 (1,973); `tests` 18,292 and
+  18,198 against 18,329 and 18,364; `corpus` 1,748 (530) and 1,728 (518) against 1,761 (545) and 1,915
+  (596); `page` 108.6 and 110.8 against 111.2 and 116.9. In the second B pass everything was slower,
+  the programs run without the tier too (`canonical` 58,773 ms against 58,079 in the first), so the machine
+  was busy; by the first, the tier's times are level within 1% but the corpus's compiling, 3-5% dearer,
+  the lowering's own extra work (above). `internal_definition_tests` gives a wrong answer with A's compiler
+  (R204), not with B's.
+
+## Verification
+
+- Node (`node --expose-gc run_tests_node.js`): **11,985 passed, 0 failed, 8 skipped**.
+- Browser suite (headless): **11,398 passed, 0 failed, 43 skipped**, the two new files' groups among them.
+- Generated tables rebuilt from the sources until they stopped changing.
+
+No JavaScript under `src/` (`npm run audit:languages -- 156c2d3`: Scheme +461/-47, JavaScript 0/0).

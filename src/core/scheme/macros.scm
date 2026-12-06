@@ -88,26 +88,23 @@
 ;;  * Sequential recursive binding construct.
 ;;  * Like letrec but guarantees left-to-right evaluation of inits.
 ;;  *
+;;  * A body's internal definitions mean `letrec*` (R7RS 5.3.2), so it is one:
+;;  * each variable bound across all the inits and the body, each init
+;;  * evaluated and assigned in turn, the body a body of its own. The compiler
+;;  * binds the definitions whose values are lambdas, never assigned, as
+;;  * `letrec` groups (`arranged-body` in src/compiler/ir.scm), which assigning
+;;  * every variable with `set!` would hide from it.
+;;  *
 ;;  * @param {list} bindings - List of ((var init) ...) bindings.
 ;;  * @param {...*} body - Body expressions to evaluate.
 ;;  * @returns {*} Result of the last expression in the body.
 ;;  */
 (define-syntax letrec*
   (syntax-rules ()
-    ;; Empty case
-    ((letrec* () body ...)
-     (let () body ...))
-    ;; Use a helper to collect bindings, then expand
     ((letrec* ((var init) ...) body ...)
-     (let ((var 'undefined) ...)
-       (letrec* "init" ((var init) ...) body ...)))
-    ;; Helper: initialize each binding sequentially, then run body
-    ((letrec* "init" () body ...)
-     (let () body ...))
-    ((letrec* "init" ((var init) rest ...) body ...)
-     (begin
-       (set! var init)
-       (letrec* "init" (rest ...) body ...)))))
+     (let ()
+       (define var init) ...
+       (let () body ...)))))
 
 ;; /**
 ;;  * Conditional expression.
