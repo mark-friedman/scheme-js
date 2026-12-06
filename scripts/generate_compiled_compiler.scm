@@ -58,13 +58,15 @@
 
 ;; /**
 ;;  * The procedures reachable from a library's exports, the entry points
-;;  * other code calls it through, by the globals each one's code refers to: a
+;;  * other code calls it through, and from the data it builds as it loads
+;;  * (`data-references`), by the globals each one's code refers to: a
 ;;  * procedure nothing reaches is left out of the table rather than shipped,
 ;;  * and the compiler's Scheme tests, which call internal procedures
 ;;  * directly, run such a one interpreted.
 ;;  * @param {list} generated - What the compiler generated, `generated`
 ;;  *   records.
-;;  * @param {list} exports - The library's exports, as symbols.
+;;  * @param {list} exports - The library's exports, and the names its data
+;;  *   refers to, as symbols.
 ;;  * @returns {list} Those of `generated` reachable, in its order.
 ;;  */
 (define (reachable-from generated exports)
@@ -77,6 +79,28 @@
                 (loop (cdr pending) reached)
                 (loop (append (map symbol->string (generated-globals (cdr entry))) (cdr pending))
                       (cons (car pending) reached))))))))
+
+;; /**
+;;  * The globals named by the forms that build a library's data as it loads:
+;;  * every top-level form but a procedure's definition. A procedure reached
+;;  * only through data -- a table of procedures, as cp0.scm's `fusions` is
+;;  * of its loops -- is named by no procedure, and `reachable-from`, given
+;;  * these with the exports, reaches it. A `(var name)` inside a literal is
+;;  * taken for a reference too, which can only keep a procedure in.
+;;  * @param {list} forms - The library's forms as loading ran them, each
+;;  *   `(form . core-form)` (`take-noted!`).
+;;  * @returns {list} Symbols.
+;;  */
+(define (data-references forms)
+  (define (names-in tree)
+    (cond ((not (pair? tree)) '())
+          ((and (eq? (car tree) 'var) (pair? (cdr tree)) (symbol? (cadr tree))) (list (cadr tree)))
+          (else (append (names-in (car tree)) (names-in (cdr tree))))))
+  (define (procedure-definition? core)
+    (and (pair? core) (eq? (car core) 'define)
+         (pair? (cddr core)) (pair? (caddr core)) (eq? (car (caddr core)) 'lambda)))
+  (append-map (lambda (noted) (if (procedure-definition? (cdr noted)) '() (names-in (cdr noted))))
+              forms))
 
 ;; The libraries the compiler imports, which are what it is written with, are
 ;; installed from their prebuilt tables as they load. Not only for speed:
@@ -103,7 +127,7 @@
        (let* ((exports (load-library '(scheme-js compiler) note!))
               (env (car loaded))
               (outcome (parameterize ((generating-ahead? #t)) (generate-environment env #t #f #f)))
-              (reached (reachable-from (car outcome) exports)))
+              (reached (reachable-from (car outcome) (append exports (data-references (cdr loaded))))))
          (list (library-table-for read-source compiler-name env (cdr loaded) reached '())
                (car outcome) reached (cdr outcome)))))))
 

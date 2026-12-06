@@ -5286,3 +5286,27 @@ where P1.1's trap was 12.5. Why V8 compiles the two forms differently was not fo
 *Consequence:* a change to how a global is read is timed against its parent commit, in copies side
 by side, on `run_codegen.js`'s `tail-calls` and `later cells` and on `takl` up front, and not
 against a figure recorded earlier. Reads are `(C.v ?? G())` again (179).
+
+**R213. The compiler's image was taken to hold every procedure the compiler runs: the build leaves
+out only what no export reaches, and only the compiler's Scheme tests, which call internal procedures
+directly, were thought to run such a one interpreted. A procedure reached only through a table the
+library builds as it loads is reached by no export, and the compiler itself ran 42 of them
+interpreted.**
+
+P5.1's first timing had the tier 3% slower on the canonical programs, and a profile of its compiling
+(`--cpu-prof`) showed compiler procedures running in the interpreter that the image should have held.
+The same was true before P5.1: at `fab9853`, 42 procedures of `inline.scm` -- the builders and tests
+its expansion tables name, `numeric-arithmetic`, `held-double-test`, `vector-index-test`,
+`property-name`, `bitwise-binary` and P4.4's `literal-equal` and `literal-membership` among them --
+were not in `compiled_compiler.js`, 487 procedures where 529 are reachable, and every expansion the
+compiler made called them interpreted. The build now reaches them from the globals named by the
+library's top-level forms other than procedure definitions (`data-references` in
+`scripts/generate_compiled_compiler.scm`). With them in, at `fab9853`, in copies side by side:
+`run_tier.js --set all` canonical 1.035x, page 1.031x, corpus 1.029x, tests level; the canonical
+programs' compiling 1,850 -> 1,747 ms; self-host 68.3-69.8 -> 66.3 ms.
+
+*Consequence:* a procedure a table names is compiled into the image. A lambda written in the table's
+own form is not: the image runs that form through the interpreter as it loads, so the closure it makes
+is interpreted -- 159 in `inline.scm`'s tables, called at every expansion (180). Nothing tests that the
+image holds what the compiler calls; the build's report of what it left out, 3 procedures now, none of
+them called by the compiler, is the check.

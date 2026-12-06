@@ -1620,6 +1620,15 @@
 
 ;; /**
 ;;  * Creates a nested procedure by calling its factory with its free variables.
+;;  *
+;;  * One with none is made once, the first time it is needed, and the same
+;;  * procedure given each time after: every procedure its factory makes
+;;  * would do the same, so making another each time the code runs -- a
+;;  * lambda written in a loop, or in a procedure called often -- only costs
+;;  * the allocation, which R7RS leaves an implementation free to skip, since
+;;  * whether two such procedures are `eqv?` is unspecified (6.1). It is kept
+;;  * on the factory, which the unit's resumable forms share, made with it or
+;;  * later (`late-twin-code`).
 ;;  * @param {form} form - The emission.
 ;;  * @param {list} lam - A lambda IR node.
 ;;  * @returns {list} The expression holding the procedure.
@@ -1630,7 +1639,9 @@
          (args (map (lambda (v) (js-local form v)) (plan-free-of (plan-of form) lam)))
          (result (temp! form)))
     (emit! form (list 'assign (js result)
-                      (js factory "(" (join-exprs (map js args) ", ") ")")))
+                      (if (null? args)
+                          (js "(" factory ".$one ??= " factory "())")
+                          (js factory "(" (join-exprs (map js args) ", ") ")"))))
     (js result)))
 
 ;; /**

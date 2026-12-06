@@ -20068,3 +20068,107 @@ Node 12,261 passed, 0 failed; the browser 11,661 passed, 0 failed.
 `R.UNRESOLVED`, which the read starts from again, keeps its place in `src/compiler/runtime.js`, its
 comment corrected: a global holding `'()` takes the resolver at every read but is not looked up again.
 JavaScript added: none; `npm run audit:languages -- 037a3ff` counts the comment's 6 lines for 5.
+
+# P5.1 done: library procedures written where they are called, a procedure over no variables made once, and the compiler's image complete (R213) (2026-12-06)
+
+Phase 5's first step, after the eighth stocktake and 179. Its gate: 10% across `deriv`,
+`sjscompiler`, `peval` and `modular-adt`, built ahead of time.
+
+## The rewrites
+
+`src/compiler/cp0.scm`, a pass over a procedure's core form before it is lowered, rewrites a call of
+a library procedure as the procedure's own code, written where the call is:
+- `cadr` and the other 27 compositions of `car` and `cdr` become the composition, whose `car`s and
+  `cdr`s the emitter writes inline.
+- `map` and `for-each` of one list, SRFI 1's `filter`, `filter-map`, `any`, `every` and `fold` of
+  one list, and SRFI 133's `vector-fold` of one vector, each given a lambda written in place, become
+  the library procedure's loop, with the lambda applied where the loop calls its procedure. The
+  lowering makes that application a `let`, so no procedure is made of the lambda and none is called
+  for each element.
+
+Each loop is a `letrec` of one lambda whose body is a single call of it, any test before its first
+turn made outside, so that the lowering places it inline (`inline-loop?` in `ir.scm`). A loop makes
+the library's tests in its order and takes `car` and `cdr` where the library takes them, and for an
+argument the library refuses it calls the library procedure itself, with `car` standing for the
+lambda, so the error is the library's. `map` builds its result reversed and reverses it, as
+`list.scm` does, so a continuation captured in the lambda and re-entered sees the same lists either
+way. `any` and `every` apply their procedure at two places, the second in tail position, so they
+bind the lambda once by a `let`: bound by the loop's `letrec` it was boxed, read at every call, and
+`any` gained nothing.
+
+A rewrite is correct only while the name denotes the library's procedure, so it is made where an
+imported primitive is inlined (`usable-reference?` in `driver.scm`): in a program's or a library's
+closed environment that imports the name, built ahead or with a way back to the interpreter. Every
+global a rewrite relies on -- the procedure, and each primitive its loop calls -- is taken for good,
+and a program that later defines one sends the code back. The driver tries the rewritten form first
+and compiles the form as written if that unit has no way back where it needs one (`lower-and-emit`).
+A procedure that becomes an interpreted closure again is made from the form as written
+(`rewritten-lambdas` and `original-core` in `ir.scm`), whose calls go through the globals as they
+now are. The tier compiling for DevTools rewrites nothing, so a program being debugged steps through
+the calls it wrote; `tests/devtools/fixtures/built.scm` gives `map` a named procedure, so that its
+test still finds `map`'s frame.
+
+Not built, of what the plan's §E1 listed: folding constants, copies and conditions, and inlining a
+program's own small procedures -- the gate cleared without them -- nor `string-for-each` and
+`vector-for-each`, which the canonical programs call three times between them and the compiler
+never. `filter-map` and `vector-fold`, which it did not list, are rewritten.
+
+## A procedure over no variables
+
+A nested procedure is made by calling its factory with its free variables. One with none makes the
+same procedure every time, so the first is kept on the factory and given after,
+`($mk$fn0.$one ??= $mk$fn0())` (`emit-closure!` in `emit.scm`). R7RS leaves whether two such
+procedures are `eqv?` unspecified (6.1), and this is where the tiers differ: the interpreter makes a
+new closure each time.
+
+## The compiler's image
+
+The first timing had the tier 3% slower on the canonical programs, and a profile of its compiling
+showed compiler procedures interpreted that the image should have held. The build keeps only what
+the library's exports reach, and a procedure named only in a table the library builds as it loads,
+as cp0's loops are in its `fusions`, is reached by none. It was so before P5.1: at `fab9853`, 42 of
+`inline.scm`'s procedures, the builders and tests its expansion tables name, were not in
+`compiled_compiler.js`, and every expansion the compiler made called them interpreted (R213).
+`scripts/generate_compiled_compiler.scm` now reaches them from the globals the library's other
+top-level forms name (`data-references`): 553 procedures in the image, 3 left out, none of them
+called by the compiler. A lambda written in a table's own form is still interpreted, the form being
+run through the interpreter as the library loads: 159 of them in `inline.scm`'s tables (180).
+
+## Tests
+
+- `tests/compiler/cp0_tests.scm`, 38 tests: what each rewrite makes; that it is left undone where
+  the name is not known, is defined in the body, or is given something other than a lambda of the
+  right arity and one list; what it takes; the driver's view of which names are known, and that the
+  tier compiling for DevTools rewrites nothing.
+- `tests/functional/ahead_program_tests.js`: a program built ahead calling each rewritten procedure
+  as written and through a variable, on lists empty, proper, improper and not lists, comparing the
+  answers, the lambda's effects in order and a continuation re-entered, and `any` and `every`
+  100,000 deep; and that `filter` and `cadr` are not called.
+- `tests/functional/cli_program_tests.js`: the same program under the tier, and one that defines
+  `map`, `filter` and `cadr` itself after procedures using them were compiled, every one of which
+  then sees its definitions.
+- `tests/compiler/emit_tests.scm`: a procedure over no variables made once, one over a variable each
+  time.
+
+## Measured
+
+A B B A in copies side by side, against `fab9853`:
+- Built ahead of time, twice over: `deriv` 1.46x (0.981 -> 0.672 s), `peval` 1.18x, `modular-adt`
+  1.12x, `sjscompiler` 1.09x; their geometric mean 1.21x.
+- `run_codegen.js --only 'library rewrites'`, compiled: `map` of a lambda over ten 162.1 -> 52.8 ns,
+  `filter` 134.6 -> 42.5, `any` 109.3 -> 37.2, `fold` 95.5 -> 19.1, `vector-fold` 49.1 -> 15.5,
+  `cadr`, `caddr` and `cadddr` 16.4 -> 10.1, passing a procedure over no variables 8.3 -> 4.7; the
+  `closures`, `captures`, `callbacks`, `calls` and `cxr-and-list` groups level.
+- `run_fast.js --preset task`, by class: `call` 1.161x, `fixnum` 1.104x, `vector` 1.058x, `list`
+  1.034x, `continuation` 1.026x, `bignum` 1.013x, `flonum` 1.003x, `string` 1.000x; `diviter`
+  2.01x, `deriv` 1.51x, `primes` 1.38x, `peval` 1.20x, `divrec` 1.18x, `modular-adt` 1.13x. The low
+  spots run again one at a time, 0.98-1.02x.
+- `run_tier.js --set all`: canonical 1.025x, corpus 1.025x, page 1.017x, tests 1.005x. The image's
+  fix alone, at `fab9853`: 1.035x, 1.029x, 1.031x, 1.002x; the rewriting costs about 65 ms of the
+  1.75 s the canonical programs' compiling takes.
+- `run_modern.js` under the tier, and `npm run benchmark:self-host`, level; 2,676 of 2,676 lambdas
+  agreeing.
+
+Node 12,305 passed, 0 failed; the browser 11,701 passed, 0 failed.
+
+JavaScript added: none. `npm run audit:languages -- fab9853` counts Scheme +707/-47 under `src/`.

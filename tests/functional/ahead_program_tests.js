@@ -250,6 +250,91 @@ const BESIDE = {
  * @param {Object} logger - Test logger.
  * @returns {Promise<void>}
  */
+// Calls of library procedures that the compiler rewrites as the procedures'
+// own code where the program imports them (src/compiler/cp0.scm): `map`,
+// `for-each`, SRFI 1's `filter`, `filter-map`, `any`, `every` and `fold`, and
+// SRFI 133's `vector-fold`, given a lambda written in place, and the
+// compositions of `car` and `cdr`. Each call is made as written, rewritten,
+// and through a variable, which is not, and the two compared (`same`): for
+// lists empty, proper, improper and not lists at all, the procedure's effects
+// in order (`logged`), and a continuation captured in the lambda re-entered
+// (`reentered`); `any` and `every` call the lambda last in tail position.
+// The answers, or (differs rewritten library). Exported for the CLI's tests,
+// which run it with the tier.
+export const LIBRARY_REWRITES = `(import (scheme base) (scheme write) (scheme cxr) (srfi 1) (srfi 133))
+(define (outcome thunk)
+  (guard (e ((error-object? e) (list 'error (error-object-message e) (error-object-irritants e))))
+    (thunk)))
+(define log '())
+(define (note! x) (set! log (cons x log)) x)
+(define (logged thunk) (set! log '()) (let ((r (outcome thunk))) (list r (reverse log))))
+(define k #f)
+(define (mark x) (if (eqv? x 2) (call/cc (lambda (c) (set! k c) x)) x))
+(define (reentered thunk)
+  (let ((n 0) (results '()))
+    (let ((r (thunk)))
+      (set! results (cons r results))
+      (set! n (+ n 1))
+      (if (< n 3) (k (* n 10)) (reverse results)))))
+(define (compared run a b)
+  (let ((rewritten (run a)) (library (run b)))
+    (if (equal? rewritten library) rewritten (list 'differs rewritten library))))
+(define-syntax same
+  (syntax-rules ()
+    ((_ run (proc arg ...))
+     (compared run (lambda () (proc arg ...)) (lambda () (let ((p proc)) (p arg ...)))))))
+(define lists (list '() '(1 2 3) (list 1 #f 3) '(1 2 . 3) '(1 . 2) 5 "abc"))
+(define vectors (list #() #(1 2 3) '(1 2) 5))
+(define (each items f) (let loop ((items items) (acc '())) (if (null? items) (reverse acc) (loop (cdr items) (cons (f (car items)) acc)))))
+(define (deep-every n) (every (lambda (x) (if (= n 0) 'bottom (deep-every (- n 1)))) '(1)))
+(define (deep-any n) (any (lambda (x) (if (= n 0) 'bottom (deep-any (- n 1)))) '(0 1)))
+(write (each lists (lambda (l) (same logged (map (lambda (x) (note! x) (if x (* x 10) 'no)) l)))))
+(newline)
+(write (each lists (lambda (l) (same logged (for-each (lambda (x) (note! x)) l)))))
+(newline)
+(write (each lists (lambda (l) (same logged (filter (lambda (x) (note! x) (and x (odd? x))) l)))))
+(newline)
+(write (each lists (lambda (l) (same logged (filter-map (lambda (x) (note! x) (and x (odd? x) (* x 2))) l)))))
+(newline)
+(write (each lists (lambda (l) (same logged (any (lambda (x) (note! x) (and x (> x 1) x)) l)))))
+(newline)
+(write (each lists (lambda (l) (same logged (every (lambda (x) (note! x) (and x (< x 3) x)) l)))))
+(newline)
+(write (each lists (lambda (l) (same logged (fold (lambda (x acc) (note! x) (cons x acc)) '() l)))))
+(newline)
+(write (each vectors (lambda (v) (same logged (vector-fold (lambda (acc x) (note! x) (+ acc x)) 0 v)))))
+(newline)
+(write (each lists (lambda (l) (list (same outcome (cadr l)) (same outcome (cddr l)) (same outcome (caddr l))))))
+(newline)
+(write (list (same reentered (map (lambda (x) (mark x)) '(1 2 3)))
+             (same reentered (filter-map (lambda (x) (mark x)) '(1 2 3)))
+             (same reentered (fold (lambda (x acc) (cons (mark x) acc)) '() '(1 2 3)))
+             (same reentered (any (lambda (x) (and (> (mark x) 5) x)) '(1 2 3)))
+             (same reentered (every (lambda (x) (< (mark x) 5)) '(1 2 3)))))
+(newline)
+(write (list (map (lambda (t) (t)) (map (lambda (x) (lambda () x)) '(1 2 3)))
+             (deep-every 100000) (deep-any 100000)))
+(newline)
+(define (odds l) (filter (lambda (x) (odd? x)) l))
+(define (second l) (cadr l))
+(write (list (odds '(1 2 3)) (second '(1 2 3))))`;
+
+// What it prints.
+export const LIBRARY_REWRITES_OUTPUT = [
+  "((() ()) ((10 20 30) (1 2 3)) ((10 no 30) (1 #f 3)) ((error \"cdr: expected pair at argument 1, got number\" (3)) (1 2)) ((error \"cdr: expected pair at argument 1, got number\" (2)) (1)) ((error \"map: expected list\" (5)) ()) ((error \"map: expected list\" (\"abc\")) ()))",
+  "((undefined ()) (undefined (1 2 3)) (undefined (1 #f 3)) ((error \"car: expected pair at argument 1, got number\" (3)) (1 2)) ((error \"car: expected pair at argument 1, got number\" (2)) (1)) ((error \"for-each: expected list\" (5)) ()) ((error \"for-each: expected list\" (\"abc\")) ()))",
+  "((() ()) ((1 3) (1 2 3)) ((1 3) (1 #f 3)) ((1) (1 2)) ((1) (1)) (() ()) (() ()))",
+  "((() ()) ((2 6) (1 2 3)) ((2 6) (1 #f 3)) ((2) (1 2)) ((2) (1)) (() ()) (() ()))",
+  "((#f ()) (2 (1 2)) (3 (1 #f 3)) (2 (1 2)) (#f (1)) (#f ()) (#f ()))",
+  "((#t ()) (#f (1 2 3)) (#f (1 #f)) (2 (1 2)) (1 (1)) (#t ()) (#t ()))",
+  "((() ()) ((3 2 1) (1 2 3)) ((3 #f 1) (1 #f 3)) ((2 1) (1 2)) ((1) (1)) (() ()) (() ()))",
+  "((0 ()) (6 (1 2 3)) ((error \"vector-fold: expected a vector\" ((1 2))) ()) ((error \"vector-fold: expected a vector\" (5)) ()))",
+  "(((error \"cdr: expected pair at argument 1, got null\" (())) (error \"cdr: expected pair at argument 1, got null\" (())) (error \"cdr: expected pair at argument 1, got null\" (()))) (2 (3) 3) (#f (3) 3) (2 3 (error \"car: expected pair at argument 1, got number\" (3))) ((error \"car: expected pair at argument 1, got number\" (2)) (error \"cdr: expected pair at argument 1, got number\" (2)) (error \"cdr: expected pair at argument 1, got number\" (2))) ((error \"cdr: expected pair at argument 1, got number\" (5)) (error \"cdr: expected pair at argument 1, got number\" (5)) (error \"cdr: expected pair at argument 1, got number\" (5))) ((error \"cdr: expected pair at argument 1, got string\" (\"abc\")) (error \"cdr: expected pair at argument 1, got string\" (\"abc\")) (error \"cdr: expected pair at argument 1, got string\" (\"abc\"))))",
+  "(((1 2 3) (1 10 3) (1 20 3)) ((1 2 3) (1 10 3) (1 20 3)) ((3 2 1) (3 10 1) (3 20 1)) (#f 2 2) (#t #f #f))",
+  "((1 2 3) bottom bottom)",
+  "((1 3) 2)"
+].join("\n");
+
 export async function runAheadProgramTests(logger) {
   logger.title('Programs compiled ahead of time, run with no interpreter');
   if (typeof process === 'undefined') {
@@ -309,6 +394,25 @@ export async function runAheadProgramTests(logger) {
     assert(logger, 'a primitive the program defines itself, after code using the import ran',
       redefines.file === null ? redefines.refusals : run(redefines.file),
       ['((1 1 1) (1 1 1))\n(mine mine (mine mine mine) (mine mine mine) mine)', '', 0]);
+
+    // The calls are rewritten: the procedure calling `filter` names neither
+    // it nor its lambda's procedure, and the one calling `cadr` names `cdr`
+    // and not `cadr`; and each answers what the library procedure does.
+    const rewrites = build(dir, 'rewrites', LIBRARY_REWRITES);
+    assert(logger, 'calls of library procedures rewritten as their code answer what the procedures do',
+      rewrites.file === null ? rewrites.refusals : run(rewrites.file), [LIBRARY_REWRITES_OUTPUT, '', 0]);
+    if (rewrites.file !== null) {
+      const text = fs.readFileSync(rewrites.file, 'utf8');
+      const procedure = (name) => {
+        const start = text.indexOf(`{procedure: "${name}"`);
+        const end = text.indexOf('{procedure:', start + 1);
+        return text.slice(start, end < 0 ? undefined : end);
+      };
+      assert(logger, 'and are rewritten: filter as its loop, cadr as the car of the cdr',
+        [procedure('odds').includes('"filter"'), procedure('odds').includes('"reverse"'),
+          procedure('second').includes('"cadr"'), procedure('second').includes('"cdr"')],
+        [false, true, false, true]);
+    }
 
     const continuations = build(dir, 'continuations', CONTINUATIONS);
     assert(logger, 'escapes, re-entries, and recursions deep enough that the driver moves frames to the heap',

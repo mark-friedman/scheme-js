@@ -29,9 +29,9 @@ as related work, never as an influence.
 | `rejected` | 9 |
 | `consulted` | 40 |
 | `compared` | 8 |
-| `recalled` | 8 |
+| `recalled` | 9 |
 | `related-new` | 46 |
-| **total** | **130** |
+| **total** | **131** |
 
 ## Corrections to how the project cites its sources
 
@@ -143,6 +143,9 @@ annotated.
     top-level factories that still make closures, i.e. flat closures. Johnsson 1985 is right for the
     name, but Cardelli 1984 (`cardelli1984compiling`) and Dybvig 1987 §4.4 describe what is built.
 14. **Smaller items:**
+    - **Waddell and Dybvig 1997 is SAS, not ICFP** (`waddell1997fast`). `docs/new_compiler_optimizer_plan.md`
+      cited it as ICFP 1997 (corrected 2026-12-06). It is in *Static Analysis* (SAS '97), LNCS 1302,
+      pp. 35–52; an expanded version is Indiana University Computer Science Technical Report 484.
     - **`<fix>`.** Guile's manual doesn't cite Waddell, Sarkar and Dybvig for `<fix>`. Its `fix-letrec`
       pass cites them and Ghuloum and Dybvig's "Fixing Letrec (Reloaded)" (`ghuloum2009fixing`).
     - **Benchmark lineage.** Upstream says "based on the Gabriel and Gambit benchmarks".
@@ -211,6 +214,7 @@ by its own documentation, if at all.
 | key | reference | tag | used for | link |
 |---|---|---|---|---|
 | `waddell2005fixing` | Oscar Waddell, Dipanwita Sarkar and R. Kent Dybvig. *Fixing Letrec: A Faithful Yet Efficient Implementation of Scheme's Recursive Binding Construct*. Higher-Order and Symbolic Computation. 2005. | `adopted` | `letrec` as a core form; `src/core/scheme/macros.scm:80`, `expander.scm:936`; findings around line 1192 | [doi:10.1007/s10990-005-4878-3](https://doi.org/10.1007/s10990-005-4878-3) |
+| `waddell1997fast` | Oscar Waddell and R. Kent Dybvig. *Fast and Effective Procedure Inlining*. Static Analysis, 4th International Symposium (SAS '97), LNCS 1302, pp. 35–52. 1997. | `recalled` | the name of `src/compiler/cp0.scm`, after Chez Scheme's pass (P5.1, 2026-12-06), which rewrites library procedures only | [doi:10.1007/BFb0032732](https://doi.org/10.1007/BFb0032732) |
 | `ghuloum2009fixing` | Abdulaziz Ghuloum and R. Kent Dybvig. *Fixing Letrec (reloaded)*. Proceedings of the 2009 Workshop on Scheme and Functional Programming. 2009. | `related-new` | cited by Guile's `fix-letrec` pass | [link](https://legacy.cs.indiana.edu/~dyb/pubs/letrec-reloaded-abstract.html) |
 | `guile-tree-il-fix` | . *GNU Guile Reference Manual: Tree-IL (the texttt<fix> node)*. | `recalled` | "Guile's `<fix>` node", 2026-09-19 | [link](https://www.gnu.org/software/guile/manual/html_node/Tree_002dIL.html) |
 | `adams2008efficient` | Michael D. Adams and R. Kent Dybvig. *Efficient Nondestructive Equality Checking for Trees and Graphs*. Proceedings of the 13th ACM SIGPLAN International Conference on Functional Programming (ICFP '08). 2008. | `adopted` | `equal?`, `src/core/scheme/equality.scm:6`; the printer; task 117 | [doi:10.1145/1411204.1411230](https://doi.org/10.1145/1411204.1411230) |

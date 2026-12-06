@@ -827,6 +827,61 @@ core)` defines by that name (`library-procedure?` in `driver.scm`). In a program
 list of three went 44.3 ns -> 6.0, and `member` of the second of two lists 119 -> 6.8; typed at the
 REPL it is still the call.
 
+## Library procedures written where they are called
+
+A call of `cadr` is a call of a Scheme procedure that makes two calls of primitives, and a call of
+`map` with a lambda written in place makes a procedure of the lambda and calls it through a variable
+for each element. Neither is something the emitter can see past: a library procedure is a global,
+and the code behind it is the library's. Before a procedure is lowered, `src/compiler/cp0.scm`
+rewrites such calls as the library procedure's own code, written where the call is:
+
+- `cadr` and the other 27 compositions of `car` and `cdr` (`src/core/scheme/cxr.scm`) become the
+  composition, whose `car`s and `cdr`s the emitter writes inline.
+- `map` and `for-each` of one list, SRFI 1's `filter`, `filter-map`, `any`, `every` and `fold` of one
+  list, and SRFI 133's `vector-fold` of one vector, each given a lambda written in place, become
+  the library procedure's loop, with the lambda applied where the loop calls its procedure. The
+  lowering makes that application a `let`, so no procedure is made of the lambda and none is called
+  for each element; the loop is a `letrec` of one lambda whose body is a single call of it, which
+  the lowering places inline (*Loops*).
+
+A rewrite is faithful to the library's code, not to the standard's description: the same tests of
+the same values in the same order, `car` and `cdr` taken where it takes them, the lambda applied
+where it applies its procedure, and for an argument it refuses, the same error, raised by the
+library procedure itself, called with `car` standing for the lambda, since what is refused is the
+list, not the procedure. `map` builds its result in reverse and reverses it at the end, as
+`list.scm` does, so a continuation captured in the lambda and re-entered sees the same lists either
+way. `any` and `every` apply the procedure at two places, the second in tail position, so the
+lambda is bound once, by a `let`, and called at both, rather than its body written twice.
+
+The rewrite is correct only while the name denotes the library's procedure, and it is taken in
+the same cases as an imported primitive (*Inlined primitives*): where the environment is a
+program's or a library's, closed, the name imported there (`usable-reference?` in `driver.scm`),
+and generated ahead or with a way back to the interpreter should a later definition change it.
+Every global a rewrite relies on is taken for good -- the procedure, and each primitive its loop
+calls -- and a program that defines one of them afterwards sends the code back, as it does for a
+fixed primitive. The driver tries the rewritten form first; if that unit has no way back where it
+needs one, it compiles the form as written. A procedure that compiled code made from a rewritten
+form, and that becomes an interpreted closure again, is made from the form the program wrote
+(`rewritten-lambdas` in `ir.scm`), whose calls go through the globals as they now are. The tier
+compiling for DevTools rewrites nothing, so a program being debugged steps through the calls it
+wrote.
+
+In `run_codegen.js --only 'library rewrites'`, compiled, without the rewrites and with them: `map`
+of a lambda over ten elements 162.1 ns -> 52.8, `filter` 134.6 -> 42.5, `any` 109.3 -> 37.2, `fold`
+95.5 -> 19.1, `vector-fold` 49.1 -> 15.5, `cadr`, `caddr` and `cadddr` 16.4 -> 10.1. Built ahead of
+time, `deriv` 1.46 times faster, `peval` 1.18, `modular-adt` 1.12, `sjscompiler` 1.09.
+
+The name is Chez Scheme's, for the pass that simplifies a program before its compiler's others
+(Waddell and Dybvig, "Fast and Effective Procedure Inlining", 1997); this one inlines only these
+library procedures, and nothing a program defines.
+
+**A procedure over no variables is made once.** A nested procedure is made by calling its factory
+with its free variables (*Lambda lifting*); one with none makes the same procedure every time, so
+the first is kept on the factory, `($mk$fn0.$one ??= $mk$fn0())`, and given each time after. R7RS
+leaves whether two such procedures are `eqv?` unspecified (6.1), and this is where the two tiers
+differ: the interpreter makes a new closure each time. Passing a procedure over no variables went
+8.3 ns -> 4.7.
+
 ## Deep recursion
 
 The interpreter keeps its frames on the heap and recurses as deep as memory allows. Compiled
@@ -1225,11 +1280,16 @@ A compiler written in the language it compiles has to start somewhere. It starts
 | that compiles the compiler's library | `src/packaging/compiled_compiler.js` |
 
 The compiler's Scheme is a library, `(scheme-js compiler)`: `src/compiler/compiler.sld` imports
-`(scheme base)`, `(scheme char)`, `(scheme cxr)`, SRFI 1, SRFI 151, SRFI 152, `(scheme-js interop)` and the
-host library, includes `ir.scm`, the emitter's files, `driver.scm`, `safety.scm` and `tier.scm` in
+`(scheme base)`, `(scheme char)`, `(scheme cxr)`, SRFI 1, SRFI 26, SRFI 133's `vector-fold`, SRFI 151,
+SRFI 152, `(scheme-js interop)` and the host library, includes `ir.scm`, `cp0.scm`, the emitter's
+files, `driver.scm`, `safety.scm` and `tier.scm` in
 dependency order, and exports the entry points JavaScript calls, which `lowering.js` hands out. So the list of
 files that make up the compiler, and their order, is said once, in Scheme, and SRFI 1's private
-helpers stay private to SRFI 1. Its table keeps only what its exports can reach.
+helpers stay private to SRFI 1. Its table keeps only what its exports can reach, and what the data
+it builds as it loads names: a procedure named only in a table, as `inline.scm`'s expansion builders
+are, is reached through the table's form (`data-references` in
+`scripts/generate_compiled_compiler.scm`). A lambda written in such a form is not compiled: the form
+is run through the interpreter as the library loads, so the closure it makes is interpreted.
 
 Every table has one shape, a map from library name to the procedures that library defines, and is
 installed into the library's own environment as the library loads (`installLibraryTable`). A

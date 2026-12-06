@@ -1211,6 +1211,51 @@ const GROUPS = [
       ['memv of the second of two symbols', '(lit-memv key-nil)'],
       ['member of the second of two lists', '(lit-member key-b2)']
     ]
+  },
+  {
+    // Calls of library procedures given a lambda written in place, rewritten
+    // as the procedures' loops (src/compiler/cp0.scm), each beside the same
+    // call through a variable, which is not; the compositions of car and cdr;
+    // and a procedure over no variables, made once, beside one over a
+    // variable, made each time.
+    name: 'library rewrites',
+    about: 'map, filter, any, fold, vector-fold of a lambda, cadr, and a procedure over nothing, in a program',
+    imports: '(import (scheme base) (scheme cxr) (srfi 1) (srfi 133))',
+    definitions: `
+      (define (one x) 1)
+      (define (map-in-place l) (car (map (lambda (x) (+ x 1)) l)))
+      (define (map-through l) (let ((m map)) (car (m (lambda (x) (+ x 1)) l))))
+      (define (filter-in-place l) (car (filter (lambda (x) (odd? x)) l)))
+      (define (filter-through l) (let ((f filter)) (car (f (lambda (x) (odd? x)) l))))
+      (define (any-in-place l) (any (lambda (x) (and (> x 9) x)) l))
+      (define (any-through l) (let ((f any)) (f (lambda (x) (and (> x 9) x)) l)))
+      (define (fold-in-place l) (fold (lambda (x acc) (+ x acc)) 0 l))
+      (define (fold-through l) (let ((f fold)) (f (lambda (x acc) (+ x acc)) 0 l)))
+      (define (vector-fold-in-place v) (vector-fold (lambda (acc x) (+ x acc)) 0 v))
+      (define (vector-fold-through v) (let ((f vector-fold)) (f (lambda (acc x) (+ x acc)) 0 v)))
+      (define (cxr-calls p) (+ (cadr p) (caddr p) (cadddr p)))
+      (define (compare-with f a b) (if (f a b) 1 0))
+      (define (over-nothing a b) (compare-with (lambda (x y) (< x y)) a b))
+      (define (over-a-variable a b) (compare-with (lambda (x y) (< x b)) a b))
+      (define key-a '(1 2 3 4 5 6 7 8 9 10))
+      (define key-v #(1 2 3 4 5 6 7 8 9 10))
+      (define ex-1 1)
+      (define ex-2 2)`,
+    workloads: [
+      ['map of a lambda, ten elements', '(map-in-place key-a)'],
+      ['map of it through a variable, for comparison', '(map-through key-a)'],
+      ['filter of a lambda, ten elements', '(filter-in-place key-a)'],
+      ['filter of it through a variable, for comparison', '(filter-through key-a)'],
+      ['any of a lambda, to the tenth', '(any-in-place key-a)'],
+      ['any of it through a variable, for comparison', '(any-through key-a)'],
+      ['fold of a lambda, ten elements', '(fold-in-place key-a)'],
+      ['fold of it through a variable, for comparison', '(fold-through key-a)'],
+      ['vector-fold of a lambda, ten elements', '(vector-fold-in-place key-v)'],
+      ['vector-fold of it through a variable, for comparison', '(vector-fold-through key-v)'],
+      ['cadr, caddr and cadddr', '(cxr-calls key-a)'],
+      ['passing a procedure over no variables', '(over-nothing ex-1 ex-2)'],
+      ['passing one over a variable, for comparison', '(over-a-variable ex-1 ex-2)']
+    ]
   }
 ];
 

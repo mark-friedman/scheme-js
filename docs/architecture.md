@@ -378,6 +378,7 @@ compile the page's own code as it runs (`src/compiler/tier.scm`, attached by `sr
 │   └── compiler/              # Scheme -> JavaScript compiler tier (Stage 2b)
 │      ├── index.js           # EXPORT: tryCompileDefinition(), tryCompileExpression(), compileProgram(); hands each to driver.scm
 │      ├── compiler.sld       # (scheme-js compiler): its imports, files and entry points
+│      ├── cp0.scm            # Calls of library procedures rewritten as their code, where the globals are known: cxr, map, filter, fold and others given a lambda
 │      ├── ir.scm             # Analyzed AST -> IR, in Scheme
 │      ├── emit.scm           # IR -> JavaScript, in Scheme: both forms of a procedure, the resumable one made when first needed where the tier compiles
 │      ├── lift.scm           # Which nested procedures are emitted once, at top level

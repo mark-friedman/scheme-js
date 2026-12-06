@@ -1268,6 +1268,24 @@
 (define (lambda-core lam) (weak-table-ref lambda-cores lam))
 
 ;; /**
+;;  * The lambda each lambda's core form that cp0.scm rewrote was made from
+;;  * (`made-from` there). A procedure compiled from a rewritten form that is
+;;  * made an interpreted closure again is made one of the form the program
+;;  * wrote (`lambda-cores`), which calls the library procedures the rewrite
+;;  * took the program's globals for, since it is made so only once one of
+;;  * them may have changed.
+;;  */
+(define rewritten-lambdas (make-weak-table))
+
+;; /**
+;;  * The lambda's core form a program wrote that a lambda's core form was
+;;  * made from: the form itself, unless cp0.scm rewrote it.
+;;  * @param {list} node - A lambda's core form.
+;;  * @returns {list}
+;;  */
+(define (original-core node) (or (weak-table-ref rewritten-lambdas node) node))
+
+;; /**
 ;;  * The local a `const` node stands for, read where it was bound to the
 ;;  * constant, or #f.
 ;;  * @param {list} node - A `const` IR node.
@@ -1320,7 +1338,7 @@
     (if (and span (not (eq? (car ir) 'call)) (not (node-span ir)))
         (weak-table-set! node-spans ir span))
     (if (and (eq? (car ir) 'lambda) (eq? (ast-tag node) 'lambda))
-        (weak-table-set! lambda-cores ir node))
+        (weak-table-set! lambda-cores ir (original-core node)))
     ir))
 
 ;; /**
@@ -6556,6 +6574,15 @@
 
 ;; /**
 ;;  * Creates a nested procedure by calling its factory with its free variables.
+;;  *
+;;  * One with none is made once, the first time it is needed, and the same
+;;  * procedure given each time after: every procedure its factory makes
+;;  * would do the same, so making another each time the code runs -- a
+;;  * lambda written in a loop, or in a procedure called often -- only costs
+;;  * the allocation, which R7RS leaves an implementation free to skip, since
+;;  * whether two such procedures are `eqv?` is unspecified (6.1). It is kept
+;;  * on the factory, which the unit's resumable forms share, made with it or
+;;  * later (`late-twin-code`).
 ;;  * @param {form} form - The emission.
 ;;  * @param {list} lam - A lambda IR node.
 ;;  * @returns {list} The expression holding the procedure.
@@ -6566,7 +6593,9 @@
          (args (map (lambda (v) (js-local form v)) (plan-free-of (plan-of form) lam)))
          (result (temp! form)))
     (emit! form (list 'assign (js result)
-                      (js factory "(" (join-exprs (map js args) ", ") ")")))
+                      (if (null? args)
+                          (js "(" factory ".$one ??= " factory "())")
+                          (js factory "(" (join-exprs (map js args) ", ") ")"))))
     (js result)))
 
 ;; /**
@@ -10800,6 +10829,7 @@
   (set! node-spans (make-weak-table))
   (set! lambda-cores (make-weak-table))
   (set! constant-origins (make-weak-table))
+  (set! rewritten-lambdas (make-weak-table))
   (set! arranged-forms (make-weak-table))
   (set! statement-spans (make-weak-table))
   (set! statement-scopes (make-weak-table))

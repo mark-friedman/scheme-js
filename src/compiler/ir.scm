@@ -776,6 +776,24 @@
 (define (lambda-core lam) (weak-table-ref lambda-cores lam))
 
 ;; /**
+;;  * The lambda each lambda's core form that cp0.scm rewrote was made from
+;;  * (`made-from` there). A procedure compiled from a rewritten form that is
+;;  * made an interpreted closure again is made one of the form the program
+;;  * wrote (`lambda-cores`), which calls the library procedures the rewrite
+;;  * took the program's globals for, since it is made so only once one of
+;;  * them may have changed.
+;;  */
+(define rewritten-lambdas (make-weak-table))
+
+;; /**
+;;  * The lambda's core form a program wrote that a lambda's core form was
+;;  * made from: the form itself, unless cp0.scm rewrote it.
+;;  * @param {list} node - A lambda's core form.
+;;  * @returns {list}
+;;  */
+(define (original-core node) (or (weak-table-ref rewritten-lambdas node) node))
+
+;; /**
 ;;  * The local a `const` node stands for, read where it was bound to the
 ;;  * constant, or #f.
 ;;  * @param {list} node - A `const` IR node.
@@ -828,7 +846,7 @@
     (if (and span (not (eq? (car ir) 'call)) (not (node-span ir)))
         (weak-table-set! node-spans ir span))
     (if (and (eq? (car ir) 'lambda) (eq? (ast-tag node) 'lambda))
-        (weak-table-set! lambda-cores ir node))
+        (weak-table-set! lambda-cores ir (original-core node)))
     ir))
 
 ;; /**

@@ -10,6 +10,7 @@ import os from 'os';
 import path from 'path';
 import { assert } from '../harness/helpers.js';
 import { runCli } from '../harness/cli_process.js';
+import { LIBRARY_REWRITES, LIBRARY_REWRITES_OUTPUT } from './ahead_program_tests.js';
 
 /**
  * Runs the tests of what a CLI program sees.
@@ -85,6 +86,35 @@ export async function runCliProgramTests(logger) {
 (write (list (first '(1 2)) (g '(1 2)) (use first) (use g) ((make) '(1 2))))`)]);
     assert(logger, 'every procedure, compiled before or after, sees the program\'s own definition',
       [redefines.status, redefines.stdout], [0, '((1 1 1) (1 1 1))(mine mine (mine mine mine) (mine mine mine) mine)']);
+
+    // The tier compiles a closed program's calls of library procedures as the
+    // procedures' own code (src/compiler/cp0.scm), taking the names for the
+    // library's: answering what the procedures do, and, should the program
+    // define one of the names itself after that code was compiled, falling
+    // back to interpreted closures of the code as the program wrote it.
+    logger.title('CLI - calls of library procedures rewritten as their code');
+    const [rewrites, rewritesRedefined] = await Promise.all([
+      runCli([program('rewrites.scm', LIBRARY_REWRITES)]),
+      runCli([program('rewrites-redefined.scm', `(import (scheme base) (scheme write) (srfi 1))
+(define (doubled l) (map (lambda (x) (* 2 x)) l))
+(define (odds l) (filter (lambda (x) (odd? x)) l))
+(define (second l) (cadr l))
+(define (make) (lambda (l) (map (lambda (x) (+ x 1)) l)))
+(define g (make))
+(define (use f) (let loop ((i 0) (acc '())) (if (< i 3) (loop (+ i 1) (cons (f '(1 2)) acc)) acc)))
+(write (list (use doubled) (use odds) (use second) (use g)))
+(define (map f l) 'mine)
+(define (filter f l) 'mine)
+(define (cadr l) 'own)
+(write (list (doubled '(1 2)) (odds '(1 2)) (second '(1 2)) (g '(1 2))
+             (use doubled) (use odds) (use second) (use g) ((make) '(1 2))))`)])
+    ]);
+    assert(logger, 'each answers what the library procedure does',
+      [rewrites.status, rewrites.stdout], [0, LIBRARY_REWRITES_OUTPUT]);
+    assert(logger, 'and every procedure, compiled before or after, sees the program\'s own definitions',
+      [rewritesRedefined.status, rewritesRedefined.stdout],
+      [0, '(((2 4) (2 4) (2 4)) ((1) (1) (1)) (2 2 2) ((2 3) (2 3) (2 3)))'
+        + '(mine mine own mine (mine mine mine) (mine mine mine) (own own own) (mine mine mine) mine)']);
 
     // The CLI looks for libraries in the directory it runs in first; a file
     // there named like one a library of the system's includes is not

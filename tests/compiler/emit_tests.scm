@@ -1358,7 +1358,15 @@
         (has? (unit-of nested) "const $proc$js = R.markProcedure($proc, \"f\", E);"))
   (test "a call with no raw entry calls directly whatever is marked as taking Scheme values" '(#t #f)
         (let ((text (unit-of '(define (f h) (list (h 1))))))
-          (list (has? text "[$PRIM] ? ") (has? text "[$PRIM] === true")))))
+          (list (has? text "[$PRIM] ? ") (has? text "[$PRIM] === true"))))
+  ;; A procedure of no free variables is made once, kept on its factory, which
+  ;; a resumable form made later shares; one of free variables, each time.
+  (test "a procedure over no variables is made once, and kept on its factory" '(#t #f)
+        (let ((text (unit-of '(define (f l) (g (lambda (a b) (< a b)) l)))))
+          (list (has? text "($mk$fn0.$one ??= $mk$fn0())") (has? text "= $mk$fn0();"))))
+  (test "one over a variable is made each time, of it" '(#f #t)
+        (let ((text (unit-of '(define (f k l) (g (lambda (a) (< a k)) l)))))
+          (list (has? text "$one") (has? text "$mk$fn0(k)")))))
 
 (test-group "inline - P2.1 numeric, pair, bytevector, and string expansions"
   (define (parts name args)

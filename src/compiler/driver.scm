@@ -292,28 +292,28 @@
 ;;  * (`literal-comparison-expansions` in inline.scm). Each is `(scheme
 ;;  * base)`'s, which the compiler imports as every library and program does,
 ;;  * so the compiler's own binding is the procedure itself.
-;;  * @type {list}
+;;  * @type {list} Known procedures (cp0.scm).
 ;;  */
 (define expandable-library-procedures
-  (list (cons 'equal? equal?) (cons 'memv memv) (cons 'memq memq) (cons 'member member)))
+  (map (lambda (entry) (make-known-procedure (car entry) "scheme.core" (cdr entry)))
+       (list (cons 'equal? equal?) (cons 'memv memv) (cons 'memq memq) (cons 'member member))))
 
 ;; /**
-;;  * Whether a value is the library procedure of a name: the compiler's own
-;;  * import of it, which code the tier compiles holds too; or, where the
-;;  * libraries are interpreted -- a build generating the libraries' tables, or
-;;  * building a program ahead of time -- the closure `(scheme core)` defines
-;;  * by that name, which is another instance of the same procedure.
+;;  * Whether a value is a known library procedure: the compiler's own import
+;;  * of it, which code the tier compiles holds too; or, where the libraries
+;;  * are interpreted -- a build generating the libraries' tables, or building
+;;  * a program ahead of time -- the closure its library defines by that name,
+;;  * which is another instance of the same procedure.
 ;;  * @param {*} value - What the global holds.
-;;  * @param {pair} known - The name and the compiler's own procedure, an entry
-;;  *   of `expandable-library-procedures`.
+;;  * @param {known-procedure} known - The procedure (cp0.scm).
 ;;  * @returns {boolean}
 ;;  */
 (define (library-procedure? value known)
-  (or (eq? value (cdr known))
+  (or (eq? value (known-procedure-procedure known))
       (and (interpreted-closure? value)
            (let ((env (closure-environment value)))
-             (and (string=? (library-key-of env) "scheme.core")
-                  (eq? (environment-value env (car known)) value))))))
+             (and (string=? (library-key-of env) (known-procedure-key known))
+                  (eq? (environment-value env (known-procedure-name known)) value))))))
 
 ;; /**
 ;;  * The globals among a procedure's that hold, where it will run, the library
@@ -331,7 +331,9 @@
 (define (library-procedure-globals globals library-globals env)
   (filter (lambda (g)
             (let* ((library (assq g library-globals))
-                   (known (assq (if library (cadr library) g) expandable-library-procedures)))
+                   (name (if library (cadr library) g))
+                   (known (find (lambda (known) (eq? (known-procedure-name known) name))
+                                expandable-library-procedures)))
               (and known (library-procedure? (global-value g library-globals env) known))))
           globals))
 
@@ -398,6 +400,66 @@
                 (%environment-assume-fixed! (if library (cddr library) env)
                                             (list (if library (cadr library) g)))))
             fixed))
+
+;; /**
+;;  * Where a reference to a global is held, and by what name: a `var` in the
+;;  * environment the procedure runs in, a `library-var` in its library's.
+;;  * @param {list} ref - A `var` or `library-var` core form.
+;;  * @param {object} env - The environment the procedure runs in.
+;;  * @returns {pair} (environment . name).
+;;  */
+(define (reference-binding ref env)
+  (cons (if (eq? (ast-tag ref) 'library-var) (ast-2 ref) env) (ast-1 ref)))
+
+;; /**
+;;  * Whether a global a rewrite of cp0.scm names holds, for good, what the
+;;  * rewrite takes it for: held where `fixed-primitives` takes an import for
+;;  * good -- a closed environment that imports it, whose code has not fallen
+;;  * back -- and holding the primitive of its name, or the known library
+;;  * procedure (`library-procedure?`).
+;;  * @param {list} ref - A `var` or `library-var` core form.
+;;  * @param {known-procedure|symbol} kind - The procedure, or `primitive`.
+;;  * @param {object} env - The environment the procedure runs in.
+;;  * @returns {boolean}
+;;  */
+(define (usable-reference? ref kind env)
+  (let* ((binding (reference-binding ref env))
+         (holder (car binding))
+         (name (cdr binding)))
+    (and holder
+         (%environment-strict? holder)
+         (%environment-imported? holder name)
+         (or (generating-ahead?) (not (%fallen-back? holder)))
+         (if (eq? kind 'primitive)
+             (bound-to-primitive? holder (symbol->string name))
+             (library-procedure? (environment-value holder (symbol->string name)) kind)))))
+
+;; /**
+;;  * A procedure's core form with the calls cp0.scm rewrites rewritten where
+;;  * the globals they name are known for good (`usable-reference?`), and the
+;;  * globals taken so, each as (environment . name), which its code is to
+;;  * fall back on should one change, as on an import `fixed-primitives`
+;;  * takes. Not while the tier compiles for DevTools, whose ways back are the
+;;  * debugger's, and which steps through the code the program wrote.
+;;  * @param {list} node - A lambda's core form.
+;;  * @param {object|boolean} env - The environment it will run in, or #f.
+;;  * @param {boolean|symbol} for-devtools? - As for `emit-lowered`.
+;;  * @returns {values} The core form, and the globals.
+;;  */
+(define (simplified-core node env for-devtools?)
+  (if (and env (not for-devtools?))
+      (let-values (((form taken) (simplify-core node (cut usable-reference? <> <> env))))
+        (values form (delete-duplicates (map (cut reference-binding <> env) taken))))
+      (values node '())))
+
+;; /**
+;;  * Notes the globals a procedure's code was compiled taking for what a
+;;  * rewrite of cp0.scm took them for (`simplified-core`), so that should one
+;;  * change, the code falls back, as `assume-fixed!` does for an import.
+;;  * @param {list} taken - (environment . name) for each.
+;;  */
+(define (assume-taken! taken)
+  (for-each (lambda (binding) (%environment-assume-fixed! (car binding) (list (cdr binding)))) taken))
 
 ;; /**
 ;;  * What a global of a procedure holds where it will run -- for a library's
@@ -487,9 +549,14 @@
 ;;  *   only for code made a procedure beside the program, by
 ;;  *   `compile-lambda`, never for code compiled for DevTools; code a build
 ;;  *   writes down keeps them.
-;;  * @returns {generated|declined} The code, or why it is too large to keep.
+;;  * @param {list} taken - The globals a rewrite of cp0.scm took for good, as
+;;  *   (environment . name) (`simplified-core`).
+;;  * @returns {generated|declined|boolean} The code, or why it is too large to
+;;  *   keep; or #f if a rewrite took globals for good that the code cannot
+;;  *   fall back from, when the procedure is to be lowered again as the
+;;  *   program wrote it.
 ;;  */
-(define (emit-lowered lowered name closure env span for-devtools? late?)
+(define (emit-lowered lowered name closure env span for-devtools? late? taken)
   ;; A lambda rebuilt from a closure (`closure-lambda`), or made for a
   ;; top-level expression (`expression-thunk`), has no span of its own: the
   ;; procedure's is its, which the scopes of its source map are placed by
@@ -503,23 +570,25 @@
          (fixed (fixed-primitives (append primitives procedures) library-globals env for-devtools?))
          ;; A library procedure is expanded only where it is taken for good.
          (guarded (append primitives (filter (lambda (g) (memq g fixed)) procedures)))
-         (falls-back? (and (pair? fixed) (not (generating-ahead?))))
+         (falls-back? (and (or (pair? fixed) (pair? taken)) (not (generating-ahead?))))
          (generate (lambda (guarded fixed ways-back)
                      (generate-unit (lowered-ir lowered) globals library-globals name guarded
                                     ways-back (eq? for-devtools? #t)
                                     (record-globals globals library-globals env) fixed late?)))
          ;; A procedure left with no way back to fall back by could not stop
          ;; taking an import for its primitive: the unit keeps its tests, and
-         ;; expands no library procedure.
+         ;; expands no library procedure; and its rewrites must be undone.
          (unit (let ((first (generate guarded fixed (if falls-back? 'fallback for-devtools?))))
-                 (if (and falls-back? (list-ref first 4))
-                     (generate primitives '() for-devtools?)
-                     (begin
-                       (if falls-back? (assume-fixed! fixed library-globals env))
-                       first))))
-         (source (car unit)))
-    (cond ((source-too-large source) => (lambda (reason) (make-declined name reason #f)))
-          (else (make-generated name closure env span source (cadr unit) globals (caddr unit)
+                 (cond ((not (and falls-back? (list-ref first 4)))
+                        (when falls-back?
+                          (assume-fixed! fixed library-globals env)
+                          (assume-taken! taken))
+                        first)
+                       ((pair? taken) #f)
+                       (else (generate primitives '() for-devtools?))))))
+    (cond ((not unit) #f)
+          ((source-too-large (car unit)) => (lambda (reason) (make-declined name reason #f)))
+          (else (make-generated name closure env span (car unit) (cadr unit) globals (caddr unit)
                                 library-globals (cadddr unit))))))
 
 ;; ---------------------------------------------------------------------------
@@ -598,8 +667,10 @@
     failures))
 
 ;; /**
-;;  * Lowers a lambda, as the tagged list `ir.scm` reads, and generates its
-;;  * JavaScript, raising if the compiler fails.
+;;  * Lowers a lambda, as the tagged list `ir.scm` reads, with its calls of
+;;  * library procedures cp0.scm rewrites rewritten where their globals are
+;;  * known (`simplified-core`), and generates its JavaScript, raising if the
+;;  * compiler fails.
 ;;  * @param {list} node - The lambda.
 ;;  * @param {string} name - The name to compile it under.
 ;;  * @param {procedure|boolean} closure - The closure it comes from, or #f.
@@ -613,14 +684,22 @@
 ;;  * @returns {generated|declined}
 ;;  */
 (define (lower-and-emit node name closure env span decline-captures? for-devtools? late? . ordinary)
-  (let* ((lowered (lower-lambda node))
-         (reason (or (apply lowering-decline lowered decline-captures? ordinary)
-                     (debugger-stop-decline
-                      (lowered-globals lowered)
-                      (lambda (g) (global-value g (lowered-library-globals lowered) env))))))
-    (if reason
-        (make-declined name reason #f)
-        (emit-lowered lowered name closure env span for-devtools? late?))))
+  (define (attempt node taken)
+    (let* ((lowered (lower-lambda node))
+           (reason (or (apply lowering-decline lowered decline-captures? ordinary)
+                       (debugger-stop-decline
+                        (lowered-globals lowered)
+                        (lambda (g) (global-value g (lowered-library-globals lowered) env))))))
+      (if reason
+          (make-declined name reason #f)
+          (emit-lowered lowered name closure env span for-devtools? late? taken))))
+  ;; Rewritten (`simplified-core`), or, should the rewritten form be
+  ;; declined or need a way back it cannot have, as the program wrote it.
+  (let-values (((simplified taken) (simplified-core node env for-devtools?)))
+    (let ((result (and (pair? taken) (attempt simplified taken))))
+      (if (generated? result)
+          result
+          (attempt node '())))))
 
 ;; /**
 ;;  * `lower-and-emit`, declining the procedure if the compiler fails.

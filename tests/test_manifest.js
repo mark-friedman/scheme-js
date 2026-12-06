@@ -214,6 +214,7 @@ export const compilerSchemeTestFiles = [
     'tests/compiler/lowering_walk_tests.scm',
     'tests/compiler/fixing_letrec_tests.scm',
     'tests/compiler/values_lowering_tests.scm',
+    'tests/compiler/cp0_tests.scm',
 ];
 
 // Scheme Test Files (paths relative to project root, used by file loader)
