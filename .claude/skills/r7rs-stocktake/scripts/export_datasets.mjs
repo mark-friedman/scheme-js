@@ -21,6 +21,8 @@
 import fs from 'fs';
 import path from 'path';
 
+import { R7RS_BENCHMARKS } from '../../../../benchmarks/r7rs/manifest.js';
+
 const args = process.argv.slice(2);
 const flag = (name) => {
   const i = args.indexOf(name);
@@ -85,6 +87,14 @@ const COLUMN_META = [
  */
 const OUR_PROGRAMS = ['sjscompiler'];
 
+/**
+ * Which suite a program is of, as the manifest says: `modern` for the programs written for
+ * Scheme-JS in the idioms R7RS and its SRFIs added, `canonical` for the rest.
+ * @param {string} program - The program.
+ * @returns {string}
+ */
+const suiteOf = (program) => R7RS_BENCHMARKS.find((b) => b.name === program)?.suite ?? 'canonical';
+
 const records = recordsFiles.flatMap((file) => fs.readFileSync(file, 'utf8').split('\n').filter((l) => l.trim())
   .map((l) => JSON.parse(l)));
 const sessions = records.filter((r) => r.type === 'session');
@@ -129,15 +139,15 @@ const clean = (reason) => (reason ?? '')
   .replace(/\s*\[(?:run-benchmark|run-r7rs-benchmark|\(anon\)|[\w.>-]+)(?:, [^\]]*)?\]/g, '')
   .trim().slice(0, 140);
 
-const timeRows = [['program', 'class', ...ids]];
+const timeRows = [['program', 'class', 'suite', ...ids]];
 for (const p of programs) {
-  timeRows.push([p, workload.get(p), ...ids.map((c) => {
+  timeRows.push([p, workload.get(p), suiteOf(p), ...ids.map((c) => {
     const cell = cells.get(`${p}/${c}`);
     return cell && cell.seconds !== null && cell.seconds !== undefined ? ms(cell.seconds) : '';
   })]);
 }
 
-const outcomeRows = [['program', 'class', 'column', 'status', 'reason', 'samples', 'spread']];
+const outcomeRows = [['program', 'class', 'suite', 'column', 'status', 'reason', 'samples', 'spread']];
 const tally = {};
 for (const p of programs) {
   for (const c of ids) {
@@ -153,7 +163,7 @@ for (const p of programs) {
     else if (r.seconds === null) { status = 'failed'; why = r.error; }
     else { status = 'ran'; why = ''; }
     tally[status] = (tally[status] ?? 0) + 1;
-    outcomeRows.push([p, workload.get(p), c, status, clean(why), (r.samples ?? []).length,
+    outcomeRows.push([p, workload.get(p), suiteOf(p), c, status, clean(why), (r.samples ?? []).length,
       r.spread ? r.spread.toFixed(3) : '']);
   }
 }
@@ -188,10 +198,14 @@ const conditions = [
 ].filter(Boolean).join('; ');
 const mains = [...new Set(sessions.map((s) => s.mainCommit).filter(Boolean))].map((c) => c.slice(0, 7));
 const profile = last.profile ?? 'full';
-const upstream = programs.filter((p) => !OUR_PROGRAMS.includes(p)).length;
+const modern = programs.filter((p) => suiteOf(p) === 'modern').length;
+const upstream = programs.filter((p) => !OUR_PROGRAMS.includes(p) && suiteOf(p) !== 'modern').length;
 const withOurs = programs.some((p) => OUR_PROGRAMS.includes(p));
-const suite = upstream === 0 ? "Scheme-JS's compiler, sjscompiler, alone"
-  : `ecraven/r7rs-benchmarks, ${upstream} programs${withOurs ? ", and Scheme-JS's compiler as one more" : ''}`;
+const modernText = modern > 0 ? `${modern} modern program${modern === 1 ? '' : 's'}, written for Scheme-JS in R7RS's newer idioms` : '';
+const canonicalText = upstream === 0 ? (withOurs ? "Scheme-JS's compiler, sjscompiler" : '')
+  : `ecraven/r7rs-benchmarks, ${upstream} programs${withOurs ? ", Scheme-JS's compiler as one more" : ''}`;
+const suite = [canonicalText, modernText].filter(Boolean).join(', and ')
+  + (upstream === 0 && modern === 0 && withOurs ? ' alone' : '');
 const setup = [
   { key: 'measured', value: days.length <= 1 ? (days[0] ?? '') : `${days[0]} to ${days[days.length - 1]}` },
   { key: 'machine', value: machine },

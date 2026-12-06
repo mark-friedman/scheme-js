@@ -17,6 +17,7 @@ import {
   summarizeByClass,
   median,
   spread,
+  rowsBySuite,
   rowsFromRecords,
   summarizeColumns,
   intervalsByClass
@@ -142,6 +143,16 @@ export function runR7rsCompareTests(logger) {
     assert(logger, 'a cell measured again replaces the earlier record (a resumed run)',
       rows[0].cells['sjs-tier'].seconds, 0.003);
     assert(logger, 'a program kept out of the means says so', rows[1].inMeans, false);
+    assert(logger, 'a canonical program\'s row says which suite it is of', rows[0].suite, 'canonical');
+    const modern = rowsFromRecords([...records,
+      { type: 'cell', program: 'hash-text', workload: 'string', column: 'racket', seconds: 0.01 }]);
+    assert(logger, 'and a modern program\'s, from the manifest, which records before it named none',
+      modern[2].suite, 'modern');
+    const split = rowsBySuite(modern);
+    assert(logger, 'rowsBySuite gives each suite its rows, canonical first',
+      split.map(([suite, rs]) => `${suite}:${rs.map((r) => r.name).join('+')}`).join(','),
+      'canonical:fib+slatex,modern:hash-text');
+    assert(logger, 'and no suite with no rows', rowsBySuite(rows).map(([suite]) => suite).join(','), 'canonical');
     const again = rowsFromRecords([...records,
       { type: 'cell', program: 'slatex', workload: 'string', column: 'racket', seconds: 0.03 }]);
     assert(logger, 'and is back in them once measured again without being kept out',

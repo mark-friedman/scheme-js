@@ -11,6 +11,8 @@
   .sx-card h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0; text-wrap: balance; }
   .sx-note { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: 0; line-height: 1.45; max-width: 80ch; }
   .sx-chips { display: flex; flex-wrap: wrap; gap: var(--cds-gap-xs); }
+  .sx-suite-chips { margin-bottom: var(--cds-gap-xs); }
+  td.sx-group { font-weight: 600; text-align: left; padding-top: var(--cds-gap-sm); }
   .sx-chip { font: inherit; font-size: var(--cds-font-size-caption); padding: var(--cds-pad-xs) var(--cds-pad-sm); border-radius: 999px; border: 1px solid var(--color-border-line); background: transparent; color: var(--color-fg); cursor: pointer; }
   .sx-chip[aria-pressed="true"] { background: var(--color-fg); color: var(--color-bg); border-color: var(--color-fg); }
   .sx-chip:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px; }
@@ -69,6 +71,7 @@
   <section class="sx-card" id="standing">
     <h2>Where each Scheme stands</h2>
     <p class="sx-note">Time per iteration against Scheme-JS built ahead of time (1×), for one workload class at a time: a bar to the left is faster than ours, to the right slower. Each is the geometric mean over the class's programs both ran, how many in parentheses. Classes are never averaged together.</p>
+    <div class="sx-chips sx-suite-chips" role="group" aria-label="Programs" data-source="times" hidden></div>
     <div class="sx-chips" id="class-chips" role="group" aria-label="Workload class" data-source="times"></div>
     <div class="sx-chart dash-skeleton" id="standing-chart" data-source="standing columns" style="min-height: 460px"></div>
     <div class="sx-legend" id="standing-legend" data-source="columns"></div>
@@ -78,6 +81,7 @@
     <section class="sx-card" id="progression">
       <h2>How far Scheme-JS has come</h2>
       <p class="sx-note">How many times faster each configuration is than <code>main</code>'s interpreter, from before the compiler, by class: nothing compiled, the system compiled with the program interpreted, the compiler tier, everything compiled up front, built ahead of time.</p>
+      <div class="sx-chips sx-suite-chips" role="group" aria-label="Programs" data-source="times" hidden></div>
       <div class="sx-chart dash-skeleton" id="progression-chart" data-source="progression" style="min-height: 320px"></div>
     </section>
 
@@ -128,6 +132,7 @@
         <li>Chez and Petite Chez ran on upstream's Petite Chez wrapper, since Chez has no R7RS libraries; BiwaScheme and LIPS on preludes written for this comparison, their input given as data; Kawa on one that only names it, with <code>--full-tailcalls</code> for R7RS's proper tail calls.</li>
         <li>Gambit, Racket, Chibi and Guile ran with upstream's own preludes and commands.</li>
         <li id="caveat-sjscompiler" hidden><code>sjscompiler</code> is Scheme-JS's own compiler, compiling its lowering pass to JavaScript, made from the compiler's source. Each Scheme gave it the procedures of SRFI 1, 151 and 152 it calls from its own libraries where they work, and otherwise from Scheme-JS's portable ones.</li>
+        <li id="caveat-modern" hidden>The modern programs were written for Scheme-JS in the idioms R7RS and its SRFIs added, and are reported apart from the canonical ones as well as with them. What R7RS-small lacks each Scheme gave from its own libraries where it has them -- its own hash tables, for one -- and otherwise from Scheme-JS's portable Scheme; every Scheme ran Scheme-JS's own expansion of SRFI 241's <code>match</code>. Chez ran them on a prelude of ours giving it R7RS's records, promises and division.</li>
         <li>Every run, the calibrating ones too, is kept in the repository under <code>benchmarks/results/</code>, with the commits <span data-source="setup" data-field="value" data-where="key=commits">—</span>.</li>
       </ul>
     </section>
@@ -135,6 +140,14 @@
 </div>
 
 <script>
+  // Which programs a figure is over: with the modern programs present, the canonical ones, the
+  // modern ones, or both; with only one suite, all of them, as "both". A row from datasets made
+  // before programs had suites is canonical.
+  window.sxSuiteViews = (times) => (new Set(times.map((t) => t.suite || 'canonical')).size > 1
+    ? ['canonical', 'modern', 'both'] : ['both']);
+  window.sxInView = (t, view) => view === 'both' || (t.suite || 'canonical') === view;
+  window.sxViewNames = { canonical: 'canonical programs', modern: 'modern programs', both: 'both' };
+
   // Calculations, each from the datasets as they are: times arrive as text, a blank where no time.
   dash.calc('standing', {
     title: 'Time against ours built ahead of time',
@@ -144,14 +157,17 @@
       // A blank cell, a program that did not run there, is no time.
       const time = (v) => (v === '' || v === null || v === undefined ? null : Number(v));
       const rows = [];
-      for (const cls of [...new Set(times.map((t) => t.class))]) {
-        for (const c of columns) {
-          const ratios = times
-            .filter((t) => t.class === cls && time(t[c.column]) > 0 && time(t['sjs-ahead']) > 0)
-            .map((t) => time(t[c.column]) / time(t['sjs-ahead']));
-          if (ratios.length === 0) continue;
-          const ratio = Math.exp(ratios.reduce((sum, r) => sum + Math.log(r), 0) / ratios.length);
-          rows.push({ class: cls, column: c.column, ratio, programs: ratios.length });
+      for (const suite of sxSuiteViews(times)) {
+        const of = times.filter((t) => sxInView(t, suite));
+        for (const cls of [...new Set(of.map((t) => t.class))]) {
+          for (const c of columns) {
+            const ratios = of
+              .filter((t) => t.class === cls && time(t[c.column]) > 0 && time(t['sjs-ahead']) > 0)
+              .map((t) => time(t[c.column]) / time(t['sjs-ahead']));
+            if (ratios.length === 0) continue;
+            const ratio = Math.exp(ratios.reduce((sum, r) => sum + Math.log(r), 0) / ratios.length);
+            rows.push({ suite, class: cls, column: c.column, ratio, programs: ratios.length });
+          }
         }
       }
       return rows;
@@ -166,14 +182,17 @@
       const time = (v) => (v === '' || v === null || v === undefined ? null : Number(v));
       const ours = ['sjs-main', 'sjs-pure', 'sjs-interp', 'sjs-tier', 'sjs-upfront', 'sjs-ahead'];
       const rows = [];
-      for (const cls of [...new Set(times.map((t) => t.class))]) {
-        for (const column of ours) {
-          const ratios = times
-            .filter((t) => t.class === cls && time(t[column]) > 0 && time(t['sjs-main']) > 0)
-            .map((t) => time(t['sjs-main']) / time(t[column]));
-          if (ratios.length === 0) continue;
-          const speedup = Math.exp(ratios.reduce((sum, r) => sum + Math.log(r), 0) / ratios.length);
-          rows.push({ class: cls, column, speedup, programs: ratios.length });
+      for (const suite of sxSuiteViews(times)) {
+        const of = times.filter((t) => sxInView(t, suite));
+        for (const cls of [...new Set(of.map((t) => t.class))]) {
+          for (const column of ours) {
+            const ratios = of
+              .filter((t) => t.class === cls && time(t[column]) > 0 && time(t['sjs-main']) > 0)
+              .map((t) => time(t['sjs-main']) / time(t[column]));
+            if (ratios.length === 0) continue;
+            const speedup = Math.exp(ratios.reduce((sum, r) => sum + Math.log(r), 0) / ratios.length);
+            rows.push({ suite, class: cls, column, speedup, programs: ratios.length });
+          }
         }
       }
       return rows;
@@ -209,11 +228,11 @@
 
   dash.calc('headline', {
     title: 'The takeaway’s figures',
-    description: 'From the two calculations above: the least and greatest class speedup of ours built ahead of time over main’s interpreter; in how many classes Gambit compiled to JavaScript is slower than ours; how many programs the tier lags on.',
+    description: 'From the two calculations above, over every program: the least and greatest class speedup of ours built ahead of time over main’s interpreter; in how many classes Gambit compiled to JavaScript is slower than ours; how many programs the tier lags on.',
     inputs: ['progression', 'standing', 'tier_gap'],
     fn: (progression, standing, tier_gap) => {
-      const ahead = progression.filter((r) => r.column === 'sjs-ahead').map((r) => r.speedup);
-      const gambit = standing.filter((r) => r.column === 'gambit-js');
+      const ahead = progression.filter((r) => r.suite === 'both' && r.column === 'sjs-ahead').map((r) => r.speedup);
+      const gambit = standing.filter((r) => r.suite === 'both' && r.column === 'gambit-js');
       return [{
         mainToAheadMin: ahead.length ? Math.min(...ahead) : null, mainToAheadMax: ahead.length ? Math.max(...ahead) : null,
         beatsGambitJs: gambit.filter((r) => r.ratio > 1).length, classes: gambit.length,
@@ -250,6 +269,35 @@
     tip.style.left = `${x}px`;
     tip.style.top = `${y}px`;
   };
+  // The programs and class the charts show: the chosen ones where the data has them, else the
+  // first the data has.
+  window.sxView = (rows) => {
+    const views = [...new Set(rows.map((r) => r.suite))];
+    const params = dash.params();
+    const suite = views.includes(params.suite) ? params.suite : (views.includes('both') ? 'both' : views[0]);
+    const classes = [...new Set(rows.filter((r) => r.suite === suite).map((r) => r.class))];
+    const cls = classes.includes(params.cls) ? params.cls : classes[0];
+    return { suite, cls, views, classes };
+  };
+  window.sxChip = (text, pressed, onClick) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'sx-chip';
+    b.textContent = text;
+    b.setAttribute('aria-pressed', String(pressed));
+    b.addEventListener('click', onClick);
+    return b;
+  };
+  // The chips that choose the programs, in each card that has them, shown only with two suites.
+  dash.onData(() => {
+    const standing = dash.data('standing');
+    const view = standing.status === 'ok' ? sxView(standing.data) : null;
+    for (const el of document.querySelectorAll('.sx-suite-chips')) {
+      el.hidden = !view || view.views.length < 2;
+      el.replaceChildren(...(view && view.views.length > 1 ? view.views : []).map((v) =>
+        sxChip(sxViewNames[v], v === view.suite, () => dash.setParams({ suite: v }))));
+    }
+  });
   window.sxLine = (cls, text) => {
     const el = document.createElement('div');
     if (cls) el.className = cls;
@@ -281,6 +329,8 @@
     const times = dash.data('times');
     document.getElementById('caveat-sjscompiler').hidden =
       !(times.status === 'ok' && times.data.some((r) => r.program === 'sjscompiler'));
+    document.getElementById('caveat-modern').hidden =
+      !(times.status === 'ok' && times.data.some((r) => r.suite === 'modern'));
     const s = dash.data('setup');
     for (const el of document.querySelectorAll('[data-source="setup"]')) {
       const key = el.dataset.where.split('=')[1];
@@ -349,12 +399,12 @@
     const draw = (width) => {
       const standing = dash.data('standing');
       const columns = dash.data('columns');
-      const cls = dash.params().cls ?? 'call';
       el.replaceChildren();
       if (standing.status !== 'ok' || columns.status !== 'ok') return;
       el.classList.remove('dash-skeleton');
+      const { suite, cls } = sxView(standing.data);
       const label = new Map(columns.data.map((c) => [c.column, c.label]));
-      const rows = standing.data.filter((r) => r.class === cls).sort((a, b) => a.ratio - b.ratio);
+      const rows = standing.data.filter((r) => r.suite === suite && r.class === cls).sort((a, b) => a.ratio - b.ratio);
       if (rows.length === 0) return;
       const svg = d3.create('svg').attr('width', '100%');
       el.appendChild(svg.node());
@@ -406,18 +456,9 @@
     const run = sxWhenSized(el, draw);
 
     dash.onData(() => {
-      const times = dash.data('times');
-      const cls = dash.params().cls ?? 'call';
-      const classes = times.status === 'ok' ? [...new Set(times.data.map((t) => t.class))] : [];
-      chips.replaceChildren(...classes.map((c) => {
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'sx-chip';
-        b.textContent = c;
-        b.setAttribute('aria-pressed', String(c === cls));
-        b.addEventListener('click', () => dash.setParams({ cls: c }));
-        return b;
-      }));
+      const standing = dash.data('standing');
+      const { cls, classes } = standing.status === 'ok' ? sxView(standing.data) : { classes: [] };
+      chips.replaceChildren(...classes.map((c) => sxChip(c, c === cls, () => dash.setParams({ cls: c }))));
       run();
     });
   })();
@@ -439,10 +480,12 @@
       el.replaceChildren();
       if (p.status !== 'ok') return;
       el.classList.remove('dash-skeleton');
-      const classes = [...new Set(p.data.map((r) => r.class))];
+      const { suite } = sxView(p.data);
+      const shown = p.data.filter((r) => r.suite === suite);
+      const classes = [...new Set(shown.map((r) => r.class))];
       const series = classes.map((cls, i) => ({
         cls, color: dash.colors[i % dash.colors.length],
-        points: order.map((c) => p.data.find((r) => r.class === cls && r.column === c)).filter(Boolean)
+        points: order.map((c) => shown.find((r) => r.class === cls && r.column === c)).filter(Boolean)
       }));
       const svg = d3.create('svg').attr('width', '100%');
       el.appendChild(svg.node());
@@ -562,7 +605,20 @@
         if (label.has(field)) th.title = label.get(field);
         head.appendChild(th);
       }
-      for (const t of times.data) {
+      const twoSuites = sxSuiteViews(times.data).length > 1;
+      const ordered = twoSuites
+        ? [...times.data.filter((t) => sxInView(t, 'canonical')), ...times.data.filter((t) => sxInView(t, 'modern'))]
+        : times.data;
+      for (const t of ordered) {
+        if (twoSuites && t === ordered.find((u) => sxInView(u, 'modern'))) {
+          const tr = document.createElement('tr');
+          const td = document.createElement('td');
+          td.colSpan = cols.length + 2;
+          td.className = 'sx-group';
+          td.textContent = 'The modern programs, written for Scheme-JS in R7RS’s newer idioms';
+          tr.appendChild(td);
+          body.appendChild(tr);
+        }
         const tr = document.createElement('tr');
         const missing = (v) => v === '' || v === null || v === undefined;
         const ours = missing(t['sjs-ahead']) ? null : Number(t['sjs-ahead']);

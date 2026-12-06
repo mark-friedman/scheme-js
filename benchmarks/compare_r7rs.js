@@ -116,7 +116,8 @@ const COLUMNS = [...STOCK_COLUMNS, ...SHELL_COLUMNS, ...BROWSER_COLUMNS, ...HEAD
 const GROUPS = [...STOCK_GROUPS, ...ENGINE_GROUPS, ...BROWSER_GROUPS];
 import { ensureSnapshot } from './lib/main_snapshot.js';
 import {
-  extractJsonResults, intervalsByClass, median, oursFromR7rsResults, rowsFromRecords, spread, summarizeColumns
+  extractJsonResults, intervalsByClass, median, oursFromR7rsResults, rowsBySuite, rowsFromRecords, spread,
+  summarizeColumns
 } from './lib/r7rs_compare.js';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -518,22 +519,60 @@ function report(records) {
         count((c) => (c.spread ?? 1) > UNSTEADY || c.lowResolution)];
     }));
 
-  for (const group of GROUPS) {
-    const ours = group.ours.filter((n) => columnNames.includes(n));
-    const theirs = group.theirs.filter((n) => columnNames.includes(n));
-    if (ours.length === 0 || theirs.length === 0) continue;
-    lines.push(`## ${group.title}`, '', `Ours over theirs, by class: above 1, ours is slower. ${group.about}. `
-      + 'Each figure is a geometric mean over the programs both columns ran, how many in parentheses, '
-      + 'and in brackets a 95% interval for it from each cell\'s own samples, resampled: the noise between '
-      + 'runs, not the choice of programs.', '');
-    for (const one of ours) {
-      const summary = summarizeColumns(rows, [one], theirs);
-      const intervals = intervalsByClass(rows, [one], theirs);
-      const pick = (list, workload, t) => list.find((s) => s.workload === workload && s.reference === t);
-      lines.push(`**${one}** (${label(one)})`, '');
-      table(['class', ...theirs], classes.map((workload) => [workload,
-        ...theirs.map((t) => ratio(pick(summary, workload, t), pick(intervals, workload, t)))]));
+  // Ours beside theirs, group by group, and our configurations one after
+  // another: over the canonical programs, over the modern ones, and over both,
+  // each class apart in each, when the records have both suites.
+  const comparisons = (of, depth) => {
+    const heading = '#'.repeat(depth);
+    const classesOf = [...new Set(of.map((r) => r.workload))];
+    for (const group of GROUPS) {
+      const ours = group.ours.filter((n) => columnNames.includes(n));
+      const theirs = group.theirs.filter((n) => columnNames.includes(n));
+      if (ours.length === 0 || theirs.length === 0) continue;
+      lines.push(`${heading} ${group.title}`, '', `Ours over theirs, by class: above 1, ours is slower. ${group.about}. `
+        + 'Each figure is a geometric mean over the programs both columns ran, how many in parentheses, '
+        + 'and in brackets a 95% interval for it from each cell\'s own samples, resampled: the noise between '
+        + 'runs, not the choice of programs.', '');
+      for (const one of ours) {
+        const summary = summarizeColumns(of, [one], theirs);
+        const intervals = intervalsByClass(of, [one], theirs);
+        const pick = (list, workload, t) => list.find((s) => s.workload === workload && s.reference === t);
+        lines.push(`**${one}** (${label(one)})`, '');
+        table(['class', ...theirs], classesOf.map((workload) => [workload,
+          ...theirs.map((t) => ratio(pick(summary, workload, t), pick(intervals, workload, t)))]));
+      }
     }
+    const steps = PROGRESSION.filter((n) => columnNames.includes(n));
+    if (steps.length > 1) {
+      lines.push(`${heading} Our progression`, '', 'How many times faster each configuration is than the one before it, '
+        + 'by class: the earlier time over the later, with a 95% interval from the cells\' samples.', '');
+      const pairs = steps.slice(1).map((later, i) => [steps[i], later]);
+      table(['class', ...pairs.map(([a, b]) => `${a} -> ${b}`), `${steps[0]} -> ${steps[steps.length - 1]}`],
+        classesOf.map((workload) => [workload,
+          ...[...pairs, [steps[0], steps[steps.length - 1]]].map(([earlier, later]) =>
+            ratio(summarizeColumns(of, [earlier], [later]).find((s) => s.workload === workload),
+              intervalsByClass(of, [earlier], [later]).find((s) => s.workload === workload)))]));
+    }
+  };
+  const suites = rowsBySuite(rows);
+  if (suites.length < 2) {
+    comparisons(rows, 2);
+  } else {
+    const about = {
+      canonical: ['The canonical programs', 'The programs of the canonical R7RS suite, written before R7RS, and '
+        + 'this implementation\'s compiler as a program.'],
+      modern: ['The modern programs', 'The programs written for this implementation in the idioms R7RS and its '
+        + 'SRFIs added -- records, case-lambda, multiple values, promises, hash tables, SRFI 152\'s strings, '
+        + 'SRFI 241\'s match -- which the canonical programs do not use. What R7RS-small lacks each Scheme\'s '
+        + 'glue gives, from its own libraries where it has them.']
+    };
+    for (const [suite, of] of suites) {
+      lines.push(`## ${about[suite][0]}`, '', about[suite][1], '');
+      comparisons(of, 3);
+    }
+    lines.push('## Both suites together', '', 'The same comparisons over every program, canonical and modern, '
+      + 'each class still apart.', '');
+    comparisons(rows, 3);
   }
 
   // Each Scheme in each browser against itself on the engine's shell, and in
@@ -566,24 +605,15 @@ function report(records) {
     + 'program of each class: above 1, slower headed. Near 1 everywhere, the headless figures stand for the browsers users see.',
     (b) => familiesIn(b).map((c) => [c.name, `${c.family}-${b.headless}`]), HEADED_BROWSERS);
 
-  const steps = PROGRESSION.filter((n) => columnNames.includes(n));
-  if (steps.length > 1) {
-    lines.push('## Our progression', '', 'How many times faster each configuration is than the one before it, '
-      + 'by class: the earlier time over the later, with a 95% interval from the cells\' samples.', '');
-    const pairs = steps.slice(1).map((later, i) => [steps[i], later]);
-    table(['class', ...pairs.map(([a, b]) => `${a} -> ${b}`), `${steps[0]} -> ${steps[steps.length - 1]}`],
-      classes.map((workload) => [workload,
-        ...[...pairs, [steps[0], steps[steps.length - 1]]].map(([earlier, later]) =>
-          ratio(summarizeColumns(rows, [earlier], [later]).find((s) => s.workload === workload),
-            intervalsByClass(rows, [earlier], [later]).find((s) => s.workload === workload)))]));
-  }
-
   lines.push('## Every program', '', 'Milliseconds per iteration, the median of each cell\'s samples; '
     + `\`*\` marks a cell whose samples spread more than ${UNSTEADY} or whose run its clock could not resolve. `
     + 'A program kept out of the means is in italics.', '');
-  table(['program', 'class', ...columnNames], rows.map((row) => [
-    row.inMeans === false ? `*${row.name}*` : row.name, row.workload,
-    ...columnNames.map((name) => cellText(row.cells[name]))]));
+  for (const [suite, of] of suites) {
+    if (suites.length > 1) lines.push(`### The ${suite} programs`, '');
+    table(['program', 'class', ...columnNames], of.map((row) => [
+      row.inMeans === false ? `*${row.name}*` : row.name, row.workload,
+      ...columnNames.map((name) => cellText(row.cells[name]))]));
+  }
 
   const problems = rows.flatMap((row) => columnNames.map((name) => [row, name, row.cells[name]])
     .filter(([, , c]) => c && (c.refused || c.incorrect || c.seconds === null)))

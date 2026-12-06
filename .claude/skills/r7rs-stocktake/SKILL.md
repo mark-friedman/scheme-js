@@ -1,6 +1,6 @@
 ---
 name: r7rs-stocktake
-description: Re-run scheme-js-4's benchmark stocktake -- the canonical R7RS suite (51 programs, and Scheme-JS's own compiler as a 52nd, `sjscompiler`) under every Scheme-JS configuration (main's interpreter, nothing compiled, interpreted, the compiler tier, compiled up front, built ahead of time) and every other Scheme installed (Gambit, Racket CS's three modes, Chez and Petite, Chibi, Guile, Kawa, Hoot on WebAssembly, BiwaScheme, LIPS, plain JavaScript) -- and produce its records, report, standalone chart page, results-document section, CHANGES entry and, if wanted, the dashboard. Use it whenever the user wants new or refreshed cross-implementation benchmark numbers, to "take stock" again, to compare Scheme-JS with Gambit or Racket after compiler work, to regenerate or update the benchmark charts, page or dashboard, or to add a Scheme, a configuration or a program to that comparison -- even when they don't say "stocktake".
+description: Re-run scheme-js-4's benchmark stocktake -- the canonical R7RS suite (51 programs, and Scheme-JS's own compiler as a 52nd, `sjscompiler`) and the five modern programs written in R7RS's newer idioms (records, case-lambda, multiple values, promises, hash tables, match) under every Scheme-JS configuration (main's interpreter, nothing compiled, interpreted, the compiler tier, compiled up front, built ahead of time) and every other Scheme installed (Gambit, Racket CS's three modes, Chez and Petite, Chibi, Guile, Kawa, Hoot on WebAssembly, BiwaScheme, LIPS, plain JavaScript) -- and produce its records, report (canonical, modern and both together), standalone chart page, results-document section, CHANGES entry and, if wanted, the dashboard. Use it whenever the user wants new or refreshed cross-implementation benchmark numbers, to "take stock" again, to compare Scheme-JS with Gambit or Racket after compiler work, to regenerate or update the benchmark charts, page or dashboard, or to add a Scheme, a configuration or a program to that comparison -- even when they don't say "stocktake".
 ---
 
 # The R7RS stocktake
@@ -18,6 +18,14 @@ run, and turns the result into:
 | an entry | end of `CHANGES.md` (append-only) | you |
 | what the run found for the compiler | `docs/compiler_plan.md`, a row and a dated note | you |
 | optionally, the dashboard | a claude.ai Artifact of the Dashboard type | `references/dashboard.md` |
+
+The programs are two suites, by the `suite` of each entry in `benchmarks/r7rs/manifest.js`:
+the canonical ones, upstream's, and the modern ones (`suite: 'modern'`), written for Scheme-JS in
+the idioms R7RS added (`benchmarks/r7rs/README.md`, "The modern programs"). The report gives the
+group tables and the progression for each suite, then for both together, and its every-program
+table in two parts; the page has a chip to choose among the three. A modern program needs glue for
+most Schemes, since what it exercises is mostly what R7RS-small leaves to SRFIs; a Scheme that
+cannot run one is a gap the coverage section reports, not a fault to work around.
 
 The first stocktake, 2026-10-12, is the model for all of these: its files are in
 `benchmarks/results/`, its section is the first one in `docs/r7rs_benchmark_results.md`, and its
@@ -127,6 +135,8 @@ as null, as the dashboard does, so a page that works in one works in the other.
 - **`docs/compiler_plan.md`**: a finding that is compiler work gets a row and a dated note, with
   its numbers as evidence. One that is not, such as a library procedure's algorithm, goes in the
   results section and to the user.
+- **Never blend suites without saying so.** Each suite's tables come first; the combined ones say
+  they are combined.
 - **Never blend classes.** The suite reports each workload class separately, because one number
   over all of them is how the project's early microbenchmarks misled it. Keep that in every table
   and sentence.

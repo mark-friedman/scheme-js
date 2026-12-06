@@ -61,6 +61,9 @@
  *   first input is the size of its circular case, commented out upstream. It is
  *   run at a count of one, so that its time is not divided by a count it never
  *   repeated.
+ * @property {string} [suite] - `'modern'` for a program of the modern suite,
+ *   written here in the idioms R7RS and its SRFIs added; otherwise, a program
+ *   of the canonical suite. A comparison reports the two apart and together.
  * @property {boolean} [writesFiles] - True for a program that writes many
  *   files where it runs, which then runs in a directory of its own
  *   (`workingDirectory` in `benchmarks/lib/r7rs_protocol.js`).
@@ -275,6 +278,48 @@ export const R7RS_BENCHMARKS = [
   {
     name: 'dynamic', workload: 'continuation', status: 'ok', params: null,
     note: 'dynamic-wind through a type-inference pass; reads inputs/dynamic.data'
+  },
+
+  // --- The modern suite ------------------------------------------------------
+  // Programs written for this implementation (benchmarks/modern/) in the idioms
+  // R7RS and its SRFIs added, which the canonical programs, written before
+  // them, do not use: records, case-lambda, multiple values, (scheme lazy),
+  // hash tables and comparators, SRFI 152's strings, and SRFI 241's match. Each
+  // is here in the suite's form, its size and answer read as the others are;
+  // what R7RS-small lacks each Scheme's glue gives (glue/<program>/), from its
+  // own libraries where it has them. Their expected results are Gambit's.
+  {
+    name: 'modular-adt', workload: 'call', status: 'ok', params: null, suite: 'modern',
+    check: '200\n20849',
+    note: 'three small abstract data types -- 2D vectors, shapes, a scene -- as records '
+      + 'with case-lambda constructors, the scene a vector built by SRFI 133\'s vector-unfold '
+      + 'and queried by its vector-fold. Calls through small procedures, mostly'
+  },
+  {
+    name: 'values-pipeline', workload: 'fixnum', status: 'ok', params: null, suite: 'modern',
+    check: '1000\n21852893',
+    note: 'a loop of stages that each return several values -- let-values, let*-values, '
+      + 'define-values, floor/ and truncate/ -- inside letrec* and internal defines'
+  },
+  {
+    name: 'lazy-streams', workload: 'call', status: 'ok', params: null, suite: 'modern',
+    check: '2000\n9002000',
+    note: 'a stream pipeline of (scheme lazy)\'s delay, delay-force and force over long '
+      + 'streams, whose iterative forcing must run in constant space'
+  },
+  {
+    name: 'hash-text', workload: 'string', status: 'ok', params: null, suite: 'modern',
+    check: '100\n15727',
+    note: 'SRFI 125 hash tables keyed by symbols, strings and lists, under SRFI 128 '
+      + 'comparators, and SRFI 152\'s string-split, string-join, string-contains and '
+      + 'string-prefix?, around string-append of many arguments'
+  },
+  {
+    name: 'symbolic-rewriter', workload: 'list', status: 'ok', params: null, suite: 'modern',
+    check: '60\n5403',
+    note: 'an AST simplifier written with SRFI 241\'s match -- literals, guards, ellipses '
+      + 'and catamorphisms -- quasiquote, SRFI 2\'s and-let*, SRFI 26\'s cut, guard, '
+      + 'parameterize, and a 64-clause case a macro writes'
   },
 
   // --- Blocked: this implementation cannot run these yet ---------------------

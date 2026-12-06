@@ -9,6 +9,17 @@
  * one.
  */
 
+import { R7RS_BENCHMARKS } from '../r7rs/manifest.js';
+
+/**
+ * Which suite each program of the manifest is of: `'modern'` for the programs
+ * written in the idioms R7RS and its SRFIs added, `'canonical'` for the rest.
+ * Taken from the manifest by name, so that records written before programs
+ * had suites say the same.
+ * @type {Map<string, string>}
+ */
+const SUITES = new Map(R7RS_BENCHMARKS.map((b) => [b.name, b.suite ?? 'canonical']));
+
 /**
  * The line `run_r7rs.js` prints before its machine-readable results. Anything
  * before it is the human-readable report.
@@ -149,7 +160,7 @@ export function spread(values) {
  * and is failed in the table, its time null: a program that cannot finish its
  * runs on a column has no time there.
  * @param {Array<Object>} records - The records; those not of a cell are skipped.
- * @returns {Array<{name: string, workload: string, inMeans: boolean,
+ * @returns {Array<{name: string, workload: string, suite: string, inMeans: boolean,
  *   cells: Object<string, Object>}>}
  */
 export function rowsFromRecords(records) {
@@ -157,13 +168,28 @@ export function rowsFromRecords(records) {
   for (const record of records) {
     if (record.type !== 'cell') continue;
     if (!rows.has(record.program)) {
-      rows.set(record.program, { name: record.program, workload: record.workload, cells: {} });
+      rows.set(record.program, {
+        name: record.program, workload: record.workload, suite: SUITES.get(record.program) ?? 'canonical', cells: {}
+      });
     }
     rows.get(record.program).cells[record.column] =
       record.error && record.seconds != null ? { ...record, seconds: null } : record;
   }
   for (const row of rows.values()) row.inMeans = !Object.values(row.cells).some((cell) => cell.inMeans === false);
   return [...rows.values()];
+}
+
+/**
+ * The rows of each suite: the canonical programs, then the modern ones, a
+ * suite with none left out. The two are reported apart and then together,
+ * since the modern programs were written for this implementation, in idioms
+ * the canonical ones, older than R7RS, do not use.
+ * @param {Array<Object>} rows - As `rowsFromRecords` gives them.
+ * @returns {Array<[string, Array<Object>]>} Each suite's name and rows.
+ */
+export function rowsBySuite(rows) {
+  return ['canonical', 'modern'].map((suite) => [suite, rows.filter((row) => row.suite === suite)])
+    .filter(([, of]) => of.length > 0);
 }
 
 /**

@@ -204,7 +204,8 @@ compile the page's own code as it runs (`src/compiler/tier.scm`, attached by `sr
 │       ├── manifest.js             # Workload class, sizes, status per program
 │       ├── src/*.scm               # 52 programs, verbatim, plus common.scm and upstream's preludes and
 │       │                           #   postludes for Gambit, Racket, Petite Chez, Chibi and Guile; and
-│       │                           #   sjscompiler.scm, ours, made by sjscompiler/make.scm
+│       │                           #   sjscompiler.scm, ours, made by sjscompiler/make.scm; and the five
+│       │                           #   modern programs (manifest suite 'modern'), benchmarks/modern/'s in the suite's form
 │       ├── preludes/               # Preludes of ours, for the Schemes without one of upstream's here: BiwaScheme, LIPS, Kawa, Hoot
 │       ├── sjscompiler/            # This implementation's compiler as a program of the suite
 │       │   ├── make.scm            # Makes it from src/compiler/, its corpus and expected answer, and each Scheme's glue
@@ -214,7 +215,7 @@ compile the page's own code as it runs (`src/compiler/tier.scm`, attached by `sr
 │       │                           #   imports; and a Scheme's own prelude for it, where the column's cannot take it
 │       ├── references.json         # Other people's code the glue copies from, pinned: SRFI 151's reference implementation
 │       ├── fetch_references.js     # Fetches it into downloads/, which git ignores
-│       └── inputs/*                # Canonical inputs and data files, verbatim; and sjscompiler's corpus
+│       └── inputs/*                # Canonical inputs and data files, verbatim; sjscompiler's corpus; the modern programs' sizes
 ├── experiments/                    # Throwaway prototypes, not production code
 │   └── stage2a/                    # Calling-convention bake-off (see compiler_design.md)
 │       ├── frontend.js             # Shared front end: Scheme subset -> normalized tree
