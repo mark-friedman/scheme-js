@@ -1,6 +1,7 @@
 /**
- * Runs the canonical R7RS suite under configurations of this implementation
- * and under other Scheme implementations, and compares them.
+ * Runs the canonical R7RS suite, and the modern programs beside it, under
+ * configurations of this implementation and under other Scheme
+ * implementations, and compares them.
  *
  * ## Why this exists
  *
@@ -659,7 +660,9 @@ function main() {
   const usable = columns.filter((c) => usability.get(c.name) === true);
   ctx.clocks = Object.fromEntries(usable.map((c) => [c.name, c.clock(ctx)]));
 
-  console.log(`Canonical R7RS suite across implementations -- profile '${PROFILE}', ${benchmarks.length} programs`);
+  const modern = benchmarks.filter((b) => b.suite === 'modern').length;
+  console.log(`R7RS suite across implementations -- profile '${PROFILE}', ${benchmarks.length - modern} canonical programs`
+    + (modern > 0 ? ` and ${modern} modern` : ''));
   for (const column of columns) {
     const why = usability.get(column.name);
     console.log(`  ${column.name.padEnd(14)} ${column.label}`
