@@ -1498,3 +1498,65 @@
                                            (+ 1 (let loop ((i 0))
                                                   (if (< i 3) (loop (+ i 1)) (apply g l))))))))
           (list (has? text "$applyList(g, l)") (has? text "return $applyList")))))
+
+(test-group "emit - literal comparisons"
+  ;; The unit of a definition, with `guarded` taken for their procedures and
+  ;; `fixed` taken so with no test that they still are.
+  (define (unit-text guarded fixed definition)
+    (let ((lowered (lower-lambda (analyze-lambda definition))))
+      (car (generate-unit (lowered-ir lowered) (lowered-globals lowered)
+                          (lowered-library-globals lowered) "f" guarded #f #f '() fixed))))
+  (define (has? text part) (and (string-contains text part) #t))
+  (define (fixed-text name definition) (unit-text (list name) (list name) definition))
+  (test "equal? against a list, its structure compared where it is written" '(#t #t #f)
+        (let ((text (fixed-text 'equal? '(define (f x) (equal? x '(a 3))))))
+          (list (has? text "(x instanceof R.Cons && x.car === K[")
+                (has? text "].car && x.cdr instanceof R.Cons && x.cdr.car === 3 && x.cdr.cdr === null)")
+                (has? text "R.callBinding"))))
+  (test "the literal first" #t
+        (has? (fixed-text 'equal? '(define (f x) (equal? '(a 3) x))) "(x instanceof R.Cons && x.car === K["))
+  (test "a symbol, an integer, a character, the empty list, a boolean" '(#t #t #t #t #t)
+        (map (lambda (definition) (has? (fixed-text 'equal? definition) "(x === "))
+             '((define (f x) (equal? x 'a)) (define (f x) (equal? x -7)) (define (f x) (equal? x #\a))
+               (define (f x) (equal? x '())) (define (f x) (equal? x #t)))))
+  (test "a string, a vector, an inexact number, a large integer, a large list: called" '(#f #f #f #f #f)
+        (map (lambda (definition) (has? (fixed-text 'equal? definition) "x === "))
+             '((define (f x) (equal? x "a")) (define (f x) (equal? x '#(a))) (define (f x) (equal? x 1.5))
+               (define (f x) (equal? x 9007199254740993))
+               (define (f x) (equal? x '(a b c d e f))))))
+  (test "taken for the procedure but not fixed, guarded by its binding" #t
+        (has? (unit-text '(equal?) '() '(define (f x) (equal? x 'a))) "=== P0) ? (x === K[0]) : R.callBinding("))
+  (test "memv answering the literal's own tail" #t
+        (has? (fixed-text 'memv '(define (f x) (memv x '(1 2))))
+              "(x === 1 ? K[0] : x === 2 ? K[0].cdr : false)"))
+  (test "memq of symbols" #t
+        (has? (fixed-text 'memq '(define (f x) (memq x '(p q))))
+              "(x === K[0].car ? K[0] : x === K[0].cdr.car ? K[0].cdr : false)"))
+  (test "member of a list among its items" #t
+        (has? (fixed-text 'member '(define (f x) (member x '(p (q)))))
+              ": x instanceof R.Cons && x.car === K[0].cdr.car.car && x.cdr === null ? K[0].cdr : false)"))
+  (test "nine items, a string among them, an improper list: called" '(#f #f #f)
+        (map (lambda (definition) (has? (fixed-text 'memv definition) "x === "))
+             '((define (f x) (memv x '(1 2 3 4 5 6 7 8 9))) (define (f x) (memv x '(1 "a")))
+               (define (f x) (memv x '(1 . 2)))))))
+
+(test-group "emit - a chain of clauses"
+  ;; The shape `match` expands to (src/extras/scheme/match.scm): each clause a
+  ;; loop entered once, a failure going round it with its flag false, which
+  ;; goes on to the next clause.
+  (define text
+    (let ((lowered (lower-lambda (analyze-lambda
+                                  '(define (f x)
+                                     (let clause ((first #t))
+                                       (if first
+                                           (if (pair? x) (car x) (clause #f))
+                                           (let clause2 ((first2 #t))
+                                             (if first2
+                                                 (if (null? x) 0 (clause2 #f))
+                                                 'other)))))))))
+      (car (generate-unit (lowered-ir lowered) (lowered-globals lowered)
+                          (lowered-library-globals lowered) "f" '()))))
+  (test "both loops placed inside the procedure, no closure made" '(#f #t #t)
+        (list (and (string-contains text "$mk$") #t)
+              (and (string-contains text "$loop1: for (;;)") #t)
+              (and (string-contains text "$loop2: for (;;)") #t))))

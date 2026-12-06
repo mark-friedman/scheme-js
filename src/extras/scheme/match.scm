@@ -409,7 +409,14 @@
                    (list kw-lambda formals rest-code)))))))
 
   ;; Parses and compiles a single `(pat ...)` clause.
-  ;; Returns `(values clause-compiler-fn uses-implicit?)`.
+  ;; Returns `(values clause-compiler-fn uses-implicit?)`. The clause compiler
+  ;; makes the clause's code from the code of the clauses after it, as
+  ;; `(let clause ((first #t)) (if first <the clause> <the next clause>))`, a
+  ;; failure anywhere in the clause being `(clause #f)`. The next clause is not
+  ;; made a thunk: a loop entered once is placed inside its procedure by the
+  ;; compiler, so a failure is a jump to the next clause and a match makes no
+  ;; closure. A clause that cannot fail is its code alone, and the clauses
+  ;; after it are never reached.
   (define (prepare-clause clause)
     (unless (and (pair? clause) (pair? (cdr clause)))
       (error "match: malformed clause" clause))
@@ -425,8 +432,10 @@
         (lambda (node _vars catas _seen imp?)
           (values
            (lambda (val-id loop-id next-clause-expr)
-             (let* ((fail-id (fresh-temp "fail"))
-                    (call-fail (lambda () (list fail-id)))
+             (let* ((retry-id (fresh-temp "clause"))
+                    (first-id (fresh-temp "first"))
+                    (fails? #f)
+                    (call-fail (lambda () (set! fails? #t) (list retry-id #f)))
                     (body-expr (cons kw-let (cons '() body-forms)))
                     (after-match (wrap-catas catas loop-id body-expr))
                     (guarded-body
@@ -437,9 +446,12 @@
                                    (car guards)
                                    (cons kw-and guards))
                                after-match
-                               (call-fail)))))
-               (list kw-let (list (list fail-id (list kw-lambda '() next-clause-expr)))
-                     (compile-node node val-id call-fail (lambda () guarded-body)))))
+                               (call-fail))))
+                    (code (compile-node node val-id call-fail (lambda () guarded-body))))
+               (if fails?
+                   (list kw-let retry-id (list (list first-id #t))
+                         (list kw-if first-id code next-clause-expr))
+                   code)))
            imp?)))))
 
   ;; Main macro entry validation & assembly

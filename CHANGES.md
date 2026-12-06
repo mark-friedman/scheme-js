@@ -19722,3 +19722,153 @@ iterations, 557,575 for 6,000.
 At 6,000 iterations, the median of nine runs: 17.5 ms under the tier and 1,662 ms interpreted, where the
 error path took 122.7 and 601. Every earlier figure for the program, P1.4's 4.03x among them, measured
 compiling `guard`; the living plans' P1.4 entries now say so.
+
+# P4.4 done: `match` makes no closures, a quasiquote's constant parts are made once, `equal?` and `memv` against a literal compare in place (R209) (2026-12-05)
+
+Code that takes data apart and builds it again spent its time in three constructs compiled no better
+than calls: SRFI 241's `match`, `quasiquote`, and `equal?`, `member`, `memv` and `memq` against a
+literal. `symbolic-rewriter`, fixed to measure them (R208), was the program.
+
+## `match`
+
+A clause that failed went on to the next through a thunk of the rest, `(let ((fail (lambda () next)))
+...)`, which compiled code made as a closure each time the clause was tried and called as a tail call
+at each failure: a match reaching its tenth clause made ten closures. Each clause is now a loop entered
+once, `(let clause ((first #t)) (if first <clause> <next>))`, its failures `(clause #f)`
+(`prepare-clause` in `src/extras/scheme/match.scm`), which the compiler places inside the procedure
+as it places any loop entered once: a failure is a jump, and a match makes nothing. A clause that
+cannot fail is its code alone.
+
+The plan proposed decision trees (Maranget 2008), which share the tests clauses have in common. Its
+ceiling, measured first on `symbolic-rewriter` (6,000 iterations, median of nine, under the tier):
+the generated `match` 17.5-17.8 ms; a decision tree written by hand 14.2-15.8; the same clauses tested
+one after another, in order, with no closures, 12.9-15.1. The tests were not the cost; the closures
+were (R209). The chain was built instead.
+
+## `quasiquote`
+
+The expander built a template's data with `cons`, `list`, `append` and `vector` an element at a time,
+constant or not, so `` `(tag ,x a b c) `` made five pairs each time it ran. R7RS 4.2.8 lets a
+quasiquote expression return literal structure for what need not be rebuilt. `quasi` in
+`src/core/scheme/expander.scm` now makes one literal of every part with nothing in it to evaluate: an
+element, a vector whose items are all literal, a nested `quasiquote` -- or an `unquote` or
+`unquote-splicing` belonging to one -- whose argument is, and a list's tail of such elements
+(`quasi-list`, which joins a trailing run of literal items to a literal tail). Compiled code holds
+each in its constant pool, so the template above makes two pairs. What comes before something
+evaluated is still new, since its spine must be; a constant tail after a splice is the literal itself,
+`append`'s last argument, which `append` shares. The interpreter gains too: the same template,
+interpreted, 1,021 ns -> 428.
+
+## Comparisons against a literal
+
+`equal?` called walks both its operands, asking at every step what kind of value each is, though one
+of them is a datum in the program. Where one operand is a literal of at most twelve nodes whose
+leaves `===` compares as `eqv?` does -- symbols, booleans, the empty list, characters, exact integers
+in the safe range -- compiled code walks the other operand against it where the call is written:
+`x instanceof R.Cons && x.car === K[0].car && ...`, a symbol or a character read from the literal
+itself, an immediate written inline (`literal-equal` in `src/compiler/inline.scm`). `memv` and `memq`
+of a literal list of up to eight such items, and `member` of one whose items are such literals, test
+each item so and answer the literal's own tail (`literal-membership`).
+
+These four are `(scheme core)`'s procedures written in Scheme, not primitives: a primitive's guard
+asks its cell whether the name still holds the primitive, and nothing can ask that of a procedure
+written in Scheme. So they are expanded only where the name is taken for good, as an imported
+primitive is (`fixed-primitives` in `driver.scm`): in a program or library that imports it, generated
+ahead of time or with a way back to the interpreter should the import change. The driver knows the
+procedure as the compiler's own import of it, which is what the tier's code holds, or, where a build
+interprets its libraries, as the closure `(scheme core)` defines by that name
+(`library-procedure?`); an expansion's helper may now be `#f`, these having none
+(`emit-guarded-inline!` in `emit.scm`). At the REPL, where nothing is fixed, they stay calls.
+
+`benchmarks/run_codegen.js` could not measure an expansion taken only where a name is fixed: it
+defined its groups in the REPL's environment. A group may now name `imports`, and is defined and
+analyzed in the environment of a program with those import declarations (`groupEnvironment`); the new
+group `literal-comparisons` is such a program.
+
+## Tests
+
+- `tests/tiers/match_clause_chain_tests.scm`, 14 tests in each tier: failures at a list's head, its
+  second element, its end, inside a nested list, in a vector, in guards tried in turn, under an
+  ellipsis; the catamorphisms of a clause reached by failing others; sixteen clauses, each reached; the
+  operand evaluated once; no clause matching; a match's value wanted where it is; a body's tail call a
+  million times round; a loop going round from inside the clauses; a closure over a clause's variable;
+  a continuation taken in a clause reached by failing one, resumed.
+- `tests/tiers/quasiquote_sharing_tests.scm`, 21 in each tier: what a template builds wherever a
+  constant part can be -- an element, a list's tail, a dotted tail, a vector, a whole template, a
+  nested quasiquote, a tail after a splice, a long list -- that the constant parts are the same objects
+  each time and the rest new, a spliced list still copied, and that what is unquoted or spliced is
+  evaluated, in order.
+- `tests/tiers/literal_comparison_tests.scm`, 9 in each tier: every kind of value against every kind
+  of literal leaf, the literal first and second, as `equal?` called answers; an exact integer against
+  an inexact one; literals too large or of other kinds, called; `member`, `memv` and `memq` found and
+  not, answering the literal's own tail.
+- `tests/compiler/emit_tests.scm`, "emit - literal comparisons", 9 tests: the walk written where the
+  call is, each kind of leaf, which literals are called instead, a name taken for the procedure but not
+  fixed keeping its guard; "emit - a chain of clauses", 1: both of a match's clause loops placed inside
+  the procedure, no closure made.
+- `tests/core/scheme/expander_tests.scm`, 7 tests of what `quasiquote` expands to: a constant tail, a
+  constant element, a whole template, a vector, a tail after a splice, a nested quasiquote whose
+  unquote is its own, a long list's tail.
+
+## Measured
+
+A against the fixed benchmark's commit (`7b21f5a`), with this `run_codegen.js`; B this one; side-by-side
+copies, A B B A.
+
+- `run_codegen.js`, ns a call compiled, A's two runs against B's:
+
+  | workload | A | B | |
+  |---|---|---|---|
+  | SRFI 241 guarded match, its first clause | 9.7, 11.4 | 9.9, 10.1 | 1.06x |
+  | the same match, reaching its third clause | 26.1, 26.3 | 6.9, 7.3 | 3.7x |
+  | quasiquote with a constant list tail | 19.0, 13.8 | 3.7, 4.1 | 4.2x |
+  | `equal?` against a list of three, at the REPL | 44.8, 45.3 | 44.9, 45.0 | level |
+  | in a program, `equal?` against a list of three, equal | 44.3, 44.3 | 6.0, 6.0 | 7.4x |
+  | the same, not equal at its end | 83.3, 82.6 | 5.8, 5.6 | 14.6x |
+  | `memv` of the second of two symbols | 25.7, 25.7 | 1.4, 1.3 | 19x |
+  | `member` of the second of two lists | 120.1, 117.2 | 6.8, 6.8 | 17x |
+
+  Interpreted, the quasiquote 1,002/1,039 ns against 437/420, the match reaching its third clause
+  4,178/4,291 against 3,853/3,854, its first clause 6,041/6,144 against 6,232/6,268 (3% slower: the
+  interpreter, which places no loop, makes the clause's loop a closure and calls it, where it made the
+  thunk alone). `case`, `cxr-and-list`, `nested loops`, `loops for their value` and `calls` level in
+  both columns.
+- `run_modern.js --runs 5`, ms: `symbolic-rewriter` under the tier 8.8/9.1 against 6.2/6.2, **1.44x**,
+  interpreted 339.0/336.3 against 349.4/350.6, 3% slower, as above; the others level. The class 22.68/
+  22.92x against 24.57/25.22x faster than the interpreter. At 6,000 iterations, the median of nine,
+  17.79/17.78 ms against 11.15/10.98, **1.60x**: the chain alone, written by hand, had reached 12.9-15.1
+  (R209); `quasiquote`'s sharing and the comparisons took the rest.
+- `run_fast.js --preset task`, B against A, per class: call 0.992x, fixnum 1.000x, flonum 0.997x, list
+  1.005x, vector 1.006x, string 1.016x, continuation 0.981x. Best `lattice` 1.09x, `slatex` 1.05x,
+  `array1` 1.03x; worst `sjscompiler` 0.94x, `deriv` and `dynamic` 0.97x, `fibc` 0.98x. Rerun serially
+  three times, `dynamic` 0.97-1.01x, `fibc` 0.99-1.00x, `ctak` 1.00x, `deriv` 1.00-1.02x.
+  `sjscompiler`'s program is the compiler's own source, 6.6 KB larger in B; with A's program in both
+  copies it was 1.00x, 0.99x, 0.99x.
+- `run_tier.js --set all`, best of three, ms with the tier, over the programs both sets have:
+  `canonical` 3,173/3,116 against 3,161/3,139; `tests` 18,885/18,654 against 18,711/18,650; `corpus`
+  1,701/1,710 against 1,695/1,691; `page` 109/110 against 106/106. B's `tests` set has the three new
+  test programs too, 66-68 ms together with the tier.
+- The lowering on the same corpus (2,635 lambdas, `selfprof.scm --root A`, three runs each), compiled
+  with its library: 64.5, 65.9, 64.6 ms a pass against 64.6, 63.6, 63.7, 1.02x; the compiler's table
+  has 532 procedures where it had 523. `npm run benchmark:self-host` in B: 2,642 of 2,642 lambdas
+  agree, 71.5 ms a pass, 113x the interpreter.
+
+## Not built
+
+Decision trees for `match` (Maranget 2008), measured first and no faster than the chain on
+`symbolic-rewriter`, whose clauses repeat only cheap tests (R209). `equal?` against a string, a vector,
+an inexact number or an integer outside the safe range: each needs a call of its own to compare, and
+the call it would replace is the same. Expanding `(scheme core)`'s Scheme procedures where the name
+is not fixed: the guard would need a cell to say the name still holds the procedure, which only
+primitives have.
+
+## Verification
+
+- Node (`node --expose-gc run_tests_node.js`): **12,214 passed, 0 failed, 8 skipped**.
+- Browser suite (headless): **11,627 passed, 0 failed, 43 skipped**, the new files' groups among them.
+- Generated tables rebuilt from the sources until they stopped changing; `sjscompiler` regenerated; a
+  program built ahead of time (`repl.js --build`) holds the comparisons written out.
+
+JavaScript, `npm run audit:languages -- 7b21f5a`: Scheme +301/-41, JavaScript 0/0. No JavaScript
+under `src/`; `benchmarks/run_codegen.js` grew by the `imports` option, a benchmark harness's
+JavaScript.

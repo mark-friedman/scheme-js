@@ -30,10 +30,11 @@
 ;;; emitter declares the helper where it is used; and one that is a pair, of
 ;;; such a name and a procedure, is an expression the procedure makes of the
 ;;; operands, the helper's name and the operands' IR nodes, for a fast path
-;;; that calls the helper only for some of its operands. `applies?`, where there is
-;;; one, takes the operands' IR nodes and decides at compile time whether to
-;;; expand the call at all, for an expansion that is only worth having for some
-;;; operands.
+;;; that calls the helper only for some of its operands, or, with #f for the
+;;; name, for one that reads what its operands are at compile time. `applies?`,
+;;; where there is one, takes the operands' IR nodes and decides at compile
+;;; time whether to expand the call at all, for an expansion that is only worth
+;;; having for some operands.
 
 ;; /**
 ;;  * The JavaScript literal of an operand that is an inexact real constant,
@@ -560,6 +561,147 @@
   (map (lambda (arity helper) (total 'apply arity helper))
        '(2 3 4 5)
        '($applyList $applyList1 $applyList2 $applyList3)))
+
+;; ---------------------------------------------------------------------------
+;; Comparisons against a literal
+;; ---------------------------------------------------------------------------
+;;
+;; Called, `equal?` walks both of its operands, asking at each step what kind
+;; of value each is, though one of them is a datum written into the program:
+;; 45 ns against a list of three (`run_codegen.js`'s `match-and-quasiquote`
+;; group). Against a small literal whose leaves `===` compares as `eqv?` does
+;; -- symbols, booleans, the empty list, characters, exact integers in the
+;; safe range (`eqv-by-identity?`) -- the walk is written out where the call
+;; is: a test that the operand is a pair for each of the literal's pairs, and
+;; a `===` for each leaf, against the leaf written out or, for a symbol or a
+;; character, read from the literal itself. `member`, `memv` and `memq` of a
+;; short literal list of such data test each item so and answer the literal's
+;; own tail, as they do called. All four are `(scheme core)`'s procedures
+;; written in Scheme, which `(scheme base)` exports, not primitives, so they
+;; are expanded only where the name is that procedure for good
+;; (`library-procedure-globals` in driver.scm).
+
+;; The most pairs and leaves a literal `equal?` compares with where it is
+;; written: the code is one test for each.
+(define literal-comparison-size 12)
+
+;; The most items a literal list `member`, `memv` or `memq` looks in where it
+;; is written.
+(define literal-membership-items 8)
+
+;; /**
+;;  * Whether `===` against a datum is `eqv?`'s test: the datum's identity is
+;;  * its value, or it is an exact integer in the safe range, which is a
+;;  * JavaScript number (`eqv-by-identity?`).
+;;  * @param {*} datum - The datum.
+;;  * @returns {boolean}
+;;  */
+(define (identity-datum? datum)
+  (or (symbol? datum) (boolean? datum) (null? datum) (char? datum)
+      (and (exact-integer? datum) (<= -9007199254740991 datum 9007199254740991))))
+
+;; /**
+;;  * Whether a datum is one `equal?` compares with where it is written: pairs
+;;  * and leaves `identity-datum?` holds of, no more than
+;;  * `literal-comparison-size` of them, so that a circular literal is not one.
+;;  * @param {*} datum - The datum.
+;;  * @returns {boolean}
+;;  */
+(define (comparable-literal? datum)
+  (define (left datum budget)
+    (cond ((<= budget 0) #f)
+          ((pair? datum) (let ((rest (left (car datum) (- budget 1)))) (and rest (left (cdr datum) rest))))
+          ((identity-datum? datum) (- budget 1))
+          (else #f)))
+  (and (left datum literal-comparison-size) #t))
+
+;; /**
+;;  * Whether an operand is a constant `comparable-literal?` holds of.
+;;  * @param {list} node - The operand's IR node.
+;;  * @returns {boolean}
+;;  */
+(define (comparable-constant? node)
+  (and (eq? (car node) 'const) (comparable-literal? (cadr node))))
+
+;; /**
+;;  * Whether an operand is a constant proper list of no more than
+;;  * `literal-membership-items` items, each of which `item?` holds of.
+;;  * @param {procedure} item? - What each item must be.
+;;  * @returns {procedure} A test of the operands' IR nodes, for the list's.
+;;  */
+(define (literal-list-of item?)
+  (lambda (nodes)
+    (let ((list-node (cadr nodes)))
+      (and (eq? (car list-node) 'const)
+           (let each ((items (cadr list-node)) (count 0))
+             (cond ((null? items) #t)
+                   ((and (pair? items) (< count literal-membership-items) (item? (car items)))
+                    (each (cdr items) (+ count 1)))
+                   (else #f)))))))
+
+;; /**
+;;  * The test that a value is `equal?` to a datum `comparable-literal?` holds
+;;  * of, as JavaScript.
+;;  * @param {list} value - The value's expression, read more than once.
+;;  * @param {*} datum - The datum.
+;;  * @param {list} literal - The datum's own expression, for a leaf that is
+;;  *   read from it.
+;;  * @returns {list} An expression.
+;;  */
+(define (equal-to-datum value datum literal)
+  (cond ((pair? datum)
+         (let ((at (property-object value)))
+           (js value " instanceof R.Cons && "
+               (equal-to-datum (js at ".car") (car datum) (js literal ".car")) " && "
+               (equal-to-datum (js at ".cdr") (cdr datum) (js literal ".cdr")))))
+        ((null? datum) (js value " === null"))
+        ((boolean? datum) (js value (if datum " === true" " === false")))
+        ((exact-integer? datum) (js value " === " (number->string datum)))
+        (else (js value " === " literal))))
+
+;; /**
+;;  * `(equal? a b)` with an operand `comparable-constant?`, the other compared
+;;  * with its structure.
+;;  * @param {list} ops - The operand expressions.
+;;  * @param {boolean} helper - No helper.
+;;  * @param {list} nodes - The operands' IR nodes.
+;;  * @returns {list} An expression.
+;;  */
+(define (literal-equal ops helper nodes)
+  (if (comparable-constant? (cadr nodes))
+      (equal-to-datum (car ops) (cadr (cadr nodes)) (cadr ops))
+      (equal-to-datum (cadr ops) (cadr (car nodes)) (car ops))))
+
+;; /**
+;;  * `(member x list)`, `(memv x list)` or `(memq x list)` of a literal list:
+;;  * each item tested in turn, the list's own tail at the first found, #f if
+;;  * none is.
+;;  * @param {list} ops - The operand expressions.
+;;  * @param {boolean} helper - No helper.
+;;  * @param {list} nodes - The operands' IR nodes.
+;;  * @returns {list} An expression.
+;;  */
+(define (literal-membership ops helper nodes)
+  (let each ((items (cadr (cadr nodes))) (tail (cadr ops)))
+    (if (null? items)
+        (js "false")
+        (js (equal-to-datum (car ops) (car items) (js tail ".car")) " ? " tail " : "
+            (each (cdr items) (js tail ".cdr"))))))
+
+;; /**
+;;  * The comparisons against a literal: `equal?` with one operand a literal
+;;  * `comparable-literal?` holds of, `memv` and `memq` of a literal list of
+;;  * data `identity-datum?` holds of, `member` of one of data
+;;  * `comparable-literal?` holds of. Nothing need be true of the other
+;;  * operand, so each expansion is always valid.
+;;  */
+(define literal-comparison-expansions
+  (list (list 'equal? 2 (lambda (ops) #f) (cons #f literal-equal)
+              (lambda (nodes) (any comparable-constant? nodes)))
+        (list 'memv 2 (lambda (ops) #f) (cons #f literal-membership) (literal-list-of identity-datum?))
+        (list 'memq 2 (lambda (ops) #f) (cons #f literal-membership) (literal-list-of identity-datum?))
+        (list 'member 2 (lambda (ops) #f) (cons #f literal-membership)
+              (literal-list-of comparable-literal?))))
 
 ;; /**
 ;;  * Fixed-arity `(list e1 ... ek)` expansions for 0 through 8 arguments,
@@ -1129,6 +1271,7 @@
     list-expansions
     values-expansions
     apply-expansions
+    literal-comparison-expansions
     string-append-expansions
     (list
       (list 'string-length 1

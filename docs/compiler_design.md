@@ -784,6 +784,49 @@ SRFI 125's `hash-table-ref`, `vector_lib`'s unfolds, `string_lib`'s searches -- 
 check their arguments and call on, too large to be inlined whichever way they dispatch. Separate
 entries for each arity, for calls whose count is known, would save less than the 0.8 ns (R207).
 
+## Symbolic code: `match`, `quasiquote`, and comparisons against a literal
+
+Code that takes data apart and builds it again -- a simplifier, a rewriter, a compiler's passes --
+spends its time in three constructs the rest of the system made no better than a call.
+
+**`match` makes no closure for a clause that fails.** SRFI 241's `match` tries its clauses in order,
+and a clause that fails -- a test of its pattern, its guard, an element under an ellipsis -- goes on to
+the next. It was expanded with the rest of the clauses as a thunk, `(let ((fail (lambda () next)))
+...)`, which compiled code made as a closure every time the clause was tried, and called through as a
+tail call at every failure. Each clause is now a loop entered once, `(let clause ((first #t)) (if first
+<the clause> <the next clause>))`, its failures `(clause #f)` (`prepare-clause` in
+`src/extras/scheme/match.scm`), which the compiler places inside its procedure as it places any
+`letrec` loop entered once (*Loops*): a failure is a jump back to the loop's head, which goes on to
+the next clause, and a match makes nothing. A clause that cannot fail is just its code. A decision tree (Maranget 2008), which the plan
+proposed, would also share the tests clauses have in common; written by hand for `symbolic-rewriter`,
+it ran at 14.2-15.8 ms, where the same clauses tested in turn with no closures ran at 12.9-15.1 and
+the generated `match` at 17.5-17.8, so what cost was the closures, not the tests (R209).
+
+**A quasiquote's constant parts are made once.** The expander built a template's data with `cons`,
+`list`, `append` and `vector`, an element at a time, constant or not, so `` `(tag ,x a b c) `` made
+five pairs each time it ran. R7RS 4.2.8 lets a quasiquote expression return literal structure for
+what need not be rebuilt; a part with nothing in it to evaluate, and a list's tail of such elements,
+is now one literal (`quasi` in `src/core/scheme/expander.scm`), which compiled code holds in its
+constant pool: the template makes two pairs, 16.4 ns -> 3.9. What precedes something evaluated is
+still new, since its spine must be.
+
+**`equal?`, `member`, `memv` and `memq` against a literal compare where they are written.** Called,
+`equal?` walks both operands, asking at each step what kind of value each is, though one is a datum
+in the program. Against a small literal whose leaves `===` compares as `eqv?` does -- symbols,
+booleans, the empty list, characters, exact integers in the safe range -- the walk is written out:
+`x instanceof R.Cons && x.car === K[0].car && ...`, a leaf that is a symbol or a character read from
+the literal itself (`literal-comparison-expansions` in `inline.scm`); `member`, `memv` and `memq` of a
+short literal list of such data test each item so and answer the literal's own tail. These are
+`(scheme core)`'s Scheme procedures, not primitives, and no test as the code runs can tell that a name
+still holds a procedure written in Scheme, as a primitive's cell tells of a primitive. So they are
+expanded only where the name is taken for good, as an imported primitive is (`fixed-primitives`): in a
+program or library that imports it, and generated ahead or with a way back to the interpreter should
+the import change. The driver recognizes the procedure as the compiler's own import of it, which the
+code the tier compiles holds too, or, where a build interprets the libraries, as the closure `(scheme
+core)` defines by that name (`library-procedure?` in `driver.scm`). In a program, `equal?` against a
+list of three went 44.3 ns -> 6.0, and `member` of the second of two lists 119 -> 6.8; typed at the
+REPL it is still the call.
+
 ## Deep recursion
 
 The interpreter keeps its frames on the heap and recurses as deep as memory allows. Compiled
@@ -1134,6 +1177,11 @@ expanding the debugger's assignment (`%environment-import-assigned!`), or a defi
 its closure from then on, and nothing more is compiled so. A procedure left with no way back -- one
 not made from a lambda of the program -- would keep taking the import, so a unit with one keeps its
 tests. While the tier compiles for DevTools, whose ways back are the debugger's, it keeps them too.
+
+A procedure of `(scheme core)` written in Scheme that an expansion reproduces -- `equal?`, `member`,
+`memv`, `memq` against a literal -- has no test at all, since no cell says that a name still holds it:
+it is expanded only where its name is taken for good, as above, and otherwise stays a call (*Symbolic
+code*).
 
 ## The IR, and lowering
 

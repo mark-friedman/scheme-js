@@ -287,6 +287,55 @@
           globals))
 
 ;; /**
+;;  * The library procedures with an expansion, each with the procedure it
+;;  * reproduces: `equal?`, `memv`, `memq` and `member` of a literal
+;;  * (`literal-comparison-expansions` in inline.scm). Each is `(scheme
+;;  * base)`'s, which the compiler imports as every library and program does,
+;;  * so the compiler's own binding is the procedure itself.
+;;  * @type {list}
+;;  */
+(define expandable-library-procedures
+  (list (cons 'equal? equal?) (cons 'memv memv) (cons 'memq memq) (cons 'member member)))
+
+;; /**
+;;  * Whether a value is the library procedure of a name: the compiler's own
+;;  * import of it, which code the tier compiles holds too; or, where the
+;;  * libraries are interpreted -- a build generating the libraries' tables, or
+;;  * building a program ahead of time -- the closure `(scheme core)` defines
+;;  * by that name, which is another instance of the same procedure.
+;;  * @param {*} value - What the global holds.
+;;  * @param {pair} known - The name and the compiler's own procedure, an entry
+;;  *   of `expandable-library-procedures`.
+;;  * @returns {boolean}
+;;  */
+(define (library-procedure? value known)
+  (or (eq? value (cdr known))
+      (and (interpreted-closure? value)
+           (let ((env (closure-environment value)))
+             (and (string=? (library-key-of env) "scheme.core")
+                  (eq? (environment-value env (car known)) value))))))
+
+;; /**
+;;  * The globals among a procedure's that hold, where it will run, the library
+;;  * procedure an expansion reproduces (`expandable-library-procedures`). No
+;;  * test as the code runs can tell that a name still holds a procedure
+;;  * written in Scheme, as a primitive's cell tells of a primitive, so these
+;;  * are expanded only where they are also taken for good (`fixed-primitives`,
+;;  * `emit-lowered`).
+;;  * @param {list} globals - The procedure's globals, as symbols.
+;;  * @param {list} library-globals - (key name . env) for each that is a
+;;  *   library's binding.
+;;  * @param {object} env - The environment it will run in.
+;;  * @returns {list} The globals.
+;;  */
+(define (library-procedure-globals globals library-globals env)
+  (filter (lambda (g)
+            (let* ((library (assq g library-globals))
+                   (known (assq (if library (cadr library) g) expandable-library-procedures)))
+              (and known (library-procedure? (global-value g library-globals env) known))))
+          globals))
+
+;; /**
 ;;  * Whether the code being generated is for a library's prebuilt table or a
 ;;  * program built ahead of time: run by no REPL, paused in by no debugger,
 ;;  * and generated once its unit has loaded whole. There, what a closed unit
@@ -300,12 +349,14 @@
 
 ;; /**
 ;;  * The guarded globals among a procedure's that its code takes for their
-;;  * primitives, with no test that they still are: those its environment -- a
-;;  * library's, for a library's binding -- is closed and imports, which R7RS
-;;  * calls assigning an error, so that only the REPL's debugger may, or the
-;;  * unit define the name itself after the code was compiled. Dropping the
-;;  * test was worth 1.16x over fifteen canonical programs built ahead of time,
-;;  * 1.78x on `array1` (`benchmarks/results/ceiling-2026-10-15/`).
+;;  * primitives, or for the library procedures their expansions reproduce
+;;  * (`library-procedure-globals`), with no test that they still are: those
+;;  * its environment -- a library's, for a library's binding -- is closed and
+;;  * imports, which R7RS calls assigning an error, so that only the REPL's
+;;  * debugger may, or the unit define the name itself after the code was
+;;  * compiled. Dropping the test was worth 1.16x over fifteen canonical
+;;  * programs built ahead of time, 1.78x on `array1`
+;;  * (`benchmarks/results/ceiling-2026-10-15/`).
 ;;  *
 ;;  * Generating ahead, neither can happen. In the tier either may, so code
 ;;  * compiled so has every procedure ask, on entry, whether it is to run as an
@@ -447,18 +498,22 @@
       (weak-table-set! node-spans (lowered-ir lowered) span))
   (let* ((globals (lowered-globals lowered))
          (library-globals (lowered-library-globals lowered))
-         (guarded (guarded-globals globals library-globals env))
-         (fixed (fixed-primitives guarded library-globals env for-devtools?))
+         (primitives (guarded-globals globals library-globals env))
+         (procedures (library-procedure-globals globals library-globals env))
+         (fixed (fixed-primitives (append primitives procedures) library-globals env for-devtools?))
+         ;; A library procedure is expanded only where it is taken for good.
+         (guarded (append primitives (filter (lambda (g) (memq g fixed)) procedures)))
          (falls-back? (and (pair? fixed) (not (generating-ahead?))))
-         (generate (lambda (fixed ways-back)
+         (generate (lambda (guarded fixed ways-back)
                      (generate-unit (lowered-ir lowered) globals library-globals name guarded
                                     ways-back (eq? for-devtools? #t)
                                     (record-globals globals library-globals env) fixed late?)))
          ;; A procedure left with no way back to fall back by could not stop
-         ;; taking an import for its primitive: the unit keeps its tests.
-         (unit (let ((first (generate fixed (if falls-back? 'fallback for-devtools?))))
+         ;; taking an import for its primitive: the unit keeps its tests, and
+         ;; expands no library procedure.
+         (unit (let ((first (generate guarded fixed (if falls-back? 'fallback for-devtools?))))
                  (if (and falls-back? (list-ref first 4))
-                     (generate '() for-devtools?)
+                     (generate primitives '() for-devtools?)
                      (begin
                        (if falls-back? (assume-fixed! fixed library-globals env))
                        first))))

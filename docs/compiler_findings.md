@@ -5208,3 +5208,22 @@ took 122.7 and 601 (4.9x).
 *Consequence:* every figure for `symbolic-rewriter` before this one measured raising and catching an
 error: P1.4's 4.03x (133.4 -> 33.1 ms) among them, which measured compiling `guard`, and every
 modern-scheme class figure that includes it.
+
+**R209. The plan's §D4 took what `match` cost to be the tests its clauses repeat, and proposed
+compiling patterns to decision trees (Maranget 2008), which make each test once. The tests were not
+the cost. A clause that failed went on to the next through a thunk of the clauses after it, which
+compiled code made as a closure every time the clause was tried and called as a tail call at every
+failure: the closures were.**
+
+Measured first on `symbolic-rewriter` (6,000 iterations, the median of nine, under the tier), its two
+`match`es written three ways: as SRFI 241 expanded them, 17.5-17.8 ms; by hand as decision trees, each
+test of a value made once, 14.2-15.8; by hand as the same clauses tested one after another, in order,
+with no closures, 12.9-15.1. The tree was no faster than the chain: what the chain repeats there is a
+symbol compared at the head of a short list, a few nanoseconds a clause. Built as the chain -- each
+clause a loop entered once, its failures a call of the loop, which the compiler places inside the
+procedure as a jump -- with `quasiquote`'s sharing and the literal comparisons beside it,
+`symbolic-rewriter` took 10.98-11.15 ms (P4.4), and `run_codegen.js`'s match reaching its third clause
+26.2 ns -> 7.1.
+
+*Consequence:* a decision tree waits for a program whose clauses share tests dearer than these; a
+`match` compiles to the chain.

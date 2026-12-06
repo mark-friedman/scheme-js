@@ -1094,7 +1094,12 @@
 ;; /**
 ;;  * `(quasiquote template)`: calls of `cons`, `list`, `append`, `vector` and
 ;;  * `list->vector` building the template's data, with what is unquoted at
-;;  * the outermost level evaluated.
+;;  * the outermost level evaluated. A part of the template with nothing in it
+;;  * to evaluate is one literal instead, and so is a list's tail of such
+;;  * elements: R7RS 4.2.8 lets a quasiquote expression return literal
+;;  * structure for whatever need not be rebuilt as it runs. A template such as
+;;  * `(tag ,x a b c)` then makes two pairs where it made five, each time it is
+;;  * evaluated.
 ;;  */
 (define (expand-quasiquote form env)
   (quasi (cadr form) env 0))
@@ -1121,25 +1126,65 @@
 ;;  */
 (define (quasi template env depth)
   (cond ((tagged? template 'quasiquote)
-         (call-of 'list (list (list 'lit 'quasiquote) (quasi (cadr template) env (+ depth 1)))))
+         (quasi-tagged 'quasiquote (quasi (cadr template) env (+ depth 1))))
         ((tagged? template 'unquote)
          (if (= depth 0)
              (expand-form (cadr template) env)
-             (call-of 'list (list (list 'lit 'unquote) (quasi (cadr template) env (- depth 1))))))
+             (quasi-tagged 'unquote (quasi (cadr template) env (- depth 1)))))
         ((tagged? template 'unquote-splicing)
          (if (= depth 0)
              (raise-syntax-error "unquote-splicing not allowed at top level" template 'quasiquote)
-             (call-of 'list (list (list 'lit 'unquote-splicing) (quasi (cadr template) env (- depth 1))))))
+             (quasi-tagged 'unquote-splicing (quasi (cadr template) env (- depth 1)))))
         ((pair? template) (quasi-list template env depth))
         ((vector? template)
          (let ((items (vector->list template)))
            (if (and (= depth 0) (spliced-in? items))
                (call-of 'list->vector (list (quasi items env depth)))
-               (call-of 'vector (let each ((items items) (forms '()))
-                                  (if (null? items)
-                                      (reverse forms)
-                                      (each (cdr items) (cons (quasi (car items) env depth) forms))))))))
+               (let ((forms (let each ((items items) (forms '()))
+                              (if (null? items)
+                                  (reverse forms)
+                                  (each (cdr items) (cons (quasi (car items) env depth) forms))))))
+                 (if (all-literals? forms)
+                     (list 'lit (list->vector (literal-data forms)))
+                     (call-of 'vector forms))))))
         (else (list 'lit (syntax->datum template)))))
+
+;; /**
+;;  * Whether a core form is a literal, `(lit datum)`.
+;;  * @param {*} form - The core form.
+;;  * @returns {boolean}
+;;  */
+(define (literal-form? form)
+  (and (pair? form) (eq? (car form) 'lit)))
+
+;; /**
+;;  * Whether every one of some core forms is a literal.
+;;  * @param {list} forms - The core forms.
+;;  * @returns {boolean}
+;;  */
+(define (all-literals? forms)
+  (or (null? forms) (and (literal-form? (car forms)) (all-literals? (cdr forms)))))
+
+;; /**
+;;  * The data of some literals, in order.
+;;  * @param {list} forms - The literals, each `(lit datum)`.
+;;  * @returns {list} Their data.
+;;  */
+(define (literal-data forms)
+  (let each ((forms forms) (data '()))
+    (if (null? forms) (reverse data) (each (cdr forms) (cons (cadr (car forms)) data)))))
+
+;; /**
+;;  * The core form building `(name datum)`, an inner `quasiquote`, `unquote` or
+;;  * `unquote-splicing` kept as data: one literal where what it holds is one.
+;;  * @param {symbol} name - The form's name.
+;;  * @param {list} form - The core form building what it holds.
+;;  * @returns {list}
+;;  */
+(define (quasi-tagged name form)
+  (if (literal-form? form)
+      (list 'lit (list name (cadr form)))
+      (call-of 'list (list (list 'lit name) form))))
 
 ;; /**
 ;;  * Whether a template is itself a `quasiquote`, `unquote` or
@@ -1164,12 +1209,15 @@
 ;;  * The core form building a quasiquoted list, `depth` quasiquotes inside the
 ;;  * outermost. Its spine is walked in a loop, each element's form made in
 ;;  * order, first to last, and then its tail's -- what ends the spine: the
-;;  * empty list, another datum, or an unquoted form. A short list is built as
-;;  * `(cons e1 (cons e2 ... tail))`, an element spliced in by `append`; a long
-;;  * one as `(list e1 ... en)`, or, with elements spliced in or a tail that is
-;;  * not empty, `(append (list ...) spliced ... tail)`. Either way the pairs of
-;;  * the spine are new, the tail is shared, and a spliced list is copied, as
-;;  * `append` copies every list but its last.
+;;  * empty list, another datum, or an unquoted form. The literal elements at
+;;  * the end, where the tail is a literal too, join it, last first, so that
+;;  * the whole of the list after its last element to evaluate is one literal.
+;;  * A short list is built as `(cons e1 (cons e2 ... tail))`, an element
+;;  * spliced in by `append`; a long one as `(list e1 ... en)`, or, with
+;;  * elements spliced in or a tail that is not empty, `(append (list ...)
+;;  * spliced ... tail)`. Either way the pairs of the spine are new, the tail is
+;;  * shared, and a spliced list is copied, as `append` copies every list but
+;;  * its last.
 ;;  * @param {pair} template - The list, not itself a `quasi-form?`.
 ;;  * @param {syntactic-env} env - Where it is.
 ;;  * @param {number} depth - How deep.
@@ -1186,10 +1234,12 @@
                           (cons 'item (quasi element env depth)))
                       parts)
                 (+ count 1)))
-        (let ((tail (quasi t env depth)))
-          (if (<= count longest-nested-quasi-list)
-              (nested-quasi-list parts tail)
-              (flat-quasi-list (reverse parts) tail (null? t)))))))
+        (let join ((parts parts) (tail (quasi t env depth)) (count count))
+          (cond ((and (pair? parts) (eq? (caar parts) 'item) (literal-form? (cdar parts)) (literal-form? tail))
+                 (join (cdr parts) (list 'lit (cons (cadr (cdar parts)) (cadr tail))) (- count 1)))
+                ((null? parts) tail)
+                ((<= count longest-nested-quasi-list) (nested-quasi-list parts tail))
+                (else (flat-quasi-list (reverse parts) tail (equal? tail '(lit ())))))))))
 
 ;; /**
 ;;  * `(cons e1 (cons e2 ... tail))`, an element spliced in by `append`.

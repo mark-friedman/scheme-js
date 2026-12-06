@@ -139,7 +139,29 @@
                                       ((app (var list) ((lit unquote) (var c)))
                                        (lit ())))))))
                      (lit ())))))
-        (expand '`(a `(b ,,c)))))
+        (expand '`(a `(b ,,c))))
+  (test "a constant tail, one literal"
+        '(app (var cons) ((lit a) (app (var cons) ((var b) (lit (c d))))))
+        (expand '`(a ,b c d)))
+  (test "a constant element, one literal"
+        '(app (var cons) ((lit (p q)) (app (var cons) ((var x) (lit ((r) . 1))))))
+        (expand '`((p q) ,x (r) . 1)))
+  (test "nothing unquoted, one literal" '(lit (a (b) #(c))) (expand '`(a (b) #(c))))
+  (test "a constant vector, one literal" '(lit #(1 2)) (expand '`#(1 2)))
+  (test "a constant tail after a splice"
+        '(app (var cons) ((lit a) (app (var append) ((var c) (lit (d))))))
+        (expand '`(a ,@c d)))
+  (test "an inner quasiquote whose unquote is its own, one literal"
+        '(lit (a (quasiquote (b (unquote x)))))
+        (expand '`(a `(b ,x))))
+  (test "a long list's constant tail, one literal"
+        '(app (var append) ((app (var list) ((var x) (var x) (var x) (var x) (var x) (var x) (var x)
+                                            (var x) (var x) (var x) (var x) (var x) (var x) (var x)
+                                            (var x) (var x) (var x) (var x) (var x) (var x) (var x)
+                                            (var x) (var x) (var x) (var x) (var x) (var x) (var x)
+                                            (var x) (var x) (var x) (var x) (var x)))
+                            (lit (1 2))))
+        (expand (list 'quasiquote (append (make-list 33 '(unquote x)) '(1 2))))))
 
 (test-group "expander - applications and dot notation"
   (test "an application" '(app (var f) ((lit 1) (var x))) (expand '(f 1 x)))

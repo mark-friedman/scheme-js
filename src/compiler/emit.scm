@@ -2178,7 +2178,7 @@
                         (cond ((symbol? value)
                                (js (runtime form value) "(" (join-exprs operands ", ") ")"))
                               ((pair? value)
-                               ((cdr value) operands (runtime form (car value)) (caddr node)))
+                               ((cdr value) operands (and (car value) (runtime form (car value))) (caddr node)))
                               (else (value operands)))))
                 (binding (primitive-guard u (cadr fn)))
                 (test (cond ((and binding shape) (js binding " && (" shape ")"))

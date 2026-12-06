@@ -28,6 +28,13 @@
  * `docs/compiler_plan.md`. A group whose calls are long can take fewer of them
  * with `scale`.
  *
+ * A group that names `imports` is defined as a program of those imports is,
+ * in the environment they make, where what a program imports is taken for
+ * good (`fixed-primitives` in src/compiler/driver.scm): a primitive needs no
+ * test that it still is one, and a library procedure an expansion reproduces
+ * is expanded at all. Any other group is defined in the benchmark
+ * interpreter's environment, as code typed at the REPL is.
+ *
  * A group marked `async` is of calls that give promises. Its loop is
  * JavaScript's, which waits for each call's promise before making the next,
  * so that a figure counts the reactions the promise settles through as well
@@ -46,6 +53,8 @@ import { settle } from '../src/compiler/runtime.js';
 import { LambdaNode } from '../src/core/interpreter/ast_nodes.js';
 import { runCompiled, isSchemeClosure, callSchemeProcedure } from '../src/core/interpreter/values.js';
 import { schemeToJs } from '../src/core/interpreter/js_interop.js';
+import { programEnvironment } from '../src/core/interpreter/library_loader.js';
+import { globalContext } from '../src/core/interpreter/context.js';
 
 const args = process.argv.slice(2);
 const valueOf = (flag, fallback) => {
@@ -1171,11 +1180,36 @@ const GROUPS = [
       (define (lit-equal? x)
         (if (equal? x '(a b 3)) 1 0))
       (define key-a '(add 2 3))
+      (define key-other '(sub 2 3))
       (define key-eq '(a b 3))`,
     workloads: [
       ['SRFI 241 guarded AST match', '(match-ast key-a)'],
+      ['the same match, reaching its third clause', '(match-ast key-other)'],
       ['quasiquote with constant list tail', '(qq-const-tail key-a)'],
       ['equal? against 3-element list literal', '(lit-equal? key-eq)']
+    ]
+  },
+  {
+    name: 'literal-comparisons',
+    about: 'equal?, memv and member against a literal, in a program, where (scheme base)\'s are taken for good',
+    imports: '(import (scheme base))',
+    definitions: `
+      (define (one x) 1)
+      (define (lit-equal? x)
+        (if (equal? x '(a b 3)) 1 0))
+      (define (lit-memv x)
+        (if (memv x '(zero nil)) 1 0))
+      (define (lit-member x)
+        (if (member x '((a 1) (b 2))) 1 0))
+      (define key-a '(a b 3))
+      (define key-near '(a b 4))
+      (define key-nil 'nil)
+      (define key-b2 (list 'b 2))`,
+    workloads: [
+      ['equal? against a list of three, equal', '(lit-equal? key-a)'],
+      ['equal? against a list of three, not at its end', '(lit-equal? key-near)'],
+      ['memv of the second of two symbols', '(lit-memv key-nil)'],
+      ['member of the second of two lists', '(lit-member key-b2)']
     ]
   }
 ];
@@ -1190,6 +1224,38 @@ function loopDefinition(name, call) {
   return `(define (${name} n)
             (let loop ((i 0) (acc 0))
               (if (= i n) acc (loop (+ i 1) (+ acc ${call})))))`;
+}
+
+/**
+ * The environment a group is defined in: for a group that names `imports`, a
+ * program's of those imports; otherwise the benchmark interpreter's.
+ * @param {Object} group - The group.
+ * @param {Object} interpreter - The interpreter.
+ * @param {Object} env - Its environment, from `withBenchmarkInterpreter`.
+ * @returns {Object} The environment.
+ */
+function groupEnvironment(group, interpreter, env) {
+  return group.imports ? programEnvironment(parse(group.imports), analyze, interpreter, env).env : env;
+}
+
+/**
+ * Analyzes a form in an environment, under the environment's scope where it
+ * has one, as a program's forms are (`runProgramForm` in
+ * src/core/interpreter/library_loader.js), so that the names it defines are
+ * the program's own.
+ * @param {*} form - The form, as read.
+ * @param {Object} env - The environment.
+ * @returns {Object} The analyzed form.
+ */
+function analyzeIn(form, env) {
+  const scope = env.libraryScope;
+  if (scope === undefined) return analyze(form, env);
+  globalContext.pushDefiningScope(scope);
+  try {
+    return analyze(form, env);
+  } finally {
+    globalContext.popDefiningScope();
+  }
 }
 
 /**
@@ -1208,7 +1274,7 @@ function build(group, compiled, interpreter, env) {
   const loops = [['baseline', '(one key-a)'], ...group.workloads]
     .map(([, call], i) => (group.async ? `(define (workload-${i}) ${call})` : loopDefinition(`workload-${i}`, call)));
   for (const form of parse(group.definitions + loops.join('\n'))) {
-    const ast = analyze(form, env);
+    const ast = analyzeIn(form, env);
     const overClosure = compiled && (group.overClosures ?? []).includes(ast.name);
     const result = compiled && !overClosure ? tryCompileDefinition(ast, env) : { compiled: false };
     if (result.compiled) {
@@ -1330,8 +1396,9 @@ function measure(group, compiled) {
   const labels = ['baseline', ...group.workloads.map(([label]) => label)];
   if (group.async) {
     const env = withBenchmarkInterpreter({ compileStdlib: true }, ({ interpreter, env }) => {
-      build(group, compiled, interpreter, env);
-      return env;
+      const where = groupEnvironment(group, interpreter, env);
+      build(group, compiled, interpreter, where);
+      return where;
     });
     return (async () => {
       const raw = [];
@@ -1342,8 +1409,9 @@ function measure(group, compiled) {
     })();
   }
   return withBenchmarkInterpreter({ compileStdlib: true }, ({ interpreter, env }) => {
-    build(group, compiled, interpreter, env);
-    return net(labels.map((label, i) => ({ label, ...time(interpreter, env, `workload-${i}`, ops) })), ops);
+    const where = groupEnvironment(group, interpreter, env);
+    build(group, compiled, interpreter, where);
+    return net(labels.map((label, i) => ({ label, ...time(interpreter, where, `workload-${i}`, ops) })), ops);
   });
 }
 
