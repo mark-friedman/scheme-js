@@ -5327,3 +5327,25 @@ forms rather than eight it ran 0.93 times as fast up front.
 exported macro can expand to a `set!` of the library's variable in code the library never sees. What
 does gain from copying small procedures is a program's own accessors in its inner loops: `simplex`
 1.70x, `compiler` 1.30x, `maze` 1.21x built ahead of time.
+
+**R215. P5.3's design (§E3) held that a call site's tests of what its callee answered with could go
+only where an effect analysis proved them needless -- "stack overflow returns `$UNWIND`, not
+`TailCall`", so a procedure whose tail paths make no trampolined call could be called without the
+`TailCall` loop -- and that what they cost was the call site's size, which an unchecked entry and
+fewer statements would shrink. Both were false.**
+
+A tail call to another procedure made when the stack has no room left returns a `TailCall`
+(`R.tailCall`), and so does one to a primitive, so the analysis's first bit would have held only of
+procedures whose tail calls all loop back to themselves. And the cost was the tests, not the code they
+make: removing both from 27 canonical programs built ahead of time at `290a80d`, unsoundly, ran them
+1.107x as fast (`list` 1.12x, `fixnum` 1.14x, `call` 1.09x); moving the loop out of line, to a
+helper called only when the value is a `TailCall`, 1.004x; that and no unwind test, 1.025x; a
+pending call signalled by a sentinel compared with `===` rather than by `instanceof`, 1.03x. A call
+site meets values of every type, and V8 keeps the `instanceof` and the `===` in their general form
+there.
+
+*Consequence:* what a callee answered with is recorded where it is made, a boolean on the stack's
+record that every producer of a pending call or of the unwind sentinel sets, and a call site tests
+that once (*What a call answers with* in `compiler_design.md`): 1.092x of the ceiling's 1.107x as a
+prototype, 1.074x as built, at every call site whatever the callee. No effect analysis and no
+unchecked entry were built.

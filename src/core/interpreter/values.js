@@ -10,7 +10,7 @@
  * anywhere they appear (in variables, arrays, objects, Maps, etc.).
  */
 
-import { suspendFlush, restoreFlush, jumpIfDriving, travelTo, windList } from './unwind.js';
+import { suspendFlush, restoreFlush, jumpIfDriving, travelTo, windList, compiledStack } from './unwind.js';
 import { LiteralNode, TailAppNode } from './ast_nodes.js';
 import { Cons } from './cons.js';
 import { SchemeError } from './errors.js';
@@ -774,6 +774,21 @@ export class TailCall {
         this.func = func;
         this.args = args;
     }
+}
+
+/**
+ * A pending call, answered to a caller that may be compiled code: what a
+ * primitive returns to have a call made in its place, and what compiled code
+ * returns for a tail call it cannot make directly. It says so on the stack's
+ * record (`compiledStack.unsettled` in unwind.js), which compiled code reads
+ * after a call instead of testing every value's class.
+ * @param {*} func - The target: a procedure, or an AST node to evaluate.
+ * @param {*} args - Its arguments, or the environment of an AST node.
+ * @returns {TailCall} The pending call.
+ */
+export function pendingCall(func, args) {
+    compiledStack.unsettled = true;
+    return new TailCall(func, args);
 }
 
 /**

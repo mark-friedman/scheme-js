@@ -14,7 +14,7 @@
  */
 
 import {
-  TailCall, Values, SCHEME_PRIMITIVE, SCHEME_RAW_CALL, callWithSchemeValues, callForeign, createCompiledProcedure,
+  TailCall, pendingCall, Values, SCHEME_PRIMITIVE, SCHEME_RAW_CALL, callWithSchemeValues, callForeign, createCompiledProcedure,
   compiledProcedureText, CompiledLambda,
   createNativeContinuation, callSchemeProcedure, methodReceiver, interpreterOf,
   takesSchemeValues, callSchemeMethod
@@ -940,7 +940,7 @@ export function numEq(a, b) {
  */
 export function tailCall(callee, args) {
   if (typeof callee !== 'function') notAProcedure(callee);
-  return new TailCall(callee, args);
+  return pendingCall(callee, args);
 }
 
 /**
@@ -1246,6 +1246,7 @@ export function lateTwin(late, index, env, factories) {
  */
 export function capture(receiver) {
   beginCompiledCapture(receiver);
+  compiledStack.unsettled = true;
   return UNWIND;
 }
 
@@ -1304,6 +1305,7 @@ export const stack = compiledStack;
 export function flush(procedure, args) {
   const receiver = methodReceiver.v;
   beginFlush(receiver === undefined ? procedure : withReceiver(procedure, receiver), args);
+  compiledStack.unsettled = true;
   return UNWIND;
 }
 
@@ -1344,7 +1346,15 @@ function withReceiver(procedure, receiver) {
 
 
 /**
- * Performs one step of a pending tail call.
+ * What a call answered with, once the stack's record says it may be other
+ * than a value (`compiledStack.unsettled`): a pending tail call is made, and
+ * any it answers with in turn, each given the room the caller leaves, as the
+ * call was; the unwind sentinel is answered with as it came. The record is
+ * cleared, so that the caller's next call reads its callee's; a caller given
+ * the sentinel sets it again as it saves its frame (`reify`), for the frames
+ * beneath. Clearing it whatever the value, rather than comparing the value with
+ * the sentinel, made a call through `call-with-values` 5 ns faster, a pending
+ * call made at each (`run_codegen.js`, `call-with-values`).
  *
  * Compiled procedures signal a tail call they do not make directly (see
  * `stack`) by returning the interpreter's own `TailCall`, which is why an
@@ -1353,12 +1363,17 @@ function withReceiver(procedure, receiver) {
  * -- what `call/cc`, `dynamic-wind` and the other control primitives answer
  * with -- is evaluated by the interpreter in progress (`callForeign` in
  * values.js).
- *
- * @param {TailCall} pending - The pending call.
- * @returns {*} The callee's result, which may itself be a `TailCall`.
+ * @param {*} value - What the call answered with.
+ * @param {number} room - The room the caller leaves its callees.
+ * @returns {*} The value, or `UNWIND`.
  */
-export function step(pending) {
-  return invoke(pending.func, pending.args);
+export function settleAt(value, room) {
+  while (value instanceof TailCall) {
+    compiledStack.room = room;
+    value = invoke(value.func, value.args);
+  }
+  compiledStack.unsettled = false;
+  return value;
 }
 
 /**

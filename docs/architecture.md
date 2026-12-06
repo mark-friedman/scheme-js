@@ -263,7 +263,7 @@ compile the page's own code as it runs (`src/compiler/tier.scm`, attached by `sr
 │       │   ├── stepables_base.js   # Base class + register constants
 │       │   ├── ast_nodes.js        # AST node classes (Literal, If, Lambda...)
 │       │   ├── frames.js           # Continuation frame classes, incl. CompiledFrame
-│       │   ├── unwind.js           # Capturing a continuation across compiled code, and moving deep compiled frames to the heap, through nested runs; the driver that finishes compiled code's captures itself; the winds and handlers a program compiled ahead of time keeps, travelling the winds as a continuation is invoked, and handing a handler what JavaScript throws
+│       │   ├── unwind.js           # Capturing a continuation across compiled code, and moving deep compiled frames to the heap, through nested runs; the driver that finishes compiled code's captures itself; the winds and handlers a program compiled ahead of time keeps, travelling the winds as a continuation is invoked, and handing a handler what JavaScript throws; the stack's record compiled code reads, of its room and of whether a call answered with more than a value
 │       │   ├── stack_capacity.js   # How much of the JavaScript stack compiled frames may take, measured on the engine as the runtime loads
 │       │   ├── ast.js              # Legacy barrel file
 │       │   ├── frame_registry.js   # Frame factory functions
@@ -271,7 +271,7 @@ compile the page's own code as it runs (`src/compiler/tier.scm`, attached by `sr
 │       │   ├── environment.js      # Environment class
 │       │   ├── primitive_bindings.js # Whether a primitive's name was ever rebound
 │       │   ├── errors.js           # SchemeError class
-│       │   ├── values.js           # Closure, Continuation, TailCall, Values; calling a procedure with Scheme values
+│       │   ├── values.js           # Closure, Continuation, TailCall (made by pendingCall), Values; calling a procedure with Scheme values
 │       │   ├── cons.js             # Cons cells + list utilities
 │       │   ├── symbol.js           # Symbol interning
 │       │   ├── reader.js           # Re-exports reader/: parse, the number parser
@@ -395,7 +395,7 @@ compile the page's own code as it runs (`src/compiler/tier.scm`, attached by `sr
 │      ├── lowering.js        # Door into the compiler's Scheme: starts its library, hands out its entry points
 │      ├── prebuilt.js        # Installing each library's code compiled at build time, fingerprinted; restoring it, its data decoded from JSON
 │      ├── tiering.js         # Attaching the tier: makes its record, whose Scheme procedures the interpreter calls
-│      ├── runtime.js         # Tail-call step, stack room and flush, global cells, vector helpers, non-procedure report, procedure marking, the call that makes a resumable form late
+│      ├── runtime.js         # Settling what a call answers with, stack room and flush, global cells, vector helpers, non-procedure report, procedure marking, the call that makes a resumable form late
 │      └── runtime_object.js  # The runtime as generated code is given it: a copy, which V8 reads fast where a bundler's namespace it does not
 │
 │   └── debug/                  # The debugger's doors and backends; its logic is (scheme-js debugger)

@@ -8,7 +8,7 @@
 
 import { Executable, ANS, CTL, ENV, FSTACK } from './stepables_base.js';
 import {
-    createClosure, createContinuation, isSchemeClosure, isSchemeContinuation, TailCall
+    createClosure, createContinuation, isSchemeClosure, isSchemeContinuation, pendingCall
 } from './values.js';
 import * as FrameRegistry from './frame_registry.js';
 import { GlobalRef } from './syntax_object.js';
@@ -954,14 +954,15 @@ const compiledRaises = new WeakMap();
  * arguments, through the function's raw entry if it has one. So `RaiseNode`
  * has a raw entry, `raiseFromCompiledCode`, and because a raw entry is called
  * without a receiver, the arguments carry what it needs. The interpreter
- * ignores them.
+ * ignores them. Made by `pendingCall`, as every pending call is, so that the
+ * compiled call site it returns to sees it is not a value.
  *
  * @param {*} exception - The value raised.
  * @param {boolean} continuable - Whether a handler may return to the raise.
  * @returns {TailCall} The pending raise.
  */
 export function pendingRaise(exception, continuable) {
-    return new TailCall(new RaiseNode(exception, continuable), [exception, continuable]);
+    return pendingCall(new RaiseNode(exception, continuable), [exception, continuable]);
 }
 
 /**

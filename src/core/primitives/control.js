@@ -4,7 +4,7 @@
  * Provides control flow operations including apply, eval, dynamic-wind, and values.
  */
 
-import { TailCall } from '../interpreter/values.js';
+import { pendingCall } from '../interpreter/values.js';
 import { TailAppNode, LiteralNode, DynamicWindInit, CallWithValuesNode, CallCCNode } from '../interpreter/ast.js';
 import { analyze } from '../interpreter/expand.js';
 import { assertProcedure, assertArity, assertList } from '../interpreter/type_check.js';
@@ -25,7 +25,7 @@ export function getControlPrimitives(interpreter) {
     const callWithValuesPrimitive = (producer, consumer) => {
         assertProcedure('call-with-values', 1, producer);
         assertProcedure('call-with-values', 2, consumer);
-        return new TailCall(
+        return pendingCall(
             new CallWithValuesNode(producer, consumer),
             null
         );
@@ -44,10 +44,10 @@ export function getControlPrimitives(interpreter) {
          */
         'eval': (expr, env) => {
             const scope = env?.libraryScope;
-            if (scope === undefined) return new TailCall(analyze(expr, env), env);
+            if (scope === undefined) return pendingCall(analyze(expr, env), env);
             globalContext.pushDefiningScope(scope);
             try {
-                return new TailCall(analyze(expr, env), env);
+                return pendingCall(analyze(expr, env), env);
             } finally {
                 globalContext.popDefiningScope();
             }
@@ -97,7 +97,7 @@ export function getControlPrimitives(interpreter) {
             assertProcedure('dynamic-wind', 1, before);
             assertProcedure('dynamic-wind', 2, thunk);
             assertProcedure('dynamic-wind', 3, after);
-            return new TailCall(
+            return pendingCall(
                 new DynamicWindInit(before, thunk, after),
                 null
             );
@@ -108,12 +108,12 @@ export function getControlPrimitives(interpreter) {
          */
         'call-with-current-continuation': (proc) => {
             assertProcedure('call-with-current-continuation', 1, proc);
-            return new TailCall(new CallCCNode(new LiteralNode(proc)), null);
+            return pendingCall(new CallCCNode(new LiteralNode(proc)), null);
         },
 
         'call/cc': (proc) => {
             assertProcedure('call/cc', 1, proc);
-            return new TailCall(new CallCCNode(new LiteralNode(proc)), null);
+            return pendingCall(new CallCCNode(new LiteralNode(proc)), null);
         }
     };
 

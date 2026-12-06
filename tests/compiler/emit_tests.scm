@@ -181,8 +181,8 @@
 
 (test-group "emit - the runtime values a procedure's code uses"
   (test "each runtime value used is declared, in the order they are listed"
-        "const $TailCall = R.TailCall, $stack = R.stack;"
-        (runtime-prelude '($stack $TailCall)))
+        "const $settle = R.settleAt, $stack = R.stack;"
+        (runtime-prelude '($stack $settle)))
   (test "a unit that uses none declares nothing" "" (runtime-prelude '()))
   ;; Each name is noted where the emitter writes it, so what a unit declares
   ;; is compared with what its code names, found by reading the code back.
@@ -695,8 +695,8 @@
         (> (number-after more "const $d = $stack.room - ") (number-after calls "const $d = $stack.room - ")))
   (test "every call stores the room it leaves for its callee, in both forms" 4
         (count-of calls "$stack.room = $d;\n"))
-  (test "and so does each step of a pending tail call" #t
-        (and (string-contains calls "{ $stack.room = $d; $t") #t))
+  (test "and gives it to each step of a pending tail call" #t
+        (and (string-contains calls "$settle($t") (string-contains calls ", $d); if ($t") #t))
   (test "entered with no room, the fast form moves the frames beneath it, passing its arguments" #t
         (and (string-contains calls "if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [x]);") #t))
   (test "the resumable form never does" 1 (count-of calls "$stack.flushable"))
@@ -711,6 +711,37 @@
 ;; "$t0 is not a function" -- where the interpreter says "application: not a
 ;; procedure". So the callee is tested first, which also keeps the raw entry
 ;; from being read off the empty list, JavaScript `null`.
+;; A callee may answer with something other than a value: a pending tail call
+;; it could not make for want of room, or the sentinel that has the frames
+;; beneath a capture, or a move to the heap, record themselves. Telling either
+;; from a value at every call was a test of the value's class and a comparison,
+;; which made a call 1.10 times as slow as with neither; whatever answers so
+;; says so on the stack's record (`compiledStack.unsettled` in
+;; src/core/interpreter/unwind.js), and a call looks at nothing else until it
+;; does.
+(test-group "emit - what a callee answers with other than a value"
+  (define (unit-source ast globals)
+    (car (generate-unit (lowered-ir (lower-lambda ast)) globals '() "f" '())))
+  (define (count-of source text)
+    (let loop ((from 0) (n 0))
+      (let ((at (string-contains source text from)))
+        (if at (loop (+ at 1) (+ n 1)) n))))
+  ;; (lambda (x) (g (g x))): a call whose value is used.
+  (define call (unit-source '(lambda (x) #f #f (app (var g) ((app (var g) ((var x)))))) '(g)))
+  (test "each form tests the stack's record once after the call, and nothing else" 2
+        (count-of call "if ($stack.unsettled) { "))
+  (test "not the value's class" 0 (count-of call "instanceof $TailCall"))
+  (test "then settles the value, giving each pending step the room it leaves" 2
+        (count-of call " = $settle($t"))
+  (test "and only then suspends on the sentinel, in both forms" #t
+        (let ((settle (string-contains call "$settle($t"))
+              (sentinel (string-contains call "=== $UNWIND) {")))
+          (and settle sentinel (< settle sentinel))))
+  (test "the sentinel's test is inside the record's, after the settling" 2
+        (count-of call ", $d); if ($t"))
+  (test "which the procedure declares" #t
+        (and (string-contains call "$settle = R.settleAt") #t)))
+
 (test-group "emit - a call to a value that is not a procedure"
   (define (unit-source ast globals)
     (car (generate-unit (lowered-ir (lower-lambda ast)) globals '() "f" '())))
@@ -1512,7 +1543,7 @@
   (test "for its value, the helper of one argument before the list, guarded" #t
         (has? for-value "=== P1) ? ($applyList1(g, 1, l)) : R.callBinding("))
   (test "and its pending tail call run out" #t
-        (has? for-value "$applyList1(g, 1, l)) : R.callBinding((C1.v ?? G1()), [g, 1, l]);\n  while ($t1 instanceof $TailCall)"))
+        (has? for-value "$applyList1(g, 1, l)) : R.callBinding((C1.v ?? G1()), [g, 1, l]);\n  if ($stack.unsettled) { $t1 = $settle($t1, $d);"))
   (test "in tail position, the helper returned while there is room" #t
         (has? in-tail "=== P0) && $d > 0) { $stack.room = $d; return $applyList(g, l); }"))
   (test "and otherwise a tail call of apply" #t

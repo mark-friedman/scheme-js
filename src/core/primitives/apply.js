@@ -11,7 +11,7 @@
  * and need not import `apply` to use `call-with-values`.
  */
 
-import { TailCall, Values, NO_VALUES, SCHEME_PRIMITIVE } from '../interpreter/values.js';
+import { pendingCall, Values, NO_VALUES, SCHEME_PRIMITIVE } from '../interpreter/values.js';
 import { Cons } from '../interpreter/cons.js';
 import { SchemeApplicationError, SchemeTypeError } from '../interpreter/errors.js';
 
@@ -60,7 +60,7 @@ export function applyProcedure(proc, ...args) {
     // compiler, and it was the single largest cause of declined procedures
     // in the benchmark corpus -- reached mostly through `map` and
     // `for-each`, which use it for their variadic case.
-    return new TailCall(proc, finalArgs);
+    return pendingCall(proc, finalArgs);
 }
 applyProcedure[SCHEME_PRIMITIVE] = true;
 

@@ -512,7 +512,10 @@ export class Interpreter {
           // that the compiled frames below it can record themselves. The
           // sentinel goes back to whoever called in -- compiled code -- rather
           // than through the usual conversion for a JavaScript caller.
-          if (e instanceof CaptureUnwind) return UNWIND;
+          if (e instanceof CaptureUnwind) {
+            compiledStack.unsettled = true;
+            return UNWIND;
+          }
 
           // Check for Continuation Unwind
           // We check the constructor name to avoid circular dependency imports if possible.

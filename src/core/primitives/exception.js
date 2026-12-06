@@ -10,7 +10,7 @@
  * error_object.js, which compiled code needs without the interpreter too.
  */
 
-import { TailCall } from '../interpreter/values.js';
+import { pendingCall } from '../interpreter/values.js';
 import { WithExceptionHandlerInit } from '../interpreter/ast.js';
 import { pendingRaise } from '../interpreter/ast_nodes.js';
 import { SchemeSyntaxError } from '../interpreter/errors.js';
@@ -28,7 +28,7 @@ export function getExceptionPrimitives(interpreter) {
      * (with-exception-handler handler thunk)
      */
     const withExceptionHandlerPrimitive = (handler, thunk) => {
-        return new TailCall(
+        return pendingCall(
             new WithExceptionHandlerInit(handler, thunk),
             null
         );

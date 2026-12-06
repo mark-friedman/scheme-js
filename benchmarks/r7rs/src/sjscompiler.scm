@@ -4310,17 +4310,6 @@
   (and (memq (car entry) '(js-invoke apply)) #t))
 
 ;; /**
-;;  * Whether an expansion's value may be a pending tail call, which the call
-;;  * site runs out as a call's (`emit-guarded-inline!` in emit.scm): `apply`'s
-;;  * may, being what the procedure it calls returns. A method's call settles
-;;  * its own (`settleMethod` in src/compiler/runtime.js).
-;;  * @param {list} entry - An entry of `inline-expansions`.
-;;  * @returns {boolean}
-;;  */
-(define (pending-call-expansion? entry)
-  (eq? (car entry) 'apply))
-
-;; /**
 ;;  * The names that have an expansion at any arity, for the JavaScript side
 ;;  * to find out which of them are bound to their primitive.
 ;;  */
@@ -5170,7 +5159,8 @@
 ;;;   (spill result n)         if result is the unwind sentinel, save the frame
 ;;;                            to resume at block n and return; with result #f,
 ;;;                            unconditionally
-;;;   (guarded test stmts)     if (test) { stmts }, for a guarded loop jump
+;;;   (guarded test stmts)     if (test) { stmts }, for a guarded loop jump and
+;;;                            for what ends a call (`settle-call!`)
 ;;;   (suspend result n resumed) the fast form's spill at its site n, into its
 ;;;                            twin's block n, `resumed` the local the value it
 ;;;                            resumes with goes into
@@ -6611,7 +6601,7 @@
 ;;  * Evaluates the entry arguments left to right, then calls the flat unit-level
 ;;  * helper directly with its free variables followed by the entry arguments.
 ;;  * When the helper can suspend or return a pending tail call, the call site
-;;  * records stack room, settles any `TailCall`, and suspends on `$UNWIND`; a
+;;  * records stack room and ends as a call does (`settle-call!`); a
 ;;  * pure helper is called directly with none of that protocol.
 ;;  * @param {form} form - The emission.
 ;;  * @param {list} node - A `letrec` IR node marked `lifted`.
@@ -6631,12 +6621,7 @@
           (set-form-depth! form 'call)
           (emit! form (list 'text (string-append (runtime form '$stack) ".room = $d;")))
           (emit! form (list 'assign (js result) (js helper "(" arglist ")")))
-          (emit! form (list 'raw (js "while (" result " instanceof " (runtime form '$TailCall) ") { "
-                                     (runtime form '$stack) ".room = $d; "
-                                     result " = " (runtime form '$step) "(" result "); }")))
-          (if (twin? form)
-              (resume-after! form node result)
-              (emit! form (suspension form node (js result) result))))
+          (settle-call! form node result))
         (emit! form (list 'assign (js result) (js helper "(" arglist ")"))))
     (js result)))
 
@@ -7181,16 +7166,10 @@
                                  (js test " ? (" fast ") : R.callBinding(" read ", ["
                                      (join-exprs operands ", ") "])")
                                  (js "(" fast ")"))))
-           ;; A procedure `apply` calls may return a pending tail call, run
-           ;; out here as a call's is (`emit-call!`).
-           (when (pending-call-expansion? entry)
-             (emit! form (list 'raw (js "while (" result " instanceof " (runtime form '$TailCall) ") { "
-                                        (runtime form '$stack) ".room = $d; "
-                                        result " = " (runtime form '$step) "(" result "); }"))))
-           (when site?
-             (if (twin? form)
-                 (resume-after! form node result)
-                 (emit! form (suspension form node (js result) result))))
+           ;; What the call answers with is settled and suspended on as a
+           ;; call's (`settle-call!`): a pending tail call, from a procedure
+           ;; `apply` calls; the sentinel, from anything a site calls.
+           (when site? (settle-call! form node result))
            (js result)))))
 
 ;; /**
@@ -7634,11 +7613,11 @@
 ;;  * so `benchmarks/r7rs/src/quicksort.scm` ran 9% slower. The callee may
 ;;  * return a pending tail call, which is run out here, or report a capture --
 ;;  * or that there was no room on the stack for it to run (see `depth-entry`)
-;;  * -- which this frame then joins.
+;;  * -- which this frame then joins (`settle-call!`).
 ;;  *
 ;;  * Before the call it stores the room this procedure leaves for the callee,
-;;  * and again before each step of a pending tail call, since whatever returned
-;;  * it had stored room of its own.
+;;  * and `settleAt` again before each step of a pending tail call, since
+;;  * whatever returned it had stored room of its own.
 ;;  *
 ;;  * @param {form} form - The emission.
 ;;  * @param {list} node - A `call` IR node.
@@ -7666,13 +7645,37 @@
                       (js raw " === undefined ? (" callee "[" (runtime form '$PRIM) "] ? "
                           callee "(" arglist ") : " (runtime form '$foreign) "(" callee ", [" arglist "])) : "
                           raw "(" arglist ")")))
-    (emit! form (list 'raw (js "while (" result " instanceof " (runtime form '$TailCall) ") { "
-                               (runtime form '$stack) ".room = $d; "
-                               result " = " (runtime form '$step) "(" result "); }")))
-    (if (twin? form)
-        (resume-after! form node result)
-        (emit! form (suspension form node (js result) result)))
+    (settle-call! form node result)
     (js result)))
+
+;; /**
+;;  * Ends a call whose value is wanted, once the callee has returned. A callee
+;;  * may answer with other than a value: a pending tail call it could not make
+;;  * for want of room, or one a primitive answers with in place of a call; or
+;;  * the sentinel a capture or a move to the heap returns through every
+;;  * compiled frame, each recording itself. Whatever answers so says so on the
+;;  * stack's record, `compiledStack.unsettled` (src/core/interpreter/unwind.js),
+;;  * and the call looks at its value only when the record says to: the pending
+;;  * calls are made then, each given the room this procedure leaves, as the
+;;  * call was (`settleAt` in src/compiler/runtime.js), and on the sentinel the
+;;  * frame suspends -- the fast form saving its locals (`suspension`), the
+;;  * resumable form spilling them (`resume-after!`).
+;;  *
+;;  * Each value was tested before, for its class and against the sentinel, at
+;;  * every call: 27 canonical programs built ahead of time took 1.07 times as
+;;  * long that way as with the one test of the record, and 1.11 times as long
+;;  * as with no test at all, which is unsound.
+;;  * @param {form} form - The emission.
+;;  * @param {list} node - The IR node that made the call.
+;;  * @param {symbol} result - The temporary holding what the callee returned.
+;;  * @returns {unspecified}
+;;  */
+(define (settle-call! form node result)
+  (let ((test (js (runtime form '$stack) ".unsettled"))
+        (settle (list 'assign (js result) (js (runtime form '$settle) "(" result ", $d)"))))
+    (if (twin? form)
+        (resume-after! form node result (lambda (spill) (list 'guarded test (list settle spill))))
+        (emit! form (list 'guarded test (list settle (suspension form node (js result) result)))))))
 
 ;; /**
 ;;  * Emits a continuation capture. It always suspends; the value the
@@ -9229,12 +9232,14 @@
 ;;  * @param {form} form - The emission.
 ;;  * @param {list} node - The call IR node.
 ;;  * @param {symbol} result - The temporary holding the call's value.
+;;  * @param {function(list): list} placed - The statement the spill is made
+;;  *   in, given the spill (`settle-call!`).
 ;;  * @returns {unspecified}
 ;;  */
-(define (resume-after! form node result)
+(define (resume-after! form node result placed)
   (let ((resume (resume-block! form node)))
     (note-resume-site! form node resume)
-    (emit! form (list 'spill (js result) resume))
+    (emit! form (placed (list 'spill (js result) resume)))
     (emit! form (list 'assign (js "$r") (js result)))
     (emit! form (list 'goto resume))
     (switch-to! form resume)
@@ -10478,7 +10483,7 @@
 ;;  * call-heavy code.
 ;;  */
 (define runtime-constants
-  '(($TailCall . "R.TailCall") ($step . "R.step")
+  '(($settle . "R.settleAt")
     ($UNWIND . "R.UNWIND") ($RAW . "R.SCHEME_RAW_CALL")
     ($add . "R.add") ($sub . "R.sub") ($mul . "R.mul") ($div . "R.div")
     ($min2 . "R.min2") ($max2 . "R.max2")

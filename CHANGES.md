@@ -20280,3 +20280,119 @@ JavaScript added, in `src/core/primitives/library.js`, +78/-5 (`npm run audit:la
 b476025`; Scheme +446/-53): the expander's notes of what code assigns, two `WeakMap`s of names
 beside the imports' and three primitives over them. They are primitives on the environment, one of
 the value representations, and the fallback they trigger is the evaluator's cell.
+
+# P5.3 done: a call's ending is one test of the stack's record (R215) (2026-12-06)
+
+Phase 5's third step. Its gate was an effect analysis over the unit -- which procedures can answer
+with a pending tail call, which can unwind -- and an unchecked entry for known callees, so that their
+call sites could skip the tests of what the callee answered with. Measured first, the tests cost
+what the plan expected, but at every call site, whatever the callee, and the analysis's premise was
+false (R215). What was built removes the tests' cost everywhere instead.
+
+## What a call answers with
+
+A callee's raw entry answers with a value, a pending call (a `TailCall`) or the unwind sentinel, and
+every call whose value is wanted used to ask the value which:
+`while (r instanceof $TailCall) { $stack.room = $d; r = $step(r); } if (r === $UNWIND) { ... }`.
+
+The ceiling, 27 canonical programs built ahead of time at `290a80d`, with the generated code edited:
+
+| variant | overall | `list` | `fixnum` | `call` |
+|---|---|---|---|---|
+| both tests removed (unsound) | 1.107x | 1.12x | 1.14x | 1.09x |
+| the loop out of line, called only for a `TailCall` | 1.004x | | | |
+| that, and no unwind test (unsound) | 1.025x | | | |
+| a sentinel compared with `===` in place of `instanceof` | 1.03x | | | |
+| one boolean for pending calls alone | 1.05-1.06x | | | |
+| one boolean for both | 1.092x | 1.10x | 1.13x | 1.07x |
+
+So the cost was the tests, not the code around them: a call site meets values of every type, and V8
+keeps the `instanceof` and the `===` in their general form there.
+
+## The record
+
+`compiledStack.unsettled` (`src/core/interpreter/unwind.js`), on the record compiled code already
+reads for its room, says whether the last call answered with more than a value. Whatever answers so
+sets it:
+- `pendingCall` in `values.js`, which every pending call is now made by: `R.tailCall`, `apply`,
+  `call-with-values`, `dynamic-wind`, `call/cc`, `with-exception-handler`, `eval`, and
+  `pendingRaise`, which `raise`, `raise-continuable` and `error` answer with;
+- `R.capture` and `R.flush`, which start an unwind, and the interpreter returning to compiled code
+  beneath a capture;
+- `R.reify`, as each compiled frame saves itself and passes the sentinel on.
+
+A call site reads it once:
+`if ($stack.unsettled) { $t = $settle($t, $d); if ($t === $UNWIND) { R.reify(...); return $UNWIND; } }`.
+`R.settleAt` makes the pending calls, each given the room the caller leaves, and clears the record.
+It was first written to clear it only for a value, comparing with the sentinel; clearing it whatever
+the value, `reify` setting it again, made a call through `call-with-values` that ends in a pending
+call each time 58 -> 53 ns. `R.step` and the emitter's `$TailCall` and `$step` are gone, and with
+them `pending-call-expansion?` in `inline.scm`.
+
+The record may be set when the callee answered with a value; that costs a call of `settleAt` that
+finds one. It must never be clear when the callee answered with anything else, or a `TailCall`
+reaches the program as a value. The first full run of the tests found one producer missed:
+`pendingRaise` made its `TailCall` itself, and a raise reaching a compiled caller was taken for a
+value -- the compiled library's `length` failed on its own argument check's answer, "cdr: expected
+pair", rather than raising "length: expected list", and the reader's errors went unraised. It goes
+through `pendingCall` now. Removing `R.step` changed the runtime's interface, which the tables'
+fingerprint covers, so they were regenerated, as was `sjscompiler`, whose program is the compiler.
+
+## Not built
+
+The effect analysis: a tail call to another procedure or to a primitive made without room answers
+with a pending call, so `can-return-tailcall?` would have held only of procedures whose tail calls
+all loop back to themselves (R215). The unchecked entry: what it saves besides the tests, the arity
+and callee tests, measured 1.00-1.03x (R153). Omitting the `$S` frames and twins of procedures that
+cannot capture is code size, 41's; the record made the generated code 2.7% smaller for the libraries
+and 3.7% for the compiler.
+
+## Tests
+
+- `tests/tiers/control_values_tests.scm`, a group, *What a callee answers with other than a value,
+  used by its compiled caller*, in both tiers: `apply`, `call-with-values`, `dynamic-wind`,
+  `with-exception-handler` under a continuable raise, `eval`, `call/cc` escaping and not, a
+  continuation re-entered, a compiled tail call returned pending 100,000 deep, and `error` and
+  `raise` reaching a compiled caller, through `apply` and from a compiled callee's tail call. With
+  `pendingRaise` as first written, the two `error` tests fail with a `tailcall` taken for a value.
+- `tests/compiler/emit_tests.scm`: a call site tests the record once, settles with the caller's
+  room, and declares `$settle`; no `instanceof $TailCall` is written.
+- `tests/functional/prebuilt_library_tests.js`: the shipped tables name 36 runtime values, not 37.
+
+## Measured
+
+A B B A in copies side by side, against `290a80d`:
+- Built ahead of time, the 27 programs twice over, best of four each: 1.074x overall; `list` 1.085x
+  (`earley` 1.16x, `lattice` 1.15x, `paraffins` 1.13x, `sboyer` 1.10x), `fixnum` 1.124x, `call`
+  1.067x (`divrec` 1.12x, `fib` 1.08x), `flonum` 1.062x (`modular-adt` 1.11x), `vector` 1.048x,
+  `continuation` 1.019x; the lowest `destruc` 0.997x.
+- `run_codegen.js`, compiled: a compiled procedure passed in 5.5 -> 3.4 ns, ten levels of recursion
+  65.1 -> 60.4, fib 10 1,191 -> 1,104, an escape from ten calls deep 1,214 -> 1,027, a closure made
+  and called 6.3 -> 4.3; `call-with-values` of a producer and a consumer passed in 48.7 -> 53.7, the
+  consumer passed in 60.3 -> 61.5 -- in that harness each call ends in a pending call of the
+  consumer, which the old code's loop made in place and the shared `settleAt` makes now; built ahead of time the two
+  are level, 45.5 ns each. `apply`, `callbacks`, `tail-calls`, `deep-recursion` level; `matrix-ref`
+  four calls 10.4-14.6 against 11.0-13.4, noise.
+- `run_fast.js --preset task`, up front, serially, twice: `list` 1.071x and 1.080x, `fixnum` 1.060x
+  and 1.061x, `vector` 1.051x and 1.050x, `string` 1.059x and 1.047x, `continuation` 1.018x and
+  1.009x, `bignum` 1.004x and 1.011x, `flonum` 0.995x and 0.999x, `call` 1.031x and 0.944x. The
+  second `call` is `diviter`, 0.49x: run again on its own, the copy with P5.3 took 2.8-3.8 µs an
+  iteration in five runs of five, the copy without 1.7-2.3 in three and 3.3-3.4 in two, the two
+  states of 182; built ahead they run level, 0.781 s at best each. `divrec` on its own 1.06x, 1.07x,
+  0.81x, its usual spread.
+- `run_tier.js --set all`, with the first form of `settleAt`: canonical 1.058x (3,155 -> 2,983 ms,
+  compiling 1,885 -> 1,779), corpus 1.032x, page 1.072x, tests 1.004x.
+- `run_modern.js` under the tier, twice: `values-pipeline` 1.08-1.17x, `symbolic-rewriter`
+  1.09-1.15x, `lazy-streams` 1.03-1.04x, `modular-adt` and `hash-text` level.
+- `npm run benchmark:self-host`, with the first form: 64.0 -> 58.7 ms, 2,676 of 2,676 agreeing.
+
+Node 12,373 passed, 0 failed; the browser 11,766 passed, 0 failed.
+
+JavaScript added, +76/-27 under `src/` (`npm run audit:languages -- 290a80d`; Scheme +46/-41):
+the record's field and its setting in `reify` (`unwind.js`, the evaluator's capture protocol);
+`pendingCall` (`values.js`, the value representation of a pending call); `settleAt` and the record
+set in `capture` and `flush` (`src/compiler/runtime.js`); the record set where the interpreter
+abandons a run for a capture (`interpreter.js`, the evaluator); and the primitives and `pendingRaise`
+making their pending calls through `pendingCall` (`apply.js`, `control.js`, `exception.js`,
+`ast_nodes.js`: primitives on the value representations, and the evaluator). Each is where a pending
+call or the sentinel is made, which only JavaScript sees.

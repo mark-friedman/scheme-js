@@ -1344,17 +1344,6 @@
   (and (memq (car entry) '(js-invoke apply)) #t))
 
 ;; /**
-;;  * Whether an expansion's value may be a pending tail call, which the call
-;;  * site runs out as a call's (`emit-guarded-inline!` in emit.scm): `apply`'s
-;;  * may, being what the procedure it calls returns. A method's call settles
-;;  * its own (`settleMethod` in src/compiler/runtime.js).
-;;  * @param {list} entry - An entry of `inline-expansions`.
-;;  * @returns {boolean}
-;;  */
-(define (pending-call-expansion? entry)
-  (eq? (car entry) 'apply))
-
-;; /**
 ;;  * The names that have an expansion at any arity, for the JavaScript side
 ;;  * to find out which of them are bound to their primitive.
 ;;  */

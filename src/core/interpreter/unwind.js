@@ -137,7 +137,9 @@ class FrameLink {
 }
 
 /**
- * Records a suspended compiled frame. Called by generated code.
+ * Records a suspended compiled frame. Called by generated code, which then
+ * answers its caller with the unwind sentinel; so the stack's record says the
+ * caller has more than a value to look at (`compiledStack.unsettled`).
  *
  * @param {Function} twin - The procedure's resumable form.
  * @param {number} pc - The block to continue at.
@@ -145,6 +147,7 @@ class FrameLink {
  * @returns {void}
  */
 export function reify(twin, pc, slots) {
+  compiledStack.unsettled = true;
   unwinding.frames.push(new SavedFrame(twin, pc, slots));
   const counts = frameCounts.get(twin);
   if (counts === undefined) frameCounts.set(twin, { saved: 1, resumed: 0, ask: undefined });
@@ -296,9 +299,21 @@ export function beginCapture(pending) {
  * compiled code with no point to resume from, so a capture beneath it is
  * refused.
  *
- * @type {{room: number, limit: number, flushable: boolean, refusesCapture: boolean}}
+ * `unsettled` is set by whatever answers a call with something other than a
+ * value: a pending tail call (`pendingCall` in values.js), or the unwind
+ * sentinel, which a capture or a move to the heap starts (`capture` and
+ * `flush` in src/compiler/runtime.js, and a run of the interpreter that a
+ * capture abandons) and each compiled frame passes on as it saves itself
+ * (`reify`). Compiled code reads it after every call and looks at the value
+ * only when it is set (`settleAt` in runtime.js, which clears it): a test of
+ * each value's class and a comparison with the sentinel had made the canonical
+ * programs built ahead of time take 1.10 times as long as with no test at all.
+ * Set when nothing of the kind is in flight, it costs one look at the value;
+ * never left clear while one is.
+ *
+ * @type {{room: number, limit: number, flushable: boolean, refusesCapture: boolean, unsettled: boolean}}
  */
-export const compiledStack = { room: 0, limit: 0, flushable: false, refusesCapture: false };
+export const compiledStack = { room: 0, limit: 0, flushable: false, refusesCapture: false, unsettled: false };
 
 /**
  * The most room a segment of compiled frames is given, in slots, however much

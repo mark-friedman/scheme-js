@@ -206,7 +206,8 @@ compiled procedures, so a compiled procedure is two functions:
   to start that run, which cost JavaScript about half a microsecond a call; now only the calls that
   need it do.
 - **its code**, the fast form, which is the procedure's raw entry, `SCHEME_RAW_CALL`, and takes and
-  returns Scheme values, a pending `TailCall` or the unwind sentinel among them. Compiled code calls
+  returns Scheme values, a pending `TailCall` or the unwind sentinel among them, the stack's record
+  saying which (*What a call answers with*). Compiled code calls
   it: a call whose value is wanted always read the raw entry, and a direct tail call now does too,
   `(callee?.[$RAW] ?? callee)`, a primitive being its own. So does the interpreter, which holds Scheme
   values, and `callSchemeProcedure`, the public call that converts nothing.
@@ -746,6 +747,68 @@ shipped libraries and the compiler add to the generated code: 4.5-6%.
 Direct tail calls do show in a JavaScript stack trace, as they would in a language without proper
 tail calls; the room bounds how many.
 
+## What a call answers with: one test of the stack's record
+
+A callee's raw entry answers with one of three things: a value; a pending call, a `TailCall` -- a
+tail call it did not make directly, or what `apply`, `call-with-values`, `dynamic-wind`, `call/cc`,
+`with-exception-handler`, `eval` and a raise answer with for their caller to make; or the unwind
+sentinel, when a continuation is being captured or frames are moving to the heap. Every call site
+whose value is wanted must tell them apart. It used to ask the value, twice:
+`while (r instanceof $TailCall) { ... r = $step(r); }`, then `if (r === $UNWIND) { ... }`.
+
+What the two tests cost was measured first, by removing them from the generated code of 27
+canonical programs built ahead of time -- unsound, but those programs never meet either: 1.107x
+overall, the `list` class 1.12x, `fixnum` 1.14x, `call` 1.09x. The cost was the tests themselves,
+not the code they make the call site carry: moving the loop out of line, to a helper called only
+when the value is a `TailCall`, gained 1.004x; that and no unwind test, 1.025x; a pending call
+signalled by a sentinel compared with `===` rather than by `instanceof`, 1.03x. A call site meets
+values of every type, and V8 keeps an `instanceof`, and a `===` against a sentinel, in their general
+form there; a sentinel kept in a module constant cost a check that it was initialized as well.
+
+So whether a callee answered with something other than a value is recorded where that is made,
+rather than asked of the value: `R.stack.unsettled` (`compiledStack.unsettled` in `unwind.js`), a
+boolean on the record the call sites already read for their room. Whatever makes a pending call
+sets it -- `pendingCall` in `values.js`, through which `R.tailCall`, every primitive that answers
+with a call, and `pendingRaise` make theirs -- and so does whatever answers with the sentinel:
+`R.capture`, `R.flush`, and the interpreter returning to compiled code beneath a capture. A call site
+reads it once:
+
+    if ($stack.unsettled) { $t1 = $settle($t1, $d); if ($t1 === $UNWIND) { ...save the frame... } }
+
+`settleAt` makes the pending calls, each with the room the caller leaves, as `$step` did, and clears
+the record whatever is left. A frame given the sentinel sets it again as it saves itself (`reify`),
+so the frames beneath see it as this one did; a frame passing it on from a tail call leaves it as it
+is. Nothing else clears it. Comparing the value with the sentinel instead, to clear the record only
+for a value, cost a call through `call-with-values` that ends in a pending call each time 5 ns of
+its 53.
+
+The record may be set when the callee answered with a value -- after a pending call that something
+other than a call site made, `callBinding`'s `settle` among them, which does not clear it. That
+costs one call of `settleAt` that finds a value. It must never be clear when the callee answered
+with anything else, or a `TailCall` reaches the program as a value: the first build missed
+`pendingRaise`, and the compiled library's `length` failed on what its own argument check answered
+with, "cdr: expected pair", rather than raising "length: expected list". `tests/tiers/control_values_tests.scm` (*What a callee answers
+with other than a value*) calls each producer from compiled code whose value is used, in both tiers.
+
+The plan had been an analysis instead: procedures that can answer with no pending call, or never
+unwind, called without the tests, through an unchecked entry. It was not built. A tail call to
+another procedure or to a primitive answers with a pending call when the stack has no room left, so
+the first half would have covered only procedures whose tail calls all loop back to themselves; and the record removes both tests' cost from every call
+site, whatever the callee, where the analysis could have removed it only where the callee is known.
+What the unchecked entry would save besides -- the arity test and the callee test -- measured 1.00-1.03x
+(R153). That the plan's premises were false is R215.
+
+Measured against the two tests, in copies side by side, A B B A: built ahead of time, the 27
+programs 1.074x (`list` 1.085x, `fixnum` 1.124x, `call` 1.067x, `flonum` 1.062x, `vector` 1.048x,
+`continuation` 1.019x; `earley` 1.16x, `lattice` 1.15x, none slower), against the prototype's 1.092x
+and the ceiling's 1.107x. Under the tier the canonical programs, run once as a page runs them,
+1.058x, the record taking the compiler's own calls as it does the program's. In `run_codegen.js`, a
+compiled procedure passed in and called 5.5 -> 3.4 ns, recursion 1.08x, an escape from ten calls
+deep 1.18x. A call through `call-with-values` of a producer and a consumer passed in, each ending in
+a pending call that the old test caught at the call site, 48.7 -> 53.7 ns: the one place it costs, a
+call of the shared `settleAt` where the loop was written in place; built ahead of time the two are
+level. The generated code is 2.7% smaller for the libraries, 3.7% for the compiler.
+
 ## `apply`
 
 The primitive gathers its arguments into an array, the list's elements after the ones given apart,
@@ -1234,8 +1297,9 @@ own libraries, which are in no registry.
 
 The other cost expected on every call, the `SCHEME_RAW_CALL` lookup that decides whether a callee is
 an interpreted closure, measured as nothing, and is left alone. Reading the runtime values every
-call site uses -- `TailCall`, `step`, `UNWIND`, `SCHEME_RAW_CALL` -- once per procedure rather than
-from `R` at every site was worth a few percent more.
+call site uses -- then `TailCall`, `step`, `UNWIND` and `SCHEME_RAW_CALL`; now the stack's record,
+`settleAt`, `UNWIND` and `SCHEME_RAW_CALL` (*What a call answers with*) -- once per procedure rather
+than from `R` at every site was worth a few percent more.
 
 ## What a unit may assume: closed and open
 
