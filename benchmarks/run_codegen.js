@@ -1095,6 +1095,33 @@ const GROUPS = [
     ]
   },
   {
+    name: 'apply',
+    about: 'apply of the primitive: the procedure called with the list\'s elements, a short list taken apart into the call, beside a direct call',
+    definitions: `
+      (define (one x) 1)
+      (define (two a b) (if (eq? a b) 0 1))
+      (define (gathered . all) (if (null? all) 0 1))
+      (define (direct f) (if (eq? (f key-a key-b) 0) 0 1))
+      (define (applied f l) (if (eq? (apply f l) 0) 0 1))
+      (define (applied-1 f a l) (if (eq? (apply f a l) 0) 0 1))
+      (define (applied-in-tail f l) (apply f l))
+      (define (sum-of l) (if (= (apply + l) 0) 0 1))
+      (define (gather-all l) (apply gathered l))
+      (define key-a 'a)
+      (define key-b 'b)
+      (define both (list 'a 'b))
+      (define second (list 'b))
+      (define ten-numbers (list 1 2 3 4 5 6 7 8 9 10))`,
+    workloads: [
+      ['a direct call of two arguments, for comparison', '(direct two)'],
+      ['apply to a list of two', '(applied two both)'],
+      ['one argument before a list of one', '(applied-1 two key-a second)'],
+      ['from tail position', '(applied-in-tail two both)'],
+      ['a primitive: + of a list of ten', '(sum-of ten-numbers)'],
+      ['a rest parameter: a list of ten', '(gather-all ten-numbers)']
+    ]
+  },
+  {
     name: 'let-values',
     about: 'let-values, let*-values and define-values, whose producer and consumer are lambdas written in place: values from a call spread into the consumer, a loop receiving values, two clauses, and a body\'s definitions of values',
     definitions: `

@@ -12,7 +12,7 @@
  */
 
 import { TailCall, Values, NO_VALUES, SCHEME_PRIMITIVE } from '../interpreter/values.js';
-import { Cons, toArray } from '../interpreter/cons.js';
+import { Cons } from '../interpreter/cons.js';
 import { SchemeApplicationError, SchemeTypeError } from '../interpreter/errors.js';
 
 /**
@@ -29,17 +29,17 @@ export function applyProcedure(proc, ...args) {
         throw new SchemeTypeError('apply', 2, 'list', undefined);
     }
 
-    // The last argument must be a list
+    // The last argument must be a list, and a proper one: `toArray` would
+    // take an improper list's last cdr for an argument after a `.` symbol.
     const lastArg = args.pop();
-    let finalArgs = args;
-
-    if (lastArg instanceof Cons) {
-        finalArgs = finalArgs.concat(toArray(lastArg));
-    } else if (lastArg === null) {
-        // Empty list, do nothing
-    } else {
-        throw new SchemeTypeError('apply', args.length + 2, 'list', lastArg);
+    const position = args.length + 2;
+    let tail = lastArg;
+    while (tail instanceof Cons) {
+        args.push(tail.car);
+        tail = tail.cdr;
     }
+    if (tail !== null) throw new SchemeTypeError('apply', position, 'list', lastArg);
+    const finalArgs = args;
 
     // What is not a procedure is reported here as an application of it is,
     // by the interpreter and by compiled code's own tail calls (`tailCall`

@@ -548,6 +548,20 @@
              (iota 7 2))))
 
 ;; /**
+;;  * `(apply f a ... list)` with up to three arguments before the list, a call
+;;  * of the runtime's `applyList` and the rest, which call `f` with the list's
+;;  * elements as its arguments where its entry takes Scheme values, and leave
+;;  * anything else to the primitive (src/compiler/runtime.js). Each is a call
+;;  * site (`call-site-expansion?`), since what it calls may capture a
+;;  * continuation or move its frames to the heap. In tail position the call
+;;  * is a tail call (`emit-tail-apply!` in emit.scm).
+;;  */
+(define apply-expansions
+  (map (lambda (arity helper) (total 'apply arity helper))
+       '(2 3 4 5)
+       '($applyList $applyList1 $applyList2 $applyList3)))
+
+;; /**
 ;;  * Fixed-arity `(list e1 ... ek)` expansions for 0 through 8 arguments,
 ;;  * building nested `new R.Cons(...)` cells directly without a rest array or
 ;;  * generic call site.
@@ -1114,6 +1128,7 @@
             (lambda (args) (any eqv-by-identity? args))))
     list-expansions
     values-expansions
+    apply-expansions
     string-append-expansions
     (list
       (list 'string-length 1
@@ -1170,12 +1185,23 @@
 ;;  * one: a method that is a compiled procedure -- a `define-class` method the
 ;;  * tier compiled -- is called as compiled code calls one (`invoke0` and the
 ;;  * rest in src/compiler/runtime.js), and may capture a continuation or move
-;;  * its frames to the heap.
+;;  * its frames to the heap. So is `apply`'s, which calls any procedure.
 ;;  * @param {list} entry - An entry of `inline-expansions`.
 ;;  * @returns {boolean}
 ;;  */
 (define (call-site-expansion? entry)
-  (eq? (car entry) 'js-invoke))
+  (and (memq (car entry) '(js-invoke apply)) #t))
+
+;; /**
+;;  * Whether an expansion's value may be a pending tail call, which the call
+;;  * site runs out as a call's (`emit-guarded-inline!` in emit.scm): `apply`'s
+;;  * may, being what the procedure it calls returns. A method's call settles
+;;  * its own (`settleMethod` in src/compiler/runtime.js).
+;;  * @param {list} entry - An entry of `inline-expansions`.
+;;  * @returns {boolean}
+;;  */
+(define (pending-call-expansion? entry)
+  (eq? (car entry) 'apply))
 
 ;; /**
 ;;  * The names that have an expansion at any arity, for the JavaScript side

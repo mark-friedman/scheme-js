@@ -1463,3 +1463,38 @@
           (and (string-contains code " === ")
                (string-contains code " || ")
                #t))))
+
+;; `apply` of the primitive calls the procedure through the runtime's
+;; `applyList` and the rest, which take a short list apart into the call
+;; (`apply-expansions` in inline.scm): at a call site, its pending tail call
+;; run out as a call's is; in tail position, as a tail call -- directly while
+;; there is room, otherwise returned to the trampoline as `apply`'s pending
+;; call (`emit-tail-apply!`). Guarded on the binding, as every expansion is.
+(test-group "emit - apply"
+  (define (unit-text guarded definition)
+    (let ((lowered (lower-lambda (analyze-lambda definition))))
+      (car (generate-unit (lowered-ir lowered) (lowered-globals lowered)
+                          (lowered-library-globals lowered) "f" guarded))))
+  (define (has? text part) (and (string-contains text part) #t))
+  (define for-value (unit-text '(apply) '(define (f g l) (list (apply g 1 l)))))
+  (define in-tail (unit-text '(apply) '(define (f g l) (apply g l))))
+  (test "for its value, the helper of one argument before the list, guarded" #t
+        (has? for-value "=== P1) ? ($applyList1(g, 1, l)) : R.callBinding("))
+  (test "and its pending tail call run out" #t
+        (has? for-value "$applyList1(g, 1, l)) : R.callBinding((C1 ? C1.v : G1()), [g, 1, l]);\n  while ($t1 instanceof $TailCall)"))
+  (test "in tail position, the helper returned while there is room" #t
+        (has? in-tail "=== P0) && $d > 0) { $stack.room = $d; return $applyList(g, l); }"))
+  (test "and otherwise a tail call of apply" #t
+        (has? in-tail "return $tailCall($t0, [g, l]);"))
+  (test "two and three operands before the list have helpers, four none" '(#t #t #f)
+        (map (lambda (definition) (has? (unit-text '(apply) definition) "$applyList"))
+             '((define (f g l) (list (apply g 1 2 l)))
+               (define (f g l) (list (apply g 1 2 3 l)))
+               (define (f g l) (list (apply g 1 2 3 4 l))))))
+  (test "apply not known to be the primitive is called" #f
+        (has? (unit-text '() '(define (f g l) (apply g l))) "$applyList"))
+  (test "in a loop placed for its value, a call that gives the loop its value" '(#t #f)
+        (let ((text (unit-text '(apply) '(define (f g l)
+                                           (+ 1 (let loop ((i 0))
+                                                  (if (< i 3) (loop (+ i 1)) (apply g l))))))))
+          (list (has? text "$applyList(g, l)") (has? text "return $applyList")))))

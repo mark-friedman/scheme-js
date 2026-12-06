@@ -746,6 +746,44 @@ shipped libraries and the compiler add to the generated code: 4.5-6%.
 Direct tail calls do show in a JavaScript stack trace, as they would in a language without proper
 tail calls; the room bounds how many.
 
+## `apply`
+
+The primitive gathers its arguments into an array, the list's elements after the ones given apart,
+and answers with a `TailCall` for the caller's trampoline to make: 40 ns a call more than calling the
+procedure, 95 with an argument before the list. Where `apply` is still the primitive and has two to
+five operands, compiled code calls a runtime helper instead (`apply-expansions` in `inline.scm`,
+`applyList` and its siblings in `runtime.js`), guarded as any expansion is. The helper calls the
+procedure's direct entry -- a compiled procedure's raw entry, or a primitive -- with the list's
+elements as its arguments, a list of up to four taken apart into the call and a longer one spread, and
+returns what the procedure returns, a value, a `TailCall` or the unwind sentinel, which the call
+site settles as it settles any call's. Anything else -- a continuation, a parameter, an interpreted
+closure, what is not a procedure, an improper list -- goes to the primitive, so every error and every
+kind of procedure behaves as it always has. Built ahead of time, `(apply f lst)` costs 12.6 ns where
+calling `f` costs 10.6.
+
+The helper is shared, and megamorphic in its callee: a spike measured that at 7.3 ns against 5.9 for
+a direct call, while spreading the list at the call site cost 27-29 ns, as the spread's iterator
+protocol does. The helper's own frame lies between the caller's and the callee's at every level of a
+recursion through `apply`, so it takes room from the count (`APPLY_CALL_ROOM`), as the method helpers
+do; without it a compiled recursion through `apply` 30,000 deep overflowed JavaScript's stack.
+
+R7RS 3.5 makes `apply`'s call a tail call. In tail position the helper is returned directly while
+there is room, `$d > 0`, the same bound as any direct tail call, and otherwise `apply`'s own call is
+returned as a `TailCall`, so a chain of tail calls through `apply` runs in bounded space. The
+resumable form always returns the `TailCall`, as it does for any tail call. A loop placed inline for
+its value has no tail position of its own, and calls the helper as any call site does.
+
+`case-lambda` is a lambda taking its arguments as a rest parameter, its clauses chosen by tests the
+lazy rest view reads from the arguments (*A rest parameter* in `emit.scm`). A form of its own, one
+`switch` on `arguments.length` with the clauses' parameters as the function's, was measured and not
+built. Written by hand, it made a two-clause `case-lambda` of constants 22.4 -> 12.8 ns a pair of
+calls; but with V8's inlining limits raised, the generated code ran at 13.0, and with inlining off
+the two differed by 0.8 ns a call. The whole difference is that V8 inlines a function under 460
+bytes of bytecode and the generated one is 1,732, and the `case-lambda`s the libraries call often --
+SRFI 125's `hash-table-ref`, `vector_lib`'s unfolds, `string_lib`'s searches -- have clauses that
+check their arguments and call on, too large to be inlined whichever way they dispatch. Separate
+entries for each arity, for calls whose count is known, would save less than the 0.8 ns (R207).
+
 ## Deep recursion
 
 The interpreter keeps its frames on the heap and recurses as deep as memory allows. Compiled

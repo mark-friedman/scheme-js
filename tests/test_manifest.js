@@ -196,6 +196,7 @@ export const tieredSchemeTestFiles = [
     'tests/tiers/call_with_values_check_tests.scm',
     'tests/tiers/internal_definition_tests.scm',
     'tests/tiers/multiple_values_tests.scm',
+    'tests/tiers/apply_list_tests.scm',
 ];
 
 // Scheme tests of the compiler's own Scheme, run in the environment the

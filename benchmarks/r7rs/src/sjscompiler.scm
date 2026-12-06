@@ -3496,6 +3496,20 @@
              (iota 7 2))))
 
 ;; /**
+;;  * `(apply f a ... list)` with up to three arguments before the list, a call
+;;  * of the runtime's `applyList` and the rest, which call `f` with the list's
+;;  * elements as its arguments where its entry takes Scheme values, and leave
+;;  * anything else to the primitive (src/compiler/runtime.js). Each is a call
+;;  * site (`call-site-expansion?`), since what it calls may capture a
+;;  * continuation or move its frames to the heap. In tail position the call
+;;  * is a tail call (`emit-tail-apply!` in emit.scm).
+;;  */
+(define apply-expansions
+  (map (lambda (arity helper) (total 'apply arity helper))
+       '(2 3 4 5)
+       '($applyList $applyList1 $applyList2 $applyList3)))
+
+;; /**
 ;;  * Fixed-arity `(list e1 ... ek)` expansions for 0 through 8 arguments,
 ;;  * building nested `new R.Cons(...)` cells directly without a rest array or
 ;;  * generic call site.
@@ -4062,6 +4076,7 @@
             (lambda (args) (any eqv-by-identity? args))))
     list-expansions
     values-expansions
+    apply-expansions
     string-append-expansions
     (list
       (list 'string-length 1
@@ -4118,12 +4133,23 @@
 ;;  * one: a method that is a compiled procedure -- a `define-class` method the
 ;;  * tier compiled -- is called as compiled code calls one (`invoke0` and the
 ;;  * rest in src/compiler/runtime.js), and may capture a continuation or move
-;;  * its frames to the heap.
+;;  * its frames to the heap. So is `apply`'s, which calls any procedure.
 ;;  * @param {list} entry - An entry of `inline-expansions`.
 ;;  * @returns {boolean}
 ;;  */
 (define (call-site-expansion? entry)
-  (eq? (car entry) 'js-invoke))
+  (and (memq (car entry) '(js-invoke apply)) #t))
+
+;; /**
+;;  * Whether an expansion's value may be a pending tail call, which the call
+;;  * site runs out as a call's (`emit-guarded-inline!` in emit.scm): `apply`'s
+;;  * may, being what the procedure it calls returns. A method's call settles
+;;  * its own (`settleMethod` in src/compiler/runtime.js).
+;;  * @param {list} entry - An entry of `inline-expansions`.
+;;  * @returns {boolean}
+;;  */
+(define (pending-call-expansion? entry)
+  (eq? (car entry) 'apply))
 
 ;; /**
 ;;  * The names that have an expansion at any arity, for the JavaScript side
@@ -6965,6 +6991,12 @@
                                  (js test " ? (" fast ") : R.callBinding(" read ", ["
                                      (join-exprs operands ", ") "])")
                                  (js "(" fast ")"))))
+           ;; A procedure `apply` calls may return a pending tail call, run
+           ;; out here as a call's is (`emit-call!`).
+           (when (pending-call-expansion? entry)
+             (emit! form (list 'raw (js "while (" result " instanceof " (runtime form '$TailCall) ") { "
+                                        (runtime form '$stack) ".room = $d; "
+                                        result " = " (runtime form '$step) "(" result "); }"))))
            (when site?
              (if (twin? form)
                  (resume-after! form node result)
@@ -7640,14 +7672,27 @@
 ;;  * found to be to the loop it is in reassigns that loop's parameters and
 ;;  * jumps back to its head; a call to this procedure's own global does so only
 ;;  * while the global still holds this procedure, or a closure running it
-;;  * (`self-loop-test`). Anything else is a `tail`
-;;  * statement (see `emit-transfer!`).
+;;  * (`self-loop-test`). `apply` of the primitive calls the procedure itself
+;;  * where it can (`emit-tail-apply!`). Anything else is a `tail` statement
+;;  * (see `emit-transfer!`).
 ;;  *
 ;;  * @param {form} form - The emission.
 ;;  * @param {list} node - A `call` IR node in tail position.
 ;;  * @returns {unspecified}
 ;;  */
 (define (emit-tail-call! form node)
+  (let ((apply-entry (and (not (form-exit form)) (tail-apply-entry form node))))
+    (if apply-entry
+        (emit-tail-apply! form node apply-entry)
+        (emit-tail-call-of! form node))))
+
+;; /**
+;;  * Emits a call in tail position that is not `apply`'s (`emit-tail-call!`).
+;;  * @param {form} form - The emission.
+;;  * @param {list} node - A `call` IR node in tail position.
+;;  * @returns {unspecified}
+;;  */
+(define (emit-tail-call-of! form node)
   (let ((inlined (emit-inline! form node)))
     (cond
       (inlined (emit-return! form inlined))
@@ -7681,6 +7726,52 @@
                      (emit! form (list 'guarded (self-loop-test form fn) jump))
                      (emit-transfer! form fn args)))))
             (else (emit-transfer! form fn args))))))))
+
+;; /**
+;;  * The expansion of `apply` for a call, where the call is one of the
+;;  * primitive's, its binding guarded, with an expansion for its operands
+;;  * (`apply-expansions` in inline.scm); or #f.
+;;  * @param {form} form - The emission.
+;;  * @param {list} node - A `call` IR node.
+;;  * @returns {list|boolean} The expansion's entry, or #f.
+;;  */
+(define (tail-apply-entry form node)
+  (let ((fn (cadr node))
+        (u (form-unit form)))
+    (and (eq? (car fn) 'global)
+         (memq (cadr fn) (unit-guarded u))
+         (let ((entry (inline-expansion (global-written-name (unit-library-globals u) (cadr fn))
+                                        (caddr node))))
+           (and entry (eq? (car entry) 'apply) entry)))))
+
+;; /**
+;;  * Emits `apply` of the primitive in tail position, a call R7RS makes a
+;;  * tail call (3.5). While this procedure leaves room on the stack and `apply`
+;;  * is still the primitive, the fast form returns what the runtime's
+;;  * `applyList` returns, which calls the procedure itself where it can, as a
+;;  * tail call is made directly (`emit-transfer!`): the procedure takes its
+;;  * frame from that room, so a chain of tail calls through `apply` runs out
+;;  * of room and goes back to the trampoline, in bounded space. Otherwise, and
+;;  * in the resumable form, it is a tail call of `apply`, which answers with
+;;  * the pending call.
+;;  * @param {form} form - The emission.
+;;  * @param {list} node - A `call` IR node in tail position.
+;;  * @param {list} entry - Its expansion (`tail-apply-entry`).
+;;  * @returns {unspecified}
+;;  */
+(define (emit-tail-apply! form node entry)
+  (let* ((u (form-unit form))
+         (name (cadr (cadr node)))
+         (operands (map-in-order (lambda (arg) (emit-repeatable! form arg)) (caddr node)))
+         (binding (primitive-guard u name)))
+    (unless (twin? form)
+      (unless (form-depth form) (set-form-depth! form 'tail))
+      (emit! form (list 'guarded
+                        (if binding (js binding " && $d > 0") (js "$d > 0"))
+                        (list (list 'text (string-append (runtime form '$stack) ".room = $d;"))
+                              (list 'return (js (runtime form (cadddr entry)) "("
+                                                (join-exprs operands ", ") ")"))))))
+    (emit-transfer! form (js (global-read u name)) operands)))
 
 ;; /**
 ;;  * Emits a tail call to a callee that is not known to be this procedure.
@@ -10212,7 +10303,9 @@
     ($invoke0 . "R.invoke0") ($invoke1 . "R.invoke1") ($invoke2 . "R.invoke2")
     ($invoke3 . "R.invoke3") ($invoke4 . "R.invoke4") ($invoke5 . "R.invoke5")
     ($construct0 . "R.construct0") ($construct1 . "R.construct1") ($construct2 . "R.construct2")
-    ($construct3 . "R.construct3") ($construct4 . "R.construct4") ($construct5 . "R.construct5")))
+    ($construct3 . "R.construct3") ($construct4 . "R.construct4") ($construct5 . "R.construct5")
+    ($applyList . "R.applyList") ($applyList1 . "R.applyList1") ($applyList2 . "R.applyList2")
+    ($applyList3 . "R.applyList3")))
 
 ;; /**
 ;;  * The declaration of the runtime values a unit's code uses, in the order

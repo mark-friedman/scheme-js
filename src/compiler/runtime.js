@@ -48,6 +48,7 @@ export { bitAnd2 as bitAnd, bitIor2 as bitIor, bitXor2 as bitXor, bitSet2 as bit
 // ir.scm): the primitives themselves, whatever the environment the code runs
 // in binds under their names.
 export { applyProcedure, valuesToList } from '../core/primitives/apply.js';
+import { applyProcedure } from '../core/primitives/apply.js';
 
 export { TailCall, Cons, Values, SCHEME_RAW_CALL, SCHEME_PRIMITIVE, UNWIND, reify, SchemeError, primitiveCell, callForeign };
 // What generated code tests a value against, for the inline expansions of the
@@ -1021,6 +1022,161 @@ export function valuesFrom(items, start) {
   let list = null;
   for (let i = items.length - 1; i >= start; i--) list = new Cons(items[i], list);
   return list;
+}
+
+// ---------------------------------------------------------------------------
+// `apply`, at its call
+// ---------------------------------------------------------------------------
+//
+// The primitive gathers its arguments into an array -- the rest array, the
+// list's elements concatenated -- and answers with a pending call that the
+// call site's trampoline then makes: 40 ns more than calling the procedure,
+// 95 with an argument before the list. Generated code calls these instead
+// where `apply` is the primitive (`apply-expansions` in inline.scm): they
+// call a procedure whose entry takes Scheme values with the list's elements
+// as its arguments, a list of up to four elements taken apart into the call,
+// and return what it returns -- a value, a pending call or the unwind
+// sentinel -- for the call site to settle as any call's. Anything else --
+// another kind of procedure, which a trampoline calls, what is not a
+// procedure, an improper list -- goes to the primitive, so it answers as it
+// always has.
+
+/**
+ * The entry through which `apply` calls a procedure directly, as a tail call
+ * is made directly (`tail` in src/compiler/emit.scm): a compiled procedure's
+ * raw entry, a nested one's fast form, a primitive, with the helper's own
+ * room taken from what the caller left. Undefined for anything else.
+ * @param {*} procedure - What is applied.
+ * @returns {Function|undefined}
+ */
+function directEntry(procedure) {
+  if (typeof procedure !== 'function') return undefined;
+  const entry = procedure[SCHEME_RAW_CALL] ?? procedure;
+  if (entry[SCHEME_PRIMITIVE] === undefined) return undefined;
+  compiledStack.room -= APPLY_CALL_ROOM;
+  return entry;
+}
+
+/**
+ * The room a helper calling a procedure for `apply` takes, in slots, as
+ * `METHOD_CALL_ROOM` is the method helpers': its frame lies between the
+ * caller's and the procedure's on JavaScript's stack, at every level of a
+ * recursion through `apply`, which the room has to count or it is spent only
+ * after the stack is.
+ * @type {number}
+ */
+const APPLY_CALL_ROOM = 16;
+
+/**
+ * The elements of a list pushed onto an array, or undefined if the list is
+ * not a proper one.
+ * @param {Array} items - The arguments before the list.
+ * @param {*} list - The list.
+ * @returns {Array|undefined}
+ */
+function withListItems(items, list) {
+  for (; list instanceof Cons; list = list.cdr) items.push(list.car);
+  return list === null ? items : undefined;
+}
+
+/**
+ * `(apply procedure list)`.
+ * @param {*} procedure - What is applied.
+ * @param {*} list - Its arguments.
+ * @returns {*} What the procedure returns, or what the primitive does.
+ */
+export function applyList(procedure, list) {
+  const entry = directEntry(procedure);
+  if (entry !== undefined) {
+    if (list === null) return entry();
+    if (list instanceof Cons) {
+      const l1 = list.cdr;
+      if (l1 === null) return entry(list.car);
+      if (l1 instanceof Cons) {
+        const l2 = l1.cdr;
+        if (l2 === null) return entry(list.car, l1.car);
+        if (l2 instanceof Cons) {
+          const l3 = l2.cdr;
+          if (l3 === null) return entry(list.car, l1.car, l2.car);
+          if (l3 instanceof Cons && l3.cdr === null) return entry(list.car, l1.car, l2.car, l3.car);
+        }
+      }
+      const items = withListItems([], list);
+      if (items !== undefined) return entry(...items);
+    }
+  }
+  return applyProcedure(procedure, list);
+}
+
+/**
+ * `(apply procedure a list)`.
+ * @param {*} procedure - What is applied.
+ * @param {*} a - Its first argument.
+ * @param {*} list - The rest.
+ * @returns {*} What the procedure returns, or what the primitive does.
+ */
+export function applyList1(procedure, a, list) {
+  const entry = directEntry(procedure);
+  if (entry !== undefined) {
+    if (list === null) return entry(a);
+    if (list instanceof Cons) {
+      const l1 = list.cdr;
+      if (l1 === null) return entry(a, list.car);
+      if (l1 instanceof Cons) {
+        const l2 = l1.cdr;
+        if (l2 === null) return entry(a, list.car, l1.car);
+        if (l2 instanceof Cons && l2.cdr === null) return entry(a, list.car, l1.car, l2.car);
+      }
+      const items = withListItems([a], list);
+      if (items !== undefined) return entry(...items);
+    }
+  }
+  return applyProcedure(procedure, a, list);
+}
+
+/**
+ * `(apply procedure a b list)`.
+ * @param {*} procedure - What is applied.
+ * @param {*} a - Its first argument.
+ * @param {*} b - Its second.
+ * @param {*} list - The rest.
+ * @returns {*} What the procedure returns, or what the primitive does.
+ */
+export function applyList2(procedure, a, b, list) {
+  const entry = directEntry(procedure);
+  if (entry !== undefined) {
+    if (list === null) return entry(a, b);
+    if (list instanceof Cons) {
+      const l1 = list.cdr;
+      if (l1 === null) return entry(a, b, list.car);
+      if (l1 instanceof Cons && l1.cdr === null) return entry(a, b, list.car, l1.car);
+      const items = withListItems([a, b], list);
+      if (items !== undefined) return entry(...items);
+    }
+  }
+  return applyProcedure(procedure, a, b, list);
+}
+
+/**
+ * `(apply procedure a b c list)`.
+ * @param {*} procedure - What is applied.
+ * @param {*} a - Its first argument.
+ * @param {*} b - Its second.
+ * @param {*} c - Its third.
+ * @param {*} list - The rest.
+ * @returns {*} What the procedure returns, or what the primitive does.
+ */
+export function applyList3(procedure, a, b, c, list) {
+  const entry = directEntry(procedure);
+  if (entry !== undefined) {
+    if (list === null) return entry(a, b, c);
+    if (list instanceof Cons) {
+      if (list.cdr === null) return entry(a, b, c, list.car);
+      const items = withListItems([a, b, c], list);
+      if (items !== undefined) return entry(...items);
+    }
+  }
+  return applyProcedure(procedure, a, b, c, list);
 }
 
 /**

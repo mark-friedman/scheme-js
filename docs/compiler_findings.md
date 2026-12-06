@@ -5169,3 +5169,23 @@ nearly everything it had allocated, where the slower one's showed what came afte
 
 *Consequence:* the column is not evidence of allocation either way; allocation is counted from
 `--trace-gc`, at two sizes, so that start-up's share cancels.
+
+**R207. `case-lambda` was taken to be slow because of how it dispatches: its arguments taken as a rest
+list and the clauses chosen by testing it, so a form of its own, a `switch` on `arguments.length` with
+an entry for each arity, was to skip the parsing (P4.3). The dispatch costs 0.8 ns a call. What a
+two-clause `case-lambda` of constants lost against fixed arity, 22.4 ns a pair of calls against 11.4,
+was V8's inlining: its function, 1,732 bytes of bytecode, is over the 460 V8 inlines.**
+
+Written by hand as one `switch` on `arguments.length`, the pair took 12.8 ns. With V8's inlining limits
+raised (`--max-inlined-bytecode-size=3000 --max-inlined-bytecode-size-cumulative=20000`) the generated
+code took 13.0, and with inlining off (`--max-inlined-bytecode-size=0`) the generated code took 22.4 and
+the hand-written 20.8, fixed arity 20.2. Replacing the rest parameter with the `arguments` object
+changed nothing (22.4). The `case-lambda`s the shipped libraries call often -- SRFI 125's
+`hash-table-ref`, `vector_lib`'s unfolds, `string_lib`'s searches -- have clauses that check their
+arguments and call on, too large to be inlined whichever way they dispatch. The one small one,
+`comparator.scm`'s `default-hash`, written instead as a lambda taking an ignored rest parameter,
+took a lookup through the default comparator from 291/299 ns to 289/287 (`run_codegen.js --only "hash
+tables"`, B C C B): what it saves is lost in the 290 ns.
+
+*Consequence:* a `case-lambda` form gains only where the whole procedure is small enough for V8 to
+inline; elsewhere the dispatch is under a nanosecond, and entries for each arity would save less.

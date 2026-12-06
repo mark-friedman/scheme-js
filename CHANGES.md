@@ -19592,3 +19592,120 @@ JavaScript, `npm run audit:languages -- 7be6418`: Scheme +273/-70, JavaScript +7
 export (`runtime.js`, sanctioned as it stands); `src/core/primitives/math.js` +29, `floor/` and
 `truncate/` of two exact integers held as numbers (a primitive that checks its arguments and divides
 with JavaScript's own arithmetic).
+
+# P4.3 done: `apply` calls the procedure itself; `case-lambda` measured and left as it is (R207) (2026-12-05)
+
+`apply` gathered its arguments into an array -- the arguments given apart, then the list's elements --
+and answered with a `TailCall` for the caller's trampoline to make: 50 ns where calling the procedure
+took 10, and 105 with an argument before the list, built ahead of time.
+
+Where `apply` is still the primitive and has two to five operands, compiled code now calls a runtime
+helper, `R.applyList`, `R.applyList1`, `R.applyList2` or `R.applyList3` by the number of arguments given
+apart (`apply-expansions` in `src/compiler/inline.scm`), guarded as every expansion is. The helper calls
+the procedure's direct entry -- a compiled procedure's raw entry, or a primitive -- with the list's
+elements as arguments, a list of up to four taken apart into the call and a longer one spread, and
+returns what the procedure returns, which the call site settles as any call's: a pending call run out by
+the trampoline loop after it, the unwind sentinel passed up. Anything else -- a continuation, a
+parameter, an interpreted closure, what is not a procedure, an improper list -- goes to the primitive,
+so every kind of procedure and every error behaves as before.
+
+R7RS 3.5 makes `apply`'s call a tail call. In tail position the helper is returned directly while
+there is room on the stack, the bound every direct tail call has, and otherwise `apply`'s own call is
+returned to the trampoline (`emit-tail-apply!` in `src/compiler/emit.scm`), so a chain of tail calls
+through `apply` runs in bounded space; the resumable form always returns it. A loop placed inline for
+its value has no tail position of its own and calls the helper as any call site does. The helper's
+frame lies between the caller's and the callee's, so it takes room from the count
+(`APPLY_CALL_ROOM`), as the method helpers do.
+
+Found on the way, both in `apply`:
+
+- An improper list was taken apart with the interpreter's `toArray`, which gives a `.` symbol and the
+  last cdr as two more arguments: `(apply list '(1 . 2))` returned `(1 |.| 2)` in both tiers. The
+  primitive now walks the list and raises "apply: expected list at argument 2, got pair".
+- A compiled recursion through `apply` outside tail position, 30,000 deep, overflowed JavaScript's
+  stack, where the interpreter and a direct recursion move to the heap. It now does too: the helper's
+  frame is counted.
+
+`case-lambda` was the plan's other half: a form of its own, a `switch` on `arguments.length` with an
+entry for each arity. Measured first, the dispatch costs 0.8 ns a call; what a small `case-lambda`
+loses is V8's inlining, which its generated function is too large for, and the shipped libraries'
+hot `case-lambda`s are too large to inline however they dispatch (R207). Not built.
+
+## Tests
+
+- `tests/tiers/apply_list_tests.scm`, 20 tests in each tier: that the tier compiles the procedures, lists
+  of no to five elements to procedures of as many parameters, a rest parameter given lists of each length,
+  one to three arguments before the list, primitives, each clause of a `case-lambda`, a continuation, a
+  parameter, an interpreted closure and `values`, calls from tail position, a chain of 1,000,000 tail
+  calls through `apply`, two procedures applying each other 300,000 times, a recursion through `apply`
+  30,000 deep outside tail position, a continuation captured beneath `apply` and run again, a local named
+  `apply`, and the errors: a last argument that is not a list, an improper list short and long, too many
+  arguments and too few, a primitive's own. The improper lists failed in both tiers before, and the deep
+  recursion with the tier.
+- `tests/compiler/emit_tests.scm`, "emit - apply", 7 tests: the helper and the trampoline loop after it
+  at a call site, the direct return and the tail call of `apply` in tail position, which operand counts
+  have a helper, none where `apply` is not known to be the primitive, and none returned from a loop
+  placed for its value.
+- `tests/functional/prebuilt_library_tests.js` counts 37 runtime values the shipped tables declare, the
+  four helpers among them, where it counted 33.
+
+## Measured
+
+A against P4.2's compiler (`6f2d391`), B this one, side-by-side copies, A B B A.
+
+- `run_codegen.js --only apply`, ns a call compiled, A's two runs against B's:
+
+  | workload | A | B | |
+  |---|---|---|---|
+  | a direct call of two arguments, for comparison | 7.4, 7.4 | 7.4, 7.6 | |
+  | `apply` to a list of two | 49.2, 49.6 | 19.2, 19.6 | 2.55x |
+  | one argument before a list of one | 104.1, 104.4 | 18.5, 18.9 | 5.57x |
+  | from tail position | 50.9, 51.3 | 18.9, 19.0 | 2.70x |
+  | a primitive, `+` of a list of ten | 123.8, 124.4 | 116.3, 118.8 | 1.06x |
+  | a rest parameter given a list of ten | 71.1, 71.3 | 55.1, 56.7 | 1.27x |
+
+  Interpreted, the group is level. The procedures under test take their callee as an argument, so the
+  helper there calls several procedures and V8 cannot inline the call; built ahead of time, with one
+  callee each, `(apply f '(a b))` went from 50.4 to 12.6 ns against 10.6 for the direct call, `(apply
+  f a '(a b))` from 105.8 to 14.2 and `(apply f a '(b))` from 102.6 to 13.2. `tail-calls`, `calls`,
+  `optional`, `values-and-case-lambda` and `hash tables` level, compiled and interpreted.
+- `run_modern.js --runs 5`, ms under the tier: `modular-adt` 80.7/79.6 against 82.6/80.7, the others
+  level; the class 14.70/14.80x against 14.63/14.51x faster than the interpreter.
+- `run_fast.js --preset task`, B against A, per class: call 1.008x, fixnum 1.006x, bignum 0.997x, flonum
+  1.000x, list 1.001x, vector 0.985x, string 1.016x, continuation 1.002x. Best `read1` 1.07x, `diviter`
+  1.05x, `earley` 1.03x; worst `slatex` 0.96x, `bv2string` 0.97x, `maze` and `matrix` 0.98x. Rerun
+  serially three times, those four were 0.99-1.01x and `earley` 0.99-1.01x; `read1` 0.93-1.02x over
+  eight serial runs, A's own times ranging 2.05-2.16 ms, though every reader procedure it runs is the
+  same code in both tables -- the reader's two `apply`s read strings and bytevectors, and its input
+  has four strings in 28 KB. `sjscompiler` 1.00x.
+- `run_tier.js --set all`, best of three, ms with the tier, over the programs both sets have:
+  `canonical` 3,222/3,184 against 3,154/3,179; `tests` 17,447/17,334 against 17,265/17,376; `corpus`
+  1,706/1,718 against 1,704/1,689; `page` 108/108 against 105/106. B's `tests` set has the new test
+  program too, 664 ms with the tier. A's first pass shared the machine with a six-second benchmark run
+  for part of its `canonical` set.
+- The lowering on the same corpus (2,631 lambdas, `selfprof.scm --root A`, three runs each), compiled
+  with its library: 64.7, 64.3, 64.9 ms a pass against 63.9, 63.6, 63.5. `npm run benchmark:self-host`
+  in B: 2,635 of 2,635 lambdas agree, 71.2 ms a pass, 114x the interpreter.
+- `case-lambda`, built ahead of time, a pair of calls to a two-clause `case-lambda` of constants: 22.4
+  ns as generated, 12.8 written by hand as one `switch` on `arguments.length`, 11.4 at fixed arity; the
+  generated code 13.0 with V8's inlining limits raised, and with inlining off 22.4 against 20.8 and 20.2
+  (R207). `comparator.scm`'s `default-hash` written without `case-lambda`: a default comparator's
+  lookup 291/299 ns against 289/287.
+
+## Not built
+
+The plan's `case-lambda` form: a core form through the expander, the interpreter, the tier and every
+pass of the compiler, for 0.8 ns a call wherever the procedure is too large for V8 to inline, which
+every `case-lambda` the libraries call often is (R207). Entries for each arity, for calls whose count is
+known, would save less.
+
+## Verification
+
+- Node (`node --expose-gc run_tests_node.js`): **12,109 passed, 0 failed, 8 skipped**.
+- Browser suite (headless): **11,522 passed, 0 failed, 43 skipped**, the new files' groups among them.
+- Generated tables rebuilt from the sources until they stopped changing; `sjscompiler` regenerated.
+
+JavaScript, `npm run audit:languages -- 6f2d391`: Scheme +98/-5, JavaScript +166/-10 --
+`src/compiler/runtime.js` +156, `applyList`, `applyList1`, `applyList2`, `applyList3` and what they
+share (`runtime.js`, sanctioned as it stands); `src/core/primitives/apply.js` +10/-10, the list walked
+in place of `toArray` (a fix in place, in a primitive that checks its arguments).
