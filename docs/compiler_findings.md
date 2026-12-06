@@ -5262,3 +5262,27 @@ at 8.
 *Consequence:* the frames and compiled clauses are built (P4.5); a `let*` written as a core form,
 and macro tables made only where a body defines a macro, are what a program of very deep `let*`s
 would need.
+
+**R212. P1.1 took reading a global as `(C ? C.v : G())`, `C` starting `null`, to cost calls
+through globals nothing -- "`later cells` neutral, 24.2 -> 23.9 ns" -- and it made them 1.08-1.42
+times slower. The first fix tried, `(C ?? G()).v`, which reads `C` once, was taken to be the read
+before P1.1 with its trap closed, and a chain of tail calls ran 1.18 times slower with it.**
+
+The eighth stocktake found ours compiled 0.96-0.98 of its 2026-11-29 time in calls and fixnums,
+where every other class was faster. Bisected in copies of the tree at eleven commits, each compiled
+up front and timed in turns, it was P1.1 (`09db0ad`) alone: `takl` 0.77 -> 1.10 s for 400
+iterations, `puzzle` 1.27x, `fib` 1.14x, `tak` 1.08x, each commit before and after level with its
+neighbours. P1.1's record has `later cells` at 24.2 ns before it; at its parent, `6c00dcc`, the
+group measures 15.1-15.2, and 23.8 at P1.1, so the figure it was compared with was not its parent's.
+
+`(C ?? G()).v`, `G` answering the cell, brought `later cells` to 14.9 and `fib` and `puzzle` level
+with `6c00dcc` up front, but not `takl`, 0.821 s against 0.769, nor `run_codegen.js`'s ten tail
+calls, 101.8 ns against 86.9 (121.5 at P1.1). Every commit from P1.1 to P4.5 measures 121-124 there,
+so the rest was the read itself. The read before P1.1, `(C.v ?? G())` with `C` starting as the
+frozen `R.UNRESOLVED`, with `G` finding the cell only while `C` is still that, measures 86.4 and
+`takl` 0.768: level with `6c00dcc` on everything timed, and a global holding `'()` 1.6 ns a read
+where P1.1's trap was 12.5. Why V8 compiles the two forms differently was not found.
+
+*Consequence:* a change to how a global is read is timed against its parent commit, in copies side
+by side, on `run_codegen.js`'s `tail-calls` and `later cells` and on `takl` up front, and not
+against a figure recorded earlier. Reads are `(C.v ?? G())` again (179).

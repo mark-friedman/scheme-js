@@ -20023,3 +20023,48 @@ Two fixes to the harness, besides the prelude:
 
 The ROADMAP's compiler row now gives this stocktake's standings. Code: none under `src/`. JavaScript
 under `benchmarks/`: the calibration's one line and the report's clocks, both the harness's own.
+
+# 179 done: a global is read as `(C.v ?? G())` again, its resolver finding the cell once (R212) (2026-12-06)
+
+The eighth stocktake found ours compiled 0.96-0.98 of its 2026-11-29 time in calls and fixnums, and
+bisected it to P1.1 (`09db0ad`), which read a global as `(C ? C.v : G())`, `C` starting `null`, so
+that a global holding `'()` is not looked up again at every read. That read made calls through
+globals 1.08-1.42 times slower. P1.1's own record had `later cells` neutral, 24.2 -> 23.9 ns; at its
+parent, `6c00dcc`, the group measures 15.2.
+
+## The read
+
+A global is read as `(C.v ?? G())` again, as before P1.1 (`global-read` in `src/compiler/emit.scm`).
+`C` starts as `R.UNRESOLVED`, whose value is `undefined`, so the first read goes to the resolver
+`G`, and `G` finds the cell only while `C` is still `R.UNRESOLVED`; after that it answers from the
+cell it kept (`global-accessors`). A global holding `'()` or `undefined` still goes to `G` at every
+read, which costs a call, 1.6 ns a read in `run_codegen.js`'s `globals`, but is never looked up
+again: P1.1's fix kept, where before it a read was 12.5 ns. `tests/functional/global_cell_tests.js`,
+which P1.1 added, still holds.
+
+The first fix tried read `C` once and tested the cell rather than its value, `(C ?? G()).v`, `G`
+answering the cell. It brought `later cells`, `fib` and `puzzle` back, but not a chain of ten tail
+calls, 101.8 ns against 86.9 before P1.1, nor `takl` up front, 0.821 s against 0.769. Every commit
+from P1.1 to P4.5 measures the tail calls at 121-124, so the rest was the read itself; the form
+built is at 86.4 and 0.768. Why V8 compiles the two differently was not found (R212).
+
+## Measured
+
+A B B A in copies side by side, against `037a3ff`:
+- `run_fast.js --preset task`, up front, by class: `call` 1.109x, `fixnum` 1.062x, `string` 1.054x,
+  `list` 1.032x, `vector` 1.029x, `continuation` 1.025x, `flonum` 1.012x, `bignum` 0.999x. `takl`
+  1.44x, `modular-adt` 1.27x, `puzzle` 1.26x, `fib` 1.17x, `mazefun` 1.16x, `tak` 1.08x.
+- Built ahead of time, ten call and list programs: `takl` 1.31x, `puzzle` 1.29x, `triangl` 1.19x,
+  `mazefun` 1.16x, `fib` 1.15x, `conform` 1.15x, `diviter` 1.13x, `divrec` 1.11x, `tak` 1.08x,
+  `cpstak` 0.99x.
+- `run_codegen.js`: `later cells` 23.3 -> 14.8 ns, ten tail calls 122 -> 86, three 12.1 -> 8.0, the
+  baseline loop 10.5 -> 8.3.
+- `run_tier.js --set all`: the canonical programs 1.035x, the tests 1.016x.
+- `npm run benchmark:self-host`: 72.0 -> 66.5 ms, 2674 of 2674 lambdas agreeing.
+- `run_modern.js`: level, 24.6-24.9x against 25.3x over the interpreter.
+
+Node 12,261 passed, 0 failed; the browser 11,661 passed, 0 failed.
+
+`R.UNRESOLVED`, which the read starts from again, keeps its place in `src/compiler/runtime.js`, its
+comment corrected: a global holding `'()` takes the resolver at every read but is not looked up again.
+JavaScript added: none; `npm run audit:languages -- 037a3ff` counts the comment's 6 lines for 5.

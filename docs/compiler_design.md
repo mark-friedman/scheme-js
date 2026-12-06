@@ -1084,10 +1084,14 @@ only -- was worth `call` 1.50x and 1.12–1.24x on four other classes.
 So the question is turned round, as it was for primitives: **the frame keeps a cell current rather
 than compiled code asking it.** `Environment.cellFor(name)` hands out one cell per name, created the
 first time compiled code asks; `define`, `set`, and `rebind` update it. Generated code declares, per
-global, a cell and its resolver, `let C0 = null; const G0 = () => (C0 =
-R.globalCell(E, "fib")).v;`, and reads `(C0 ? C0.v : G0())`. The first read resolves the cell; every
-later read is one null check and property load, including when the cell holds `'()` (`null`) or
-`undefined` (checking `C0.v ?? G0()` previously re-ran `G0()` on every read of `'()`). A name that is only
+global, a cell and its resolver, `let C0 = R.UNRESOLVED; const G0 = () => (C0 === R.UNRESOLVED ?
+(C0 = R.globalCell(E, "fib")) : C0).v;`, and reads `(C0.v ?? G0())`. `R.UNRESOLVED`'s value is
+`undefined`, so the first read goes to the resolver, which finds the cell; every later read is a
+property load and a null check. A global holding `'()` (`null`) or `undefined` goes to the resolver at
+every read, which answers from the cell it kept rather than finding it again: before P1.1 it found it
+again, 12.5 ns a read. Two forms that test the cell instead of its value, `C0` starting `null`, were
+slower on every other global: `(C0 ? C0.v : G0())` made calls through globals 1.08-1.42 times slower
+(`takl`), and `(C0 ?? G0()).v` a chain of ten tail calls 1.18 times slower (R212). A name that is only
 a JavaScript global has no frame to keep a cell, so its cell reads the name afresh each time.
 
 The frame is found once, as the lookup it replaces found it once, so a later definition of the same

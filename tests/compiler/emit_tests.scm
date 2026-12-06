@@ -245,6 +245,29 @@
   (test "a raw statement has no semicolon added" "while (x) { }"
         (render-statement #f (list 'raw (js "while (x) { }")))))
 
+;; A global is read through its cell, which the unit finds on the first read
+;; and keeps. The read tests the cell's value, which a cell not yet found,
+;; `R.UNRESOLVED`, holds as undefined; a global holding '() or undefined goes
+;; to the resolver at every read, which answers from the cell it has kept
+;; rather than finding it again. Reading the unit's variable twice,
+;; `(C ? C.v : G())`, made calls through globals up to 1.42 times slower
+;; (`takl`), and testing the cell rather than its value, `(C ?? G()).v`, a
+;; chain of tail calls 1.18 times slower.
+(test-group "emit - reading a global"
+  (define (source-of ast)
+    (let ((lowered (lower-lambda ast)))
+      (car (generate-unit (lowered-ir lowered) (lowered-globals lowered) (lowered-library-globals lowered) "f" '()))))
+  (define reading (source-of '(lambda () #f "f" (var count) () #f)))
+  (test "through its cell's value" #t
+        (and (string-contains reading "(C0.v ?? G0())") #t))
+  (test "the cell declared not yet found" #t (and (string-contains reading "let C0 = R.UNRESOLVED;") #t))
+  (test "with what finds it once and answers its value" #t
+        (and (string-contains
+              reading
+              "const G0 = () => (C0 === R.UNRESOLVED ? (C0 = R.globalCell(E, \"count\")) : C0).v;")
+             #t))
+  (test "and with no test of the cell's truth" #f (and (string-contains reading "C0 ? C0.v") #t)))
+
 ;; A global is assigned through a function made on its first assignment,
 ;; which finds the frame holding the name and the cell compiled code reads once
 ;; (`globalAssigner` in src/compiler/runtime.js), and which the unit keeps,
@@ -497,7 +520,7 @@
         #t
         (let ((source (car (generate-unit (lowered-ir (lower-lambda '(lambda (v) #f #f (app (var vector-set!) ((var v) (lit 0) (lit 1))))))
                                           '(vector-set!) '() "f" '(vector-set!)))))
-          (and (string-contains source "(Array.isArray(v) && 0 < v.length) ? ((v[0] = 1, null)) : R.callBinding((C0 ? C0.v : G0()), [v, 0, 1])") #t)))
+          (and (string-contains source "(Array.isArray(v) && 0 < v.length) ? ((v[0] = 1, null)) : R.callBinding((C0.v ?? G0()), [v, 0, 1])") #t)))
   (test "vector-length needs an array and is inline" '("Array.isArray(v)" "v.length")
         (parts 'vector-length '(v)))
   ;; `1.car` does not parse, and a JavaScript rejection is no procedure.
@@ -582,7 +605,7 @@
   (test "and the name still the primitive's" #t
         (contains? (source-of '+ abc '()) "(W0.intact || "))
   (test "otherwise the primitive, with every operand" #t
-        (contains? (source-of '+ abc '()) "R.callBinding((C0 ? C0.v : G0()), [a, b, c])"))
+        (contains? (source-of '+ abc '()) "R.callBinding((C0.v ?? G0()), [a, b, c])"))
   (test "where the name is fixed, only the operands are tested" '(#f #t #t)
         (let ((text (source-of '+ abc '(+))))
           (list (contains? text "W0.intact")
@@ -781,9 +804,9 @@
       (let ((at (string-contains source text from)))
         (if at (loop (+ at 1) (+ n 1)) n))))
   (test "the procedure is read before its argument's call is made" #t
-        (< (position nested "= (C0 ? C0.v : G0());") (position nested "(C1 ? C1.v : G1())")))
+        (< (position nested "= (C0.v ?? G0());") (position nested "(C1.v ?? G1())")))
   (test "a global operand is read before a later operand's call" #t
-        (< (position global-first "= (C2 ? C2.v : G2());") (position global-first "(C1 ? C1.v : G1())")))
+        (< (position global-first "= (C2.v ?? G2());") (position global-first "(C1.v ?? G1())")))
   (test "operands nothing can change are not copied" 0
         (count-of settled "= x;")))
 
@@ -1104,7 +1127,7 @@
         (eq? s-if (span-of (placed (spanned '(if (var x) (lit 1) (lit 2)) s-if)) "if (x !== false)")))
   (let ((lines (placed (spanned (list 'if (spanned '(app (var g) ((var x))) s-call) '(lit 1) '(lit 2)) s-if))))
     (test "an if whose test is a call is placed at the call" #t
-          (eq? s-call (span-of lines "$t0 = (C0 ? C0.v : G0())")))
+          (eq? s-call (span-of lines "$t0 = (C0.v ?? G0())")))
     (test "and its own line, after the call, is not placed again" #f
           (span-of lines "if ($t2 !== false)"))))
 
@@ -1481,7 +1504,7 @@
   (test "for its value, the helper of one argument before the list, guarded" #t
         (has? for-value "=== P1) ? ($applyList1(g, 1, l)) : R.callBinding("))
   (test "and its pending tail call run out" #t
-        (has? for-value "$applyList1(g, 1, l)) : R.callBinding((C1 ? C1.v : G1()), [g, 1, l]);\n  while ($t1 instanceof $TailCall)"))
+        (has? for-value "$applyList1(g, 1, l)) : R.callBinding((C1.v ?? G1()), [g, 1, l]);\n  while ($t1 instanceof $TailCall)"))
   (test "in tail position, the helper returned while there is room" #t
         (has? in-tail "=== P0) && $d > 0) { $stack.room = $d; return $applyList(g, l); }"))
   (test "and otherwise a tail call of apply" #t

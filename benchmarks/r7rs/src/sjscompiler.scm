@@ -6047,12 +6047,22 @@
     (%this-at . "R.thisAt") (%this-of . "R.thisOf")))
 
 ;; /**
-;;  * The JavaScript expression that reads a global: its cell's value once
-;;  * resolved, or, while the cell pointer `C` is `null` before the first read,
-;;  * its resolver `G`'s answer. Checking `C` rather than `C.v ??` ensures a
-;;  * cell holding `'()` (`null`) or `undefined` resolves once and never
-;;  * falls back to the resolver on subsequent reads. See `R.globalCell` for why
-;;  * a global is read through a cell. One the lowering introduced is read from
+;;  * The JavaScript expression that reads a global: the value of its cell
+;;  * `C`, or, while that is `null` or `undefined`, its resolver `G`'s answer.
+;;  * `C` starts as `R.UNRESOLVED`, whose value is `undefined`, so the first
+;;  * read goes to `G`, which finds the cell and keeps it in `C`
+;;  * (`global-accessors`). A global holding `'()` (`null`) or `undefined`
+;;  * goes to `G` at every read, which then returns `C`'s value without
+;;  * finding the cell again.
+;;  *
+;;  * Two other forms that also keep such a global from being looked up again
+;;  * were slower on every other global, `C` starting as `null` in each:
+;;  * `(C ? C.v : G())` made calls through globals 1.08-1.42 times slower
+;;  * (`takl`, `puzzle`, `fib`, `tak`), and `(C ?? G()).v`, `G` answering the
+;;  * cell, a chain of ten tail calls 1.18 times slower and `takl` 1.07. This
+;;  * form is level with the one before them, whose `G` found the cell again
+;;  * at every read of a global holding `'()`. See `R.globalCell` for why a
+;;  * global is read through a cell. One the lowering introduced is read from
 ;;  * the runtime (`runtime-globals`).
 ;;  * @param {unit} u - The unit.
 ;;  * @param {symbol} name - The global.
@@ -6061,7 +6071,7 @@
 (define (global-read u name)
   (cond ((assq name runtime-globals) => cdr)
         (else (let ((i (global-index u name)))
-                (string-append "(C" i " ? C" i ".v : G" i "())")))))
+                (string-append "(C" i ".v ?? G" i "())")))))
 
 ;; /**
 ;;  * A global's position in the unit's list, which numbers its accessor.
@@ -10602,7 +10612,7 @@
       (if library (constant u (cddr library)) "E")))
   (define (read-each-use g)
     (let ((i (global-index u g)))
-      (cons (string-append "let C" i " = null;"
+      (cons (string-append "let C" i " = R.UNRESOLVED;"
                            (if (assigned? g) (string-append " let S" i " = null;") ""))
             (if (and (memq g (unit-guarded u)) (not (memq g (unit-fixed u))))
                 (list (string-append "const W" i " = R.primitiveCell(" (literal g) "), P" i
@@ -10612,7 +10622,8 @@
     (let ((i (global-index u g))
           (in (holder g))
           (name (literal g)))
-      (string-append "const G" i " = () => (C" i " = R.globalCell(" in ", " name ")).v;"
+      (string-append "const G" i " = () => (C" i " === R.UNRESOLVED ? (C" i " = R.globalCell(" in
+                                    ", " name ")) : C" i ").v;"
                      (if (assigned? g)
                          (string-append " const A" i " = () => (S" i " = R.globalAssigner(" in ", "
                                         name "));")

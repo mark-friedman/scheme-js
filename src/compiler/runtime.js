@@ -1377,11 +1377,12 @@ export function settle(value) {
  * The cell a global read resolves to before its first read.
  *
  * Generated code reads a global as `(C.v ?? G())`: the cell's value, or, when
- * that is `undefined` or `null`, the resolver `G`, which finds the real cell
- * with `globalCell`, keeps it in `C` and returns its value. Starting every
- * site at this cell sends its first read to the resolver. A value that really
- * is `null` -- the empty list -- or `undefined` takes the resolver on every
- * read, which is slower and still right.
+ * that is `undefined` or `null`, the resolver `G`. Starting every site at this
+ * cell sends its first read to the resolver, which finds the real cell with
+ * `globalCell`, keeps it in `C` and returns its value. A value that really is
+ * `null` -- the empty list -- or `undefined` takes the resolver at every read,
+ * which, finding `C` already resolved, returns its value without looking the
+ * global up again.
  *
  * @type {{v: undefined}}
  */
