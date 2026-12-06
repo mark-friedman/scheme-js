@@ -198,6 +198,23 @@ export function runR7rsProtocolTests(logger) {
     assert(logger, 'reporting the time per iteration', Math.abs(result.seconds - 0.01) < 1e-12, true);
   }
 
+  // === Calibration of a program far faster than its clock ===
+
+  {
+    // Racket's `deriv` on 2026-12-05: 1e-7 s an iteration on a millisecond
+    // clock reads zero up to 10,000 iterations. Doubling from a zero ran out
+    // of rounds at 8,000, three ticks of the clock.
+    const counts = [];
+    const result = calibrate((count) => {
+      counts.push(count);
+      return { seconds: Math.floor(count * 1e-7 * 1000) / 1000 };
+    }, 1.0, null, 4, 1);
+    assert(logger, 'a zero reading grows the count tenfold', counts.slice(0, 3), [1, 1000, 10000]);
+    assert(logger, 'and calibration ends at a count long enough for the clock',
+      result.result.seconds >= 0.5, true);
+    assert(logger, 'measuring the time per iteration', Math.abs(result.seconds - 1e-7) < 1e-9, true);
+  }
+
   // === A program that ignores its count ===
 
   {

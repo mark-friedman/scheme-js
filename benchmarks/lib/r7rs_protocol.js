@@ -586,7 +586,10 @@ export function calibrate(runAt, target, floor = null, rounds = 4, start = 1) {
     if (result.seconds >= minimum) {
       return { seconds: result.seconds / count, count, unmeasurable: false, result };
     }
-    const next = Math.max(count * 2, calibrateCount(result.seconds / count, target));
+    // A zero says only that the run took less than a tick, however far less:
+    // doubling from it, Racket's `deriv` ran out of rounds at three ticks.
+    const grown = result.seconds > 0 ? count * 2 : count * 10;
+    const next = Math.max(grown, calibrateCount(result.seconds / count, target));
     if (next === count) break;
     count = next;
     result = runAt(count);
