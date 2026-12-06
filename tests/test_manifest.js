@@ -267,6 +267,7 @@ export const schemeTestFiles = [
     'tests/core/scheme/library_macro_tests.scm',
     'tests/core/scheme/er_macro_transformer_tests.scm',
     'tests/core/scheme/syntax_rules_vector_tests.scm',
+    'tests/core/scheme/syntax_rules_compiled_tests.scm',
     'tests/core/scheme/keyword_rename_tests.scm',
     'tests/core/scheme/datum_label_literal_tests.scm',
     'tests/core/scheme/nested_macro_tests.scm',

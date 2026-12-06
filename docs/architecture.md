@@ -361,7 +361,7 @@ compile the page's own code as it runs (`src/compiler/tier.scm`, attached by `sr
 │           ├── reader.scm          # a character-level recursive descent; dot notation, object literals, directives, datum labels
 │           ├── expander.sld        # (scheme-js expander): forms into core forms, which it lists
 │           ├── expander.scm        # environments, keywords, the special forms, bodies, quasiquote, define-syntax and define-macro
-│           ├── syntax_rules.scm    # syntax-rules: matching and transcribing, hygiene by marks
+│           ├── syntax_rules.scm    # syntax-rules: each clause compiled at its first use into a matcher and a transcriber; hygiene by marks
 │           ├── explicit_renaming.scm # er-macro-transformer: rename and compare; define-macro is one
 │           ├── special-forms.sld   # (scheme-js special-forms): the special forms, as keywords a library imports
 │           ├── control.scm         # when, unless, or, let*, do, case, guard
@@ -495,6 +495,7 @@ compile the page's own code as it runs (`src/compiler/tier.scm`, attached by `sr
 │   │       ├── closed_world_tests.scm # A library, or a program with imports, may not assign what it imports
 │   │       ├── keyword_rename_tests.scm # Syntactic keywords renamed and prefixed on import and export
 │   │       ├── syntax_rules_vector_tests.scm # Vector patterns and templates
+│   │       ├── syntax_rules_compiled_tests.scm # Compiled syntax-rules clauses: every pattern and template shape, the errors, a procedure's locals in one frame
 │   │       ├── datum_label_literal_tests.scm # Shared and circular literals through macros; equal? on cycles
 │   │       ├── parameter_tests.scm
 │   │       ├── number_tests.scm     # Numeric tower (r7rs)

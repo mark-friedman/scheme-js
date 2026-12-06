@@ -19872,3 +19872,106 @@ primitives have.
 JavaScript, `npm run audit:languages -- 7b21f5a`: Scheme +301/-41, JavaScript 0/0. No JavaScript
 under `src/`; `benchmarks/run_codegen.js` grew by the `imports` option, a benchmark harness's
 JavaScript.
+
+# P4.5 done: a procedure's locals share one frame of the expander's environment, and `syntax-rules` clauses are compiled at their first use (R210, R211) (2026-12-05)
+
+The plan's §D5 named three costs of compiling at scale: the expander's environment, a frame for each
+local, which made a lookup linear in the locals around it; `syntax-rules` matching and transcribing
+its patterns and templates as data at every use; and liveness sets of more than 53 locals, which are
+`BigInt`s. Measured first, the first two were real, the frames a constant factor and `syntax-rules`
+the larger part, and the third was not (R210, R211).
+
+## One frame for a procedure's locals
+
+`env-extend` made a frame for each local it bound, so a name was looked up by walking a record for
+every local around it, each asked its bindings in turn. It now adds the binding to a copy of the
+frame it is given, the latest first (`src/core/scheme/expander.scm`): a procedure's parameters, and
+the locals its `let`s, `letrec`s and body's definitions bind, share the frame `env-child` made for
+it, and a lookup passes one frame for each procedure around it. The frame is copied, never changed,
+since whoever held it before -- a `let`'s sibling forms, a macro defined there -- must not see the
+binding; and the latest binding of a name is found first, so an inner one shadows an outer one as it
+did from a frame of its own. A top level's frame is left as it is. Alone, 1.10x on expanding the
+canonical programs.
+
+Looking up a macro's identifier, a syntax object, compared it with every binding of the frame by
+`bound-identifier=?`, which calls `%bound-identifier=?` whenever one side is a symbol -- and most of
+a procedure's locals are symbols, which a syntax object is never `bound-identifier=?` to, since one
+with no scopes is never made. It now passes over them (`env-lookup`): 1.07x on a `let*` of 512,
+1.04x on the canonical programs.
+
+## `syntax-rules` clauses compiled
+
+A use of a `syntax-rules` macro matched each clause's pattern against it as data, asking of each
+part of the pattern whether it was an identifier, a literal, `_`, followed by the ellipsis, and so
+on, and transcribed the template the same way, finding again the pattern variables under each
+ellipsis and what each introduced identifier named where the macro was defined. All of that is known
+from the macro alone. Each clause is now compiled the first time a use tries it
+(`src/core/scheme/syntax_rules.scm`): the pattern into a matcher and the template into a transcriber,
+trees of closures that look at a use only for what it holds (`compile-clause`, `pattern-matcher`,
+`repeated-matcher`, `template-transcriber`, `repeated-transcriber`, `introduced-transcriber`). A
+clause keeps two compilations, for a use that is a list, matched by its operands, and for any other.
+A pattern binding a variable twice compiles to a matcher that raises the error where a use matches
+it, as before. A clause is compiled at its first use rather than where the macro is defined, since a
+library defines many macros a program never uses; start-up is unchanged.
+
+## Not built
+
+A hash for a frame above 12 bindings: a frame is copied when a binding is added, so a hash would be
+copied with it, or need a persistent map, and below 128 locals a lookup costs about what it does at 8
+(R211). Liveness sets as vectors of fixnums: the `BigInt` operations of sets above 53 locals take
+11 ms of a 2.7 s build (R210). What growth with locals is left -- a lambda of 512 parameters 3.1 us
+a variable against 0.96 at 8 -- is the search of the procedure's locals; for a `let*` of 512, it is
+`let*` itself, a `syntax-rules` macro that rebuilds the bindings after the first at every level, and
+the empty macro table each level's body makes.
+
+## Tests
+
+- `tests/core/scheme/syntax_rules_compiled_tests.scm`, 25 tests: a macro the same at its first use
+  and after; a literal bound where the macro is used, matched as a variable there and as the literal
+  after; clauses tried in order, each compiled as it is first tried; hygiene; a template's identifier
+  naming a local where the macro was defined, under a shadowing `let`; nested ellipses, items and a
+  dotted tail after an ellipsis, a vector template under one, a sequence used under fewer ellipses as
+  vectors, a macro's own ellipsis, an escaped ellipsis, `_`; no clause matching, a variable bound
+  twice raising only where its clause matches, a repeated template with no sequence, sequences of
+  different lengths; a body's definition shadowing a parameter and a rest parameter, an inner `let`
+  shadowing an outer, mutually recursive definitions, a lambda of 300 parameters and a body of 300
+  definitions. Each passes at `e9bd1dc` too.
+
+## Measured
+
+A against `e9bd1dc`, B the frames and the compiled clauses, side-by-side copies, A B B A; the symbol
+skip measured after, against B.
+
+- Expanding the canonical programs' forms, each in the environment of its import declarations, best
+  of five: 111.4, 109.6 ms against 83.5, 82.8, **1.33x**. One use of a form inside a lambda, us: `cond`
+  of five clauses 52.7 -> 37.8, `case` of three 61.0 -> 46.0, `do` 40.8 -> 31.0, `let*` of three
+  36.4 -> 27.0, `and` 10.8 -> 8.8, `let` and `if` level. `run_macro.js`'s analyze column, the test
+  files: 72.1, 81.1 ms against 59.3, 60.0, 1.28x.
+- Growth with locals, us a variable: a lambda of N parameters, at 8, 128 and 512, 1.04, 1.82, 5.55
+  against 0.94, 1.03, 3.12; a `let` of N 1.29, 1.99, 5.49 against 1.10, 1.21, 2.24; a body of N
+  definitions 2.04, 7.30, 25.2 against 1.68, 2.80, 8.04; a `let*` of N 12.2, 62.4, 261 against 8.7,
+  42.4, 182, and 177 with the symbol skip.
+- `run_tier.js --set all`, best of three, ms with the tier: `corpus` 1,688/1,693 against 1,588/1,607,
+  **1.06x**; `canonical` 3,178/3,158 against 3,090/3,120 and `tests` 18,978/18,864 against
+  18,469/18,621, 1.02x, B's `tests` with the new file; `page` 109/110 against 109/109. The compiling
+  column level: what changed is expansion.
+- `run_modern.js --runs 5`: interpreted 1.03-1.04x (`symbolic-rewriter` 354 -> 344 ms,
+  `modular-adt` 410 -> 394), under the tier level.
+- `run_fast.js --preset task`: every program compiles to the same code in A and B, so 38 were skipped
+  as no different; the 8 run, one a class, 0.987-1.024x. Outside `(scheme-js expander)` itself the
+  generated tables differ only in the numbers of renamed names, and `sjscompiler` regenerates byte
+  for byte.
+- `run_startup.js`, median of nine: the CLI with the tier 280.4/284.4 ms against 283.7/281.8, a page's
+  first script 277.0/287.1 against 275.8/277.5; level.
+- `run_codegen.js` `calls` and `match-and-quasiquote`, compiled, level. `npm run benchmark:self-host`
+  in B: 2,642 of 2,642 lambdas agree, 70.8 ms a pass, 114x the interpreter.
+
+## Verification
+
+- Node (`node --expose-gc run_tests_node.js`): **12240 passed, 0 failed**.
+- Browser suite (headless): **11653 passed, 0 failed**, the new file's groups among them.
+- Generated tables rebuilt from the sources until they stopped changing; `sjscompiler` regenerated,
+  unchanged.
+
+JavaScript, `npm run audit:languages -- e9bd1dc`: Scheme +338/-171, JavaScript 0/0.
+`docs/compiler_design.md` is unchanged: the reasoning is the two modules' own, in their headers.

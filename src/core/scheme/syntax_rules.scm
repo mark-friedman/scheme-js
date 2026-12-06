@@ -4,6 +4,19 @@
 ;; matched against each clause's pattern in turn, and the first that matches
 ;; gives the template the use is transcribed into.
 ;;
+;; A clause is compiled the first time a use tries it: its pattern into a
+;; matcher, its template into a transcriber, each a tree of closures that
+;; does only what the use decides. What the macro alone decides is worked out
+;; then, once -- which items an ellipsis follows, which identifiers are
+;; literals or pattern variables and at what depth, what each part under an
+;; ellipsis binds and each template under one repeats, what a template's
+;; identifier names where the macro was defined -- where matching and
+;; transcribing the pattern and template as data asked it again at every use.
+;; Expanding the canonical programs, this and a procedure's locals sharing a
+;; frame (`env-extend` in expander.scm) took 1.33x less time. A clause is
+;; compiled lazily, not when the macro is defined, since most macros a library
+;; defines are never used by a given program, and start-up is unchanged.
+;;
 ;; Hygiene is by marks, as Dybvig's: each expansion makes a fresh scope, and
 ;; everything the template introduces is marked with it, and so kept apart
 ;; from the user's identifiers of the same name -- the binding a template
@@ -58,6 +71,27 @@
   (items sequence-items))
 
 ;; /**
+;;  * A clause of a macro, and what it is compiled into the first time a use
+;;  * needs it (`clause-procedures`): its matcher and transcriber, as a pair,
+;;  * for a use that is a list, whose operands are matched against the
+;;  * pattern's, its first item being the macro's keyword; and for any other
+;;  * use, which is matched against the whole pattern.
+;;  * @property {*} pattern - The pattern.
+;;  * @property {*} template - The template.
+;;  * @property {pair|boolean} by-operands - Its procedures for a use that is
+;;  *   a list, or #f until one needs them.
+;;  * @property {pair|boolean} whole - Its procedures for any other use, or
+;;  *   #f until one needs them.
+;;  */
+(define-record-type clause
+  (make-clause pattern template by-operands whole)
+  clause?
+  (pattern clause-pattern)
+  (template clause-template)
+  (by-operands clause-by-operands set-clause-by-operands!)
+  (whole clause-whole set-clause-whole!))
+
+;; /**
 ;;  * The transformer of a `syntax-rules` macro: a procedure of a use and where
 ;;  * it is used, that gives what the use expands into.
 ;;  * @param {list} literals - The literals.
@@ -77,21 +111,20 @@
          ;; loaded in, which takes its libraries' scopes with it, so it
          ;; holds them itself.
          (libraries (libraries-named-in (cons literals clauses)
-                                        (if library-env (list library-env) '()))))
+                                        (if library-env (list library-env) '())))
+         (compiled (map (lambda (clause) (make-clause (car clause) (cdr clause) #f #f)) clauses)))
     (lambda (form use-env)
       (for-each %reregister-library! libraries)
       (let ((x (make-expansion literals ellipsis use-env (%fresh-scope) definition-env
                                library-scope defining-scope)))
-        (let try ((clauses clauses))
+        (let try ((clauses compiled))
           (if (null? clauses)
               (no-matching-clause form)
-              (let* ((pattern (caar clauses))
-                     ;; A pattern's first item, the macro's keyword, is ignored.
-                     (bindings (if (and (pair? pattern) (pair? form))
-                                   (match (cdr pattern) (cdr form) x)
-                                   (match pattern form x))))
+              (let* ((by-operands? (and (pair? (clause-pattern (car clauses))) (pair? form)))
+                     (procedures (clause-procedures (car clauses) by-operands? literals ellipsis definition-env))
+                     (bindings ((car procedures) (if by-operands? (cdr form) form) '() x)))
                 (if bindings
-                    (transcribe (cdar clauses) bindings x)
+                    ((cdr procedures) bindings x)
                     (try (cdr clauses))))))))))
 
 ;; /**
@@ -153,42 +186,71 @@
   (and (use-env id) #t))
 
 ;; ---------------------------------------------------------------------------
+;; Compiling a clause
+;; ---------------------------------------------------------------------------
+;;
+;; A clause's pattern and template are compiled once, the first time a use
+;; needs them, into procedures: a matcher of a use's part, which adds what
+;; the part's pattern variables matched to the bindings it is given, or
+;; answers #f; and a transcriber of the bindings. Which items are followed by
+;; the ellipsis, which identifiers are literals and which pattern variables,
+;; what a part under an ellipsis binds and what a template under one repeats,
+;; and what a template's identifier names where the macro was defined, are
+;; all known from the macro alone, and are worked out then; a use is looked
+;; at only for what it holds. A macro is compiled at its first use rather
+;; than where it is defined, since a library defines many a program never
+;; uses.
+
+;; /**
+;;  * A clause's matcher and transcriber for a use, compiled the first time a
+;;  * use needs them.
+;;  * @param {clause} clause - The clause.
+;;  * @param {boolean} by-operands? - Whether the use is a list, its operands
+;;  *   matched against the pattern's.
+;;  * @param {list} literals - The macro's literals.
+;;  * @param {symbol} ellipsis - Its ellipsis' name.
+;;  * @param {syntactic-env} definition-env - Where it is defined.
+;;  * @returns {pair} `(matcher . transcriber)`.
+;;  */
+(define (clause-procedures clause by-operands? literals ellipsis definition-env)
+  (if by-operands?
+      (or (clause-by-operands clause)
+          (let ((procedures (compile-clause (cdr (clause-pattern clause)) (clause-template clause)
+                                            literals ellipsis definition-env)))
+            (set-clause-by-operands! clause procedures)
+            procedures))
+      (or (clause-whole clause)
+          (let ((procedures (compile-clause (clause-pattern clause) (clause-template clause)
+                                            literals ellipsis definition-env)))
+            (set-clause-whole! clause procedures)
+            procedures))))
+
+;; /**
+;;  * A pattern's matcher and a template's transcriber. A pattern that binds a
+;;  * variable twice is an error where a use matches it.
+;;  * @param {*} pattern - The pattern.
+;;  * @param {*} template - The template.
+;;  * @param {list} literals - The macro's literals.
+;;  * @param {symbol} ellipsis - Its ellipsis' name.
+;;  * @param {syntactic-env} definition-env - Where it is defined.
+;;  * @returns {pair} `(matcher . transcriber)`.
+;;  */
+(define (compile-clause pattern template literals ellipsis definition-env)
+  (let* ((depths (pattern-depths pattern literals ellipsis))
+         (twice (bound-twice depths))
+         (matcher (pattern-matcher pattern literals ellipsis)))
+    (cons (if twice
+              (lambda (input bindings x)
+                (and (matcher input bindings x)
+                     (raise-syntax-error (string-append "Duplicate pattern variable '"
+                                                        (symbol->string (identifier-name twice)) "'")
+                                         '() 'syntax-rules)))
+              matcher)
+          (template-transcriber template depths literals ellipsis definition-env 0))))
+
+;; ---------------------------------------------------------------------------
 ;; Matching
 ;; ---------------------------------------------------------------------------
-
-;; /**
-;;  * Matches a use's part against a pattern's.
-;;  * @param {*} pattern - The pattern.
-;;  * @param {*} input - The use's part.
-;;  * @param {expansion} x - The expansion.
-;;  * @returns {list|boolean} What each pattern variable matched, as
-;;  *   `(variable . match)`, or #f if it does not match.
-;;  */
-(define (match pattern input x)
-  (cond ((identifier? pattern) (match-identifier pattern input x))
-        ((null? pattern) (and (null? input) '()))
-        ((%atomic-datum? pattern) (and (eq? input pattern) '()))
-        ((vector? pattern)
-         (and (vector? input) (match (vector->list pattern) (vector->list input) x)))
-        ((pair? pattern) (match-list pattern input x))
-        (else #f)))
-
-;; /**
-;;  * Matches against an identifier of a pattern. A literal matches an
-;;  * identifier naming what it does -- the same keyword, though imported
-;;  * under different names where each is -- and not bound locally where the
-;;  * macro is used, where it would mean that binding instead. `_` matches
-;;  * anything; any other identifier is a pattern variable, and binds what it
-;;  * matches.
-;;  */
-(define (match-identifier pattern input x)
-  (cond ((literal? pattern (expansion-literals x))
-         (and (identifier? input)
-              (eq? (keyword-name input #f) (keyword-name pattern (expansion-defining-scope x)))
-              (not (bound-at-use? (expansion-use-env x) input))
-              '()))
-        ((eq? (identifier-name pattern) '_) '())
-        (else (list (cons pattern input)))))
 
 ;; /**
 ;;  * Whether the item after a pattern's or template's first is its ellipsis.
@@ -209,46 +271,112 @@
     (if (pair? x) (count (cdr x) (+ n 1)) n)))
 
 ;; /**
-;;  * A list past its first `n` pairs.
+;;  * The pattern variables of a pattern, each with how many ellipses it is
+;;  * under: its identifiers but its ellipsis, `_` and its literals, the last
+;;  * met first, a variable met twice listed twice.
+;;  * @param {*} pattern - The pattern.
+;;  * @param {list} literals - The macro's literals.
+;;  * @param {symbol} ellipsis - Its ellipsis' name.
+;;  * @returns {list} `(variable . depth)` pairs.
 ;;  */
-(define (drop-pairs x n)
-  (if (= n 0) x (drop-pairs (cdr x) (- n 1))))
+(define (pattern-depths pattern literals ellipsis)
+  (let walk ((p pattern) (depth 0) (found '()))
+    (cond ((identifier? p)
+           (let ((name (identifier-name p)))
+             (if (or (eq? name '_) (eq? name ellipsis) (literal? p literals))
+                 found
+                 (cons (cons p depth) found))))
+          ((pair? p)
+           (if (ellipsis-follows? p ellipsis)
+               (walk (cddr p) depth (walk (car p) (+ depth 1) found))
+               (walk (cdr p) depth (walk (car p) depth found))))
+          ((vector? p) (walk (vector->list p) depth found))
+          (else found))))
 
 ;; /**
-;;  * Matches against a list pattern: item by item, a `p <ellipsis>` taking as
-;;  * many items as leaves enough for what follows it, and a dotted tail
-;;  * matching what is left.
+;;  * A variable a pattern binds twice, or #f.
+;;  * @param {list} depths - The pattern's variables (`pattern-depths`).
+;;  * @returns {identifier|boolean}
 ;;  */
-(define (match-list pattern input x)
-  (let loop ((pattern pattern) (input input) (bindings '()))
-    (cond ((and (pair? pattern) (ellipsis-follows? pattern (expansion-ellipsis x)))
-           (let* ((item (car pattern))
-                  (tail (cddr pattern))
-                  (count (- (pair-count input) (pair-count tail))))
-             (and (>= count 0)
-                  (let ((matches (match-each item input count x)))
-                    (and matches
-                         (loop tail (drop-pairs input count)
-                               (append (sequences (pattern-variables item x) matches) bindings)))))))
-          ((pair? pattern)
-           (and (pair? input)
-                (let ((matched (match (car pattern) (car input) x)))
-                  (and matched (loop (cdr pattern) (cdr input) (merge matched bindings))))))
-          ((null? pattern) (and (null? input) bindings))
-          (else
-           (let ((matched (match pattern input x)))
-             (and matched (merge matched bindings)))))))
+(define (bound-twice depths)
+  (and (pair? depths)
+       (if (assq (caar depths) (cdr depths)) (caar depths) (bound-twice (cdr depths)))))
 
 ;; /**
-;;  * Matches each of a list's first `count` items against a pattern.
-;;  * @returns {list|boolean} Each item's bindings, in order, or #f.
+;;  * A pattern's matcher. A literal matches an identifier naming what it does
+;;  * -- the same keyword, though imported under different names where each
+;;  * is -- and not bound locally where the macro is used, where it would mean
+;;  * that binding instead. `_` matches anything; any other identifier is a
+;;  * pattern variable, and binds what it matches. In a list, `p <ellipsis>`
+;;  * takes as many items as leave enough for what follows it, and a dotted
+;;  * tail matches what is left.
+;;  * @param {*} pattern - The pattern.
+;;  * @param {list} literals - The macro's literals.
+;;  * @param {symbol} ellipsis - Its ellipsis' name.
+;;  * @returns {procedure} Of a use's part, the bindings so far, `(variable .
+;;  *   match)` pairs, and the expansion: the bindings with the part's added,
+;;  *   or #f if it does not match.
 ;;  */
-(define (match-each item input count x)
-  (let loop ((input input) (count count) (matches '()))
-    (if (= count 0)
-        (reverse matches)
-        (let ((matched (match item (car input) x)))
-          (and matched (loop (cdr input) (- count 1) (cons matched matches)))))))
+(define (pattern-matcher pattern literals ellipsis)
+  (cond ((identifier? pattern)
+         (cond ((literal? pattern literals)
+                (lambda (input bindings x)
+                  (and (identifier? input)
+                       (eq? (keyword-name input #f) (keyword-name pattern (expansion-defining-scope x)))
+                       (not (bound-at-use? (expansion-use-env x) input))
+                       bindings)))
+               ((eq? (identifier-name pattern) '_) (lambda (input bindings x) bindings))
+               (else (lambda (input bindings x) (cons (cons pattern input) bindings)))))
+        ((null? pattern) (lambda (input bindings x) (and (null? input) bindings)))
+        ((%atomic-datum? pattern) (lambda (input bindings x) (and (eq? input pattern) bindings)))
+        ((vector? pattern)
+         (let ((items (pattern-matcher (vector->list pattern) literals ellipsis)))
+           (lambda (input bindings x) (and (vector? input) (items (vector->list input) bindings x)))))
+        ((and (pair? pattern) (ellipsis-follows? pattern ellipsis))
+         (repeated-matcher (car pattern) (cddr pattern) literals ellipsis))
+        ((pair? pattern)
+         (let ((first (pattern-matcher (car pattern) literals ellipsis))
+               (rest (pattern-matcher (cdr pattern) literals ellipsis)))
+           (lambda (input bindings x)
+             (and (pair? input)
+                  (let ((bindings (first (car input) bindings x)))
+                    (and bindings (rest (cdr input) bindings x)))))))
+        (else (lambda (input bindings x) #f))))
+
+;; /**
+;;  * The matcher of `item <ellipsis> . tail`: the item matched against as
+;;  * many of the use's items as leave the tail's pairs, each of its variables
+;;  * bound to the sequence of what it matched, and the tail against the rest.
+;;  * @param {*} item - The pattern repeated.
+;;  * @param {*} tail - The pattern after the ellipsis.
+;;  * @param {list} literals - The macro's literals.
+;;  * @param {symbol} ellipsis - Its ellipsis' name.
+;;  * @returns {procedure} A matcher, as `pattern-matcher` gives.
+;;  */
+(define (repeated-matcher item tail literals ellipsis)
+  (let ((each (pattern-matcher item literals ellipsis))
+        (variables (unique-variables (pattern-depths item literals ellipsis)))
+        (after (pattern-matcher tail literals ellipsis))
+        (tail-pairs (pair-count tail)))
+    (lambda (input bindings x)
+      (let ((count (- (pair-count input) tail-pairs)))
+        (and (>= count 0)
+             (let loop ((input input) (count count) (matches '()))
+               (if (= count 0)
+                   (after input (append (sequences variables (reverse matches)) bindings) x)
+                   (let ((matched (each (car input) '() x)))
+                     (and matched (loop (cdr input) (- count 1) (cons matched matches)))))))))))
+
+;; /**
+;;  * The variables of a pattern's `(variable . depth)` pairs, each once.
+;;  * @param {list} depths - The pairs.
+;;  * @returns {list}
+;;  */
+(define (unique-variables depths)
+  (let loop ((depths depths) (variables '()))
+    (cond ((null? depths) variables)
+          ((memq (caar depths) variables) (loop (cdr depths) variables))
+          (else (loop (cdr depths) (cons (caar depths) variables))))))
 
 ;; /**
 ;;  * The bindings of a pattern under an ellipsis: each of its variables bound
@@ -261,39 +389,6 @@
   (map (lambda (variable)
          (cons variable (make-sequence (map (lambda (matched) (cdr (assq variable matched))) matches))))
        variables))
-
-;; /**
-;;  * Adds a part's bindings to a pattern's, a variable bound twice being an
-;;  * error.
-;;  */
-(define (merge matched bindings)
-  (if (null? matched)
-      bindings
-      (let ((variable (caar matched)))
-        (if (assq variable bindings)
-            (raise-syntax-error (string-append "Duplicate pattern variable '"
-                                               (symbol->string (identifier-name variable)) "'")
-                                '() 'syntax-rules)
-            (merge (cdr matched) (cons (car matched) bindings))))))
-
-;; /**
-;;  * The pattern variables of a pattern: its identifiers, but its ellipsis,
-;;  * `_` and its literals.
-;;  * @param {*} pattern - The pattern.
-;;  * @param {expansion} x - The expansion.
-;;  * @returns {list}
-;;  */
-(define (pattern-variables pattern x)
-  (let walk ((p pattern) (variables '()))
-    (cond ((identifier? p)
-           (let ((name (identifier-name p)))
-             (if (or (eq? name '_) (eq? name (expansion-ellipsis x))
-                     (literal? p (expansion-literals x)) (memq p variables))
-                 variables
-                 (cons p variables))))
-          ((pair? p) (walk (cdr p) (walk (car p) variables)))
-          ((vector? p) (walk (vector->list p) variables))
-          (else variables))))
 
 ;; ---------------------------------------------------------------------------
 ;; Transcribing
@@ -309,18 +404,43 @@
       value))
 
 ;; /**
-;;  * A template, transcribed with what its pattern variables matched.
+;;  * A template's transcriber. A pattern variable is what it matched, as it
+;;  * was written; any other identifier is one the template introduces. In a
+;;  * list, `(<ellipsis> template)` is the template transcribed as it is
+;;  * written, and `item <ellipsis> . rest` the item once for each match of
+;;  * its pattern variables.
 ;;  * @param {*} template - The template.
-;;  * @param {list} bindings - The bindings.
-;;  * @param {expansion} x - The expansion.
-;;  * @returns {*}
+;;  * @param {list} depths - The pattern's variables (`pattern-depths`).
+;;  * @param {list} literals - The macro's literals.
+;;  * @param {symbol} ellipsis - Its ellipsis' name.
+;;  * @param {syntactic-env} definition-env - Where the macro is defined.
+;;  * @param {integer} level - How many ellipses the template is under.
+;;  * @returns {procedure} Of the bindings and the expansion: the template's
+;;  *   transcription.
 ;;  */
-(define (transcribe template bindings x)
-  (cond ((null? template) '())
-        ((identifier? template) (transcribe-identifier template bindings x))
-        ((vector? template) (list->vector (transcribe (vector->list template) bindings x)))
-        ((pair? template) (transcribe-pair template bindings x))
-        (else template)))
+(define (template-transcriber template depths literals ellipsis definition-env level)
+  (cond ((null? template) (lambda (bindings x) '()))
+        ((identifier? template)
+         (if (assq template depths)
+             (lambda (bindings x) (matched-datum (cdr (assq template bindings))))
+             (introduced-transcriber template definition-env)))
+        ((vector? template)
+         (let ((items (template-transcriber (vector->list template) depths literals ellipsis
+                                            definition-env level)))
+           (lambda (bindings x) (list->vector (items bindings x)))))
+        ((and (pair? template) (named? (car template) ellipsis) (pair? (cdr template))
+              (null? (cddr template)))
+         (let ((escaped (cadr template)))
+           (lambda (bindings x) (transcribe-escaped escaped bindings x))))
+        ((and (pair? template) (ellipsis-follows? template ellipsis)
+              (not (literal? (cadr template) literals)))
+         (repeated-transcriber (car template) (cddr template) depths literals ellipsis
+                               definition-env level))
+        ((pair? template)
+         (let ((first (template-transcriber (car template) depths literals ellipsis definition-env level))
+               (rest (template-transcriber (cdr template) depths literals ellipsis definition-env level)))
+           (lambda (bindings x) (cons (first bindings x) (rest bindings x)))))
+        (else (lambda (bindings x) template))))
 
 ;; /**
 ;;  * The names of special forms, which a template's identifier never takes for
@@ -332,19 +452,35 @@
     import cond-expand))
 
 ;; /**
+;;  * The transcriber of an identifier a template introduces: a local of where
+;;  * the macro was defined, by its renamed name, unless a macro of the name
+;;  * has since been defined for the process; or else the identifier, marked
+;;  * as introduced. What it names where the macro was defined is looked up
+;;  * once, since that frame never changes.
+;;  * @param {identifier} id - The identifier.
+;;  * @param {syntactic-env} definition-env - Where the macro is defined.
+;;  * @returns {procedure} A transcriber, as `template-transcriber` gives.
+;;  */
+(define (introduced-transcriber id definition-env)
+  (let* ((name (identifier-name id))
+         (local (and definition-env (not (memq name special-form-names)) (env-lookup definition-env id))))
+    (if local
+        (lambda (bindings x)
+          (if (%process-macro name) (mark-introduced id x) (local-identifier id local x)))
+        (lambda (bindings x) (mark-introduced id x)))))
+
+;; /**
 ;;  * A template's identifier, transcribed: what a pattern variable matched,
 ;;  * as it was written; a local of where the macro was defined, by its renamed
-;;  * name; or else the identifier, marked as introduced.
+;;  * name; or else the identifier, marked as introduced. An explicit-renaming
+;;  * macro renames with it (explicit_renaming.scm).
 ;;  */
 (define (transcribe-identifier id bindings x)
   (let ((bound (assq id bindings)))
     (if bound
         (matched-datum (cdr bound))
         (let ((local (local-where-defined id x)))
-          (cond ((not local) (mark-introduced id x))
-                ((syntax-object? id)
-                 (%identifier-flip-scope (%make-identifier local (%identifier-scopes id)) (expansion-scope x)))
-                (else (%make-identifier local (list (expansion-scope x)))))))))
+          (if local (local-identifier id local x) (mark-introduced id x))))))
 
 ;; /**
 ;;  * The renamed name of the local a template's identifier names where the
@@ -357,6 +493,19 @@
          (not (memq name special-form-names))
          (not (%process-macro name))
          (env-lookup (expansion-definition-env x) id))))
+
+;; /**
+;;  * A template's identifier naming a local of where the macro was defined:
+;;  * the local's renamed name, marked with the expansion's scope.
+;;  * @param {identifier} id - The identifier.
+;;  * @param {symbol} local - The local's renamed name.
+;;  * @param {expansion} x - The expansion.
+;;  * @returns {identifier}
+;;  */
+(define (local-identifier id local x)
+  (if (syntax-object? id)
+      (%identifier-flip-scope (%make-identifier local (%identifier-scopes id)) (expansion-scope x))
+      (%make-identifier local (list (expansion-scope x)))))
 
 ;; /**
 ;;  * Marks an identifier a template introduces: with the expansion's scope,
@@ -375,60 +524,59 @@
                                  (list (expansion-scope x)))))))
 
 ;; /**
-;;  * A list template: `(<ellipsis> template)`, the template transcribed as
-;;  * it is written; `item <ellipsis> . rest`, the item once for each match of
-;;  * its pattern variables; or a pair of transcriptions.
+;;  * The identifiers of a template, each once, in the order they appear.
+;;  * @param {*} template - The template.
+;;  * @returns {list}
 ;;  */
-(define (transcribe-pair template bindings x)
-  (let ((ellipsis (expansion-ellipsis x)))
-    (cond ((and (named? (car template) ellipsis) (pair? (cdr template)) (null? (cddr template)))
-           (transcribe-escaped (cadr template) bindings x))
-          ((and (ellipsis-follows? template ellipsis)
-                (not (literal? (cadr template) (expansion-literals x))))
-           (transcribe-repeated (car template) (cddr template) bindings x))
-          (else
-           (cons (transcribe (car template) bindings x) (transcribe (cdr template) bindings x))))))
-
-;; /**
-;;  * The pattern variables a template uses that are bound, in the order they
-;;  * appear.
-;;  */
-(define (template-variables template bindings)
+(define (template-identifiers template)
   (reverse
-   (let walk ((t template) (variables '()))
-     (cond ((identifier? t)
-            (if (and (assq t bindings) (not (memq t variables))) (cons t variables) variables))
-           ((pair? t) (walk (cdr t) (walk (car t) variables)))
-           ((vector? t) (walk (vector->list t) variables))
-           (else variables)))))
+   (let walk ((t template) (found '()))
+     (cond ((identifier? t) (if (memq t found) found (cons t found)))
+           ((pair? t) (walk (cdr t) (walk (car t) found)))
+           ((vector? t) (walk (vector->list t) found))
+           (else found)))))
 
 ;; /**
-;;  * `item <ellipsis> . rest`: the item transcribed once for each match of the
-;;  * sequences it uses, which must all be as long, before `rest`.
+;;  * The transcriber of `item <ellipsis> . rest`: the item transcribed once
+;;  * for each match of the pattern variables it repeats -- those it uses that
+;;  * are under more ellipses than it is, which are bound to sequences, and
+;;  * must all be as long -- before `rest`.
+;;  * @param {*} item - The template repeated.
+;;  * @param {*} rest - The template after the ellipsis.
+;;  * @param {list} depths - The pattern's variables (`pattern-depths`).
+;;  * @param {list} literals - The macro's literals.
+;;  * @param {symbol} ellipsis - Its ellipsis' name.
+;;  * @param {syntactic-env} definition-env - Where the macro is defined.
+;;  * @param {integer} level - How many ellipses the item is under, not
+;;  *   counting its own.
+;;  * @returns {procedure} A transcriber, as `template-transcriber` gives.
 ;;  */
-(define (transcribe-repeated item rest bindings x)
-  (let ((repeated (let keep ((variables (template-variables item bindings)) (kept '()))
-                    (cond ((null? variables) (reverse kept))
-                          ((sequence? (cdr (assq (car variables) bindings)))
-                           (keep (cdr variables) (cons (car variables) kept)))
-                          (else (keep (cdr variables) kept))))))
+(define (repeated-transcriber item rest depths literals ellipsis definition-env level)
+  (let ((repeated (let keep ((ids (template-identifiers item)) (kept '()))
+                    (cond ((null? ids) (reverse kept))
+                          ((let ((depth (assq (car ids) depths))) (and depth (> (cdr depth) level)))
+                           (keep (cdr ids) (cons (car ids) kept)))
+                          (else (keep (cdr ids) kept)))))
+        (each (template-transcriber item depths literals ellipsis definition-env (+ level 1)))
+        (after (template-transcriber rest depths literals ellipsis definition-env level)))
     (if (null? repeated)
-        (raise-syntax-error "Ellipsis template must contain at least one pattern variable bound to a list"
-                            '() 'syntax-rules))
-    (let ((columns (map (lambda (variable) (sequence-items (cdr (assq variable bindings)))) repeated)))
-      (if (not (same-lengths? columns))
-          (raise-syntax-error "Ellipsis expansion: variable lengths do not match" '() 'syntax-rules))
-      (let ((tail (transcribe rest bindings x)))
-        (let loop ((columns columns) (items '()))
-          (if (null? (car columns))
-              (append (reverse items) tail)
-              (loop (map cdr columns)
-                    (cons (transcribe item
-                                      (append (map (lambda (variable column) (cons variable (car column)))
+        (lambda (bindings x)
+          (raise-syntax-error "Ellipsis template must contain at least one pattern variable bound to a list"
+                              '() 'syntax-rules))
+        (lambda (bindings x)
+          (let ((columns (map (lambda (variable) (sequence-items (cdr (assq variable bindings)))) repeated)))
+            (if (not (same-lengths? columns))
+                (raise-syntax-error "Ellipsis expansion: variable lengths do not match" '() 'syntax-rules))
+            (let ((tail (after bindings x)))
+              (let loop ((columns columns) (items '()))
+                (if (null? (car columns))
+                    (append (reverse items) tail)
+                    (loop (map cdr columns)
+                          (cons (each (append (map (lambda (variable column) (cons variable (car column)))
                                                    repeated columns)
                                               bindings)
                                       x)
-                          items))))))))
+                                items))))))))))
 
 ;; /**
 ;;  * Whether lists are all as long as each other.

@@ -5227,3 +5227,38 @@ procedure as a jump -- with `quasiquote`'s sharing and the literal comparisons b
 
 *Consequence:* a decision tree waits for a program whose clauses share tests dearer than these; a
 `match` compiles to the chain.
+
+**R210. The plan's §D5 took the liveness sets of a procedure with more than 53 locals, which are
+`BigInt`s, to be a cost of compiling the large procedures macros generate, and proposed vectors of
+30-bit fixnums in their place. They cost nothing worth replacing.**
+
+Compiling the shipped libraries, 409 analyses pass 53 locals, and liveness as a whole is 174 ms of
+the 1,197 ms code generation takes. Profiled over a build of 2.7 s, the `BigInt` operations those
+sets use -- `%bitwise-ior`, `%arithmetic-shift`, `bitSet2` and `bitIor2` in `bitwise.js` -- take
+11 ms of self time between them. The rest of liveness is the analysis's own Scheme, walking
+statements and blocks, which vectors would make no cheaper and longer.
+
+*Consequence:* a set stays an integer, a fixnum or a `BigInt` as its size needs.
+
+**R211. The plan's §D5 took what expanding cost at scale to be the expander's environment, a frame
+for each local, which made looking a name up linear in the locals around it and expanding a
+procedure quadratic, and proposed a frame for each contour, hashed above 12 bindings. The frames
+were a constant factor, and most of what expanding cost was `syntax-rules`.**
+
+Expanding the canonical programs' forms took 110.5 ms. A procedure's locals sharing one frame
+(`env-extend`) made it 1.10x faster; `syntax-rules` clauses compiled at their first use, where
+each use had matched and transcribed the pattern and template as data, made the two together
+1.33x (83.2 ms), and macros alone were 43% of the profile before. Growth with the number of locals
+is less but not gone: a lambda of 512 parameters 5.5 -> 3.1 us a variable (0.96 at 8), a body of
+512 definitions 25 -> 8.0, because a lookup still searches a list, now of the procedure's locals
+rather than of frames. A `let*` of 512 bindings is 260 -> 177 us a variable, and what is left there
+is `let*` itself, a `syntax-rules` macro that matches and rebuilds the bindings after the first
+at every level, and the empty macro table each level's body makes, which a keyword's lookup
+passes. Hashing a frame was not built: a frame is copied, never changed, when a binding is added to
+it, since whoever holds the frame before must not see the binding, so a hash would have to be
+copied with it, or be a persistent map; and below 128 locals the search costs about what it did
+at 8.
+
+*Consequence:* the frames and compiled clauses are built (P4.5); a `let*` written as a core form,
+and macro tables made only where a body defines a macro, are what a program of very deep `let*`s
+would need.
