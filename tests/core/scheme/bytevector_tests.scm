@@ -42,6 +42,11 @@
   (test-group "String Conversion"
     (test "utf8->string basic" "ABC"
           (utf8->string (bytevector 65 66 67)))
+    ;; A byte-order mark is a character like any other: R7RS gives it no special meaning.
+    (test "utf8->string keeps a leading byte-order mark" 2
+          (string-length (utf8->string (bytevector #xEF #xBB #xBF #x41))))
+    (test "utf8->string keeps a byte-order mark at its start index" #\xFEFF
+          (string-ref (utf8->string (bytevector #x41 #xEF #xBB #xBF #x42) 1) 0))
     (test "string->utf8 length" 3
           (bytevector-length (string->utf8 "ABC"))))
 )

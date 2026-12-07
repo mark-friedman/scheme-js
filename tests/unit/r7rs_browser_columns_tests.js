@@ -31,6 +31,7 @@ import { chromeArguments } from '../../benchmarks/lib/r7rs_chrome.js';
 import { SHELL_COLUMNS } from '../../benchmarks/lib/r7rs_shell_columns.js';
 import { COLUMNS } from '../../benchmarks/lib/r7rs_columns.js';
 import { R7RS_BENCHMARKS } from '../../benchmarks/r7rs/manifest.js';
+import { PLAIN_JS_PROGRAMS } from '../../benchmarks/r7rs/plain_js_kernels.js';
 import { assert } from '../harness/helpers.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -167,8 +168,10 @@ export async function runR7rsBrowserColumnsTests(logger) {
       HEADED_PROGRAMS.map((p) => known.get(p).workload).sort(), [...new Set(R7RS_BENCHMARKS.map((b) => b.workload))].sort());
     const supported = (c) => R7RS_BENCHMARKS.filter((b) => c.supports(b)).map((b) => b.name);
     assert(logger, 'a headed column runs only the headed programs, and plain JavaScript only those it has',
-      [supported(HEADED_COLUMNS.find((c) => c.family === 'sjs-tier')).sort(), supported(HEADED_COLUMNS.find((c) => c.family === 'plain-js'))],
-      [[...HEADED_PROGRAMS].sort(), ['sum', 'sumfp']]);
+      [supported(HEADED_COLUMNS.find((c) => c.family === 'sjs-tier')).sort(), supported(HEADED_COLUMNS.find((c) => c.family === 'plain-js')).sort()],
+      [[...HEADED_PROGRAMS].sort(), HEADED_PROGRAMS.filter((p) => PLAIN_JS_PROGRAMS.includes(p)).sort()]);
+    assert(logger, 'and plain JavaScript has some of them, not none',
+      supported(HEADED_COLUMNS.find((c) => c.family === 'plain-js')).length > 0, true);
     assert(logger, 'each headed column calibrates from its Scheme in the same browser headless',
       Object.entries(HEADED_HINTS).every(([name, [source]]) => source === name.replace(/-headed$/, '')), true);
     assert(logger, 'every headed column has a hint', Object.keys(HEADED_HINTS).sort(), [...names].sort());

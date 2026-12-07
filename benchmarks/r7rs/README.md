@@ -269,7 +269,8 @@ or another Scheme (`../lib/r7rs_columns.js`), chosen with `--columns`:
   - Kawa, which compiles to JVM bytecode;
   - Hoot, which compiles to WebAssembly, run on the same Node (below);
   - BiwaScheme and LIPS, Schemes written in JavaScript;
-  - plain JavaScript;
+  - plain JavaScript: each program that has one translated faithfully, the same algorithm on the
+    same data (`plain_js/README.md` gives the rules and says which programs have none);
 - `engines` — every Scheme on JavaScript on each of three engines (below);
 - `all`, or names separated by commas.
 

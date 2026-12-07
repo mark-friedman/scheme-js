@@ -61,8 +61,9 @@
  *    not run: each gets a prelude of this project's (`r7rs/preludes/`), the
  *    program without its imports, and its input as data, since neither can read
  *    it from standard input as the protocol does (`assembleEmbedded`).
- *  - Plain JavaScript, for the few programs where that means something
- *    (`r7rs/plain_js_kernels.js`).
+ *  - Plain JavaScript: faithful translations of the programs that have one,
+ *    the same algorithm on the same data (`r7rs/plain_js/`, run by
+ *    `r7rs/plain_js_kernels.js`).
  *
  * Each column names its `scheme`, whose glue a program that needs what
  * R7RS-small lacks takes (`programGlue` in `r7rs_protocol.js`): `scheme-js`
@@ -735,7 +736,7 @@ export const GROUPS = [
     title: 'Compiled, on V8',
     ours: ['sjs-ahead', 'sjs-upfront'],
     theirs: ['gambit-js', 'hoot', 'plain-js'],
-    about: 'Gambit compiled to JavaScript and Hoot compiled to WebAssembly run on the same Node; plain JavaScript is what V8 does with hand-written code, for seven programs'
+    about: 'Gambit compiled to JavaScript and Hoot compiled to WebAssembly run on the same Node; plain JavaScript is what V8 does with the same program written by hand, for the programs translated'
   },
   {
     title: 'Compiled to machine code, for scale',

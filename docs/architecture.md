@@ -198,7 +198,9 @@ compile the page's own code as it runs (`src/compiler/tier.scm`, attached by `sr
 │   │                               #   contfib, btsearch, threads, threads10
 │   │                               # NOTE: overfitted -- see benchmarks/r7rs/README.md
 │   └── r7rs/                       # Canonical Gabriel/Gambit/Larceny suite (vendored)
-│       ├── plain_js_kernels.js     # Plain JavaScript versions of seven of its programs
+│       ├── plain_js_kernels.js     # Runs the plain JavaScript versions of its programs
+│       ├── plain_js/               # Those versions, faithful translations: README.md (the rules),
+│       │                           #   scheme.js (pairs, symbols, a reader), one file a program
 │       ├── README.md               # Provenance, protocol, sizing, blocked programs
 │       ├── UPSTREAM_COMMIT         # Pinned ecraven/r7rs-benchmarks revision
 │       ├── manifest.js             # Workload class, sizes, status per program

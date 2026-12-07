@@ -85,9 +85,11 @@ function validateRange(procName, bv, start, end) {
  * The UTF-8 decoder and encoder `utf8->string` and `string->utf8` use, made
  * once: neither keeps anything between calls, and making one is most of a
  * short conversion's cost -- in Chrome a decode is 270 ns with a decoder made
- * for it, 99 reusing one.
+ * for it, 99 reusing one. The decoder keeps a leading byte-order mark, which
+ * `TextDecoder` drops unless told not to: R7RS gives U+FEFF no special
+ * meaning, so it is a character of the string like any other.
  */
-const UTF8_DECODER = new TextDecoder('utf-8');
+const UTF8_DECODER = new TextDecoder('utf-8', { ignoreBOM: true });
 const UTF8_ENCODER = new TextEncoder();
 
 // =============================================================================

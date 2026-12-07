@@ -67,7 +67,8 @@
  *    program given its input as data after this project's prelude, as their
  *    stock columns are. Under Node, LIPS takes its Node path whatever it is
  *    given; in a shell, its browser path.
- *  - `plain-js`: `r7rs/plain_js_kernels.js`, for its seven programs.
+ *  - `plain-js`: `r7rs/plain_js_kernels.js`, after `r7rs/plain_js/scheme.js` and
+ *    the program's own file of `r7rs/plain_js/`, loaded as scripts.
  *
  * The programs that open files -- `read1`, `parsing`, `dynamic`, `ray`,
  * `slatex`, `sjscompiler`, `compiler` -- open them on every engine: through
@@ -99,6 +100,7 @@ const HOST = path.join(HERE, 'js_shell_host.js');
 const DRIVER = path.join(HERE, 'r7rs_shell_driver.mjs');
 const EMBEDDED = path.join(HERE, 'r7rs_shell_embedded.mjs');
 const KERNELS = path.join(R7RS_DIR, 'plain_js_kernels.js');
+const PLAIN_JS = path.join(R7RS_DIR, 'plain_js');
 
 /**
  * A script given to a shell: its file, and whether it is a module.
@@ -453,6 +455,8 @@ export const SHELL_SPECS = [
       { file: HOST, module: false },
       writePrefix(path.join(dir, 'prefix.js'),
         { R7RS_PLAIN_PROGRAM: bench.name, R7RS_INPUT: buildInput(bench.name, bench.params, count) }),
+      { file: path.join(PLAIN_JS, 'scheme.js'), module: false },
+      { file: path.join(PLAIN_JS, `${bench.name}.js`), module: false },
       { file: KERNELS, module: true }
     ],
     clock: () => 1000

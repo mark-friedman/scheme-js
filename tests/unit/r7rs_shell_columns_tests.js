@@ -6,7 +6,7 @@
  * after Node's `fs` and the Node it can pretend to be -- the browser surface
  * Gambit's runtime reads its input and files through, the program that reads
  * its count from a global, Hoot's programs as they are assembled, and the
- * plain JavaScript kernels run without Node.
+ * plain JavaScript programs, run without Node and each once to a right answer.
  *
  * The shells themselves are run only for what is cheap -- the host file and a
  * line of output -- and only where they are installed: the measurements are
@@ -24,8 +24,11 @@ import {
   BROWSER_SURFACE, ENGINES, ENGINE_GROUPS, ENGINE_HINTS, SHELL_COLUMNS, gambitLibraries, gambitScripts
 } from '../../benchmarks/lib/r7rs_shell_columns.js';
 import { COLUMNS, GROUPS, HOOT_WRAPPER, runCommand } from '../../benchmarks/lib/r7rs_columns.js';
-import { assembleAhead, assembleUpstream, mergeGlueImports } from '../../benchmarks/lib/r7rs_protocol.js';
-import { runKernel } from '../../benchmarks/r7rs/plain_js_kernels.js';
+import {
+  R7RS_DIR, assembleAhead, assembleUpstream, buildInput, mergeGlueImports
+} from '../../benchmarks/lib/r7rs_protocol.js';
+import { R7RS_BENCHMARKS } from '../../benchmarks/r7rs/manifest.js';
+import { PLAIN_JS_PROGRAMS, runKernel } from '../../benchmarks/r7rs/plain_js_kernels.js';
 import { assert, skip } from '../harness/helpers.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -314,6 +317,29 @@ export function runR7rsShellColumnsTests(logger) {
       /^\+!CSVLINE!\+plain-javascript,fib:10:2,\d/.test(runKernel('fib', '2\n10\n55\n')), true);
     assert(logger, 'runKernel reports a wrong answer as INCORRECT',
       runKernel('fib', '2\n10\n56\n'), '+!CSVLINE!+plain-javascript,fib:10:2,INCORRECT');
+  }
+
+  // === Every plain program, once, to a right answer ===
+
+  // At the sizes the comparison runs, from the suite's directory, where the
+  // programs that open files find them.
+  {
+    const here = process.cwd();
+    process.chdir(R7RS_DIR);
+    try {
+      for (const name of PLAIN_JS_PROGRAMS) {
+        const bench = R7RS_BENCHMARKS.find((b) => b.name === name);
+        let line;
+        try {
+          line = runKernel(name, buildInput(name, bench.params, 1));
+        } catch (e) {
+          line = `threw ${e.message}`;
+        }
+        assert(logger, `the plain ${name} gives a right answer`, /^\+!CSVLINE!\+plain-javascript,[^,]+,\d/.test(line) ? 'a time' : line, 'a time');
+      }
+    } finally {
+      process.chdir(here);
+    }
   }
 
   // === The shells, where installed ===

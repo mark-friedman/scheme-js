@@ -1,120 +1,84 @@
 /**
- * Plain JavaScript versions of a few of the canonical programs, for
- * `compare_r7rs.js`.
+ * Plain JavaScript versions of the suite's programs, for `compare_r7rs.js`.
  *
  * The founding question was how far this implementation is from plain
  * JavaScript -- 650x on `fib(30)`, interpreted. These answer it for the
- * compiled tier, on the programs where a plain version means something: each is
- * what a JavaScript programmer would write for the same work, with JavaScript
- * numbers throughout, so the gap includes everything Scheme's semantics cost --
- * exact integers, the full numeric tower, safe primitives -- and is not a
- * measure of the compiler alone.
+ * compiled configurations: each program is translated faithfully, the same
+ * algorithm on the same data -- a list of pairs, a vector an array, a symbol
+ * one object for each name -- as a JavaScript programmer would write it, with
+ * none of the checks and none of the numeric tower Scheme's semantics ask for.
+ * So the gap to them is what this implementation's compiling and those
+ * semantics cost on the same engine, separate from what the engine itself
+ * costs, which the native compilers' columns include. `plain_js/README.md`
+ * gives the rules a translation follows.
  *
- * Run as `node plain_js_kernels.js <program>`, with the program's input on
- * standard input -- the repetition count, then the program's parameters and its
- * expected result, as `r7rs_harness.js` builds them -- and prints the same
- * result line the Scheme programs print.
+ * Each program is a file of `plain_js/`, a script that adds its setup to
+ * `PLAIN_JS_KERNELS`, over the data and procedures `plain_js/scheme.js` shares.
+ * A setup reads its input as the Scheme program's `run-benchmark` does, with
+ * `read` (and is given the reader, to read integers too big for a number as
+ * `BigInt`s), and gives back what that passes to `run-r7rs-benchmark`: the run's
+ * name, the count, the thunk and the check of its result. This module times
+ * the thunk as `run-r7rs-benchmark` does and prints the same result line.
+ *
+ * Run as `node plain_js_kernels.js <program>`, from the suite's directory, with
+ * the program's input on standard input, as `r7rs_harness.js` builds it.
  *
  * In the shell of another JavaScript engine, which has neither standard input
- * as a stream nor `process`, it is run as a module after a script that names
- * the program and gives its input as text (`r7rs_shell_columns.js`):
+ * as a stream nor `process`, `scheme.js` and the program's file are loaded as
+ * scripts first, then this as a module after a script that names the program
+ * and gives its input as text (`r7rs_shell_columns.js`):
  *
  *     globalThis.R7RS_PLAIN_PROGRAM = 'fib';
  *     globalThis.R7RS_INPUT = '1000\n30\n832040\n';
  *
- * So it imports nothing, and takes Node's `fs` only when Node runs it.
+ * So it imports nothing there; under Node it imports the scripts itself.
  */
 
 /**
- * The kernels, by program name. Each takes the parameters that follow the
- * count, and returns what the Scheme program's result is compared with.
- * @type {Object<string, Function>}
- */
-const KERNELS = {
-  fib: (n) => {
-    const fib = (k) => (k < 2 ? k : fib(k - 1) + fib(k - 2));
-    return fib(n);
-  },
-  tak: (x, y, z) => {
-    const tak = (a, b, c) => (b >= a ? c : tak(tak(a - 1, b, c), tak(b - 1, c, a), tak(c - 1, a, b)));
-    return tak(x, y, z);
-  },
-  ack: (m, n) => {
-    const ack = (a, b) => (a === 0 ? b + 1 : b === 0 ? ack(a - 1, 1) : ack(a - 1, ack(a, b - 1)));
-    return ack(m, n);
-  },
-  fibfp: (n) => {
-    const fib = (k) => (k < 2 ? k : fib(k - 1) + fib(k - 2));
-    return fib(n);
-  },
-  sum: (n) => {
-    let sum = 0;
-    for (let i = n; i >= 0; i--) sum += i;
-    return sum;
-  },
-  sumfp: (n) => {
-    let sum = 0;
-    for (let i = n; i >= 0; i -= 1) sum += i;
-    return sum;
-  },
-  nqueens: (n) => {
-    const placed = [];
-    const ok = (row) => {
-      for (let d = 0; d < placed.length; d++) {
-        const q = placed[placed.length - 1 - d];
-        if (q === row + d + 1 || q === row - d - 1) return false;
-      }
-      return true;
-    };
-    const tryRows = (remaining) => {
-      if (remaining.length === 0) return 1;
-      let count = 0;
-      for (let i = 0; i < remaining.length; i++) {
-        const row = remaining[i];
-        if (ok(row)) {
-          placed.push(row);
-          count += tryRows([...remaining.slice(0, i), ...remaining.slice(i + 1)]);
-          placed.pop();
-        }
-      }
-      return count;
-    };
-    return tryRows(Array.from({ length: n }, (_, i) => i + 1));
-  }
-};
-
-/**
- * The programs with a plain version.
+ * The programs with a plain version: each a file `plain_js/<name>.js`.
  * @type {Array<string>}
  */
-export const PLAIN_JS_PROGRAMS = Object.keys(KERNELS);
+export const PLAIN_JS_PROGRAMS = [
+  'fib', 'tak', 'takl', 'ack', 'deriv', 'divrec', 'diviter', 'sum', 'primes', 'nqueens', 'puzzle', 'pi',
+  'chudnovsky', 'fibfp', 'sumfp', 'mbrot', 'mbrotZ', 'fft', 'simplex', 'pnpoly', 'ray', 'browse',
+  'destruc', 'peval', 'maze', 'mazefun', 'quicksort', 'earley', 'graphs', 'lattice', 'nboyer', 'sboyer',
+  'paraffins', 'array1', 'bv2string', 'matrix', 'string', 'read1', 'parsing',
+  'modular-adt', 'values-pipeline', 'lazy-streams', 'hash-text', 'symbolic-rewriter'
+];
 
 /**
- * Runs one kernel as the Scheme program would be run: the count first, then
- * the parameters, then the expected result.
+ * Runs one program as `run-r7rs-benchmark` runs the Scheme program: its setup
+ * reads the input, then the thunk runs the count of times, and the last result
+ * is checked.
  * @param {string} name - The program.
  * @param {string} input - Its input, as `buildInput` in `r7rs_protocol.js`
  *   makes it.
  * @returns {string} The result line.
  */
 export function runKernel(name, input) {
-  const kernel = KERNELS[name];
-  if (!kernel) throw new Error(`no plain JavaScript version of ${name}`);
-  const fields = input.split(/\s+/).filter(Boolean).map(Number);
-  const [count, ...rest] = fields;
-  const expected = rest[rest.length - 1];
-  const params = rest.slice(0, rest.length - 1);
+  const setup = globalThis.PLAIN_JS_KERNELS?.[name];
+  if (!setup) throw new Error(`no plain JavaScript version of ${name}`);
+  const reader = new globalThis.PlainScheme.Reader(input);
+  const run = setup(() => reader.read(), reader);
   const start = performance.now();
-  let result;
-  for (let i = 0; i < count; i++) result = kernel(...params);
+  let result = false;
+  for (let i = 0; i < run.count; i++) result = run.thunk();
+  // The check before the clock is read, as `run-r7rs-benchmark` checks it.
+  const right = run.ok(result);
   const seconds = (performance.now() - start) / 1000;
-  const label = `${name}:${params.join(':')}:${count}`;
-  return `+!CSVLINE!+plain-javascript,${label},${result === expected ? seconds : 'INCORRECT'}`;
+  return `+!CSVLINE!+plain-javascript,${run.name},${right ? seconds : 'INCORRECT'}`;
+}
+
+// Under Node, the scripts a shell would have loaded first, unless something has.
+const node = typeof process !== 'undefined' && process.getBuiltinModule;
+if (node && !globalThis.PlainScheme) {
+  await import('./plain_js/scheme.js');
+  for (const program of PLAIN_JS_PROGRAMS) await import(`./plain_js/${program}.js`);
 }
 
 // The globals first: under Node too, a script run before this module may give them.
 if (typeof globalThis.R7RS_PLAIN_PROGRAM === 'string') {
   console.log(runKernel(globalThis.R7RS_PLAIN_PROGRAM, globalThis.R7RS_INPUT));
-} else if (typeof process !== 'undefined' && process.argv?.[1]?.endsWith('plain_js_kernels.js')) {
+} else if (node && process.argv?.[1]?.endsWith('plain_js_kernels.js')) {
   console.log(runKernel(process.argv[2], process.getBuiltinModule('fs').readFileSync(0, 'utf8')));
 }
