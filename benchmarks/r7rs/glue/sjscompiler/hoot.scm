@@ -8,7 +8,7 @@
 (import (only (srfi srfi-13) string-concatenate-reverse string-join)
         (only (srfi srfi-60) bitwise-ior bitwise-not arithmetic-shift))
 
-;; cons* iota take drop drop-right last count fold fold-right append-map filter-map map-in-order filter remove find any every take-while delete delete-duplicates lset-union string-every string-contains-right string-concatenate:
+;; cons* iota take drop drop-right last count fold fold-right append-map filter-map map-in-order filter remove find any every list-index take-while delete delete-duplicates lset-union string-every string-contains-right string-concatenate:
 ;; Scheme-JS's, from src/extras/scheme/.
 
 ;; /**
@@ -354,6 +354,21 @@
                 (if (cars-of next)
                     (and (apply pred cars) (loop next))
                     (apply pred cars))))))))
+
+;; /**
+;;  * The index of the first element, or group taken in step, that satisfies a
+;;  * predicate.
+;;  * @param {procedure} pred - The predicate.
+;;  * @param {list} l - A list.
+;;  * @param {...list} lists - More lists.
+;;  * @returns {integer|boolean} The index, or #f.
+;;  */
+(define (list-index pred l . lists)
+  (check-procedure "list-index" pred)
+  (let loop ((ls (cons l lists)) (i 0))
+    (let ((cars (cars-of ls)))
+      (and cars
+           (if (apply pred cars) i (loop (cdrs-of ls) (+ i 1)))))))
 
 ;; /**
 ;;  * The longest prefix of a list whose elements satisfy a predicate.

@@ -736,6 +736,30 @@ ceiling by hand (`0.057 s`), which held `count`'s first point, `(+ z0 (* z step)
 times a complex number, outside the loop, still computed through the generic arithmetic at each call.
 In `run_codegen.js`, a point inside the set, 64 turns, took 177 ns where it took 2,400.
 
+**And loops that write vectors.** `fft`'s innermost loop reads four elements of a vector of inexact
+reals, multiplies them by two reals bound outside it, and writes four elements back. Its elements are
+boxes wherever they are integral, `0.0` among them, so all its arithmetic went through the generic
+operations, and it had no copy at all: its way out is the next turn of the loop around it, which a
+copy cannot run. A copy can leave only before an iteration has done anything that can be seen, since
+the ordinary loop runs the iteration again from its head; so the loop is rewritten for its copy to
+read first (`writes.scm`). An element that is an operand of `+`, `-` or `*` beside a real -- a local
+bound outside the loop, tested inexact as the copy is entered, or one a `let` binds, or an inexact
+constant -- is read as a raw double into a `let` of its own, before the expression that reads it and
+before the iteration's first write; the read leaves for the ordinary loop where the vector is not
+one, the index is outside it, or the element is not an inexact real. A read the loop makes after a
+write is moved above it only where its index can never be the written one's: the indices are sums
+of locals and constants, and their difference is a nonzero constant or a sum of locals bound outside
+the loop, tested nonzero as the copy is entered -- in `fft`'s, `mmax` not 0, 1 or -1 -- or the read
+is of another vector, tested not to be the same one. A `let` bound to such a sum is written into its
+uses, so that an index computed from the loop's counter is a small integer as the counter is, and
+every index read early or tested must be one the copy holds small, so that computing it early cannot
+raise an error. A way out of the iteration through code the copy cannot run -- a call of a procedure,
+the next turn of a loop around it -- becomes a leave. What the copy writes it boxes, as the ordinary
+loop would, and a write that fails raises its error in place, after the writes before it, as there.
+A comparison does not make an element a double: a library loop comparing a vector of line starts with
+a position, an exact integer, would have left at its first read every time. Built ahead of time,
+`fft` ran 3.45 times as fast (`0.169 -> 0.049 s`), within 4% of the same copy written by hand.
+
 **In variables of its own.** What the copy holds raw or small it holds in variables of its own,
 named for their locals -- `i_small`, `x_double` (`copy-variable!`) -- filled as it is entered and
 given to the ordinary loop's variables, boxed if raw, only as it leaves; a local bound outside the
@@ -833,8 +857,8 @@ inexact reals level, of exact integers 2% slower, and a small procedure given ex
 never enters its entry, level (`0.284 s` for 20 million calls, both); given boxed inexact integers,
 1.5 times as fast.
 
-**Not yet.** A procedure that writes a vector has no entry -- `fft`'s loops do -- and a complex number
-is held as its parts only in a loop (*Loops*, above), so `mbrotZ`'s `count` computes its first point
+**Not yet.** A procedure that writes a vector has no entry -- a loop that does runs on raw doubles
+in its copy (*Loops*, above) -- and a complex number is held as its parts only in a loop, so `mbrotZ`'s `count` computes its first point
 through the generic arithmetic. A procedure doing two operations on values that are not boxes
 gains nothing from its entry and pays its test and call: `more` in `run_codegen.js`'s group of
 programs' entries, which a cross call to `choose`'s entry makes larger still.

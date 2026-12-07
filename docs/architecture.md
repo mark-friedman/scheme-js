@@ -385,6 +385,7 @@ compile the page's own code as it runs (`src/compiler/tier.scm`, attached by `sr
 │      ├── ir.scm             # Analyzed AST -> IR, in Scheme
 │      ├── emit.scm           # IR -> JavaScript, in Scheme: both forms of a procedure, the resumable one made when first needed where the tier compiles
 │      ├── complex.scm        # Loops on inexact complex numbers: a loop's complex variable, used only for its parts and in +, - and * with another, rewritten as two raw doubles for the loop's copy on raw doubles
+│      ├── writes.scm         # Loops that write vectors: a loop's body rewritten for its copy on raw doubles, each element it computes with read as a double before the iteration's first write, reads moved above writes only where their indices differ, tested on entry
 │      ├── raw.scm            # Procedures on raw doubles: a procedure that only computes, on inexact reals, given a second entry whose inexact values are JavaScript numbers, called by its fast form and by other such entries
 │      ├── lift.scm           # Which nested procedures are emitted once, at top level
 │      ├── liveness.scm       # Which locals a suspended frame saves: over the fast form's structured statements, and over the resumable form's blocks

@@ -1178,6 +1178,111 @@
                                    (if (> (real-part z) r) k (loop (* z z0) (+ k 1))))))
                    "(z_re_double > $u")))
 
+;; A loop that computes with elements of a vector it writes runs on raw
+;; doubles in its copy, which reads each such element first (writes.scm).
+(test-group "emit - loops that write vectors, reading first"
+  (define (source-of definition)
+    (let ((lowered (lower-lambda (analyze-lambda definition))))
+      (car (generate-unit (lowered-ir lowered) (lowered-globals lowered)
+                          (lowered-library-globals lowered) "f"
+                          '(+ - * < > = vector-ref vector-set!)))))
+  (define (contains? text part) (and (string-contains text part) #t))
+  ;; How many times a part occurs in a text.
+  (define (occurrences text part)
+    (let next ((from 0) (n 0))
+      (let ((at (string-contains text part from)))
+        (if at (next (+ at 1) (+ n 1)) n))))
+  ;; The copy of a loop: from the block it leaves to the ordinary loop.
+  (define (copy-of text)
+    (let ((at (string-contains text "$leave")))
+      (if at (substring text at (string-contains text "$loop" at)) "")))
+  ;; The innermost loop of `four1` in benchmarks/r7rs/src/fft.scm, ending in
+  ;; a call of a procedure, as fft's ends in the next turn of the loop around
+  ;; it.
+  (define butterflies
+    (source-of '(define (f data n mmax wr wi m)
+                  (let loop5 ((i m))
+                    (if (< i n)
+                        (let* ((j (+ i mmax))
+                               (tempr (- (* wr (vector-ref data j)) (* wi (vector-ref data (+ j 1)))))
+                               (tempi (+ (* wr (vector-ref data (+ j 1))) (* wi (vector-ref data j)))))
+                          (vector-set! data j (- (vector-ref data i) tempr))
+                          (vector-set! data (+ j 1) (- (vector-ref data (+ i 1)) tempi))
+                          (vector-set! data i (+ (vector-ref data i) tempr))
+                          (vector-set! data (+ i 1) (+ (vector-ref data (+ i 1)) tempi))
+                          (loop5 (+ j mmax)))
+                        (g data))))))
+  (define copy (copy-of butterflies))
+  (test "a loop computing with elements it writes is run on raw doubles" #t (contains? butterflies "$doubles"))
+  (test "its eight reads of four elements, each read once, as a double" 4
+        (occurrences copy "_double = +(typeof $u"))
+  (test "an element read only as an inexact real, raw or a box" #t
+        (contains? copy "Number.isInteger($u4) : !($u4 instanceof R.Flonum)) { break $leave1; }"))
+  (test "every read before the first write" #t
+        (< (string-contains copy "data_4_double = ") (string-contains copy "] = ")))
+  (test "a read after a write moved above it where their indices differ, tested as it is entered" '(#t #t #t)
+        (list (contains? butterflies "(mmax !== 0)") (contains? butterflies "(mmax !== 1)")
+              (contains? butterflies "(mmax !== -1)")))
+  (test "an index a sum of small integers, only its range tested" '(#t #t)
+        (list (contains? copy "$u3 = (i_small + mmax);")
+              (contains? copy "if (!(Array.isArray(data) && $u3 >= 0 && $u3 < data.length)) { break $leave1; }")))
+  (test "the reals it multiplies by, bound outside it, tested inexact as it is entered" '(#t #t)
+        (list (contains? butterflies "((typeof wr === 'number' && !Number.isInteger(wr)) || wr instanceof R.Flonum)")
+              (contains? butterflies "((typeof wi === 'number' && !Number.isInteger(wi)) || wi instanceof R.Flonum)")))
+  (test "and held as doubles" '(#t #t)
+        (list (contains? butterflies "+(typeof wr === 'number' ? wr : wr.value)")
+              (contains? butterflies "+(typeof wi === 'number' ? wi : wi.value)")))
+  (test "its arithmetic JavaScript's alone" '(0 0 0)
+        (map (lambda (op) (occurrences copy op)) '("$mul(" "$add(" "$sub(")))
+  (test "what it writes boxed as an inexact real" #t
+        (contains? copy "R.inexactReal((data_3_double - tempr_double))"))
+  ;; `<`, `+`, `*`, `-` and `vector-ref`, tested at the head of each
+  ;; iteration: the elements are read as `vector-ref` reads them.
+  (test "the operators it does without calling, the reader of elements among them, intact" 5
+        (let* ((at (string-contains copy "if (!("))
+               (guard (substring copy at (string-contains copy ")) { break $leave" at))))
+          (occurrences guard ".intact")))
+  (test "the call ending it left to the ordinary loop" '(#f #t)
+        (list (contains? copy "$tailCall") (contains? butterflies "$tailCall")))
+  (test "two vectors, the copy entered only where they are not one" #t
+        (contains? (source-of '(define (f from to k n)
+                                 (let loop ((i 0))
+                                   (if (< i n)
+                                       (begin (vector-set! to (+ i 1) (* k (vector-ref from i)))
+                                              (vector-set! to i (* k (vector-ref from (+ i 1))))
+                                              (loop (+ i 2)))
+                                       to))))
+                   "(from !== to)"))
+  (test "a read after a write of its own element not moved, the copy on the loop's double alone" '(#t #f)
+        (let ((source (source-of '(define (f v x n)
+                                    (let loop ((i 0) (s 0.))
+                                      (if (< i n)
+                                          (begin (vector-set! v i s)
+                                                 (if (> (vector-ref v i) x) i (loop (+ i 1) (+ s .5))))
+                                          i))))))
+          (list (contains? source "s_double") (contains? source "v_1"))))
+  (test "nor one whose indices differ by the loop's variables, no copy where it calls a procedure" #f
+        (contains? (source-of '(define (f v x n)
+                                 (let loop ((i 0) (j 1))
+                                   (if (< i n)
+                                       (begin (vector-set! v i .5)
+                                              (vector-set! v j (* x (vector-ref v j)))
+                                              (loop (+ i 1) (+ j 1)))
+                                       (g v)))))
+                   "$leave"))
+  (test "an element compared with a real read as it is: an index, often, beside exact elements" #f
+        (contains? (source-of '(define (f v x n)
+                                 (let loop ((i 0) (s 0.))
+                                   (if (< i n)
+                                       (if (< (vector-ref v i) x) s (loop (+ i 1) (+ s .5)))
+                                       s))))
+                   "v_1"))
+  (test "an element beside an exact constant, or the loop's variable, read as it is" #f
+        (contains? (source-of '(define (f v n)
+                                 (let loop ((i 0) (s 0.))
+                                   (if (< i n) (loop (+ i 1) (+ (+ s (vector-ref v i)) (* 2 (vector-ref v i)))) s))))
+                   "v_1")))
+
 ;; A local bound to a constant and never assigned is the constant where it is
 ;; read (`constant-binding` in ir.scm): an inexact integer in arithmetic is then
 ;; a double rather than a box read from a variable.

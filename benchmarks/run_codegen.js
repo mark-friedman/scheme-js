@@ -400,6 +400,43 @@ const GROUPS = [
     ]
   },
   {
+    // A loop that computes with elements of a vector it writes runs in its
+    // copy on raw doubles, each element it multiplies, adds or subtracts read
+    // as a double before the iteration's first write, and a read after a
+    // write moved above it where their indices differ, tested as the copy is
+    // entered (src/compiler/writes.scm): the innermost loop of `four1` in
+    // benchmarks/r7rs/src/fft.scm. Given an exact factor, which the copy tests
+    // inexact as it is entered, it runs the ordinary loop. The factor is zero,
+    // so that the elements stay as they are however many times it runs.
+    name: 'loops that write vectors',
+    about: "fft's innermost loop over 128 reals, and the ordinary loop, given an exact factor, over the same reals and over exact elements",
+    definitions: `
+      (define (one x) 1)
+      (define (butterflies! data mmax wr wi)
+        (let ((n (vector-length data)))
+          (let loop ((i 0))
+            (if (< i n)
+                (let* ((j (+ i mmax))
+                       (tempr (- (* wr (vector-ref data j)) (* wi (vector-ref data (+ j 1)))))
+                       (tempi (+ (* wr (vector-ref data (+ j 1))) (* wi (vector-ref data j)))))
+                  (vector-set! data j (- (vector-ref data i) tempr))
+                  (vector-set! data (+ j 1) (- (vector-ref data (+ i 1)) tempi))
+                  (vector-set! data i (+ (vector-ref data i) tempr))
+                  (vector-set! data (+ i 1) (+ (vector-ref data (+ i 1)) tempi))
+                  (loop (+ j mmax)))
+                n))))
+      (define reals (let ((v (make-vector 128 0.))) (do ((k 0 (+ k 1))) ((= k 128) v) (vector-set! v k (/ (inexact (- k 64)) 128.)))))
+      (define exacts (let ((v (make-vector 128 0))) (do ((k 0 (+ k 1))) ((= k 128) v) (vector-set! v k (- k 64)))))
+      (define zero 0.)
+      (define exact-zero 0)
+      (define key-a 'a)`,
+    workloads: [
+      ['128 reals, 32 turns', '(butterflies! reals 2 zero zero)'],
+      ['the same, an exact factor: the ordinary loop', '(butterflies! reals 2 exact-zero exact-zero)'],
+      ['exact elements and factor: the ordinary loop', '(butterflies! exacts 2 exact-zero exact-zero)']
+    ]
+  },
+  {
     // A procedure whose every value is an inexact real and which calls nothing
     // but itself has an entry on raw doubles, entered when its arguments
     // arrive inexact, its calls to itself passing no boxes ("Procedures on raw

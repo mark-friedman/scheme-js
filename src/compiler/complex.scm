@@ -383,5 +383,5 @@
                   (and (every (lambda (local) (memq local doubles)) part-locals)
                        (let* ((smalls (small-loop-variables form split-params split-entries split-body doubles))
                               (reals (double-partners form split-params split-body doubles smalls)))
-                         (emit-loop-copy! form name split-params doubles smalls reals split-body parts body)
+                         (emit-loop-copy! form name split-params doubles smalls reals split-body parts body '())
                          #t))))))))

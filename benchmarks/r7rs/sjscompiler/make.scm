@@ -56,7 +56,7 @@
 ;; The compiler's files the program is made of, in the order its library
 ;; includes them (src/compiler/compiler.sld): those that turn a lambda into
 ;; JavaScript.
-(define compiler-files '("ir" "lift" "inline" "liveness" "scopes" "emit" "complex" "raw"))
+(define compiler-files '("ir" "lift" "inline" "liveness" "scopes" "emit" "complex" "writes" "raw"))
 
 ;; Definitions the passes call from the rest of the compiler, by file.
 (define borrowed '(("driver" subforms) ("sourcemap" span-file)

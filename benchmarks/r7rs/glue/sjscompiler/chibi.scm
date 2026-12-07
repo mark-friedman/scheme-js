@@ -5,7 +5,7 @@
 ;;; procedure comes from and why. The harness inserts it after the program's
 ;;; import declaration.
 
-(import (only (srfi 1) cons* iota take drop drop-right last count fold fold-right append-map filter-map map-in-order filter remove find any every take-while delete delete-duplicates lset-union)
+(import (only (srfi 1) cons* iota take drop drop-right last count fold fold-right append-map filter-map map-in-order filter remove find any every list-index take-while delete delete-duplicates lset-union)
         (only (srfi 151) bitwise-not bitwise-and bitwise-ior arithmetic-shift bit-set?)
         (only (srfi 130) string-concatenate-reverse string-join string-cursor->index)
         (rename (only (srfi 130) string-contains-right)

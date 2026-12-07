@@ -1166,7 +1166,7 @@
 (define-record-type form
   (make-form name ir unit mode path counter labels loops loop-targets declared
              out blocks block-count current sites frames depth span placing scope lazy-rest unshared doubles
-             smalls reals own booleans exit)
+             smalls reals own booleans exit leave)
   form?
   (name form-name)
   (ir form-ir)
@@ -1195,7 +1195,8 @@
   (reals form-reals set-form-reals!)
   (own form-own set-form-own!)
   (booleans form-booleans set-form-booleans!)
-  (exit form-exit set-form-exit!))
+  (exit form-exit set-form-exit!)
+  (leave form-leave set-form-leave!))
 
 ;; /**
 ;;  * A fresh emission of a procedure.
@@ -1208,7 +1209,7 @@
 ;;  */
 (define (new-form name ir u mode path)
   (make-form name ir u mode path 0 0 #f '() '() '() '() 1 0 '() '() #f #f #f #f
-             (and (eq? mode 'fast) (lazy-rest ir (unit-plan u))) 0 '() '() '() '() '() #f))
+             (and (eq? mode 'fast) (lazy-rest ir (unit-plan u))) 0 '() '() '() '() '() #f #f))
 
 (define (twin? form) (eq? (form-mode form) 'twin))
 
@@ -1219,7 +1220,7 @@
 ;;  * @returns {boolean}
 ;;  */
 (define (in-loop-copy? form)
-  (or (pair? (form-doubles form)) (pair? (form-smalls form))))
+  (or (pair? (form-doubles form)) (pair? (form-smalls form)) (and (form-leave form) #t)))
 (define (plan-of form) (unit-plan (form-unit form)))
 
 ;; /**
@@ -2814,8 +2815,13 @@
 ;;  * @returns {unspecified}
 ;;  */
 (define (emit-statement-of! form node)
-  (if (not (node-tail? node))
-      (emit! form (list 'eval (emit-value! form node)))
+  (cond
+    ;; In the copy of a loop, a way out of the iteration that the ordinary
+    ;; loop takes (writes.scm).
+    ((eq? (car node) 'leave) (emit! form (list 'break (form-leave form))))
+    ((not (node-tail? node))
+     (emit! form (list 'eval (emit-value! form node))))
+    (else
       (case (car node)
         ((if) (if (twin? form) (emit-twin-tail-if! form node) (emit-tail-if! form node)))
         ((seq)
@@ -2839,7 +2845,7 @@
                     (emit-letrec-bindings! form node)
                     (emit-statement! form (cadddr node)))))))
         ((call) (with-call-span form node (lambda () (emit-tail-call! form node))))
-        (else (emit-return! form (emit-value! form node))))))
+        (else (emit-return! form (emit-value! form node)))))))
 
 ;; /**
 ;;  * Ends a path through the procedure with a value: returns it, or, in the
@@ -3293,17 +3299,16 @@
     ;; The loop, from its head, is in the scope of its procedure.
     (with-scope-of form lam
       (lambda ()
-        (if (and (not (twin? form)) (not result) (not (form-exit form)) (not (in-loop-copy? form))
-                 (pure-loop-body? form (lambda-body lam) name))
-            (let ((body (lambda-body lam)))
-              (or (emit-complex-loop-copy! form name params entries body)
-                  (let* ((doubles (if (any inexact-constant? (cons body entries))
-                                      (double-loop-variables form params entries body)
-                                      '()))
-                         (smalls (small-loop-variables form params entries body doubles))
-                         (reals (if (pair? doubles) (double-partners form params body doubles smalls) '())))
-                    (if (or (pair? doubles) (pair? smalls))
-                        (emit-loop-copy! form name params doubles smalls reals body '() body))))))
+        ;; A copy on complex numbers as pairs of raw doubles (complex.scm);
+        ;; else one that reads elements first, rewritten for it (writes.scm);
+        ;; else one of the body as it is.
+        (if (and (not (twin? form)) (not result) (not (form-exit form)) (not (in-loop-copy? form)))
+            (let* ((body (lambda-body lam))
+                   (pure (pure-loop-body? form body name)))
+              (or (and pure (emit-complex-loop-copy! form name params entries body))
+                  (let-values (((copy tests required) (reads-first-body form name params body)))
+                    (and copy (emit-loop-copy-of! form name params entries copy tests required body)))
+                  (and pure (emit-loop-copy-of! form name params entries body '() '() body)))))
         (let* ((join (and result (twin? form) (new-block! form)))
                (outer-exit (form-exit form)))
           (let-values (((target leave) (enter-inline-loop! form name params join)))
@@ -3324,6 +3329,35 @@
             ;; the block its ways out jump to.
             (if (not (twin? form)) (emit! form (list 'close)))
             (if join (switch-to! form join))))))))
+
+;; /**
+;;  * Emits the copy of a loop on raw doubles and small integers
+;;  * (`emit-loop-copy!`) of a body, the loop's or one rewritten for the copy,
+;;  * if the copy has any value to hold so.
+;;  * @param {form} form - The emission.
+;;  * @param {symbol} name - The loop's name.
+;;  * @param {list} params - The loop's variables.
+;;  * @param {list} entries - The IR nodes of their first values.
+;;  * @param {list} body - The body.
+;;  * @param {list} tests - The tests the copy needs on entry
+;;  *   (`reads-first-body` in writes.scm).
+;;  * @param {list} required - The locals the copy must hold as small
+;;  *   integers, or have no copy.
+;;  * @param {list} guarded - The loop's body as written.
+;;  * @returns {boolean} Whether there is a copy.
+;;  */
+(define (emit-loop-copy-of! form name params entries body tests required guarded)
+  (let* ((doubles (if (any inexact-constant? (cons body entries))
+                      (double-loop-variables form params entries body)
+                      '()))
+         (smalls (small-loop-variables form params entries body doubles))
+         (reals (if (or (pair? doubles) (raw-reads? body))
+                    (double-partners form params body doubles smalls)
+                    '())))
+    (and (or (pair? doubles) (pair? smalls))
+         (every (lambda (local) (memq local smalls)) required)
+         (begin (emit-loop-copy! form name params doubles smalls reals body '() guarded tests)
+                #t))))
 
 ;; /**
 ;;  * Opens an inline loop and returns its target, and the statement that leaves
@@ -3440,7 +3474,8 @@
 ;;  * Whether a node is an inexact real held as a raw double where `doubles`
 ;;  * are held so: an inexact constant; such a local; or `+`, `-` or `*` of two
 ;;  * operands, one such a node and the other one too or an exact integer
-;;  * constant, which R7RS makes an inexact result.
+;;  * constant, which R7RS makes an inexact result; or a read of an element as
+;;  * a raw double (`raw-read` in writes.scm).
 ;;  * @param {form} form - The emission.
 ;;  * @param {list} node - An IR node.
 ;;  * @param {list} doubles - The locals held as raw doubles.
@@ -3453,9 +3488,10 @@
     ((call)
      (let ((op (and (not (call-loop node)) (inlined-operator form node)))
            (args (caddr node)))
-       (and op (double-arithmetic? op) (= (length args) 2)
+       (or (raw-read? node)
+           (and op (double-arithmetic? op) (= (length args) 2)
             (or (and (double-node? form (car args) doubles) (real-operand? form (cadr args) doubles))
-                (and (real-operand? form (car args) doubles) (double-node? form (cadr args) doubles))))))
+                (and (real-operand? form (car args) doubles) (double-node? form (cadr args) doubles)))))))
     (else #f)))
 
 ;; /**
@@ -3493,14 +3529,16 @@
 
 ;; /**
 ;;  * Whether a `let` holds a raw double: inside a loop on raw doubles, where
-;;  * its initializer is one.
+;;  * its initializer is one; and where it reads an element as one, which only
+;;  * the copy of a loop does (`raw-read` in writes.scm).
 ;;  * @param {form} form - The emission.
 ;;  * @param {list} node - A `let` IR node.
 ;;  * @returns {boolean}
 ;;  */
 (define (double-let? form node)
-  (and (pair? (form-doubles form))
-       (double-node? form (caddr node) (form-doubles form))))
+  (or (raw-read? (caddr node))
+      (and (pair? (form-doubles form))
+           (double-node? form (caddr node) (form-doubles form)))))
 
 ;; /**
 ;;  * Binds a `let`'s local to its initializer's raw double, in a variable of
@@ -3514,7 +3552,9 @@
 ;;  */
 (define (with-double form name init thunk)
   (let ((own (copy-variable! form name "_double")))
-    (emit! form (list 'assign (js own) (emit-double form init)))
+    (if (raw-read? init)
+        (emit-raw-read! form init own)
+        (emit! form (list 'assign (js own) (emit-double form init))))
     (let ((outer (form-doubles form))
           (outer-own (form-own form)))
       (set-form-doubles! form (cons name outer))
@@ -3646,7 +3686,8 @@
 ;;  * locals under consideration are small; and the locals bound outside the
 ;;  * loop that its body adds, subtracts or compares, tested on entry too.
 ;;  * None, unless some variable of the loop is held so; and none in a loop
-;;  * not on raw doubles whose body does arithmetic on anything else. Holding
+;;  * not on raw doubles, nor reading elements as raw doubles, whose body does
+;;  * arithmetic on anything else. Holding
 ;;  * only its counter, the copy of the loop on complex numbers in `mbrotZ` in
 ;;  * benchmarks/r7rs/src gained nothing on the rest, and the second copy of
 ;;  * that arithmetic took the budget V8 has for inlining into the procedure:
@@ -3669,7 +3710,7 @@
                              (filter eligible? (small-operand-locals form body params))))
          (smalls (small-fixed-point form params body candidates)))
     (if (and (any (lambda (param) (memq param smalls)) params)
-             (or (pair? doubles) (not (other-arithmetic? form body smalls))))
+             (or (pair? doubles) (raw-reads? body) (not (other-arithmetic? form body smalls))))
         smalls
         '())))
 
@@ -3801,7 +3842,9 @@
 
 ;; /**
 ;;  * Whether a loop's body calls nothing but inlined primitives and the loop
-;;  * itself, and makes no procedure: one that can run on raw doubles.
+;;  * itself, and makes no procedure: one that can run on raw doubles. The
+;;  * body of its copy may also leave, and read elements as raw doubles
+;;  * (writes.scm).
 ;;  * @param {form} form - The emission.
 ;;  * @param {list} node - An IR node of the body.
 ;;  * @param {symbol} name - The loop's name.
@@ -3810,7 +3853,7 @@
 (define (pure-loop-body? form node name)
   (define (pure? n) (pure-loop-body? form n name))
   (case (car node)
-    ((const local global) #t)
+    ((const local global leave) #t)
     ((if) (every pure? (list (cadr node) (caddr node) (cadddr node))))
     ((seq) (every pure? (cadr node)))
     ((let) (and (pure? (caddr node)) (pure? (cadddr node))))
@@ -3819,7 +3862,7 @@
     ((call) (and (every pure? (caddr node))
                  (if (call-loop node)
                      (and (eq? (call-loop node) 'local) (eq? (cadr (cadr node)) name))
-                     (and (inlined-operator form node) #t))))
+                     (or (raw-read? node) (and (inlined-operator form node) #t)))))
     (else #f)))
 
 ;; /**
@@ -4048,11 +4091,18 @@
 ;;  *   (`split-complex-loop` in complex.scm).
 ;;  * @param {list} guarded - The loop's body as written, whose operators the
 ;;  *   copy needs intact: `body`, or the body `body` was rewritten from.
+;;  * @param {list} tests - Those the copy needs on entry besides, for the
+;;  *   order its body reads and writes vectors in (`reads-first-body` in
+;;  *   writes.scm).
 ;;  * @returns {unspecified}
 ;;  */
-(define (emit-loop-copy! form name params doubles smalls reals body parts guarded)
-  (let* ((intact (map (lambda (index) (js "W" index ".intact"))
+(define (emit-loop-copy! form name params doubles smalls reals body parts guarded tests)
+  (let* ((reads (raw-reads? body))
+         ;; On raw doubles: its own, or those it reads elements as.
+         (raw (or (pair? doubles) reads))
+         (intact (map (lambda (index) (js "W" index ".intact"))
                       (delete-duplicates (append (operator-indices form guarded)
+                                                 (read-operator-indices form body)
                                                  (if (pair? parts) (part-operator-indices form guarded) '())))))
          ;; For a local that is a part, its number's entry in `parts`.
          (part-of (lambda (local)
@@ -4085,8 +4135,12 @@
          (staying (append intact (map (lambda (param) (small-test (own-name param))) small-params)))
          (number (begin (set-form-labels! form (+ (form-labels form) 1))
                         (number->string (form-labels form))))
-         (label (string-append (if (pair? doubles) "$doubles" "$smalls") number))
+         (label (string-append (if raw "$doubles" "$smalls") number))
          (leave (string-append "$leave" number))
+         ;; Whether the copy can leave for the ordinary loop: at the head of
+         ;; an iteration, or partway through one, before it has done
+         ;; anything (writes.scm).
+         (leaving (or (pair? staying) reads (leave-in? body)))
          (body-statements
           (collect-statements form
             (lambda ()
@@ -4094,6 +4148,7 @@
               (set-form-smalls! form smalls)
               (set-form-reals! form real-doubles)
               (set-form-own! form own)
+              (set-form-leave! form leave)
               (set-form-loop-targets!
                 form
                 (cons (make-loop-target name params #t #f
@@ -4105,12 +4160,13 @@
               (set-form-doubles! form '())
               (set-form-smalls! form '())
               (set-form-reals! form '())
-              (set-form-own! form '()))))
+              (set-form-own! form '())
+              (set-form-leave! form #f))))
          ;; A copy on raw doubles makes what it returns after the loop, so as
          ;; to box nothing in it; one on small integers alone boxes nothing,
          ;; and returns where the ordinary loop does.
-         (note (and (pair? doubles) (> (return-count body-statements) 1) (symbol->string (unshared-temp! form)))))
-    (let-values (((loop-statements returns) (if (pair? doubles)
+         (note (and raw (> (return-count body-statements) 1) (symbol->string (unshared-temp! form)))))
+    (let-values (((loop-statements returns) (if raw
                                                 (deferred-exits body-statements label note)
                                                 (values body-statements '()))))
       (let ((statements
@@ -4138,7 +4194,7 @@
               (map (lambda (param)
                      (list 'assign (js (own-name param)) (js (js-local form param) " | 0")))
                    small-params)
-              (if (pair? staying) (list (list 'open-block leave)) '())
+              (if leaving (list (list 'open-block leave)) '())
               (list (list 'open-loop label))
               ;; Placed where the body's first statement is, so that a
               ;; debugger stepping round the loop goes from the last step to
@@ -4155,7 +4211,7 @@
               ;; the loop returns, and every other path through it goes round
               ;; again. The ordinary loop goes on from the copy's values, a
               ;; raw double boxed; a local bound outside the loop is as it was.
-              (if (pair? staying)
+              (if leaving
                   (cons (list 'close)
                         (filter-map (lambda (param)
                                       (cond ((part-of param)
@@ -4175,7 +4231,8 @@
         (emit! form (list 'if (all-of (append (map inexact-test whole)
                                               (map (lambda (part) (complex-test (car part))) parts)
                                               (map (lambda (local) (small-test (js-local form local))) smalls)
-                                              (map real-test reals) intact))
+                                              (map real-test reals) intact
+                                              (map (lambda (test) (entry-test-js form test)) tests)))
                           statements '()))))))
 
 ;; /**

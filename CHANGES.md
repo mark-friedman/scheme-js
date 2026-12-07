@@ -20852,3 +20852,111 @@ two runs each: a point inside the set, 64 turns, `2,393-2,408 -> 177`; one outsi
 - `npm test`: 12,658 pass, 8 skipped; the browser's suite, headless: 12,005 pass, 43 skipped.
 
 JavaScript added, `npm run audit:languages -- 7494659`: none (Scheme +441/-22).
+
+# P6.4, third part: loops that write vectors, reading first (2026-12-07)
+
+## What was built
+
+The innermost loop of `four1` in `benchmarks/r7rs/src/fft.scm` reads four elements of a vector of
+inexact reals, multiplies them by two reals bound outside it, and writes four elements back. Its
+elements are boxes wherever they are integral, `0.0` among them, so all of its arithmetic went
+through the generic operations; and it had no copy on raw doubles at all, since its way out is the
+next turn of the loop around it, which the copy cannot run. Its copy now runs it on raw doubles
+(`src/compiler/writes.scm`, new).
+
+- **A rewrite of the loop for its copy, reading first.** The copy can leave for the ordinary loop only
+  before an iteration has done anything that can be seen, since the ordinary loop runs the iteration
+  again from its head. So each element that is an operand of `+`, `-` or `*` beside a real -- a local
+  bound outside the loop, or one a `let` binds, or an inexact constant -- is read as a raw double
+  (`raw-read`) into a `let` of its own, before the expression that reads it and before the
+  iteration's first write. The read leaves where the vector is not one, the index is not inside it, or
+  the element is not an inexact real; an exact element stays the ordinary loop's, since beside another
+  exact value its arithmetic is exact.
+- **Reads moved above writes only where they cannot meet.** A read the loop makes after a write, a
+  read of the same element before it among them, is made before every write only where its index can
+  never be the written one's: indices are sums of locals and constants, and the difference of the two
+  is a nonzero constant or a sum of locals bound outside the loop, tested nonzero as the copy is
+  entered -- `mmax` not 0, 1 or -1 in `fft`'s -- or the read is of another vector, tested not to be
+  the same one. Where neither holds the loop has no such copy; a loop that does nothing the copy
+  cannot keeps the copy it had, of the body as it is.
+- **Indices the copy's small integers.** A `let` bound to a sum of locals and constants is written
+  into its uses, so that `j` in `(let ((j (+ i mmax))) ...)` is a small integer as `i` is, and every
+  index read early or tested must be one the copy holds small: computing it early cannot raise an
+  error. A read's index is then tested only for its range.
+- **Leaves.** A way out of the iteration through code the copy cannot run -- a call of a procedure, the
+  next turn of a loop around it -- becomes a break out of the copy, to the ordinary loop.
+- **Reals beside elements tested inexact.** A local bound outside the loop beside an element read is
+  tested inexact as the copy is entered: an index or a count beside exact elements would otherwise have
+  the copy leave at its first read every time.
+- In `emit.scm`: the emission's record gains the label a leave breaks to; `double-let?`, `with-double`,
+  `double-node?` and `pure-loop-body?` take a read as a raw double; `emit-statement-of!` takes a leave;
+  `emit-loop-copy!` takes the tests on entry and guards `vector-ref` where its copy reads through it;
+  `emit-inline-loop!` tries the copy on complex numbers, then one reading first, then one of the body
+  as it is (`emit-loop-copy-of!`).
+
+## Found while building
+
+- The rewrite first took every loop whose body did something its copy could not, element reads or
+  none, and gave loops of the compiled libraries copies they had never had, of no use: it now needs
+  an element that arithmetic beside a real reads.
+- A loop of the libraries compared an exact position with the elements it read; taken as doubles,
+  the copy left at its first read every time. Only an operand of `+`, `-` or `*` is read as a double
+  now, and a local bound outside the loop beside it is tested inexact on entry.
+- A read made once for two occurrences of the same element, the second after a write, was checked
+  only against the writes before the first. Every occurrence is checked against the writes before
+  it.
+- The copy of the body as it is had never taken an element as an operand of its double arithmetic:
+  a loop adding `x` times each element of a vector into a real held the real boxed. Read first, the
+  element is a raw double and so is the sum, in a loop that writes nothing as in one that does.
+- Kawa 3.1.1 rejected `sjscompiler` at load, `VerifyError: Bad type on operand stack`, as it had
+  `liveness.scm`'s fold over a closure: it inlines `tail-sequence` into `tail` and reads the closure
+  over `form` given to `list-index` from a slot it has given to something else. The method came from
+  the classes Kawa dumps as it runs a program (`--debug-dump-zip`), and the line from their line
+  tables through `javap`. `reads-first-body` names its two predicates, `effect?` and `copyable?`,
+  rather than writing a closure at each use.
+- The two branches of an `if` in tail position were rewritten as the inits of one `let`, in an order
+  R7RS leaves to the implementation, and each numbers the element locals it makes: another Scheme
+  running the compiler could have named them otherwise. A `let*` fixes the order.
+
+## Measured
+
+Built ahead of time, A-B-B-A twice (`R7RS_COUNT` 21):
+
+| program | second part | this | ratio | hand copy |
+|---|---|---|---|---|
+| `fft` | 0.169 s | 0.049 s | 3.45x | 0.046 s |
+
+Its answer is the expected one. The hand copy is the gate's, `four1`'s inner loop written on raw
+doubles by hand and storing boxes as this does; against it, this runs within 4%. The other 24
+programs of the broad set, built ahead, are byte-identical to the first part's but for their
+locals' numbering, so were not timed again; the compiled libraries' table is unchanged.
+
+`run_codegen.js --only 'loops that write vectors'` (new), compiled, ns, the second part's then this,
+two runs each: `four1`'s innermost loop over 128 reals, 32 turns, `3,725-3,754 -> 937-939` (4.0x).
+Given an exact factor, the copy's entry test fails and the ordinary loop runs: `3,543-3,622 ->
+3,859-3,874` where the copy has run earlier in the same process, `3,728 -> 3,777` (1.3%) alone. Over
+exact elements, `1,409-1,426 -> 1,543-1,557` after the copy, `1,387 -> 1,419` (2.3%) alone. A copy
+never entered costs its test, and a little more where V8 has seen the copy's path taken.
+
+## Tests
+
+- `tests/compiler/emit_tests.scm`, "emit - loops that write vectors, reading first": `four1`'s
+  innermost loop run on raw doubles, its eight reads of four elements each made once, before the first
+  write, an element taken only as an inexact real; `mmax` tested not 0, 1 or -1; an index a sum of
+  small integers, only its range tested; `wr` and `wi` tested inexact and held as doubles; no generic
+  arithmetic in the copy; what it writes boxed; the call ending it left to the ordinary loop; two
+  vectors tested not to be one. No read moved above a write of its own element, nor one whose index
+  differs by the loop's variables; no element read as a double where it is compared, or beside an
+  exact constant or the loop's variable.
+- `tests/tiers/vector_write_loop_tests.scm` (new), in both tiers: `fft`'s transform of sixteen reals,
+  to the bit, and of zeros, every one a box; the innermost loop alone, and where a write meets a later
+  read; exact elements, an exact factor, an exact element among inexact ones; negative zeros, NaN and
+  infinities; a loop ending in a call; one vector read and another written, and the same one passed
+  as both; a loop reading the element it has just written; an element not a number and an index past
+  the end raising their errors where they are, after the writes before them.
+- `sjscompiler` includes `writes.scm`, and runs under Chez, Petite, Gambit (`gsi` and compiled to C),
+  Racket, Chibi, Guile, Kawa and Hoot, and built ahead under ours.
+- `npm test`: 12,709 pass, 8 skipped; the browser's suite, headless: 12,056 pass,
+  43 skipped.
+
+JavaScript added, `npm run audit:languages -- ca5826a`: none (Scheme +724/-43).
