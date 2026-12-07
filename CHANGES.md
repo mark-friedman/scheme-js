@@ -20607,3 +20607,28 @@ comments:
 - `interpreter.js` +21/-3, the evaluator: a run taking an escape thrown past JavaScript;
 - `ast_nodes.js` +14, the evaluator: `raisedValue`, moved there from `frames.js`;
 - `handlers.js` +24/-4, a primitive: `%set-escape-leaver!`, as `%set-error-raiser!`.
+
+# P6.3 closed at its gate: tail-filling builders, trampoline registers, lighter closures (2026-12-06)
+
+P6.3 (§F3 of `docs/new_compiler_optimizer_plan.md`) had three pieces: lists built front to back by
+filling tails, `map` among them, copying the list built so far only when a saved frame resumes;
+a trampolined call's arguments passed in registers rather than in a `TailCall`; and closures made
+with fewer properties. Each was measured by hand on programs built ahead of time at `0f4ab61`, and
+none is built (R220). Nothing in `src/` changed.
+
+- **Tail-filling builders.** A copy made at resume copies the list as it stands then, and task 176's
+  test "a list returned and then changed is not what a second return builds on" changes the first
+  return's list with `set-car!` before re-entering; the copy carries the change. Only a copy at every
+  save would keep it. The gate's programs did not gain either: `nboyer` with `rewrite-args` and
+  `apply-subst-lst` filling tails 1.016x (`2.226 -> 2.190 s`), and `compiler`'s `merge` and `split`
+  are not in its profile, `map` 0.6% of it. `map` itself does gain, 1.4-2.1x an element, and a
+  program's own `map` filling tails rather than reversing ran `deriv` 1.17x (`1.844 -> 1.574 s`),
+  `peval` 1.03x, `matrix` 1.01x, `dynamic` level. Whether the library's `map` may rely on R7RS's
+  guarantee, that an earlier return's list is not changed, rather than task 176's is task 185.
+- **Trampoline registers.** `cpstak` makes 22 pending calls an iteration, counted by hand in
+  `pendingCall`, among the 63,609 calls of its `tak`: a tail call with room is made directly.
+- **Closures.** A nested closure written as a plain function expression rather than named through an
+  object literal ran level (`cpstak` 1.790 -> 1.782 s). Without its `$RAW` store, A-B-B-A twice over
+  24 programs: `cpstak` 1.091x, `graphs` 1.033x, `paraffins` 1.013x, but `quicksort` 0.923x, `primes`
+  0.936x, `earley` 0.938x, `nqueens` 0.950x, the geometric mean 0.992x. A call site reads `$RAW`
+  first and finds none on such a closure.

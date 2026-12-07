@@ -5438,3 +5438,41 @@ an escape before and after, though `dive` never calls `escape-from` and the fram
 *Consequence:* the rule is right where the receiver's tail call can lead back to the site, as
 `ctak-aux`'s does; where it is a call of a procedure of the unit's that cannot, a region keeps a
 bounded frame. That refinement is task 184; `ctak` stays where it is.
+
+**R220. The plan's §F3 held that tail-filling list builders (TRMC) could keep every one of task 176's
+tests of `map` re-entered "at zero fast-path cost", by copying the list built so far only when a saved
+frame resumes; that they would gain on `nboyer`, `compiler` and `map`; and that `cpstak` would gain
+from passing a trampolined call's arguments in registers rather than allocating a `TailCall`. The
+first two were false, and so was the third's premise.**
+
+A copy made when a saved frame resumes copies the list built so far as it stands then. Task 176's test
+"a list returned and then changed is not what a second return builds on" changes the first return's
+list with `set-car!` and then re-enters the `map`; the copy carries the change into the second return.
+Only a copy made when the frame is saved gives the second return the values computed the first time:
+work at every capture or move of the frame, and a saved frame the emitter does not make. The
+reversing `map` (tasks 173 and 176) needs none of that, since nothing it holds is ever handed out.
+
+The ceilings, built ahead of time at `0f4ab61`: `nboyer` with `rewrite-args` and `apply-subst-lst`
+filling tails by hand, unsoundly, 1.016x (`2.226 -> 2.190 s` at `R7RS_COUNT=20`); `compiler`'s
+`merge` and `split` do not appear in its profile, and `map` is 0.6% of its time. `map` itself does
+gain: filling tails rather than reversing, 10.0 -> 7.0 ns an element over three elements, 6.1 -> 4.1
+over 1,000, 11.4 -> 5.45 over 100,000. A program given its own `map` of one list, filling tails
+against reversing: `deriv` 1.17x (`1.844 -> 1.574 s`), `peval` 1.03x, `matrix` 1.01x, `dynamic`
+level.
+
+`cpstak` makes 6,600 pending calls in 300 iterations, 22 an iteration, where an iteration makes
+63,609 calls of its `tak` alone: a tail call with room on the stack is made directly, and the
+trampoline is reached only when the stack is out of room. Registers would save 22 allocations an
+iteration.
+
+The closures' marks, the third part of §F3, measured: a nested closure made as a plain function
+expression rather than named through an object literal, level (`cpstak` 1.790 -> 1.782 s); and not
+storing `$RAW` on nested closures, by hand, `cpstak` 1.091x and `graphs` 1.033x, but `quicksort`
+0.923x, `primes` 0.936x, `earley` 0.938x and `nqueens` 0.950x, the geometric mean over 24 programs
+0.992x. A call site reads `$RAW` first, and finds none on such a closure at every call of one; that
+cost was not measured apart.
+
+*Consequence:* P6.3 is not built: no `trmc.scm`, no trampoline registers, closures marked as before.
+Whether `map` may build its list by filling tails under R7RS's own guarantee alone -- that earlier
+returns are not changed, which a copy made at resume keeps -- rather than task 176's stronger one is
+a question for the project, not the compiler: `deriv`'s 1.17x is what it would buy.
