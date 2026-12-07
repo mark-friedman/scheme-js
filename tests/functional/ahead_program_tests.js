@@ -250,6 +250,59 @@ const HANDLERS = `(import (scheme base) (scheme write) (scheme-js interop))
 (write (reverse log))
 `;
 
+// Continuations used only to escape, which the compiler makes regions rather
+// than captures (src/compiler/escape.scm): from the region's body, handed on
+// through procedures of the program's as fibc hands them, from depth and from
+// beneath frames moved to the heap, out of winds and handlers entered inside
+// the region, through guard, from a JavaScript callback, after the region was
+// re-entered by a continuation captured inside it, and to an outer region.
+const ESCAPES = `(import (scheme base) (scheme write) (scheme-js interop))
+(define (first-even items)
+  (call/cc (lambda (return) (for-each (lambda (x) (if (even? x) (return x))) items) #f)))
+(define (addc x y k) (if (zero? y) (k x) (addc (+ x 1) (- y 1) k)))
+(define (fibc x c)
+  (if (zero? x) (c 0)
+      (if (zero? (- x 1)) (c 1)
+          (addc (call/cc (lambda (c) (fibc (- x 1) c))) (call/cc (lambda (c) (fibc (- x 2) c))) c))))
+(define (walk tree found)
+  (cond ((pair? tree) (walk (car tree) found) (walk (cdr tree) found))
+        ((eq? tree 'stop) (found 'found))
+        (else #f)))
+(define (search tree) (call/cc (lambda (k) (walk tree k) 'none)))
+(define (deep-tree n) (let loop ((i 0) (tree (list 'stop))) (if (= i n) tree (loop (+ i 1) (cons tree '())))))
+(define log '())
+(define (note! x) (set! log (cons x log)))
+(define (escape-from-continuable)
+  (call/cc (lambda (k)
+             (with-exception-handler
+              (lambda (e) (k (list 'escaped e)))
+              (lambda () (dynamic-wind (lambda () (note! 'in)) (lambda () (raise-continuable 'x)) (lambda () (note! 'out))))))))
+(define p (make-parameter 1))
+(define (escape-from-parameterize) (let ((inside (call/cc (lambda (k) (parameterize ((p 3)) (k (p))))))) (list inside (p))))
+(define (deep-guard n) (if (= n 0) (guard (e ((symbol? e) 0)) (raise 'bottom)) (+ 1 (deep-guard (- n 1)))))
+(define (raise-from-depth n)
+  (define (down i) (if (= i 0) (raise 'deep) (+ 1 (down (- i 1)))))
+  (guard (e ((symbol? e) (list 'caught e))) (down n)))
+(define saved #f)
+(define (reentered-region)
+  (let ((count 0) (results '()))
+    (let ((r (call/cc (lambda (k)
+                        (let ((v (call/cc (lambda (c) (set! saved c) 0))))
+                          (if (= v 2) (k 'escaped-after-reentry) (+ v 10)))))))
+      (set! results (cons r results))
+      (set! count (+ count 1))
+      (if (< count 3) (saved count) (reverse results)))))
+(define (outer-from-inner x) (+ x (call/cc (lambda (outer) (+ 1 (call/cc (lambda (inner) (outer 5))))))))
+(define (spin n) (call/cc (lambda (k) (if (= n 0) 'spun (spin (- n 1))))))
+(write (list (first-even '(1 3 4 5)) (first-even '(1 3)) (fibc 15 (lambda (n) n))
+             (search (deep-tree 100)) (search (deep-tree 50000)) (escape-from-continuable)
+             (escape-from-parameterize) (deep-guard 30000) (raise-from-depth 30000)
+             (guard (e (#t (list 'escaped e))) (js-invoke (vector 1 2) "forEach" (lambda (x . rest) (raise 'oops))))
+             (reentered-region) (outer-from-inner 10) (spin 100000)
+             (call-with-values (lambda () (call/cc (lambda (k) (k 1 2)))) list)))
+(write (reverse log))
+`;
+
 const RAISES = `(import (scheme base) (scheme write))
 (display "before")
 (newline)
@@ -485,6 +538,12 @@ export async function runAheadProgramTests(logger) {
         + '"non-continuable exception: handler returned" (outer-got (wrapped x)) wound 6 handled-again '
         + 'caught-from-a-callback #(inside inside) (escaped oops) left)'
         + '(in out (clause boom) in2 (handler x) out2)', '', 0]);
+
+    const escapes = build(dir, 'escaping', ESCAPES);
+    assert(logger, 'continuations used only to escape, every way an escape can travel',
+      escapes.file === null ? escapes.refusals : run(escapes.file),
+      ['(4 #f 610 found found (escaped x) (3 1) 30000 (caught deep) (escaped oops) '
+        + '(10 11 escaped-after-reentry) 15 spun (1 2))(in out)', '', 0]);
 
     // The file procedures that parameterize the current ports.
     const written = JSON.stringify(path.join(dir, 'written.txt'));

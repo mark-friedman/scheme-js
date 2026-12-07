@@ -1025,6 +1025,20 @@ export function takeCompiledRaise(thrown) {
 }
 
 /**
+ * What raising an error JavaScript threw raises, as a run of the interpreter
+ * raises it: what compiled code raised and threw for a run to raise
+ * (`takeCompiledRaise`), an error object as it is, anything else wrapped as
+ * one.
+ * @param {Error} thrown - What was thrown.
+ * @returns {*} What is raised.
+ */
+export function raisedValue(thrown) {
+    const raise = takeCompiledRaise(thrown);
+    if (raise !== null) return raise.exception;
+    return thrown instanceof SchemeError ? thrown : new SchemeError(thrown.message, [], thrown.name);
+}
+
+/**
  * AST node to invoke the handler of a non-continuable raise once the extents
  * between the raise and the handler have been left: the last step of
  * `RaiseNode`'s.

@@ -265,7 +265,7 @@ compile the page's own code as it runs (`src/compiler/tier.scm`, attached by `sr
 │       │   ├── stepables_base.js   # Base class + register constants
 │       │   ├── ast_nodes.js        # AST node classes (Literal, If, Lambda...)
 │       │   ├── frames.js           # Continuation frame classes, incl. CompiledFrame
-│       │   ├── unwind.js           # Capturing a continuation across compiled code, and moving deep compiled frames to the heap, through nested runs; the driver that finishes compiled code's captures itself; the winds and handlers a program compiled ahead of time keeps, travelling the winds as a continuation is invoked, and handing a handler what JavaScript throws; the stack's record compiled code reads, of its room and of whether a call answered with more than a value
+│       │   ├── unwind.js           # Capturing a continuation across compiled code, and moving deep compiled frames to the heap, through nested runs; the driver that finishes compiled code's captures itself; the winds and handlers a program compiled ahead of time keeps, travelling the winds as a continuation is invoked, and handing a handler what JavaScript throws; the stack's record compiled code reads, of its room and of whether a call answered with more than a value; escapes to a region saved to the heap, found by its token
 │       │   ├── stack_capacity.js   # How much of the JavaScript stack compiled frames may take, measured on the engine as the runtime loads
 │       │   ├── ast.js              # Legacy barrel file
 │       │   ├── frame_registry.js   # Frame factory functions
@@ -381,6 +381,7 @@ compile the page's own code as it runs (`src/compiler/tier.scm`, attached by `sr
 │      ├── index.js           # EXPORT: tryCompileDefinition(), tryCompileExpression(), compileProgram(); hands each to driver.scm
 │      ├── compiler.sld       # (scheme-js compiler): its imports, files and entry points
 │      ├── cp0.scm            # Calls rewritten as their callee's code, where the globals are known: library procedures (cxr, map, filter, fold and others given a lambda), and the unit's own small procedures
+│      ├── escape.scm         # Which `call/cc`s are used only to escape, compiled as regions an escape returns to rather than as captures
 │      ├── ir.scm             # Analyzed AST -> IR, in Scheme
 │      ├── emit.scm           # IR -> JavaScript, in Scheme: both forms of a procedure, the resumable one made when first needed where the tier compiles
 │      ├── lift.scm           # Which nested procedures are emitted once, at top level

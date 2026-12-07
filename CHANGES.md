@@ -20505,3 +20505,105 @@ By hand, `fibc` ran 14x faster and `ctak` 18x, both right. §F2 of the plan is r
 
 `run_codegen.js` has a `guard` group: a `guard` whose body returns costs 250 ns at the loop and 1,126
 ns entered 20 calls deep, against 133 with no guard; one whose body raises what it catches, 1,514.
+
+# P6.2: continuations used only to escape, compiled as regions (2026-12-06)
+
+## What was built
+
+A `call/cc` whose continuation is only ever called, within the extent of the call, is compiled as a
+region: a call of the runtime's `callWithEscape` with the receiver, written in place, which calls it
+with an escape procedure holding a token for the region. No capture is made. Called, the escape goes
+back to the region's winds -- through `leave-extents` (`handlers.scm`), which runs the after-thunks
+of the extents entered since -- and handlers, records its token and value, and answers the unwind
+sentinel; every compiled frame between passes it on without saving itself, and the region holding
+the token takes it. It returns rather than throws, since a throw through compiled Scheme costs
+several microseconds (R217).
+
+- **Which sites** (`src/compiler/escape.scm`, new). `k` only called; or handed to a procedure the
+  unit defines for good whose parameter is itself only called, a fixpoint over the unit (`fibc`'s
+  `c`); or free only in lambdas that run within the region's extent -- a handler or thunk given to
+  the library's `with-exception-handler`, as `guard`'s `guard-exit` is, a thunk given to its
+  `dynamic-wind`, a procedure bound by `let` or `letrec` and only called. The search runs after cp0,
+  so a lambda given to `for-each` is in the procedure's body by then, and what a region relies on is
+  taken as cp0 takes a global, the code falling back should it change. A site in tail position whose
+  receiver ends in a call of a procedure stays a capture, since R7RS has the receiver tail-called.
+- **Lowering and emitting** (`ir.scm`, `emit.scm`, `lift.scm`, `driver.scm`): an `escape` node,
+  emitted as a call of `R.callWithEscape` settled as any call is; the resumable form, made from the
+  kept IR, has the same regions.
+- **A region saved to the heap.** A capture or a move to the heap begun inside a region saves the
+  region too, a frame of its own whose locals are its token (`saveRegion`, `escapeTwin`); an escape
+  that reaches a driver or a run of the interpreter holding it is taken there (`beneathRegion`,
+  `landEscape`).
+- **Through JavaScript.** An escape cannot return through JavaScript that is not compiled code, so it
+  is thrown past it (`EscapeJump`) to the region, run or driver beneath. An error JavaScript throws
+  inside a region, while a handler installed inside it is in force, is raised from the region's frame.
+
+## Found while building
+
+- The design took the interpreter to keep winds and handlers as frames, from two comments of
+  `unwind.js` stale since P1.4; they are lists the runtime keeps in every configuration, so the
+  escape leaves extents itself (R218). The comments are corrected.
+- The test of which procedures a region may rely on gave a new lambda each time it was asked about a
+  procedure, rebuilt from its closure, and the analysis, which knows a procedure it is already asking
+  about by its lambda, recursed without end on `fibc`'s `addc`, which hands its continuation to
+  itself. It gives the same lambda for the same procedure now (`unit-lambdas` in `driver.scm`).
+- Turning an escape that finds no region into a Scheme error in the outermost run was dropped: a run
+  cannot tell it is outermost while drivers and regions lie beneath it. The `EscapeJump` that would
+  reach JavaScript says what happened.
+- The region's raise of an error JavaScript threw needed what the capture hooks' `raisedValue` does;
+  it is one function now, beside `takeCompiledRaise` in `ast_nodes.js`, rather than a copy.
+- `sjscompiler`, the compiler as a program of the suite, takes the region lookups the lowering calls
+  from `escape.scm` (`borrowed` in its `make.scm`), and `escape-region?` is written with R7RS-small
+  alone so that every Scheme runs it; rebuilt, it answers right under ours, Racket and Chibi.
+
+## Measured
+
+A-B-B-A against `a4ed34c` in a worktree of its own, the medians of each cell, load 2.1-2.7 throughout
+(`compare_r7rs.js --columns sjs-ahead,sjs-tier`, default profile). Milliseconds an iteration:
+
+| program | built ahead, before | after | | under the tier, before | after | |
+|---|---|---|---|---|---|---|
+| `fibc` | 9.29 | 0.94 | **9.84x** | 10.40 | 1.10 | **9.47x** |
+| `ctak` | 21.15 | 8.68 | **2.44x** | 24.29 | 11.11 | **2.19x** |
+| `puzzle` | 3.618 | 3.258 | 1.11x | 3.757 | 3.257 | 1.15x |
+| `symbolic-rewriter` | 1.797 | 1.704 | 1.05x | 1.972 | 1.766 | 1.12x |
+| `quicksort` | 2.039 | 2.036 | 1.00x | 2.269 | 2.197 | 1.03x |
+| `maze` | 0.1509 | 0.1509 | 1.00x | 0.1689 | 0.1693 | 1.00x |
+
+`run_codegen.js`, compiled, ns a call: a `guard` whose body returns 255 -> 148 (1.72x), one whose body
+raises what it catches 1,446 -> 172 (8.41x), one entered 20 calls deep 1,090 -> 281 (3.88x, against
+134 with no guard); `async-lambda` with no wait 723 -> 145 (4.99x), two waits 1,005 -> 394 (2.55x,
+against 206 written with `js-promise-then`), ten in a named `let` 2,192 -> 1,575, a wait in a `guard`
+1,225 -> 445. `captures` level, 1,036 and 839: its `escape-from` is `(call/cc (lambda (k) (dive k n)))`
+in tail position, which stays a capture.
+
+`ctak` is short of the gate's 18x: each `ctak-aux` that does not return at once has a `call/cc` in tail
+position whose receiver ends in a call of `ctak-aux`, which stays a capture, since R7RS has the receiver
+tail-called and a region there would keep a frame on every turn of a loop through it; the hand ceiling
+had made it a region too (R219). Where the receiver's tail call cannot lead back to the site, as
+`escape-from`'s cannot, a region would keep one frame; that is task 184.
+
+## Tests
+
+Written first. `tests/compiler/escape_tests.scm`, 29: which sites the analysis takes and what they
+rely on. `tests/tiers/escape_tests.scm`, 29 in each tier: an escape from `for-each`, from a loop, to
+an outer region, with two values, through procedures of the program's as `fibc`'s, from depth and from
+a recursion moved to the heap, from a continuable raise's handler inside a wind and from inside
+`parameterize`, `guard`'s clauses, a primitive's error, a re-raise, across a wind, at and around the
+bottom of a recursion moved to the heap, from a JavaScript callback, a region re-entered by a
+continuation captured inside it, and the continuations that must stay captures. `escape_region_tests.js`,
+11: by the runtime's counts, that each escape took the way meant for it, under the interpreter and
+with none beneath, in a program's closed environment over the shipped libraries as a page loads them.
+`ahead_program_tests.js`: the same cases built ahead and run with no interpreter. Two tests of
+`native_unwind_tests.js` that meant to capture now store their continuation, so that they still do.
+
+Node 12,525 passed, 0 failed; the browser 11,872 passed, 0 failed, headless, the new tests among them.
+
+JavaScript under `src/`, +461/-36 (`npm run audit:languages -- a4ed34c`; Scheme +625/-37), most of it
+comments:
+- `unwind.js` +250/-20 and `frames.js` +34/-8, the save-and-resume protocol: the escape in progress,
+  a region saved among the frames an unwind saves, the drivers and runs that find it;
+- `runtime.js` +118/-1: `callWithEscape` and the escape procedure;
+- `interpreter.js` +21/-3, the evaluator: a run taking an escape thrown past JavaScript;
+- `ast_nodes.js` +14, the evaluator: `raisedValue`, moved there from `frames.js`;
+- `handlers.js` +24/-4, a primitive: `%set-escape-leaver!`, as `%set-error-raiser!`.

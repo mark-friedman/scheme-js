@@ -292,11 +292,11 @@
   (test "a library's binding is looked up in the library's environment" #t
         (usable-reference? (list 'library-var 'car here) 'primitive (js-obj)))
   (test "a procedure is rewritten, taking what it took where it runs" #t
-        (let-values (((form taken) (simplified-core (analyze-lambda '(define (f l) (cadr l))) here #f)))
+        (let-values (((form taken regions) (simplified-core (analyze-lambda '(define (f l) (cadr l))) here #f)))
           (and (equal? (map cdr taken) '(cadr car cdr))
                (every (lambda (binding) (eq? (car binding) here)) taken))))
   (test "but not while the tier compiles for DevTools" '()
-        (let-values (((form taken) (simplified-core (analyze-lambda '(define (f l) (cadr l))) here #t)))
+        (let-values (((form taken regions) (simplified-core (analyze-lambda '(define (f l) (cadr l))) here #t)))
           taken)))
 
 (test-group "cp0 - the procedures a call may be written as"

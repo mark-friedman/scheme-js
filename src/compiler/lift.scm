@@ -115,7 +115,7 @@
     ((set) (list (cadddr node)))
     ((define) (list (caddr node)))
     ((call) (cons (cadr node) (caddr node)))
-    ((capture) (list (cadr node)))
+    ((capture escape) (list (cadr node)))
     (else '())))
 
 (define (lambda-params lam) (cadr lam))

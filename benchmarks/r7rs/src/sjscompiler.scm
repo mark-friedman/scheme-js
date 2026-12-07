@@ -1100,7 +1100,7 @@
     ((define) (contains-placed-loop? (caddr node)))
     ((call) (or (contains-placed-loop? (cadr node))
                 (any contains-placed-loop? (caddr node))))
-    ((capture) (contains-placed-loop? (cadr node)))
+    ((capture escape) (contains-placed-loop? (cadr node)))
     (else #f)))
 
 ;; /**
@@ -1136,7 +1136,7 @@
            (mentions name (cadddr node)
                      (if (eq? (cadr node) name) (cons (+ (car counts) 1) (cdr counts)) counts)))
           ((eq? tag 'define) (mentions name (caddr node) counts))
-          ((eq? tag 'capture) (mentions name (cadr node) counts))
+          ((memq tag '(capture escape)) (mentions name (cadr node) counts))
           (else (cons (+ (car counts) 1) (cdr counts))))))
 
 ;; /**
@@ -1516,6 +1516,11 @@
 ;;  * and reports the unwind outward, and the captured value arrives at the
 ;;  * resume point rather than from the call.
 ;;  *
+;;  * One whose continuation is used only to escape (`escape-region?`, in
+;;  * escape.scm) is lowered as a region instead: a call of the receiver with an
+;;  * escape procedure, which captures nothing, but which a capture beneath can
+;;  * suspend, as any call (`callWithEscape` in src/compiler/runtime.js).
+;;  *
 ;;  * @param {list} node - An `app` AST node.
 ;;  * @param {list} scope - The enclosing lexical scope.
 ;;  * @param {boolean} tail - Whether the application is in tail position.
@@ -1541,9 +1546,11 @@
                       ;; The receiver is handed the continuation and called,
                       ;; so it is a callee this pass cannot name.
                       (state-calls-unknown! st)
-                      (state-captures! st)
                       (state-suspends! st)
-                      (list 'capture receiver tail))))))))
+                      (if (escape-region? node)
+                          (list 'escape receiver tail)
+                          (begin (state-captures! st)
+                                 (list 'capture receiver tail))))))))))
 
 ;; /**
 ;;  * Lowers `(call-with-values producer consumer)` without the primitive.
@@ -2293,7 +2300,8 @@
     ((library-set) (rebuilt (list 'library-set (ast-1 form) (ast-2 form) (rename-locals (ast-3 form) renames))))
     ((if) (rebuilt (cons 'if (each (cdr form)))))
     ((seq) (rebuilt (list 'seq (each (ast-1 form)))))
-    ((app) (rebuilt (list 'app (rename-locals (ast-1 form) renames) (each (ast-2 form)))))
+    ;; A region's `call/cc` (escape.scm) is one still, renamed.
+    ((app) (rebuilt-region form (rebuilt (list 'app (rename-locals (ast-1 form) renames) (each (ast-2 form))))))
     ;; (lambda params rest name body original-params original-rest)
     ((lambda) (rebuilt (cons* 'lambda (ast-1 form) (ast-2 form) (ast-3 form) (in-body (ast-4 form))
                               (list-tail form 5))))
@@ -2712,7 +2720,7 @@
     ((set) (list (cadddr node)))
     ((define) (list (caddr node)))
     ((call) (cons (cadr node) (caddr node)))
-    ((capture) (list (cadr node)))
+    ((capture escape) (list (cadr node)))
     (else '())))
 
 (define (lambda-params lam) (cadr lam))
@@ -6524,6 +6532,7 @@
                 (emit-letrec-bindings! form node)
                 (emit-value! form (cadddr node)))))))
     ((capture) (emit-capture! form node))
+    ((escape) (emit-escape! form node))
     ((call) (with-call-span form node (lambda () (or (emit-inline! form node) (emit-call! form node)))))
     (else (error "emit: cannot emit IR node" (car node)))))
 
@@ -7699,6 +7708,29 @@
     (js result)))
 
 ;; /**
+;;  * Emits a region: a `call/cc` whose continuation is used only to escape
+;;  * (src/compiler/escape.scm), as a call of the runtime's `callWithEscape`
+;;  * with the receiver, which calls it with an escape procedure and answers
+;;  * with the region's value (src/compiler/runtime.js). It captures nothing,
+;;  * but is a call like any other to whatever is beneath it -- given the room
+;;  * this procedure leaves, settled, suspended at by a capture or a move to the
+;;  * heap inside it -- so that a frame saved there resumes with the region's
+;;  * value. In tail position it is a value returned, its frame kept: the
+;;  * region is this frame's.
+;;  * @param {form} form - The emission.
+;;  * @param {list} node - An `escape` IR node.
+;;  * @returns {list} The expression holding the region's value.
+;;  */
+(define (emit-escape! form node)
+  (let* ((receiver (emit-value! form (cadr node)))
+         (result (temp! form)))
+    (set-form-depth! form 'call)
+    (emit! form (list 'text (string-append (runtime form '$stack) ".room = $d;")))
+    (emit! form (list 'assign (js result) (js "R.callWithEscape(" receiver ")")))
+    (settle-call! form node result)
+    (js result)))
+
+;; /**
 ;;  * The fast form's statement for when a callee reports a capture beneath this
 ;;  * frame: save the locals the twin needs where it resumes, and pass the
 ;;  * report outward, so every frame between the capture and the interpreter
@@ -7791,7 +7823,7 @@
 ;;  */
 (define (node-tail? node)
   (case (car node)
-    ((const local global capture) (caddr node))
+    ((const local global capture escape) (caddr node))
     ((call) (cadddr node))
     ((set) (car (cddddr node)))
     ((define) (cadddr node))
@@ -10830,6 +10862,41 @@
 (define (span-file span)
   (let ((file (js-ref span "filename")))
     (and (string? file) (not (string=? file "<unknown>")) file)))
+
+;; /**
+;;  * The `call/cc` applications the procedure being lowered compiles as
+;;  * regions (`lower-call-cc` in ir.scm): a table keyed by their core forms,
+;;  * or #f. Made for each attempt at lowering a procedure (`lower-and-emit` in
+;;  * driver.scm) rather than kept for good: a procedure lowered again as the
+;;  * program wrote it, its rewritten form declined, shares forms with that
+;;  * form, and a region found in one may rely on a global the other does not
+;;  * take.
+;;  * @type {parameter}
+;;  */
+(define escape-regions (make-parameter #f))
+
+;; /**
+;;  * Whether a `call/cc` application is to be compiled as a region. Written
+;;  * with R7RS-small alone, as the lowering it is called from is, since that
+;;  * runs in every Scheme the benchmark suite compares
+;;  * (`benchmarks/r7rs/sjscompiler/make.scm`).
+;;  * @param {list} form - Its core form.
+;;  * @returns {boolean}
+;;  */
+(define (escape-region? form)
+  (let ((regions (escape-regions)))
+    (and regions (weak-table-ref regions form))))
+
+;; /**
+;;  * Notes a core form the lowering rebuilt from another (`rename-locals` in
+;;  * ir.scm) as a region if that one was.
+;;  * @param {list} old - The form.
+;;  * @param {list} new - Its rebuilt copy.
+;;  * @returns {list} The copy.
+;;  */
+(define (rebuilt-region old new)
+  (if (escape-region? old) (weak-table-set! (escape-regions) new #t))
+  new)
 ;;; ==========================================================================
 ;;; The benchmark (benchmarks/r7rs/sjscompiler/driver.scm)
 ;;; ==========================================================================

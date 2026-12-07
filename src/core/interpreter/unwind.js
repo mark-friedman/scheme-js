@@ -148,6 +148,8 @@ class FrameLink {
  */
 export function reify(twin, pc, slots) {
   compiledStack.unsettled = true;
+  // An escape drops the frames it returns through; none is resumed.
+  if (escaping.token !== null) return;
   unwinding.frames.push(new SavedFrame(twin, pc, slots));
   const counts = frameCounts.get(twin);
   if (counts === undefined) frameCounts.set(twin, { saved: 1, resumed: 0, ask: undefined });
@@ -615,11 +617,13 @@ export function completeCapture(registers, interpreter, hooks) {
 
 /**
  * How the unwinds that reached a run were finished: by the driver, and how
- * many continuations it took by a jump; or handed to the interpreter. For the
- * tests and measurements that need to know which way ran.
- * @type {{finished: number, jumps: number, handedDown: number}}
+ * many continuations it took by a jump; or handed to the interpreter. And how
+ * many escapes (below) found their region's frame on the heap, and how many
+ * were thrown past JavaScript. For the tests and measurements that need to
+ * know which way ran.
+ * @type {{finished: number, jumps: number, handedDown: number, escapesFound: number, escapesThrown: number}}
  */
-export const nativeUnwinds = { finished: 0, jumps: 0, handedDown: 0 };
+export const nativeUnwinds = { finished: 0, jumps: 0, handedDown: 0, escapesFound: 0, escapesThrown: 0 };
 
 /**
  * The driver whose compiled code is running now with no run of the
@@ -685,6 +689,7 @@ export function isNativeJump(e) {
  * @returns {boolean} Whether the run's trampoline continues.
  */
 export function finishUnwind(registers, interpreter, hooks) {
+  if (escaping.token !== null) return finishEscape(registers, interpreter);
   if (interpreter.unwindsOut || interpreter.debugRuntime?.enabled || !nativelyFinishable()) {
     return completeCapture(registers, interpreter, hooks);
   }
@@ -751,6 +756,7 @@ function drive(registers, interpreter, hooks) {
   let args = null;
   let result = UNWIND;
   let handDown = false;
+  let escapeDown = false;
   const handlersBeneath = handlerList.v;
   const savedDriver = currentDriver;
   const flush = flushState();
@@ -792,6 +798,13 @@ function drive(registers, interpreter, hooks) {
             nativeUnwinds.jumps++;
             stack = e.stack;
             result = e.value;
+          } else if (e instanceof EscapeJump) {
+            // Thrown past JavaScript: taken here if this driver holds the
+            // region, and otherwise by what lies beneath, the run included.
+            const beneath = beneathRegion(stack);
+            if (beneath === undefined) throw e;
+            stack = beneath;
+            result = takeEscape();
           } else if (hasHandlerAbove(handlerList.v, handlersBeneath) && errorRaiser.v !== null && e instanceof Error) {
             callee = errorRaiser.v;
             args = [hooks.raisedValue(e)];
@@ -800,6 +813,17 @@ function drive(registers, interpreter, hooks) {
             throw e;
           }
         }
+      }
+      if (result === UNWIND && escaping.token !== null) {
+        const beneath = beneathRegion(stack);
+        if (beneath === undefined) {
+          // The run beneath may hold the region: the driver's frames, above
+          // it, are dropped.
+          escapeDown = true;
+          break;
+        }
+        stack = beneath;
+        result = takeEscape();
       }
       if (result === UNWIND) {
         if (!nativelyFinishable()) {
@@ -829,6 +853,7 @@ function drive(registers, interpreter, hooks) {
     driver.live = false;
     driver.beneath = null;
   }
+  if (escapeDown) return finishEscape(registers, interpreter);
   if (handDown) {
     nativeUnwinds.handedDown++;
     return completeCapture(registers, interpreter, hooks);
@@ -924,6 +949,11 @@ function ahead(hooks, frames, value, first, firstArgs) {
             nativeUnwinds.jumps++;
             stack = e.stack;
             result = e.value;
+          } else if (e instanceof EscapeJump) {
+            const beneath = beneathRegion(stack);
+            if (beneath === undefined) throw e;
+            stack = beneath;
+            result = takeEscape();
           } else if (hasHandlerAbove(handlerList.v, handlersBeneath) && errorRaiser.v !== null && e instanceof Error) {
             // An error JavaScript threw -- a primitive's, or what `error`
             // raises, which compiled code throws (`raiseFromCompiledCode`) --
@@ -943,6 +973,14 @@ function ahead(hooks, frames, value, first, firstArgs) {
             throw e;
           }
         }
+      }
+      if (result === UNWIND && escaping.token !== null) {
+        // Its region is in this driver's frames, or beneath the JavaScript
+        // that started the driver.
+        const beneath = beneathRegion(stack);
+        if (beneath === undefined) throwEscape();
+        stack = beneath;
+        result = takeEscape();
       }
       if (result === UNWIND) {
         const pending = unwinding.pending;
@@ -1033,20 +1071,212 @@ export function nativeFrameStack(continuation) {
 }
 
 // =============================================================================
-// Winds, for a program compiled ahead of time
+// Escapes
 // =============================================================================
 //
-// The interpreter keeps a `dynamic-wind`'s extent as a frame on its stack, and
-// a continuation's frames carry it. A program compiled ahead of time has no
-// such stack, so there the winds are a list the runtime keeps, as most Schemes
-// keep them: `dynamic-wind` written in Scheme over it ((scheme-js winds),
-// src/core/scheme/winds.scm), each continuation recording the list as it is
-// captured (`createNativeContinuation` in values.js), and invoking one going
-// from the list in force to its own, running the thunks between.
+// A `call/cc` whose continuation is only ever called, within the extent of
+// the call, is compiled as a region (src/compiler/escape.scm): no capture is
+// made, and the continuation is an escape procedure holding a token for the
+// region (`callWithEscape` in src/compiler/runtime.js). Called, it goes back
+// to the winds and handlers the region was entered with, records its token and
+// value here, and answers the unwind sentinel, which each compiled frame it
+// returns through passes on without saving itself (`reify`), until it reaches
+// the region. It returns rather than throws because a throw through compiled
+// code costs V8 several microseconds, more than the capture it replaces.
+//
+// The region is where its call was made, on the JavaScript stack, unless a
+// capture or a move to the heap inside it saved it: then it is a frame of its
+// own, `escapeTwin`'s, its token for its locals, among the frames a driver or
+// a run holds, and an escape that reaches them is taken there -- the frames
+// above the region's dropped, and the one beneath it given the value. Where
+// JavaScript that is not compiled code lies between the escape and its region
+// -- a primitive calling a procedure back -- the escape cannot be returned
+// through it, and is thrown past it (`EscapeJump`).
+
+/**
+ * The escape in progress: the region it is meant for, and the value the
+ * region takes. `token` is null while there is none.
+ * @type {{token: (EscapeToken|null), value: *}}
+ */
+export const escaping = { token: null, value: undefined };
+
+/**
+ * What an escape is meant for: a region, entered once. It holds the winds and
+ * the handlers in force as the region was entered, which an escape goes back
+ * to.
+ */
+export class EscapeToken {
+  /**
+   * @param {Cons|null} winds - The winds in force (`windList`).
+   * @param {Cons|null} handlers - The handlers in force (`handlerList`).
+   */
+  constructor(winds, handlers) {
+    this.winds = winds;
+    this.handlers = handlers;
+  }
+}
+
+/**
+ * What an escape procedure calls when extents have been entered since its
+ * region was: a Scheme procedure, given the escape, the region's winds and
+ * the value, which leaves the extents down to those winds, running their
+ * after-thunks, and calls the escape again. (scheme core) installs it as it
+ * loads (src/core/scheme/handlers.scm), with `leave-extents`, which `raise`
+ * leaves extents with.
+ * @type {{v: (Function|null)}}
+ */
+export const escapeLeaver = { v: null };
+
+/**
+ * Ends the escape in progress where its region is, and gives the value the
+ * region takes; the stack's record then says the region has a value.
+ * @returns {*} The value.
+ */
+export function takeEscape() {
+  const value = escaping.value;
+  escaping.token = null;
+  escaping.value = undefined;
+  compiledStack.unsettled = false;
+  return value;
+}
+
+/**
+ * The resumable form of a region saved to the heap. Resumed with what the
+ * region's body returned, it returns it, as the region would have; the
+ * locals it saved are its token, which an escape looks for.
+ * @param {number} pc - Unused: a region has one point to resume at.
+ * @param {EscapeToken} token - The region's token.
+ * @param {*} value - What the region's body returned.
+ * @returns {*} The value.
+ */
+export function escapeTwin(pc, token, value) {
+  return value;
+}
+
+/**
+ * Saves a region among the frames an unwind begun inside it is saving -- a
+ * capture, or a move to the heap -- between those of its body and its
+ * caller's. Not counted for the policy that switches procedures whose frames
+ * are re-entered back to their interpreted closures (`noteResume`), which a
+ * region is not.
+ * @param {EscapeToken} token - The region's token.
+ * @returns {void}
+ */
+export function saveRegion(token) {
+  unwinding.frames.push(new SavedFrame(escapeTwin, 0, token));
+}
+
+/**
+ * Thrown to take an escape past JavaScript that is not compiled code, to its
+ * region beneath. A control signal, not an Error, so that nothing takes it
+ * for one -- a run raising it to a handler, a driver logging it. It carries
+ * nothing: the escape is in `escaping`. One that reached the JavaScript
+ * outside every run and driver would be an escape whose region had returned,
+ * which the analysis making regions rules out; its message says so.
+ */
+class EscapeJump {
+  constructor() {
+    this.name = 'EscapeJump';
+    this.message = 'a continuation was called outside the extent of its call/cc';
+  }
+}
+
+/**
+ * Whether an exception is an escape thrown past JavaScript (`EscapeJump`),
+ * which goes on to its region as any exception goes on, and is no error.
+ * @param {*} e - What was thrown.
+ * @returns {boolean}
+ */
+export function isEscapeJump(e) {
+  return e instanceof EscapeJump;
+}
+
+/**
+ * Throws the escape in progress past the JavaScript beneath, to the region
+ * beneath that.
+ * @returns {never}
+ * @throws {EscapeJump} Always.
+ */
+export function throwEscape() {
+  nativeUnwinds.escapesThrown++;
+  throw new EscapeJump();
+}
+
+/**
+ * The frames a driver holds beneath the region of the escape in progress, if
+ * it holds the region.
+ * @param {FrameLink|null} stack - The driver's frames, innermost first.
+ * @returns {FrameLink|null|undefined} The frames beneath the region's, or
+ *   undefined if it holds none.
+ */
+function beneathRegion(stack) {
+  const token = escaping.token;
+  for (let node = stack; node !== null; node = node.next) {
+    if (node.frame.slots === token && node.frame.twin === escapeTwin) {
+      nativeUnwinds.escapesFound++;
+      return node.next;
+    }
+  }
+  return undefined;
+}
+
+/**
+ * Takes the escape in progress where a run's frames hold its region: the
+ * frames above the region's are dropped, and its value is the answer the
+ * frame beneath it is resumed with. Only the run's own frames are looked at,
+ * those above the sentinel it started on: those beneath are its caller's, and
+ * beneath JavaScript, which the escape is thrown past to reach them. A frame
+ * says whether it holds the region by `beneathRegion` (`CompiledFrame` and
+ * `MovedFrames` in frames.js).
+ * @param {Array} registers - The run's registers.
+ * @returns {boolean} Whether the run held the region.
+ */
+export function landEscape(registers) {
+  const fstack = registers[FSTACK];
+  const token = escaping.token;
+  for (let i = fstack.length - 1; i >= 0 && fstack[i].isSentinel !== true; i--) {
+    const rest = fstack[i].beneathRegion?.(token);
+    if (rest !== undefined) {
+      fstack.length = i;
+      if (rest !== null) fstack.push(rest);
+      registers[ANS] = takeEscape();
+      nativeUnwinds.escapesFound++;
+      return true;
+    }
+  }
+  return false;
+}
+
+/**
+ * Finishes an escape that has reached a run of the interpreter: taken there
+ * if the run holds its region; otherwise passed on, as the unwind sentinel, to
+ * the compiled code that called the run, or thrown past the JavaScript that
+ * started it.
+ * @param {Array} registers - The run's registers.
+ * @param {Object} interpreter - The interpreter.
+ * @returns {boolean} False: the run goes on with the region's value.
+ * @throws {CaptureUnwind|EscapeJump} Where the run does not hold the region.
+ */
+function finishEscape(registers, interpreter) {
+  if (landEscape(registers)) return false;
+  if (interpreter.unwindsOut) throw new CaptureUnwind();
+  return throwEscape();
+}
+
+// =============================================================================
+// Winds
+// =============================================================================
+//
+// The winds are a list the runtime keeps, as most Schemes keep them, under the
+// interpreter as in a program compiled ahead of time: (scheme core)'s
+// `dynamic-wind` is written in Scheme over it (src/core/scheme/winds.scm),
+// each continuation records the list as it is captured, and invoking one goes
+// from the list in force to its own, running the thunks between. The
+// interpreter's own `dynamic-wind` primitive (control.js) keeps an extent as a
+// frame on its stack instead, which a continuation's frames carry.
 
 /**
  * The winds in force: a Scheme list of `(before . after)`, innermost first.
- * Empty under the interpreter, whose winds are frames.
  * @type {{v: (Cons|null)}}
  */
 export const windList = { v: null };
@@ -1099,20 +1329,20 @@ export function travelTo(continuation) {
 }
 
 // =============================================================================
-// Handlers, for a program compiled ahead of time
+// Handlers
 // =============================================================================
 //
-// The interpreter keeps a handler as a frame on its stack. A program compiled
-// ahead of time keeps its handlers as a list the runtime holds, in force for
-// an extent `dynamic-wind` makes: `with-exception-handler`, `raise` and
-// `raise-continuable` written in Scheme over it ((scheme-js handlers),
-// src/core/scheme/handlers.scm). What JavaScript throws -- a primitive's
+// The handlers are a list the runtime holds, under the interpreter as in a
+// program compiled ahead of time, each in force for an extent `dynamic-wind`
+// makes: (scheme core)'s `with-exception-handler`, `raise` and
+// `raise-continuable` are written in Scheme over it
+// (src/core/scheme/handlers.scm). What JavaScript throws -- a primitive's
 // error -- a driver with no interpreter hands to that `raise` while a handler
 // is in force (`ahead`).
 
 /**
  * The handlers in force: a Scheme list of `(handler . winds)`, innermost
- * first. Empty under the interpreter, whose handlers are frames.
+ * first.
  * @type {{v: (Cons|null)}}
  */
 export const handlerList = { v: null };

@@ -5405,3 +5405,36 @@ continuation's token, a call site in the region takes an unwind meant for it, a 
 one on without saving itself, and one saved to the heap by a capture or a move is found from its
 token. A `call/cc` in tail position whose receiver's body ends in a call stays a capture, since a
 region there would keep a frame that Scheme's tail call releases.
+
+**R218. P6.2's design (§F2, as written at `a4ed34c`) took the interpreter to keep winds and handlers
+as frames on its stack, and compiled code's `dynamic-wind` and `with-exception-handler` to be control
+primitives it runs in a nested run, so that an escape under the interpreter would leave its extents
+by dropping a run's frames, as invoking a continuation does. Since P1.4 (`45835f5`, 2026-12-03) both
+are Scheme over the lists the runtime keeps (`windList`, `handlerList` in `unwind.js`) in every
+configuration; two comments in `unwind.js` still said otherwise, and the design was read from them.**
+
+An escape therefore goes back to its region's winds and handlers itself, under the interpreter as in
+a program built ahead: where extents were entered since the region was, the escape procedure calls
+`leave-extents` (`handlers.scm`), which runs their after-thunks and calls the escape again. The
+interpreter has no part in leaving extents, and a run an escape passes through has only to find the
+region among its frames or pass the escape on.
+
+*Consequence:* one mechanism for every configuration; the two comments are corrected.
+
+**R219. R217's ceiling had `ctak` 18x faster by escape by return, with all four of its `call/cc`s made
+regions by hand. Built, `ctak` is 2.44x: P6.2's own rule keeps a site in tail position whose receiver
+ends in a call a capture, and each `ctak-aux` that does not return at once has one, as `ctak` itself
+does.**
+
+R7RS has `call/cc` call its receiver in tail position, so `(call/cc (lambda (k) (ctak-aux k ...)))`,
+in tail position in `ctak-aux`, must release `ctak-aux`'s frame before calling it again; a region
+there keeps it, and a loop through such a site would grow without bound. The hand ceiling ignored
+that. Built ahead at A-B-B-A, `ctak` 21.15 -> 8.68 ms an iteration, the three sites in argument
+position regions and the one in tail position a capture; `fibc`, none of whose sites is in tail
+position, 9.29 -> 0.94 (9.84x, against the ceiling's 14x, the difference not measured apart). The same
+rule keeps `run_codegen.js`'s `escape-from`, `(call/cc (lambda (k) (dive k n)))`, a capture, 1,036 ns
+an escape before and after, though `dive` never calls `escape-from` and the frame kept would be one.
+
+*Consequence:* the rule is right where the receiver's tail call can lead back to the site, as
+`ctak-aux`'s does; where it is a call of a procedure of the unit's that cannot, a region keeps a
+bounded frame. That refinement is task 184; `ctak` stays where it is.

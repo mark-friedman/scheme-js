@@ -24,8 +24,10 @@ import { schemeToJsDeep, jsToScheme } from '../core/interpreter/js_interop.js';
 // continuation is; this module only makes it reachable from generated code.
 import {
   UNWIND, reify, beginCompiledCapture, beginFlush, compiledStack, suspendForPrimitive, suspendFlush, restoreFlush,
-  CAPTURE_UNDER_PRIMITIVE, runAhead as runAheadWith
+  CAPTURE_UNDER_PRIMITIVE, runAhead as runAheadWith, escaping, EscapeToken, takeEscape, saveRegion, isEscapeJump,
+  escapeLeaver, windList, handlerList, errorRaiser, hasHandlerAbove
 } from '../core/interpreter/unwind.js';
+import { raisedValue } from '../core/interpreter/ast_nodes.js';
 import {
   SchemeError, SchemeApplicationError, SchemeArityError, SchemeUnboundError, SchemeTypeError
 } from '../core/interpreter/errors.js';
@@ -1248,6 +1250,121 @@ export function capture(receiver) {
   beginCompiledCapture(receiver);
   compiledStack.unsettled = true;
   return UNWIND;
+}
+
+// ---------------------------------------------------------------------------
+// Regions: `call/cc` used only to escape
+// ---------------------------------------------------------------------------
+//
+// A `call/cc` whose continuation is only ever called, within the extent of
+// the call, is compiled as a call of `callWithEscape` (`escape-sites` in
+// src/compiler/escape.scm, `emit-escape!` in src/compiler/emit.scm). It makes
+// no capture: the receiver is called with an escape procedure, and an escape
+// returns the unwind sentinel through the frames between, each passing it on
+// without saving itself, to the region, which takes it ("Escapes" in
+// src/core/interpreter/unwind.js). A `guard` whose body returns costs an
+// escape procedure and a test, where a capture saved and resumed every frame
+// beneath it.
+
+/**
+ * Calls a region's receiver with an escape procedure, and gives the region's
+ * value: what the receiver returns, or what an escape to the region was
+ * called with. A capture or a move to the heap begun inside saves the region
+ * with the frames it saves (`saveRegion`), where a later escape finds it.
+ *
+ * An error JavaScript throws inside -- a primitive's, or what compiled code's
+ * `error` throws -- while a handler installed inside the region is in force
+ * is raised here, as a driver raises one (`ahead` in unwind.js): the frames
+ * the throw left are never resumed, and the handler's escape comes back to
+ * this frame, which the throw has not left.
+ * @param {Function} receiver - The receiver, compiled: a lambda written in
+ *   place.
+ * @returns {*} The region's value, or `UNWIND` if a capture, a move or an
+ *   escape to a region outside it is under way.
+ */
+export function callWithEscape(receiver) {
+  const token = new EscapeToken(windList.v, handlerList.v);
+  const room = compiledStack.room;
+  let result;
+  try {
+    result = (receiver[SCHEME_RAW_CALL] ?? receiver)(escapeProcedure(token));
+    if (!compiledStack.unsettled) return result;
+    result = settleRegion(result, room);
+  } catch (e) {
+    result = raisedInRegion(e, token, room);
+  }
+  if (result !== UNWIND) return result;
+  if (escaping.token === token) return takeEscape();
+  if (escaping.token === null) saveRegion(token);
+  return UNWIND;
+}
+
+/**
+ * Makes the tail calls a region's body answered with, each given the room
+ * the region's caller left, as `settleAt` makes a call site's.
+ * @param {*} result - What the body answered with.
+ * @param {number} room - The room.
+ * @returns {*} A value, or `UNWIND`, the stack's record left set.
+ */
+function settleRegion(result, room) {
+  while (result instanceof TailCall) {
+    compiledStack.room = room;
+    result = invoke(result.func, result.args);
+  }
+  if (result !== UNWIND) compiledStack.unsettled = false;
+  return result;
+}
+
+/**
+ * What a region answers when its body threw: an escape to it thrown past
+ * JavaScript, taken as one returned; an error raised while a handler
+ * installed inside it is in force, raised from here, and anything that raise
+ * throws in turn; anything else thrown on.
+ * @param {*} e - What was thrown.
+ * @param {EscapeToken} token - The region's token.
+ * @param {number} room - The room the region's caller left.
+ * @returns {*} A value, or `UNWIND`.
+ * @throws {*} What the region does not take.
+ */
+function raisedInRegion(e, token, room) {
+  for (;;) {
+    if (isEscapeJump(e) && escaping.token === token) {
+      compiledStack.unsettled = true;
+      return UNWIND;
+    }
+    if (!(e instanceof Error) || errorRaiser.v === null || !hasHandlerAbove(handlerList.v, token.handlers)) throw e;
+    try {
+      compiledStack.room = room;
+      const result = invoke(errorRaiser.v, [raisedValue(e)]);
+      return compiledStack.unsettled ? settleRegion(result, room) : result;
+    } catch (again) {
+      e = again;
+    }
+  }
+}
+
+/**
+ * A region's escape procedure, which its receiver is called with. Called --
+ * by compiled code, by the interpreter, with Scheme values -- it goes back to
+ * the winds the region was entered with, leaving the extents entered since
+ * through the Scheme procedure that leaves them (`escapeLeaver`), as invoking
+ * a continuation would; then puts back the region's handlers, records the
+ * escape, and answers the unwind sentinel.
+ * @param {EscapeToken} token - The region's token.
+ * @returns {Function} The procedure.
+ */
+function escapeProcedure(token) {
+  const escape = function (value) {
+    if (arguments.length !== 1) value = arguments.length === 0 ? null : new Values([...arguments]);
+    if (windList.v !== token.winds) return pendingCall(escapeLeaver.v, [escape, token.winds, value]);
+    handlerList.v = token.handlers;
+    escaping.token = token;
+    escaping.value = value;
+    compiledStack.unsettled = true;
+    return UNWIND;
+  };
+  escape[SCHEME_PRIMITIVE] = true;
+  return escape;
 }
 
 /**

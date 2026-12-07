@@ -82,3 +82,19 @@
 
 ;; The driver hands an error JavaScript threw to `raise`.
 (%set-error-raiser! raise)
+
+;; /**
+;;  * Goes back to the winds a compiled region was entered with, for an escape
+;;  * procedure of the region called with extents entered since: leaves them,
+;;  * running their after-thunks, and escapes again
+;;  * (`escapeLeaver` in src/core/interpreter/unwind.js).
+;;  * @param {procedure} escape - The escape procedure.
+;;  * @param {list} winds - The winds the region was entered with.
+;;  * @param {*} value - What the escape was called with.
+;;  * @returns {*} What the escape answers.
+;;  */
+(define (leave-for-escape escape winds value)
+  (leave-extents winds)
+  (escape value))
+
+(%set-escape-leaver! leave-for-escape)

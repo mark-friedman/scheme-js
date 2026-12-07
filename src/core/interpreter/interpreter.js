@@ -1,7 +1,7 @@
 import { Values, isSchemeClosure, callSchemeProcedure, registerGlobalEnvironment, methodReceiver, innermostRun } from './values.js';
 import { LiteralNode, TailAppNode, DefineNode, ANS, CTL, ENV, FSTACK, RaiseNode } from './ast.js';
 import { SchemeError } from './errors.js';
-import { CaptureUnwind, UNWIND, completeCapture, unwinding, compiledStack, flushState, restoreFlush, beginStepAgain, openCompiledSegment, enterRun, leaveRun, windList, handlerList, errorRaiser, hasHandlerAbove, isNativeJump } from './unwind.js';
+import { CaptureUnwind, UNWIND, completeCapture, unwinding, compiledStack, flushState, restoreFlush, beginStepAgain, openCompiledSegment, enterRun, leaveRun, windList, handlerList, errorRaiser, hasHandlerAbove, isNativeJump, isEscapeJump, landEscape } from './unwind.js';
 import { CompiledEntryRemainder } from './frames.js';
 import { TailCall } from './values.js';
 import { takeCompiledRaise, handlerInForce } from './ast_nodes.js';
@@ -517,6 +517,16 @@ export class Interpreter {
             return UNWIND;
           }
 
+          // An escape to a region of compiled code, thrown past JavaScript
+          // ("Escapes" in unwind.js): taken here if this run's frames hold the
+          // region, its value the answer for the frame beneath; otherwise
+          // thrown on, to what lies beneath the JavaScript that started it.
+          if (isEscapeJump(e)) {
+            if (!landEscape(registers)) throw e;
+            registers[CTL] = new LiteralNode(registers[ANS]);
+            continue;
+          }
+
           // Check for Continuation Unwind
           // We check the constructor name to avoid circular dependency imports if possible.
           if (e.constructor.name === 'ContinuationUnwind') {
@@ -739,8 +749,9 @@ export class Interpreter {
         // A driver's jump to its continuation goes on to the driver beneath
         // this call, as it goes through any JavaScript: a run would take it
         // for an error of the code's, and log it, or with a handler of its
-        // own in force raise it.
-        if (isNativeJump(e)) throw e;
+        // own in force raise it. So does an escape to a region of compiled
+        // code, which a run started here, holding no frames, could not take.
+        if (isNativeJump(e) || isEscapeJump(e)) throw e;
         return this.runWithSentinel(new CompiledEntryRemainder('throw', e), thisContext,
           { handlersBeneath: handlersBefore, windsBeneath: windsBefore, jsAutoConvert: options.jsAutoConvert });
       }
@@ -957,6 +968,13 @@ export class Interpreter {
               handlerList.v = handlersBeneath;
             }
             throw e;
+          }
+
+          // As in `run`.
+          if (isEscapeJump(e)) {
+            if (!landEscape(registers)) throw e;
+            registers[CTL] = new LiteralNode(registers[ANS]);
+            continue;
           }
 
           if (e.constructor.name === 'ContinuationUnwind') {

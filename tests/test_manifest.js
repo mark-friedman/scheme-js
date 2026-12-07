@@ -106,6 +106,7 @@ export const functionalTests = [
     { path: 'functional/string_interop_tests.js', fn: 'runStringInteropTests', needsInterpreter: false },
     { path: 'functional/capture_policy_tests.js', fn: 'runCapturePolicyTests', async: true, needsInterpreter: false },
     { path: 'functional/native_unwind_tests.js', fn: 'runNativeUnwindTests', async: true, needsInterpreter: false },
+    { path: 'functional/escape_region_tests.js', fn: 'runEscapeRegionTests', async: true, needsInterpreter: false },
     { path: 'functional/runtime_separation_tests.js', fn: 'runRuntimeSeparationTests', async: true, needsInterpreter: false, nodeOnly: true },
     { path: 'functional/ahead_program_tests.js', fn: 'runAheadProgramTests', async: true, needsInterpreter: false, nodeOnly: true },
     { path: 'functional/small_stack_tests.js', fn: 'runSmallStackTests', async: true, needsInterpreter: false, nodeOnly: true },
@@ -170,6 +171,7 @@ export const tieredSchemeTestFiles = [
     'tests/tiers/inexact_constant_tests.scm',
     'tests/tiers/complex_arithmetic_tests.scm',
     'tests/tiers/continuation_tests.scm',
+    'tests/tiers/escape_tests.scm',
     'tests/tiers/control_values_tests.scm',
     'tests/tiers/exact_division_tests.scm',
     'tests/tiers/exact_integer_tests.scm',
@@ -215,6 +217,7 @@ export const compilerSchemeTestFiles = [
     'tests/compiler/fixing_letrec_tests.scm',
     'tests/compiler/values_lowering_tests.scm',
     'tests/compiler/cp0_tests.scm',
+    'tests/compiler/escape_tests.scm',
 ];
 
 // Scheme Test Files (paths relative to project root, used by file loader)

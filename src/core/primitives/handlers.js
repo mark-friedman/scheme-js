@@ -1,13 +1,14 @@
 /**
  * @fileoverview The handlers in force, as `with-exception-handler` and the
  * raises written in Scheme read and set them ((scheme-js handlers),
- * src/core/scheme/handlers.scm): the list the runtime keeps for a program
- * compiled ahead of time, and the procedure a driver with no interpreter
+ * src/core/scheme/handlers.scm): the list the runtime keeps, and the
+ * procedure a driver with no interpreter
  * hands an error JavaScript threw to (`handlerList` and `errorRaiser` in
- * src/core/interpreter/unwind.js).
+ * src/core/interpreter/unwind.js); and the procedure compiled code's escape
+ * procedures leave extents with (`escapeLeaver`).
  */
 
-import { handlerList, errorRaiser } from '../interpreter/unwind.js';
+import { handlerList, errorRaiser, escapeLeaver } from '../interpreter/unwind.js';
 import { Cons } from '../interpreter/cons.js';
 import { SchemeTypeError } from '../interpreter/errors.js';
 import { isCompiledProcedure } from '../interpreter/values.js';
@@ -51,6 +52,25 @@ export const handlerPrimitives = {
         // interpreted closure on a private interpreter.
         if (errorRaiser.v === null || !isCompiledProcedure(errorRaiser.v) || isCompiledProcedure(raise)) {
             errorRaiser.v = raise;
+        }
+        return undefined;
+    },
+
+    /**
+     * Makes a procedure the one compiled code's escape procedures call when
+     * extents have been entered since their region was: given the escape,
+     * the region's winds and the value, it leaves the extents and calls the
+     * escape again (`escapeLeaver` in src/core/interpreter/unwind.js).
+     * @param {Function} leaver - The procedure.
+     * @returns {undefined}
+     */
+    '%set-escape-leaver!': (leaver) => {
+        if (typeof leaver !== 'function') {
+            throw new SchemeTypeError('%set-escape-leaver!', 1, 'procedure', leaver);
+        }
+        // As for the error raiser: the prebuilt compiled one is kept.
+        if (escapeLeaver.v === null || !isCompiledProcedure(escapeLeaver.v) || isCompiledProcedure(leaver)) {
+            escapeLeaver.v = leaver;
         }
         return undefined;
     }

@@ -59,7 +59,8 @@
 (define compiler-files '("ir" "lift" "inline" "liveness" "scopes" "emit"))
 
 ;; Definitions the passes call from the rest of the compiler, by file.
-(define borrowed '(("driver" subforms) ("sourcemap" span-file)))
+(define borrowed '(("driver" subforms) ("sourcemap" span-file)
+                   ("escape" escape-regions escape-region? rebuilt-region)))
 
 ;; The files whose procedures are the corpus.
 (define corpus-files '("src/compiler/ir.scm"))

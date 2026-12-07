@@ -608,7 +608,7 @@
     ((define) (contains-placed-loop? (caddr node)))
     ((call) (or (contains-placed-loop? (cadr node))
                 (any contains-placed-loop? (caddr node))))
-    ((capture) (contains-placed-loop? (cadr node)))
+    ((capture escape) (contains-placed-loop? (cadr node)))
     (else #f)))
 
 ;; /**
@@ -644,7 +644,7 @@
            (mentions name (cadddr node)
                      (if (eq? (cadr node) name) (cons (+ (car counts) 1) (cdr counts)) counts)))
           ((eq? tag 'define) (mentions name (caddr node) counts))
-          ((eq? tag 'capture) (mentions name (cadr node) counts))
+          ((memq tag '(capture escape)) (mentions name (cadr node) counts))
           (else (cons (+ (car counts) 1) (cdr counts))))))
 
 ;; /**
@@ -1024,6 +1024,11 @@
 ;;  * and reports the unwind outward, and the captured value arrives at the
 ;;  * resume point rather than from the call.
 ;;  *
+;;  * One whose continuation is used only to escape (`escape-region?`, in
+;;  * escape.scm) is lowered as a region instead: a call of the receiver with an
+;;  * escape procedure, which captures nothing, but which a capture beneath can
+;;  * suspend, as any call (`callWithEscape` in src/compiler/runtime.js).
+;;  *
 ;;  * @param {list} node - An `app` AST node.
 ;;  * @param {list} scope - The enclosing lexical scope.
 ;;  * @param {boolean} tail - Whether the application is in tail position.
@@ -1049,9 +1054,11 @@
                       ;; The receiver is handed the continuation and called,
                       ;; so it is a callee this pass cannot name.
                       (state-calls-unknown! st)
-                      (state-captures! st)
                       (state-suspends! st)
-                      (list 'capture receiver tail))))))))
+                      (if (escape-region? node)
+                          (list 'escape receiver tail)
+                          (begin (state-captures! st)
+                                 (list 'capture receiver tail))))))))))
 
 ;; /**
 ;;  * Lowers `(call-with-values producer consumer)` without the primitive.
@@ -1801,7 +1808,8 @@
     ((library-set) (rebuilt (list 'library-set (ast-1 form) (ast-2 form) (rename-locals (ast-3 form) renames))))
     ((if) (rebuilt (cons 'if (each (cdr form)))))
     ((seq) (rebuilt (list 'seq (each (ast-1 form)))))
-    ((app) (rebuilt (list 'app (rename-locals (ast-1 form) renames) (each (ast-2 form)))))
+    ;; A region's `call/cc` (escape.scm) is one still, renamed.
+    ((app) (rebuilt-region form (rebuilt (list 'app (rename-locals (ast-1 form) renames) (each (ast-2 form))))))
     ;; (lambda params rest name body original-params original-rest)
     ((lambda) (rebuilt (cons* 'lambda (ast-1 form) (ast-2 form) (ast-3 form) (in-body (ast-4 form))
                               (list-tail form 5))))

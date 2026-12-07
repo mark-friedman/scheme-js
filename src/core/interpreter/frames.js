@@ -16,12 +16,12 @@ import { Cons } from './cons.js';
 import { Environment } from './environment.js';
 import { globalContext } from './context.js';
 import { GlobalRef, GLOBAL_SCOPE_ID, globalScopeRegistry } from './syntax_object.js';
-import { SchemeApplicationError, SchemeArityError, SchemeError } from './errors.js';
-import { UNWIND, finishUnwind, nativeFrameStack, openCompiledSegment, suspendFlush, restoreFlush, noteResume, windList, commonWinds } from './unwind.js';
+import { SchemeApplicationError, SchemeArityError } from './errors.js';
+import { UNWIND, finishUnwind, nativeFrameStack, openCompiledSegment, suspendFlush, restoreFlush, noteResume, windList, commonWinds, escapeTwin } from './unwind.js';
 
 // Import AST nodes needed by frames (Literal, TailApp, RestoreContinuation)
 // Note: This creates a dependency on ast_nodes, but it's a one-way dependency
-import { LiteralNode, VariableNode, LibraryVariableNode, TailAppNode, RestoreContinuation, RaiseNode, takeCompiledRaise } from './ast_nodes.js';
+import { LiteralNode, VariableNode, LibraryVariableNode, TailAppNode, RestoreContinuation, RaiseNode, raisedValue } from './ast_nodes.js';
 
 // =============================================================================
 // Helper Functions
@@ -1090,6 +1090,17 @@ export class CompiledFrame extends Executable {
         registers[ANS] = result;
         return false;
     }
+
+    /**
+     * What is left of this frame on the stack once an escape is taken, if it
+     * is the region the escape is meant for, saved to the heap ("Escapes" in
+     * unwind.js): nothing.
+     * @param {Object} token - The region's token.
+     * @returns {null|undefined} Null if it is the region, undefined if not.
+     */
+    beneathRegion(token) {
+        return this.slots === token && this.twin === escapeTwin ? null : undefined;
+    }
 }
 
 /**
@@ -1136,6 +1147,25 @@ export class MovedFrames extends Executable {
         if (rest !== null) registers[FSTACK].push(rest);
         registers[CTL] = this.frames[this.top];
         return true;
+    }
+
+    /**
+     * What is left of these frames on the stack once an escape is taken, if
+     * the region it is meant for is among them, saved to the heap
+     * ("Escapes" in unwind.js): those beneath the region's.
+     * @param {Object} token - The region's token.
+     * @returns {MovedFrames|null|undefined} The frames beneath the region's,
+     *   or undefined if it is not among them.
+     */
+    beneathRegion(token) {
+        for (let moved = this; moved !== null; moved = moved.below) {
+            for (let i = moved.top; i >= 0; i--) {
+                if (moved.frames[i].beneathRegion(token) === null) {
+                    return i > 0 ? new MovedFrames(moved.frames, i - 1, moved.below) : moved.below;
+                }
+            }
+        }
+        return undefined;
     }
 }
 
@@ -1204,11 +1234,7 @@ const CAPTURE_HOOKS = {
     takeTailCall: (result, registers) => takeTailCall(result, registers),
     nativeContinuation: createNativeContinuation,
     isTailCall: (x) => x instanceof TailCall,
-    raisedValue: (e) => {
-        const r = takeCompiledRaise(e);
-        if (r !== null) return r.exception;
-        return e instanceof SchemeError ? e : new SchemeError(e.message, [], e.name);
-    },
+    raisedValue,
     // A run's stack is its parent's, then the sentinel it started on, then its
     // own frames; the parent's are there already, where the unwind ends.
     segmentOf: (fstack) => {

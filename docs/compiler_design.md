@@ -426,6 +426,37 @@ One shape is **refused rather than answered**: a capture beneath a redefined inl
 expansion is not a call site the resumable form splits at. `R.callBinding` marks the state
 (`refusesCapture`), and the sentinel of the run it starts carries it to `call/cc`.
 
+## Continuations used only to escape: regions
+
+Most continuations are only ever called, to leave a computation early -- `guard`'s among them,
+since `guard` is `call/cc` around `with-exception-handler` -- and a capture saves and resumes every
+compiled frame beneath the `call/cc` for them whether or not they are called. `escape.scm` finds the
+`call/cc`s whose continuation can only be called within the extent of the call, and those are
+compiled as regions: a call of the runtime's `callWithEscape` with the receiver, which calls it with
+an escape procedure holding a token for the region.
+
+The escape returns rather than throws. Called, it goes back to the winds and handlers the region was
+entered with, records its token and value, sets the stack's record as a pending call does, and
+answers the unwind sentinel; each compiled frame it returns through finds the record set, as it
+would for a capture, and passes the sentinel on without saving itself; and the region holding the
+token takes it. A `throw` was the first design, and measured by hand it ran `fibc` 8x slower than
+the capture it replaced: V8 charges about 4 µs for a throw through compiled Scheme (R217).
+
+A region's frame is not always on the JavaScript stack when its escape is taken. A capture or a move
+to the heap begun inside the region saves the region with the frames it saves, a frame of its own
+whose locals are the token, and a driver or a run of the interpreter holding it takes the escape
+there, dropping the frames above. JavaScript that is not compiled code cannot be returned through,
+so an escape that meets it is thrown past it, as a plain object (`EscapeJump`), to whatever lies
+beneath that holds the region. The analysis's part is to make sure something always does: `k` only
+called, or handed to a procedure of the unit that only calls it, or free only in lambdas that run
+within the region's extent; and no region in tail position where the receiver's tail call would
+release a frame the region keeps. What it relies on of the library and the unit it takes as cp0
+takes a global, so that the code falls back should one change.
+
+Built ahead, `fibc` ran 9.84x faster and `ctak` 2.44x; a compiled `guard` whose body returns 1.72x,
+one that raises 8.41x, one entered 20 calls deep 3.88x. `ctak` keeps one capture in four: its
+`call/cc` in tail position, whose receiver's tail call leads back to it (R219).
+
 ## Operands in the interpreter's order
 
 A call's value is a statement and a temporary in generated code, but a global read, a boxed local's

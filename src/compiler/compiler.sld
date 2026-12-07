@@ -69,5 +69,5 @@
     make-late-twin
     ;; For the build steps that make the prebuilt tables
     check-resumable-frames!)
-  (include "ir.scm" "cp0.scm" "lift.scm" "inline.scm" "liveness.scm" "scopes.scm" "emit.scm"
+  (include "ir.scm" "cp0.scm" "escape.scm" "lift.scm" "inline.scm" "liveness.scm" "scopes.scm" "emit.scm"
            "sourcemap.scm" "driver.scm" "safety.scm" "tier.scm"))

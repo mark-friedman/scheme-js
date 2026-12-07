@@ -1573,6 +1573,7 @@
                 (emit-letrec-bindings! form node)
                 (emit-value! form (cadddr node)))))))
     ((capture) (emit-capture! form node))
+    ((escape) (emit-escape! form node))
     ((call) (with-call-span form node (lambda () (or (emit-inline! form node) (emit-call! form node)))))
     (else (error "emit: cannot emit IR node" (car node)))))
 
@@ -2748,6 +2749,29 @@
     (js result)))
 
 ;; /**
+;;  * Emits a region: a `call/cc` whose continuation is used only to escape
+;;  * (src/compiler/escape.scm), as a call of the runtime's `callWithEscape`
+;;  * with the receiver, which calls it with an escape procedure and answers
+;;  * with the region's value (src/compiler/runtime.js). It captures nothing,
+;;  * but is a call like any other to whatever is beneath it -- given the room
+;;  * this procedure leaves, settled, suspended at by a capture or a move to the
+;;  * heap inside it -- so that a frame saved there resumes with the region's
+;;  * value. In tail position it is a value returned, its frame kept: the
+;;  * region is this frame's.
+;;  * @param {form} form - The emission.
+;;  * @param {list} node - An `escape` IR node.
+;;  * @returns {list} The expression holding the region's value.
+;;  */
+(define (emit-escape! form node)
+  (let* ((receiver (emit-value! form (cadr node)))
+         (result (temp! form)))
+    (set-form-depth! form 'call)
+    (emit! form (list 'text (string-append (runtime form '$stack) ".room = $d;")))
+    (emit! form (list 'assign (js result) (js "R.callWithEscape(" receiver ")")))
+    (settle-call! form node result)
+    (js result)))
+
+;; /**
 ;;  * The fast form's statement for when a callee reports a capture beneath this
 ;;  * frame: save the locals the twin needs where it resumes, and pass the
 ;;  * report outward, so every frame between the capture and the interpreter
@@ -2840,7 +2864,7 @@
 ;;  */
 (define (node-tail? node)
   (case (car node)
-    ((const local global capture) (caddr node))
+    ((const local global capture escape) (caddr node))
     ((call) (cadddr node))
     ((set) (car (cddddr node)))
     ((define) (cadddr node))

@@ -516,20 +516,21 @@
           procedure))))
 
 ;; /**
-;;  * The procedure a global names, if a call of it may be written as its
-;;  * body (`inlined-call` in cp0.scm): one defined at the top level of the
-;;  * unit the call is in, a closed environment, assigned by no code expanded
-;;  * so far (`%environment-assigned?`), and copyable (`copyable-procedure`).
-;;  * Generating ahead, one the program defines for good (`ahead-procedures`).
-;;  * Otherwise the procedure the global holds as the call is compiled, a
-;;  * lambda of the unit's made, while code here that took a name for good has
-;;  * not fallen back: the call's global is taken (`simplified-core`), so that
+;;  * The procedure a global names, if the unit the call is in defines it for
+;;  * good: one defined at its top level, a closed environment, assigned by no
+;;  * code expanded so far (`%environment-assigned?`). Generating ahead, one
+;;  * the program defines for good (`ahead-procedures`). Otherwise the
+;;  * procedure the global holds as the call is compiled, a lambda of the
+;;  * unit's made, while code here that took a name for good has not fallen
+;;  * back: a call relying on it takes its global (`simplified-core`), so that
 ;;  * the code falls back should code expanded later assign it.
 ;;  * @param {list} ref - A `var` or `library-var` core form.
 ;;  * @param {object} env - The environment the procedure runs in.
-;;  * @returns {copyable|boolean} The procedure, or #f.
+;;  * @returns {pair|boolean} (key . lambda-of), the key what answers about
+;;  *   the procedure are kept by (`copyable-procedure-of`) and `lambda-of`
+;;  *   giving its lambda as a core form; or #f.
 ;;  */
-(define (inlinable-callee ref env)
+(define (unit-procedure ref env)
   (let* ((binding (reference-binding ref env))
          (holder (car binding))
          (name (cdr binding)))
@@ -540,34 +541,87 @@
              (and-let* ((unit (ahead-procedures))
                         ((eq? (car unit) holder))
                         (definition (assq name (cdr unit))))
-               (copyable-procedure-of (cdr definition) (lambda () (cdr definition))))
+               (cons (cdr definition) (lambda () (cdr definition))))
              (and-let* (((not (%fallen-back? holder)))
                         (value (environment-value holder (symbol->string name)))
                         ((procedure? value))
                         ((not (js-undefined? (js-ref value "body"))))
                         ((eq? (closure-environment value) holder)))
-               (copyable-procedure-of value (lambda () (closure-lambda value (symbol->string name)))))))))
+               (cons value (lambda () (closure-lambda value (symbol->string name)))))))))
+
+;; /**
+;;  * The procedure a global names, if a call of it may be written as its
+;;  * body (`inlined-call` in cp0.scm): one the unit defines for good
+;;  * (`unit-procedure`) that is copyable (`copyable-procedure`).
+;;  * @param {list} ref - A `var` or `library-var` core form.
+;;  * @param {object} env - The environment the procedure runs in.
+;;  * @returns {copyable|boolean} The procedure, or #f.
+;;  */
+(define (inlinable-callee ref env)
+  (and-let* ((procedure (unit-procedure ref env)))
+    (copyable-procedure-of (car procedure) (cdr procedure))))
+
+;; /**
+;;  * What the search for regions asks of a procedure a continuation is handed
+;;  * to (`escape-sites` in escape.scm): given a global, the lambda of the
+;;  * procedure it names, if the unit defines it for good (`unit-procedure`),
+;;  * the same lambda each time it is asked for the same procedure. Rebuilt
+;;  * from a closure, a lambda is a new list each time, and the search knows a
+;;  * procedure it is already asking about, as one handing a continuation on to
+;;  * itself does, by its lambda (`escape-only-parameter?`): a new one each
+;;  * time, it would ask again without end.
+;;  * @param {object} env - The environment the procedures run in.
+;;  * @returns {procedure} Given a `var` or `library-var` core form, the lambda,
+;;  *   or #f.
+;;  */
+(define (unit-lambdas env)
+  (let ((known '()))
+    (lambda (ref)
+      (and-let* ((procedure (unit-procedure ref env)))
+        (cond ((assq (car procedure) known) => cdr)
+              (else (let ((lam ((cdr procedure))))
+                      (set! known (cons (cons (car procedure) lam) known))
+                      lam)))))))
 
 ;; /**
 ;;  * A procedure's core form with the calls cp0.scm rewrites rewritten where
 ;;  * the globals they name are known for good (`usable-reference?`), and the
 ;;  * calls of small procedures of its unit written as their bodies
-;;  * (`inlinable-callee`), and the globals taken so, each as (environment .
-;;  * name), which its code is to fall back on should one change, as on an
-;;  * import `fixed-primitives` takes. Not while the tier compiles for
-;;  * DevTools, whose ways back are the debugger's, and which steps through
-;;  * the code the program wrote.
+;;  * (`inlinable-callee`); its `call/cc`s used only to escape, to be compiled
+;;  * as regions (`escape-sites` in escape.scm); and the globals taken by
+;;  * either, each as (environment . name), which its code is to fall back on
+;;  * should one change, as on an import `fixed-primitives` takes. Not while
+;;  * the tier compiles for DevTools, whose ways back are the debugger's, and
+;;  * which steps through the code the program wrote.
 ;;  * @param {list} node - A lambda's core form.
 ;;  * @param {object|boolean} env - The environment it will run in, or #f.
 ;;  * @param {boolean|symbol} for-devtools? - As for `emit-lowered`.
-;;  * @returns {values} The core form, and the globals.
+;;  * @returns {values} The core form, the globals, and its regions
+;;  *   (`escape-regions`).
 ;;  */
 (define (simplified-core node env for-devtools?)
-  (if (and env (not for-devtools?))
-      (let-values (((form taken) (simplify-core node (cut usable-reference? <> <> env)
-                                                (cut inlinable-callee <> env))))
-        (values form (delete-duplicates (map (cut reference-binding <> env) taken))))
-      (values node '())))
+  (cond (for-devtools? (values node '() #f))
+        (env
+         (let*-values (((usable?) (cut usable-reference? <> <> env))
+                       ((form taken) (simplify-core node usable? (cut inlinable-callee <> env)))
+                       ((sites relied) (escape-sites form usable? (unit-lambdas env))))
+           (values form
+                   (delete-duplicates (map (cut reference-binding <> env) (append taken relied)))
+                   (escape-region-table sites))))
+        (else (values node '() (plain-regions node #f)))))
+
+;; /**
+;;  * The regions of a procedure's core form that rely on no global
+;;  * (`escape-sites`): where its continuation is only called, and handed to
+;;  * nothing it would have to know. None while the tier compiles for DevTools.
+;;  * @param {list} node - A lambda's core form.
+;;  * @param {boolean|symbol} for-devtools? - As for `emit-lowered`.
+;;  * @returns {WeakMap|boolean} The regions (`escape-regions`), or #f.
+;;  */
+(define (plain-regions node for-devtools?)
+  (and (not for-devtools?)
+       (let-values (((sites relied) (escape-sites node (lambda (ref kind) #f) (lambda (ref) #f))))
+         (escape-region-table sites))))
 
 ;; /**
 ;;  * Notes the globals a procedure's code was compiled taking for what a
@@ -801,8 +855,8 @@
 ;;  * @returns {generated|declined}
 ;;  */
 (define (lower-and-emit node name closure env span decline-captures? for-devtools? late? . ordinary)
-  (define (attempt node taken)
-    (let* ((lowered (lower-lambda node))
+  (define (attempt node taken regions)
+    (let* ((lowered (parameterize ((escape-regions regions)) (lower-lambda node)))
            (reason (or (apply lowering-decline lowered decline-captures? ordinary)
                        (debugger-stop-decline
                         (lowered-globals lowered)
@@ -811,12 +865,13 @@
           (make-declined name reason #f)
           (emit-lowered lowered name closure env span for-devtools? late? taken))))
   ;; Rewritten (`simplified-core`), or, should the rewritten form be
-  ;; declined or need a way back it cannot have, as the program wrote it.
-  (let-values (((simplified taken) (simplified-core node env for-devtools?)))
-    (let ((result (and (pair? taken) (attempt simplified taken))))
+  ;; declined or need a way back it cannot have, as the program wrote it,
+  ;; with only the regions that rely on nothing.
+  (let-values (((simplified taken regions) (simplified-core node env for-devtools?)))
+    (let ((result (and (pair? taken) (attempt simplified taken regions))))
       (if (generated? result)
           result
-          (attempt node '())))))
+          (attempt node '() (plain-regions node for-devtools?))))))
 
 ;; /**
 ;;  * `lower-and-emit`, declining the procedure if the compiler fails.
