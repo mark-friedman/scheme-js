@@ -11,8 +11,8 @@
 ;;;   `remove` that removes an element rather than what a predicate picks, and
 ;;;   a top-level program may not define what it imports.
 ;;;   It keeps R6RS's bitwise operations, which upstream leaves out, since the
-;;;   program's are Chez's own, and takes R7RS's string ports, which R6RS has
-;;;   not, from Chez.
+;;;   program's are Chez's own, and takes R7RS's string ports and parameters,
+;;;   which R6RS has not, from Chez.
 ;;; - R7RS's `error`, which takes a message and no caller's name, as R6RS's
 ;;;   does.
 ;;; - An `exact-integer?` that takes any object, as R7RS's does: upstream's
@@ -23,7 +23,9 @@
     current-time
     get-output-string
     machine-type
+    make-parameter
     open-output-string
+    parameterize
     scheme-version-number
     time-nanosecond
     time-second)

@@ -384,6 +384,7 @@ compile the page's own code as it runs (`src/compiler/tier.scm`, attached by `sr
 │      ├── escape.scm         # Which `call/cc`s are used only to escape, compiled as regions an escape returns to rather than as captures
 │      ├── ir.scm             # Analyzed AST -> IR, in Scheme
 │      ├── emit.scm           # IR -> JavaScript, in Scheme: both forms of a procedure, the resumable one made when first needed where the tier compiles
+│      ├── raw.scm            # Procedures on raw doubles: a procedure that only computes, on inexact reals, given a second entry whose inexact values are JavaScript numbers, called by its fast form and by other such entries
 │      ├── lift.scm           # Which nested procedures are emitted once, at top level
 │      ├── liveness.scm       # Which locals a suspended frame saves: over the fast form's structured statements, and over the resumable form's blocks
 │      ├── sourcemap.scm      # Source maps: each line of generated code to the Scheme it came from, and the scopes' encoding

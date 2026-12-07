@@ -732,6 +732,91 @@ comparison in it is set in a statement of its own, placed at its call, and the t
 an iteration is placed where the body's first statement is, so that a step from the last of the
 loop's steps goes to its test and not back to the loop's start (`tests/devtools/stepping_tests.js`).
 
+## Procedures on raw doubles
+
+A loop runs on raw doubles in a copy of itself (above); a procedure does in a second entry, `$proc$d`
+(`raw.scm`). The first, task 88's, was for a procedure whose every value is inexact and that calls
+nothing but itself -- `fibfp`'s. P6.4 made it for any procedure that only computes: one that reads its
+locals, globals, vectors and pairs, does arithmetic, builds vectors and lists, and calls itself and the
+unit's other such procedures. `ray`'s `sphere-intersect` is the case it was made for: its spheres'
+centres and its eye are integral inexacts, so boxes, every inline expansion missed on them, and half
+its time went to the runtime's generic `sub`, `mul` and `add`.
+
+**A second entry, not types in the fast form.** The fast form has to take any value, and to save its
+frame and resume. The entry takes only what it can, and gives up on anything else -- an exact integer
+where it took an inexact real, a complex number, a symbol, an index out of range -- by a throw back to
+the attempt that called it, after which the fast form makes the call the ordinary way from the start.
+That is sound only because nothing the entry did can be seen: it writes nothing, makes no closure, runs
+no loop and calls nothing but other entries, which are the same. So it can take a value for an inexact
+real with no slow path at all, the slow path being the whole fast form.
+
+**Exactness is R7RS's contagion.** An operation with an operand that is a raw double, or an inexact
+constant, is done on doubles, its other operands taken for the reals they hold, since R7RS makes the
+result inexact. Arithmetic on Scheme values alone is done on doubles only if each is an inexact real,
+so that two exact integers are added as integers: `norm` of an exact point stays exact. A negative
+number's square root, which is complex, and a division by an exact zero, an error, are not taken.
+
+**Entered from beside the fast form.** The fast form tests each argument the entry holds raw for an
+inexact real -- a number for not being an integer, anything else for a box -- and, unless calls are
+skipping the entry, calls `$proc$h`, the attempt, which calls the entry and makes its answer a Scheme
+value, or answers `R.rawNo`, and the fast form goes on. The attempt holds the `try`: written in the fast
+form, it made `(define (mid a b) (* (+ a b) .5))` too large for V8 to inline into its callers, and a
+loop calling it with exact integers, which never entered the entry, 1.32 times as slow. The count of
+calls to skip stays in the fast form, a decrement, since V8 may inline a procedure into its caller and
+not the attempt into it.
+
+**Failures, counted as a share.** A throw costs about 4.4 µs in compiled code (R217), where an entry
+saves tens or hundreds of nanoseconds a call. So the attempt counts its attempts and its failures, and
+where more than one in 256 fail, sixteen at least, calls skip the entry for about a million calls, then
+try it again: a procedure that fails now and then keeps its entry, one given exact values while a
+program starts gets it back, and one that always fails spends sixteen throws a million calls. Both
+counts start again every 65,536 attempts, so what a procedure did long ago does not decide. A call of
+a procedure with no entry fails differently (`R.rawAbsent`), and skips at once: the callee will have
+none on the next call either.
+
+**Room, and frames that cannot be saved.** An entry's frame holds raw doubles, which are not Scheme
+values, and has no resumable form, so nothing beneath it can move to the heap. Each call takes room as
+a compiled frame does (*Deep recursion*, below), counted from every value the entry computes: counted
+by its `let`s alone, a recursion 100,000 deep ran out of the JavaScript stack before its room, the
+engine's registers for what it computes taking the stack as locals do. Out of room, it throws to the
+attempt, and the fast form makes the call, whose frames can move. A recursion deeper than the room
+holds would then try the entry again at each level beneath and run out again, so after running out of
+room calls skip the entry four times for each slot of room it had.
+
+**Calls between entries.** An entry is kept on its procedure under a key naming its arity, `$raw<n>`,
+taking a mask of which of its arguments are raw and answering a raw double or a Scheme value. A caller
+reads the key through the callee's global at each call, so a callee redefined, or with no entry,
+fails the call rather than being called wrongly. Which globals a caller may treat so is the driver's:
+in a program, the unit's procedures that are never assigned; built ahead, the program's own; at the
+REPL, whose environment is not strict, none. A closure the tier compiles stays the object its holders
+have and runs as the compiled procedure (`runCompiled` in `values.js`), which copies the key onto it:
+the global holds the closure, and a key on the compiled procedure alone was never found (R222).
+
+**Computed once.** Since nothing in an entry has an effect, and no local it binds is ever assigned, the
+same expression in the same scope has the same value, so it is computed once, and a `let` that only
+names another local's value binds nothing. The small procedures `cp0` copies into their callers read
+the same elements again -- `sphere-intersect` read each coordinate of its point and its sphere's centre
+twice, through two copies of `point-x` -- and each read is a test of the vector's shape and of the
+element's type, which V8 did not merge: reading each once ran `ray` 1.44 times as fast, and was the part
+of its ceiling that raw doubles alone did not reach (R221). Only a value the entry uses twice is bound:
+the entry is written once as a draft, every value bound, to count each one's uses and its frame's room,
+and again binding those used twice. Bound before a call, `fibfp`'s `(- n 2.)` was held across the
+call that computes `(fibfp (- n 1.))`, 1.6% slower.
+
+**Measured,** built ahead of time against the compiler before it, A-B-B-A twice: `ray` 4.43 times as
+fast (`0.885 -> 0.200 s`), its picture the same, of the 4.9 its ceiling by hand reached; the other 24
+programs within 1%, but `maze` 1.035x, `deriv` 1.029x and `array1` 0.981x, whose program differs from
+the base's only by a call a run -- the runtime's layout. In `run_codegen.js`'s groups, compiled: a ray
+meeting a sphere 1.21x, a product of two vectors by a recursion 1.22x, `fib-fp` and the norm of
+inexact reals level, of exact integers 2% slower, and a small procedure given exact integers, which
+never enters its entry, level (`0.284 s` for 20 million calls, both); given boxed inexact integers,
+1.5 times as fast.
+
+**Not yet.** A procedure that writes a vector has no entry -- `fft`'s loops do -- nor is a complex
+number held as its parts (`mbrotZ`). A procedure doing two operations on values that are not boxes
+gains nothing from its entry and pays its test and call: `more` in `run_codegen.js`'s group of
+programs' entries, which a cross call to `choose`'s entry makes larger still.
+
 ## Tail calls between procedures
 
 Any other tail call used to return a `TailCall`, which allocated the pending call and an argument

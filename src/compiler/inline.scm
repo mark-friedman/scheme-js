@@ -718,6 +718,19 @@
        (iota 9)))
 
 ;; /**
+;;  * Fixed-arity `(vector e1 ... ek)` expansions for 0 through 8 arguments: a
+;;  * vector is a JavaScript array (`vector` in src/core/primitives/vector.js
+;;  * answers its rest array), so an array written out is a fresh one, made
+;;  * with no rest array and no call. `ray` in benchmarks/r7rs/src builds a
+;;  * point so at every intersection it finds, in tail position, where the
+;;  * call was a pending tail call.
+;;  */
+(define vector-expansions
+  (map (lambda (arity)
+         (total 'vector arity (lambda (ops) (js "[" (join-exprs ops ", ") "]"))))
+       (iota 9)))
+
+;; /**
 ;;  * Fixed-arity `(string-append s1 ... sk)` expansions for 0 through 8
 ;;  * arguments, chaining JavaScript `+` into a fresh mutable `R.SchemeString`
 ;;  * while omitting redundant type/toString checks on string literals.
@@ -1277,6 +1290,7 @@
             (lambda (ops) (js (car ops) " === " (cadr ops)))
             (lambda (args) (any eqv-by-identity? args))))
     list-expansions
+    vector-expansions
     values-expansions
     apply-expansions
     literal-comparison-expansions

@@ -377,7 +377,7 @@ const GROUPS = [
     // A procedure whose every value is an inexact real and which calls nothing
     // but itself has an entry on raw doubles, entered when its arguments
     // arrive inexact, its calls to itself passing no boxes ("Procedures on raw
-    // doubles" in src/compiler/emit.scm). The same procedures given an exact
+    // doubles" in src/compiler/raw.scm). The same procedures given an exact
     // argument run the ordinary way.
     name: 'procedures on raw doubles',
     about: 'recursion on inexact reals, entered with inexact and exact arguments, and a tail call to itself (task 88)',
@@ -393,6 +393,63 @@ const GROUPS = [
       ['fib-fp of 15., 1,973 calls', '(fib-fp fifteen-inexact)'],
       ['the same, given an exact 15', '(fib-fp fifteen)'],
       ['a tail call to itself, 101 turns', '(count-to 0. hundred-inexact)']
+    ]
+  },
+  {
+    // A procedure that only computes, on inexact reals, has an entry on raw
+    // doubles, entered when its arguments arrive as it can take them: its
+    // inexact values are numbers there, never boxes, it reads vectors and
+    // builds them, and it calls itself and, in a program, other such
+    // procedures' entries ("Procedures on raw doubles" in
+    // src/compiler/raw.scm). Given exact arguments, it fails the entry and
+    // runs the ordinary way.
+    name: 'entries on raw doubles in a program',
+    about: 'vectors of inexact reals read and made, calls of other entries, a recursion, and exact arguments (P6.4)',
+    imports: '(import (scheme base) (scheme inexact))',
+    definitions: `
+      (define (one x) 1)
+      (define (px p) (vector-ref p 0))
+      (define (py p) (vector-ref p 1))
+      (define (pz p) (vector-ref p 2))
+      (define (norm v) (sqrt (+ (* (px v) (px v)) (* (py v) (py v)) (* (pz v) (pz v)))))
+      ;; The same, for exact integers: given them, its entry fails, and a
+      ;; thousand failures would have norm's calls skip its entry.
+      (define (exact-norm v) (sqrt (+ (* (px v) (px v)) (* (py v) (py v)) (* (pz v) (pz v)))))
+      (define (root a b c)
+        (if (zero? a)
+            (/ (- c) b)
+            (let ((disc (- (* b b) (* 4. a c))))
+              (if (negative? disc)
+                  #f
+                  (let ((d (sqrt disc)) (two-a (* 2. a)))
+                    (min (/ (- d b) two-a) (/ (- (- b) d) two-a)))))))
+      (define (hit c r pt dir)
+        (let* ((dx (px dir)) (dy (py dir)) (dz (pz dir))
+               (ox (- (px pt) (px c))) (oy (- (py pt) (py c))) (oz (- (pz pt) (pz c)))
+               (n (root (+ (* dx dx) (* dy dy) (* dz dz))
+                        (* 2. (+ (* ox dx) (* oy dy) (* oz dz)))
+                        (- (+ (* ox ox) (* oy oy) (* oz oz)) (* r r)))))
+          (if n (vector (+ (px pt) (* n dx)) (+ (py pt) (* n dy)) (+ (pz pt) (* n dz))) #f)))
+      (define (choose v x) (if (> x .5) (vector-ref v 0) (vector-ref v 1)))
+      (define (more v x) (+ 1.5 (choose v x)))
+      (define (dot-from a b i)
+        (if (= i (vector-length a)) 0. (+ (* (vector-ref a i) (vector-ref b i)) (dot-from a b (+ i 1)))))
+      (define inexact-point (vector 3. 4. 0.))
+      (define exact-point (vector 3 4 0))
+      (define centre (vector 0. 0. -10.))
+      (define two-inexact 2.)
+      (define origin (vector 0. 0. 0.))
+      (define down (vector 0. 0. -1.))
+      (define one-two (vector 1. 2.))
+      (define seven-tenths .7)
+      (define halves (make-vector 20 1.5))
+      (define key-a 'a)`,
+    workloads: [
+      ['the norm of a vector of inexact reals', '(norm inexact-point)'],
+      ['the same, of exact integers', '(exact-norm exact-point)'],
+      ['where a ray meets a sphere, as a vector made, and its depth read', '(pz (hit centre two-inexact origin down))'],
+      ["a call of another procedure's entry", '(more one-two seven-tenths)'],
+      ['a product of two vectors of 20, by a recursion 20 deep', '(dot-from halves halves 0)']
     ]
   },
   {

@@ -809,6 +809,17 @@ decision for the user. The trampoline is reached 22 times in an iteration of `cp
 so registers save nothing. Closures without their `$RAW` store ran `cpstak` 1.09x and `quicksort`
 0.92x, 0.992x over 24 programs. Next, P6.4.
 
+**2026-12-06, P6.4's first part built: procedures on raw doubles calling one another.** A procedure
+that only computes -- reads, arithmetic, vectors and lists built, calls of itself and of the unit's
+other such procedures -- has a second entry on raw doubles (`raw.scm`), entered from beside its fast
+form and failing back to it on any value it does not take; entries call one another through a key on
+the callee, read through its global at each call. Built ahead, `ray` 4.43x (`0.885 -> 0.200 s`) of
+the gate's 4.9x, the other 24 programs level, 1.063x over the 25. Raw doubles alone made 3.0x: the
+rest was reading each value once, where `cp0`'s copies of `point-x` read it twice (R221). Under the
+tier, calls between entries had never reached their callees (R222). Next, P6.4's second part:
+`mbrotZ`'s complex numbers as two doubles in its loop on raw doubles (8.7x by hand), then `fft`'s
+loops, which write a vector (4.3x).
+
 | # | Task | Depends on | Why here | Evidence |
 |---|---|---|---|---|
 | 180 | **The lambdas written in the compiler's tables run interpreted** | — | Found by P5.1 (R213). A table the compiler's library builds as it loads -- `inline-expansions`, `interop-expansions`, `bitwise-expansions` and six more in `inline.scm`, `fusions` in `cp0.scm` -- is a top-level form, which the image (`compiled_compiler.js`) keeps as a core form and runs through the interpreter when it loads (`RestoredForm` in `assembler.js`). The procedures such a form calls are compiled since R213's fix, but a `(lambda (ops) ...)` written in the form itself is made by the interpreter and stays an interpreted closure: 159 of them in `inline.scm`'s tables, each called at every call site its expansion is made for. Their cost was not measured: to time the tier's compiling of the canonical programs and the self-host benchmark with the tables' lambdas compiled -- written as named procedures, or the image compiling a table's form as it does a procedure -- against as now, and keep whichever the numbers favour. | R213 |

@@ -5,7 +5,7 @@
 ;;; procedure comes from and why. The harness inserts it after the program's
 ;;; import declaration.
 
-;; drop drop-right last count fold fold-right append-map filter-map map-in-order any every take-while delete delete-duplicates string-every string-contains-right string-concatenate string-concatenate-reverse:
+;; take drop drop-right last count fold fold-right append-map filter-map map-in-order any every take-while delete delete-duplicates string-every string-contains-right string-concatenate string-concatenate-reverse:
 ;; Scheme-JS's, from src/extras/scheme/.
 
 ;; /**
@@ -45,6 +45,19 @@
 ;;  * @returns {list} Their cdrs.
 ;;  */
 (define (cdrs-of lists) (map cdr lists))
+
+;; /**
+;;  * The first k elements of a list.
+;;  * @param {list} l - The list, which may be dotted or circular.
+;;  * @param {integer} k - How many.
+;;  * @returns {list} A new list.
+;;  */
+(define (take l k)
+  (check-count "take" k)
+  (let loop ((l l) (k k) (acc '()))
+    (cond ((= k 0) (reverse acc))
+          ((pair? l) (loop (cdr l) (- k 1) (cons (car l) acc)))
+          (else (error "take: list has fewer elements than requested" k)))))
 
 ;; /**
 ;;  * All but the first k elements of a list: its kth tail, shared.

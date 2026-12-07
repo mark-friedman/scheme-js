@@ -40,7 +40,7 @@ import { EOF_OBJECT } from '../core/primitives/io/ports.js';
 // reads a cell, once per inlined primitive.
 import { primitiveCell } from '../core/interpreter/primitive_bindings.js';
 import {
-  inexactReal, heldDouble, addNumbers, subNumbers, mulNumbers, addReals, subReals, mulReals,
+  Flonum, inexactReal, heldDouble, addNumbers, subNumbers, mulNumbers, addReals, subReals, mulReals,
   lessReals, lessEqualReals, equalReals
 } from '../core/interpreter/number_representation.js';
 import { bitAnd2, bitIor2, bitXor2, bitSet2 } from '../extras/primitives/bitwise.js';
@@ -1523,12 +1523,138 @@ export const UNRESOLVED = Object.freeze({ v: undefined });
 /**
  * Thrown by a procedure's entry on raw doubles called with no room left on
  * the stack for its frame ("Procedures on raw doubles" in
- * src/compiler/emit.scm), and caught by its fast form, which then makes the
- * call the ordinary way: a frame on raw doubles cannot be saved to move to
- * the heap. Not an `Error`, which would take a stack trace each time.
+ * src/compiler/raw.scm), and caught where it was entered, its fast form then
+ * making the call the ordinary way: a frame on raw doubles cannot be saved
+ * to move to the heap. Not an `Error`, which would take a stack trace each
+ * time.
  * @type {Object}
  */
 export const rawRoom = Object.freeze({ reason: 'no room on the stack for a call on raw doubles' });
+
+/**
+ * Thrown by an entry on raw doubles that met a value it does not take -- an
+ * exact integer where it took an inexact real, a complex number, a value of
+ * the wrong type, a primitive whose answer it does not compute -- and caught
+ * where the procedure's fast form entered it, which counts it, the fast form
+ * making the call the ordinary way, from the start ("Procedures on raw
+ * doubles" in src/compiler/raw.scm). Nothing an entry does can be seen, so
+ * nothing it did before it failed needs undoing. Not an `Error`, which would
+ * take a stack trace each time.
+ * @type {Object}
+ */
+export const rawFail = Object.freeze({ reason: 'a value an entry on raw doubles does not take' });
+
+/**
+ * Fails an entry on raw doubles (`rawFail`): the slow arm of each test it
+ * makes, as an expression.
+ * @returns {never}
+ * @throws {Object} `rawFail`.
+ */
+export function rawMiss() {
+  throw rawFail;
+}
+
+/**
+ * What a procedure's attempt at its entry on raw doubles answers where it
+ * made no call of the entry, or the entry failed: the fast form then makes
+ * the call itself ("Procedures on raw doubles" in src/compiler/raw.scm). No
+ * Scheme value, so that any value the entry answers is told from it.
+ * @type {Object}
+ */
+export const rawNo = Object.freeze({ reason: 'no call made on raw doubles' });
+
+/**
+ * Thrown by an entry on raw doubles that calls a procedure with no such entry
+ * of its own, and caught where the outermost entry was entered, which then
+ * skips its entry for as long as it would after many failures: unlike a
+ * value it does not take, which the next call may not pass it, the callee
+ * will have no entry on the next call either, unless the tier compiles it
+ * meanwhile ("Procedures on raw doubles" in src/compiler/raw.scm). Not an
+ * `Error`, which would take a stack trace each time.
+ * @type {Object}
+ */
+export const rawAbsent = Object.freeze({ reason: 'a callee with no entry on raw doubles' });
+
+/**
+ * Fails an entry on raw doubles at a call of a procedure that has no such
+ * entry (`rawAbsent`): what the call applies in place of the callee's.
+ * @returns {never}
+ * @throws {Object} `rawAbsent`.
+ */
+export function rawCalleeMiss() {
+  throw rawAbsent;
+}
+
+/**
+ * The double of an inexact real, for an entry on raw doubles that takes a
+ * value it was given or read for one: a JavaScript number that is not an
+ * integer, or the box of one that is. Anything else fails the entry: an exact
+ * integer among them, since arithmetic on two of them is exact.
+ * @param {*} v - The value.
+ * @returns {number}
+ * @throws {Object} `rawFail`.
+ */
+export function rawDouble(v) {
+  if (typeof v === 'number') {
+    if (!Number.isInteger(v)) return v;
+  } else if (v instanceof Flonum) {
+    return v.value;
+  }
+  throw rawFail;
+}
+
+/**
+ * The double of a real held as a number -- an exact integer in the safe
+ * range, an inexact real -- or of an inexact integer's box: an operand of
+ * arithmetic whose other operand is an inexact real, which R7RS makes the
+ * result inexact; and, from a value held as a raw double or a Scheme object
+ * (`fromQ`), the double it holds. Anything else fails the entry.
+ * @param {*} v - The value.
+ * @returns {number}
+ * @throws {Object} `rawFail`.
+ */
+export function realDouble(v) {
+  if (typeof v === 'number') return v;
+  if (v instanceof Flonum) return v.value;
+  throw rawFail;
+}
+
+/**
+ * A Scheme value as an entry on raw doubles answers another: a raw double
+ * stands for an inexact real, and any other value for itself, so an exact
+ * integer, held as a JavaScript number too, cannot be answered, and fails the
+ * entry.
+ * @param {*} v - The value.
+ * @returns {*}
+ * @throws {Object} `rawFail`.
+ */
+export function toQ(v) {
+  if (typeof v === 'number' && Number.isInteger(v)) throw rawFail;
+  return v;
+}
+
+/**
+ * The Scheme value an entry on raw doubles answered (`toQ`): a raw double's
+ * inexact real, boxed if it is an integer, and any other value as it is.
+ * @param {*} v - What the entry answered.
+ * @returns {*}
+ */
+export function fromQ(v) {
+  return typeof v === 'number' ? inexactReal(v) : v;
+}
+
+/**
+ * The square root of a raw double that is not below zero, as `sqrt` answers
+ * it (`sqrt` in src/core/primitives/math.js). A negative one's root is
+ * complex, and NaN's the primitive's, so either fails the entry.
+ * @param {number} x - The double.
+ * @returns {number}
+ * @throws {Object} `rawFail`.
+ */
+export function rawSqrt(x) {
+  if (x >= 0) return Math.sqrt(x);
+  throw rawFail;
+}
 
 /**
  * Resolves a global for compiled code: the cell of the frame holding it.

@@ -562,6 +562,35 @@
     (copyable-procedure-of (car procedure) (cdr procedure))))
 
 ;; /**
+;;  * The globals among a procedure's that an entry on raw doubles may call
+;;  * through the callee's own (`raw-callable-globals` in raw.scm): each the
+;;  * program defines for good, generating ahead (`ahead-procedures`), or else
+;;  * one its environment -- closed, and assigning it nowhere so far -- binds
+;;  * to a procedure that is not a primitive, which has no such entry. Only a
+;;  * hint: the entry reads the callee's at each call through its global, and a
+;;  * callee without one fails the call, its caller's fast form going on.
+;;  * @param {list} globals - The procedure's globals, as symbols.
+;;  * @param {list} library-globals - (key name . env) for each that is a
+;;  *   library's binding.
+;;  * @param {object|boolean} env - The environment it will run in, or #f.
+;;  * @returns {list} The globals.
+;;  */
+(define (raw-callee-globals globals library-globals env)
+  (define (callee? g)
+    (if (generating-ahead?)
+        (and-let* ((unit (ahead-procedures))
+                   ((eq? (car unit) env)))
+          (and (assq g (cdr unit)) #t))
+        (and (%environment-strict? env)
+             (not (%environment-assigned? env g))
+             (let ((value (environment-value env (symbol->string g))))
+               (and (procedure? value)
+                    (not (bound-to-primitive? env (symbol->string g))))))))
+  (if env
+      (filter (lambda (g) (and (not (assq g library-globals)) (callee? g))) globals)
+      '()))
+
+;; /**
 ;;  * What the search for regions asks of a procedure a continuation is handed
 ;;  * to (`escape-sites` in escape.scm): given a global, the lambda of the
 ;;  * procedure it names, if the unit defines it for good (`unit-procedure`),
@@ -742,10 +771,12 @@
          ;; A library procedure is expanded only where it is taken for good.
          (guarded (append primitives (filter (lambda (g) (memq g fixed)) procedures)))
          (falls-back? (and (or (pair? fixed) (pair? taken)) (not (generating-ahead?))))
+         (callees (raw-callee-globals globals library-globals env))
          (generate (lambda (guarded fixed ways-back)
-                     (generate-unit (lowered-ir lowered) globals library-globals name guarded
-                                    ways-back (eq? for-devtools? #t)
-                                    (record-globals globals library-globals env) fixed late?)))
+                     (parameterize ((raw-callable-globals callees))
+                       (generate-unit (lowered-ir lowered) globals library-globals name guarded
+                                      ways-back (eq? for-devtools? #t)
+                                      (record-globals globals library-globals env) fixed late?))))
          ;; A procedure left with no way back to fall back by could not stop
          ;; taking an import for its primitive: the unit keeps its tests, and
          ;; expands no library procedure; and its rewrites must be undone.

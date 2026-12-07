@@ -5476,3 +5476,39 @@ cost was not measured apart.
 Whether `map` may build its list by filling tails under R7RS's own guarantee alone -- that earlier
 returns are not changed, which a copy made at resume keeps -- rather than task 176's stronger one is
 a question for the project, not the compiler: `deriv`'s 1.17x is what it would buy.
+
+**R221. The plan's §F4 took `ray`'s floats' cost to be their boxes -- its spheres' centres and its eye
+are integral inexacts, held as `Flonum`s, on which every inline expansion missed -- so that holding its
+values as raw doubles across its helpers would reach the ceiling. Raw doubles alone reached 3.0x of the
+ceiling's 4.9x; most of the rest was reading each value once.**
+
+The ceiling, built ahead of time at `958b2be` with `R7RS_COUNT=10`: `sphere-intersect` alone written
+by hand on raw doubles, with `minroot` and `make-point` written into it, `ray` `0.885 -> 0.179 s`. P6.4's entries on raw doubles, each value
+raw but each read where `cp0`'s copies wrote it, ran it in 0.292 s, 3.0x. `sphere-intersect` writes
+`(- (point-x pt) (point-x c))` twice, once in the product with the ray and once squared, and reads
+`(point-x pt)` a third time for the point it answers; each copy of `point-x` is a read of a vector,
+which in an entry is a test of its shape, the read, and a test of the element's type
+(`R.rawDouble`), and V8 did not merge the copies. Reading each once, by hand, 0.203 s; the ceiling's
+own body placed in our entry, 0.191 s, the rest the entry's head and its call of `minroot`'s.
+
+*Consequence:* an entry computes an expression once in its scope, since nothing in it has an effect
+and no local it binds is assigned (`raw-shared!` in `raw.scm`): `ray` 4.43x built (`0.885 -> 0.200
+s`). Only where the entry uses the value twice: a value bound before a call and used after it is held
+across the call, which ran `fibfp` 1.6% slower when every value was bound.
+
+**R222. P6.4's design took the global a caller's entry on raw doubles reads its callee's through to
+hold the compiled procedure, so that the keyed entry the generated code stores on that procedure would
+be found. Under the tier, and in a program a page runs, the global holds the interpreter's closure,
+and no call between entries was ever made there.**
+
+The tier compiles a closure in place: the closure stays the object its holders have, and runs as the
+compiled procedure from then on (`runCompiled` in `src/core/interpreter/values.js`), which copied the
+resumable form onto it but nothing else. The keyed entry, `$raw<n>`, was on the compiled procedure
+only, so a caller reading `(global)?.$raw<n>` found nothing and failed the call, a thousand times and
+then for good, in every program but one built ahead of time, where the global holds the compiled
+procedure itself. The tier's tests passed, since a failure is only slower: the answers were right.
+Found by a test counting the callee's entry's calls through a wrapper
+(`tests/functional/raw_entry_tests.js`).
+
+*Consequence:* `runCompiled` copies the keyed entry onto the closure, and `runInterpreted` clears it,
+so that a closure run interpreted again is not entered on raw doubles through a stale entry.

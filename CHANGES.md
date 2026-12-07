@@ -20632,3 +20632,149 @@ none is built (R220). Nothing in `src/` changed.
   24 programs: `cpstak` 1.091x, `graphs` 1.033x, `paraffins` 1.013x, but `quicksort` 0.923x, `primes`
   0.936x, `earley` 0.938x, `nqueens` 0.950x, the geometric mean 0.992x. A call site reads `$RAW`
   first and finds none on such a closure.
+
+# P6.4, first part: procedures on raw doubles, calling one another (2026-12-06)
+
+## What was built
+
+A procedure that only computes, and works on inexact reals, has a second entry, `$proc$d`, in which
+its inexact values are JavaScript numbers (`src/compiler/raw.scm`, new). Task 88 made one for a
+procedure whose every value was inexact and that called nothing but itself, `fibfp`'s. The new
+entry is for any procedure that reads its parameters, locals, globals, vectors and pairs; does
+arithmetic and comparisons and calls the primitives whose expansions only compute; builds vectors
+and lists; and calls itself and other procedures of its unit through their own entries. It may not
+assign, write a vector, make a closure, run a loop or call anything else, so nothing it does can be
+seen but its answer. On a value it does not take -- an exact integer where it took an inexact real,
+a complex number, a symbol, an index out of range -- it throws `R.rawFail`, and the procedure's fast
+form makes the call the ordinary way from the start.
+
+- **Types.** A value is a raw double (`d`); a raw double or any Scheme value that is no JavaScript
+  number (`q`, what a procedure that may answer `#f` answers); a Scheme value (`s`); or a JavaScript
+  boolean (`b`). Arithmetic with a raw double or an inexact constant is done on doubles, its other
+  operands taken for the reals they hold (`R.realDouble`), as R7RS's contagion makes the result
+  inexact; arithmetic on Scheme values alone only if each is an inexact real (`R.rawDouble`), so
+  exact arithmetic stays exact. A local is held raw where some operation takes it as a double and
+  none as a Scheme value; a procedure's answer is typed by a fixed point over its calls to itself.
+- **Entered from beside the fast form.** The fast form tests each argument the entry holds raw for an
+  inexact real and, unless calls are skipping the entry, calls the attempt, `$proc$h`, which holds
+  the `try` and answers the entry's value or `R.rawNo`. Written in the fast form, the attempt made a
+  small procedure too large for V8 to inline into its callers.
+- **Failures, counted as a share of the attempts.** More than one in 256, sixteen at least, and calls
+  skip the entry for 2^20 calls, then try it again; the counts start again every 65,536 attempts. A
+  call of a procedure with no entry (`R.rawCalleeMiss`, throwing `R.rawAbsent`) skips at once. After
+  running out of room, calls skip it four times for each slot of room it had, so that a recursion
+  deeper than the stack does not try it again at every level.
+- **Calls between entries.** Each entry is kept on its procedure under a key naming its arity,
+  `$raw<n>`, taking a mask of which arguments are raw and answering a `q`. A caller reads the key
+  through the callee's global at every call, so a callee redefined, or with no entry, fails the call.
+  The driver names the callees an entry may call this way: in a program, the unit's procedures that
+  are never assigned; built ahead, the program's own (`raw-callee-globals` in `driver.scm`).
+- **Room.** A frame on raw doubles cannot be saved, so each call takes room from the stack, counted
+  from every value the entry computes; one entered with too little throws `R.rawRoom`, and the fast
+  form makes the call, its frames free to move to the heap.
+- **Computed once.** Since nothing in an entry has an effect and no local it binds is assigned, an
+  expression it computes twice in the same scope is computed once, and a `let` that only names
+  another local's value binds nothing. The entry is written once as a draft, every value bound, to
+  count each value's uses and the frame's room, then again binding only the values used twice.
+- **Through the tier's closures.** A closure the tier compiles runs as the compiled procedure while
+  staying the object its holders have (`runCompiled` in `values.js`), which now copies the keyed
+  entry onto it, and clears it when the closure runs interpreted again.
+- `R.rawFail`, `R.rawMiss`, `R.rawNo`, `R.rawAbsent`, `R.rawCalleeMiss`, `R.rawDouble`,
+  `R.realDouble`, `R.toQ`, `R.fromQ`, `R.rawSqrt` in `runtime.js`; `vector` of up to eight elements
+  expanded inline (`inline.scm`).
+
+## Found while building
+
+- A recursion deeper than the stack has room for ran out of the JavaScript stack before its room:
+  counted by its parameters and `let`s alone, a frame on raw doubles was charged less than the
+  registers its expressions take. Counted from every value the entry computes, the 100,000-deep test
+  passes, in the tier and built ahead.
+- Without a skip, a recursion that ran out of room on raw doubles tried the entry again at each
+  level beneath, each attempt running out of room again: quadratic.
+- Cross calls never reached their callees under the tier, nor in a program a page runs: the global
+  holds the interpreter's closure, made to run as the compiled procedure, and the keyed entry was on
+  the compiled procedure only (R222).
+- `ray`'s ceiling was not raw doubles alone: with its values raw, `ray` ran 3.0x; most of the rest
+  came from reading each coordinate once, where `cp0`'s copies of `point-x` read each twice (R221).
+- Every value bound to a local ran `fibfp` 1.6% slower: `(- n 2.)` computed before the first
+  recursive call and held across it. By hand, the same entry with its arguments written in place ran
+  level with the base. Now only a value used twice is bound.
+- A procedure given exact arguments a thousand times turned its entry off for good, which made the
+  benchmark group's inexact figure the general form's; the entry is now tried again later. Then the
+  retries cost a procedure that always fails a thousand throws, about 4.4 µs each, in every million
+  calls: 2% of `exact-norm`. Counted as a share, sixteen.
+- An entry that calls a procedure with none failed a thousand times before it was skipped, each
+  time building the call's arguments: `simplex`'s `test` 0.8% of its time, `ray`'s callers of
+  `unit-vector`, `first-hit` and `normal` about 3%.
+- The head written in the fast form made `(define (mid a b) (* (+ a b) .5))` 258 -> over 460 bytes
+  of bytecode, past what V8 inlines ("reason 5" in `--trace-turbo-inlining`), and a loop calling it
+  with exact integers, which never entered the entry, 1.32x as slow (`0.284 -> 0.374 s` for 20
+  million calls). With the attempt out of line, level. And with the skip counted in the attempt, a
+  procedure whose entry is skipped made a call each time where V8 inlined it but not the attempt into
+  it, 9% slower; the skip is counted in the fast form.
+
+- **`sjscompiler`**, the compiler as a program of the suite, now has `raw.scm` among its files
+  (`benchmarks/r7rs/sjscompiler/make.scm`). Every Scheme of the suite runs it, so `raw.scm` is written
+  with neither SRFI 2 nor SRFI 26, and without SRFI 152's `string-prefix?` and `string-contains`,
+  whose definitions here call Scheme-JS's primitives; and its record type, which had the name of a
+  procedure, `raw-entry`, is `<raw-entry>`: a Scheme keeping R7RS's rule refuses a name defined
+  twice. Its Chez prelude takes `make-parameter` and `parameterize` from Chez: since P6.2's
+  `escape-regions`, a parameter, the program had not run under Chez or Petite. Run once each, it now
+  runs under Chez, Petite, Gambit (`gsi` and C), Racket, Chibi, Guile, Kawa and Hoot.
+
+## Measured
+
+Built ahead of time, each program at `958b2be` and with this change, A-B-B-A twice
+(`R7RS_COUNT` as the suite has it but `ray` 10):
+
+| program | base | new | |
+|---|---|---|---|
+| `ray` | 0.885 s | 0.200 s | **4.43x** |
+| `maze` | 0.206 | 0.199 | 1.035x |
+| `deriv` | 0.035 | 0.034 | 1.029x |
+| `fibfp` | 1.136 | 1.134 | 1.002x |
+| `mbrotZ` | 0.502 | 0.500 | 1.004x |
+| `fft` | 0.433 | 0.433 | 1.000x |
+| `simplex` | 0.125 | 0.126 | 0.992x |
+| `array1` | 0.256 | 0.261 | 0.981x |
+
+The other 17 within 0.6%; the geometric mean over the 25, 1.063x. `ray`'s picture is byte for byte
+the base's. `array1`'s program is the base's but for one call a run of `hide` (`array1.hidebase`, its
+program built with the base's call, ran as slowly): the runtime's layout, not its code.
+
+`run_codegen.js`, compiled, ns, the base's then ours, two runs each: "where a ray meets a sphere"
+`349 -> 286-292` (1.21x), "a product of two vectors of 20, by a recursion 20 deep" `232 -> 191`
+(1.22x), `fib-fp` level (`6,174 -> 6,164`), the norm of inexact reals level (`73 -> 73-75`), of exact
+integers `214-217 -> 219-221`, "a call of another procedure's entry" `12.6 -> 15.3-16.1`, "a tail call
+to itself" `56.5 -> 57.7`. Twenty million calls of `(define (mid a b) (* (+ a b) .5))` from a loop:
+given exact integers `0.284 s` both, given boxed inexact integers `0.93 -> 0.61 s`; a procedure whose
+entry always fails, level (`0.345-0.35 s`).
+
+## Tests
+
+- `tests/compiler/emit_tests.scm`, "emit - procedures on raw doubles": the entry's shape for each
+  kind of procedure, its types, the values computed once and those written where they are used, the
+  room each call takes, the fast form's test and its attempt out of line, the counts of failures and
+  attempts, the skip after running out of room, the callee with no entry; 355 pass.
+- `tests/tiers/raw_entry_tests.scm`, run interpreted and under the tier: roots, with NaN and -0.0
+  kept; a ray's hits and misses from inexact and exact coordinates; norms of inexact, exact, mixed and
+  complex coordinates, an exact one staying exact; a symbol raising as the primitive does; sums of
+  products of inexact and exact elements; a recursion deeper than the stack has room for; callees
+  answering an inexact real or an exact integer; a list of inexact reals; exact answers after a
+  thousand exact calls and inexact ones after; and a callee redefined, whose callers reach the new
+  definition.
+- `tests/functional/raw_entry_tests.js`: which procedures have a keyed entry; its answers for raw and
+  unmarked arguments; its failures on an exact element, too little room and a callee with no entry,
+  and the caller's answer then; a callee's entry reached through the closure the program holds,
+  counted through a wrapper, under the interpreter and built ahead; the key cleared when a closure
+  runs interpreted again; and a recursion deeper than the room.
+- `npm test`: 12,608 pass, 8 skipped -- `sjscompiler`'s check among them, run again after its program
+  was rebuilt; the browser's suite, headless: 11,955 pass, 43 skipped.
+
+JavaScript added, `npm run audit:languages -- 958b2be`: Scheme +1,443/-339, JavaScript +138/-4.
+
+- `src/compiler/runtime.js` +130/-4, `src/compiler/runtime.js` being the runtime the generated code
+  calls: `rawFail`, `rawMiss`, `rawNo`, `rawAbsent`, `rawCalleeMiss`, `rawDouble`,
+  `realDouble`, `toQ`, `fromQ`, `rawSqrt`.
+- `src/core/interpreter/values.js` +8, the value representations: `runCompiled` copies the keyed
+  entry onto the closure and `runInterpreted` clears it, fixed in place.

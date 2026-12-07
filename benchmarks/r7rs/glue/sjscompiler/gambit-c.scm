@@ -14,7 +14,7 @@
     ((_ ((formals expression) binding ...) body ...)
      (receive formals expression (let*-values (binding ...) body ...)))))
 
-;; drop-right count fold-right append-map filter-map map-in-order find any every take-while delete delete-duplicates string-every string-contains-right string-concatenate string-concatenate-reverse string-join:
+;; take drop-right count fold-right append-map filter-map map-in-order find any every take-while delete delete-duplicates string-every string-contains-right string-concatenate string-concatenate-reverse string-join:
 ;; Scheme-JS's, from src/extras/scheme/.
 
 ;; /**
@@ -26,6 +26,16 @@
 (define (check-procedure who f)
   (if (not (procedure? f))
       (error (string-append who ": expected a procedure") f)))
+
+;; /**
+;;  * Signals an error unless an argument is a non-negative exact integer.
+;;  * @param {string} who - The procedure checking, for the message.
+;;  * @param {*} k - The argument.
+;;  * @returns {unspecified}
+;;  */
+(define (check-count who k)
+  (if (not (and (exact-integer? k) (>= k 0)))
+      (error (string-append who ": expected a non-negative exact integer") k)))
 
 ;; /**
 ;;  * The first element of each list, or #f if any list has run out.
@@ -44,6 +54,19 @@
 ;;  * @returns {list} Their cdrs.
 ;;  */
 (define (cdrs-of lists) (map cdr lists))
+
+;; /**
+;;  * The first k elements of a list.
+;;  * @param {list} l - The list, which may be dotted or circular.
+;;  * @param {integer} k - How many.
+;;  * @returns {list} A new list.
+;;  */
+(define (take l k)
+  (check-count "take" k)
+  (let loop ((l l) (k k) (acc '()))
+    (cond ((= k 0) (reverse acc))
+          ((pair? l) (loop (cdr l) (- k 1) (cons (car l) acc)))
+          (else (error "take: list has fewer elements than requested" k)))))
 
 ;; /**
 ;;  * All but the last k elements of a finite list.

@@ -9,7 +9,7 @@
         (only (racket base) bitwise-and bitwise-ior bitwise-not arithmetic-shift)
         (only (srfi 60) bit-set?))
 
-;; cons* iota drop drop-right last count fold fold-right append-map filter-map map-in-order filter remove find any every take-while delete delete-duplicates string-contains-right string-concatenate string-concatenate-reverse string-join:
+;; cons* iota take drop drop-right last count fold fold-right append-map filter-map map-in-order filter remove find any every take-while delete delete-duplicates string-contains-right string-concatenate string-concatenate-reverse string-join:
 ;; Scheme-JS's, from src/extras/scheme/.
 
 ;; /**
@@ -75,6 +75,19 @@
         (step (if (and (pair? options) (pair? (cdr options))) (cadr options) 1)))
     (let loop ((i (- count 1)) (acc '()))
       (if (< i 0) acc (loop (- i 1) (cons (+ start (* i step)) acc))))))
+
+;; /**
+;;  * The first k elements of a list.
+;;  * @param {list} l - The list, which may be dotted or circular.
+;;  * @param {integer} k - How many.
+;;  * @returns {list} A new list.
+;;  */
+(define (take l k)
+  (check-count "take" k)
+  (let loop ((l l) (k k) (acc '()))
+    (cond ((= k 0) (reverse acc))
+          ((pair? l) (loop (cdr l) (- k 1) (cons (car l) acc)))
+          (else (error "take: list has fewer elements than requested" k)))))
 
 ;; /**
 ;;  * All but the first k elements of a list: its kth tail, shared.

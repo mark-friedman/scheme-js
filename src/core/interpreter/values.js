@@ -343,6 +343,10 @@ export function runCompiled(closure, procedure) {
     closure.$environment = procedure.$environment;
     closure.$rest = procedure.$rest;
     closure.$resume = procedure.$resume;
+    // Its entry on raw doubles, if it has one, under the name for its arity,
+    // where other procedures' entries look for it (src/compiler/raw.scm).
+    const doubles = '$raw' + procedure.length;
+    if (procedure[doubles] !== undefined) closure[doubles] = procedure[doubles];
     // Compiled, it is not waiting to be.
     closure.tierCountdown = 0;
 }
@@ -355,6 +359,10 @@ export function runCompiled(closure, procedure) {
  * @param {Function} closure - A closure run compiled.
  */
 export function runInterpreted(closure) {
+    if (closure.compiled !== undefined) {
+        const doubles = '$raw' + closure.compiled.length;
+        if (closure[doubles] !== undefined) closure[doubles] = undefined;
+    }
     closure[SCHEME_CLOSURE] = true;
     closure.compiled = undefined;
     closure[SCHEME_RAW_CALL] = closure[INTERPRETED_RAW_CALL];

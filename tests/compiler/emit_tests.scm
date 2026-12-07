@@ -927,15 +927,19 @@
                  "limit = typeof limit === 'number'"
                  "(z_double > $u")))))
 
-;; A procedure whose every value is an inexact real, and which calls nothing
-;; but itself, has a second entry on raw doubles, entered when its arguments
-;; arrive inexact, so its calls to itself pass no boxes. The answers are
-;; checked in both tiers by tests/tiers/double_procedure_tests.scm.
+;; A procedure that only computes, on inexact reals, has a second entry on raw
+;; doubles: entered from its head where it does more than one operation on
+;; them or calls a procedure, and kept on the procedure for other procedures'
+;; entries to call. Its inexact values are JavaScript numbers there, a value
+;; read where one was wanted taken for one only if it is inexact. The answers
+;; are checked in both tiers by tests/tiers/double_procedure_tests.scm and
+;; tests/tiers/raw_entry_tests.scm.
 (test-group "emit - procedures on raw doubles"
   (define (source-of definition)
     (let ((lowered (lower-lambda (analyze-lambda definition))))
       (car (generate-unit (lowered-ir lowered) (lowered-globals lowered)
-                          (lowered-library-globals lowered) "f" '(+ - * < > = vector-ref)))))
+                          (lowered-library-globals lowered) "f"
+                          '(+ - * / < > = vector-ref vector-set! vector sqrt negative?)))))
   (define (contains? text part) (and (string-contains text part) #t))
   (define fib (source-of '(define (fib n) (if (< n 2.) n (+ (fib (- n 1.)) (fib (- n 2.)))))))
   (test "a procedure whose every value is inexact has an entry on raw doubles" #t (contains? fib "$proc$d"))
@@ -944,17 +948,69 @@
   (test "its result boxed once, where it leaves" #t (contains? fib "R.inexactReal($proc$d("))
   (test "its arguments unboxed, a number to the engine" #t
         (contains? fib "$proc$d(+(typeof n === 'number' ? n : n.value), "))
-  (test "its arithmetic and comparisons JavaScript's, its calls to itself direct" '(#t #t)
-        (map (lambda (part) (contains? fib part)) '("(n < (2))" "$proc$d((n - (1)), ")))
+  (test "its arithmetic and comparisons JavaScript's, its calls to itself direct" '(#t #t #t)
+        (map (lambda (part) (contains? fib part)) '("(n < (2))" "(n - (1))" "+ $proc$d(")))
+  (test "and kept on the procedure, for other entries on raw doubles to call" #t
+        (contains? fib "$proc$js.$raw1 = $proc$x;"))
   (test "a tail call to itself loops" #t
         (contains? (source-of '(define (count x limit) (if (> x limit) x (count (+ x 1.) limit))))
-                   "continue $doubles"))
-  (test "not a procedure that calls another" #f
+                   "continue $raw"))
+  (define norm
+    (source-of '(define (norm v)
+                  (sqrt (+ (* (vector-ref v 0) (vector-ref v 0)) (* (vector-ref v 1) (vector-ref v 1)))))))
+  (test "one reading its values from a vector, taking each for an inexact real" '(#t #t #t)
+        (map (lambda (part) (contains? norm part)) '("$proc$d(v, " "R.rawDouble(" "R.rawSqrt(")))
+  (test "where what it reads is not, the read fails the entry" #t (contains? norm ": R.rawMiss()"))
+  ;; A head written in the fast form made `(define (mid a b) (* (+ a b) .5))`
+  ;; too large for V8 to inline into its callers, and a loop calling it with
+  ;; exact integers 1.32 times as slow.
+  (test "the fast form tests the arguments it holds raw, and makes the attempt out of line" '(#t #t #t)
+        (map (lambda (part) (contains? fib part))
+             '("if ((typeof n === 'number' ? !Number.isInteger(n) : n instanceof R.Flonum)) {"
+               "const $v = $proc$h(n);" "if ($v !== R.rawNo) return $v;")))
+  (test "unless calls are skipping the entry, which it counts down itself" #t
+        (let ((skip (string-contains fib "$proc$s--;"))
+              (call (string-contains fib "const $v = $proc$h(n);")))
+          (and skip call (< skip call))))
+  (test "the attempt counts its failures and attempts, and skips the entry for a while where too many fail" #t
+        (contains? norm "if (++$proc$n >= 16 && $proc$n * 256 > $proc$a) { $proc$n = 0; $proc$a = 0; $proc$s = 1048576; }"))
+  (test "counting afresh after each 65536 attempts" #t
+        (contains? norm "if (++$proc$a === 65536) { $proc$a = 0; $proc$n = 0; }"))
+  (test "after a call that ran out of room, it skips the entry for calls in proportion to that room" '(#t #t)
+        (map (lambda (part) (contains? norm part)) '("$proc$s = 4 * $stack.room" "$proc$s--")))
+  ;; fib's frame: n, $room, the eight fixed slots, the four values its entry
+  ;; computes -- the comparison, the two differences and the sum -- and four
+  ;; for its widest call, the sum's.
+  (test "a call takes a slot for each value its entry computes" '(#t #t)
+        (map (lambda (part) (contains? fib part)) '("if ($room < 18) throw R.rawRoom;" ", $room - 18)")))
+  ;; Bound to a local before the first call, the second difference is held
+  ;; across it: `fibfp` in benchmarks/r7rs/src ran 1.6% slower.
+  (test "a value it uses once is computed where it is used" #t
+        (contains? fib "return ($proc$d((n - (1)), $room - 18) + $proc$d((n - (2)), $room - 18));"))
+  (test "a value it reads twice it reads once" 1
+        (let* ((unit (source-of '(define (f v) (* (+ (vector-ref v 0) 1.) (+ (vector-ref v 0) 2.)))))
+               (text (substring unit (string-contains unit "const $proc$d") (string-contains unit "const $proc$x"))))
+          (let loop ((from 0) (count 0))
+            (cond ((string-contains text "v[0]" from) => (lambda (i) (loop (+ i 1) (+ count 1))))
+                  (else count)))))
+  (test "a value that may be #f is a raw double or #f there" #t
+        (contains? (source-of '(define (root a) (if (negative? a) #f (sqrt (* a -2.))))) "R.fromQ($proc$d("))
+  (test "a procedure doing one operation is entered only from other entries" '(#f #t)
+        (let ((once (source-of '(define (f x) (* x 2.)))))
+          (list (contains? once "R.inexactReal($proc$d(") (contains? once "$proc$js.$raw1 = $proc$x;"))))
+  (define calls-g
+    (parameterize ((raw-callable-globals '(g)))
+      (source-of '(define (f v x) (+ (g (* x 2.) v) 1.)))))
+  (test "a call of a procedure the unit knows is made to its entry, the mask naming the raw arguments" #t
+        (contains? calls-g "?.$raw2 ?? R.rawCalleeMiss)(1, "))
+  (test "and where the procedure has none, the caller's entry is skipped at once" #t
+        (contains? calls-g "} else if ($e === R.rawAbsent) {"))
+  (test "not a procedure that calls one it does not know" #f
         (contains? (source-of '(define (f n g) (if (< n 2.) n (+ (f (- n 1.) g) (g n))))) "$proc$d"))
   (test "nor one that may return an exact value" #f
         (contains? (source-of '(define (f n) (if (< n 2.) 1 (+ (f (- n 1.)) (f (- n 2.)))))) "$proc$d"))
-  (test "nor one that does not call itself" #f
-        (contains? (source-of '(define (f x) (* x 2.))) "$proc$d"))
+  (test "nor one that writes a vector" #f
+        (contains? (source-of '(define (f v x) (vector-set! v 0 (* x 2.)) (* x 3.))) "$proc$d"))
   ;; Its every value could be inexact only if its arguments were: the test as
   ;; it is entered would fail on every call, and cost `fib` in
   ;; benchmarks/r7rs/src 13% built ahead of time.
@@ -968,7 +1024,7 @@
                (source (car (generate-unit (lowered-ir lowered) (lowered-globals lowered)
                                            (lowered-library-globals lowered) "fib" '(+ - * < > =) 'fallback))))
           (and (string-contains source "$proc$d")
-               (< (string-contains source "$fb.which !== false) return") (string-contains source "R.inexactReal($proc$d("))))))
+               (< (string-contains source "$fb.which !== false) return") (string-contains source "$proc$h(n);"))))))
 
 ;; The same copy of a loop holds its small integers, those in 32 bits: tested
 ;; as it is entered and at the head of each iteration, and added, subtracted
