@@ -20488,3 +20488,20 @@ JavaScript under `src/`, +14 (`npm run audit:languages -- 86a5785`, Scheme 0): t
 `char-alphabetic?`, `char-numeric?`, `char-whitespace?`, `char-upper-case?` and `char-lower-case?` in
 `char.js`, primitives that check their argument and do their work with JavaScript's operations, fixed
 in place.
+
+# P6.2's gate: an escape by return, not by `throw` (2026-12-06)
+
+P6.2 was designed as a native `try`/`catch` for each `call/cc` whose continuation only escapes, the
+continuation a `throw` of a token. Its ceiling, `fibc` built ahead with each `call/cc` so written by
+hand, gave the right answer 8x slower: every escape of `fibc`'s is taken, and a `throw` cost 840 ns,
+then 4,280 ns after the first 200,000, whatever V8 tier ran it. The same program in plain JavaScript
+showed the step too, 325 then 790 ns. Today's capture, every compiled frame saved and the continuation
+taken by its driver's jump, costs about 460 ns an escape there.
+
+An escape can return instead: `k` records its value and token on the stack's record and answers the
+unwind sentinel, which every call site already tests for, and the call site in `k`'s region takes it.
+By hand, `fibc` ran 14x faster and `ctak` 18x, both right. §F2 of the plan is rewritten for that design
+(R217), including what it must do when the region's frame is on the heap.
+
+`run_codegen.js` has a `guard` group: a `guard` whose body returns costs 250 ns at the loop and 1,126
+ns entered 20 calls deep, against 133 with no guard; one whose body raises what it catches, 1,514.

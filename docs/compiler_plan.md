@@ -778,6 +778,14 @@ is left of `parsing`'s 4.4x is its small procedures' shared assigned variables, 
 one-element array, and the checks of the safe primitives, which no task names yet; recorded for the
 next ranking. Next, P6.2.
 
+**2026-12-06, P6.2's gate: escape by return, not by `throw`.** The planned `try`/`catch` ran `fibc`
+8x slower by hand: V8 charges 170-900 ns for a `throw` in plain JavaScript and about 4.3 µs in
+compiled Scheme, more than today's capture and a driver's jump (R217). Returning the unwind sentinel
+to the call site in the continuation's region, with no frame saved, ran `fibc` 14x and `ctak` 18x
+faster. §F2 is rewritten for that, and P6.2 is built next. A `guard` whose body returns costs 250 ns
+at a loop and about 1 µs 20 calls deep today (`run_codegen.js --only guard`, a new group), what each
+call of an `async-lambda` (R202) and each of `symbolic-rewriter`'s samples pays.
+
 | # | Task | Depends on | Why here | Evidence |
 |---|---|---|---|---|
 | 180 | **The lambdas written in the compiler's tables run interpreted** | — | Found by P5.1 (R213). A table the compiler's library builds as it loads -- `inline-expansions`, `interop-expansions`, `bitwise-expansions` and six more in `inline.scm`, `fusions` in `cp0.scm` -- is a top-level form, which the image (`compiled_compiler.js`) keeps as a core form and runs through the interpreter when it loads (`RestoredForm` in `assembler.js`). The procedures such a form calls are compiled since R213's fix, but a `(lambda (ops) ...)` written in the form itself is made by the interpreter and stays an interpreted closure: 159 of them in `inline.scm`'s tables, each called at every call site its expansion is made for. Their cost was not measured: to time the tier's compiling of the canonical programs and the self-host benchmark with the tables' lambdas compiled -- written as named procedures, or the image compiling a table's form as it does a procedure -- against as now, and keep whichever the numbers favour. | R213 |

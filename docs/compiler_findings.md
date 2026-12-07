@@ -5377,3 +5377,31 @@ makes a `letrec`'s loop a jump. The character predicates answer an ASCII charact
 (`parsing` 1.075x built ahead). What is left of `parsing`'s distance from plain JavaScript, 4.4x, is in
 its small procedures over shared assigned variables and in the safe primitives, not in the calls
 between its states.
+
+**R217. The plan's §F2 took an escape-only continuation to cost nothing once `call/cc` was a native
+`try`/`catch` and `(k v)` a `throw` of a token, "zero frame reification, zero twin resume". A
+`throw` is the cost: V8 charges 170-900 ns for each in plain JavaScript, by its own compilation
+state, and about 4.3 µs in compiled Scheme, so the design made the programs it was for slower.**
+
+`fibc` built ahead at `c54ed5f`, each `call/cc` of `fibc`'s direct function made by hand a `try`
+around its receiver's body and `k` a function that throws itself, gave the right answer in 3.76 s
+against 0.47 at `R7RS_COUNT=50`, 8x slower. Every one of its escapes is taken, 21,890 an iteration, and
+a throw caught one frame up cost 840 ns for the first 200,000 and 4,280 ns from then on, whatever V8
+tier ran it (`--no-opt` too), with the heap steady and the stack 30 frames deep throughout. The same
+`fibc` written in plain JavaScript had the step as well, 325 ns then 790; a throw out of a flat loop,
+about 200 ns, did not. Today's capture, a frame saved for each compiled frame and the continuation
+taken by a driver's own jump, costs about 460 ns an escape on `fibc`. What a `try` does make cheap is
+an escape not taken: 4 ns, where a `guard` whose body returns costs 250 ns entered at a loop and
+1,126 ns entered 20 calls deep, against 133 with no guard (`run_codegen.js --only guard`), since a
+capture saves every frame beneath it whether or not `k` is called.
+
+An escape need not throw. Returning the unwind sentinel with `k`'s value recorded aside, through the
+test of the stack's record every call site already makes (R215), and taking it at the call site in
+`k`'s region that made the call, saves no frame and resumes nothing: by hand, `fibc` 0.033 s against
+0.474 (14x), and `ctak`, all four of its `call/cc`s so made, 0.059 against 1.045 (18x), both right.
+
+*Consequence:* P6.2 is escape by return, not by `throw` (§F2 rewritten): a region's frame holds its
+continuation's token, a call site in the region takes an unwind meant for it, a frame above passes
+one on without saving itself, and one saved to the heap by a capture or a move is found from its
+token. A `call/cc` in tail position whose receiver's body ends in a call stays a capture, since a
+region there would keep a frame that Scheme's tail call releases.

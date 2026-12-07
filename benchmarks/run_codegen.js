@@ -725,6 +725,28 @@ const GROUPS = [
     ]
   },
   {
+    // `guard` is `call/cc` around `with-exception-handler` (`control.scm`).
+    // Compiled code captures a continuation by saving every compiled frame
+    // beneath it, so what a guard costs can grow with the depth it is entered
+    // at, whether or not anything is raised.
+    name: 'guard',
+    about: 'guard: a body that returns, one that raises, and a body that returns 20 calls deep',
+    definitions: `
+      (define (one x) 1)
+      (define (guarded x) (guard (e (#t 0)) (one x)))
+      (define (raising x) (guard (e ((symbol? e) 1)) (raise x)))
+      (define (deep n x) (if (= n 0) (guarded x) (+ 0 (deep (- n 1) x))))
+      (define (deep-plain n x) (if (= n 0) (one x) (+ 0 (deep-plain (- n 1) x))))
+      (define key-a 'a)
+      (define twenty 20)`,
+    workloads: [
+      ['a guard whose body returns', '(guarded key-a)'],
+      ['one whose body raises what it catches', '(raising key-a)'],
+      ['20 calls deep, no guard', '(deep-plain twenty key-a)'],
+      ['20 calls deep, a guard whose body returns', '(deep twenty key-a)']
+    ]
+  },
+  {
     // SRFI 151's operations are primitives, which work on an exact integer
     // held as a number with JavaScript's operators on numbers, 32 bits at a
     // time, and on one held as a `BigInt` with `BigInt`'s. The compiler's
