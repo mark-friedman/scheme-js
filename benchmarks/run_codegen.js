@@ -374,6 +374,32 @@ const GROUPS = [
     ]
   },
   {
+    // A loop whose variable is an inexact complex number, used only for its
+    // parts and in `+`, `-` and `*` with another such number, runs in its copy
+    // on raw doubles with the number held as its two parts
+    // (src/compiler/complex.scm): `count` of benchmarks/r7rs/src/mbrotZ.scm.
+    // Given an exact complex number it runs the ordinary loop.
+    name: 'loops on complex numbers',
+    about: "mbrotZ's loop, over a complex number held as its parts, inside the set, outside it, and given an exact number",
+    definitions: `
+      (define (one x) 1)
+      (define (count z0)
+        (let loop ((z z0) (c 0))
+          (if (= c 64)
+              c
+              (let* ((zr (real-part z)) (zi (imag-part z)))
+                (if (> (+ (* zr zr) (* zi zi)) 16.) c (loop (+ (* z z) z0) (+ c 1)))))))
+      (define inside (make-rectangular -.5 .25))
+      (define outside (make-rectangular 1.5 1.5))
+      (define exact-outside 3/2+3/2i)
+      (define key-a 'a)`,
+    workloads: [
+      ['a point inside the set, 64 turns', '(count inside)'],
+      ['a point outside it, one turn', '(count outside)'],
+      ['an exact point outside it, the ordinary loop', '(count exact-outside)']
+    ]
+  },
+  {
     // A procedure whose every value is an inexact real and which calls nothing
     // but itself has an entry on raw doubles, entered when its arguments
     // arrive inexact, its calls to itself passing no boxes ("Procedures on raw

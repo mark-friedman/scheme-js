@@ -715,6 +715,27 @@ variable only where it inlined the procedure into a caller that showed what it w
 elsewhere kept the test, which cost `sum` built ahead of time all the copy gained. A copy with no
 doubles returns from inside the loop, as the ordinary loop does, having nothing to box.
 
+**And on complex numbers.** A loop over an inexact complex number -- `mbrotZ`'s `count`, which
+iterates z := z*z + z0 -- made a `Complex` for each product and each sum, through the runtime's
+generic arithmetic. Its copy holds such a number as its two parts, each a raw double (`complex.scm`).
+Rather than teach the copy a second kind of value, the loop is rewritten for it: each local held so
+becomes two locals, its parts; `real-part` and `imag-part` of it become the part; and `+`, `-` and
+`*` of two such numbers become the arithmetic of their parts, in the order the runtime does it for
+two inexact complex numbers (`mulComplex`'s `ac - bd` and `ad + bc`), so that the copy computes the
+ordinary loop's doubles to the bit. The copy's own analysis then holds the parts raw, and the guards
+at the head of each iteration include `real-part` and `imag-part`, which the copy reads as it reads a
+local. A local is held so only where each of its uses is one of those -- a part read, an operand of
+that arithmetic beside another such number, or the value passed back to the loop for a variable held
+so -- and some use is: a variable only passed back as it is stays a Scheme value, or the copy would
+be entered only when it arrived complex. A number combined with a real is not held so: the tower
+multiplies a real by a complex number as `(a*re, a*im)`, which differs from the product of two complex
+numbers in the signs of zeros and in NaNs. The copy is entered when each number held so arrives an
+inexact complex, and makes one again only as it leaves.
+Built ahead of time, `mbrotZ` ran 5.7 times as fast (`0.486 -> 0.085 s`), two-thirds of the way to its
+ceiling by hand (`0.057 s`), which held `count`'s first point, `(+ z0 (* z step))`, raw too: a real
+times a complex number, outside the loop, still computed through the generic arithmetic at each call.
+In `run_codegen.js`, a point inside the set, 64 turns, took 177 ns where it took 2,400.
+
 **In variables of its own.** What the copy holds raw or small it holds in variables of its own,
 named for their locals -- `i_small`, `x_double` (`copy-variable!`) -- filled as it is entered and
 given to the ordinary loop's variables, boxed if raw, only as it leaves; a local bound outside the
@@ -812,8 +833,9 @@ inexact reals level, of exact integers 2% slower, and a small procedure given ex
 never enters its entry, level (`0.284 s` for 20 million calls, both); given boxed inexact integers,
 1.5 times as fast.
 
-**Not yet.** A procedure that writes a vector has no entry -- `fft`'s loops do -- nor is a complex
-number held as its parts (`mbrotZ`). A procedure doing two operations on values that are not boxes
+**Not yet.** A procedure that writes a vector has no entry -- `fft`'s loops do -- and a complex number
+is held as its parts only in a loop (*Loops*, above), so `mbrotZ`'s `count` computes its first point
+through the generic arithmetic. A procedure doing two operations on values that are not boxes
 gains nothing from its entry and pays its test and call: `more` in `run_codegen.js`'s group of
 programs' entries, which a cross call to `choose`'s entry makes larger still.
 

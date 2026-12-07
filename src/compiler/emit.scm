@@ -3295,14 +3295,15 @@
       (lambda ()
         (if (and (not (twin? form)) (not result) (not (form-exit form)) (not (in-loop-copy? form))
                  (pure-loop-body? form (lambda-body lam) name))
-            (let* ((body (lambda-body lam))
-                   (doubles (if (any inexact-constant? (cons body entries))
-                                (double-loop-variables form params entries body)
-                                '()))
-                   (smalls (small-loop-variables form params entries body doubles))
-                   (reals (if (pair? doubles) (double-partners form params body doubles smalls) '())))
-              (if (or (pair? doubles) (pair? smalls))
-                  (emit-loop-copy! form name params doubles smalls reals body))))
+            (let ((body (lambda-body lam)))
+              (or (emit-complex-loop-copy! form name params entries body)
+                  (let* ((doubles (if (any inexact-constant? (cons body entries))
+                                      (double-loop-variables form params entries body)
+                                      '()))
+                         (smalls (small-loop-variables form params entries body doubles))
+                         (reals (if (pair? doubles) (double-partners form params body doubles smalls) '())))
+                    (if (or (pair? doubles) (pair? smalls))
+                        (emit-loop-copy! form name params doubles smalls reals body '() body))))))
         (let* ((join (and result (twin? form) (new-block! form)))
                (outer-exit (form-exit form)))
           (let-values (((target leave) (enter-inline-loop! form name params join)))
@@ -3418,7 +3419,8 @@
 ;; /**
 ;;  * The primitive a call applies, by its name, where the call is inlined: to a
 ;;  * global whose binding is guarded, with an expansion for these operands; or
-;;  * #f.
+;;  * JavaScript's arithmetic on raw doubles, which the copy of a loop on
+;;  * complex numbers is written with (`raw-op` in complex.scm); or #f.
 ;;  * @param {form} form - The emission.
 ;;  * @param {list} node - A `call` IR node.
 ;;  * @returns {symbol|boolean}
@@ -3426,10 +3428,13 @@
 (define (inlined-operator form node)
   (let ((fn (cadr node))
         (u (form-unit form)))
-    (and (eq? (car fn) 'global)
-         (memq (cadr fn) (unit-guarded u))
-         (let ((name (global-written-name (unit-library-globals u) (cadr fn))))
-           (and (inline-expansion name (caddr node)) name)))))
+    (case (car fn)
+      ((raw-op) (cadr fn))
+      ((global)
+       (and (memq (cadr fn) (unit-guarded u))
+            (let ((name (global-written-name (unit-library-globals u) (cadr fn))))
+              (and (inline-expansion name (caddr node)) name))))
+      (else #f))))
 
 ;; /**
 ;;  * Whether a node is an inexact real held as a raw double where `doubles`
@@ -3994,6 +3999,7 @@
      (append (append-map (lambda (n) (operator-indices form n)) (caddr node))
              (let ((op (and (not (call-loop node)) (inlined-operator form node))))
                (if (and op (assq op double-operators)
+                        (eq? (car (cadr node)) 'global)
                         (not (memq (cadr (cadr node)) (unit-fixed (form-unit form)))))
                    (list (global-index (form-unit form) (cadr (cadr node))))
                    '()))))
@@ -4036,11 +4042,25 @@
 ;;  * @param {list} reals - The locals bound outside the loop it holds a double
 ;;  *   of, beside them (`double-partners`).
 ;;  * @param {list} body - The loop's body.
+;;  * @param {list} parts - Each local held as the two raw doubles of an
+;;  *   inexact complex number, with the locals of its parts, which are among
+;;  *   `doubles`; the loop's variables, and its body, have them in its place
+;;  *   (`split-complex-loop` in complex.scm).
+;;  * @param {list} guarded - The loop's body as written, whose operators the
+;;  *   copy needs intact: `body`, or the body `body` was rewritten from.
 ;;  * @returns {unspecified}
 ;;  */
-(define (emit-loop-copy! form name params doubles smalls reals body)
+(define (emit-loop-copy! form name params doubles smalls reals body parts guarded)
   (let* ((intact (map (lambda (index) (js "W" index ".intact"))
-                      (delete-duplicates (operator-indices form body))))
+                      (delete-duplicates (append (operator-indices form guarded)
+                                                 (if (pair? parts) (part-operator-indices form guarded) '())))))
+         ;; For a local that is a part, its number's entry in `parts`.
+         (part-of (lambda (local)
+                    (find (lambda (part) (or (eq? (cadr part) local) (eq? (cddr part) local))) parts)))
+         (whole (filter (lambda (local) (not (part-of local))) doubles))
+         (complex-test (lambda (local)
+                         (let ((v (js-local form local)))
+                           (js "(" v " instanceof R.Complex && " v ".exact === false)"))))
          (inexact-test (lambda (local)
                          (let ((v (js-local form local)))
                            (js "((typeof " v " === 'number' && !Number.isInteger(" v ")) || " v
@@ -4096,8 +4116,12 @@
       (let ((statements
              (append
               (map (lambda (local)
-                     (let ((v (js-local form local)))
-                       (list 'assign (js (own-name local)) (js "+(typeof " v " === 'number' ? " v " : " v ".value)"))))
+                     (let ((part (part-of local)))
+                       (list 'assign (js (own-name local))
+                             (if part
+                                 (js "+" (js-local form (car part)) (if (eq? (cadr part) local) ".real" ".imag"))
+                                 (let ((v (js-local form local)))
+                                   (js "+(typeof " v " === 'number' ? " v " : " v ".value)"))))))
                    doubles)
               ;; The double of a local the copy holds one of, in a variable of
               ;; its own: the local, exact or not, is left as it was.
@@ -4134,7 +4158,13 @@
               (if (pair? staying)
                   (cons (list 'close)
                         (filter-map (lambda (param)
-                                      (cond ((memq param doubles)
+                                      (cond ((part-of param)
+                                             => (lambda (part)
+                                                  (and (eq? (cadr part) param)
+                                                       (list 'assign (js (js-local form (car part)))
+                                                             (js "new R.Complex(" (own-name param) ", "
+                                                                 (own-name (cddr part)) ", false)")))))
+                                            ((memq param doubles)
                                              (list 'assign (js (js-local form param))
                                                    (js "R.inexactReal(" (own-name param) ")")))
                                             ((memq param smalls)
@@ -4142,7 +4172,8 @@
                                             (else #f)))
                                     params))
                   '()))))
-        (emit! form (list 'if (all-of (append (map inexact-test doubles)
+        (emit! form (list 'if (all-of (append (map inexact-test whole)
+                                              (map (lambda (part) (complex-test (car part))) parts)
                                               (map (lambda (local) (small-test (js-local form local))) smalls)
                                               (map real-test reals) intact))
                           statements '()))))))

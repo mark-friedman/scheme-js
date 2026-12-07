@@ -1097,6 +1097,87 @@
         (contains? (source-of '(define (f l) (let loop ((l l) (k 'a)) (if (null? l) k (loop (cdr l) k)))))
                    "$smalls")))
 
+(test-group "emit - loops on complex numbers, as pairs of raw doubles"
+  (define (source-of definition)
+    (let ((lowered (lower-lambda (analyze-lambda definition))))
+      (car (generate-unit (lowered-ir lowered) (lowered-globals lowered)
+                          (lowered-library-globals lowered) "f"
+                          '(+ - * < > = real-part imag-part)))))
+  (define (contains? text part) (and (string-contains text part) #t))
+  ;; How many times a part occurs in a text.
+  (define (occurrences text part)
+    (let next ((from 0) (n 0))
+      (let ((at (string-contains text part from)))
+        (if at (next (+ at 1) (+ n 1)) n))))
+  ;; The loop of `count` in benchmarks/r7rs/src/mbrotZ.scm, its constants
+  ;; written in.
+  (define counting
+    (source-of '(define (f z0)
+                  (let loop ((z z0) (c 0))
+                    (if (= c 64)
+                        c
+                        (let* ((zr (real-part z)) (zi (imag-part z)))
+                          (if (> (+ (* zr zr) (* zi zi)) 16.)
+                              c
+                              (loop (+ (* z z) z0) (+ c 1)))))))))
+  (test "a loop over a complex number is run on raw doubles" #t (contains? counting "$doubles"))
+  (test "entered when the number arrives an inexact complex, and one bound outside it too" '(#t #t)
+        (list (contains? counting "(z instanceof R.Complex && z.exact === false)")
+              (contains? counting "(z0 instanceof R.Complex && z0.exact === false)")))
+  (test "its parts read as it is entered, numbers to the engine" '(#t #t #t #t)
+        (list (contains? counting "z_re_double = +z.real;")
+              (contains? counting "z_im_double = +z.imag;")
+              (contains? counting "z0_re_double = +z0.real;")
+              (contains? counting "z0_im_double = +z0.imag;")))
+  ;; `mulComplex` and `addComplex` in src/compiler/runtime.js, which the
+  ;; ordinary loop's arithmetic comes to: the same operations in the same
+  ;; order give the same doubles.
+  (test "a product and a sum, the runtime's arithmetic on the parts, in its order" '(#t #t)
+        (list (contains? counting "(((z_re_double * z_re_double) - (z_im_double * z_im_double)) + z0_re_double)")
+              (contains? counting "(((z_re_double * z_im_double) + (z_im_double * z_re_double)) + z0_im_double)")))
+  (test "a part read is the part" '(#t #t)
+        (list (contains? counting "zr_double = z_re_double;")
+              (contains? counting "zi_double = z_im_double;")))
+  (test "its counter a small integer beside them" #t (contains? counting "c_small = c | 0;"))
+  (test "no complex number made but as it leaves" 1 (occurrences counting "new R.Complex("))
+  (test "nor the loop itself taken for one, which its calls read" #f (contains? counting "loop_re"))
+  (test "leaving, the ordinary loop given the number its parts make" #t
+        (contains? counting "z = new R.Complex(z_re_double, z_im_double, false);"))
+  ;; Each of `=`, `>`, `+`, `*`, `real-part` and `imag-part`, tested at the
+  ;; head of each iteration: the parts are read as a local is, where the
+  ;; ordinary loop calls `real-part` and `imag-part`, so they too must still
+  ;; be the primitives.
+  (test "the operators it does without calling, among them the part readers, intact" 6
+        (let* ((at (string-contains counting "if (!("))
+               (guard (substring counting at (string-contains counting ")) { break $leave" at))))
+          (occurrences guard ".intact")))
+  (test "a loop that ends with a part returns that part, made a number after the loop" #t
+        (contains? (source-of '(define (f z0 c n)
+                                 (let loop ((z z0) (k 0)) (if (= k n) (real-part z) (loop (- (* z z) c) (+ k 1))))))
+                   "return R.inexactReal(z_re_double);"))
+  (test "not a loop that returns its number" #f
+        (contains? (source-of '(define (f z0 c)
+                                 (let loop ((z z0) (k 0)) (if (= k 3) z (loop (+ (* z z) c) (+ k 1))))))
+                   "z_re_double"))
+  (test "nor one that adds a real to it, which the tower does otherwise" #f
+        (contains? (source-of '(define (f z0)
+                                 (let loop ((z z0) (k 0))
+                                   (if (= k 3) (real-part z) (loop (+ (* z z) .5) (+ k 1))))))
+                   "z_re_double"))
+  (test "nor a variable passed back as it is, which leaves its loop the copy on small integers" '(#f #t)
+        (let ((source (source-of '(define (f x) (let loop ((x x) (k 0)) (if (= k 3) k (loop x (+ k 1))))))))
+          (list (contains? source "x_re") (contains? source "$smalls"))))
+  (test "nor one whose variable starts at an exact constant" #f
+        (contains? (source-of '(define (f c)
+                                 (let loop ((z 0) (k 0))
+                                   (if (= k 3) (real-part z) (loop (+ (* z z) c) (+ k 1))))))
+                   "z_re_double"))
+  (test "a loop that compares a part with a real bound outside it holds a double of that" #t
+        (contains? (source-of '(define (f z0 r)
+                                 (let loop ((z z0) (k 0))
+                                   (if (> (real-part z) r) k (loop (* z z0) (+ k 1))))))
+                   "(z_re_double > $u")))
+
 ;; A local bound to a constant and never assigned is the constant where it is
 ;; read (`constant-binding` in ir.scm): an inexact integer in arithmetic is then
 ;; a double rather than a box read from a variable.

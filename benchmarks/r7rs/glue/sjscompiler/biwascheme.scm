@@ -5,7 +5,7 @@
 ;;; procedure comes from and why. The harness inserts it after the program's
 ;;; import declaration.
 
-;; take drop drop-right last count fold fold-right append-map filter-map map-in-order any every take-while delete delete-duplicates string-every string-contains-right string-concatenate string-concatenate-reverse:
+;; take drop drop-right last count fold fold-right append-map filter-map map-in-order any every take-while delete delete-duplicates lset-union string-every string-contains-right string-concatenate string-concatenate-reverse:
 ;; Scheme-JS's, from src/extras/scheme/.
 
 ;; /**
@@ -163,6 +163,18 @@
             (reverse (apply map list l lists)))))
 
 ;; /**
+;;  * `fold` without an initial value: the first element starts the
+;;  * accumulator, and an empty list gives `ridentity`.
+;;  * @param {procedure} f - Takes an element and the accumulator.
+;;  * @param {*} ridentity - The result for an empty list.
+;;  * @param {list} l - The list.
+;;  * @returns {*} The result.
+;;  */
+(define (reduce f ridentity l)
+  (check-procedure "reduce" f)
+  (if (pair? l) (fold f (car l) (cdr l)) ridentity))
+
+;; /**
 ;;  * `fold-right` without an initial value: `(f x1 (f x2 ... (f xn-1 xn)))`.
 ;;  * @param {procedure} f - Takes an element and the accumulator.
 ;;  * @param {*} ridentity - The result for an empty list.
@@ -306,6 +318,25 @@
       (cond ((not (pair? l)) (reverse kept))
             ((any (lambda (k) (same? k (car l))) kept) (loop (cdr l) kept))
             (else (loop (cdr l) (cons (car l) kept)))))))
+
+;; /**
+;;  * The union of sets: the first, with each element of the others not already
+;;  * present added.
+;;  * @param {procedure} = - The element equality.
+;;  * @param {...list} lists - The sets.
+;;  * @returns {list} The union.
+;;  */
+(define (lset-union = . lists)
+  (check-procedure "lset-union" =)
+  (reduce (lambda (l set)
+            (cond ((null? l) set)
+                  ((null? set) l)
+                  ((eq? l set) set)
+                  (else (fold (lambda (elt set)
+                                (if (any (lambda (x) (= x elt)) set) set (cons elt set)))
+                              set l))))
+          '()
+          lists))
 
 ;; /**
 ;;  * Signals an error unless an argument is a procedure.

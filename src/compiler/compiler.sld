@@ -5,8 +5,9 @@
 ;; known, and calls of small procedures as their bodies (cp0.scm), lifting
 ;; closures (lift.scm), expanding primitives inline (inline.scm), liveness
 ;; over frame spills (liveness.scm), where each variable is in the generated
-;; code, for a debugger (scopes.scm), generating JavaScript (emit.scm), and
-;; the entries on raw doubles of procedures on inexact reals (raw.scm),
+;; code, for a debugger (scopes.scm), generating JavaScript (emit.scm), loops
+;; on inexact complex numbers held as their parts (complex.scm), and the
+;; entries on raw doubles of procedures on inexact reals (raw.scm),
 ;; deciding what to compile and why not (driver.scm, safety.scm), and when,
 ;; for a program's own code as it runs (tier.scm).
 ;;
@@ -71,4 +72,4 @@
     ;; For the build steps that make the prebuilt tables
     check-resumable-frames!)
   (include "ir.scm" "cp0.scm" "escape.scm" "lift.scm" "inline.scm" "liveness.scm" "scopes.scm" "emit.scm"
-           "raw.scm" "sourcemap.scm" "driver.scm" "safety.scm" "tier.scm"))
+           "complex.scm" "raw.scm" "sourcemap.scm" "driver.scm" "safety.scm" "tier.scm"))

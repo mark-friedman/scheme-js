@@ -820,6 +820,15 @@ tier, calls between entries had never reached their callees (R222). Next, P6.4's
 `mbrotZ`'s complex numbers as two doubles in its loop on raw doubles (8.7x by hand), then `fft`'s
 loops, which write a vector (4.3x).
 
+**2026-12-06, P6.4's second part built: loops on complex numbers, as pairs of raw doubles.** A loop
+whose variable is an inexact complex number, used only for its parts and in `+`, `-` and `*` with
+another such number, is rewritten for its copy on raw doubles with each such number held as its two
+parts (`complex.scm`), the arithmetic of the parts in the runtime's order, so the copy's doubles are
+the ordinary loop's to the bit. Built ahead, `mbrotZ` 5.7x (`0.486 -> 0.085 s`), two-thirds of the
+way to the hand ceiling's `0.057 s`: the rest is `count`'s first point, `(+ z0 (* z step))`, a real times a complex number
+outside the loop, which stays generic. The other 24 programs' code is byte-identical to the first
+part's. Next, P6.4's third part: `fft`'s loops, which write a vector (4.3x by hand).
+
 | # | Task | Depends on | Why here | Evidence |
 |---|---|---|---|---|
 | 180 | **The lambdas written in the compiler's tables run interpreted** | — | Found by P5.1 (R213). A table the compiler's library builds as it loads -- `inline-expansions`, `interop-expansions`, `bitwise-expansions` and six more in `inline.scm`, `fusions` in `cp0.scm` -- is a top-level form, which the image (`compiled_compiler.js`) keeps as a core form and runs through the interpreter when it loads (`RestoredForm` in `assembler.js`). The procedures such a form calls are compiled since R213's fix, but a `(lambda (ops) ...)` written in the form itself is made by the interpreter and stays an interpreted closure: 159 of them in `inline.scm`'s tables, each called at every call site its expansion is made for. Their cost was not measured: to time the tier's compiling of the canonical programs and the self-host benchmark with the tables' lambdas compiled -- written as named procedures, or the image compiling a table's form as it does a procedure -- against as now, and keep whichever the numbers favour. | R213 |

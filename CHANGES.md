@@ -20778,3 +20778,77 @@ JavaScript added, `npm run audit:languages -- 958b2be`: Scheme +1,443/-339, Java
   `realDouble`, `toQ`, `fromQ`, `rawSqrt`.
 - `src/core/interpreter/values.js` +8, the value representations: `runCompiled` copies the keyed
   entry onto the closure and `runInterpreted` clears it, fixed in place.
+
+# P6.4, second part: loops on complex numbers, as pairs of raw doubles (2026-12-06)
+
+## What was built
+
+A loop over an inexact complex number -- `count` in `benchmarks/r7rs/src/mbrotZ.scm`, which iterates
+z := z*z + z0 -- made a `Complex` for each product and each sum, through the runtime's generic
+arithmetic. Its copy on raw doubles (`emit-loop-copy!` in `emit.scm`) now holds such a number as its
+two parts, each a raw double (`src/compiler/complex.scm`, new).
+
+- **A rewrite of the loop, not a second kind of value in the copy.** Each local held so becomes two
+  locals, its parts (`z_re`, `z_im` in the generated code); `real-part` and `imag-part` of it become
+  the part; `+`, `-` and `*` of two such numbers become the arithmetic of their parts, as calls of
+  JavaScript's operators (`raw-op`), in the order `mulComplex`, `addComplex` and `subComplex` in
+  `runtime.js` do it, so the copy computes the ordinary loop's doubles to the bit. The copy's own
+  analysis then holds the parts raw, entered when each number arrives an inexact complex and making
+  one again only as it leaves. `real-part` and `imag-part` join the operators the copy tests intact at
+  the head of each iteration, since it reads a part as it reads a local.
+- **Which locals.** The loop's variables and the locals bound outside it that it reads, each held so
+  only where every use is a part read, an operand of that arithmetic beside another such number, or
+  the value passed back to the loop for a variable held so -- and some use is one of those, so that
+  a variable only passed back as it is keeps the loop its copy on small integers. A number returned,
+  compared, bound by a `let` or combined with a real stays a Scheme value: the tower multiplies a real
+  by a complex number as `(a*re, a*im)`, which differs from the full product in the signs of zeros and
+  in NaNs. A variable starting at an exact constant is not held so, since the copy would never be
+  entered. An expression whose parts would pass 64 nodes -- a product of products writes each
+  operand's parts twice -- leaves the loop to the copy without its complex numbers.
+- `inlined-operator` in `emit.scm` takes `raw-op`, and `emit-loop-copy!` takes the parts and the body
+  as written, whose operators it guards.
+
+## Found while building
+
+- The loop's own name, read as the operator of its looping calls, was taken for a local bound outside
+  the loop and held as a complex number: `escape-complex` in `tests/tiers/small_loop_tests.scm` failed
+  with `loop is not defined`. The loop is bound where its body is.
+- A part read in tail position, `(if (= k n) (real-part z) ...)`, became a part's local without the
+  call's tail flag, and the copy evaluated it as a statement and went round again: the loop never
+  ended. The part takes the flag of the call it replaces.
+- Gambit's glue for `sjscompiler` gives `let-values` of one binding only, through its `receive`;
+  `complex-parts` binds its operands' parts with `let*-values`, which it gives in full.
+
+## Measured
+
+Built ahead of time, A-B-B-A twice (`R7RS_COUNT` 60):
+
+| program | first part | this | ratio | `958b2be` | ratio | hand ceiling |
+|---|---|---|---|---|---|---|
+| `mbrotZ` | 0.486 s | 0.085 s | 5.72x | 0.500 s | 5.81x | 0.057 s |
+
+Its answer is the expected one. The ceiling, the gate's hand copy, also held `count`'s first point,
+`(+ z0 (* z step))`, raw: a real times a complex number, outside the loop, which still goes through
+the generic arithmetic at each call. The other 24 programs of the broad set, built ahead, are
+byte-identical to the first part's but for their source maps' names, so were not timed again.
+
+`run_codegen.js --only 'loops on complex numbers'` (new), compiled, ns, the first part's then this,
+two runs each: a point inside the set, 64 turns, `2,393-2,408 -> 177`; one outside, two turns,
+`71.5-71.9 -> 7.1-7.4`; an exact point, which runs the ordinary loop, `928-936 -> 886`.
+
+## Tests
+
+- `tests/compiler/emit_tests.scm`, "emit - loops on complex numbers, as pairs of raw doubles": the
+  copy entered on inexact complex numbers, the parts read on entry, the product and sum in the
+  runtime's order, one `Complex` made, on leaving; the part readers guarded; the loop not taken for a
+  number; a loop ending with a part returning it; none for a loop returning its number, adding a real,
+  starting exact, or only passing a variable back.
+- `tests/tiers/complex_loop_tests.scm` (new), in both tiers: `mbrotZ`'s counts inside, at the edge and
+  outside the set and summed over a hundred points; parts after ten steps to the bit; a part's
+  negative zero; NaN; infinities; exact numbers and reals running the ordinary loop; a loop returning
+  its number and one adding a real.
+- `sjscompiler` includes `complex.scm`, and runs under Chez, Petite, Gambit (`gsi` and compiled to C),
+  Racket, Chibi, Guile, Kawa and Hoot, and built ahead under ours.
+- `npm test`: 12,658 pass, 8 skipped; the browser's suite, headless: 12,005 pass, 43 skipped.
+
+JavaScript added, `npm run audit:languages -- 7494659`: none (Scheme +441/-22).
