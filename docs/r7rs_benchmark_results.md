@@ -21,6 +21,111 @@ target workload into every future decision — which is exactly how the eight mi
 
 ---
 
+## Plain JavaScript, translated faithfully, 2026-12-06
+
+The plain-JavaScript column had seven hand-written kernels. It now has a translation of 39 of the
+canonical programs and all five modern ones, each the same algorithm on the same data, under the rules
+in [benchmarks/r7rs/plain_js/README.md](../benchmarks/r7rs/plain_js/README.md): a list a chain of pairs,
+a vector a packed array, a record a class, a hash table a `Map`, promises in SRFI 45's three states,
+multiple values an object, every self tail call a jump, integers past 2^53 `BigInt`s and the rest
+numbers, and none of Scheme's checks. So the distance to it is what our compiling and Scheme's semantics
+cost on the same engine, program by program. Every translation was reviewed against its Scheme, and
+the rules were tightened wherever a translation was cheaper than the algorithm the Scheme states.
+
+The column was timed on its own and joined to the eighth stocktake (below), as `sjscompiler` joined the
+first: at commit `4326e87`, from 16:12 on 2026-12-06, for four minutes, on mains power, the one-minute
+load 1.7 at the median run's end and 2.3 at most. Every run is in
+[benchmarks/results/plain-js-2026-12-06.jsonl](../benchmarks/results/plain-js-2026-12-06.jsonl) (301
+runs, 44 cells, none wrong or unsteady); [plain-js-2026-12-06.md](../benchmarks/results/plain-js-2026-12-06.md)
+is the stocktake's report made again from both files, and [stock-2026-12-05.html](../benchmarks/results/stock-2026-12-05.html)
+is rebuilt from both. **Every other column is the stocktake's, at `e6a1c7e`**, before task 179 and
+Phase 5, which have since made ours faster on several of these programs (built ahead of time `deriv`
+1.46x, `simplex` 1.70x, `takl` about 1.3x; `docs/compiler_plan.md`).
+
+### The old kernels flattered us
+
+On the seven programs both had, the new versions are 1.30-1.74 times faster than the old: `fib` 0.71 ms
+an iteration from 0.93, `tak` 0.16 from 0.25, `nqueens` 0.44 from 0.76. The old kernels made each
+procedure a closure at every call, reached through its context, which costs `fib` 1.31x by itself (0.925
+ms in that shape, 0.704 as a declaration); `nqueens`'s worked on arrays. So the stocktake's figures of
+ours against plain JavaScript, 1.25 on calls, 1.18 on fixnums and 0.91 on floats, were each against a
+slower program than the one the Scheme states. The exception is `sumfp`, 1.30 ms from 0.94, which is V8's
+tiering, not the translation: its loop runs in 0.93 ms with `--no-maglev`, and by default V8 ends in
+TurboFan code compiled after Maglev's, which runs it at 1.24.
+
+### Ours against plain JavaScript
+
+Ours over plain JavaScript's time, by class: above 1, ours is slower. The geometric mean over the
+programs both ran, how many in parentheses.
+
+| class | canonical, ahead | canonical, up front | modern, ahead | both, ahead | 2026-12-05's kernels, ahead |
+|---|---|---|---|---|---|
+| call | 2.22 (7) | 2.38 | 13.6 (2) | 3.32 (9) | 1.25 (3) |
+| fixnum | 2.08 (4) | 2.15 | 2.15 (1) | 2.10 (5) | 1.18 (2) |
+| bignum | 1.47 (2) | 1.46 | | 1.47 (2) | |
+| flonum | 5.83 (8) | 6.05 | | 5.83 (8) | 0.91 (2) |
+| list | 3.12 (12) | 3.23 | 3.50 (1) | 3.15 (13) | |
+| vector | 2.01 (3) | 2.07 | | 2.01 (3) | |
+| string | 3.17 (3) | 3.27 | 1.79 (1) | 2.75 (4) | |
+
+Under the tier, over both suites, ours is 1.45-6.07 times plain JavaScript's time by class, within 1.01
+of up front in each. Program by program, built ahead of time:
+- **Furthest:** `ray` 49.3, `fft` 35.7, `modular-adt` 19.8, `pnpoly` 9.8, `lazy-streams` 9.3, `mbrotZ`
+  7.7, `simplex` 7.0, `read1` 6.7, `mazefun` 4.6, `parsing` 4.4, `takl` 4.1.
+- **Closest:** `sumfp` 0.72 (V8's tiering, above), `fibfp` 1.07, `string` 1.07, `pi` 1.09, `sum` 1.28,
+  `array1` 1.29, `ack` 1.37.
+- **Lists,** where the plan's allocation work is: 2.35 (`paraffins`) to 4.57 (`mazefun`), `nboyer` 2.51
+  and `sboyer` 3.00, `deriv` 2.98.
+
+### The native compilers against plain JavaScript
+
+The same ratio for the other Schemes, over both suites:
+
+| class | chez | gambit-c | racket | sjs-ahead |
+|---|---|---|---|---|
+| call | 0.64 | 0.86 | 1.01 | 3.32 |
+| fixnum | 1.12 | 1.31 | 1.56 | 2.10 |
+| bignum | 1.67 | 2.25 | 2.00 | 1.47 |
+| flonum | 4.81 | 4.35 | 5.81 | 5.83 |
+| list | 0.71 | 0.93 | 1.16 | 3.15 |
+| vector | 0.74 | 1.02 | 1.10 | 2.01 |
+| string | 1.83 | 1.68 | 4.25 | 2.75 |
+
+Chez is faster than V8 on the same programs written by hand in calls, lists and vectors (0.64-0.74 of
+its time), and Gambit's C in calls and lists (0.86 and 0.93); in fixnums they take 1.12 and 1.31. On floats V8 is 4.4-5.8 times faster than all three, and ours is where
+Racket is: a Scheme's floats are boxed where V8 keeps a double unboxed, or as a small integer where it
+is integral, which the README's *Constants* notes for `ray` (22% of its time) and `simplex` (15%). So the
+float class's distance is the boxing every Scheme here pays, and unboxing would take ours past the native
+compilers rather than to them; on the other classes the native compilers say how much of the distance
+a Scheme can close. Bignums are 1.47: both run the same `BigInt` arithmetic and the same square-root
+algorithm, which is 45% of `pi`'s plain time.
+
+### What else it showed
+
+- **`lazy-streams` does not run in bounded space under ours.** R7RS's `delay-force` exists so that a
+  loop over a lazy stream runs in bounded space. Ours fits 1,000 elements in a 64 MB heap but not
+  50,000, nor 200,000 in 128 MB. The plain translation ran out of memory in the same way until the
+  stream's head was released before its loop (3,000,000 elements now run in 48 MB): a JavaScript frame
+  keeps an argument alive that the Scheme's tail call releases, which is the likely holder in ours too.
+  Task 183.
+- **`modular-adt`,** records and `case-lambda`, is the furthest of the modern programs, 19.8 times plain
+  JavaScript's class instances, where Chez is 1.37.
+- **Strings flatter both columns:** V8 makes `substring` and `string-append` share their parts (sliced
+  strings and ropes), so `string` and `parsing` cost less on V8 than in a Scheme that copies, ours
+  included, since ours uses the same strings.
+
+### Coverage and caveats
+
+44 of the 57 programs have a translation. Of the 13 without: `cpstak`, whose tail calls need more
+stack than a main thread has without proper tail calls; `ctak` and `fibc`, which need `call/cc`; the
+large `compiler`, `sjscompiler`, `slatex`, `scheme`, `dynamic` and `nucleic`; and `conform`, `triangl`,
+`equal` and `gcbench`, which no batch included. Every translation gives the right answer under Node,
+SpiderMonkey, JavaScriptCore and Chrome, at the default stack size. The plain column measures V8 on
+code written by hand, with V8's own quirks: integral float literals are small integers, Maglev can leave
+a loop in slower code (`sumfp`), and strings share their parts. One machine, as for the stocktake.
+
+---
+
 ## Taking stock, 2026-12-05
 
 The eighth stocktake, a week after the seventh. It was taken after tasks 168 to 178 and Phases 1 to 4 of

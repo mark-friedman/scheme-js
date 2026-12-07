@@ -20396,3 +20396,55 @@ abandons a run for a capture (`interpreter.js`, the evaluator); and the primitiv
 making their pending calls through `pendingCall` (`apply.js`, `control.js`, `exception.js`,
 `ast_nodes.js`: primitives on the value representations, and the evaluator). Each is where a pending
 call or the sentinel is made, which only JavaScript sees.
+
+# Plain JavaScript, translated faithfully (2026-12-06)
+
+The plain-JavaScript column, the founding question's other half -- how far this implementation is from
+the same program written by hand for V8 -- had seven small kernels. It now has a faithful translation of
+44 programs: 39 of the canonical suite and the five modern ones, one file each in
+`benchmarks/r7rs/plain_js/`, over a shared runtime (`scheme.js`: pairs, interned symbols, `equal?`, a
+reader of the suite's input). Results in `docs/r7rs_benchmark_results.md`, *Plain JavaScript,
+translated faithfully, 2026-12-06*.
+
+## The rules
+
+`plain_js/README.md`. The same algorithm on the same data: a list a chain of pairs, `'()` `null`, a
+vector a packed array (`make-vector` filled, never holey), a record a class, a hash table a `Map`, a
+bytevector a `Uint8Array`, promises in SRFI 45's three states as this implementation's `lazy.scm` has
+them, multiple values an object, strings built from characters as the Scheme builds them. Every self
+tail call is a jump, other tail calls stay calls, and where a JavaScript frame would keep alive what
+the Scheme's tail call releases, the translation releases it. Integers past 2^53 are `BigInt`s, the
+rest numbers, converted where they meet. None of Scheme's checks, and no overflow checks. A setup reads
+its input with the reader as `run-benchmark` does and is checked before the clock is read, as
+`run-r7rs-benchmark` checks.
+
+## Reviewed
+
+Each translation was read against its Scheme by a second agent, and the rules were made stricter where
+a translation was cheaper than the algorithm the Scheme states: strings joined rather than built
+(`parsing` 14% cheaper), holey arrays, array destructuring for multiple values (17-20% dearer, so
+objects), a promise per `delay` rather than two, a loop that kept the stream's head alive
+(`lazy-streams`, 4.2x the memory), BigInts where the values stay small (`chudnovsky` about 10%). The
+old kernels were looser still: each procedure a closure made at every call, 1.31x on `fib` alone.
+`cpstak` has none: written to run without proper tail calls it needs more stack than a main thread has.
+
+## Found
+
+- `utf8->string` dropped a leading byte-order mark, which `TextDecoder` drops unless told not to (the
+  plain `bv2string` answered as Chibi does, ours did not). R7RS gives U+FEFF no meaning of its own, so it
+  is kept now, with two tests (`bytevector_tests.scm`).
+- `lazy-streams` does not run in bounded space under ours (183).
+- Against plain JavaScript, built ahead of time, ours is 1.47 (bignums) to 5.83 (floats) times its time
+  by class; the native compilers are 4.4-5.8 times it on floats too, so the float class's distance is
+  boxing, which P6.4 is for.
+
+## Measured
+
+`benchmarks/results/plain-js-2026-12-06.jsonl`, 44 cells at `4326e87`, load 1.7 median; the report and
+`stock-2026-12-05.html` made again from it and the stocktake's records. Each program gives the right
+answer under Node, SpiderMonkey, JavaScriptCore and Chrome. Node 12,412 passed with one test to update
+(the headed browsers' plain programs, now computed from the list), then that module 71 of 71; the
+browser 11,768 passed, 0 failed.
+
+JavaScript under `src/`, +4/-2 (`npm run audit:languages -- 3815a7b`, Scheme 0): the decoder's
+`ignoreBOM` in `bytevector.js`, a primitive on bytevectors, fixed in place.
