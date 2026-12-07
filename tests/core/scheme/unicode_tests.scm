@@ -28,6 +28,25 @@
   (test "a lowercase letter with no case mapping is lowercase" #t (char-lower-case? #\xAA))
   (test "a titlecase letter is neither" '(#f #f) (list (char-upper-case? #\x1C5) (char-lower-case? #\x1C5))))
 
+;; The predicates answer an ASCII character from its code alone, so each is
+;; tested on all 128: the characters it holds of, as a string, are exactly
+;; the ones Unicode's property gives.
+(import (srfi 1))
+
+(test-group "the character predicates on every ASCII character"
+  (define (ascii-satisfying pred)
+    (list->string (filter pred (map integer->char (iota 128)))))
+  (test "White_Space: tab, line feed, line tabulation, form feed, return, space"
+        (string #\tab #\newline #\xB #\xC #\return #\space)
+        (ascii-satisfying char-whitespace?))
+  (test "Alphabetic: the letters" "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
+        (ascii-satisfying char-alphabetic?))
+  (test "a decimal digit: the digits" "0123456789" (ascii-satisfying char-numeric?))
+  (test "Uppercase" "ABCDEFGHIJKLMNOPQRSTUVWXYZ" (ascii-satisfying char-upper-case?))
+  (test "Lowercase" "abcdefghijklmnopqrstuvwxyz" (ascii-satisfying char-lower-case?))
+  (test "and past ASCII, the next-line and no-break spaces are whitespace, the next two are not"
+        '(#t #t #f #f) (map char-whitespace? (list #\x85 #\xA0 #\x80 #\xA1))))
+
 (test-group "digit-value"
   (test "of the decimal digits of several scripts" '(3 4 0 9)
         (map digit-value (list #\3 #\x664 #\xAE6 #\xE59)))

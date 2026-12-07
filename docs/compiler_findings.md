@@ -5349,3 +5349,31 @@ record that every producer of a pending call or of the unwind sentinel sets, and
 that once (*What a call answers with* in `compiler_design.md`): 1.092x of the ceiling's 1.107x as a
 prototype, 1.074x as built, at every call site whatever the callee. No effect analysis and no
 unchecked entry were built.
+
+**R216. The plan's §F1 took `parsing`'s lexer, states written as procedures that call one another in
+tail position, to be what contification would gain on, and its gate named `symbolic-rewriter` as the
+second program to show the gain. Neither had it to gain.**
+
+Built ahead of time at `86a5785`, the 31 of `parsing.scm`'s 42 states that call one another
+(`state0`..`state30`; `state31` is never called, and the other ten only accept a token) were merged by
+hand, unsoundly, into one function whose `for (;;) switch (state)` takes each of their 42 tail calls
+of one another as a jump, the other states' closures no longer made. It ran level: 0.749 s against
+0.750 (`R7RS_COUNT=300`, the median of two rounds of A-B-B-A), and a jump made to throw showed the
+merged code was what ran. The states are made once for each string parsed, a whole file, not for each
+token, so there was no allocation to remove, and their calls of one another already went through a
+call site's direct path. In a profile the states are about 10% of the time; `scanchar` (19%) and
+`consumechar` (17%) are most of it, two small procedures that read and write the parser's assigned
+variables, each held in a one-element array, and make a character object at every `string-ref`; and
+`char-whitespace?`, which the states ask of each character, tested it with a Unicode regular
+expression on a string made from it (7%).
+
+`symbolic-rewriter` has no procedures that call one another in tail position. Its `match`es' failures
+have been jumps since P4.4 (R209), and the procedure a `match` with catamorphisms makes
+(`match_loop_1`, a third of the time) calls itself for each catamorphism, not in tail position, so it
+is not one to merge; `simplify-expr`, which makes it and `recur` at each call, is 4% of the time.
+
+*Consequence:* P6.1 is not built: no dominator analysis and no `contify.scm`. `inline-loop?` stays what
+makes a `letrec`'s loop a jump. The character predicates answer an ASCII character from its code
+(`parsing` 1.075x built ahead). What is left of `parsing`'s distance from plain JavaScript, 4.4x, is in
+its small procedures over shared assigned variables and in the safe primitives, not in the calls
+between its states.

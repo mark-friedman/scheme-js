@@ -272,6 +272,10 @@ export const charPrimitives = {
     // -------------------------------------------------------------------------
     // Character Class Predicates
     // -------------------------------------------------------------------------
+    // Each answers an ASCII character from its code, the properties' ASCII
+    // members being a few ranges: a regular expression's test would first make
+    // the character a string, and a lexer asks of nearly every character it
+    // reads (`char-whitespace?` was 7% of `benchmarks/r7rs/src/parsing.scm`).
 
     /**
      * Returns #t if char is alphabetic.
@@ -280,6 +284,8 @@ export const charPrimitives = {
      */
     'char-alphabetic?': (char) => {
         assertChar('char-alphabetic?', 1, char);
+        const code = char.codePoint;
+        if (code < 128) return (code >= 65 && code <= 90) || (code >= 97 && code <= 122);
         return ALPHABETIC.test(char.toString());
     },
 
@@ -290,6 +296,8 @@ export const charPrimitives = {
      */
     'char-numeric?': (char) => {
         assertChar('char-numeric?', 1, char);
+        const code = char.codePoint;
+        if (code < 128) return code >= 48 && code <= 57;
         return DECIMAL_DIGIT.test(char.toString());
     },
 
@@ -300,6 +308,8 @@ export const charPrimitives = {
      */
     'char-whitespace?': (char) => {
         assertChar('char-whitespace?', 1, char);
+        const code = char.codePoint;
+        if (code < 128) return code === 32 || (code >= 9 && code <= 13);
         return WHITE_SPACE.test(char.toString());
     },
 
@@ -310,6 +320,8 @@ export const charPrimitives = {
      */
     'char-upper-case?': (char) => {
         assertChar('char-upper-case?', 1, char);
+        const code = char.codePoint;
+        if (code < 128) return code >= 65 && code <= 90;
         return UPPERCASE.test(char.toString());
     },
 
@@ -320,6 +332,8 @@ export const charPrimitives = {
      */
     'char-lower-case?': (char) => {
         assertChar('char-lower-case?', 1, char);
+        const code = char.codePoint;
+        if (code < 128) return code >= 97 && code <= 122;
         return LOWERCASE.test(char.toString());
     },
 
