@@ -1400,6 +1400,32 @@ const GROUPS = [
     ]
   },
   {
+    // `map` gathers its results in reverse and reverses them at the end
+    // (src/core/scheme/list.scm), and so does its rewriting as a loop where
+    // its procedure is a lambda written in place (src/compiler/cp0.scm): the
+    // library's through a local holding it, the rewrite's where the lambda is
+    // the operand, each over ten elements and a thousand, and the library's
+    // over two lists. A change to how `map` builds its list is measured here.
+    name: 'map',
+    about: 'map of a lambda, rewritten as a loop, and through a variable, the library\'s, over ten and a thousand elements, and of two lists',
+    imports: '(import (scheme base) (srfi 1))',
+    scale: 0.05,
+    definitions: `
+      (define (one x) 1)
+      (define (map-in-place l) (car (map (lambda (x) (+ x 1)) l)))
+      (define (map-through l) (let ((m map)) (car (m (lambda (x) (+ x 1)) l))))
+      (define (map-two-through l) (let ((m map)) (car (m + l l))))
+      (define key-a '(1 2 3 4 5 6 7 8 9 10))
+      (define key-k (iota 1000))`,
+    workloads: [
+      ['a lambda, ten elements', '(map-in-place key-a)'],
+      ['through a variable, ten elements', '(map-through key-a)'],
+      ['a lambda, a thousand elements', '(map-in-place key-k)'],
+      ['through a variable, a thousand elements', '(map-through key-k)'],
+      ['two lists through a variable, ten elements', '(map-two-through key-a)']
+    ]
+  },
+  {
     // A call of a small procedure the program defines, assigned nowhere, is
     // written as the procedure's body (src/compiler/cp0.scm): simplex's
     // `matrix-ref` (benchmarks/r7rs/src/simplex.scm) and an accessor in a

@@ -20960,3 +20960,96 @@ never entered costs its test, and a little more where V8 has seen the copy's pat
   43 skipped.
 
 JavaScript added, `npm run audit:languages -- ca5826a`: none (Scheme +724/-43).
+
+# 185: `map` filling its list's tails, built, measured and not kept (2026-12-07)
+
+## What was asked
+
+`map` builds its list reversed and reverses it at the end, so that a continuation taken in its
+procedure and returning to the loop again builds its second list from the values computed the first
+time, whatever the program has done since to the list the first return gave (task 176's test of
+`set-car!` on it). R7RS asks only that a second return change no list an earlier one gave. P6.3 had
+measured `map` filling its list's tails at 1.4-2.1x an element, and `deriv` 1.17x with its own `map`
+so written, and left to the user whether the guarantee might be weakened. Of the Schemes looked at,
+Gambit, Guile, Chibi, Hoot and Racket's `r7rs` give the stronger promise, Chez and Petite the weaker,
+their second return sharing the first's later pairs, and Kawa cannot return to a continuation twice.
+The user chose R7RS's, to be built and measured.
+
+## What was built
+
+- **The library's `map`** (`src/core/scheme/list.scm`) added each result's pair after the one
+  before. While the list was built, the last pair's tail was a symbol of `map`'s own, and a pair was
+  added only while the tail was still that, the pair then the last of a list no one else held.
+  Otherwise a continuation had returned to the loop, after `map` returned or before, and the loop went
+  on from a copy of the pairs built before the element it returned to, as they stood then, bounded so
+  that a list made circular or shortened since was copied in bounded time.
+- **cp0's rewriting of `map`** (`src/compiler/cp0.scm`) did the same, starting from a pair made
+  before the list's first so that the lambda was applied in one place, and called the library's own
+  copying procedure, which it does not export, as that library's binding, found in its environment
+  where the compiler runs (`library-environment`, a host procedure of four lines in `host.js`).
+- **Tests**: task 176's test changed to R7RS's guarantee, over one, two and three lists; lists
+  shortened or made circular before a second return; two continuations of the first pass; a
+  procedure leaving `map` at each element, each resumed once; a fused `map` and the library's
+  returned to again, in both tiers; the rewrite's own procedure named as `scheme.core`'s binding.
+
+## Found while building
+
+- The first rewritten loop added each pair as the last without writing it after the one before, and
+  every fused `map` answered `map`'s own symbol: found by the first program the tier compiled, as the
+  tables were regenerated.
+
+## Measured
+
+Against `d03856d`, checked out beside the change and run in alternation with it.
+
+Built ahead of time, medians of A-B-B-A runs (`dynamic` and `compiler` ten runs each, the rest four):
+
+| program | reversing | filling tails | ratio |
+|---|---|---|---|
+| `deriv` | 0.972 s | 0.935 s | 1.039x |
+| `peval` | 0.502 s | 0.492 s | 1.018x |
+| `sjscompiler` | 0.365 s | 0.361 s | 1.012x |
+| `matrix` | 0.803 s | 0.794 s | 1.011x |
+| `mazefun` | 0.730 s | 0.730 s | 1.000x |
+| `dynamic` | 0.667 s | 0.667 s | 0.999x |
+| `earley` | 0.598 s | 0.599 s | 0.999x |
+| `nucleic` | 0.410 s | 0.410 s | 0.999x |
+| `compiler` | 0.256 s | 0.258 s | 0.994x |
+| `conform` | 0.793 s | 0.798 s | 0.994x |
+
+`run_codegen.js --only map` (new), compiled, ns a call, medians of four runs each:
+
+| workload | reversing | filling tails | ratio |
+|---|---|---|---|
+| a lambda, rewritten by cp0, ten elements | 49.3 | 44.1 | 1.12x |
+| a lambda, rewritten by cp0, a thousand elements | 5,150 | 4,449 | 1.16x |
+| the library's, through a variable, ten elements | 143.8 | 133.6 | 1.08x |
+| the library's, through a variable, a thousand elements | 12,962 | 12,291 | 1.05x |
+| the library's, two lists through a variable, ten elements | 228.5 | 222.6 | 1.03x |
+
+The library's `map` of a top-level procedure, built ahead: 6.65 -> 5.75 ns an element over ten
+elements, 5.4 -> 4.7 over a thousand.
+
+Nothing compiled (`sjs-pure`, the libraries interpreted too), ms an iteration, two runs each:
+`deriv` 0.0534 -> 0.0703 (1.32x slower), `peval` 752 -> 774 (2.9%), `matrix` 292 -> 301 (3.1%),
+`dynamic` 1,868 -> 1,890 (1.2%). Interpreted, the filling loop did about twice the reversing loop's
+work an element, its test and a second binding; a loop with one binding was 10% cheaper interpreted
+and slower compiled (5.25 against 4.8 ns an element), so was not taken.
+
+Size: the libraries' table 4.9 KB larger gzipped (+0.6%); `sjscompiler` built ahead 3.3% larger.
+
+## What was decided
+
+Built ahead, the gain was a fraction of P6.3's projection, which had filled tails with no test, in a
+program's own `map` (R223); with nothing compiled `deriv` gave back most of what task 176 had won it.
+The user chose to go back: `map` keeps building its list reversed, and task 176's guarantee with it.
+`src/` and the tests are `d03856d`'s again, and the tables regenerated from them are identical to
+its.
+
+## Kept
+
+- `benchmarks/run_codegen.js`: the `map` group, `map` of a lambda written in place and the library's
+  through a variable, over ten elements and a thousand, and of two lists, so that a later change to
+  how `map` builds its list is measured where it is called.
+
+JavaScript added: none (`host.js`'s four lines went with the rest).

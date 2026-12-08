@@ -5512,3 +5512,27 @@ Found by a test counting the callee's entry's calls through a wrapper
 
 *Consequence:* `runCompiled` copies the keyed entry onto the closure, and `runInterpreted` clears it,
 so that a closure run interpreted again is not entered on raw doubles through a stale entry.
+
+**R223. R220 measured `map` filling its list's tails at 1.4-2.1x faster an element than reversing,
+and `deriv` 1.17x with its own `map` so written, and offered those as what `map` would gain resting
+on R7RS's guarantee rather than task 176's (task 185). Built under that guarantee, the library's
+`map` gained 1.05-1.15x and `deriv` 1.04x, and with nothing compiled `deriv` ran 1.32x slower.**
+
+R220's `map` added each pair after the last with nothing to check, which is sound only where no
+continuation returns to the loop, and it was the program's own. R7RS's guarantee -- a second return
+changes no list an earlier one gave -- needs a test at each element that the last pair is still one
+only the loop holds, here that its tail is still `map`'s own symbol, and a copy of the list built so
+far where it is not. With that test, built ahead of time beside `d03856d`: the library's `map` of a
+top-level procedure 6.65 -> 5.75 ns an element over ten elements and 5.4 -> 4.7 over a thousand;
+through a variable, in `run_codegen.js`'s `map` group, where calling the closure is most of each
+element, 1.08x over ten and 1.05x over a thousand; cp0's rewriting of `map` of a lambda 1.12x and
+1.16x. Whole programs, medians of A-B-B-A runs: `deriv` 1.039x (`0.972 -> 0.935 s`), `peval` 1.018x,
+`sjscompiler` 1.012x, `matrix` 1.011x, and `compiler`, `conform`, `dynamic`, `earley`, `mazefun` and
+`nucleic` within 0.6%. With nothing compiled, `map`'s own loop is interpreted, and its test and the
+binding it needs make each element about twice the reversing loop's work: `deriv` `0.0534 -> 0.0703`
+ms an iteration, `peval` and `matrix` 3% slower, `dynamic` 1%. A loop with one binding was 10% cheaper
+interpreted and slower compiled, 5.25 against 4.8 ns an element.
+
+*Consequence:* `map` keeps building its list reversed, and task 176's guarantee with it. A
+projection for a library procedure is measured on the library's procedure, with whatever its
+guarantee needs, and with nothing compiled as well as built ahead.
