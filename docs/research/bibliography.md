@@ -29,9 +29,9 @@ as related work, never as an influence.
 | `rejected` | 9 |
 | `consulted` | 40 |
 | `compared` | 8 |
-| `recalled` | 9 |
-| `related-new` | 46 |
-| **total** | **131** |
+| `recalled` | 11 |
+| `related-new` | 56 |
+| **total** | **143** |
 
 ## Corrections to how the project cites its sources
 
@@ -277,6 +277,8 @@ by its own documentation, if at all.
 | `ecraven-r7rs-benchmarks` | ecraven. *r7rs-benchmarks: Benchmarks for various Scheme implementations*. GitHub repository. | `adopted` | `benchmarks/r7rs/`, pinned at `85f6acdc`; R20, R22, R25 | [link](https://github.com/ecraven/r7rs-benchmarks) |
 | `larceny` | William D. Clinger and others. *The Larceny Project*. Software. | `consulted` | the suite's lineage | [link](https://larcenists.github.io/) |
 | `clinger1994lambda` | William D. Clinger and Lars Thomas Hansen. *Lambda, the Ultimate Label, or a Simple Optimizing Compiler for Scheme*. Proceedings of the 1994 ACM Conference on LISP and Functional Programming (LFP '94). 1994. | `related-new` | Larceny's implementation paper | [doi:10.1145/182409.156786](https://doi.org/10.1145/182409.156786) |
+| `fleming1986lie` | Philip J. Fleming and John J. Wallace. *How Not to Lie with Statistics: The Correct Way to Summarize Benchmark Results*. Communications of the ACM 29(3):218–221. 1986. | `recalled` | why the stocktakes summarize per-program ratios by their geometric mean, 2026-12-08 | [doi:10.1145/5666.5673](https://doi.org/10.1145/5666.5673) |
+| `smith1988single` | James E. Smith. *Characterizing Computer Performance with a Single Number*. Communications of the ACM 31(10):1202–1206. 1988. | `recalled` | the case for total time over a geometric mean, 2026-12-08 | [doi:10.1145/63039.63043](https://doi.org/10.1145/63039.63043) |
 
 ### Implementations measured or compared against
 

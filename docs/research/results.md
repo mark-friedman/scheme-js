@@ -18,7 +18,12 @@ nothing was committed between then and 2026-11-06, when this was written. The fo
 - **New over old** (task 43's table only): the later time over the earlier; below 1 is a gain.
 
 Every class figure is a **geometric mean over the programs both columns ran**, with that count in
-parentheses where the source gives it. The project never blends classes into one number
+parentheses where the source gives it. Of the usual means, only the geometric one ranks two
+implementations the same whichever one the times are divided by (Fleming and Wallace 1986,
+`fleming1986lie`). What it gives up is tracking total running time, which Smith (1988,
+`smith1988single`) argued a single figure should; here a total would mean little, since each program's
+size is the suite's choice rather than a workload's, so the longest-running programs would decide it.
+The project never blends classes into one number
 ([r7rs_benchmark_results.md:17](../r7rs_benchmark_results.md#L17)); there is no overall figure anywhere
 in its records.
 
