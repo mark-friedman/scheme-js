@@ -21,6 +21,15 @@ import { R7RS_BENCHMARKS } from '../r7rs/manifest.js';
 const SUITES = new Map(R7RS_BENCHMARKS.map((b) => [b.name, b.suite ?? 'canonical']));
 
 /**
+ * The programs of the manifest that do their work once whatever the repetition
+ * count. A cell of one timed at a count above one had its time divided by a
+ * count the program never used, as `equal`'s cells were in the first stocktake
+ * before the harness ran it at a count of one.
+ * @type {Set<string>}
+ */
+const IGNORES_COUNT = new Set(R7RS_BENCHMARKS.filter((b) => b.ignoresCount).map((b) => b.name));
+
+/**
  * The line `run_r7rs.js` prints before its machine-readable results. Anything
  * before it is the human-readable report.
  * @type {string}
@@ -158,7 +167,8 @@ export function spread(values) {
  * once it measures something, is back in them. A cell whose first runs were
  * timed and a later one failed keeps its samples and its error in the record,
  * and is failed in the table, its time null: a program that cannot finish its
- * runs on a column has no time there.
+ * runs on a column has no time there. So has a cell of a program that ignores
+ * its repetition count, timed at a count above one.
  * @param {Array<Object>} records - The records; those not of a cell are skipped.
  * @returns {Array<{name: string, workload: string, suite: string, inMeans: boolean,
  *   cells: Object<string, Object>}>}
@@ -173,7 +183,9 @@ export function rowsFromRecords(records) {
       });
     }
     rows.get(record.program).cells[record.column] =
-      record.error && record.seconds != null ? { ...record, seconds: null } : record;
+      IGNORES_COUNT.has(record.program) && record.count > 1 && record.seconds != null
+        ? { ...record, seconds: null, error: `timed at a repetition count of ${record.count}, which the program ignores` }
+        : record.error && record.seconds != null ? { ...record, seconds: null } : record;
   }
   for (const row of rows.values()) row.inMeans = !Object.values(row.cells).some((cell) => cell.inMeans === false);
   return [...rows.values()];
@@ -251,4 +263,101 @@ export function intervalsByClass(rows, ours, theirs, replicates = 1000) {
       low: values[Math.floor(0.025 * (values.length - 1))], high: values[Math.ceil(0.975 * (values.length - 1))]
     };
   });
+}
+
+// =============================================================================
+// Ours over time
+// =============================================================================
+
+/**
+ * The column every stocktake's figures for ours are set against when they are
+ * followed from one stocktake to the next: Chez, compiled. It has been the same
+ * version, 10.4.1, in every stocktake, and has timed every program in each, so
+ * a line of ours over it moves only when ours does. The fastest Scheme on each
+ * program would say more about where ours stands, but it moves too: Gambit's
+ * upgrade from 4.9.5 to 4.9.8 between the stocktakes of 2026-11-07 and
+ * 2026-11-24 made `main`'s interpreter, unchanged, look up to a tenth slower
+ * against it.
+ * @type {string}
+ */
+export const HISTORY_BASE = 'chez';
+
+/**
+ * The stocktakes an index names, each read as its own comparison. The index is
+ * `{stocktakes: [{date, records: [file, ...]}, ...]}`, oldest first; a
+ * stocktake's files are read as one, so that a program measured on its own
+ * afterwards joins the stocktake it was measured for.
+ * @param {{stocktakes: Array<{date: string, records: string[]}>}} index - The index.
+ * @param {function(string): Array<Object>} read - The records of a file the index names.
+ * @returns {Array<{date: string, commit: (string|null), versions: Object<string, string>,
+ *   rows: Array<Object>}>} Each stocktake's date, its first session's commit and
+ *   versions, and its rows as `rowsFromRecords` gives them.
+ */
+export function stocktakesFromIndex(index, read) {
+  return index.stocktakes.map(({ date, records }) => {
+    const all = records.flatMap((file) => read(file));
+    const session = all.find((r) => r.type === 'session') ?? {};
+    return { date, commit: session.commit ?? null, versions: session.versions ?? {}, rows: rowsFromRecords(all) };
+  });
+}
+
+/**
+ * Per workload class, how each column of ours has moved against a base column
+ * from one stocktake to the next: a line for each suite's programs, the
+ * modern ones' and both together when the stocktakes have both suites (all of
+ * them, as `'both'`, when they have one), each class apart, each column apart.
+ *
+ * Each point is a geometric mean of ours over the base, but the programs behind
+ * it may differ from its neighbours': a program joins the suite, stops failing,
+ * or was mis-measured once. Averaged over whatever each stocktake had, a line
+ * would step when the programs change rather than when ours does. So each step
+ * between two stocktakes is measured over the programs both have, and the line
+ * is placed so that it ends at the latest stocktake's own geometric mean, over
+ * every program measured there. Where the programs do not change, a point is
+ * the plain geometric mean of its own programs; where two neighbours share no
+ * program, the earlier is its own mean too, the line starting again.
+ * @param {Array<{date: string, commit: (string|null), rows: Array<Object>}>} stocktakes -
+ *   Oldest first, as `stocktakesFromIndex` gives them.
+ * @param {string[]} ours - The columns of ours, in the order to report them.
+ * @param {string} base - The column they are divided by.
+ * @returns {Array<{date: string, commit: (string|null), suite: string, class: string,
+ *   column: string, ratio: number, programs: number}>} By suite, class (in the
+ *   order the programs first appear) and column, oldest first; `programs` is how
+ *   many were measured at that point.
+ */
+export function historyByClass(stocktakes, ours, base) {
+  const all = stocktakes.flatMap((s) => s.rows);
+  const views = new Set(all.map((r) => r.suite)).size > 1 ? ['canonical', 'modern', 'both'] : ['both'];
+  const inView = (row, view) => view === 'both' || row.suite === view;
+  // Each stocktake's ratios for one view, class and column, by program.
+  const ratiosAt = (stocktake, view, cls, column) => new Map(stocktake.rows
+    .filter((row) => inView(row, view) && row.workload === cls && row.inMeans !== false)
+    .map((row) => [row.name, row.cells[column]?.seconds, row.cells[base]?.seconds])
+    .filter(([, mine, theirs]) => mine > 0 && theirs > 0)
+    .map(([name, mine, theirs]) => [name, mine / theirs]));
+  const history = [];
+  for (const view of views) {
+    const classes = [...new Set(all.filter((row) => inView(row, view)).map((row) => row.workload))];
+    for (const cls of classes) {
+      for (const column of ours) {
+        const points = stocktakes.map((s) => ({ s, ratios: ratiosAt(s, view, cls, column) }))
+          .filter((p) => p.ratios.size > 0);
+        // From the latest back: each earlier point is the later one moved by how
+        // the programs both have moved.
+        for (let i = points.length - 1; i >= 0; i--) {
+          const p = points[i];
+          const later = points[i + 1];
+          const shared = later ? [...p.ratios.keys()].filter((name) => later.ratios.has(name)) : [];
+          p.ratio = shared.length > 0
+            ? later.ratio * geometricMean(shared.map((name) => p.ratios.get(name) / later.ratios.get(name)))
+            : geometricMean([...p.ratios.values()]);
+        }
+        for (const p of points) {
+          history.push({ date: p.s.date, commit: p.s.commit, suite: view, class: cls, column,
+            ratio: p.ratio, programs: p.ratios.size });
+        }
+      }
+    }
+  }
+  return history;
 }

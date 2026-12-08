@@ -1,0 +1,14 @@
+{
+  "about": "Every stocktake of the R7RS comparison, oldest first: its date, as its files are named, and the records files that make it up, read as one, relative to this file. A program measured on its own afterwards for a stocktake is listed with it, as sjscompiler-2026-10-14.jsonl is with the first. The r7rs-stocktake skill adds each new stocktake here; compare_r7rs.js and the skill's export_datasets.mjs read it with --history to follow Scheme-JS from one stocktake to the next.",
+  "stocktakes": [
+    { "date": "2026-10-12", "records": ["stock-2026-10-12.jsonl", "sjscompiler-2026-10-14.jsonl"] },
+    { "date": "2026-10-16", "records": ["stock-2026-10-16.jsonl"] },
+    { "date": "2026-10-17", "records": ["stock-2026-10-17.jsonl"] },
+    { "date": "2026-11-07", "records": ["stock-2026-11-07.jsonl"] },
+    { "date": "2026-11-24", "records": ["stock-2026-11-24.jsonl"] },
+    { "date": "2026-11-27", "records": ["stock-2026-11-27.jsonl"] },
+    { "date": "2026-11-29", "records": ["stock-2026-11-29.jsonl"] },
+    { "date": "2026-12-05", "records": ["stock-2026-12-05.jsonl"] },
+    { "date": "2026-12-07", "records": ["stock-2026-12-07.jsonl"] }
+  ]
+}

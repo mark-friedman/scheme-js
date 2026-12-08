@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /**
  * Checks a stocktake page as a reader opens it, in headless Chrome: reports every console error,
- * how many bars and lines the two main charts drew, and the takeaway as it reads, and saves
+ * how many bars and lines the two main charts drew, how many lines the two charts of Scheme-JS
+ * over time drew where the page has its history, and the takeaway as it reads, and saves
  * full-page screenshots in light and dark to look at. Run it from the repository's root, whose
  * node_modules has puppeteer.
  *
@@ -42,10 +43,13 @@ for (const scheme of ['light', 'dark']) {
 }
 const bars = await page.$$eval('#standing-chart rect', (r) => r.length);
 const lines = await page.$$eval('#progression-chart path', (r) => r.length);
+const withHistory = await page.$eval('#history', (el) => !el.hidden);
+const historyLines = await page.$$eval('#history .sx-history-line', (r) => r.length);
 const takeaway = await page.$eval('#takeaway', (el) => el.textContent.replace(/\s+/g, ' ').trim());
 await browser.close();
 clearTimeout(watchdog);
-console.log(`bars drawn: ${bars}; class lines drawn: ${lines}; console errors: ${errors}`);
+console.log(`bars drawn: ${bars}; class lines drawn: ${lines}; `
+  + `${withHistory ? `lines over time drawn: ${historyLines}` : 'no history'}; console errors: ${errors}`);
 console.log(`takeaway: ${takeaway}`);
 console.log(`screenshots: ${prefix}-light.png, ${prefix}-dark.png`);
-process.exitCode = errors > 0 || bars === 0 || lines === 0 ? 1 : 0;
+process.exitCode = errors > 0 || bars === 0 || lines === 0 || (withHistory && historyLines === 0) ? 1 : 0;

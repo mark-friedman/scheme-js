@@ -61,7 +61,8 @@
       { columns: rows.columns });
     const datasets = {
       times: blanks(d3.csvParse(RAW.times)), outcomes: blanks(d3.csvParse(RAW.outcomes)),
-      columns: blanks(d3.csvParse(RAW.columns)), setup: RAW.setup
+      columns: blanks(d3.csvParse(RAW.columns)), setup: RAW.setup,
+      ...(RAW.history ? { history: blanks(d3.csvParse(RAW.history)) } : {})
     };
     const calcs = {};
     const memo = {};

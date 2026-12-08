@@ -20,7 +20,9 @@ import {
   rowsBySuite,
   rowsFromRecords,
   summarizeColumns,
-  intervalsByClass
+  intervalsByClass,
+  historyByClass,
+  stocktakesFromIndex
 } from '../../benchmarks/lib/r7rs_compare.js';
 import { assert } from '../harness/helpers.js';
 
@@ -205,5 +207,115 @@ export function runR7rsCompareTests(logger) {
     assert(logger, 'a cell of one sample counts as its one value',
       [intervalsByClass(single, ['ours'], ['theirs'])[0].low, intervalsByClass(single, ['ours'], ['theirs'])[0].high],
       [4, 4]);
+  }
+
+  // === Ours against a base column, stocktake by stocktake ===
+
+  {
+    // A program that does its work once whatever the repetition count, timed at a
+    // count above one, had its time divided by a count it never used.
+    const rows = rowsFromRecords([
+      { type: 'cell', program: 'equal', workload: 'list', column: 'chez', seconds: 0.0153, count: 28 },
+      { type: 'cell', program: 'equal', workload: 'list', column: 'sjs-ahead', seconds: 10.4, count: 1 },
+      { type: 'cell', program: 'fib', workload: 'call', column: 'chez', seconds: 0.002, count: 28 }
+    ]);
+    assert(logger, 'a cell of a program that ignores its count, timed at a count above one, has no time',
+      rows[0].cells.chez.seconds, null);
+    assert(logger, 'and says why', /count/.test(rows[0].cells.chez.error), true);
+    assert(logger, 'the same program timed at a count of one keeps its time', rows[0].cells['sjs-ahead'].seconds, 10.4);
+    assert(logger, 'and a program that uses its count keeps its time at any count', rows[1].cells.chez.seconds, 0.002);
+  }
+  {
+    // Each stocktake: a date, and cells as [program, workload, column, seconds].
+    const stock = (date, cells) => ({
+      date, commit: `c${date}`,
+      rows: rowsFromRecords(cells.map(([program, workload, column, seconds, extra]) =>
+        ({ type: 'cell', program, workload, column, seconds, ...extra })))
+    });
+    const ours = (program, seconds, workload = 'call') => [program, workload, 'sjs-ahead', seconds];
+    const chez = (program, seconds = 1, workload = 'call') => [program, workload, 'chez', seconds];
+    const line = (history, suite = 'both', column = 'sjs-ahead', cls = 'call') => history
+      .filter((h) => h.suite === suite && h.column === column && h.class === cls)
+      .map((h) => `${h.date}:${h.ratio.toFixed(6)}(${h.programs})`).join(' ');
+
+    const same = historyByClass([
+      stock('d1', [ours('fib', 4), chez('fib'), ours('tak', 9), chez('tak')]),
+      stock('d2', [ours('fib', 2), chez('fib'), ours('tak', 8), chez('tak')])
+    ], ['sjs-ahead'], 'chez');
+    assert(logger, 'historyByClass: with the same programs throughout, each point is their geometric mean of ours over the base',
+      line(same), 'd1:6.000000(2) d2:4.000000(2)');
+    assert(logger, 'and each point names its stocktake\'s commit and suite',
+      [same[0].commit, same[0].suite, same[0].class, same[0].column].join(','), 'cd1,both,call,sjs-ahead');
+
+    const missingFirst = historyByClass([
+      stock('d1', [ours('fib', 4), chez('fib')]),
+      stock('d2', [ours('fib', 2), chez('fib'), ours('tak', 8), chez('tak')])
+    ], ['sjs-ahead'], 'chez');
+    assert(logger, 'a program missing from an early stocktake moves no line: the step is the shared programs\' (fib halved)',
+      line(missingFirst), 'd1:8.000000(1) d2:4.000000(2)');
+
+    const joinsLast = historyByClass([
+      stock('d1', [ours('fib', 4), chez('fib')]),
+      stock('d2', [ours('fib', 4), chez('fib'), ours('tak', 16), chez('tak')])
+    ], ['sjs-ahead'], 'chez');
+    assert(logger, 'nor does one joining later: the line ends at the latest stocktake\'s own geometric mean',
+      line(joinsLast), 'd1:8.000000(1) d2:8.000000(2)');
+
+    const leftOut = historyByClass([
+      stock('d1', [ours('fib', 4), chez('fib'), ours('tak', 9), chez('tak'),
+        ['cpstak', 'call', 'sjs-ahead', 5, { inMeans: false }], chez('cpstak')]),
+      stock('d2', [ours('fib', 4), chez('fib'), ['tak', 'call', 'sjs-ahead', null, { error: 'over the budget' }], chez('tak')])
+    ], ['sjs-ahead'], 'chez');
+    assert(logger, 'a program kept out of the means, or a cell with no time, is no point of the line',
+      line(leftOut), 'd1:4.000000(2) d2:4.000000(1)');
+
+    const apart = historyByClass([
+      stock('d1', [ours('fib', 4), chez('fib')]),
+      stock('d2', [ours('tak', 9), chez('tak')])
+    ], ['sjs-ahead'], 'chez');
+    assert(logger, 'with no program shared by two stocktakes, each is its own geometric mean',
+      line(apart), 'd1:4.000000(1) d2:9.000000(1)');
+
+    const suites = historyByClass([
+      stock('d1', [ours('fib', 4), chez('fib')]),
+      stock('d2', [ours('fib', 2), chez('fib'), ours('modular-adt', 8), chez('modular-adt')])
+    ], ['sjs-ahead'], 'chez');
+    assert(logger, 'with both suites, the canonical programs, the modern ones and both, in that order',
+      [...new Set(suites.map((h) => h.suite))].join(','), 'canonical,modern,both');
+    assert(logger, 'the canonical line over the canonical programs', line(suites, 'canonical'),
+      'd1:4.000000(1) d2:2.000000(1)');
+    assert(logger, 'the modern line only where there are modern programs', line(suites, 'modern'), 'd2:8.000000(1)');
+    assert(logger, 'and the line over both runs through the modern programs\' joining without a step',
+      line(suites), 'd1:8.000000(1) d2:4.000000(2)');
+
+    const columns = historyByClass([
+      stock('d1', [ours('fib', 4), chez('fib'), ['fib', 'call', 'sjs-tier', 6], ['fib', 'call', 'racket', 2],
+        ours('nqueens', 3, 'fixnum'), chez('nqueens', 1, 'fixnum')])
+    ], ['sjs-tier', 'sjs-ahead'], 'chez');
+    assert(logger, 'a line for each column asked for, in that order, class by class in the order the programs come',
+      columns.map((h) => `${h.class}/${h.column}`).join(','), 'call/sjs-tier,call/sjs-ahead,fixnum/sjs-ahead');
+  }
+  {
+    // An index of stocktakes, each one or more records files read as one.
+    const files = {
+      'a.jsonl': [{ type: 'session', commit: 'aaa', versions: { chez: '10.4.1' } },
+        { type: 'cell', program: 'fib', workload: 'call', column: 'chez', seconds: 1 }],
+      'b.jsonl': [{ type: 'session', commit: 'bbb', versions: { chez: '10.4.1' } },
+        { type: 'cell', program: 'sjscompiler', workload: 'list', column: 'chez', seconds: 2 }],
+      'c.jsonl': [{ type: 'session', commit: 'ccc', versions: { chez: '10.5.0' } },
+        { type: 'cell', program: 'fib', workload: 'call', column: 'chez', seconds: 1.5 }]
+    };
+    const read = [];
+    const stocktakes = stocktakesFromIndex({ stocktakes: [
+      { date: '2026-10-12', records: ['a.jsonl', 'b.jsonl'] },
+      { date: '2026-10-16', records: ['c.jsonl'] }
+    ] }, (name) => { read.push(name); return files[name]; });
+    assert(logger, 'stocktakesFromIndex reads each stocktake\'s files, in order', read.join(','), 'a.jsonl,b.jsonl,c.jsonl');
+    assert(logger, 'a stocktake\'s files are read as one: a program measured afterwards joins it',
+      stocktakes[0].rows.map((r) => r.name).join(','), 'fib,sjscompiler');
+    assert(logger, 'each stocktake has the date the index gives and its first session\'s commit',
+      stocktakes.map((s) => `${s.date}@${s.commit}`).join(','), '2026-10-12@aaa,2026-10-16@ccc');
+    assert(logger, 'and its first session\'s versions, to say when the base changed',
+      stocktakes.map((s) => s.versions.chez).join(','), '10.4.1,10.5.0');
   }
 }

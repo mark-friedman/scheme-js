@@ -9,6 +9,7 @@
   .sx-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 30rem), 1fr)); gap: var(--cds-gap-md); }
   .sx-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); display: flex; flex-direction: column; gap: var(--cds-gap-sm); min-width: 0; position: relative; }
   .sx-card h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0; text-wrap: balance; }
+  .sx-card h3 { font-size: var(--cds-font-size-caption); font-weight: var(--cds-font-weight-medium); margin: 0; color: var(--color-fg); }
   .sx-note { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: 0; line-height: 1.45; max-width: 80ch; }
   .sx-chips { display: flex; flex-wrap: wrap; gap: var(--cds-gap-xs); }
   .sx-suite-chips { margin-bottom: var(--cds-gap-xs); }
@@ -75,6 +76,17 @@
     <div class="sx-chips" id="class-chips" role="group" aria-label="Workload class" data-source="times"></div>
     <div class="sx-chart dash-skeleton" id="standing-chart" data-source="standing columns" style="min-height: 460px"></div>
     <div class="sx-legend" id="standing-legend" data-source="columns"></div>
+  </section>
+
+  <section class="sx-card" id="history" hidden>
+    <h2>Scheme-JS over time</h2>
+    <p class="sx-note">Each configuration of ours at every stocktake, as a multiple of Chez's time (Chez compiled, the same version in each), for one workload class at a time: lower is faster. Each point is a geometric mean over the class's programs, how many on hover. Each step from one stocktake to the next is measured over the programs both had, so a program joining, or measured wrongly once, moves no line, and each line ends at the latest stocktake's own figure. The interpreters and the compiled configurations each have their own scale. <code>main</code>'s interpreter, which never changes, is dashed; a dotted line is Chez's own time, where a scale reaches it.</p>
+    <div class="sx-chips sx-suite-chips" role="group" aria-label="Programs" data-source="times" hidden></div>
+    <div class="sx-chips" id="history-class-chips" role="group" aria-label="Workload class" data-source="history"></div>
+    <div class="sx-grid">
+      <div><h3>Interpreting</h3><div class="sx-chart dash-skeleton" id="history-interp" data-source="history" style="min-height: 260px"></div></div>
+      <div><h3>Compiling</h3><div class="sx-chart dash-skeleton" id="history-compiled" data-source="history" style="min-height: 260px"></div></div>
+    </div>
   </section>
 
   <div class="sx-grid">
@@ -460,6 +472,135 @@
       const { cls, classes } = standing.status === 'ok' ? sxView(standing.data) : { classes: [] };
       chips.replaceChildren(...classes.map((c) => sxChip(c, c === cls, () => dash.setParams({ cls: c }))));
       run();
+    });
+  })();
+</script>
+
+<script>
+  // Scheme-JS over time: each configuration of ours against Chez, stocktake by stocktake, the
+  // interpreters and the compiled configurations apart, each on a log scale fitted to its lines.
+  (() => {
+    const card = document.getElementById('history');
+    const chips = document.getElementById('history-class-chips');
+    const names = { 'sjs-main': 'main', 'sjs-pure': 'nothing compiled', 'sjs-interp': 'interpreted', 'sjs-tier': 'tier', 'sjs-upfront': 'up front', 'sjs-ahead': 'ahead of time' };
+    const styles = {
+      'sjs-main': ['var(--cds-chart-reference)', '5 4'], 'sjs-pure': [dash.colors[4]], 'sjs-interp': [dash.colors[6]],
+      'sjs-tier': [dash.colors[2]], 'sjs-upfront': [dash.colors[1]], 'sjs-ahead': [dash.colors[0]]
+    };
+    const day = d3.utcParse('%Y-%m-%d');
+    const tip = document.createElement('div');
+    tip.className = 'sx-tip';
+    tip.hidden = true;
+    card.appendChild(tip);
+
+    const chart = (el, columns) => (width) => {
+      const h = dash.data('history');
+      el.replaceChildren();
+      if (h.status !== 'ok' || h.data.length === 0) return;
+      el.classList.remove('dash-skeleton');
+      const { suite, cls } = sxView(h.data);
+      const rows = h.data.filter((r) => r.suite === suite && r.class === cls && columns.includes(r.column))
+        .map((r) => ({ ...r, ratio: Number(r.ratio), programs: Number(r.programs), at: day(r.date) }));
+      if (rows.length === 0) {
+        el.append(sxLine('sx-note', 'No program of this class ran under these configurations.'));
+        return;
+      }
+      const series = columns.map((column) => ({ column, points: rows.filter((r) => r.column === column).sort((a, b) => a.at - b.at) }))
+        .filter((sr) => sr.points.length > 0);
+      // Every chart of a view spans the same stocktakes, so that the two side by side line up.
+      const dates = [...new Set(h.data.filter((r) => r.suite === suite).map((r) => r.date))].sort().map(day);
+      const svg = d3.create('svg').attr('width', '100%');
+      el.appendChild(svg.node());
+      const endText = (sr) => `${names[sr.column]} ${sxFormat(sr.points[sr.points.length - 1].ratio)}×`;
+      const endW = d3.max(sxMeasure(svg, series.map(endText)));
+      // A log scale fitted to the lines, a little padded, and never narrower than a factor of 1.6,
+      // so that a line that barely moves is drawn as barely moving.
+      let [lo, hi] = d3.extent(rows, (r) => r.ratio);
+      const pad = Math.max(1.08, (hi / lo) ** 0.08);
+      [lo, hi] = [lo / pad, hi * pad];
+      if (hi / lo < 1.6) { const g = Math.sqrt(1.6 / (hi / lo)); [lo, hi] = [lo / g, hi * g]; }
+      const height = 250;
+      const bottom = 22;
+      const y = d3.scaleLog([lo, hi], [height - bottom - 6, 10]);
+      // Ticks at 1, 2 and 5 times a power of ten; with 3 too where those are fewer than three; at
+      // every tick the scale gives where even those are, as on a narrow scale. Of them, only those
+      // clear of the one below.
+      const yText = (t) => `${d3.format('~g')(t)}×`;
+      const leading = (t) => {
+        const m = t / 10 ** Math.floor(Math.log10(t) + 1e-9);
+        return Math.abs(m - Math.round(m)) < 1e-6 ? Math.round(m) : null;
+      };
+      const clear = (ts) => ts.reduce((kept, t) => (kept.length === 0 || y(kept[kept.length - 1]) - y(t) >= 16 ? [...kept, t] : kept), []);
+      const yTicks = [[1, 2, 5], [1, 2, 3, 5]].map((ms) => clear(y.ticks().filter((t) => ms.includes(leading(t)))))
+        .find((ts) => ts.length >= 3) ?? clear(y.ticks());
+      const left = (d3.max(sxMeasure(svg, yTicks.map(yText))) ?? 20) + 10;
+      svg.attr('viewBox', `0 0 ${width} ${height}`).attr('height', height).style('height', `${height}px`);
+      const [first, last] = d3.extent(dates);
+      const span = first.getTime() === last.getTime() ? [d3.utcDay.offset(first, -3), d3.utcDay.offset(last, 3)] : [first, last];
+      const x = d3.scaleUtc(span, [left + 8, width - endW - 16]);
+      // The stocktakes' dates, from the latest back, each where it does not meet the one after it.
+      const xText = d3.utcFormat('%b %-d');
+      const xWidths = sxMeasure(svg, dates.map(xText));
+      const xTicks = [];
+      let edge = Infinity;
+      for (let i = dates.length - 1; i >= 0; i--) {
+        if (x(dates[i]) + xWidths[i] / 2 <= edge - 10) { xTicks.unshift(dates[i]); edge = x(dates[i]) - xWidths[i] / 2; }
+      }
+      svg.append('g').selectAll('line').data(yTicks).join('line')
+        .attr('x1', left).attr('x2', width - endW - 12).attr('y1', (t) => y(t)).attr('y2', (t) => y(t))
+        .attr('stroke', 'var(--cds-chart-grid)');
+      svg.append('g').selectAll('text').data(yTicks).join('text')
+        .attr('x', left - 6).attr('y', (t) => y(t) + 4).attr('text-anchor', 'end').text(yText);
+      svg.append('g').selectAll('text').data(xTicks).join('text')
+        .attr('x', (t) => x(t)).attr('y', height - 6).attr('text-anchor', 'middle').text(xText);
+      // As fast as Chez, where the scale reaches it.
+      if (lo < 1 && 1 < hi) {
+        svg.append('line').attr('x1', left).attr('x2', width - endW - 12).attr('y1', y(1)).attr('y2', y(1))
+          .attr('stroke', 'var(--cds-chart-reference)').attr('stroke-dasharray', '2 3');
+      }
+      const line = d3.line().x((d) => x(d.at)).y((d) => y(d.ratio));
+      svg.append('g').selectAll('path').data(series).join('path')
+        .attr('class', 'sx-history-line').attr('d', (sr) => line(sr.points)).attr('fill', 'none')
+        .attr('stroke', (sr) => styles[sr.column][0]).attr('stroke-dasharray', (sr) => styles[sr.column][1] ?? null)
+        .attr('stroke-width', 2).attr('stroke-linecap', 'round').attr('stroke-linejoin', 'round');
+      svg.append('g').selectAll('circle').data(rows).join('circle')
+        .attr('cx', (d) => x(d.at)).attr('cy', (d) => y(d.ratio)).attr('r', 2.5).attr('fill', (d) => styles[d.column][0]);
+      // End labels, moved apart where they would meet.
+      const placed = series.map((sr) => ({ sr, y: y(sr.points[sr.points.length - 1].ratio) + 4 })).sort((a, b) => a.y - b.y);
+      for (let i = 1; i < placed.length; i++) placed[i].y = Math.max(placed[i].y, placed[i - 1].y + 13);
+      const overflow = placed.length ? placed[placed.length - 1].y - (height - bottom) : 0;
+      if (overflow > 0) placed.forEach((pl) => { pl.y -= overflow; });
+      svg.append('g').selectAll('text').data(placed).join('text')
+        .attr('x', width - endW - 6).attr('y', (pl) => pl.y).attr('fill', (pl) => styles[pl.sr.column][0])
+        .text((pl) => endText(pl.sr));
+      // Hover a stocktake for every line's figure there.
+      const at = dates.map((d) => x(d));
+      svg.append('g').selectAll('rect').data(dates).join('rect')
+        .attr('x', (d, i) => (i === 0 ? left : (at[i - 1] + at[i]) / 2))
+        .attr('width', (d, i) => (i === dates.length - 1 ? width - endW - 12 : (at[i] + at[i + 1]) / 2)
+          - (i === 0 ? left : (at[i - 1] + at[i]) / 2))
+        .attr('y', 0).attr('height', height - bottom).attr('fill', 'transparent')
+        .on('mousemove', (event, d) => {
+          const here = rows.filter((r) => r.at.getTime() === d.getTime());
+          sxTip(tip, card, event, [
+            sxLine('sx-tip-head', `${cls} · ${d3.utcFormat('%Y-%m-%d')(d)}${here[0]?.commit ? ` · ${here[0].commit}` : ''}`),
+            ...(here.length ? series.map((sr) => {
+              const pt = here.find((r) => r.column === sr.column);
+              return sxLine(null, `${names[sr.column]}: ${pt ? `${sxFormat(pt.ratio)}× Chez (${pt.programs})` : '—'}`);
+            }) : [sxLine(null, 'not measured in this stocktake')])]);
+        })
+        .on('mouseleave', () => { tip.hidden = true; });
+    };
+    const runs = [['history-interp', ['sjs-main', 'sjs-pure', 'sjs-interp']], ['history-compiled', ['sjs-tier', 'sjs-upfront', 'sjs-ahead']]]
+      .map(([id, columns]) => { const el = document.getElementById(id); return sxWhenSized(el, chart(el, columns)); });
+
+    dash.onData(() => {
+      const h = dash.data('history');
+      card.hidden = !(h.status === 'ok' && h.data.length > 0);
+      if (card.hidden) return;
+      const { cls, classes } = sxView(h.data);
+      chips.replaceChildren(...classes.map((c) => sxChip(c, c === cls, () => dash.setParams({ cls: c }))));
+      runs.forEach((run) => run());
     });
   })();
 </script>

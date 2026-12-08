@@ -5,7 +5,10 @@
  * iteration under each column, blank where it did not run), `outcomes.csv` (what each cell came
  * to, and why), `columns.csv` (each column's name and kind) and `setup.json` (how it was
  * measured). The stocktake dashboard attaches these as its datasets, and `build_page.mjs` embeds
- * them in the standalone page.
+ * them in the standalone page. With `--history`, a fifth, `history.csv`: how each configuration of
+ * ours has moved against Chez from one stocktake to the next, over every stocktake the index names
+ * (`benchmarks/results/stocktakes.json`), worked out by `historyByClass` in
+ * `benchmarks/lib/r7rs_compare.js`, as the comparison's report works it out.
  *
  * Each cell is the latest record for its program and column, as the comparison's own report takes
  * it, so cells measured again with `--again` replace the first measurement. Several files of records
@@ -16,23 +19,26 @@
  *
  * Usage:
  *   node export_datasets.mjs RECORDS.jsonl [MORE.jsonl ...] OUT_DIR [--machine "Apple M1 Pro, 10 cores, 16 GB, macOS"]
+ *     [--history benchmarks/results/stocktakes.json]
  */
 
 import fs from 'fs';
 import path from 'path';
 
 import { R7RS_BENCHMARKS } from '../../../../benchmarks/r7rs/manifest.js';
+import { PROGRESSION } from '../../../../benchmarks/lib/r7rs_columns.js';
+import { HISTORY_BASE, historyByClass, stocktakesFromIndex } from '../../../../benchmarks/lib/r7rs_compare.js';
 
 const args = process.argv.slice(2);
 const flag = (name) => {
   const i = args.indexOf(name);
   return i >= 0 ? args[i + 1] : null;
 };
-const positional = args.filter((a, i) => !a.startsWith('--') && !(i > 0 && args[i - 1] === '--machine'));
+const positional = args.filter((a, i) => !a.startsWith('--') && !(i > 0 && ['--machine', '--history'].includes(args[i - 1])));
 const recordsFiles = positional.slice(0, -1);
 const outDir = positional[positional.length - 1];
 if (recordsFiles.length === 0 || !outDir) {
-  console.error('usage: node export_datasets.mjs RECORDS.jsonl [MORE.jsonl ...] OUT_DIR [--machine TEXT]');
+  console.error('usage: node export_datasets.mjs RECORDS.jsonl [MORE.jsonl ...] OUT_DIR [--machine TEXT] [--history INDEX]');
   process.exit(2);
 }
 
@@ -217,11 +223,25 @@ const setup = [
   { key: 'commits', value: `scheme-js ${commits.join(', ')}${mains.length ? `; main ${mains.join(', ')}` : ''}` }
 ];
 
+// Ours from one stocktake to the next, when asked for: each point's ratio to four significant figures.
+const historyIndex = flag('--history');
+let historyRows = null;
+if (historyIndex) {
+  const readJsonl = (file) => fs.readFileSync(path.join(path.dirname(historyIndex), file), 'utf8').split('\n')
+    .filter((l) => l.trim()).map((l) => JSON.parse(l));
+  const stocktakes = stocktakesFromIndex(JSON.parse(fs.readFileSync(historyIndex, 'utf8')), readJsonl);
+  historyRows = [['date', 'commit', 'suite', 'class', 'column', 'ratio', 'programs'],
+    ...historyByClass(stocktakes, PROGRESSION, HISTORY_BASE).map((h) =>
+      [h.date, h.commit, h.suite, h.class, h.column, String(Number(h.ratio.toPrecision(4))), h.programs])];
+}
+
 fs.mkdirSync(outDir, { recursive: true });
 fs.writeFileSync(path.join(outDir, 'times.csv'), csv(timeRows));
 fs.writeFileSync(path.join(outDir, 'outcomes.csv'), csv(outcomeRows));
 fs.writeFileSync(path.join(outDir, 'columns.csv'), csv(columnRows));
 fs.writeFileSync(path.join(outDir, 'setup.json'), `${JSON.stringify(setup, null, 2)}\n`);
+if (historyRows) fs.writeFileSync(path.join(outDir, 'history.csv'), csv(historyRows));
 console.log(`${programs.length} programs, ${columns.length} columns, ${outcomeRows.length - 1} cells:`
   + ` ${Object.entries(tally).map(([k, v]) => `${v} ${k}`).join(', ')}; written to ${outDir}`);
+if (historyRows) console.log(`history.csv: ${historyRows.length - 1} points from ${historyIndex}`);
 if (unknown.length) console.log(`columns with no entry in COLUMN_META, shown under their own names: ${unknown.map((c) => c[0]).join(', ')}`);

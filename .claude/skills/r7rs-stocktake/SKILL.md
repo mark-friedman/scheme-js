@@ -12,7 +12,8 @@ run, and turns the result into:
 | output | where | made by |
 |---|---|---|
 | every run, build and cell, as JSON lines | `benchmarks/results/stock-<date>.jsonl` | `compare_r7rs.js --out` |
-| the report: setup, coverage, groups, progression, every program | `benchmarks/results/stock-<date>.md` | `compare_r7rs.js --markdown` |
+| the report: setup, coverage, groups, progression, Scheme-JS over time, every program | `benchmarks/results/stock-<date>.md` | `compare_r7rs.js --markdown --history` |
+| the stocktake's line in the index of every stocktake | `benchmarks/results/stocktakes.json` | you |
 | a standalone page of charts | `benchmarks/results/stock-<date>.html` | `scripts/export_datasets.mjs` + `scripts/build_page.mjs` |
 | a dated section, tables and findings | top of `docs/r7rs_benchmark_results.md` | you, from the report |
 | an entry | end of `CHANGES.md` (append-only) | you |
@@ -90,26 +91,42 @@ The checks:
 - **Builds that failed** (`no build`): report them with the reason, rather than retrying an
   unbounded build.
 
-Then `node benchmarks/compare_r7rs.js --report-only <records> --markdown <report>` rewrites the
-report from the final records.
+Then add the stocktake to `benchmarks/results/stocktakes.json`: its date, as its files are named,
+and its records files, any program measured on its own for it included. And
+
+```
+node benchmarks/compare_r7rs.js --report-only <records> --history benchmarks/results/stocktakes.json \
+  --markdown <report>
+```
+
+rewrites the report from the final records, with **Scheme-JS over time**: each configuration of
+ours against Chez, class by class, at every stocktake the index names. Chez is the base because it
+has been the same version in every stocktake (`HISTORY_BASE` in `benchmarks/lib/r7rs_compare.js`
+says why); if a stocktake ever has another, the section says so, and a step there may be Chez's,
+not ours. Each step between two stocktakes is measured over the programs both have, so a program
+joining, or measured wrongly once, moves no line.
 
 ## Producing the page
 
 From the repository's root:
 
 ```
-node .claude/skills/r7rs-stocktake/scripts/export_datasets.mjs benchmarks/results/stock-<date>.jsonl <scratchpad>/stock-data
+node .claude/skills/r7rs-stocktake/scripts/export_datasets.mjs benchmarks/results/stock-<date>.jsonl <scratchpad>/stock-data \
+  --history benchmarks/results/stocktakes.json
 node .claude/skills/r7rs-stocktake/scripts/build_page.mjs <scratchpad>/stock-data benchmarks/results/stock-<date>.html
 node .claude/skills/r7rs-stocktake/scripts/check_page.mjs benchmarks/results/stock-<date>.html <scratchpad>/stock-page
 ```
 
 The export writes the four data files the charts read: `times.csv`, `outcomes.csv`, `columns.csv`
-and `setup.json`. It takes several records files before the output directory, read as one: a
+and `setup.json`; with `--history`, a fifth, `history.csv`, the points of the report's Scheme-JS
+over time, which the page draws as two charts per class, the interpreters and the compiled
+configurations each on its own scale. Without it the page leaves that card out. It takes several records files before the output directory, read as one: a
 program measured on its own afterwards joins the stocktake's page without its records being copied
 into the stocktake's file, as `sjscompiler-2026-10-14.jsonl` joined `stock-2026-10-12.jsonl`. The machine's description comes from the session records. Records from before
 2026-10-14 name only the processor and its cores, so for those, describe it in full with
 `--machine`; for the 2026-10-12 records, `--machine "Apple M1 Pro, 10 cores, 16 GB, macOS"`. The build embeds them in the page. The check loads the page in headless Chrome,
-fails on any console error or an empty chart, and saves light and dark screenshots. Look at the
+fails on any console error or an empty chart, the charts over time included, and saves light and
+dark screenshots. Look at the
 screenshots: a check that passes says the charts drew, not that they read well.
 
 The charts are `assets/page.html`, the same page the dashboard runs, so a change to them is made

@@ -21211,3 +21211,61 @@ top of `docs/r7rs_benchmark_results.md` has every table.
 Every cell ran or failed as on 2026-12-05 but two that now run: `equal` with nothing compiled, and
 LIPS's `mbrot`, in 177 s, inside the budget. The ROADMAP's compiler row now gives this stocktake's
 standings. Code: none.
+
+# Scheme-JS over time: every stocktake, against Chez (2026-12-08)
+
+The user asked for a chart of Scheme-JS's progress across all nine stocktakes: each configuration
+of ours a line, a tab per workload class, the canonical and the modern programs. They asked for each
+point to be ours over the fastest other Scheme on each program, which would normalize across
+stocktakes. Checked against the records, that base moved: Gambit's upgrade from 4.9.5 to 4.9.8
+between 2026-11-07 and 2026-11-24 made Gambit's C 1.2-1.55 times faster on seven of the fixnum and
+float programs, and `main`'s interpreter, the same commit in every stocktake, look 6%
+worse on fixnums and 10% on floats against it. The user chose Chez as the base: version 10.4.1 in
+all nine stocktakes, timing every program in each, its time on a program varying by 2.3% across
+them at the median.
+
+## What was built
+
+- **`historyByClass` and `stocktakesFromIndex`** in `benchmarks/lib/r7rs_compare.js`, with
+  `HISTORY_BASE`. A point is a geometric mean of ours over Chez over a class's programs; each step
+  between two stocktakes is measured over the programs both have, and the line ends at the latest
+  stocktake's own figure. Averaged over whatever each stocktake had, the lines would have stepped
+  where the programs changed: by 22% for the interpreted configuration on lists at 2026-10-16, where
+  `equal` joins it (6 times Chez's time, against 460 for the rest of the class), by 2-3% for the
+  compiled ones, by 1.2% where `equal` first ran with nothing compiled, in this stocktake, and by up
+  to 17% in the canonical-and-modern view where the modern programs joined.
+- **`rowsFromRecords`** treats a cell of a program that ignores its repetition count, timed at a count
+  above one, as no time. In the first stocktake, before the harness ran `equal` at a count of one,
+  Chez's and three other Schemes' `equal` times were divided by repetition counts of 24 to 318.
+- **`benchmarks/results/stocktakes.json`**, the index of every stocktake and its records files;
+  `compare_r7rs.js --history` reads it for a report section, *Scheme-JS over time*, of tables per
+  suite and class, and the skill's `export_datasets.mjs --history` for a fifth data file,
+  `history.csv`.
+- **A card on the stocktake page**, *Scheme-JS over time*: per class, two charts, the interpreters
+  and the compiled configurations, each on a log scale fitted to its lines, `main`'s interpreter
+  dashed as the control, and a dotted line at Chez's time where a scale reaches it; the date and
+  every line's figure on hover. The page leaves the card out without the history; the page check
+  counts its lines.
+
+The user also asked whether to give an overall figure over all classes; they chose not to.
+
+## Measured
+
+Of the canonical programs, built ahead of time over Chez from the first stocktake to the ninth: calls
+6.16 to 3.59, fixnums 3.77 to 1.56, bignums 0.90 to 0.86, floats 2.19 to 0.59, lists 7.04 to 3.58,
+vectors 6.89 to 2.55, strings 3.95 to 1.53, continuations 36.3 to 7.32. The figures are in the
+2026-12-07 section of `docs/r7rs_benchmark_results.md`; every point is in
+`benchmarks/results/stock-2026-12-07.md`, which gained the section, and its page,
+`stock-2026-12-07.html`, rebuilt with the card. Nothing else in the report changed.
+
+The citations the summary of benchmarks rests on, Fleming and Wallace 1986 and Smith 1988, went into
+the research dossier's bibliography with this work.
+
+## Tests
+
+Nineteen new assertions in `tests/unit/r7rs_compare_tests.js`: the series with the same programs throughout,
+with a program missing early or joining late, left out of the means, or with no program shared; the
+three views; the columns' order; the index read as stocktakes; the repetition-count rule. Node
+12,792 passed, 0 failed; the browser suite 12,145 passed, 0 failed.
+
+JavaScript added: under `benchmarks/` and the skill, none under `src/`.

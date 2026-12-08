@@ -1,28 +1,29 @@
 # The stocktake dashboard
 
-The 2026-10-12 stocktake's dashboard is https://claude.ai/artifact/NdDhayQm12wh1sacxF9e91, an
-Artifact of the Dashboard type. Its page is `assets/page.html` and its data the four files
-`scripts/export_datasets.mjs` writes. Build or update one only when the user wants it, and ask
-which: updating replaces what everyone with the link sees, while a new one keeps the old as it was.
+The 2026-10-12 stocktake's dashboard is https://claude.ai/artifact/NdDhayQm12wh1sacxF9e91, and the
+2026-12-07 stocktake's, the first with Scheme-JS over time, is
+https://claude.ai/artifact/BJSRHLFy52Fo5uhjDhLRxH: Artifacts of the Dashboard type. Its page is
+`assets/page.html` and its data the files `scripts/export_datasets.mjs` writes. Build or update one
+only when the user wants it, and ask which: updating replaces what everyone with the link sees,
+while a new one keeps the old as it was.
 
 ## Making it
 
-1. **A new one:** the Artifact tool's `quickstart` (intent "other") names the Dashboard type.
-   Publish with its `type_url`, a `title` and `auto_open: "after_first_write"`, and follow the
-   instructions that call returns. **An existing one:** `read` it first.
-2. **Upload each data file as an asset**, one `publish` with `asset: true` per file: CSV and JSON
-   files each go in a call of their own. Each upload answers with a `/_blob/<id>` url. Anyone who
-   can open the dashboard can read them; say so to the user once.
-3. **Write with one `ArtifactData` batch:**
+1. **A new one:** `create_from_type` with the Dashboard type and a title. **An existing one:** read
+   its documents first (`db_list`, `db_get`); each write pins the version it read.
+2. **Upload each data file as an asset** with `upload_asset`, one call per file. Each upload
+   answers with a `/_blob/<id>` url. Anyone who can open the dashboard can read them; say so to the
+   user once.
+3. **Write the documents** with `db_write`:
    - `dash/meta` `{title}`;
-   - `dash/params` `{cls: "call"}`, the class the first chart opens on;
-   - one `datasets/<id>` per file, for `times`, `outcomes`, `columns` and `setup`. Each is
-     `{title, description, source: {kind: "file", url, name}, updated: {at, by}}`;
-   - `files/index.html`, as `{text}` holding `assets/page.html`. Pass it as a `file_path` to a JSON
-     file containing `{"text": ...}`, not inline.
-
-   An update pins each write with `if_version`.
-4. **Replacing a data file:** upload the new one, `update` its dataset's `source` and `updated`,
+   - `dash/params` `{cls: "call", suite: "both"}`, the class and programs the charts open on;
+   - one `datasets/<id>` per file, for `times`, `outcomes`, `columns`, `setup` and, with the
+     history, `history`. Each is `{title, description, fixed: true, source: {kind: "file", url,
+     name, format}, updated: {at, by}}`;
+   - `files/index.html`, as `{text}` holding `assets/page.html`. A write takes at most 64 KB of
+     arguments, and the page is about 53 KB as JSON, so it goes whole, inline; a small change to it
+     can go as `db_str_replace` instead.
+4. **Replacing a data file:** upload the new one, update its dataset's `source` and `updated`,
    then delete the old asset once nothing names it.
 5. **Hand over:**
    - a link to the dashboard;

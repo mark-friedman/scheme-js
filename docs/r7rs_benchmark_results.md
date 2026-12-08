@@ -298,6 +298,37 @@ With the modern programs, each class moves as its programs pull it:
   `values-pipeline`.
 - **Strings:** 1.38 times Chez's from 1.53, by `hash-text`.
 
+### Over time, against Chez
+
+From this stocktake on, the report and the charts also follow each configuration of ours from one
+stocktake to the next, against Chez compiled: the same version, 10.4.1, in all nine stocktakes, and
+timed on every program in each. The fastest other Scheme on each program would say more about where
+ours stands, but it moves too: Gambit's upgrade from 4.9.5 to 4.9.8 between 2026-11-07 and 2026-11-24
+made `main`'s interpreter, unchanged, look up to a tenth slower against it. Each step between two
+stocktakes is measured over the programs both have, so the programs that joined later, and `equal`,
+whose Chez time in the first stocktake was divided by a repetition count the program ignores, move no
+line. `main`'s interpreter, the same commit throughout, stays within 3% of its first figure in six
+classes, and within 5% on strings and 12% on vectors, two programs each: the noise between stocktakes.
+
+Of the canonical programs, ours over Chez at the first stocktake and at this one:
+
+| class | interpreted | compiler tier | built ahead of time |
+|---|---|---|---|
+| call | 617 → 292 | 7.61 → 3.78 | 6.16 → 3.59 |
+| fixnum | 730 → 256 | 4.54 → 1.59 | 3.77 → 1.56 |
+| bignum | 5.47 → 2.64 | 0.91 → 0.85 | 0.90 → 0.86 |
+| flonum | 282 → 110 | 2.39 → 0.61 | 2.19 → 0.59 |
+| list | 456 → 202 | 10.8 → 4.00 | 7.04 → 3.58 |
+| vector | 437 → 203 | 9.68 → 2.71 | 6.89 → 2.55 |
+| string | 15.7 → 7.21 | 4.16 → 1.58 | 3.95 → 1.53 |
+| continuation | 277 → 167 | 49.2 → 9.61 | 36.3 → 7.32 |
+
+The interpreted figures moved little before P7.2, in this stocktake, but for strings at 2026-12-05;
+the compiled ones fell in steps, most at 2026-10-16, 2026-11-27, 2026-12-05 for strings, and this
+stocktake. The modern programs have two stocktakes so far. Every point is in the report's *Scheme-JS
+over time*, and the charts draw them, the interpreters and the compiled configurations each on its
+own scale.
+
 ### What else it showed
 
 - **The tier against compiling up front:** `diviter` 0.53, below; `compiler` 1.47 and `sjscompiler`

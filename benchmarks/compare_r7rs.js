@@ -71,12 +71,15 @@
  * the cells the file lacks, so a run of hours survives being stopped, and with
  * `--again` measures the programs chosen again, whose new cells replace the old;
  * `--report-only FILE[,FILE...]` reports from such files, read as one, and `--markdown FILE` writes
- * the report as Markdown too.
+ * the report as Markdown too. `--history INDEX` adds how each configuration of ours has moved against
+ * Chez from one stocktake to the next, from every stocktake the index names
+ * (`benchmarks/results/stocktakes.json`).
  *
  * Usage: node benchmarks/compare_r7rs.js [--profile default|full] [--target SECONDS]
  *          [--only name,name|browsers] [--columns default|stock|engines|browsers|browser-calibration|all|name,name]
  *          [--budget SECONDS]
  *          [--out FILE.jsonl] [--resume [--again]] [--report-only FILE.jsonl[,FILE.jsonl...]] [--markdown FILE.md]
+ *          [--history stocktakes.json]
  *          [--main-src DIR] [--lips PATH] [--max-load N] [--probe]
  *          [--tiers interpreter,compiled] [--ours RUN_R7RS_OUTPUT]
  *
@@ -117,8 +120,8 @@ const COLUMNS = [...STOCK_COLUMNS, ...SHELL_COLUMNS, ...BROWSER_COLUMNS, ...HEAD
 const GROUPS = [...STOCK_GROUPS, ...ENGINE_GROUPS, ...BROWSER_GROUPS];
 import { ensureSnapshot } from './lib/main_snapshot.js';
 import {
-  extractJsonResults, intervalsByClass, median, oursFromR7rsResults, rowsBySuite, rowsFromRecords, spread,
-  summarizeColumns
+  HISTORY_BASE, extractJsonResults, historyByClass, intervalsByClass, median, oursFromR7rsResults, rowsBySuite,
+  rowsFromRecords, spread, stocktakesFromIndex, summarizeColumns
 } from './lib/r7rs_compare.js';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -137,6 +140,7 @@ const OUT = valueOf('--out', null);
 const RESUME = args.includes('--resume');
 const REPORT_ONLY = valueOf('--report-only', null);
 const MARKDOWN = valueOf('--markdown', null);
+const HISTORY = valueOf('--history', null);
 // One program runs at a time, on one core: until about half the cores are
 // busy, it has a core to itself, and its compiler and collector threads more.
 const MAX_LOAD = parseFloat(valueOf('--max-load', String(os.cpus().length / 2)));
@@ -473,11 +477,25 @@ const ratio = (s, interval) => (s === undefined ? '' : `${times(s.geometricMean)
   + (interval ? ` [${times(interval.low)}-${times(interval.high)}]` : '') + ` (${s.programs})`);
 
 /**
+ * Every stocktake an index names, each read as its own comparison, its files
+ * named relative to the index.
+ * @param {string} index - The index's path (`benchmarks/results/stocktakes.json`).
+ * @returns {Array<Object>} As `stocktakesFromIndex` gives them.
+ */
+function readStocktakes(index) {
+  return stocktakesFromIndex(JSON.parse(fs.readFileSync(index, 'utf8')),
+    (file) => readRecords(path.join(path.dirname(index), file)));
+}
+
+/**
  * The report, as Markdown, from the records.
  * @param {Array<Object>} records - Every record.
+ * @param {Array<Object>|null} [stocktakes] - Every stocktake, oldest first, as
+ *   `readStocktakes` gives them, to follow ours from one to the next; none
+ *   leaves that section out.
  * @returns {string}
  */
-function report(records) {
+function report(records, stocktakes = null) {
   const rows = rowsFromRecords(records);
   const sessions = records.filter((r) => r.type === 'session');
   const columnNames = COLUMNS.map((c) => c.name).filter((name) => rows.some((r) => r.cells[name]));
@@ -579,6 +597,38 @@ function report(records) {
     comparisons(rows, 3);
   }
 
+  // Ours from one stocktake to the next, against a base that has held still.
+  if (stocktakes && stocktakes.length > 0) {
+    const history = historyByClass(stocktakes, PROGRESSION, HISTORY_BASE);
+    const ours = PROGRESSION.filter((n) => history.some((h) => h.column === n));
+    const baseVersions = [...new Set(stocktakes.map((s) => s.versions[HISTORY_BASE]).filter(Boolean))];
+    const base = `\`${HISTORY_BASE}\``;
+    const versionText = baseVersions.length === 1
+      ? `${base} was version ${baseVersions[0]} in every one, so a line moves only when ours does.`
+      : `${base} changed version (${stocktakes.map((s) => `${s.date} ${s.versions[HISTORY_BASE] ?? '?'}`)
+        .join(', ')}): a step where it changed may be its, not ours.`;
+    lines.push('## Scheme-JS over time', '', `Each configuration of ours, its time over ${base}'s `
+      + `(${label(HISTORY_BASE)}), class by class, at each of the ${stocktakes.length} stocktakes: a geometric mean `
+      + `over the programs, how many in parentheses. ${versionText} Each step from one stocktake to the next is measured over the `
+      + 'programs both have, so a program joining, or measured wrongly once, moves no line, and each line ends at '
+      + 'the latest stocktake\'s own figure.', '');
+    const views = [...new Set(history.map((h) => h.suite))];
+    for (const view of views) {
+      if (views.length > 1) {
+        lines.push(`### ${view === 'both' ? 'Both suites together' : `The ${view} programs`}`, '');
+      }
+      const of = history.filter((h) => h.suite === view);
+      for (const cls of [...new Set(of.map((h) => h.class))]) {
+        lines.push(`**${cls}**`, '');
+        const dates = stocktakes.filter((s) => of.some((h) => h.class === cls && h.date === s.date));
+        table(['stocktake', 'commit', ...ours], dates.map((s) => [s.date, s.commit ?? '', ...ours.map((column) => {
+          const h = of.find((p) => p.class === cls && p.column === column && p.date === s.date);
+          return h ? `${times(h.ratio)}x (${h.programs})` : '';
+        })]));
+      }
+    }
+  }
+
   // Each Scheme in each browser against itself on the engine's shell, and in
   // Chrome: whether the shells stand for the browsers, and how far Firefox and
   // Safari are from the browser most users run.
@@ -639,7 +689,7 @@ function main() {
     // Several files, separated by commas, are read as one: a column measured
     // afterwards joins a stocktake's report without its records being copied
     // into the stocktake's file.
-    const text = report(REPORT_ONLY.split(',').flatMap((file) => readRecords(file)));
+    const text = report(REPORT_ONLY.split(',').flatMap((file) => readRecords(file)), HISTORY && readStocktakes(HISTORY));
     console.log(text);
     if (MARKDOWN) fs.writeFileSync(MARKDOWN, text);
     return;
@@ -719,7 +769,7 @@ function main() {
     fs.rmSync(ctx.dir, { recursive: true, force: true });
   }
 
-  const text = report(records);
+  const text = report(records, HISTORY && readStocktakes(HISTORY));
   console.log('');
   console.log(text);
   if (MARKDOWN) fs.writeFileSync(MARKDOWN, text);
