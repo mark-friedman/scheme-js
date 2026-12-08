@@ -21053,3 +21053,119 @@ its.
   how `map` builds its list is measured where it is called.
 
 JavaScript added: none (`host.js`'s four lines went with the rest).
+
+# P7.2: a faster interpreter -- primitives applied in place, locals in slots, a `let` made no procedure (2026-12-07)
+
+## What was asked
+
+Task 125, a faster evaluator, had waited on evidence that the interpreter's speed matters to users:
+it is 2-16% of a program's first run under the tier, so its case was `--no-compile`, the REPL and
+its debugger, which interpret everything. The user set P7.1 aside and asked for P7.2: the demand the
+task waited on.
+
+## What was built
+
+The interpreter is a trampoline over heap frames, so that `call/cc` can take the frame stack by
+copying it. A profile of ten canonical programs interpreted put 50-60% of their time in that
+machinery, 5-23% in looking names up through frames that were maps, and 3-6% in making closures.
+Three changes, each chosen by a profile of the last:
+
+- **Primitives applied in place** (`applyInPlace` in `frames.js`). An operand, or an `if`'s test,
+  that applies a primitive to literals, variables and other such applications is applied where it
+  is, inside the step that needs its value, rather than through a frame of its own and a bounce
+  through the trampoline for each operand. Nothing in it can capture a continuation, so this is
+  what the trampoline would have done, but for a primitive that calls Scheme back -- `apply`'s
+  callee, or a closure a JavaScript function is given -- which sees the frames beneath without the
+  applications still waiting, none of which is a wind. A primitive answering with a pending call,
+  or beginning an unwind, is finished on the trampoline as before, with the waiting applications
+  put beneath it. Not done while debugging, so that every subexpression still reaches the
+  breakpoint check.
+- **Locals in slots** (`FrameShape` and `LocalFrame` in `environment.js`; `assembler.js`). A
+  procedure's call and a `letrec` make a frame that holds its variables in an array, laid out once
+  by the assembler: the parameters or the `letrec`'s names, then the names the body defines. A
+  call's frame is the array its operator and operands were evaluated into, so binding its
+  arguments makes nothing. A reference to a variable of a frame around it is a `LocalVariableNode`,
+  its frame's depth and its slot; any other is a `VariableNode` whose lookup by name starts past the
+  frames that cannot bind it. A slot whose definition has not yet run holds `UNBOUND`, and the name
+  is looked up around its frame, as a missing entry of a map was. Whatever reads a frame by name --
+  `set!` and `define`, the debugger's `:eval` and its locals, compiled code reading a closure's
+  variables through cells -- reads a frame of slots through `ownValue`, `hasOwn` and `setOwn`, and
+  its `bindings` and `nameMap` are made from the slots when asked for. A method call's receiver,
+  `this`, is a field of the call's frame rather than a frame of its own. A body that imports, or
+  holds a node the expander was handed whole, may bind names its shape lacks, so its frame is looked
+  through by name.
+- **A `let` makes no procedure** (`TailAppNode.step`, `applyValues`). Counted, 72-90% of the
+  closures `earley`, `conform`, `compiler` and `peval` made were `let`s, a lambda applied where it is
+  written, each made with three functions and a dozen properties to be called once. The lambda is
+  now applied as itself, its frame made around the application's environment.
+
+The other half of what P7.2 named, a closure-threaded interpreter (Feeley and Lapalme), was not
+built. After the three changes a profile is the trampoline's own dispatch -- stepping nodes,
+continuing applications, the register array -- which closures in place of nodes would keep, since a
+continuation is taken by copying the frame stack.
+
+## Found while building
+
+- Making a closure under a name computed at run time (`{ [name]: function ... }[name]` in
+  `createClosure`, so that JavaScript's stack traces and a closure's `name` show its Scheme name)
+  was 8-13% of a profile after the second change, and making closures without it 1.11-1.18x faster
+  on `earley`, `conform` and `compiler`. Counting names showed most of those closures were `let`s,
+  which the third change makes none of; what is left of making closures is 2.6-5% of a profile, and
+  the names were kept.
+
+## Measured
+
+Each program run in a process of its own at its manifest's parameters for the iterations given, two
+processes each, mean seconds. The interpreted baseline was measured earlier the same day from
+`206835d`; the nothing-compiled baseline beside the change, from a checkout of `206835d`.
+
+Interpreted, the libraries compiled (`sjs-interp`), after each change:
+
+| program | `206835d` | in place | slots | `let`s | ratio |
+|---|---|---|---|---|---|
+| `tak` | 3.35 | 1.86 | 1.37 | 1.36 | 2.46x |
+| `deriv` | 2.91 | 2.10 | 1.86 | 1.86 | 1.57x |
+| `nqueens` | 2.88 | 1.25 | 0.96 | 0.98 | 2.93x |
+| `earley` | 4.22 | 3.39 | 1.69 | 1.37 | 3.08x |
+| `peval` | 3.38 | 2.47 | 2.00 | 1.64 | 2.06x |
+| `browse` | 3.37 | 1.89 | 1.46 | 1.25 | 2.70x |
+| `fibfp` | 3.48 | 2.20 | 1.96 | 1.96 | 1.78x |
+| `matrix` | 3.18 | 2.36 | 1.62 | 1.39 | 2.29x |
+| `conform` | 3.07 | 3.11 | 2.45 | 2.18 | 1.41x |
+| `compiler` | 3.43 | 2.96 | 2.30 | 2.03 | 1.69x |
+
+Nothing compiled (`sjs-pure`, as `--no-compile` runs):
+
+| program | `206835d` | slots | `let`s | ratio |
+|---|---|---|---|---|
+| `tak` | 3.46 | 1.63 | 1.54 | 2.24x |
+| `deriv` | 5.34 | 3.22 | 3.14 | 1.70x |
+| `nqueens` | 2.94 | 1.16 | 1.18 | 2.48x |
+| `earley` | 4.26 | 1.79 | 1.47 | 2.90x |
+| `peval` | 5.97 | 3.38 | 2.84 | 2.10x |
+| `browse` | 4.17 | 2.15 | 1.79 | 2.33x |
+| `fibfp` | 3.70 | 2.43 | 2.31 | 1.60x |
+| `matrix` | 3.50 | 1.83 | 1.55 | 2.26x |
+| `conform` | 7.25 | 4.27 | 3.85 | 1.88x |
+| `compiler` | 5.82 | 3.50 | 3.14 | 1.85x |
+
+`run_evaluator.js --runs 5`, the interpreter's column, best of five, ms: `fib 20` 16.3 -> 8.8, `tak
+18 12 6` 57.6 -> 23.2, a named `let` of 100,000 97.3 -> 31.6, a list built and walked 48.8 -> 28.2,
+two `let`s in a loop 264.5 -> 67.9, a closure that assigns 120.5 -> 71.1. Task 68's evaluator written
+in Scheme and compiled, beside it, went from 1.08x the interpreter's time to 2.52x.
+
+## Tests
+
+- `tests/tiers/local_frame_tests.scm` (35 tests, in both tiers): variables of frames one, two and
+  three out, in an `if`'s tests too; a parameter and an inner one of the same written name; a
+  body's definitions in a `begin`, in a named `let`'s body and in a `letrec`'s; a name read by a
+  `let`'s initializer outside the body that defines it and inside; a rest parameter beside a
+  definition, given none, one and three; counters and a getter and setter over one parameter; a
+  definition assigned by a procedure defined beside it; a local holding the procedure applied, a
+  primitive and a closure; and a call whose operand a continuation returns to, with and without a
+  definition, which must make a second frame rather than change the first.
+- `npm test`: 12,779 pass, 8 skipped; the browser's suite, headless: 12,126 pass, 43 skipped.
+
+JavaScript added, `npm run audit:languages -- 206835d`: +752/-52, the evaluator (`environment.js`,
+`ast_nodes.js`, `frames.js`, `assembler.js`, the shape a closure carries in `values.js`), much of it
+comments. Scheme: none.

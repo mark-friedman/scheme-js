@@ -48,7 +48,10 @@ code is to be debugged in the browser's own DevTools through source maps, not th
 
 The interpreter is a **permanent** tier, not a transitional one: it is the mode that works where
 generating code is forbidden, the reference semantics for differential testing, the highest-fidelity
-debugging tier, and the compiler's own bootstrap.
+debugging tier, and the compiler's own bootstrap. Since 2026-12-07 it applies a primitive where its
+value is wanted, keeps a call's variables in slots read by their depth and place, and makes no
+procedure for a `let`: the canonical programs run 1.4-3.1x faster interpreted, and 1.6-2.9x with
+nothing compiled, as `--no-compile` and the debugger run them.
 
 A Scheme compiler good enough to compile a Scheme compiler is the standing test of whether this
 succeeded; see the next goal.
@@ -86,7 +89,8 @@ are the interpreter's reader, macro expander, library system and printer, the de
 the build steps that compile the shipped libraries and the compiler itself.
 The evaluator, the numeric tower and most primitive libraries are JavaScript. The evaluator stays so:
 written in Scheme and compiled, on a branch kept for reference, it interpreted about a fifth slower and
-added about 0.7 MB to a page, for no gain a user would see. Ranked in
+added about 0.7 MB to a page, for no gain a user would see; the evaluator has since been made 1.4-3.1x
+faster where it is. Ranked in
 [docs/compiler_plan.md](docs/compiler_plan.md).
 
 ### Close the known R7RS-small deviations

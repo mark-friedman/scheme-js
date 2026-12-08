@@ -9,11 +9,11 @@
  */
 
 import { Executable, ANS, CTL, ENV, FSTACK, THIS } from './stepables_base.js';
-import { isSchemeClosure, isSchemeContinuation, isSchemePrimitive, TailCall, ContinuationUnwind, Values, createContinuation, createNativeContinuation, SCHEME_RAW_CALL, isCompiledProcedure, callWithSchemeValues, callSchemeProcedure } from './values.js';
+import { isSchemeClosure, isSchemeContinuation, isSchemePrimitive, SCHEME_PRIMITIVE, TailCall, ContinuationUnwind, Values, createContinuation, createNativeContinuation, SCHEME_RAW_CALL, isCompiledProcedure, callWithSchemeValues, callSchemeProcedure } from './values.js';
 import { registerFrames, getWindFrameClass } from './frame_registry.js';
 import { schemeToJsDeep, jsToScheme } from './js_interop.js';
 import { Cons } from './cons.js';
-import { Environment } from './environment.js';
+import { Environment, LocalFrame, UNBOUND } from './environment.js';
 import { globalContext } from './context.js';
 import { GlobalRef, GLOBAL_SCOPE_ID, globalScopeRegistry } from './syntax_object.js';
 import { SchemeApplicationError, SchemeArityError } from './errors.js';
@@ -21,7 +21,10 @@ import { UNWIND, finishUnwind, nativeFrameStack, openCompiledSegment, suspendFlu
 
 // Import AST nodes needed by frames (Literal, TailApp, RestoreContinuation)
 // Note: This creates a dependency on ast_nodes, but it's a one-way dependency
-import { LiteralNode, VariableNode, LibraryVariableNode, TailAppNode, RestoreContinuation, RaiseNode, raisedValue } from './ast_nodes.js';
+import {
+    LiteralNode, VariableNode, LocalVariableNode, LibraryVariableNode, TailAppNode, LambdaNode, RestoreContinuation,
+    RaiseNode, raisedValue, freeValue, localValue
+} from './ast_nodes.js';
 
 // =============================================================================
 // Helper Functions
@@ -515,6 +518,38 @@ class SetWindsNode extends Executable {
 }
 
 /**
+ * Makes a call's frame of slots, its procedure's or its lambda's, and enters
+ * it.
+ *
+ * The array the call was evaluated into is the frame's slots: the procedure,
+ * then its arguments -- the rest of them a list, for a rest parameter -- then
+ * a slot for each name its body defines. No continuation holds the array
+ * (`AppFrame`), so the frame may.
+ *
+ * @param {Environment} parent - The environment the procedure was made in.
+ * @param {FrameShape} shape - The frame's slots.
+ * @param {string|null} restParam - The rest parameter's name, or null.
+ * @param {number} required - How many parameters precede it.
+ * @param {Array<*>} values - The procedure, then its arguments.
+ * @param {Array} registers - The interpreter register array.
+ * @returns {LocalFrame} The frame.
+ */
+function enterFrame(parent, shape, restParam, required, values, registers) {
+    if (restParam) {
+        let restList = null;
+        for (let i = values.length - 1; i > required; i--) restList = new Cons(values[i], restList);
+        values.length = required + 1;
+        values.push(restList);
+    }
+    while (values.length < shape.size) values.push(UNBOUND);
+    const frame = new LocalFrame(parent, shape, values);
+    // A method call's receiver, which the body reads as `this`.
+    if (registers[THIS] !== undefined) frame.self = registers[THIS];
+    registers[ENV] = frame;
+    return frame;
+}
+
+/**
  * Frame for an application whose operator and operands have been evaluated,
  * waiting for the compiler tier's hook to return before it applies them
  * (`applyInProgram`). The call has been counted already, so the tier is not
@@ -532,7 +567,9 @@ export class ApplyFrame extends Executable {
     }
 
     step(registers, interpreter) {
-        return applyValues(this.values, this.env, registers, interpreter);
+        // Copied, since a continuation may take this frame up again, and the
+        // call's frame is made of the array it is given.
+        return applyValues(this.values.slice(), this.env, registers, interpreter);
     }
 }
 
@@ -593,12 +630,23 @@ export function continueApplication(exprs, index, values, env, registers, interp
     if (!(interpreter.debugRuntime && interpreter.debugRuntime.enabled)) {
         while (index < exprs.length) {
             const expr = exprs[index];
-            if (expr.constructor === LiteralNode) {
+            const kind = expr.constructor;
+            if (kind === LiteralNode) {
                 values.push(expr.value);
-            } else if (expr.constructor === VariableNode) {
-                values.push(env.lookup(expr.name));
-            } else if (expr.constructor === LibraryVariableNode) {
+            } else if (kind === LocalVariableNode) {
+                values.push(localValue(expr, env));
+            } else if (kind === VariableNode) {
+                values.push(freeValue(expr, env));
+            } else if (kind === LibraryVariableNode) {
                 values.push(expr.env.lookup(expr.name));
+            } else if (kind === TailAppNode) {
+                // An operand that applies a primitive is applied here too
+                // (`applyInPlace`), and one that cannot be is left to the
+                // trampoline with this application waiting beneath it.
+                const base = registers[FSTACK].length;
+                const value = applyInPlace(expr, env, registers, interpreter);
+                if (value === LEFT) return waitBeneath(registers, base, new AppFrame(exprs, index, values, env));
+                values.push(value);
             } else {
                 break;
             }
@@ -659,8 +707,17 @@ function applyValues(values, env, registers, interpreter) {
         }
         registers[CTL] = func.body;
 
-        // Handle rest parameter if present
-        if (func.restParam) {
+        const shape = func.shape;
+        if (shape !== null) {
+            const frame = enterFrame(func.env, shape, func.restParam, required, values, registers);
+            if (interpreter.debugRuntime?.enabled) {
+                recordDebugFrameEntry(interpreter, registers[FSTACK], {
+                    name: func.name || 'anonymous',
+                    env: frame,
+                    source: func.source
+                });
+            }
+        } else if (func.restParam) {
             // The operands are only materialized as their own array on the
             // paths that need one. The fixed-parameter path -- the common
             // case by a wide margin -- reads them in place instead.
@@ -720,6 +777,19 @@ function applyValues(values, env, registers, interpreter) {
                 });
             }
         }
+        return true;
+    }
+
+    // A lambda applied where it is written, a `let`: as a closure of it would
+    // be, made where the application is.
+    if (func instanceof LambdaNode) {
+        const argc = values.length - 1;
+        const required = func.params.length;
+        if (func.restParam ? argc < required : argc !== required) {
+            throw new SchemeArityError(func.name || 'anonymous', required, func.restParam ? Infinity : required, argc);
+        }
+        registers[CTL] = func.body;
+        enterFrame(env, func.shape, func.restParam, required, values, registers);
         return true;
     }
 
@@ -791,6 +861,186 @@ function applyValues(values, env, registers, interpreter) {
     }
 
     throw new SchemeApplicationError(func);
+}
+
+// =============================================================================
+// Applying primitives in place
+// =============================================================================
+
+/**
+ * What an expression evaluated in place answers when it could not finish
+ * there: the rest of its work is the run's next step, in `registers[CTL]`,
+ * and its value will arrive in `registers[ANS]` as any step's does.
+ */
+const LEFT = Symbol('left to the trampoline');
+
+/**
+ * Evaluates an operand, or an `if`'s test, that is an application on the
+ * JavaScript stack, where its operator's value is a primitive: its operands
+ * the same way, the primitive called directly, its value answered. Through
+ * the trampoline, each such application cost a frame for the application
+ * waiting on it, a copy of that frame's values, and three steps -- `(tak (- x
+ * 1) y z)` four frames and a dozen steps to make one call -- and the
+ * trampoline's own machinery, not the work it schedules, is most of an
+ * interpreted program's time.
+ *
+ * Where it cannot finish here, it leaves the rest to the trampoline and
+ * answers `LEFT`: an operator that is not a primitive, or an operand that is
+ * not an application, a literal or a variable, is left as the expression to
+ * evaluate, before anything of it is done; a primitive that answers a pending
+ * call -- `apply`, `call/cc`, `raise` -- or the unwind sentinel leaves the
+ * call's rest. Each application it was evaluating an operand of then puts its
+ * frame beneath what that left (`waitBeneath`), so the stack is the one the
+ * trampoline would have built had it evaluated them, and the run goes on
+ * from the same point. Nothing is done twice: only what has done nothing --
+ * read a variable -- is left to be evaluated again.
+ *
+ * A primitive is a function marked `SCHEME_PRIMITIVE` and not compiled:
+ * compiled procedures, closures and continuations are applied by the
+ * trampoline. A primitive that calls Scheme back sees, beneath its call, the
+ * frames on the stack, not those of the applications waiting here, which are
+ * not on it yet; none of them is a `dynamic-wind`'s, which is what a run
+ * started from JavaScript needs of them (`getParentContext`).
+ *
+ * @param {TailAppNode} app - The application.
+ * @param {Environment} env - Where it is evaluated.
+ * @param {Array} registers - The interpreter register array.
+ * @param {Object} interpreter - The interpreter instance.
+ * @returns {*} Its value, or `LEFT`.
+ */
+function applyInPlace(app, env, registers, interpreter) {
+    const exprs = app.exprs;
+    const operator = exprs[0];
+    let func;
+    if (operator.constructor === VariableNode) func = freeValue(operator, env);
+    else if (operator.constructor === LibraryVariableNode) func = operator.env.lookup(operator.name);
+    else if (operator.constructor === LocalVariableNode) func = localValue(operator, env);
+    else return leave(app, env, registers);
+    if (typeof func !== 'function' || func[SCHEME_PRIMITIVE] !== true || func.$compiled === true) {
+        return leave(app, env, registers);
+    }
+
+    // The operands, the first three held apart so that most calls make no
+    // array of them.
+    const count = exprs.length - 1;
+    const base = registers[FSTACK].length;
+    let a, b, c, more = null;
+    if (count >= 1) {
+        a = operandInPlace(exprs[1], env, registers, interpreter);
+        if (a === LEFT) { waitBeneath(registers, base, new AppFrame(exprs, 1, [func], env)); return LEFT; }
+    }
+    if (count >= 2) {
+        b = operandInPlace(exprs[2], env, registers, interpreter);
+        if (b === LEFT) { waitBeneath(registers, base, new AppFrame(exprs, 2, [func, a], env)); return LEFT; }
+    }
+    if (count >= 3) {
+        c = operandInPlace(exprs[3], env, registers, interpreter);
+        if (c === LEFT) { waitBeneath(registers, base, new AppFrame(exprs, 3, [func, a, b], env)); return LEFT; }
+    }
+    if (count >= 4) {
+        more = [a, b, c];
+        for (let i = 4; i <= count; i++) {
+            const value = operandInPlace(exprs[i], env, registers, interpreter);
+            if (value === LEFT) { waitBeneath(registers, base, new AppFrame(exprs, i, [func, ...more], env)); return LEFT; }
+            more.push(value);
+        }
+    }
+
+    // Called as `applyValues` calls a function: the stack beneath recorded
+    // for a run it starts, and the compiled code it calls kept from moving
+    // its frames through it.
+    interpreter.pushJsContext(registers[FSTACK]);
+    let result;
+    try {
+        const flush = suspendFlush();
+        switch (count) {
+            case 0: result = func(); break;
+            case 1: result = func(a); break;
+            case 2: result = func(a, b); break;
+            case 3: result = func(a, b, c); break;
+            default: result = func(...more);
+        }
+        restoreFlush(flush);
+    } finally {
+        interpreter.popJsContext();
+    }
+    if (result === UNWIND) {
+        registers[CTL] = new CompiledEntryRemainder('unwind', null);
+        return LEFT;
+    }
+    if (result instanceof TailCall) {
+        takeTailCall(result, registers);
+        return LEFT;
+    }
+    return result;
+}
+
+/**
+ * An operand evaluated in place: a literal, a variable or an application of
+ * a primitive (`applyInPlace`); anything else left to the trampoline.
+ * @param {Executable} expr - The operand.
+ * @param {Environment} env - Where it is evaluated.
+ * @param {Array} registers - The interpreter register array.
+ * @param {Object} interpreter - The interpreter instance.
+ * @returns {*} Its value, or `LEFT`.
+ */
+function operandInPlace(expr, env, registers, interpreter) {
+    const kind = expr.constructor;
+    if (kind === LiteralNode) return expr.value;
+    if (kind === LocalVariableNode) return localValue(expr, env);
+    if (kind === VariableNode) return freeValue(expr, env);
+    if (kind === LibraryVariableNode) return expr.env.lookup(expr.name);
+    if (kind === TailAppNode) return applyInPlace(expr, env, registers, interpreter);
+    return leave(expr, env, registers);
+}
+
+/**
+ * Leaves an expression, nothing of it done, for the trampoline to evaluate.
+ * @param {Executable} expr - The expression.
+ * @param {Environment} env - Where it is evaluated.
+ * @param {Array} registers - The interpreter register array.
+ * @returns {symbol} `LEFT`.
+ */
+function leave(expr, env, registers) {
+    registers[CTL] = expr;
+    registers[ENV] = env;
+    return LEFT;
+}
+
+/**
+ * Puts the frame of what was waiting on an expression left to the
+ * trampoline beneath what that expression left on the stack: at `base`, the
+ * stack's height when the waiting began. Frames of applications nested in
+ * one another are put there innermost first, so each goes beneath the ones
+ * inside it.
+ * @param {Array} registers - The interpreter register array.
+ * @param {number} base - The stack's height when the waiting began.
+ * @param {Executable} frame - The waiting frame.
+ * @returns {boolean} True, to continue the trampoline.
+ */
+function waitBeneath(registers, base, frame) {
+    const fstack = registers[FSTACK];
+    if (fstack.length === base) fstack.push(frame);
+    else fstack.splice(base, 0, frame);
+    return true;
+}
+
+/**
+ * An `if` whose test is an application: the test applied in place
+ * (`applyInPlace`) and the branch taken, or, where it is left to the
+ * trampoline, the `if`'s frame put beneath it.
+ * @param {IfNode} node - The `if`.
+ * @param {Environment} env - Where it is evaluated.
+ * @param {Array} registers - The interpreter register array.
+ * @param {Object} interpreter - The interpreter instance.
+ * @returns {boolean} True, to continue the trampoline.
+ */
+function branchInPlace(node, env, registers, interpreter) {
+    const base = registers[FSTACK].length;
+    const test = applyInPlace(node.test, env, registers, interpreter);
+    if (test === LEFT) return waitBeneath(registers, base, new IfFrame(node.consequent, node.alternative, env));
+    registers[CTL] = test !== false ? node.consequent : node.alternative;
+    return true;
 }
 
 /**
@@ -1262,5 +1512,6 @@ registerFrames({
     CallWithValuesFrame,
     ExceptionHandlerFrame,
     RaiseNonContinuableResumeFrame,
-    continueApplication
+    continueApplication,
+    branchInPlace
 });

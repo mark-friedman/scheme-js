@@ -15,6 +15,7 @@ import { GlobalRef } from './syntax_object.js';
 import { globalContext, GLOBAL_SCOPE_ID } from './context.js';
 import { SchemeError, SchemeUnhandledRaise } from './errors.js';
 import { CaptureUnwind, beginCapture, CAPTURE_UNDER_PRIMITIVE, handlerList, errorRaiser, hasHandlerAbove } from './unwind.js';
+import { LocalFrame, UNBOUND } from './environment.js';
 
 // =============================================================================
 // Helper Function
@@ -58,25 +59,79 @@ export class LiteralNode extends Executable {
 }
 
 /**
- * A variable lookup.
- * This is an atomic expression that looks up a name in the environment.
+ * A reference to a variable no frame around it that the assembler knows of
+ * binds -- a global, or one a frame it could not see binds -- looked up by
+ * name. The frames it knows bind nothing of the name, so the lookup starts
+ * past them.
  */
 export class VariableNode extends Executable {
     /**
      * @param {string} name - The variable name to look up.
+     * @param {number} [skip=0] - How many frames around the reference bind
+     *   nothing of the name.
      */
-    constructor(name) {
+    constructor(name, skip = 0) {
         super();
         this.name = name;
+        this.skip = skip;
     }
 
     step(registers, interpreter) {
-        const env = registers[ENV];
-        registers[ANS] = env.lookup(this.name);
+        registers[ANS] = freeValue(this, registers[ENV]);
         return false;
     }
 
     toString() { return `(Variable ${this.name})`; }
+}
+
+/**
+ * A `VariableNode`'s value where it is evaluated.
+ * @param {VariableNode} node - The reference.
+ * @param {Environment} env - Where it is evaluated.
+ * @returns {*} The value.
+ */
+export function freeValue(node, env) {
+    for (let skip = node.skip; skip !== 0; skip--) env = env.parent;
+    return env.lookup(node.name);
+}
+
+/**
+ * A reference to a variable a procedure's frame or a `letrec`'s holds in a
+ * slot (`LocalFrame`): read from the frame `depth` frames out, at `slot`.
+ */
+export class LocalVariableNode extends Executable {
+    /**
+     * @param {string} name - The variable's name.
+     * @param {number} depth - How many frames out its frame is.
+     * @param {number} slot - Its slot there.
+     */
+    constructor(name, depth, slot) {
+        super();
+        this.name = name;
+        this.depth = depth;
+        this.slot = slot;
+    }
+
+    step(registers, interpreter) {
+        registers[ANS] = localValue(this, registers[ENV]);
+        return false;
+    }
+
+    toString() { return `(LocalVariable ${this.name} ${this.depth} ${this.slot})`; }
+}
+
+/**
+ * A `LocalVariableNode`'s value where it is evaluated. A slot whose
+ * definition is not yet made binds nothing yet, so the name is looked up
+ * around its frame, as it was when frames were maps.
+ * @param {LocalVariableNode} node - The reference.
+ * @param {Environment} env - Where it is evaluated.
+ * @returns {*} The value.
+ */
+export function localValue(node, env) {
+    for (let depth = node.depth; depth !== 0; depth--) env = env.parent;
+    const value = env.slots[node.slot];
+    return value !== UNBOUND ? value : env.parent.lookup(node.name);
 }
 
 /**
@@ -218,8 +273,11 @@ export class LambdaNode extends Executable {
      * @param {string} [name='anonymous'] - Optional name for debugging.
      * @param {Array<string>} [originalParams] - Original parameter names.
      * @param {string|null} [originalRestParam] - Original rest parameter name.
+     * @param {FrameShape|null} [shape] - Its frame's slots, the assembler's;
+     *   none, and a call binds its parameters in a map.
      */
-    constructor(params, body, restParam = null, name = 'anonymous', originalParams = null, originalRestParam = null) {
+    constructor(params, body, restParam = null, name = 'anonymous', originalParams = null, originalRestParam = null,
+        shape = null) {
         super();
         this.params = params;
         this.body = body;
@@ -227,6 +285,7 @@ export class LambdaNode extends Executable {
         this.name = name;
         this.originalParams = originalParams || params;
         this.originalRestParam = originalRestParam || restParam;
+        this.shape = shape;
     }
 
     step(registers, interpreter) {
@@ -239,7 +298,8 @@ export class LambdaNode extends Executable {
             this.name,
             this.source,
             this.originalParams,
-            this.originalRestParam
+            this.originalRestParam,
+            this.shape
         );
         return false;
     }
@@ -307,13 +367,16 @@ export class LetRecNode extends Executable {
      * @param {Array<LambdaNode>} lambdaExprs - One lambda per name, in order.
      * @param {Executable} body - The body expression.
      * @param {Array<string>} [originalNames] - Names before alpha-renaming.
+     * @param {FrameShape|null} [shape] - Its frame's slots, the names first,
+     *   then those its body defines; none, and it binds them in a map.
      */
-    constructor(names, lambdaExprs, body, originalNames = null) {
+    constructor(names, lambdaExprs, body, originalNames = null, shape = null) {
         super();
         this.names = names;
         this.lambdaExprs = lambdaExprs;
         this.body = body;
         this.originalNames = originalNames || names;
+        this.shape = shape;
     }
 
     step(registers, interpreter) {
@@ -321,6 +384,19 @@ export class LetRecNode extends Executable {
         // closure captures that same environment -- which is what makes the
         // group mutually recursive. No frame is pushed because building a
         // closure cannot trampoline.
+        const shape = this.shape;
+        if (shape !== null) {
+            const slots = new Array(shape.size).fill(UNBOUND);
+            const frame = new LocalFrame(registers[ENV], shape, slots);
+            for (let i = 0; i < this.names.length; i++) {
+                const le = this.lambdaExprs[i];
+                slots[i + 1] = createClosure(le.params, le.body, frame, le.restParam, interpreter,
+                    le.name, le.source, le.originalParams, le.originalRestParam, le.shape);
+            }
+            registers[ENV] = frame;
+            registers[CTL] = this.body;
+            return true;
+        }
         const newEnv = registers[ENV].extendMany(
             this.names, new Array(this.names.length).fill(undefined), this.originalNames);
 
@@ -370,10 +446,15 @@ export class IfNode extends Executable {
             let testResult;
             if (test.constructor === LiteralNode) {
                 testResult = test.value;
+            } else if (test.constructor === LocalVariableNode) {
+                testResult = localValue(test, env);
             } else if (test.constructor === VariableNode) {
-                testResult = env.lookup(test.name);
+                testResult = freeValue(test, env);
             } else if (test.constructor === LibraryVariableNode) {
                 testResult = test.env.lookup(test.name);
+            } else if (test.constructor === TailAppNode) {
+                // A test that applies a primitive is applied here too.
+                return FrameRegistry.branchInPlace(this, env, registers, interpreter);
             } else {
                 registers[FSTACK].push(FrameRegistry.createIfFrame(
                     this.consequent, this.alternative, env));
@@ -491,7 +572,18 @@ export class TailAppNode extends Executable {
             }
             if (operator.constructor === VariableNode) {
                 return FrameRegistry.continueApplication(
-                    exprs, 1, [env.lookup(operator.name)], env, registers, interpreter);
+                    exprs, 1, [freeValue(operator, env)], env, registers, interpreter);
+            }
+            if (operator.constructor === LocalVariableNode) {
+                return FrameRegistry.continueApplication(
+                    exprs, 1, [localValue(operator, env)], env, registers, interpreter);
+            }
+            // A lambda applied where it is written -- every `let`, as the
+            // expander makes it -- is applied as itself (`applyValues`): the
+            // procedure would be made only to be called once, here, and
+            // making one costs more than the call.
+            if (operator.constructor === LambdaNode && operator.shape !== null) {
+                return FrameRegistry.continueApplication(exprs, 1, [operator], env, registers, interpreter);
             }
             if (operator.constructor === LibraryVariableNode) {
                 return FrameRegistry.continueApplication(

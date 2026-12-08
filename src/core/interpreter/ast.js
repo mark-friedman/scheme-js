@@ -22,6 +22,7 @@ export {
     // AST Nodes
     LiteralNode,
     VariableNode,
+    LocalVariableNode,
     ScopedVariable,
     LibraryVariableNode,
     LibrarySetNode,

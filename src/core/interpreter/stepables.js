@@ -18,6 +18,7 @@ export {
     ensureExecutable,
     LiteralNode,
     VariableNode,
+    LocalVariableNode,
     ScopedVariable,
     LibraryVariableNode,
     LibrarySetNode,

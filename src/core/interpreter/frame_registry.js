@@ -27,6 +27,14 @@ let RaiseNonContinuableResumeFrame;
 export let continueApplication;
 
 /**
+ * An `if` whose test is an application, the test applied in place where it
+ * can be. See `branchInPlace` in `frames.js`; registered as
+ * `continueApplication` is, for the same reason.
+ * @type {function(Object, Object, Array, Object): boolean}
+ */
+export let branchInPlace;
+
+/**
  * Registers frame classes. Called by stepables.js during module initialization.
  * @param {Object} frames - Object containing all frame classes.
  */
@@ -45,6 +53,7 @@ export function registerFrames(frames) {
     ExceptionHandlerFrame = frames.ExceptionHandlerFrame;
     RaiseNonContinuableResumeFrame = frames.RaiseNonContinuableResumeFrame;
     continueApplication = frames.continueApplication;
+    branchInPlace = frames.branchInPlace;
 }
 
 // --- Factory Functions ---

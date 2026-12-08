@@ -1320,9 +1320,10 @@ The guard is then `W.intact || (C.v ?? G()) === P`: one property load while noth
 Two properties make that sound:
 
 - **Every write is seen.** Environments are written through `define` and `set`, which report; the
-  interpreter's `letrec` frames and installing compiled code write through `rebind`, which does not,
-  because they only ever bind renamed locals or replace a closure with its own compiled form.
-  Library imports go through `define`.
+  interpreter's frames of slots, a call's and a `letrec`'s, are filled as they are made, and
+  installing compiled code writes through `rebind`, neither of which reports, because they only
+  ever bind renamed locals or replace a closure with its own compiled form. A body's definitions,
+  whose names the expander leaves as written, go through `define`, and so do library imports.
 - **The flag is per name, not per environment.** A library that defines its own `car` turns the
   shortcut off for `car` everywhere. That costs speed in an unusual program and is never wrong, and
   it is what lets the check ignore which environment a piece of compiled code resolves its globals

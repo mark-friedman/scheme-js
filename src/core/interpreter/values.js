@@ -198,9 +198,12 @@ export function argumentsFittedTo(proc, args) {
  * @param {Object} [source=null] - Optional source location.
  * @param {Array<string>} [originalParams] - Original parameter names.
  * @param {string|null} [originalRestParam] - Original rest parameter name.
+ * @param {FrameShape|null} [shape] - The slots of its call's frame
+ *   (`LocalFrame`), which its body reads its variables from; none, for a body
+ *   that reads them by name, and its call binds them in a map.
  * @returns {Function} A callable function representing the Scheme closure.
  */
-export function createClosure(params, body, env, restParam, interpreter, name = 'anonymous', source = null, originalParams = null, originalRestParam = null) {
+export function createClosure(params, body, env, restParam, interpreter, name = 'anonymous', source = null, originalParams = null, originalRestParam = null, shape = null) {
     // Create the callable wrapper, named as the procedure is. Named by the
     // key it is made under rather than by `Object.defineProperty` afterwards,
     // which leaves a function's properties in V8's slow dictionary form: every
@@ -279,6 +282,7 @@ export function createClosure(params, body, env, restParam, interpreter, name = 
     closure.body = body;
     closure.env = env;
     closure.restParam = restParam;
+    closure.shape = shape;
 
     closure.schemeName = name; // Also store in custom property for clarity
     closure.source = source;

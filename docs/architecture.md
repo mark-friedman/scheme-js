@@ -67,7 +67,7 @@ compile the page's own code as it runs (`src/compiler/tier.scm`, attached by `sr
 | `frames.js` | Continuation frame classes |
 | `reader.js` | S-expression parser |
 | `expand.js` | The door into the expander, `(scheme-js expander)`: `analyze`, a form into the evaluator's node |
-| `assembler.js` | The evaluator's door: a core form, as the expander makes it, into nodes |
+| `assembler.js` | The evaluator's door: a core form, as the expander makes it, into nodes; the shape of each procedure's and `letrec`'s frame of slots, and each local reference's depth and slot in it |
 | `library_registry.js` | The library system's door from JavaScript: the current registry, and the API calling the Scheme |
 | `library_seed.js` | Loads the library system (Scheme) at first use, apart from programs, installs its prebuilt tables, and makes the process's libraries |
 | `source_texts.js` | The text of code read under a name nothing could fetch it by -- a page's inline script -- for source maps |
@@ -270,7 +270,7 @@ compile the page's own code as it runs (`src/compiler/tier.scm`, attached by `sr
 │       │   ├── ast.js              # Legacy barrel file
 │       │   ├── frame_registry.js   # Frame factory functions
 │       │   ├── winders.js          # Dynamic-wind utilities
-│       │   ├── environment.js      # Environment class
+│       │   ├── environment.js      # Environment: frames of maps, and a procedure's or a letrec's frame of slots (LocalFrame) laid out by its FrameShape
 │       │   ├── primitive_bindings.js # Whether a primitive's name was ever rebound
 │       │   ├── errors.js           # SchemeError class
 │       │   ├── values.js           # Closure, Continuation, TailCall (made by pendingCall), Values; calling a procedure with Scheme values
@@ -283,7 +283,7 @@ compile the page's own code as it runs (`src/compiler/tier.scm`, attached by `sr
 │       │   │   ├── index.js        # parse(): the door into (scheme-js reader), on the library system's interpreter
 │       │   │   └── number_parser.js # Number syntax with R7RS prefixes: string->number's core
 │       │   ├── expand.js           # The door into (scheme-js expander): analyze(), a form into the evaluator's node
-│       │   ├── assembler.js        # A core form into the evaluator's nodes
+│       │   ├── assembler.js        # A core form into the evaluator's nodes; local references as a frame's depth and slot
 │       │   ├── syntax_object.js    # SyntaxObject, the identifier; scopes; datum walks marking scopes; ScopeBindingRegistry
 │       │   ├── macro_registry.js   # The macros defined by name for the process
 │       │   ├── type_check.js       # Type checking utilities for primitives
