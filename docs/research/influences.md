@@ -17,6 +17,13 @@ one. The evidence for each tag — where the reference came up, when, and in who
 | `compared` | an implementation measured against, or compared with, Scheme-JS |
 | `recalled` | named in conversation or in a document from memory, never read during the work |
 
+**Snapshot.** Brought to HEAD `224bf8b`, 2026-12-08. The file was written at `4f6d37d` (2026-11-06).
+The update of 2026-12-08 adds the influences of tasks 145–185 and of the optimizer arc of 2026-12-03
+to 2026-12-07 (milestones P0.1–P7.2), and §9, on the optimizer plan itself. Each tag follows
+[bibliography.md](bibliography.md): a reference the plan named counts as an influence by what its
+phase did with it, `adopted` or `adapted` if built and `rejected` if closed at its gate. Where the code
+does not cite a reference, the entry says so.
+
 ## At a glance
 
 | influence | tag | what it gave the compiler |
@@ -31,8 +38,14 @@ one. The evidence for each tag — where the reference came up, when, and in who
 | `ecraven/r7rs-benchmarks` (Larceny, from Gabriel and Gambit) | `adopted` | the canonical suite, vendored and pinned |
 | Gambit, Chez/Petite, Racket CS, Chibi, Guile, Kawa, BiwaScheme, LIPS | `compared` | the stocktake's columns; and, for Gambit, Racket and Chez, the precedent for closed units |
 | Chibi, Gauche, Guile | `adopted` (a policy) | a procedural macro's procedure runs in the defining library, one instance, no phases |
-| Lazy BBV; Stopify; Loitsch 2007; WebAssembly/Hoot; Feeley and Lapalme 1987; self-optimizing AST interpreters | `rejected` or deferred | see [considered_and_rejected.md](considered_and_rejected.md) |
-| V8's behaviour (OSR, TurboFan's inlining limit, function context specialization, hidden classes) | `consulted` (measured) | the platform model every code-generation decision was measured against |
+| Lazy BBV; Stopify; Loitsch 2007; WebAssembly/Hoot; Feeley and Lapalme 1987; self-optimizing AST interpreters | `rejected` or deferred | see [considered_and_rejected.md](considered_and_rejected.md). Feeley and Lapalme moved from deferred to `rejected` on 2026-12-07, on a profile (P7.2) |
+| V8's behaviour (OSR, TurboFan's inlining limit, function context specialization, hidden classes) | `consulted` (measured) | the platform model every code-generation decision was measured against; since 2026-11-24, SpiderMonkey's and JavaScriptCore's too (§5) |
+| *Added 2026-12-08:* | | |
+| The optimizer plan of 2026-12-03 ([../new_compiler_optimizer_plan.md](../new_compiler_optimizer_plan.md)) | its milestones `adopted` as the work's order; its beliefs tested, 28 of them contradicted (§9) | a week's work: cp0.scm, escape regions, raw doubles, the one-boolean call ending, the faster interpreter, and eleven references |
+| Ashley and Dybvig 1994; Clinger 2006; Tarjan 1972; SRFI 45; Dybvig 1987 §3.5 | `adapted` / `adopted` | `call-with-values` in place; `case` as a `switch`; `letrec` groups by strongly connected component; iterative `force`; locals in slots (§3) |
+| Fluet and Weeks 2001; Maranget 2008; Tail Modulo Cons; Flatt et al. 2019 | `rejected` | contification, decision trees, tail-filling builders, cross-library summaries: each closed at its gate by a measurement (§3) |
+| SRFIs 2, 26, 133, 241 | `adopted` | the modern-Scheme toolkit the compiler's Scheme is now written in (§7) |
+| Hoot; plain-JavaScript translations of 44 programs | `compared` | stocktake columns since 2026-11-24 and 2026-12-06 (§6) |
 
 ## Ranked by importance to the final design
 
@@ -52,6 +65,21 @@ The counts are a check on the judgement, not the ranking itself. A technique nam
 own terms, like the capture protocol, is undercounted by its authors' names; one decisive change, like
 `letrec` as a core form, is undercounted by any count. Within a tier the order is a judgement.
 
+**Re-ranked 2026-12-08.** The counts were not redone. A rank with a letter was added on 2026-12-08 and
+placed without renumbering the rest. What changed:
+
+- **Up.** Marshall 2009 (rank 2) now carries more of the design. Escapes return its sentinel (P6.2),
+  and a call site detects the sentinel by testing one boolean (P5.3).
+- **Up.** The engines (rank 5) took in SpiderMonkey and JavaScriptCore, which the earlier ranking
+  did not have, and the arc's engine findings (R185, R188, R192, R207, R215, R217).
+- **New, Tier 2.** The optimizer plan (rank 6a).
+- **New, Tier 3.** The techniques built from the plan's references (ranks 18a–18f).
+- **Down.** Feeley and Lapalme 1987 moves from deferred to `rejected` (Tier 4): P7.2 weighed its
+  closure generation and a profile chose otherwise.
+- **Unchanged.** Waddell and Dybvig 1997 stays `recalled`. cp0.scm takes only its name from Chez's
+  pass (cp0.scm, lines 36–41), and what it rewrites came from the plan and from measurement, not
+  from the paper.
+
 ### Tier 1 — the architecture
 
 Without any one of these, the compiler would have a different shape.
@@ -59,10 +87,10 @@ Without any one of these, the compiler would have a different shape.
 | rank | influence | tag | why this rank | evidence |
 |---|---|---|---|---|
 | 1 | Pettyjohn et al. 2005, generalized stack inspection | `adapted` | The model the compiler is built on: ordinary calls on the native stack, the stack reified lazily, only when a capture unwinds it. It also gives the argument that a debugger needs the native stack. Without it the compiler would have been my first recommendation, Gambit-JS's explicit stack. | The capture-protocol lineage (`UNWIND`, the resumable twin, `reify`, unwinding) appears in 27 of 168 findings, 48 lines of the design document, and 19 of the 52 compiler and interpreter source files, with 328 mentions. It is convention B itself (R10–R14). |
-| 2 | Marshall 2009, *An Unexceptional Implementation of First-Class Continuations* | `adopted` | It turns Pettyjohn's model into the mechanism actually used: the returned sentinel, a separate re-entry method, and assignment conversion as step 1. Ranked below Pettyjohn only because it refines that model. | Named in 11 findings, 11 design lines and 8 source files, including [../../src/compiler/emit.scm](../../src/compiler/emit.scm#L30)'s header. The 3,800-times throw cost was the cost argument for B. |
+| 2 | Marshall 2009, *An Unexceptional Implementation of First-Class Continuations* | `adopted` | It turns Pettyjohn's model into the mechanism actually used: the returned sentinel, a separate re-entry method, and assignment conversion as step 1. Ranked below Pettyjohn only because it refines that model. *Since 2026-12-06* its sentinel also carries escapes (P6.2: an escape returns it rather than throwing, R217), and a call site detects it by testing one boolean (P5.3, R215). | Named in 11 findings, 11 design lines and 8 source files, including [../../src/compiler/emit.scm](../../src/compiler/emit.scm#L30)'s header. The 3,800-times throw cost was the cost argument for B. |
 | 3 | R7RS-small | `adopted` (normative) | It made the problem hard: full multi-shot `call/cc`, proper tail calls, `dynamic-wind`, the numeric tower. With escape-only continuations, the compiler could have been plain JavaScript functions, as RacketScript is. | 18 findings, 9 design lines, 74 source files. "A refused capture is not acceptable in a shipped tier" ([../compiler_plan.md](../compiler_plan.md), *Decided*). |
 | 4 | Thivierge and Feeley 2012 (Gambit-JS) | `rejected` as the design; `adopted` as a yardstick | The alternative the design was measured against. The bake-off that settled the architecture (R10–R13) was built around it, and it supplied the first benchmark set and the case against exceptions (R1). | 7 findings, including R1, R10–R13, R20–R22, and `experiments/stage2a/backend_a.js`. |
-| 5 | V8's measured behaviour | `consulted` (measured) | The machine every code-generation decision after the design was fitted to: OSR exits, TurboFan's inlining budget, function context specialization, allocation-site pretenuring, slow paths in loops. It is not a reference, but no outside work shaped more of the code. | 24 findings (R120, R154, R163, R164, R165 among them), 22 design lines, 12 source files, 25 plan lines. |
+| 5 | V8's measured behaviour; since 2026-11-24, SpiderMonkey's and JavaScriptCore's | `consulted` (measured) | The machine every code-generation decision after the design was fitted to: OSR exits, TurboFan's inlining budget, function context specialization, allocation-site pretenuring, slow paths in loops. It is not a reference, but no outside work shaped more of the code. *Since 2026-11-24:* the other engines' limits too (JavaScriptCore's inlining sizes, R192; SpiderMonkey's `arguments` objects, R184), and the cost of a `throw`, which decided P6.2's design (R217). | 24 findings (R120, R154, R163, R164, R165 among them), 22 design lines, 12 source files, 25 plan lines. |
 | 6 | Source maps (ECMA-426, its scopes proposal) and DevTools | `adopted` | The goal that made B's second advantage decisive, a Scheme stack in the browser's debugger (R11). Also how that goal is delivered: frame names, source positions, Scheme's variables, ignore-listing. | 9 findings, 26 design lines, 13 source files (`sourcemap.scm`, `scopes.scm`); tasks 39 and 84. |
 
 ### Tier 2 — major subsystems and priorities
@@ -71,6 +99,7 @@ These shaped a subsystem, a policy, or the order of the work.
 
 | rank | influence | tag | why this rank | evidence |
 |---|---|---|---|---|
+| 6a | The optimizer plan of 2026-12-03 ([../new_compiler_optimizer_plan.md](../new_compiler_optimizer_plan.md)) | its milestones `adopted` as the order of work; each belief tested before it was built (§9) | It chose the week's work and named its references. Of its milestones, three built new subsystems: cp0.scm (P5.1, P5.2), escape regions (P6.2) and raw doubles across procedures (P6.4). P5.3 built the one-boolean call ending, and P7.2 the faster interpreter. Most of its mechanisms did not survive their gates: 28 of its beliefs were contradicted, and what was built often differs from what it proposed. | All 32 findings R192–R223 came from its milestones, including the work they led to (task 179's R212, task 185's R223). 18 of them contradict a belief stated in its text; [considered_and_rejected.md](considered_and_rejected.md) §11; [../compiler_plan_completed.md](../compiler_plan_completed.md), rows P0.1–P7.2. |
 | 7 | `ecraven/r7rs-benchmarks` (Larceny, from the Gabriel and Gambit benchmarks) | `adopted` | It decided what got optimized. Workload classes, reported per class, ranked the plan once the first suite was found overfitted. | 17 findings (R20, R22, R25 and on), 16 plan lines; every stocktake. |
 | 8 | Chez, Gambit and Racket | `compared` | The yardsticks that set the targets ("distance to Chez"), and the precedent for the closed-unit rule: Gambit's `block`, Racket's modules, Chez's top-level programs. | 18 findings, 10 design lines, 20 plan lines; the closed-unit decision of 2026-10-14; R153. |
 | 9 | Waddell, Sarkar and Dybvig 2005, "Fixing Letrec", and the practice it names | `adopted` | One decisive change. With `letrec` back as a core form, every named `let` and `do` loop became compilable, which overturned the belief that the tier was only a control-flow optimizer (R39). | Only 2 findings and 2 source files, but the effect was large. Tier over interpreter by class: fixnum 1.01 → 11.95 times, flonum 1.30 → 8.94, vector 1.01 → 4.32 ([results.md](results.md) §3.1). |
@@ -90,6 +119,12 @@ Each is used in one place, and could be swapped out without changing anything el
 | 16 | SRFI 151 | `adopted` | Bit sets for liveness (task 80): compiling a tenth faster, two fifths for a large procedure. |
 | 17 | Adams and Dybvig 2008 | `adopted` | `equal?` (task 117); the printer's cycle detection. |
 | 18 | The other SRFIs implemented: 1, 125, 128, 152 | `adopted` | Libraries the compiler's Scheme and the system use. |
+| 18a | Ashley and Dybvig 1994, §3.1 | `adapted` | `call-with-values` of two lambdas run in place, nothing allocated (P4.2; `lower-values-in-place`, `src/compiler/ir.scm`, line 1150; not cited there). Its value registers were not built. |
+| 18b | Clinger 2006 | `adapted` | `case` as a `switch` on a code point or small integer, symbols through a `Map` to a clause index (P2.4; `plan-case-dispatch`, `src/compiler/emit.scm`, line 1901; not cited there). |
+| 18c | Tarjan 1972 | `adopted` | Strongly connected components for P4.1's `letrec` groups (`src/compiler/ir.scm`, around line 2023; cited there). |
+| 18d | SRFI 45 | `adopted` | Iterative `force` relinking a shared box, so `delay-force` runs in bounded space (P1.3; `src/core/scheme/lazy.scm`, line 3; cited there). |
+| 18e | Dybvig 1987, §3.5 | `adopted`, through the plan | P7.2's locals in slots, a reference compiled to a depth and a slot. The plan named it (§G2). `src/core/interpreter/environment.js` does not cite it, so it would be fair to call this a technique the plan pointed at rather than a paper read. |
+| 18f | SRFIs 2, 26, 133, 241 | `adopted` | Shipped on 2026-12-03 with the rules for modern Scheme (`6c00dcc`). P4.4's `match` clause chain is SRFI 241's, and cp0.scm rewrites SRFI 133's `vector-fold`. |
 
 ### Tier 4 — weighed, and no effect on the design
 
@@ -98,10 +133,30 @@ versioning (§C), Feeley and Lapalme and the self-optimizing AST interpreters (�
 snapshots (§G), js_of_ocaml and wasm_of_ocaml (§D), the V8 code review on closure counting (it
 explained R163 and changed nothing). See [considered_and_rejected.md](considered_and_rejected.md).
 
+*Added 2026-12-08.* The optimizer plan's references that its gates closed, each `rejected` with a
+finding:
+
+- Fluet and Weeks 2001 (R216);
+- Maranget 2008 (R209);
+- Bour, Clément and Scherer 2021 (R220, and task 185's R223);
+- Flatt et al. 2019, for cross-library summaries (R214).
+
+Feeley and Lapalme 1987 is now `rejected` too. After P7.2's three steps, a profile showed the
+trampoline's dispatch, which closure generation would keep
+([considered_and_rejected.md](considered_and_rejected.md) §8.1).
+Bruggeman, Waddell and Dybvig 1996 was named by the plan for P6.2, but the mechanism built is not
+theirs, and the dossier counts it `related-new`.
+
 ### Tier 5 — no influence
 
-The 54 `recalled` and `related-new` entries of [bibliography.md](bibliography.md). Several are
-nonetheless essential related work.
+The `recalled` and `related-new` entries of [bibliography.md](bibliography.md): 54 on 2026-11-06,
+63 on 2026-12-08. Several are nonetheless essential related work. Among those added since are:
+
+- Waddell and Dybvig 1997, whose pass cp0.scm is named after;
+- Ghuloum and Dybvig 2009, whose partition P4.1 arrived at independently;
+- Appel 1992, Shivers 1991, Wright and Jagannathan 1998 and Siskind 1999, named in the plan's §5;
+- the Chez manual's account of `cp0`;
+- Bruggeman et al. 1996.
 
 ---
 
@@ -263,6 +318,19 @@ mostly through two sources:
 | **ANF / CPS over a CFG** | `rejected` | Flanagan et al. 1993 (key `flanagan1993essence`), via Pettyjohn et al. and the original plan's "in the manner of Gambit's GVM or Guile's CPS-SSA" | R16 |
 | **Equality on trees and graphs** | `adopted` | Adams and Dybvig 2008 (key `adams2008efficient`) | [../../src/core/scheme/equality.scm](../../src/core/scheme/equality.scm#L6), [../../src/core/scheme/printer.scm](../../src/core/scheme/printer.scm#L54); task 117 |
 | **Defunctionalized frames** | `adopted` (interpreter era) | Reynolds 1972 (key `reynolds1972definitional`), through Pettyjohn et al. | the interpreter's frame classes; [../continuation_implementation_techniques.md](../continuation_implementation_techniques.md) |
+| *Added 2026-12-08, from the optimizer arc:* | | | |
+| **Library procedures written at the call site; small procedures copied** (P5.1, P5.2) | `recalled` (the name) | Waddell and Dybvig 1997 (key `waddell1997fast`), through the plan's §E1, which cited it as ICFP (it is SAS). cp0.scm takes only the name: "Named after Chez Scheme's pass", and it copies only bodies "small enough to need no score". What it rewrites, and how it stays safe, came from the plan and from measurement. The Chez manual (`chez-csug-cp0`) is `related-new` | [../../src/compiler/cp0.scm](../../src/compiler/cp0.scm#L36), lines 36–41 |
+| **`letrec` groups by strongly connected component** (P4.1) | `adopted` | Waddell, Sarkar and Dybvig 2005 for the simple and lambda classes; Tarjan 1972 (`tarjan1972depth`) for the components. The partition itself is Ghuloum and Dybvig 2009's (`ghuloum2009fixing`, `related-new`), arrived at without reading it. At `224bf8b` the comment gives the 2005 paper's venue as JFP 15(4); an uncommitted edit of 2026-12-08 corrects it to HOSC and adds the 2009 paper | `src/compiler/ir.scm`, around lines 1690 and 2023 |
+| **`call-with-values` of two lambdas run in place** (P4.2) | `adapted` | Ashley and Dybvig 1994 §3.1 (`ashley1994efficient`), named by the plan. Its value registers (§3.2–3.3), the plan's `R.MV`, were not built. After fusion, two values from a call cost 12.4 ns against 3.2 for one, and with registers every caller that does not destructure would have to make the object ([considered_and_rejected.md](considered_and_rejected.md) §11.3) | `lower-call-with-values`, `lower-values-in-place` in `src/compiler/ir.scm` (lines 1081, 1150), not cited there |
+| **`case` as a `switch`** (P2.4) | `adapted` | Clinger 2006 (`clinger2006rapid`), named by the plan: dispatch on type, then a map to a clause index | `plan-case-dispatch`, `src/compiler/emit.scm` (line 1901), not cited there |
+| **Iterative `force`** (P1.3) | `adopted` | SRFI 45 (`srfi45`), named by the plan | `src/core/scheme/lazy.scm`, lines 3 and 40 |
+| **Locals in slots in the interpreter** (P7.2) | `adopted`, through the plan | Dybvig 1987 §3.5 (`dybvig1987three`), named by the plan's §G2; the plan's closure generation (Feeley and Lapalme) not built | `FrameShape` and `LocalFrame`, `src/core/interpreter/environment.js` (around line 259), not cited there |
+| **Escape-only `call/cc` as a region** (P6.2) | none (the mechanism); the plan named Bruggeman et al. 1996 | Bruggeman, Waddell and Dybvig 1996 (`bruggeman1996oneshot`, `related-new`): the plan cited it for "upward-escape control specialization", but the paper has no escape-only analysis ([bibliography.md](bibliography.md), item 18) and the code does not cite it. What the code cites is Marshall's sentinel, which the escape returns | `src/compiler/escape.scm`; `callWithEscape` in `src/compiler/runtime.js` |
+| **Contification by dominators** (P6.1) | `rejected` | Fluet and Weeks 2001 (`fluet2001contification`) | R216 |
+| **Decision trees for `match`** (P4.4) | `rejected` | Maranget 2008 (`maranget2008compiling`). The clause chain built instead is SRFI 241's expansion without the closures | R209; `prepare-clause` in `src/extras/scheme/match.scm` |
+| **Tail modulo cons** (P6.3, task 185) | `rejected` | Bour, Clément and Scherer 2021 (`bour2021tmc`; the plan had "Bour, Basile & Scherer", JFP) | R220, R223 |
+| **Cross-library summaries** (P5.2) | `rejected` | Flatt et al. 2019 (`flatt2019rebuilding`), for schemify. The closer precedent is Chez's `enable-cross-library-optimization` (`chez-csug-cp0`) | R214 |
+| **CPS with Cheney on the M.T.A.; whole-program flow analysis** (the plan's §5) | `recalled` | Appel 1992 (`appel1992compiling`), named in the plan for both, though Cheney on the M.T.A. is Baker's (`baker1995cheney`); Shivers 1991, Wright and Jagannathan 1998, Siskind 1999, named for 0CFA, k-CFA and Stalin | [considered_and_rejected.md](considered_and_rejected.md) §11.15 |
 
 The compiler's other mechanisms have no outside source in the record:
 
@@ -270,9 +338,14 @@ The compiler's other mechanisms have no outside source in the record:
 - deep recursion moving compiled frames to the interpreter's heap stack;
 - direct tail calls within a stack budget;
 - switching a procedure back to its closure by its ratio of resumes to saves;
-- running compiled code as its closures where it is debugged.
+- running compiled code as its closures where it is debugged;
+- *added 2026-12-08:* one boolean on the stack's record, tested at every call site (P5.3; Stopify's
+  checked-return is the close neighbour, found by the dossier, not during the work);
+- entries on raw doubles across procedures, complex numbers as pairs of doubles, and reads hoisted
+  above vector writes (P6.4);
+- the escape region's own mechanism (P6.2), as the row above says.
 
-Whether any is new is the subject of [novelty.md](novelty.md).
+Whether any is new is the subject of [novelty.md](novelty.md) (§11–§14 for the arc's).
 
 ---
 
@@ -330,6 +403,29 @@ is a fact an article can report with its measurement:
 - **Node's compile cache and V8's code cache** for start-up; heap snapshots weighed and set aside
   ([../compiler_assessment_2026-10-18.md](../compiler_assessment_2026-10-18.md) §G).
 
+*Added 2026-12-08.* Since 2026-11-24, SpiderMonkey and JavaScriptCore shells, and the three browsers,
+have been measured too. Their findings shaped code as V8's had ([novelty.md](novelty.md) §15):
+
+- **A `throw` costs microseconds in deep code (R217).** In compiled Scheme it costs 840 ns for the
+  first 200,000 throws, then 4,280 ns. So P6.2's escapes return the sentinel rather than throwing,
+  and raw entries throttle their failures (`raw-failure-rate`, `src/compiler/raw.scm`).
+- **The value tests at every call site cost 7–11% (R215).** Hence the one boolean
+  (`settle-call!`, `src/compiler/emit.scm`).
+- **V8 keeps one type record per function, for every caller (R185).** Hence `vector-ref` inline,
+  with one record at each site.
+- **ARM64 reaches 255 bytes of a closure context in one load (R188).**
+- **JavaScriptCore's inlining sizes (R192).** Nested loops are lifted to helpers of their own (task
+  171).
+- **SpiderMonkey's `arguments` object (R184).** Builds are strict.
+- **Safari's `fmod` (R186).**
+- **Each engine's stack (R190).** The budget is measured at load.
+- **V8's 460-byte inlining limit (R207).** A `case-lambda` is over it.
+- **The DevTools protocol's `Runtime` domain doubles the cost of a non-`Error` throw (task 151).**
+  The browser columns run with nothing attached.
+
+No paper on any of these engines was read. JavaScriptCore's own options
+(`--reportCompileTimes`, `--printEachDFGFTLInlineCall`) and macOS's `sample` were the sources.
+
 ---
 
 ## 6. Benchmarks and the implementations measured against
@@ -352,6 +448,15 @@ is a fact an article can report with its measurement:
     [../r7rs_benchmark_results.md](../r7rs_benchmark_results.md).
 - **Workload classes reported per class, never blended, with a Pareto ship rule** (improve one class,
   regress none). This is the project's own method, not borrowed; see [method.md](method.md).
+- *Added 2026-12-08.*
+  - **Hoot 0.10.0** (`hoot`) — `compared`, a stocktake column since 2026-11-24, on V8, SpiderMonkey
+    and JavaScriptCore. It is also still `rejected` as a route. Its four wins at the fifth stocktake
+    led to tasks 142, 148, 149 and 88.
+  - **Gambit 4.9.8** replaced 4.9.5 from the fifth stocktake on.
+  - **Faithful plain-JavaScript translations** of 44 programs (2026-12-06,
+    `benchmarks/r7rs/plain_js/README.md`), each reviewed by a second agent. They replaced the seven
+    hand-written kernels as the plain-JavaScript column, and serve as per-program ceilings for the
+    optimizer arc's gates. They are the project's own, not an outside influence.
 
 ---
 
@@ -361,8 +466,9 @@ is a fact an article can report with its measurement:
   (`CLAUDE.md`). Conformance is a stated constraint of the compiler: refusing valid R7RS is a bug
   ([../compiler_plan.md](../compiler_plan.md), *Decided, so not open*).
 - **SRFIs** implemented in full as libraries, under the *Scheme first* rule that general helpers are
-  SRFIs. These include 1, 125, 128, 151 and 152. The full list with citations is in
-  [bibliography.md](bibliography.md).
+  SRFIs. These include 1, 125, 128, 151 and 152, and, since 2026-12-03, 2, 26, 133 and 241, shipped
+  with the project's rules for modern, idiomatic Scheme (`6c00dcc`). SRFI 45 is the model for
+  `(scheme lazy)` (P1.3). The full list with citations is in [bibliography.md](bibliography.md).
 - **ECMA-426 (Source Map format) and its scopes proposal** (key `ecma426`) — `adopted`.
   [../../src/compiler/sourcemap.scm](../../src/compiler/sourcemap.scm#L237) and
   [../../src/compiler/scopes.scm](../../src/compiler/scopes.scm#L4) write the proposal's `scopes`, so
@@ -388,3 +494,63 @@ The well-known Scheme-compiler literature that does **not** appear in the record
 [sources/transcript_harvest.md](sources/transcript_harvest.md#names-that-matched-nothing): Rabbit,
 Orbit, Appel, Kelsey, Shivers, Ghuloum, nanopass, Keep et al. on closures, Cheney on the M.T.A.,
 *Lisp in Small Pieces*. Citing any of them in an article is related work, not influence.
+
+*Revised 2026-12-08.* That list was made at 2026-11-06. Since then the optimizer plan has named some
+of these names, each as a technique to avoid, without reading them:
+
+- Appel 1992 and Cheney on the M.T.A. (§5);
+- Shivers, with Wright and Jagannathan and Stalin (§5).
+
+Ghuloum and Dybvig 2009 is now cited in a comment in `src/compiler/ir.scm`, a correction of
+2026-12-08 made from this dossier's finding. None of them shaped the work. The rest of the list still
+does not appear.
+
+---
+
+## 9. The optimizer plan of 2026-12-03
+
+*Added 2026-12-08.*
+
+- **What it is.** [../new_compiler_optimizer_plan.md](../new_compiler_optimizer_plan.md), "Next-Generation
+  Optimization Design & Implementation Plan for Scheme-JS".
+  - It is dated 2026-12-03, with the seventh stocktake and task 176 as its baseline.
+  - It ran to 431 lines as committed, and has 442 at `224bf8b`.
+  - Mark committed it in `19cae2e` on 2026-12-03 at 10:49, as an external design document. The
+    record does not say otherwise who wrote it, and this file does not guess.
+  - Fifty-five minutes later, `6c00dcc` made it a living document in the project's rules, and shipped
+    SRFIs 2, 26, 133 and 241 with the rules for modern Scheme.
+- **What it proposed.**
+  - Eight phases, P0 to P7, of milestones P0.1 to P7.2, each with a gate. Its gains are stated as
+    "engineering hypotheses".
+  - Eleven references for implementers (its §8).
+  - A list of techniques to avoid on JavaScript engines (its §5).
+- **How it was used: `adopted` as a work order, its beliefs tested as hypotheses.**
+  - The milestones were taken in its order, under its own rule: before polishing a milestone of
+    medium or large effort, run an unsound ceiling by hand wherever one takes about twenty minutes.
+  - Counted for this dossier, 28 of its beliefs were contradicted by a measurement, 15 held, and 6
+    held in part or were not tested ([considered_and_rejected.md](considered_and_rejected.md) §11).
+  - Findings R192–R223 came from its milestones.
+- **What it gave, as built:**
+  - cp0.scm (P5.1, P5.2);
+  - the one-boolean call ending (P5.3), in place of its effect analysis;
+  - escape regions (P6.2), redesigned at the gate from its `throw`;
+  - raw doubles across procedures, complex numbers as pairs, and reads hoisted above vector writes
+    (P6.4), in place of its `Float64Array`s;
+  - the interpreter's slots and primitives in place (P7.2), in place of its closure generation;
+  - many smaller changes from Phases 0–4: the differential benchmark harness (P0.1), `case` as a
+    `switch` (P2.4), `letrec` groups (P4.1), `call-with-values` in place (P4.2), and the `match`
+    clause chain (P4.4).
+- **Its references,** as this file tags them:
+  - `adopted`: SRFI 45, Dybvig 1987 (named in its text, not its list of references), and Waddell,
+    Sarkar and Dybvig 2005 (adopted before the plan);
+  - `adapted`: Ashley and Dybvig 1994, Clinger 2006;
+  - `rejected`: Fluet and Weeks, Maranget, Bour et al., Flatt et al. 2019, Feeley and Lapalme;
+  - `recalled`: Waddell and Dybvig 1997;
+  - `related-new`: Bruggeman et al. 1996.
+
+  Four of its citations were wrong in author, venue or year: Waddell and Dybvig 1997, Fixing Letrec,
+  Tail Modulo Cons, and Cheney on the M.T.A. ([bibliography.md](bibliography.md), items 15–21).
+- **Where it ranks.** Tier 2 (rank 6a). It chose the work and the sources, but most of what was built
+  differs from what it proposed, and its thesis was contradicted
+  ([considered_and_rejected.md](considered_and_rejected.md) §11). The thesis was that the gap was a
+  set of compiler techniques the literature already had.

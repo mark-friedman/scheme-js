@@ -1,5 +1,5 @@
 % references.bib -- the Scheme-JS compiler research dossier (docs/research/).
-% Verified 2026-11-06; each entry's note says how. keywords = provenance-<tag>, as in bibliography.md:
+% Verified 2026-11-06, with entries added and checked 2026-12-08; each entry's note says how. keywords = provenance-<tag>, as in bibliography.md:
 % adopted, adapted, rejected, consulted, compared (influences); recalled, related-new (not influences).
 
 @inproceedings{pettyjohn2005continuations,
@@ -181,7 +181,7 @@
   month   = sep,
   year    = {1995},
   doi     = {10.1145/214448.214454},
-  note    = {Crossref title is the short form "CONS should not CONS its arguments, part II".},
+  note    = {Crossref title is the short form "CONS should not CONS its arguments, part II". A draft circulated on comp.lang.scheme.c on 4 February 1994. Read 2026-12-08: it proposes the technique, credits an unpublished suggestion of Appel's (CPS with a larger fixed stack) as a related alternative, and likens the scheme to SML/NJ's. The origin of "Cheney on the M.T.A." in the optimizer plan's section 5, which named Appel 1992 for it until corrected 2026-12-08.},
   keywords     = {provenance-related-new}
 }
 
@@ -192,7 +192,7 @@
   month        = oct,
   year         = {2026},
   url          = {https://spritely.institute/news/hoot-0-10-0-released.html},
-  note         = {Released 2026-10-28. Status page (continuations, tailify, stack switching): https://files.spritely.institute/docs/guile-hoot/latest/Status.html, wording unchanged from the 0.8.0 manual cited by the project. Lead engineer Andy Wingo (Igalia). No peer-reviewed paper found; Wingo gave the Scheme Workshop 2024 keynote (slides: https://wingolog.org/pub/2024-scheme-workshop-slides.pdf).},
+  note         = {Released 2026-10-28. Status page (continuations, tailify, stack switching): https://files.spritely.institute/docs/guile-hoot/latest/Status.html, wording unchanged from the 0.8.0 manual cited by the project. Lead engineer Andy Wingo (Igalia). No peer-reviewed paper found; Wingo gave the Scheme Workshop 2024 keynote (slides: https://wingolog.org/pub/2024-scheme-workshop-slides.pdf). Rejected as a route (compiling to WebAssembly); also a stocktake column since 2026-11-24 (CHANGES.md, "Hoot, files in the shells"), so compared as well, the tag recording the earlier role.},
   keywords     = {provenance-rejected}
 }
 
@@ -399,7 +399,7 @@
   pages     = {99--107},
   year      = {1996},
   doi       = {10.1145/249069.231395},
-  note      = {Crossref record is the SIGPLAN Notices 31(5) version.},
+  note      = {Crossref record is the SIGPLAN Notices 31(5) version. Read 2026-12-08: it introduces call/1cc, a continuation the programmer chooses to invoke at most once, on segmented stacks (sections 2--3); it has no compile-time analysis of how a continuation is used. The optimizer plan cited it for P6.2's escape-only call/cc until corrected 2026-12-08; its section 2 remark that a continuation used for a nonlocal exit could be a pointer into the stack is the observation P6.2 builds on, not its technique.},
   keywords     = {provenance-related-new}
 }
 
@@ -550,6 +550,7 @@
   year      = {2005},
   month     = dec,
   doi       = {10.1007/s10990-005-4878-3},
+  note      = {Verified 2026-11-06 (Crossref); author preprint read 2026-12-08. Partitions a letrec's bindings into unreferenced, simple, lambda and complex, and binds all the lambdas in one fix (section 2.1); a topological sort appears only in preparing one benchmark by hand (section 4). P4.1 uses its simple/lambda classes; its SCC groups are ghuloum2009fixing's. The project cited it as JFP 15(4) (src/compiler/ir.scm, the optimizer plan, compiler_design.md) until corrected 2026-12-08.},
   keywords     = {provenance-adopted}
 }
 
@@ -565,7 +566,7 @@
   year      = {1997},
   doi       = {10.1007/BFb0032732},
   keywords  = {provenance-recalled},
-  note      = {Verified 2026-12-06 against Springer's citation record for the DOI and researchr. An expanded version is Indiana University Computer Science Technical Report 484, June 1997. Named for src/compiler/cp0.scm; not read during the work.}
+  note      = {Verified 2026-12-06 against Springer's citation record for the DOI and researchr. An expanded version is Indiana University Computer Science Technical Report 484, June 1997. Named for src/compiler/cp0.scm; not read during the work. TR 484 (2004 revision) read 2026-12-08: the algorithm is online, polyvariant and demand-driven, bounded by size and effort counters (sections 1, 3), and specializes a recursive procedure such as fold to its invariant arguments (section 4.4); cp0.scm instead rewrites a fixed list of library procedures from templates and copies small bodies with no score, as its own header says.}
 }
 
 @inproceedings{ghuloum2009fixing,
@@ -576,7 +577,7 @@
   year      = {2009},
   month     = aug,
   url       = {https://legacy.cs.indiana.edu/~dyb/pubs/letrec-reloaded-abstract.html},
-  note      = {Workshop held 22 August 2009, Northeastern University, Boston. Pages as listed on Dybvig's publications page.},
+  note      = {Workshop held 22 August 2009, Northeastern University, Boston. Pages as listed on Dybvig's publications page. Read 2026-12-08: it partitions a letrec*'s bindings into minimal mutually dependent groups by Tarjan's algorithm (section 1, sections 5--6), written for R6RS making internal definitions letrec*, as R7RS's are. P4.1's letrec groups, one per strongly connected component of the lambda definitions, are this partitioning restricted to lambdas; P4.1 neither cited nor read it, so the tag stays related-new.},
   keywords     = {provenance-related-new}
 }
 
@@ -662,9 +663,9 @@
   school    = {University of North Carolina at Chapel Hill},
   year      = {1987},
   type      = {{PhD} dissertation},
-  note      = {Also UNC Department of Computer Science Technical Report TR87-011. Section 4.5, ``Supporting Assignments'', boxes assigned variables.},
+  note      = {Also UNC Department of Computer Science Technical Report TR87-011. Section 4.5, ``Supporting Assignments'', boxes assigned variables. Section 3.5, ``Improving Variable Access'', compiles a variable reference to the number of ribs to skip and the element within the rib (checked 2026-12-08): the optimizer plan names ``Dybvig (1987)'' as a reference of its section G2, and P7.2 (2026-12-07) built that, each local reference a depth and a slot (src/core/interpreter/environment.js, assembler.js). Tagged adopted from 2026-12-08 on the plan's naming; the interpreter's code does not cite it, and the record does not say the thesis was read during P7.2.},
   url       = {https://techreports.cs.unc.edu/papers/87-011.pdf},
-  keywords     = {provenance-related-new}
+  keywords     = {provenance-adopted}
 }
 
 @misc{petrofsky2001letrecsyntax,
@@ -721,6 +722,200 @@
   doi       = {10.1023/A:1010027404223},
   note      = {Reprint of the 1972 paper.},
   keywords     = {provenance-recalled}
+}
+
+% ---------------------------------------------------------------------------
+% Added 2026-12-08: the references the optimizer plan (docs/new_compiler_optimizer_plan.md)
+% names for its phases P1.3-P7.2 and in its section 5, and their correct sources.
+% Each was checked against Crossref or the paper; a phase that closed at its gate
+% makes its reference rejected, with the finding number.
+% ---------------------------------------------------------------------------
+
+@article{tarjan1972depth,
+  author    = {Robert Tarjan},
+  title     = {Depth-First Search and Linear Graph Algorithms},
+  journal   = {SIAM Journal on Computing},
+  volume    = {1},
+  number    = {2},
+  pages     = {146--160},
+  year      = {1972},
+  month     = jun,
+  doi       = {10.1137/0201010},
+  note      = {Verified 2026-12-08: Crossref. A conference version is in the 12th Annual Symposium on Switching and Automata Theory (SWAT 1971), pp. 114--121, doi:10.1109/swat.1971.10; cite the journal. Used, and cited, by strongly-connected-components in src/compiler/ir.scm (P4.1).},
+  keywords  = {provenance-adopted}
+}
+
+@inproceedings{ashley1994efficient,
+  author    = {J. Michael Ashley and R. Kent Dybvig},
+  title     = {An Efficient Implementation of Multiple Return Values in {Scheme}},
+  booktitle = {Proceedings of the 1994 {ACM} Conference on {LISP} and Functional Programming ({LFP} '94)},
+  pages     = {140--149},
+  publisher = {ACM},
+  year      = {1994},
+  doi       = {10.1145/182409.156784},
+  note      = {Also ACM SIGPLAN Lisp Pointers VII(3):140--149, July 1994, doi:10.1145/182590.156784. Verified 2026-12-08: Crossref; author copy read. Named by the optimizer plan for P4.2, which built the rewriting of section 3.1 (call-with-values of lambdas run in place, no closure made); the value-count register of sections 3.2--3.3 was not built. The code does not cite it.},
+  keywords  = {provenance-adapted}
+}
+
+@inproceedings{clinger2006rapid,
+  author    = {William D. Clinger},
+  title     = {Rapid Case Dispatch in {Scheme}},
+  booktitle = {Proceedings of the 2006 Scheme and Functional Programming Workshop},
+  address   = {Portland, Oregon, USA},
+  month     = sep,
+  year      = {2006},
+  pages     = {63--68},
+  series    = {University of Chicago Technical Report},
+  number    = {TR-2006-06},
+  url       = {https://www.schemeworkshop.org/2006/07-clinger.pdf},
+  note      = {Verified 2026-12-08 from the PDF (page footers 63--68; running footer names the proceedings and TR-2006-06) and schemeworkshop.org/2006. No DOI. Its three levels: dispatch on the type, a type-specific map to a clause index, then dispatch on the index. Named by the optimizer plan for P2.4, whose case dispatch in src/compiler/emit.scm follows it in part, in JavaScript's switch: on a character's code point or an integer, and for 24 or more symbols a map from symbol to clause index, then a switch on the index. The code does not cite it.},
+  keywords  = {provenance-adapted}
+}
+
+@inproceedings{fluet2001contification,
+  author    = {Matthew Fluet and Stephen Weeks},
+  title     = {Contification Using Dominators},
+  booktitle = {Proceedings of the Sixth {ACM} {SIGPLAN} International Conference on Functional Programming ({ICFP} '01)},
+  pages     = {2--13},
+  publisher = {ACM},
+  year      = {2001},
+  doi       = {10.1145/507635.507639},
+  note      = {Also ACM SIGPLAN Notices 36(10):2--13, doi:10.1145/507669.507639. Verified 2026-12-08: Crossref. Named for P6.1, which closed at its gate and was not built (R216).},
+  keywords  = {provenance-rejected}
+}
+
+@inproceedings{maranget2008compiling,
+  author    = {Luc Maranget},
+  title     = {Compiling Pattern Matching to Good Decision Trees},
+  booktitle = {Proceedings of the 2008 {ACM} {SIGPLAN} Workshop on {ML} ({ML} '08)},
+  pages     = {35--46},
+  publisher = {ACM},
+  year      = {2008},
+  month     = sep,
+  doi       = {10.1145/1411304.1411311},
+  note      = {Verified 2026-12-08: Crossref. Named for P4.4's match; a tree written by hand was no faster than the clause chain without closures (R209), and was not built.},
+  keywords  = {provenance-rejected}
+}
+
+@inproceedings{bour2021tmc,
+  author    = {Fr{\'e}d{\'e}ric Bour and Basile Cl{\'e}ment and Gabriel Scherer},
+  title     = {Tail Modulo Cons},
+  booktitle = {{JFLA} 2021 -- Journ{\'e}es Francophones des Langages Applicatifs},
+  address   = {Saint M{\'e}dard d'Excideuil, France (held online)},
+  month     = apr,
+  year      = {2021},
+  url       = {https://inria.hal.science/hal-03146495},
+  eprint    = {2102.09823},
+  archiveprefix = {arXiv},
+  note      = {Verified 2026-12-08: HAL metadata (conference, place, authors) and the arXiv API (posted 2021-02-19). No JFP version found; the optimizer plan cited it as "Bour, Basile & Scherer", JFP, until corrected 2026-12-08. Expanded successor: allain2025tmc. Named for P6.3, which closed at its gate (R220); task 185 built a tail-filling map and did not keep it (R223).},
+  keywords  = {provenance-rejected}
+}
+
+@article{allain2025tmc,
+  author    = {Cl{\'e}ment Allain and Fr{\'e}d{\'e}ric Bour and Basile Cl{\'e}ment and Fran{\c{c}}ois Pottier and Gabriel Scherer},
+  title     = {Tail Modulo Cons, {OCaml}, and Relational Separation Logic},
+  journal   = {Proceedings of the ACM on Programming Languages},
+  volume    = {9},
+  number    = {POPL},
+  pages     = {2337--2363},
+  year      = {2025},
+  month     = jan,
+  doi       = {10.1145/3704915},
+  eprint    = {2411.19397},
+  archiveprefix = {arXiv},
+  note      = {Verified 2026-12-08: Crossref. Article number not recorded by Crossref. The peer-reviewed successor to bour2021tmc.},
+  keywords  = {provenance-related-new}
+}
+
+@article{leijen2023trmc,
+  author    = {Daan Leijen and Anton Lorenzen},
+  title     = {Tail Recursion Modulo Context: An Equational Approach},
+  journal   = {Proceedings of the ACM on Programming Languages},
+  volume    = {7},
+  number    = {POPL},
+  pages     = {1152--1181},
+  year      = {2023},
+  month     = jan,
+  doi       = {10.1145/3571233},
+  note      = {Extended version: Journal of Functional Programming 35, e22, 2025, doi:10.1017/S0956796825100117. Verified 2026-12-08: Crossref (both). The only tail-recursion-modulo paper found in JFP; not the paper the optimizer plan cited.},
+  keywords  = {provenance-related-new}
+}
+
+@book{appel1992compiling,
+  author    = {Andrew W. Appel},
+  title     = {Compiling with Continuations},
+  publisher = {Cambridge University Press},
+  year      = {1992},
+  isbn      = {978-0-521-41695-5},
+  doi       = {10.1017/CBO9780511609619},
+  note      = {Verified 2026-12-08: Crossref, which records print publication on 1991-11-29; conventionally cited as 1992 (its copyright year), the copyright page not seen. Named in the optimizer plan's section 5 as the origin of "Full CPS Conversion / Cheney on the M.T.A."; it is the source for CPS compilation, not for Cheney on the M.T.A., which is baker1995cheney. Not read during the work.},
+  keywords  = {provenance-recalled}
+}
+
+@article{wright1998polymorphic,
+  author    = {Andrew K. Wright and Suresh Jagannathan},
+  title     = {Polymorphic Splitting: An Effective Polyvariant Flow Analysis},
+  journal   = {ACM Transactions on Programming Languages and Systems},
+  volume    = {20},
+  number    = {1},
+  pages     = {166--207},
+  year      = {1998},
+  month     = jan,
+  doi       = {10.1145/271510.271523},
+  note      = {Verified 2026-12-08: Crossref (Crossref's title is the short "Polymorphic splitting"). Named in the optimizer plan's section 5 (without year or title until 2026-12-08), row "Whole-Program 0CFA/kCFA Monomorphization"; a polyvariant flow analysis, neither k-CFA nor monomorphization. Not read.},
+  keywords  = {provenance-recalled}
+}
+
+@techreport{siskind1999flow,
+  author      = {Jeffrey Mark Siskind},
+  title       = {Flow-Directed Lightweight Closure Conversion},
+  institution = {NEC Research Institute, Inc.},
+  number      = {99-190R},
+  month       = dec,
+  year        = {1999},
+  url         = {https://engineering.purdue.edu/~qobi/papers/fdlcc.pdf},
+  note        = {Revision of Technical Report 99-105, July 1999. Report numbers and dates from the author's papers page; title, author and abstract from the PDF (2026-12-08). The paper describing Stalin's closure conversion, driven by whole-program flow analysis; Stalin is named in the optimizer plan's section 5 and was never run, so no software entry was made.},
+  keywords    = {provenance-recalled}
+}
+
+@phdthesis{shivers1991cfa,
+  author    = {Olin Shivers},
+  title     = {Control-Flow Analysis of Higher-Order Languages, or Taming Lambda},
+  school    = {Carnegie Mellon University},
+  month     = may,
+  year      = {1991},
+  note      = {School of Computer Science Technical Report CMU-CS-91-145. Title page details from search results describing the author's PDF (2026-12-08); the PDF was not opened. The origin of 0CFA/k-CFA, which the optimizer plan's section 5 names without a source.},
+  url       = {https://khoury.northeastern.edu/~shivers/papers/diss.pdf},
+  keywords  = {provenance-related-new}
+}
+
+@inproceedings{vardoulakis2011pushdown,
+  author    = {Dimitrios Vardoulakis and Olin Shivers},
+  title     = {Pushdown Flow Analysis of First-Class Control},
+  booktitle = {Proceedings of the 16th {ACM} {SIGPLAN} International Conference on Functional Programming ({ICFP} '11)},
+  address   = {Tokyo, Japan},
+  pages     = {69--80},
+  publisher = {ACM},
+  year      = {2011},
+  month     = sep,
+  doi       = {10.1145/2034773.2034785},
+  url       = {https://khoury.northeastern.edu/~shivers/papers/callcc-cfa2.pdf},
+  note      = {Also ACM SIGPLAN Notices 46(9):69--80, doi:10.1145/2034574.2034785. Verified 2026-12-08: Crossref (both records) and the authors' copy (12 pp., ACM copyright line naming ICFP'11, Tokyo). Extends the CFA2 pushdown analysis to call/cc. Section 2.2, ``Stack-change calculation'', lists among the optimizations that need stack-change information: continuations captured by call/cc that do not escape upward need not have the stack copied into the heap. It names the application; it does not build a compiler that uses it. The nearest prior work found for P6.2's escape regions (novelty.md section 11).},
+  keywords  = {provenance-related-new}
+}
+
+@article{dybvig1990variable,
+  author    = {R. Kent Dybvig and Robert Hieb},
+  title     = {A New Approach to Procedures with Variable Arity},
+  journal   = {Lisp and Symbolic Computation},
+  volume    = {3},
+  number    = {3},
+  pages     = {229--244},
+  year      = {1990},
+  month     = sep,
+  doi       = {10.1007/BF01806099},
+  note      = {Verified 2026-12-08: Crossref and the paper (author copy). Its multi-clause form, dispatching on the number of arguments, is written lambda*; it is the ancestor of case-lambda. Not cited by the project.},
+  keywords  = {provenance-related-new}
 }
 
 @inproceedings{kohlbecker1986hygienic,
@@ -960,7 +1155,8 @@
   pages     = {47--66},
   year      = {1987},
   doi       = {10.1016/0096-0551(87)90012-9},
-  keywords     = {provenance-consulted}
+  note      = {Read for the assessment of 2026-10-18 (section F; task 125, deferred), then tagged consulted. Named again as P7.2's reference for a closure-threaded interpreter (optimizer plan, section G2 and section 8 item 11); P7.2 (2026-12-07) built lexical addressing and did not build the closures, a profile after its three steps showing the trampoline's own dispatch, which closures in place of nodes would keep, since a continuation is taken by copying the frame stack (CHANGES.md, P7.2). Hence rejected from 2026-12-08; no finding records it.},
+  keywords     = {provenance-rejected}
 }
 
 @inproceedings{wurthinger2012self,
@@ -1204,6 +1400,10 @@
   keywords     = {provenance-adopted}
 }
 
+@misc{srfi2,   author = {Oleg Kiselyov}, title = {{SRFI} 2: {AND-LET*}: an {AND} with local bindings, a guarded {LET*} special form}, howpublished = {Scheme Requests for Implementation}, year = {1999}, note = {Final 1999-03-01; errata 2020-06-08. Checked 2026-12-08 on srfi.schemers.org. Implemented, src/extras/scheme/2.sld.}, url = {https://srfi.schemers.org/srfi-2/srfi-2.html},
+  keywords     = {provenance-adopted}
+}
+
 @misc{srfi13,  author = {Olin Shivers}, title = {{SRFI} 13: String Libraries}, howpublished = {Scheme Requests for Implementation}, year = {2000}, note = {Final 2000-12-28}, url = {https://srfi.schemers.org/srfi-13/srfi-13.html},
   keywords     = {provenance-consulted}
 }
@@ -1214,6 +1414,10 @@
 
 @misc{srfi22,  author = {Martin Gasbichler and Michael Sperber}, title = {{SRFI} 22: Running Scheme Scripts on Unix}, howpublished = {Scheme Requests for Implementation}, year = {2002}, note = {Final 2002-01-20}, url = {https://srfi.schemers.org/srfi-22/srfi-22.html},
   keywords     = {provenance-consulted}
+}
+
+@misc{srfi26,  author = {Sebastian Egner}, title = {{SRFI} 26: Notation for Specializing Parameters without Currying}, howpublished = {Scheme Requests for Implementation}, year = {2002}, note = {Final 2002-06-14. Checked 2026-12-08 on srfi.schemers.org. Implemented, src/extras/scheme/26.sld.}, url = {https://srfi.schemers.org/srfi-26/srfi-26.html},
+  keywords     = {provenance-adopted}
 }
 
 @misc{srfi35,  author = {Richard Kelsey and Michael Sperber}, title = {{SRFI} 35: Conditions}, howpublished = {Scheme Requests for Implementation}, year = {2002}, note = {Final 2002-12-01}, url = {https://srfi.schemers.org/srfi-35/srfi-35.html},
@@ -1228,7 +1432,15 @@
   keywords     = {provenance-consulted}
 }
 
+@misc{srfi45,  author = {Andr{\'e} van Tonder}, title = {{SRFI} 45: Primitives for Expressing Iterative Lazy Algorithms}, howpublished = {Scheme Requests for Implementation}, year = {2004}, note = {Final 2004-04-05; bug fix 2004-08-04. Editor Francisco Solsona. Checked 2026-12-08 on srfi.schemers.org. Its algorithm, a promise holding a shared box that force relinks, is src/core/scheme/lazy.scm's (P1.3).}, url = {https://srfi.schemers.org/srfi-45/srfi-45.html},
+  keywords     = {provenance-adopted}
+}
+
 @misc{srfi48,  author = {Ken Dickey}, title = {{SRFI} 48: Intermediate Format Strings}, howpublished = {Scheme Requests for Implementation}, year = {2004}, note = {Final 2004-03-02}, url = {https://srfi.schemers.org/srfi-48/srfi-48.html},
+  keywords     = {provenance-consulted}
+}
+
+@misc{srfi60,  author = {Aubrey Jaffer}, title = {{SRFI} 60: Integers as Bits}, howpublished = {Scheme Requests for Implementation}, year = {2005}, note = {Final 2005-03-08. Checked 2026-12-08 on srfi.schemers.org. Used only in other Schemes' glue for the sjscompiler benchmark (benchmarks/r7rs/sjscompiler/make.scm).}, url = {https://srfi.schemers.org/srfi-60/srfi-60.html},
   keywords     = {provenance-consulted}
 }
 
@@ -1260,6 +1472,10 @@
   keywords     = {provenance-consulted}
 }
 
+@misc{srfi133, author = {John Cowan}, title = {{SRFI} 133: Vector Library ({R7RS}-compatible)}, howpublished = {Scheme Requests for Implementation}, year = {2016}, note = {Finalized 2016-03-20; errata 2016-04-01 and 2016-08-10. Based on SRFI 43 by Taylor Campbell. Checked 2026-12-08 on srfi.schemers.org. Implemented, src/extras/scheme/133.sld.}, url = {https://srfi.schemers.org/srfi-133/srfi-133.html},
+  keywords     = {provenance-adopted}
+}
+
 @misc{srfi135, author = {William D. Clinger}, title = {{SRFI} 135: Immutable Texts}, howpublished = {Scheme Requests for Implementation}, year = {2016}, note = {Final 2016-09-06}, url = {https://srfi.schemers.org/srfi-135/srfi-135.html},
   keywords     = {provenance-consulted}
 }
@@ -1280,6 +1496,10 @@
   keywords     = {provenance-consulted}
 }
 
+@misc{srfi241, author = {Marc Nieper-Wi{\ss}kirchen}, title = {{SRFI} 241: Match --- Simple Pattern-Matching Syntax to Express Catamorphisms on {Scheme} Data}, howpublished = {Scheme Requests for Implementation}, year = {2023}, note = {Finalized 2023-03-23; errata 2023-12-21 and 2024-09-13. Checked 2026-12-08 on srfi.schemers.org. Implemented, src/extras/scheme/241.sld and match.scm.}, url = {https://srfi.schemers.org/srfi-241/srfi-241.html},
+  keywords     = {provenance-adopted}
+}
+
 @inproceedings{feeley1990parallel,
   author    = {Marc Feeley and James S. Miller},
   title     = {A Parallel Virtual Machine for Efficient {Scheme} Compilation},
@@ -1289,7 +1509,7 @@
   year      = {1990},
   month     = may,
   doi       = {10.1145/91556.91606},
-  note      = {The Gambit Virtual Machine (GVM).},
+  note      = {Its machine is the PVM, the Parallel Virtual Machine, predecessor of the Gambit Virtual Machine (GVM) that the optimizer plan's section 5 names.},
   keywords     = {provenance-related-new}
 }
 
@@ -1300,6 +1520,26 @@
   url          = {https://cisco.github.io/ChezScheme/},
   note         = {Repository https://github.com/cisco/ChezScheme},
   keywords     = {provenance-compared}
+}
+
+@manual{chez-csug-cp0,
+  author       = {R. Kent Dybvig},
+  title        = {Chez {Scheme} Version 10 User's Guide, Section 12.6: Compiler Controls},
+  organization = {Cisco Systems, Inc.},
+  url          = {https://cisco.github.io/ChezScheme/csug/system.html},
+  note         = {Documents run-cp0, cp0-effort-limit and cp0-score-limit (cp0's algorithm is Waddell and Dybvig's) and enable-cross-library-optimization (a compiled library carries what lets its constants and procedures be inlined into dependent libraries). Accessed 2026-12-08. The closer precedent for the optimizer plan's cross-library summaries (section E2) than flatt2019rebuilding.},
+  keywords     = {provenance-related-new}
+}
+
+@manual{chez-release-notes-v10,
+  author       = {{Cisco Systems, Inc.}},
+  title        = {Chez {Scheme} Version 10.0 Release Notes, Section 2.4: Compiler improvements (10.0.0)},
+  organization = {Cisco Systems, Inc.},
+  year         = {2024},
+  month        = feb,
+  url          = {https://cisco.github.io/ChezScheme/release_notes/v10.0/release_notes.html},
+  note         = {Read 2026-12-08. Section 2.4: the compiler locally unboxes floating-point operations, so compositions of them can be much faster, and infers types, e.g. that a never-mutated x holds a flonum within E1 of (if (flonum? x) E1 E2); section 2.8: mutable flonum vectors cooperate with local unboxing. Nothing is said about values across procedures. Version 10.0.0 tagged 2024-02-06 (GitHub release v10.0.0); source release_notes/release_notes.stex at that tag. The same paragraphs are section 2.3, ``Compiler improvements (9.9.9)'', of the pre-merge Chez Scheme Version 9.9.9 Release Notes (September 2023), at a temporary URL, https://users.cs.utah.edu/~mflatt/tmp/release_notes_v999.html, which novelty.md cites; this entry is the stable copy.},
+  keywords     = {provenance-related-new}
 }
 
 @inproceedings{dybvig2006development,
@@ -1335,7 +1575,8 @@
   year      = {2019},
   month     = aug,
   doi       = {10.1145/3341642},
-  keywords     = {provenance-related-new}
+  note      = {Racket CS's canonical paper. Read 2026-12-08: section 3 (p. 78:4) says only that cross-module optimization in Racket CS is done by the schemify layer, and p. 78:5 that Racket CS's own layers are compiled together with whole-program optimization; neither describes how summaries are extracted. The optimizer plan named it, as "Flatt (2019)", P5.2's reference for whole-unit compilation and cross-library summaries; those were not built (R214, docs/compiler_findings.md), so rejected from 2026-12-08. The small-procedure copying P5.2 did build owes nothing to it. chez-csug-cp0 is the closer precedent for summaries across libraries.},
+  keywords     = {provenance-rejected}
 }
 
 @misc{chibi,

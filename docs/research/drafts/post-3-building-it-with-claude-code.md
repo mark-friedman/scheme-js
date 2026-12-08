@@ -3,21 +3,27 @@
 *Building a self-hosted Scheme compiler with Claude Code*
 
 Between 18 September and 18 October 2026 I added a compiler to Scheme-JS, my Scheme interpreter in
-JavaScript, working with Claude Code. In those 31 days the project took 271 commits. The compiler is
-written in Scheme (8,942 lines of it, and 2,520 lines of JavaScript) and compiles itself. The test
-count went from 2,021 to 10,004. Built ahead of time, the compiled programs run between 2.05 and 6.04
-times Chez Scheme's time on six of the eight workload classes of the standard R7RS benchmarks, and
+JavaScript, working with Claude Code. In those 31 days the project took 271 commits, and the test
+count went from 2,021 to 10,004. I came back to it from 24 November to 8 December, to measure it on
+other engines and in the browsers and then to run an optimizer plan, and by the end there were 433
+commits and 12,779 tests. The compiler is written in Scheme (16,851 lines of it, and 3,749 lines of
+JavaScript) and compiles itself. Built ahead of time, the compiled programs run between 1.53 and 3.59
+times Chez Scheme's time on five of the eight workload classes of the standard R7RS benchmarks,
+faster than Chez on floating point and bignums, and 7.32 times its time on continuations. They are
 faster than Gambit's JavaScript back end on all eight.
-<!-- ai_assisted_process.md §1 (31 days, 271 commits, tests 2,021 to 10,004 in Node); method.md §11
-(src/compiler lines at 4f6d37d); results.md §4.1 (stocktake of 2026-11-07, built ahead of time; call,
-fixnum, flonum, list, vector, string against Chez; every class against Gambit to JS). -->
+<!-- ai_assisted_process.md §1 (31 days, 271 commits, tests 2,021 to 10,004 in Node; at 224bf8b, 433
+commits and 12,779 tests in Node); README.md (no commits 2026-11-08 to 2026-11-23); method.md §11
+(src/compiler lines at 224bf8b); results.md §4.1 (the ninth stocktake, 2026-12-07, built ahead of time:
+call 3.59, fixnum 1.56, list 3.58, vector 2.55, string 1.53, flonum 0.59, bignum 0.86, continuation 7.32
+against Chez; every class below 1 against Gambit to JS). -->
 
 The assistant did most of the typing and nearly all of the measuring. What I want to write about is
 what made me trust the result, and the short answer is a file. Early on the first day I asked for a
 document recording every place where a measurement changed the plan. It became an append-only list of
-things we believed that turned out to be false, each with the measurement that showed it. It has 168
-entries now. It was the most useful thing in the repository.
-<!-- method.md §6; R168 added 2026-11-06 per bibliography.md -->
+things we believed that turned out to be false, each with the measurement that showed it. It had 167
+entries at the end of that first month and has 223 now. It was the most useful thing in the
+repository.
+<!-- method.md §6: R1-R167 at 4f6d37d, R1-R223 at 224bf8b; R168 added 2026-11-06 per bibliography.md -->
 
 [TODO: link to the findings log.]
 
@@ -38,8 +44,8 @@ against other Schemes, and to ask me questions.
 
 I attached three documents on implementing continuations on a native stack. One of them, it turned out
 much later, was a blog post its author had written with an AI's help, not a paper, and my own project
-notes had been citing it as one. That is a small irony for a post like this one, and it is now the
-168th entry in the log.
+notes had been citing it as one. That is a small irony for a post like this one, and it is the log's
+168th entry.
 <!-- bibliography.md, correction 1 and "Corrections" -->
 
 Six minutes after that first message the assistant asked me four multiple-choice questions. My answers
@@ -52,14 +58,16 @@ increments of a real one. <!-- ai_assisted_process.md §1; timeline.md, 2026-09-
 ## Who did what
 
 People ask whether it was "really" the AI. The records answer more precisely than either yes or no,
-because I have the session transcripts: 28 sessions, 18,482 tool calls, 30 context compactions.
-<!-- ai_assisted_process.md §1 -->
+because I have the session transcripts. For the first month they hold 28 sessions, 18,482 tool calls
+and 30 context compactions. I haven't counted the later weeks the same way.
+<!-- ai_assisted_process.md §1: the transcript statistics were not taken after 2026-10-19 -->
 
 What I did:
 
 - set the question and the constraints;
 - asked questions that changed the work;
-- chose among options (the assistant asked me 87 structured questions, in 64 calls);
+- chose among options (in the first month the assistant asked me 87 structured questions, in 64
+  calls);
 - stopped work that wasn't paying;
 - asked for the documents and decided their shape;
 - read commits;
@@ -150,8 +158,10 @@ session compactions", and everything else goes in a separate append-only file.
 It worked as a handoff. After a later compaction I asked why debugging had suddenly become the top
 priority, since "It didn't seem to be before the compaction". The plan answered it: a finding the day
 before had moved it there. <!-- ai_assisted_process.md §3 -->
-The cost is that it grew sixfold, from 82 lines to 504, and changed in 207 of the 271 commits.
-<!-- method.md §7 -->
+The cost is that it grew sixfold in that month, from 82 lines to 504, and changed in 207 of the 271
+commits. By December it was 1,130 lines. And since the optimizer plan below arrived it hasn't been
+the only ranking, whatever its first line says.
+<!-- method.md §7, including "At 224bf8b the plan is 1,130 lines"; method.md, "Where a document and the code disagree" -->
 
 [TODO: link to the plan.]
 
@@ -199,7 +209,7 @@ need a hook, perhaps?" Now a small shell script runs before every edit. If the e
 a JavaScript file in the source tree, it shows the assistant the list of things allowed to be
 JavaScript and asks it to name one or write Scheme. It reminds and never blocks. A Scheme program
 counts the lines of each language every task adds, and every finished task lists its JavaScript and
-why. The hook fired 42 times. <!-- method.md §11; ai_assisted_process.md §5 -->
+why. In the first month's transcripts the hook fired 42 times. <!-- method.md §11; ai_assisted_process.md §5 -->
 It has blind spots: it only sees the editing tools, so a file written by a shell command goes past it.
 
 ## What went wrong
@@ -212,8 +222,9 @@ It has blind spots: it only sees the editing tools, so a file written by a shell
 | measurement spoiled by the environment | a copy of the repository running a program a fifth faster than the repository | an implausible number |
 | drift after compaction | the change of course on day four | me |
 | drift back to JavaScript | a third of a branch's new JavaScript belonged in Scheme | me, reading commits |
+| a benchmark of our own measuring the wrong thing | a new program that raised and caught an error on every iteration | a profile |
 
-<!-- ai_assisted_process.md §6; R54, R85, R142 -->
+<!-- ai_assisted_process.md §6; R54, R85, R142; the last row R208 (method.md §14.5) -->
 
 Two stories from that table.
 
@@ -273,7 +284,59 @@ What it had found went into the main branch; the branch itself is kept, unmerged
 This was the point where I saw the limit of my own rule. Two other ports had already been measured and
 refused: string procedures written in Scheme made `string-append` 66 times slower and `substring` 22
 times. <!-- considered_and_rejected.md §5.2: R113 -->
-Scheme first is still the rule. The primitives and the evaluator are its measured exceptions.
+Scheme first is still the rule. The primitives and the evaluator are its measured exceptions. In
+December I asked for the JavaScript evaluator to be made faster instead, and it now runs ten
+programs interpreted 1.41 to 3.08 times faster. <!-- results.md §3.3, P7.2; method.md §14.6 -->
+
+## Taking a plan from outside
+
+[TODO: Mark: how the optimizer plan came to be: who wrote it, with what, and why it came from outside
+the sessions. The repository doesn't record any of it (notes_for_writing.md, questions 10 and 11). And
+whether the plan may be described in public at all (question 12).]
+
+On 3 December a plan for the optimizer landed in the repository in one commit: 431 lines, eight
+phases of milestones, each with an estimated gain and a gate, and a thesis that the remaining gaps to
+Chez came from compiling one procedure at a time, with no simplification across a whole unit. Every
+plan before it had grown out of our own findings. This one hadn't, and none of its estimates had
+been measured. <!-- method.md §14.1 -->
+
+[TODO: Mark: what you thought when you first read it.]
+
+Its first rule turned out to matter most: "Estimated speedups are hypotheses, not pre-measured
+ceilings." Before a big milestone, build an unsound ceiling or a small prototype and time it. Keep a
+change only if it clears a bar, 5% on a class or 15% on targeted benchmarks with nothing slower on V8,
+and otherwise revert it and write down why. That is our own method, restated with numbers.
+<!-- method.md §14.1, "Its rules" -->
+
+Counted afterwards, belief by belief, the plan held 28 beliefs that a measurement contradicted, 15
+that held, and 6 that held in part or were never tested. Two milestones were closed at their gates
+without being built. One design was thrown out at its gate: escaping from `call/cc` with a JavaScript
+`throw` made `fibc` 8 times slower, and the version built instead, an escape that simply returns,
+made it 9.84 times faster. The thesis didn't survive either. Whole-unit simplification, contification
+and effect analysis were each measured as not where the time went. Some gaps closed anyway, by other
+means: by the ninth stocktake, compiled code was faster than Chez, Racket and Gambit's C on floating
+point. <!-- method.md §14.3, §14.4; results.md §3.3 (P6.2), §4.1 -->
+[TODO: link the belief-by-belief list behind the 28, 15 and 6 (../sources/plan_beliefs.md, once
+published) or drop the counts.]
+
+The work made its own mistakes too, six of them. One was a new benchmark, written for the plan, that
+raised and caught an unbound-variable error on every iteration for two days, so a 4.03 times speedup
+recorded on it was a speedup of error handling. A profile found it. Another was a baseline that
+wasn't the parent commit's figure. It hid calls getting up to 1.42 times slower, until the next
+stocktake showed the slowdown and a bisection over eleven commits found where it came from.
+<!-- method.md §14.5: R208, R212; results.md §3.3, P1.4 (4.03x voided by R208) -->
+
+Some decisions stayed mine. The assistant built a `map` that fills its list's tails, under a weaker
+guarantee that R7RS allows, and measured it: 1.04 times faster on `deriv` built ahead of time, 1.32
+times slower with nothing compiled. I kept the old one. When the plan's last phase came up I set its
+production bundle aside and asked for the faster interpreter above, the one I had decided in October
+to keep in JavaScript. <!-- method.md §14.6; results.md §3.3: 185, P7.1, P7.2 -->
+[TODO: Mark: why you made these two choices. The record has the decisions, not the reasons.]
+
+There is one thing in the record I have to explain. All 57 commits of the plan's run are under my
+name, but the first fifteen, from the plan itself to the end of its second phase, carry no
+`Co-Authored-By` line, and every one after them does. [TODO: Mark: say how those fifteen commits
+were made.] <!-- method.md §14.7; ai_assisted_process.md §9; git log 19cae2e^..224bf8b -->
 
 ## What I'd tell someone starting
 
@@ -282,14 +345,17 @@ Scheme first is still the rule. The primitives and the evaluator are its measure
 3. If a rule matters, enforce it at the moment of the edit, because written rules get broken.
 4. When a tool reports "all passed", ask what it actually checked.
 5. Ask short questions, especially "how do we know?"
+6. If a plan comes from outside, write into it that its estimates are hypotheses, and measure a
+   ceiling before each big step.
 
-<!-- ai_assisted_process.md §7, cut to five -->
+<!-- ai_assisted_process.md §7, cut to six (items 1, 2, 3, 4, 6 and 8) -->
 
 ## Limits, and some unease
 
 This is one project and one person. I have no baseline for how long it would have taken without the
 assistant, so I won't offer a multiplier. The models change monthly; these were Claude Opus 5 and 5.5,
-in September and October 2026. And the compiler has no outside users yet.
+from September to December 2026. And the compiler has no outside users yet.
+<!-- ai_assisted_process.md §1, "Models" and "At 224bf8b": the attributed commits after 4f6d37d name Claude Opus 5.5 -->
 
 The unease is this. I read a lot of the code, but not all of it. What I trust is the record of
 measurements: the benchmark programs that check their own answers, the comparisons against Chez and
@@ -308,5 +374,6 @@ Links:
 
 - [TODO: the findings log]
 - [TODO: the plan and its completed file]
+- [TODO: the optimizer plan, if Mark decides it may be published]
 - [TODO: the research dossier]
 - [TODO: the experience report, once it has a home]

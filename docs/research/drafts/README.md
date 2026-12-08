@@ -8,15 +8,15 @@ First drafts of the seven pieces outlined in [../outlines/](../outlines/README.m
 - every number from the dossier, its source in a hidden `<!-- -->` comment;
 - every gap a visible `[TODO: ...]`.
 
-| draft | kind | words (prose) | lines with TODOs |
+| draft | kind | words (prose, 2026-12-08) | lines with TODOs |
 |---|---|---|---|
-| [paper-1-continuations-and-the-debugger.md](paper-1-continuations-and-the-debugger.md) | systems paper, pandoc Markdown with `[@key]` citations | about 7,800 | 9 |
-| [paper-2-building-it-with-an-ai-assistant.md](paper-2-building-it-with-an-ai-assistant.md) | experience report (ICFP framing) | about 6,900 | 24 |
-| [paper-3-what-v8-rewards.md](paper-3-what-v8-rewards.md) | measurement and negative results | about 6,400, plus a 320-word abstract to trim | 23 |
-| [post-1-announcement.md](post-1-announcement.md) | announcement | about 1,350 | 13 |
-| [post-2-how-call-cc-compiles.md](post-2-how-call-cc-compiles.md) | technical deep dive | about 3,600 | 6 |
-| [post-3-building-it-with-claude-code.md](post-3-building-it-with-claude-code.md) | personal process post | about 2,900 | 11 |
-| [post-4-v8-cliffs.md](post-4-v8-cliffs.md) | V8 measurement post | about 3,300 | 15 |
+| [paper-1-continuations-and-the-debugger.md](paper-1-continuations-and-the-debugger.md) | systems paper, pandoc Markdown with `[@key]` citations | about 9,900 | 9 |
+| [paper-2-building-it-with-an-ai-assistant.md](paper-2-building-it-with-an-ai-assistant.md) | experience report (ICFP framing) | about 9,700, long for ICFP's 12 pages | 29 |
+| [paper-3-what-v8-rewards.md](paper-3-what-v8-rewards.md) | measurement and negative results | about 11,100 | 20 |
+| [post-1-announcement.md](post-1-announcement.md) | announcement | about 2,000 | 15 |
+| [post-2-how-call-cc-compiles.md](post-2-how-call-cc-compiles.md) | technical explainer | about 4,700 | 5 |
+| [post-3-building-it-with-claude-code.md](post-3-building-it-with-claude-code.md) | personal process post | about 3,700 | 17 |
+| [post-4-v8-cliffs.md](post-4-v8-cliffs.md) | V8 measurement post, now eight cliffs | about 5,400 | 18 |
 
 ## Checks run on 2026-11-07
 
@@ -41,6 +41,21 @@ First drafts of the seven pieces outlined in [../outlines/](../outlines/README.m
   and the "link to the stocktake report" TODOs point at `benchmarks/results/stock-2026-11-07.md` and
   `.html`. The "lines with TODOs" column above is counted after this update.
 
+- **2026-12-08: brought up to the optimizer arc and the ninth stocktake.** The dossier was brought
+  to `224bf8b` first; the drafts then took their figures from it. Figures presented as current are the
+  ninth stocktake's (2026-12-07, [../results.md](../results.md) §4), the fourth's kept as history
+  (§3.4). Generated code was replaced with [../design.md](../design.md)'s regenerated excerpts, since
+  call sites changed shape (P5.3). Paper 1 and post 2 gain continuations used only to escape, compiled
+  as regions (P6.2), and the one-boolean call ending; paper 3 and post 4 (now *eight* cliffs) gain the
+  arc's gate decisions, the throw-cost step, per-caller type records, ARM64 context slots, the other
+  engines, and four new measurement errors; paper 2 and post 3 gain the optimizer plan as an outside
+  plan run as hypotheses, with the belief-by-belief list in
+  [../sources/plan_beliefs.md](../sources/plan_beliefs.md), and say nothing of who wrote it or made
+  its first fifteen commits (questions 10 to 12 in [../notes_for_writing.md](../notes_for_writing.md)).
+  Each outline was updated to match its draft. The word counts above exclude comments, code blocks and
+  tables, so they read a little differently from the first counts. STYLE.md's check gives 0 for every
+  draft and outline.
+
 ## What the drafts need before they are Mark's
 
 **Decisions only Mark can make:**
@@ -58,9 +73,11 @@ First drafts of the seven pieces outlined in [../outlines/](../outlines/README.m
   Scope pane behind the `DevToolsSourceMapScopesInSourcesPanel` feature, off by default, so only the
   screenshot remains;
 - the figures and diagrams, described in place;
-- tag the 168 findings for paper 2's central table;
+- tag the findings for paper 2's central table (168 when first drafted; R192 to R223, the optimizer arc's, are sorted
+  too, by whether the belief was in the optimizer plan's text);
 - write the six minimal JavaScript reproductions for paper 3 and post 4;
-- try SpiderMonkey and JavaScriptCore.
+- re-run SpiderMonkey, JavaScriptCore and the browsers: they were measured in November 2026, before
+  the optimizer arc, and the drafts label those figures so.
 
 **Citations.** The model papers and posts the drafts name are now in
 [../references.bib](../references.bib): `barrett2017warmup`, `marr2016fastyet`, `serrano2025wasm`,

@@ -1,4 +1,4 @@
-# Paper 1 — First-class continuations without hiding the stack
+# Paper 1: First-class continuations without hiding the stack
 
 **Type.** Systems paper: design, implementation, evaluation.
 
@@ -12,18 +12,19 @@
 **Thesis, in one sentence.** A Scheme compiler targeting JavaScript can make each live Scheme frame one
 JavaScript frame, so that the browser's own debugger shows and steps the Scheme stack, and still
 support full multi-shot `call/cc` and proper tail calls. On V8 this is faster overall than the
-explicit-stack design that hides the stack, and it gives up speed only on capture-heavy programs.
+explicit-stack design that hides the stack, and it gives up speed only on capture-heavy programs; a
+continuation used only to escape returns through the same sentinel and saves nothing.
 
 **Audience.** Scheme and Lisp implementers, and people who compile other languages to JavaScript.
 
 **Venue and format.** In order of fit (details in [README.md](README.md), *Venues*):
-- **the Scheme and Functional Programming Workshop:** 6-12 pages, two-column. Thivierge and Feeley
+- **the Scheme and Functional Programming Workshop:** 6 to 12 pages, two-column. Thivierge and Feeley
   appeared there;
 - **MPLR's research track:** 12 pages;
 - **ELS:** 8 pages, as a shorter version.
 
 DLS, the old home of Whalesong, no longer runs. The section lengths below assume about 12 pages; for
-ELS, cut §4.4, §5's detail and §6.3.
+ELS, cut §4.4, §5's detail, §3.6's heap-save detail and §6.3.
 
 **Running example** (Thivierge and Feeley's device). Carry one small procedure through every stage:
 - the Scheme;
@@ -35,14 +36,15 @@ ELS, cut §4.4, §5's detail and §6.3.
 `fib` is too simple for the capture. Use the `inner`/`middle`/`outer` program of
 [../design.md](../design.md) §6, or a three-procedure generator.
 
-**Status of the evidence.** Most of it exists. Re-measure the bake-off and the stocktake before
-submission (see *Before writing*).
+**Status of the evidence.** Most of it exists. The draft's figures are the ninth stocktake's
+(2026-12-07, [../results.md](../results.md) §4). Re-measure the bake-off at full sizes and run the
+other engines again before submission (see *Before writing*).
 
 ---
 
-## The argument in five points
+## The argument in six points
 
-1. **The problem.** Every Scheme→JavaScript system so far either hides the Scheme stack or pays on
+1. **The problem.** Every Scheme to JavaScript system so far either hides the Scheme stack or pays on
    every call.
    - An explicit frame array or heap continuations: Gambit-JS, Whalesong.
    - CPS: Spock.
@@ -50,16 +52,21 @@ submission (see *Before writing*).
    - The cost is debugging: a source map can relabel JavaScript frames but cannot invent them.
 2. **The design.** Pettyjohn et al.'s lazy native-stack capture, with Marshall's returned sentinel,
    compiled rather than interpreted:
-   - a fast form per procedure that is plain JavaScript;
-   - a separate resumable state machine per procedure, used only on re-entry;
+   - a fast form per procedure that is plain JavaScript, with one test of a boolean after each call;
+   - a separate resumable state machine per procedure, used only on re-entry, generated after the
+     fast form and, under the tier, only when first needed;
    - deep stacks moved into the interpreter's heap stack by the same protocol;
    - the compiler as a tier over a permanent interpreter, sharing one continuation representation.
 3. **The measured choice.** Built from one front end, the native-stack design beat the explicit-stack
    design overall on V8, and showed 13 Scheme frames on the JavaScript stack where the other showed 1.
-4. **The whole system** runs the R7RS suite within 2.05–6.04 times Chez's time on most workload
-   classes, and faster than Gambit's JavaScript backend in every class. Continuations are the price,
-   31.7 times Chez's time, and the paper should say so.
-5. **The costs are measured,** and they are where the design said they would be: code size and
+4. **Escapes as regions.** A `call/cc` whose continuation only escapes becomes a region the escape
+   returns to through the same sentinel, saving no frame; on V8 a `throw` cost more than the capture
+   it would replace (R217).
+5. **The whole system** runs the R7RS suite at 1.53 to 3.59 times Chez's time on five workload
+   classes, below Chez on floats and bignums, and faster than Gambit's JavaScript backend in every
+   class. Continuations are the price, 7.32 times Chez's time (31.7 at the fourth stocktake), and the
+   paper should say so.
+6. **The costs are measured,** and they are where the design said they would be: code size and
    compile time for the resumable forms, and work per frame at each capture.
 
 ---
@@ -72,25 +79,31 @@ submission (see *Before writing*).
 - **The motivating constraint.** Scheme in the browser should interoperate with JavaScript, keep
   R7RS's control features, and be debuggable with the tools developers already use.
 - **The conflict.** JavaScript has no way for a program to read or reinstate its own stack, so every
-  Scheme→JavaScript system so far chose a representation that either hides the stack from the debugger
+  Scheme to JavaScript system so far chose a representation that either hides the stack from the debugger
   or adds work to every call.
 - **The question:** can one keep native frames *and* full multi-shot continuations *and* be fast?
 - **The answer, with two or three headline numbers** (from *Evidence* below): B against A overall; the
   13-against-1 stack shape; the distance to Chez and to Gambit-JS.
 - **Contributions** (each phrased "to our knowledge"; see [../novelty.md](../novelty.md)):
-  1. the design as a whole (§3–§5);
+  1. the design as a whole (§3 to §5);
   2. a head-to-head comparison of native-stack and explicit-stack designs for full continuations on a
      modern JIT (§6.1);
   3. moving compiled frames into an interpreter's own stack, so one mechanism serves capture and deep
-     recursion, and interpreted and compiled code alternate in one continuation (§4.3–§4.4);
-  4. an evaluation against nine implementations, with the design's costs measured (§6.2–§6.4).
+     recursion, and interpreted and compiled code alternate in one continuation (§4.2, §4.3);
+  4. escape-only continuations compiled as regions through the capture's own sentinel, found by a
+     token once saved to the heap, with the measured cost of a `throw` (§3.6). The idea is older
+     (Vardoulakis and Shivers 2011); claim the mechanism on a JavaScript host at
+     [../novelty.md](../novelty.md) §11's confidence, medium for the mechanism, low to medium for
+     the idea;
+  5. an evaluation against ten other implementations, with the design's costs measured, and each
+     change to the cost of continuations measured as it was made (§6.2 to §6.4).
 
 **Reasoning.** The contributions must not claim any single element as new. Each has prior art
 ([../related_work.md](../related_work.md) §3). State the novelty as the combination, plus the twin
-built and measured, plus migration into the interpreter, plus the measurements.
+built and measured, plus migration into the interpreter, plus regions, plus the measurements.
 
-**Evidence:** R10, R11 ([../results.md](../results.md) §3.1); stocktake of 2026-11-07
-([../results.md](../results.md) §4.1).
+**Evidence:** R10, R11 ([../results.md](../results.md) §3.1); stocktake of 2026-12-07
+([../results.md](../results.md) §4.1, §4.4, §4.7).
 
 **Figure 1.** A DevTools screenshot of a paused compiled Scheme program: the call stack with Scheme
 procedure names, the source pane on the `.scm` file. Taking it is a to-do (see *Before writing*).
@@ -104,7 +117,7 @@ procedure names, the source pane on the `.scm` file. Taking it is a to-do (see *
     neither mutated nor cloned at capture (R6).
   - Proper tail calls.
 - **What JavaScript offers.** A native stack with no reification. Exceptions that are costly to
-  throw. ES2015 proper tail calls, which only Safari implements. No stack switching outside WebAssembly
+  throw: on V8, 840 ns caught one frame up in compiled Scheme, 4,280 ns after 200,000 throws (R217). ES2015 proper tail calls, which only Safari implements. No stack switching outside WebAssembly
   proposals.
 - **The design space,** as a table: approach / normal-path cost / capture cost / stack visible to the
   debugger / examples. Rows: CPS everywhere (Spock); explicit frame stack (Gambit-JS, Whalesong);
@@ -118,11 +131,11 @@ procedure names, the source pane on the `.scm` file. Taking it is a to-do (see *
 call, and the reader should see the empty cell before §3 fills it.
 
 **Evidence:**
-- [../related_work.md](../related_work.md) §1–§2;
+- [../related_work.md](../related_work.md) §1, §2;
 - [../sources/verification_continuations_and_js.md](../sources/verification_continuations_and_js.md),
   for the page and section pointers into each paper.
 
-**Cite:** the must-cite list of [../related_work.md](../related_work.md) §5, items 1–6.
+**Cite:** the must-cite list of [../related_work.md](../related_work.md) §5, items 1 to 6.
 
 ### 3. The design: calling convention B (about 3 pages)
 
@@ -131,24 +144,32 @@ call, and the reader should see the empty cell before §3 fills it.
   made directly while there is stack room, and otherwise returned to a trampoline as a `TailCall`.
 - **The resumable form** is the same body as a `switch`-based state machine over its suspension points.
 - **One emitter with a mode** produces both, with names allocated in the same order, so the frame the
-  fast form fills is the frame the twin reads.
-- **Figure 2.** `fib`'s fast form beside its twin, from [../design.md](../design.md) §5. Use a smaller
-  example than a real benchmark.
+  fast form fills is the frame the twin reads. The fast form is generated first; liveness runs over
+  its own structured JavaScript, and the twin resumes at its numbered sites (task 143).
+- **Global reads** through a cell, `(C2.v ?? G2())`, resolved at first read (task 179).
+- **Figure 2.** `fib`'s fast form beside its twin, from [../design.md](../design.md) §5, with `/* … */`
+  cuts.
 - **Evidence:** [../../src/compiler/emit.scm](../../../src/compiler/emit.scm#L1) header; [../design.md](../design.md) §5.
 
 **3.2 The capture protocol.**
 1. `call/cc` above compiled frames abandons its interpreter run.
-2. Each compiled caller tests for `UNWIND` after its non-tail call and saves its live locals.
+2. Each compiled caller reads one boolean, `$stack.unsettled`, after its non-tail call; only when it
+   is set does `$settle` look at the value, finishing a pending tail call or finding `UNWIND`, and the
+   caller saves its live locals.
 3. It returns `UNWIND` itself, so each frame beneath does the same.
 4. The interpreter stacks the saved frames into the continuation.
 - A capture made by compiled code itself throws nothing.
-- **Figure 3.** The `inner`/`middle`/`outer` example of [../design.md](../design.md) §6: the generated
-  `R.capture`, `R.reify` and `return $UNWIND`.
+- **The test after each call.** Before P5.3 two tests of the value, which meet every type. Unsound
+  ceiling 1.107x over 27 programs, the boolean 1.074x, code 2.7 to 3.7% smaller (R215). Close to
+  Stopify's flag; here it sits beside the sentinel and also stands for pending tail calls.
+- **Figure 3.** The `inner`/`middle`/`outer` example of [../design.md](../design.md) §6: `inner`'s
+  generated `R.capture`, `R.reify` and `return $UNWIND`, the receiver made once, and `middle` and
+  `outer` copied into the top-level form (P5.2).
 - **Evidence:** [../../src/core/interpreter/unwind.js](../../../src/core/interpreter/unwind.js#L1) header
   (the four steps).
 
 **3.3 What a frame saves.**
-- **Liveness over the twin's statements, not the IR.** Temporaries the IR has no name for can be live
+- **Liveness over the emitted statements, not the IR.** Temporaries the IR has no name for can be live
   across a call.
 - **Bit sets.** Liveness sets are SRFI 151 bit sets.
 - **Frame constructors.** Saved frames are made by a per-shape constructor, not an object literal,
@@ -167,13 +188,31 @@ call, and the reader should see the empty cell before §3 fills it.
 **3.5 Tail calls.**
 - **Direct while there is room.** A tail call is made directly within a stack budget counted in
   estimated slots. A budget counted in calls does not bound the stack (R73).
-- **Room, not depth.** Storing the room left before each call costs 1–4%, against 5–12% for counting
-  depth up and down (R75).
+- **Room, not depth.** Storing the room left before each call costs 1 to 4%, against 5 to 12% for
+  counting depth up and down (R75).
+- **The tail-call line** of [../design.md](../design.md) §8.
 - **Prior art.** Cite Schinz and Odersky, Gambit-JS's branch-destination calls, and js_of_ocaml's
   `tc_depth`.
 
 **Reasoning for §3 overall.** Show the mechanism through generated code; reviewers of Thivierge and
-Feeley's and of Stopify's papers expect it. Keep the semantics argument (§3.4) explicit, because
+Feeley's and of Stopify's papers expect it.
+
+**3.6 Continuations used only to escape** (new since the outline's first version).
+- **Which sites.** `k` only called, or passed to the unit's own procedures that only call it; every
+  lambda that sees it runs before the `call/cc` returns (a nested receiver, a handler or thunk of
+  `with-exception-handler`, a `dynamic-wind` thunk, a local procedure only called).
+- **The region.** `R.callWithEscape` makes a token recording the winds and handlers in force; the
+  escape unwinds them, records token and value, sets the boolean and returns `UNWIND`; frames between
+  return it and their `R.reify` does nothing; the token matches at the region. Show `first-negative`
+  and the two excerpts of [../design.md](../design.md) §31.
+- **When the region is not on the stack.** After a capture or a move to the heap, the region is saved
+  as a frame of its own and found by its token; across non-compiled JavaScript the escape is thrown
+  (`EscapeJump`).
+- **Why not `throw`.** `fibc` by hand 8x slower by throw (3.76 s against 0.47 s), 14x faster by
+  return; `ctak` 18x by return (R217).
+- **The tail-position rule.** A site in tail position whose receiver ends in a call stays a capture,
+  since a region keeps a frame (R219); task 184 would admit a tail callee that can't lead back.
+- **Evidence:** [../design.md](../design.md) §31; R217, R219; [../novelty.md](../novelty.md) §11. Keep the semantics argument (§3.4) explicit, because
 multi-shot correctness is the hard part.
 
 ### 4. Integrating with an interpreter tier (about 2 pages)
@@ -191,6 +230,8 @@ debugger's full-fidelity tier, and the compiler's own bootstrap ([../design.md](
 - **Evidence.** Task 30 removed a refusal reachable with no user code compiled ([../novelty.md](../novelty.md) §5).
 
 **4.3 Deep recursion by the same protocol.**
+- **The budget.** Three quarters of the stack measured at load, at most 65,536 slots (task 170, R190);
+  the move test needs the whole room (R170).
 - **Moving frames.** A procedure entered with no room records a pending call and returns `UNWIND`.
   The frames beneath move into the interpreter's stack as one linked `MovedFrames`, and each finishes
   later in its twin.
@@ -208,6 +249,8 @@ debugger's full-fidelity tier, and the compiler's own bootstrap ([../design.md](
 - **Why at run time.** Declining capturing procedures statically won 3 programs and lost 5, by up to
   21 times (R90).
 - **Evidence:** [../../src/compiler/tier.scm](../../../src/compiler/tier.scm#L436); [../novelty.md](../novelty.md) §6.
+
+- **The escape region's link.** A region saved to the heap is the same mechanism (§3.6).
 
 **Reasoning.** This section is what no prior JavaScript system has. Spend the space here, rather than
 on the tail-call details.
@@ -238,12 +281,16 @@ on the tail-call details.
 **Reasoning.** This is the payoff the whole design is for. Without it, convention B is only a speed
 result. Show the screenshot.
 
-### 6. Evaluation (about 3–4 pages)
+### 6. Evaluation (about 3 to 4 pages)
 
 **Methodology, as bullets** (Serrano and Findler's layout):
-- **Machine and runtime.** Apple M1 Pro; Node v24.11.1.
+- **Machine and runtime.** Apple M1 Pro; Node v24.11.1; Gambit 4.9.8 and Hoot 0.10.0 from the fifth
+  stocktake on.
 - **The suite.** `ecraven/r7rs-benchmarks` at commit `85f6acdc`: 51 programs plus Scheme-JS's own
-  compiler as a 52nd, `sjscompiler`.
+  compiler as a 52nd, `sjscompiler`. The five modern programs are reported apart and left out of the
+  paper's tables.
+- **Plain JavaScript** is now faithful translations of 39 canonical programs, not the old kernels.
+- **The stocktake.** The ninth, 2026-12-07, commit `d2f8d86`, 7,383 runs, load 1.5 at the median.
 - **Workload classes,** reported per class and never blended.
 - **The protocol** of `compare_r7rs.js`: calibrate a count, take samples, report the median, with each
   program's answer checked before its time is kept.
@@ -260,10 +307,11 @@ result. Show the screenshot.
 comparison of *approaches, not compilers*: both prototypes come from one front end, neither has
 inlining or unboxing, and both were checked for correct answers before timing.
 - **Table 1.** R10's eight programs.
-  - Geometric mean over the interpreter, medians of 20 processes: B 17.7 times (17.3–18.0 across
-    processes), A 13.0 times (12.6–13.2); R10's single run gave 17.5 and 13.0
+  - Geometric mean over the interpreter, medians of 20 processes: B 17.7 times (17.3 to 18.0 across
+    processes), A 13.0 times (12.6 to 13.2); R10's single run gave 17.5 and 13.0
     ([../../../benchmarks/results/bakeoff-variance-2026-11-07.md](../../../benchmarks/results/bakeoff-variance-2026-11-07.md)).
-  - B up to 3.2 times faster on calls; A 1.2–1.5 times faster on three of four capture-heavy programs.
+  - B up to 3.2 times faster on calls; A 1.2 to 1.5 times faster on three of four capture-heavy
+    programs.
 - **Table 2.** Stack shape: 13 frames against 1 (R11).
 - **Code size.** B 4.09 times A (R12). The cost is where R13 predicts: A pays on the normal path, B in
   code size.
@@ -274,43 +322,58 @@ inlining or unboxing, and both were checked for correct answers before timing.
   Stopify and Loitsch, to isolate the twin's contribution (see *Before writing*).
 
 **6.2 RQ2: the full system against other implementations.**
-- **Table 3.** Built ahead of time against Chez, Racket CS, Gambit→C, Gambit→JS and plain JavaScript,
-  by class ([../results.md](../results.md) §4.1):
-  - call 5.26 times Chez, list 6.04, flonum 2.05, fixnum 2.62, vector 3.61, string 3.38;
-  - bignum 0.90;
-  - continuation 31.7;
-  - Gambit→JS 0.015–0.78 of its time in every class;
-  - plain JavaScript 1.15 (calls), 1.90 (small integers), 1.62 (floats);
-  - each with its 95% interval from the noise between runs, most within 1–2%.
-- **Optionally, Table 4.** The tier against Racket's JIT mode, Guile and Kawa (§4.2 there).
+- **Table 3.** Built ahead of time against Chez, Racket CS, Gambit to C, Gambit to JS, Hoot and plain
+  JavaScript, by class ([../results.md](../results.md) §4.1):
+  - call 3.59 times Chez, list 3.58, vector 2.55, fixnum 1.56, string 1.53;
+  - flonum 0.59, bignum 0.86;
+  - continuation 7.32;
+  - Gambit to JS 0.014 to 0.40 of its time in every class (continuations 0.18); Hoot 0.0084 to 0.28;
+  - plain JavaScript's translations 1.43 to 2.70 (calls 1.57, small integers 1.63, floats 2.63), not
+    comparable with the old kernels' 1.15 to 1.90;
+  - each with its 95% interval from the noise between runs.
+- **In the text.** The tier against Racket's JIT mode, Guile and Kawa (calls 2.73, 1.21, 0.42;
+  continuations 1.86, 0.22, 0.13); the tier within 1.05 of up front except calls, 0.92 (`diviter`).
 - **Figure 4.** A log-scale ratio to Chez per class, one bar per implementation, from
-  `stock-2026-11-07.jsonl`, the intervals as error bars.
+  `stock-2026-12-07.jsonl`, the intervals as error bars.
 - **Points to make:**
-  - On the JavaScript engine, the explicit-stack design (Gambit→JS) and convention B are closest on
-    continuations (B 0.78 of its time), and B is far ahead elsewhere.
-  - Against native compilers the remaining distance is spread over every call's protocol, not in any
-    one construct ([../results.md](../results.md) §4.6).
+  - On the same engine convention B is faster than the explicit-stack design (Gambit to JS) in every
+    class, continuations included; Hoot faster only on `cpstak`.
+  - Floats faster than all three native compilers (0.49 to 0.66).
+  - Against native compilers the remaining distance on calls and lists was found spread over every
+    call's protocol at the fourth stocktake ([../results.md](../results.md) §3.4.6, R153); between
+    the fourth and ninth calls went 5.26 to 3.59 and lists 6.04 to 3.58.
 
 **6.3 RQ3: what the design costs.**
-- **Code size.** Resumable forms are about half of the generated code (R132).
-- **Compile time.** Under the tier, generating them is half of compiling, and compiling is 41–64% of
-  a short program's first run (R167).
-- **Captures.** Every capture saves every compiled frame beneath it, which is the 31.7 times on
-  continuations. It had been 33.8 in the third stocktake, partly V8 pretenuring, fixed by task 135;
-  the fourth measures the fix (continuations 1.31x faster under the tier, 1.07x built ahead of time).
-  Compare Racket at 7.40 and Gambit→C at 8.98.
+- **Code size.** Resumable forms are about half of the generated code (R132, October); the libraries'
+  twins as stubs would take a page's bundle from 7,854 KB to 5,117 (measured, not built).
+- **Compile time.** Under the tier, generating them was half of compiling, and compiling 41 to 64% of
+  a short program's first run (R167). Since task 143 the tier makes twins at first resume: sets 1.06
+  to 1.18x faster, compiling 1.30 to 1.37x; canonical 1.18 against the unsound ceiling's 1.44.
+- **Captures.** Every capture saves every compiled frame beneath it. Table 4: continuations against
+  Chez over the nine stocktakes, 36.3 to 7.32. Table 5: the changes as each was measured (frame
+  constructors, task 135; a nested closure as one function, task 142, 1.123x; the boolean, P5.3,
+  1.019x on continuations; regions, P6.2, `fibc` 9.84x and `ctak` 2.44x; the stocktake's 3.16x
+  between the eighth and ninth). Not a decomposition of Table 4.
+- **Regions elsewhere.** `guard` returning 1.72x, raising 8.41x; `async-lambda` 4.99x.
+- **`ctak`.** 14.3 times Chez: three of four sites regions, the fourth in tail position (R219).
+  Compare Racket CS at 1.72 and Gambit to C at 2.40.
 - **The switch-back policy's effect** (R90 table).
 
 **6.4 RQ4: debugging cost.**
 - Scopes cost about 30% more to generate and map.
 - Switching only what is debugged: 0.15 s against 1.6 s.
+- DevTools' `Runtime` domain makes a non-`Error` throw from 200 frames 27.5 µs against 11.8, and
+  `ctak` built ahead 3.9x slower; the jump kept a plain object (task 151).
 
-**6.5 Generalizability** (Marr et al.). Which results depend on V8, and which on Scheme. Say what
-running the kernels on SpiderMonkey and JavaScriptCore showed, if done.
+**6.5 Generalizability** (Marr et al.). Which results depend on V8 (pretenuring, `name`, the cost of a
+`throw`, the boolean's low cost), and which on Scheme. The November 2026 runs on SpiderMonkey,
+JavaScriptCore and three browsers ([../results.md](../results.md) §5.5), before the December changes;
+to be run again.
 
-**Threats to validity.** One engine (V8); one machine; kernels against programs (R20); comparison
-modes; side-by-side copies (R142); the first-iteration and count distortions (R155, R166). Copy from
-[../results.md](../results.md) §7.
+**Threats to validity.** One engine (V8); one machine, load 1.5; kernels against programs (R20);
+`ctak`'s two states; comparison modes; side-by-side copies (R142); V8's feedback per function; the
+first-iteration and count distortions (R155, R166); Gambit's version change at the fifth stocktake;
+per-change figures against stocktake ratios. Copy from [../results.md](../results.md) §7.
 
 ### 7. Related work (about 1.5 pages)
 
@@ -320,22 +383,27 @@ modes; side-by-side copies (R142); the first-iteration and count distortions (R1
 - re-entry code (fragments, single body, twin, CPS twin);
 - bounded direct tail calls;
 - deep stacks;
+- escapes: Vardoulakis and Shivers 2011 §2.2; `call/ec` in Racket and Guile; Bruggeman et al.'s
+  one-shot continuations as a different thing; Chez's cp0 and segmented stack;
 - debugging compiled code.
 
 Use the table of [../related_work.md](../related_work.md) §3. Give Stopify a paragraph of its own,
-point by point (§2 there). Say plainly that Loitsch proposed the sentinel and the twin.
+point by point (§2 there), with its flag beside our boolean. Say plainly that Loitsch proposed the
+sentinel and the twin.
 
 **Reasoning.** Reviewers who know Stopify or Loitsch will look for exactly these sentences. Saying them
 first is what makes the combination claim credible.
 
 ### 8. Limitations and future work (about 0.5 page)
 
-- **Continuations, 31.7 times Chez:**
+- **Continuations, 7.32 times Chez:**
+  - a capture still saves every frame; regions only where the continuation escapes;
+  - a tail-position site whose tail callee can't lead back (task 184), not `ctak`'s shape;
   - native-speed continuations need heap frames, which this design gives up by intent;
   - WebAssembly stack switching may change that ([../considered_and_rejected.md](../considered_and_rejected.md) §1.2).
-- **Code size.** Resumable forms made only when first needed (task 143).
-- **A closure as one function** (task 142, a ceiling of 1.08 times on lists).
-- **Other engines.**
+- **Code size.** Twins lazy under the tier (task 143), eager in shipped libraries and builds.
+- **Escape analysis** looks at one unit; elsewhere a site stays a capture.
+- **Other engines** after the December changes.
 - **DevTools scopes support.**
 
 ### 9. Conclusion
@@ -361,12 +429,12 @@ Restate the thesis and the one number a reader should remember.
 2. **Consider a third prototype:** a single-body restore, Stopify- and Loitsch-style, so the twin's
    effect on the normal path is measured rather than argued. Loitsch reported about 2 times on `tak`
    for the version without restore code.
-3. **Re-run the stocktake on a quiet machine** (the `r7rs-stocktake` skill). Report the load and the
-   versions.
+3. **Re-run the stocktake on a quiet machine** if the compiler has moved since 2026-12-07 (the
+   `r7rs-stocktake` skill). Report the load and the versions.
 4. **Check DevTools' current support for the scopes format** and update `scopes.scm` if needed. Take
    the Figure 1 screenshot.
-5. **If possible, run the canonical suite on SpiderMonkey and JavaScriptCore,** even in a shell, to
-   answer "is this V8-specific?".
+5. **Run the canonical suite on SpiderMonkey and JavaScriptCore again,** after the December changes,
+   to answer "is this V8-specific?" for regions and the boolean.
 6. **Decide on the artifact.** Do the repository and the benchmark records go public with the paper?
 
 ## Model papers and borrowed structure

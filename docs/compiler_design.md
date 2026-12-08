@@ -543,7 +543,9 @@ A body's internal definitions mean `letrec*`. Lowered as written, each was a var
 its definition is, boxed if a nested procedure refers to it, so a loop written `(define (loop i) ...)`
 was a closure in a box, called through the box, where the same loop written as a named `let` is placed
 inline. So `lower-body-in` in `ir.scm` first binds the definitions whose values are lambdas, and whose
-names are never assigned, as `letrec` groups (Waddell, Sarkar and Dybvig, *Fixing Letrec*, JFP 2005):
+names are never assigned, as `letrec` groups (Waddell, Sarkar and Dybvig, *Fixing Letrec*,
+Higher-Order and Symbolic Computation 2005, bind a `letrec`'s lambdas together; the partition into
+components is Ghuloum and Dybvig's, *Fixing Letrec (reloaded)*, Scheme Workshop 2009, here for lambdas only):
 one for each strongly connected component of the graph of which refers to which (Tarjan), each placed
 just before the first of the body's other forms that needs it, after the groups it needs. Making a
 closure has no effect anything could observe, so binding one sooner than written changes nothing a

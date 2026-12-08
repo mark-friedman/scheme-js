@@ -3,9 +3,11 @@
 Raw material for articles and papers about Scheme-JS's compiler. This file describes the *method*
 of the compiler effort -- how work was chosen, measured, ranked, re-ranked and stopped -- from
 2026-09-18, when the effort began, to commit `4f6d37d` on branch `compiler-investigation`
-(committed 2026-10-18; this file was written 2026-11-06). Its companion,
-[ai_assisted_process.md](ai_assisted_process.md), describes how the work was carried out with
-Claude Code.
+(committed 2026-10-18; this file was written 2026-11-06), **brought to HEAD `224bf8b`, 2026-12-08**:
+sections 13 and 14 are new, on tasks 145-185 and the optimizer arc of
+[new_compiler_optimizer_plan.md](../new_compiler_optimizer_plan.md), and figures that have changed
+since are given at both commits. Its companion, [ai_assisted_process.md](ai_assisted_process.md),
+describes how the work was carried out with Claude Code.
 
 **How sources are cited.** A link `file:line` points into the repository at that commit. `R61` is
 entry 61 of [compiler_findings.md](../compiler_findings.md) (append-only, numbers stable); "task
@@ -15,7 +17,16 @@ entry 61 of [compiler_findings.md](../compiler_findings.md) (append-only, number
 and a UTC timestamp, e.g. *fde7a519, 2026-09-18T18:02Z*; the session files are under
 `~/.claude/projects/-Users-mark-code-scheme-js-4*/`. Memory files are Claude Code's persistent
 notes under `~/.claude/projects/-Users-mark-code-scheme-js-4/memory/`. Git dates are local time
-(UTC-7); transcript times are UTC.
+(UTC-7 to 2026-10-31, UTC-8 from 2026-11-01); transcript times are UTC.
+
+**Which commit a line number is at.** Sections 1-12 and the table of disagreements were written
+against `4f6d37d`, and their `file:line` links are at that commit; the files have grown since, so a
+link into `compiler_plan.md` or `compiler_findings.md` from those sections may now land elsewhere,
+and the R-number or task number is the stable reference. Sections 13 and 14, and the passages marked
+"at `224bf8b`", cite line numbers at `224bf8b`. In section 14, `PLAN:n` is line *n* of
+[new_compiler_optimizer_plan.md](../new_compiler_optimizer_plan.md) at `224bf8b`, and `PLAN0:n` the
+same file as first committed (`git show 19cae2e:docs/new_compiler_optimizer_plan.md`, 431 lines),
+which holds the original estimates and gates that later edits replaced.
 
 ---
 
@@ -234,10 +245,11 @@ it must improve a workload class and regress none", while `benchmarks/run_codege
 construct "in the shapes that decide its cost, in both tiers", because `case` dispatch got 20-30x
 faster compiled and worse interpreted "without moving a class"
 ([compiler_plan.md:32-37](../compiler_plan.md#L32)). Reading
-[benchmarks/run_codegen.js](../../benchmarks/run_codegen.js): 17 groups at HEAD (`case`,
+[benchmarks/run_codegen.js](../../benchmarks/run_codegen.js): 17 groups at `4f6d37d` (`case`,
 `arithmetic`, `division`, `characters`, `records`, `nested loops`, `optional`, `vectors`,
 `tail-calls`, `calls`, `closures`, `javascript-calls`, `output`, `recursion`, `self-loops`,
-`deep-recursion`, `captures`); each workload is a loop around one call with its argument read from
+`deep-recursion`, `captures`), 48 at `224bf8b`, the optimizer arc having added a group before each
+milestone as its second gate asked (section 14); each workload is a loop around one call with its argument read from
 a global so nothing folds; the baseline loop around a procedure returning 1 is subtracted; each
 figure is the best of `--runs` (default 5) after a warm-up of a tenth of the count; the interpreter
 runs a twentieth of the calls; a procedure the compiled tier declines aborts the run rather than
@@ -296,8 +308,11 @@ every Scheme-JS configuration and every other installed Scheme
 (*b7ef4476, 2026-10-12T19:11Z*), asked that "all the raw measurements are captured and stored"
 (queued, 2026-10-12T20:12Z), and asked for a skill so that later stocktakes could be repeated
 (2026-10-14T17:58Z), which is `.claude/skills/r7rs-stocktake/` (section 5 of
-[ai_assisted_process.md](ai_assisted_process.md)). Every run's records are under
-`benchmarks/results/` from 2026-10-12 on (22 entries at HEAD). Before that, the append-only history
+[ai_assisted_process.md](ai_assisted_process.md)). A fourth followed on 2026-11-07 and five more by
+2026-12-07, with other engines, browsers, Hoot, the modern programs and plain JavaScript added as
+columns or classes (sections 13 and 14; `stock-2026-*.md` under `benchmarks/results/`). Every run's
+records are under `benchmarks/results/` from 2026-10-12 on (22 entries at `4f6d37d`, 85 at
+`224bf8b`). Before that, the append-only history
 Stage 0 set up, `benchmarks/history.json`, holds two snapshots, both of 2026-09-18, and was last
 changed on 2026-09-19; the figures of the weeks between survive as numbers quoted in documents.
 The stocktakes changed the harness as well as the plan: 132 found that the harness had run every canonical program *open*, so "every figure of ours ... before
@@ -315,7 +330,12 @@ R116 (audits that assumed rather than probed), R122 ("994 of 994" was a rewritte
 R126 (tests "as a page does" that did not), R125, R127, R130, R133, R135, R136 (the harness did not
 run a program as a user's runs), R142, R157 and R166. R24's consequence is the method's shortest
 statement: "A benchmark that produces a number is not a benchmark that produced the right number"
-([compiler_findings.md:590-591](../compiler_findings.md#L590)).
+([compiler_findings.md:590-591](../compiler_findings.md#L590)). The pattern continued after
+`4f6d37d`: R169 (a shell run over budget not stopped), R175 (`sjscompiler` not standing for the
+compiler), R184 (engine and browser columns loading builds as sloppy scripts), task 151 (Puppeteer's
+protocol making throws costlier), and in the optimizer arc R206 (a heap column that was not
+allocation), R208 (a benchmark measuring its own error path) and R212 (a baseline that was not the
+parent commit's) (sections 13 and 14).
 
 ## 6. The findings log: only what turned out to be false
 
@@ -338,7 +358,8 @@ its R-numbers ([CHANGES.md:5967-5972](../../CHANGES.md#L5967)). The log's own ju
 corrected document alone would not have shown that R4 and R8 failed the same way
 ([compiler_findings.md:32-35](../compiler_findings.md#L32)).
 
-**Size and shape at HEAD.** 4,288 lines; R0, R0a and 167 numbered entries, R1-R167. Because entries
+**Size and shape at `4f6d37d`.** 4,288 lines; R0, R0a and 167 numbered entries, R1-R167. At
+`224bf8b`, 5,538 lines and R1-R223, R192-R223 being the optimizer arc's (section 14). Because entries
 are appended at the end of the file and the staged plan was made an appendix when the log was split,
 R1-R108 precede the appendix and R109-R167 follow it
 ([compiler_findings.md:3007](../compiler_findings.md#L3007), [:3227](../compiler_findings.md#L3240)).
@@ -410,7 +431,7 @@ small ports first; the reader and expander after; the evaluator last, gated on s
 R93 for 71 ahead of 74 ([:110-112](../compiler_plan.md#L110)), R111 for 37 and 38 moving down
 ([:118-120](../compiler_plan.md#L118)), R153 for 119-124 ([:250](../compiler_plan.md#L250)).
 
-**Decided, so not open.** 23 decisions are listed so they are not reopened, most with the
+**Decided, so not open.** 23 decisions are listed so they are not reopened (29 at `224bf8b`), most with the
 alternatives they rejected ([compiler_plan.md:337-504](../compiler_plan.md#L337)): for example the
 closed-world rule, chosen after a stocktake ([:339-346](../compiler_plan.md#L339)); small exact
 integers as JavaScript numbers, chosen over boxing every inexact and over keeping `BigInt`
@@ -429,6 +450,11 @@ notes "grow without limit" and are "the pattern that once buried the plan's next
 (*b7ef4476, 2026-10-14T23:50Z*). The append-only completed file was itself overwritten: ten commits
 between 2026-09-24 and 2026-09-27 each rewrote it whole with a single row; when the loss was noticed
 it held ten rows where 41 belonged, and it was rebuilt from git history on 2026-10-01 ([CHANGES.md:9034-9063](../../CHANGES.md#L9034)).
+
+At `224bf8b` the plan is 1,130 lines and 147,938 bytes, with 123 dated notes ahead of its table, and
+it changed in 298 of the 433 commits since 2026-09-18. Its claim to be "the only place that ranks
+compiler work" ([compiler_plan.md:3-4](../compiler_plan.md#L3)) has stood beside a second ranked
+document since 2026-12-03, the optimizer plan's "Prioritized Implementation Roadmap" (section 14).
 
 ## 8. Assessments as step-backs
 
@@ -494,7 +520,8 @@ third fed the assessment above.
 **How decisions are recorded.** Phrases such as "decided with the user", "chosen with the user" or
 "by the user" occur on 48 lines of `compiler_plan.md`, 25 of `compiler_plan_completed.md` and 4 of
 the findings log (a `grep` count; a line can hold more than one). Of the plan's 23 *Decided* entries,
-17 mention the user. In the transcripts the assistant asked 87 structured questions in 64
+17 mention the user (at `224bf8b`, 23 of 29). The transcript counts that follow run to 2026-10-19
+and were not taken again. In the transcripts the assistant asked 87 structured questions in 64
 `AskUserQuestion` calls; 60 of the calls offered an option marked "(Recommended)". Mark answered 25
 calls by choosing a recommended option, 26 with another option or his own text, dismissed 9 (usually
 to ask a question first), refused 3 and answered 1 by a message (counted from the tool results).
@@ -571,6 +598,13 @@ merge; [compiler_plan.md:313](../compiler_plan.md#L313)); the Chrome extension a
 `debugger-take-3` branch (decided 2026-09-26 and 2026-10-04; [compiler_plan.md:385-390](../compiler_plan.md#L385));
 a WebAssembly backend until stack switching ships unflagged ([compiler_plan.md:284](../compiler_plan.md#L284));
 a faster evaluator (125) and a raw-double entry (88) until a program outside the kernels needs them.
+Both have since been built: 88 on 2026-11-27, on evidence from `fft` and JavaScriptCore's floats
+([compiler_plan_completed.md:152](../compiler_plan_completed.md#L152)), and 125 as P7.2 on
+2026-12-07, when the user asked for it (section 14).
+
+**Later stopped lines** (at `224bf8b`). Task 185, `map` filling its list's tails, was built,
+measured and reverted at the user's choice; P7.1 was set aside by the user; P6.1 and P6.3 were closed
+at their gates (section 14).
 
 ## 11. Scheme first, and how it was enforced
 
@@ -639,6 +673,14 @@ and 279 removed; JavaScript 14,190 added and 8,572 removed. Counting files at po
 | 2026-09-29 (`778d990`) | 1,643 | 4,499 | 24,340 | 10,133 |
 | 2026-10-05 (`582c545`) | 1,789 | 6,045 | 22,580 | 18,236 |
 | 2026-10-18 (`4f6d37d`) | 2,520 | 8,942 | 25,052 | 22,386 |
+| 2026-12-08 (`224bf8b`) | 3,749 | 16,851 | 29,796 | 33,138 |
+
+From `4f6d37d` to `224bf8b`, `git diff --numstat` under `src/` (generated files excluded, as the audit
+excludes them): Scheme +12,247/-1,495, JavaScript +5,375/-631. Of that, the optimizer arc
+(`19cae2e..224bf8b`) is Scheme +9,839/-1,347 and JavaScript +3,857/-419, the same figures
+`npm run audit:languages -- 19cae2e` gives; its largest JavaScript additions were `runtime.js`
+(+1,083/-38), `frames.js` (+358/-18), `rational.js` (+347/-53) and `unwind.js` (+309/-29), each
+recorded against an item of the rule (section 14).
 
 **What the rule cost, as recorded.** The emitter rewritten in Scheme generated code 7.5x more slowly
 than the JavaScript (1.2 ms a procedure), and `dist/scheme.js` grew from 1.81 to 2.97 MB (task 20,
@@ -669,7 +711,8 @@ What the documents record against the method itself:
    archived roadmap phases, [CHANGES.md:6030-6035](../../CHANGES.md#L6030)); the append-only completed
    file overwritten ten times ([CHANGES.md:9034-9048](../../CHANGES.md#L9034)); line-number citations
    that no append-only log can keep true ([compiler_findings.md:89-92](../compiler_findings.md#L89)).
-7. **The plan grew** from 82 to 504 lines, with 77 dated notes ahead of its table (section 7).
+7. **The plan grew** from 82 to 504 lines, with 77 dated notes ahead of its table (section 7); at
+   `224bf8b`, 1,130 lines and 123 notes.
 8. **The Scheme-first rule was broken while written down** and needed a hook; the hook has blind
    spots (section 11).
 9. **Measurement is expensive and fragile.** A stocktake takes "Five hours or so" on a quiet machine
@@ -683,6 +726,316 @@ What the documents record against the method itself:
 11. **The kernels are still most of the evidence.** The broader sets are small -- 23 corpus test
     programs, three synthetic page programs ([compiler_plan.md:52-53](../compiler_plan.md#L52) says
     22) -- and there are still no outside users ([compiler_plan.md:376-378](../compiler_plan.md#L376)).
+    The optimizer arc added five modern programs and two host-JavaScript programs (section 14), all
+    written for the purpose, one or two per class.
+
+Added at `224bf8b`, from sections 13 and 14:
+
+12. **The arc's own instruments and baselines were wrong three times.** A heap column read as
+    allocation (R206), a benchmark that measured its own error path from 2026-12-03 to 2026-12-05,
+    P1.4's recorded 4.03x among its figures (R208), and a milestone compared against a recorded figure that was not its parent's,
+    which hid a 1.08-1.42x regression until the next stocktake (R212).
+13. **A ceiling overstated twice.** R217's escape ceiling for `ctak` ignored R7RS's tail call of
+    the receiver (R219: 2.44x built against 18x by hand), and R220's projection for `map` used an
+    unchecked fill no guarantee allowed (R223: `deriv` 1.04x built against 1.17x).
+14. **A plan from outside the process carried estimates no measurement had made**, most of which
+    the arc's gates and findings then contradicted (section 14). That the arc's rules called its
+    estimates hypotheses is what made this a method working rather than failing; that 15 of its
+    first commits carry no record of how they were made is a gap in the record (section 14,
+    and [ai_assisted_process.md](ai_assisted_process.md), section 9).
+15. **Bimodal states left unexplained.** 154 and 174 (V8 states by process), 182 (`diviter` up
+    front) and `ctak` since the ninth stocktake are recorded as states and read by their samples,
+    not credited to a change; their causes are not known
+    ([compiler_plan.md:894](../compiler_plan.md#L894)).
+
+## 13. 2026-11-24 to 2026-12-02: other engines, browsers and a yardstick
+
+No commit was made from 2026-11-08 to 2026-11-23; work resumed with `d9001a7` (2026-11-24, "Engines
+and Hoot for the stocktake; the research dossier"). Tasks 145-176 were numbered in this stretch. What
+they changed in the *method*, as against the compiler, is the set of things a figure is measured on.
+
+**Other engines as columns.** Task 145 ran every Scheme on JavaScript, and Hoot, on V8 and on the
+SpiderMonkey and JavaScriptCore shells (installed with jsvu), as columns of the same comparison
+(`benchmarks/lib/r7rs_shell_columns.js`): 52 programs, 24 columns, 8,907 runs
+([compiler_plan_completed.md:139](../compiler_plan_completed.md#L139);
+[r7rs_benchmark_results.md](../r7rs_benchmark_results.md), *On three engines, 2026-11-24*). It
+confirmed the order of 141-143 chosen on V8, showed that of compiled code's speed on V8 "a part is
+V8's", and found one thing of ours another engine broke, the stack budget, which became 146 and
+then a budget measured on the engine at load (170, R190). A second engine run on 2026-11-29 found
+170 and 171.
+
+**Browsers as columns.** Task 147 ran 19 programs in Chrome, Firefox and Safari beside the shells
+(`benchmarks/lib/r7rs_browser_columns.js`): 48 columns, 3,664 runs; headless and windowed agreed to
+0.96-1.04, and a run whose page was hidden is refused
+([compiler_plan_completed.md:140](../compiler_plan_completed.md#L140); *In the browsers,
+2026-11-25*). Safari's column needs an unlocked screen (memory
+`safari-runs-need-unlocked-screen.md`).
+
+**A rule for engines, the user's.** "Chrome and V8 decide; Firefox and Safari weigh in but cannot
+overrule" (2026-11-25, [compiler_plan.md:963](../compiler_plan.md#L963)): a change that slows V8
+beyond noise on any class does not land; one neutral on V8 that helps the others is taken; code
+generated per engine is avoided. The same day every open task was reassessed "by what each is worth
+to a program a user runs by default -- Chrome, the tier -- against its cost and how sure its figure
+is" ([compiler_plan.md:316](../compiler_plan.md#L316)). Task 150 (asked for by the user) then took
+wins for Firefox and Safari under that rule.
+
+**Chrome with nothing attached.** Continuations built ahead of time were 3.3x slower in Chrome than
+in Node. Task 151 found it was the harness: Puppeteer enables the DevTools protocol's `Runtime`
+domain on every page, and with it a throw of anything but an `Error` costs more, 27.5 µs against
+11.8 from 200 frames deep; built-ahead code invokes a continuation by throwing a plain object
+([compiler_plan_completed.md:141](../compiler_plan_completed.md#L141)). The browser runs now use
+`benchmarks/lib/r7rs_chrome.js`, which opens each page over Chrome's own port without attaching to
+it and without Puppeteer's scheduling flags (its header). The lesson went into memory
+(`puppeteer-runtime-slows-throws.md`) and into the optimizer plan's playbook (PLAN:426).
+
+**Harness faults found through the new columns.** R169: jsvu's `jsc` is a shell script without
+`exec`, so a run over budget was not stopped and the engine went on running, loading the machine;
+process groups are killed now. R184: the engine and browser columns had loaded builds as sloppy
+classic scripts, so their figures for ahead-of-time builds until the fix were of sloppy code; builds
+carry `'use strict'` now.
+
+**Plain JavaScript as a yardstick** (2026-12-06, inside the optimizer arc but a change of method).
+The plain-JavaScript column had been seven hand-written kernels. It became faithful translations of
+44 programs, 39 canonical and the five modern ones, under rules written down in
+`benchmarks/r7rs/plain_js/README.md` -- the same algorithm on the same data, a list a chain of pairs,
+every self tail call a jump, none of Scheme's checks. Each translation was read against its Scheme
+by a second agent, and the rules were tightened wherever a translation was cheaper than the algorithm
+the Scheme states (strings joined rather than built, 14% on `parsing`; array destructuring for
+multiple values, 17-20% dearer) ([CHANGES.md:20400-20450](../../CHANGES.md#L20400)). The new
+versions ran 1.30-1.74x faster than the old kernels on the programs they share, so plain-JavaScript
+ratios before 2026-12-06 do not share an axis with later ones ([r7rs_benchmark_results.md](../r7rs_benchmark_results.md),
+*Plain JavaScript, translated faithfully, 2026-12-06*). The plan took them as "the ceiling the
+plan's 'ceiling first' rule asks for, one per program" for Phase 6
+([compiler_plan.md:755-770](../compiler_plan.md#L755)); the translation of `lazy-streams` found
+task 183.
+
+**Other changes of method in the stretch.**
+
+- A before-and-after run over three days' tasks (2026-11-27), A B B A against the tree before them,
+  found in `run_codegen.js` three constructs slower since 137, 142 and 59, which became 156 and 157
+  ([r7rs_benchmark_results.md](../r7rs_benchmark_results.md), *Three days of compiler work, before
+  and after, 2026-11-27*).
+- Designs were written up for the user before building, with options: 143 and 142
+  ([compiler_plan.md:334-364](../compiler_plan.md#L334)), 137
+  ([shared_library_instances_2026-11-27.md](../shared_library_instances_2026-11-27.md)), 59 and 62.
+- A cell in two V8 states by process is read by its samples, not its median (R180); a fix found by
+  editing a build is timed in the process too (R187); a change to the compiler's weak tables is
+  judged on builds, not on `sjscompiler` (R175).
+- The stocktake skill grew to carry the engines, Hoot, the modern programs and plain JavaScript
+  (`d9001a7`, `246c912`, `fd748ce`; [SKILL.md:3](../../.claude/skills/r7rs-stocktake/SKILL.md#L3)).
+  Stocktakes five to nine ran on 2026-11-24, 11-27, 11-29, 12-05 and 12-07, each recording the
+  machine's load per run.
+- Tasks 172, 173, 175 and 176 were asked for by the user, and 176 ended in his decision that
+  *Scheme first* admits `reverse` as a primitive
+  ([compiler_plan_completed.md:171-174](../compiler_plan_completed.md#L171)).
+
+## 14. The optimizer arc, 2026-12-03 to 2026-12-08
+
+### 14.1 A plan from outside the process
+
+On 2026-12-03 at 10:49, commit `19cae2e` added
+[new_compiler_optimizer_plan.md](../new_compiler_optimizer_plan.md), "Next-Generation Optimization
+Design & Implementation Plan for Scheme-JS", 431 lines, its baseline task 176 and the seventh
+stocktake (PLAN:3-4). Unlike every earlier ranking, it did not grow out of a finding, a ceiling or a
+row of `compiler_plan.md`: it arrived whole, with a diagnosis (§2), eight phases of milestones P0.1
+to P7.2 with estimated gains, effort sizes and gates (§6), designs (§4), a table of classic
+optimizations to avoid on JavaScript engines (§5), an implementer's playbook of engine quirks drawn
+from earlier findings (§7) and eleven references (§8). Its thesis: the 4x-37.5x gaps to Chez on ten
+named programs "are structural artifacts of compiling one procedure at a time directly from core AST
+to JavaScript without whole-unit simplification, contification, or effect analysis" (PLAN:13). Who
+wrote it, and with what, is not in the record (see
+[notes_for_writing.md](notes_for_writing.md), questions for Mark).
+
+**How it was adopted.** As a living checklist beside `compiler_plan.md`, not in place of it. The plan
+calls itself the "Primary tracker for this optimizer arc", its items checked off in place with the
+commit and outcome, and says `compiler_plan.md` "can link to this file ... while continuing to hold
+orthogonal items" (PLAN:18-19). The rules file lists it as a *living* document, "keep updated with
+design and milestone changes" (`.agent/rules/rules.md:89`, added in `6c00dcc`, 2026-12-03 11:44).
+The append-only logs took the arc as they take tasks: `compiler_plan_completed.md` has 27 rows
+P0.1-P7.2 (P1.5 as task 171), `CHANGES.md` an entry per milestone, the findings log R192-R223. In
+practice `compiler_plan.md` kept its role for the order: it has no dated note for Phases 0 to 4 but
+171's, then from the eighth stocktake on a note per milestone ending "Then P5.1", "Phase 6 stays next,
+in its order", "Next, P6.4" ([compiler_plan.md:704-887](../compiler_plan.md#L704)). The plan was
+itself rewritten as it went: each checklist row grew into an outcome record (PLAN:372-414), §F2 was
+rewritten after its gate (R217), and *Outcome* paragraphs were added under §C4, §D3-§D5, §F1, §F3
+and §F4.
+
+**Its rules** were the plan's own from its first commit (PLAN0:31-45, PLAN:31-45):
+
+- "Estimated speedups are hypotheses, not pre-measured ceilings" (PLAN:33).
+- *Spike first:* before polishing an M or L milestone, an unsound ceiling hand-edited in generated
+  JavaScript where that takes about twenty minutes; where the change is structural, "a minimal
+  vertical-slice Scheme prototype" timed with the fast harness (PLAN:34-36).
+- *A keep bar:* merge only on correctness everywhere and (a) a targeted class 5% faster or targeted
+  benchmarks 15%, (b) materially smaller bundles or compile latency, or (c) an R7RS or tier gap closed,
+  without regressing any class on V8; "Otherwise revert/record the negative result" (PLAN:37).
+- *Five gates,* "in A-B-B-A side-by-side directory copies": the test suites in Node and headless
+  Chrome; a `run_codegen.js` group written before the optimization, both tiers; the fast whole-program
+  runner; `run_tier.js --set all`; self-host and the language audit after regenerating the tables
+  (PLAN:38-44).
+
+These restate the project's existing method (ceiling and profile first, section 4; two gates for code
+generation and side-by-side copies, section 5), with two additions: the keep bar's numbers, and
+prototypes as the ceiling for structural changes. Its invariant 4 was reworded a day in, in the
+unattributed docs catch-up `203f84d`, to "V8-First JIT Harmony" (PLAN:29).
+
+### 14.2 The harness it asked for first
+
+Phase 0 built measurement before any optimization.
+
+- **P0.1, a three-tier differential runner,** `benchmarks/run_fast.js` with
+  `benchmarks/lib/{fast_harness_logic,counts_cache,r7rs_hasher,fast_worker}.js`
+  (`npm run benchmark:quick|task|phase`). From its header: the emitted JavaScript of both variants is
+  hashed (SHA-256, with the reachable library code and `runtime.js`) and programs whose code is
+  byte-identical are not timed; calibrated repetition counts are cached
+  (`benchmarks/cache/counts.json`); a pool of `floor(cpus/2)` workers runs each pair A-B-B-A on one
+  worker; the tiers timed are scoped from the files changed; three presets with adaptive early
+  stopping. Warm `benchmark:quick` 4.08 s, cold 8.95 s (PLAN:372). The plan's diagnosis that a task's
+  benchmarking took 15-25 minutes, and its "10-20x faster", were not measured against each other.
+- **P0.2, two blind spots closed:** five *modern-scheme* programs in R7RS's newer idioms
+  (`modular-adt`, `values-pipeline`, `lazy-streams`, `hash-text`, `symbolic-rewriter`;
+  `benchmarks/modern/`, `npm run benchmark:modern`) and two *host-js* programs against plain
+  JavaScript (`dom-scene`, `event-loop`; `benchmarks/host_js/`, `npm run benchmark:host-js`), each a
+  class reported apart, as the manifest's rule never to blend classes requires. The modern programs
+  joined the R7RS suite and its stocktake on 2026-12-05 (`fd748ce`, `e6a1c7e`), reported apart and
+  together. Two of P0.2's own artifacts were later found wrong (14.5).
+- **`run_codegen.js`** grew from 17 to 48 groups by `224bf8b`, one or more per milestone, each
+  written before the change as the second gate asks.
+- **New rules from the arc's findings:** allocation is counted from `--trace-gc` at two sizes, not
+  from a heap column (R206); a change to how a global is read is timed against its parent commit on
+  `tail-calls`, `later cells` and `takl`, "not against a figure recorded earlier" (R212); a
+  projection for a library procedure is measured on the library's procedure with whatever its
+  guarantee needs, and with nothing compiled as well as built ahead (R223).
+
+### 14.3 Ceilings before building
+
+The spike rule decided more milestones than the estimates did. Decided by a ceiling, a prototype or
+a measurement before the planned design was built (PLAN:372-414 and the findings named):
+
+| milestone | measured first | outcome |
+|---|---|---|
+| P3.3 §C3.1, closed-world records | `gcbench` with its record type local, at top level inline, at top level not inline (R200) | not built: the inline constructor was the slowest (1.69 s against 1.21) |
+| P3.4, native `async` | where an `async-lambda` call's time goes (R202) | not built: the `guard` is ~700 of 870 ns and an `async` function would need it too; a Scheme macro built instead |
+| P4.2, `R.MV` registers | what two values from a call still cost, 12.4 ns against 3.2 for one (PLAN:396) | not built |
+| P4.3, multi-entry `case-lambda` | the dispatch itself, 0.8 ns (R207) | not built |
+| P4.4, Maranget decision trees | `symbolic-rewriter` by hand: trees 14.2-15.8 ms, a chain without closures 12.9-15.1 (R209) | the chain built |
+| P4.5, hashed ribs, wide liveness sets | profiles (R210, R211) | not built |
+| P5.2, whole-unit compilation, cross-library summaries | `modular-adt` with its helpers inlined by hand, 1.00x (R214); copying inside library tables, `earley` 1.04x | small procedures copied within a unit instead |
+| P5.3, effect analysis and unchecked entries | 27 programs: both call-site tests removed (unsound) 1.107x, a loop moved out of line 1.004x, one boolean prototyped 1.092x (R215) | the boolean built, 1.074x |
+| P6.1, contification | `parsing`'s 31 lexer states merged by hand into one `switch`: 0.749 s against 0.750 (R216) | closed at the gate |
+| P6.2, escape-only `call/cc` | the planned `throw`: `fibc` 8x slower; escape by return by hand, `fibc` 14x and `ctak` 18x faster (R217) | redesigned, then built |
+| P6.3, TRMC, trampoline registers, lighter closures | three hand ceilings: `nboyer` 1.016x, 22 trampoline bounces an iteration of `cpstak`, closures 0.992x over 24 programs (R220) | closed at the gate |
+| P6.4, floats across procedures | `ray` 4.9x, `mbrotZ` 8.7x, `fft` 4.3x by hand (PLAN:311) | built in three parts, each timed against the hand copy beside it |
+| P7.2, a faster interpreter | each of three steps chosen by a profile of the last ([CHANGES.md:21066-21107](../../CHANGES.md#L21066)) | the closure-threaded half not built |
+
+Three gates whose ceiling-first step the plan named are not recorded as run: P2.3's buffered-read
+ceiling on `read1`, P2.4's hand-written `switch` on `parsing`, P4.1's "minimal Tarjan SCC prototype".
+
+### 14.4 How measurement treated the plan
+
+Read as a list of beliefs, each judged by what the record measured, the plan's text (§1-§4 and the
+§6 gates, as first committed or as edited) holds **28 beliefs contradicted** by a measurement, **15
+held** in direction, and **6 partly held or not tested**. Of the 28, 24 are answered by numbered
+findings, several findings answering more than one belief, and four by figures recorded only in the
+checklist (P1.3's "~3x" gate, `$self` methods, `R.MV` registers, the closure-threaded interpreter).
+(Counted for this dossier, belief by belief; the list is
+[sources/plan_beliefs.md](sources/plan_beliefs.md).) The most instructive:
+
+| plan's belief | what was measured | finding |
+|---|---|---|
+| P1.1: reading a global as `(C ? C.v : G())` costs calls nothing ("`later cells` neutral, 24.2 -> 23.9 ns") | calls through globals 1.08-1.42x slower; the 24.2 ns baseline was not the parent's (15.1) | R212 |
+| P1.5: the JavaScriptCore regression came from tasks 160-166's float checks | it came from 149's loops placed inline, past JSC's bytecode limits | R192 |
+| P3.3: closed-world records remove `gcbench`'s 60% | the premise was gone; inline construction was slowest | R200 |
+| P4.1: boxed local procedures cost `nboyer`, `sboyer`, `earley` | 1.01-1.06x; `earley` byte-identical | R205 |
+| P4.3: `case-lambda` is slow because of how it dispatches | dispatch 0.8 ns; the loss is V8's inlining limit | R207 |
+| P4.4: `match` wants Maranget decision trees | the cost was a closure per clause; a chain is faster | R209 |
+| P5.2: cross-library inlining of ≤15-node procedures is what `modular-adt` needs | its helpers inlined by hand: 1.00x | R214 |
+| P5.3: an effect analysis can strip call-site tests, shrinking bytecode ~80% | a tail call without room returns a `TailCall`, so the analysis holds only for self-looping procedures; the cost was the tests, not their bytecode | R215 |
+| P6.1: contifying `parsing`'s 42 state procedures | merged by hand, level | R216 |
+| P6.2: an escape by native `try`/`catch` is "zero frame reification" | a throw costs 840 ns, 4,280 after ~200,000; `fibc` 8x slower | R217 |
+| P6.3: lazy-clone TRMC keeps task 176's guarantee at no cost | a clone at resume fails 176's test | R220 |
+| P6.3 → 185: `map` filling tails gains `deriv` 1.17x | under R7RS's guarantee, 1.04x built ahead and 1.32x slower with nothing compiled | R220, R223 |
+| P6.4: `ray`'s cost is its boxes | boxes 3.0x of the 4.9x; the rest repeated reads | R221 |
+
+The thesis fared as the table does: whole-unit simplification, contification and effect analysis
+were each measured as not the lever (R214 with R153, R216, R215), and the gaps that closed closed by
+other means -- escape regions (`fibc` 9.84x, `ctak` 2.44x), raw doubles across procedures and loops
+(`ray` 4.43x, `mbrotZ` 5.7x, `fft` 3.45x), library procedures and small unit procedures written at the
+call site (`deriv` 1.46x, `simplex` 1.70x), and one boolean in place of two tests at every call
+(1.074x). By the ninth stocktake built-ahead code took 0.49-0.66 of Racket's, Chez's and Gambit's C
+time on floats, from 1.10-1.49 ([compiler_plan.md:872-887](../compiler_plan.md#L872)). Among the
+beliefs that held: the `'()` global trap, the `WeakMap` tax on record reads, `delay-force` chains, the
+tier's declines of control forms, the missing inlines, the interop site, `let-values`' allocations,
+the P5.1 gate (≥10% on four programs: 1.21x) and the P6.4 ceilings.
+
+**The estimates against the measurements.** Where the plan named a gain and the thing was built, the
+built gain was smaller: P1.3's "~3x" in `run_codegen.js` was 1.29x, 1.02x and 0.97x (PLAN0:367); §2.2's
+compounding "~1.75x-2.0x" on `deriv` was 1.46x from P5.1, 1.6-1.75 by the ninth stocktake through
+other mechanisms; P6.4's own hand ceilings of 4.9x, 8.7x and 4.3x were built as 4.43x, 5.7x and 3.45x.
+Its estimates of JavaScript were low in every case but P1.1's: P1.2 "~6 lines" became +12/-6, P3.4
+"0 lines" +92/-6, P4.2 "~15 lines" about +80, P5.3 "0 lines" +74/-27, P6.1 "0 lines" +14, P6.4 "0
+lines" +138/-4, P7.2 "~150 lines" +752/-52 (PLAN0:365-403; the outcomes at PLAN:376-414).
+
+### 14.5 Findings R192-R223
+
+Thirty-two findings in five days. By what they contradict: 18 a belief in the plan's text (R192-R194,
+R200-R202, R205, R207, R209-R211, R214-R218, R220, R221); 6 an artifact the arc made itself; 8 a
+belief met while building (R195-R199, R203, R204, R213). The six of the arc's own making, and how each
+was caught:
+
+| finding | the arc's artifact | caught by |
+|---|---|---|
+| R206 | P0.2's `heap(tier)` column read as allocation | P4.2 made `values-pipeline` allocate 2,382 -> 414 MB (`--trace-gc`) while the column rose 1.0 -> 10.9 MB: an implausible result, counted another way |
+| R208 | P0.2's `symbolic-rewriter` raised and caught an unbound-variable error every iteration (SRFI 241 binds a catamorphism's variables after the guard) | a profile under the tier: 34% making the error object, 23% the failed lookup; its checksum was its iteration count |
+| R212 | P1.1's read, and its baseline | the eighth stocktake: calls and fixnums 0.96-0.98 where every other class gained; bisected over eleven commits in side-by-side copies |
+| R219 | R217's hand ceiling for `ctak` (18x) | building it: R7RS's tail call of the receiver keeps a tail-position site a capture; `ctak` 2.44x |
+| R222 | P6.4's design: a caller finds its callee's raw entry through the global | a test counting the callee entry's calls (`tests/functional/raw_entry_tests.js`): under the tier and in pages no entry-to-entry call had ever been made, and answers were right since failure is only slower |
+| R223 | R220's projection for `map` (1.4-2.1x an element, `deriv` 1.17x) | task 185, built under the guarantee it needed and measured in every configuration |
+
+R212 had a cost: 179 was done before Phase 5, since "Phase 5's spikes would otherwise have been
+measured against a baseline 1.08-1.42 times slower" ([compiler_plan.md:718-719](../compiler_plan.md#L718)).
+
+### 14.6 Decisions with the user in the arc
+
+The records show the arc run milestone after milestone in the plan's order, and the user's decisions
+at four points:
+
+- **178:** given the two tiers' different errors for `call-with-values` of a non-procedure, "The
+  user chose the interpreter's" ([compiler_plan_completed.md:191](../compiler_plan_completed.md#L191)).
+- **185:** P6.3's note handed the question of resting `map` on R7RS's guarantee to him, "a decision
+  for the user" ([compiler_plan.md:807-808](../compiler_plan.md#L807)); built and measured, "The user
+  kept the reversing `map` and task 176's guarantee; `src/` is as it was"
+  ([compiler_plan_completed.md:205](../compiler_plan_completed.md#L205)), recorded under *Decided*:
+  "Worth reopening only for a way of filling tails that costs nothing interpreted"
+  ([compiler_plan.md:936-942](../compiler_plan.md#L936)).
+- **Phase 7:** after P6.4 "both of its steps wait on the user"
+  ([compiler_plan.md:843-844](../compiler_plan.md#L843)). He "set P7.1 aside and asked for P7.2",
+  which became a *Decided* entry, "The interpreter's speed matters"
+  ([compiler_plan.md:858-860](../compiler_plan.md#L858), [:930-934](../compiler_plan.md#L930);
+  [compiler_plan_completed.md:206](../compiler_plan_completed.md#L206)); the commit, `d2f8d86`, says
+  only "Closes task 125". P7.2's gate in the plan was user demand (PLAN:414).
+- **The ninth stocktake**, asked for after P7.2 ([compiler_plan.md:869-870](../compiler_plan.md#L869)),
+  after which "P7.1 is set aside by the user, which leaves no phase of
+  `new_compiler_optimizer_plan.md` open: what comes next is the user's to choose"
+  ([compiler_plan.md:885-887](../compiler_plan.md#L885)).
+
+Pre-arc decisions the arc relied on: the `arguments.length` calling convention and unboxed integers
+in records (2026-11-28) and `reverse` in JavaScript (2026-12-02), all under *Decided*. The plan
+carried the first two into its invariants (PLAN:27-29).
+
+### 14.7 Two kinds of commits
+
+All 57 commits from `19cae2e` to `224bf8b` are authored by Mark Friedman. The first 15, `19cae2e`
+(the plan) to `576f5f8` (the Phase 2 checkpoint, 2026-12-04 12:52) -- the plan, the SRFIs and modern
+Scheme rules, P0.1-P2.4 and a docs catch-up -- carry no `Co-Authored-By` trailer; the remaining 42,
+from `a44cba9` (P3.1, 2026-12-04 17:17) on, carry `Co-Authored-By: Claude Opus 5.5`. The record says
+nothing about how the first span was made. What it shows of the first span: the `CHANGES.md` entries
+for the SRFIs and P0.1-P1.5 were backfilled in one commit (`203f84d`, "Docs catch-up"), the others
+written with each milestone ([CHANGES.md:18332-18697](../../CHANGES.md#L18332)); and
+`compiler_plan.md` has no dated note for its milestones but 171's. The first span recorded one finding, R192, with
+P1.5 (`6f2801f`); the arc's three wrong artifacts of measurement, R206, R208 and R212, were made in
+it (P0.2, P1.1) and found in the second.
+[ai_assisted_process.md](ai_assisted_process.md), section 9, gives the process side.
 
 ## Where a document and the code disagree
 
@@ -697,3 +1050,9 @@ Found while reading the tools for this file; the code is taken as authoritative.
 | [CLAUDE.md:35](../../CLAUDE.md#L35): browser tests at `http://localhost:8080/ui.html` | no `ui.html` exists; the browser test page is `web/tests.html` |
 | the findings log: "Nothing here should link out to the design doc or `compiler_plan.md`" ([compiler_findings.md:37-38](../compiler_findings.md#L37)); the 2026-09-22 walkthrough: "no finding names a task" ([CHANGES.md:5977-5978](../../CHANGES.md#L5977)) | the log links to the design doc and the plan at lines 5, 6 and 2997, names one or the other in prose on nine more lines, and names tasks on 46 lines -- harmless for tasks, whose numbers have been stable since 2026-09-27 |
 | memory `compiler-investigation.md` (lines 12-14): the full plan is at `~/.claude/plans/...-peaceful-noodle.md` | that file no longer exists; its content survives as R0 and the appendix |
+| *Added at `224bf8b`.* [compiler_plan.md:3-4](../compiler_plan.md#L3) and the rules file: `compiler_plan.md` is "the only place that ranks compiler work" | since 2026-12-03 the optimizer plan's §6, "Prioritized Implementation Roadmap", ranked the arc's work, and the rules file lists it as a living document (section 14.1) |
+| the optimizer plan's first gate: the browser suite at `http://localhost:8080/ui.html` (PLAN:39) | no `ui.html` exists, as above; the page is `web/tests.html` |
+| the optimizer plan's fourth gate: a "22-library corpus" (PLAN:42) | the corpus manifest lists 23 test programs, as above |
+| the optimizer plan and `ir.scm:1690` at `224bf8b`: P4.1's strongly-connected-component grouping after Waddell, Sarkar and Dybvig, "JFP 15(4)" | that paper appeared in *Higher-Order and Symbolic Computation* 18(3-4), 2005 ([bibliography.md](bibliography.md), `waddell2005fixing`); the partition into components is Ghuloum and Dybvig's "Fixing Letrec (reloaded)", 2009 (`ghuloum2009fixing`). Both files were corrected on 2026-12-08, with this update |
+| P1.1's checklist row and first `CHANGES.md` entry: `later cells` "neutral, 24.2 -> 23.9 ns" | its parent measured 15.1-15.2 ns; P1.1 made calls through globals 1.08-1.42x slower (R212); the row is annotated "Superseded in part by task 179" (PLAN:376) |
+| P1.4's checklist row: `symbolic-rewriter` 4.03x under the tier | the benchmark measured raising and catching an error until `7b21f5a` (R208); the row is annotated |

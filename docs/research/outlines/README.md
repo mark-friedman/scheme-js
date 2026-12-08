@@ -5,20 +5,21 @@ the reasoning behind each point, and the evidence for it, pointing into the rest
 prose is Mark's. Each outline is modelled on published pieces of the same kind (*Model papers and
 posts*, below).
 
-Drafted 2026-11-06 from the dossier as of commit `4f6d37d`. Venue details were read that day from the
-calls for papers; check them again before submitting.
+Drafted 2026-11-06 from the dossier as of commit `4f6d37d`; brought up to the dossier at `224bf8b`
+on 2026-12-08, after the optimizer arc and the ninth stocktake. Venue details were read on 2026-11-06
+from the calls for papers; check them again before submitting.
 
 ## The pieces
 
 | # | piece | kind | thesis in brief | strongest evidence |
 |---|---|---|---|---|
-| P1 | [paper-1-continuations-and-the-debugger.md](paper-1-continuations-and-the-debugger.md) | systems paper | Native JavaScript frames, so the browser's debugger shows Scheme, *and* full multi-shot `call/cc`; faster overall than the explicit stack | the bake-off (R10–R13); the stocktake against nine implementations |
-| P2 | [paper-2-building-it-with-an-ai-assistant.md](paper-2-building-it-with-an-ai-assistant.md) | experience report | A self-hosted compiler in 31 days with an AI assistant, made trustworthy by written disciplines and the human's questions | 168 findings; the transcripts; 271 commits; the plan's history |
-| P3 | [paper-3-what-v8-rewards.md](paper-3-what-v8-rewards.md) | measurement and negative results | On V8, most classic optimizations weren't worth building; engine behaviours and measurement errors decided more | about 30 ceilings; six engine behaviours, each with its mechanism |
+| P1 | [paper-1-continuations-and-the-debugger.md](paper-1-continuations-and-the-debugger.md) | systems paper | Native JavaScript frames, so the browser's debugger shows Scheme, *and* full multi-shot `call/cc`; faster overall than the explicit stack | the bake-off (R10 to R13); the stocktake against the other implementations; escape regions (P6.2) |
+| P2 | [paper-2-building-it-with-an-ai-assistant.md](paper-2-building-it-with-an-ai-assistant.md) | experience report | A self-hosted compiler built with an AI assistant, made trustworthy by written disciplines and the human's questions; an outside plan run as hypotheses | 223 findings; the transcripts (first month); 433 commits; the plan's history; [../sources/plan_beliefs.md](../sources/plan_beliefs.md) |
+| P3 | [paper-3-what-v8-rewards.md](paper-3-what-v8-rewards.md) | measurement and negative results | On V8, most classic optimizations weren't worth building; engine behaviours and measurement errors decided more | the ceilings, with the optimizer arc's gate decisions; the engine behaviours, each with its mechanism |
 | B1 | [post-1-announcement.md](post-1-announcement.md) | announcement | Scheme in the browser, compiled, with `call/cc` and DevTools | the stocktake chart; a DevTools screenshot |
-| B2 | [post-2-how-call-cc-compiles.md](post-2-how-call-cc-compiles.md) | technical deep dive | How it works, and why the native stack beat the explicit stack | generated code; the bake-off |
+| B2 | [post-2-how-call-cc-compiles.md](post-2-how-call-cc-compiles.md) | technical explainer | How it works, and why the native stack beat the explicit stack | generated code; the bake-off |
 | B3 | [post-3-building-it-with-claude-code.md](post-3-building-it-with-claude-code.md) | first-person process post | The most useful document was the list of what turned out false | the findings log; the division of labour |
-| B4 | [post-4-v8-cliffs.md](post-4-v8-cliffs.md) | measurement post or series | Measure ceilings first; six V8 cliffs | P3's material, with minimal reproductions |
+| B4 | [post-4-v8-cliffs.md](post-4-v8-cliffs.md) | measurement post or series | Measure ceilings first; eight V8 cliffs | P3's material, with minimal reproductions |
 
 **How they overlap.**
 - **P1 and B2** share the design. B2 is the generous, credit-giving telling; P1 hedges novelty
@@ -30,7 +31,7 @@ calls for papers; check them again before submitting.
 **A suggested order.**
 1. **B1, the announcement,** first. It is short, it needs the release anyway, and every later piece can
    link to it.
-2. **B2, the deep dive,** while the design is fresh. It drafts most of P1's §2–§5.
+2. **B2, the explainer,** while the design is fresh. It drafts most of P1's §2 to §5.
 3. **B3, the process post.**
 4. **The papers, by deadline** (see *Venues*): P2 to FSE Industry (23 Jan 2027) or ICFP experience
    reports (25 Feb 2027); P1 to ELS (around March) or the Scheme Workshop (around June); P3 to MPLR
@@ -46,11 +47,11 @@ calls for papers; check them again before submitting.
    2026-11-07 (task 144): Chrome 157's Scope pane shows Scheme's variables with the browser feature
    `DevToolsSourceMapScopesInSourcesPanel` on. Needed by P1, B1 and B2
    ([../bibliography.md](../bibliography.md), correction 12).
-4. **Try other engines** (SpiderMonkey, JavaScriptCore), at least for P3's reproductions and P1's
-   kernels.
+4. **Re-run the other engines** (SpiderMonkey, JavaScriptCore, the browsers): measured in November
+   2026, before the optimizer arc; P3's reproductions on them are still untried.
 5. **Decide whether transcript excerpts may be published.** Needed by P2 and B3
    ([../notes_for_writing.md](../notes_for_writing.md), question 5).
-6. **Tag the 168 findings by kind and by how each was found.** P2's central table; a day's work.
+6. **Tag the findings by kind and by how each was found** (223 now; R192 to R223 are sorted by origin). P2's central table; a day's work.
 
 ## Venues
 

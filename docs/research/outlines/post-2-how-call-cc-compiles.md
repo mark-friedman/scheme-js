@@ -1,9 +1,9 @@
-# Post 2 — How Scheme-JS compiles `call/cc` to JavaScript, and keeps your debugger
+# Post 2: How Scheme-JS compiles `call/cc` to JavaScript, and keeps your debugger
 
-**Type.** A technical deep dive, for language implementers and curious programmers.
+**Type.** A long technical post, for language implementers and curious programmers.
 
-**Length.** 3,000–4,500 words, 6–12 code blocks (Scheme and the JavaScript it compiles to), 2–4
-diagrams, one table of results.
+**Length.** 4,000 to 5,500 words, 8 to 14 code blocks (Scheme and the JavaScript it compiles to), 2
+to 4 diagrams, two tables.
 
 **Working titles.**
 - *How Scheme-JS compiles `call/cc` to JavaScript*
@@ -13,7 +13,8 @@ diagrams, one table of results.
 **The one thing a reader should leave with.** You can have first-class, multi-shot continuations in
 JavaScript without moving the stack into an array. Each frame saves itself only when a capture unwinds
 it, signalled by an ordinary return value, and resumes in a separate state-machine copy of its
-procedure. Measured, that was faster than the explicit stack, not slower.
+procedure. Measured, that was faster than the explicit stack, not slower. And a continuation used only
+to escape needn't save anything: the same return carries the jump.
 
 **Modelled on:**
 - **Andy Wingo's "cps in hoot" (2024)** for the arc: the problem, then a tour of the design space with
@@ -65,7 +66,7 @@ for the four constraints; R11.
 - **Loitsch (2007) had proposed both the sentinel (in a footnote) and separate restore code** before
   either was built. Saying so up front is both honest and good for credibility.
 
-**Evidence:** [../related_work.md](../related_work.md) §1–§3;
+**Evidence:** [../related_work.md](../related_work.md) §1 to §3;
 [../sources/verification_continuations_and_js.md](../sources/verification_continuations_and_js.md).
 
 ### 3. Two bets, built side by side: the bake-off
@@ -76,32 +77,39 @@ for the four constraints; R11.
   ran the same eight programs, two of them multi-shot.
 - **Diagram (Sea of Nodes style):** the same 3-deep recursion under A and under B. A shows one
   JavaScript frame and an array; B shows three JavaScript frames.
-- **The results.** Table: R10's eight rows. B was 17.5 times the interpreter in geometric mean, A 13.0.
-  B was up to 3.3 times faster on calls; A was 1.2–1.5 times faster on capture-heavy programs. The
+- **The results.** Table: R10's eight rows. B was 17.7 times the interpreter in geometric mean, A 13.0
+  (medians of 20 processes, 2026-11-07). B was up to 3.2 times faster on calls; A was 1.2 to 1.5 times faster on capture-heavy programs. The
   stack probe showed 13 frames against 1.
 - **The surprise:** I expected to trade speed for debuggability. There was no trade.
 - **Why** (R13): both need re-entry machinery. A pays at every call; B pays only when something
   captures, and pays in code size (4.09 times).
 
-**Evidence:** R10–R13; [../results.md](../results.md) §3.1; [../considered_and_rejected.md](../considered_and_rejected.md) §1.5.
+**Evidence:** R10 to R13; [../results.md](../results.md) §3.1; [../considered_and_rejected.md](../considered_and_rejected.md) §1.5.
 
 ### 4. One function, carried through (the heart of the post)
 
 **Points to make:**
-1. **`fib` as the fast form.** It is ordinary JavaScript, with a check after each non-tail call:
-   `if ($t === $UNWIND) { R.reify(...); return $UNWIND; }`. Show 10–15 lines from
-   [../design.md](../design.md) §5.
-2. **`fib` as the resumable form.** The same body as `switch ($pc)`, with every call site a case. Show
-   10–15 lines.
-3. **A capture, step by step.** Use the `inner`/`middle`/`outer` example of
-   [../design.md](../design.md) §6, as numbered steps:
-   1. `call/cc` records the receiver and returns `UNWIND`.
-   2. `inner` saves `{x}` and its resume point, and returns `UNWIND`.
-   3. `middle` and `outer` do the same.
-   4. The runtime holds the saved frames as the continuation.
-   5. Invoking it calls each twin at its saved point.
-4. **Why the two forms can't drift apart.** One emitter, with a mode; names allocated in the same
-   order; checked by `check-temporaries!`.
+1. **`fib` as the fast form.** It is ordinary JavaScript, with the global read through its cell
+   (`(C2.v ?? G2())`) and one line after each non-tail call. Show the excerpt of
+   [../design.md](../design.md) §5, with `/* … */` cuts.
+2. **The line after every call.** `if ($stack.unsettled) { $t5 = $settle($t5, $d); if ($t5 === $UNWIND)
+   { R.reify(...); return $UNWIND; } }`: one boolean read, standing for both a pending tail call and an
+   unwind. Before P5.3 each site tested the value twice; the unsound ceiling of removing both was
+   1.107x over 27 programs, the boolean got 1.074x and code 2.7 to 3.7% smaller (R215). Close to
+   Stopify's flag; here it sits beside the sentinel.
+3. **`fib` as the resumable form.** The same body as `switch ($pc)`, its resume points first, numbered
+   as the fast form numbered its call sites. Show the §5 excerpt.
+4. **A capture, step by step.** Use the `inner`/`middle`/`outer` example of
+   [../design.md](../design.md) §6. `middle` and `outer` are copied into the top-level form (P5.2),
+   so show `inner` and the top-level form's call to it, then numbered steps:
+   1. `R.capture` records the receiver.
+   2. `inner` saves `{x}` and its resume point, and returns `$UNWIND`, setting the boolean.
+   3. The top-level form sees the boolean, saves itself, and returns `$UNWIND`.
+   4. The runtime holds the saved frames as the continuation, and calls the receiver with it.
+   5. Delivering a value calls each twin at its saved point, innermost first.
+5. **Why the two forms can't drift apart.** One emitter, with a mode; names allocated in the same
+   order; checked by `check-temporaries!`. The fast form is generated first and the twin resumes at
+   its sites (task 143).
 
 **Diagram:** the frames saving themselves as the unwind passes up the stack, then being re-entered
 through their twins.
@@ -116,26 +124,55 @@ the protocol from the generated code.
 - **Assigned variables are boxed.** The story: the `threads` benchmark returned 0 instead of 4,000 until
   they were, because a re-entered procedure restores its locals into fresh bindings (R14). Credit
   Marshall's step 1, not Pettyjohn ([../bibliography.md](../bibliography.md), correction 3).
-- **Liveness decides what a frame saves.** It runs over the twin's own statements, because temporaries
-  can be live across a call. Saving everything was once 57% of the generated code.
+- **Liveness decides what a frame saves.** It runs over the emitted statements, because temporaries
+  the IR never names can be live across a call. Saving everything was once 57% of the generated code.
 
-### 6. Tail calls and deep stacks
+### 6. Most continuations only escape (new since the first draft)
+
+**Points to make:**
+- **How common.** 98% of the procedures once declined for a control form were declined at `call/cc`;
+  every `guard` is `call/cc` around `with-exception-handler` (design §6, §31).
+- **Why not `throw`.** Measured by hand on `fibc` first: 8x slower (3.76 s against 0.47 s). A throw
+  caught one frame up cost 840 ns, then 4,280 ns after 200,000 throws; plain JavaScript showed the
+  same step. Escaping by return instead: 14x on `fibc`, 18x on `ctak` by hand (R217).
+- **What becomes a region.** `k` only called or passed to the program's own procedures that only call
+  it, every lambda that sees it running before the `call/cc` returns. Show `first-negative` and the
+  two excerpts of [../design.md](../design.md) §31 (`R.callWithEscape`, and `return_` called like any
+  procedure).
+- **The mechanism.** A token; the escape leaves `dynamic-wind`s, restores handlers, sets the boolean
+  and returns `$UNWIND`; frames in between return it and save nothing; `callWithEscape` matches the
+  token. A region off the stack (after a capture or a move to the heap) is saved as a frame of its
+  own; plain JavaScript in between is thrown past.
+- **Results.** Built ahead, `fibc` 9.84x, `ctak` 2.44x; `guard` returning 1.72x, raising 8.41x;
+  `async-lambda` 4.99x.
+- **`ctak`'s fourth site.** A `call/cc` in tail position whose receiver ends in a call stays a
+  capture, because a region keeps a frame and R7RS needs the stack not to grow (R219).
+- **Credit.** Vardoulakis and Shivers (2011) list it; Racket and Guile's `call/ec`; Chez's optimizer
+  and its segmented stack. What's particular here is reusing the return-based unwind on JavaScript.
+
+**Evidence:** [../design.md](../design.md) §31; R217, R219; [../results.md](../results.md) §3.3 (P6.2);
+[../novelty.md](../novelty.md) §11; [../related_work.md](../related_work.md) §4.
+
+### 7. Tail calls and deep stacks
 
 **Points to make:**
 - **Tail calls.** Made directly while there is stack room, otherwise returned to a trampoline. The room
-  is a budget of estimated slots, set before each call. Counting depth up and down cost 5–12%; storing
-  the room costs 1–4% (R75).
+  is a budget of estimated slots, set before each call. Counting depth up and down cost 5 to 12%;
+  storing the room costs 1 to 4% (R75). Show the tail-call line of design §8.
 - **Deep recursion reuses the capture protocol.** A procedure entered with no room records a pending
   call and returns `UNWIND`. The frames beneath move onto the interpreter's heap stack and finish there
   later.
   - Before this, compiled code overflowed at about 5,900 levels (R74).
   - Now compiled `map` handles a million elements in 0.8 s.
+- **The budget is measured.** Fixed at half of V8's default stack, it ran out on SpiderMonkey and in a
+  Chrome Worker (`cpstak`); now three quarters of what the stack holds, measured at load in about a
+  millisecond (task 170, R190).
 - **Credit.** Pyret and Stopify move frames off the stack too. The difference here: they go into the
   interpreter's own stack.
 
-**Evidence:** [../design.md](../design.md) §7–§8.
+**Evidence:** [../design.md](../design.md) §7, §8.
 
-### 7. The payoff: DevTools
+### 8. The payoff: DevTools
 
 **Points to make:**
 - **The screenshot.**
@@ -145,34 +182,39 @@ the protocol from the generated code.
 - **What a source map can't do.** It can't show a variable the optimizer removed, so a procedure being
   debugged runs as its interpreted closure. That is Self's idea from 1992, done here per procedure.
 
-### 8. The bill
+### 9. The bill
 
 **Points to make:**
-- **Code size.** Resumable forms are about half of the generated code (R132).
-- **Compile time.** Under the tier, generating them is half of compiling (R167). The fix is to make
-  them only when first needed.
-- **Continuations.** 31.7 times Chez's time, because each frame saves itself. Scheme-JS takes 0.78 of
-  Gambit's JavaScript backend's time.
-- **Everything else.** 2.05–6.04 times Chez, and faster than Gambit-JS on every class.
+- **Code size.** Resumable forms are about half of the generated code (R132, October).
+- **Compile time.** Under the tier, generating them was half of compiling (R167). Since task 143 the
+  tier makes a twin only when a frame is first resumed: programs run once 1.06 to 1.18x faster.
+  Shipped libraries and builds ahead of time still carry every twin.
+- **Continuations.** 7.32 times Chez's time built ahead, down from 31.7 at the fourth stocktake;
+  Scheme-JS takes 0.18 of Gambit's JavaScript backend's time and 0.044 of Hoot's. What's left is
+  mostly `ctak`, 14.3.
+- **Everything else.** 1.53 to 3.59 times Chez on five classes, less than Chez on floats (0.59) and
+  bignums (0.86), and faster than Gambit-JS on every class. Link `stock-2026-12-07`.
 
-**Evidence:** [../results.md](../results.md) §4, §5.
+**Evidence:** [../results.md](../results.md) §3.4.1, §4.1, §4.7, §5; [../design.md](../design.md) §5.
 
-### 9. Was it worth it? (Wingo's ending)
+### 10. Was it worth it? (Wingo's ending)
 
 **Points to make:**
 - **The verdict.** Yes, for this project's constraints: debuggability, interop, and a JavaScript target.
 - **What would change it:** WebAssembly stack switching shipping unflagged would give native
   continuations, at the price of the JavaScript boundary and DevTools showing Wasm.
-- **Open problems:** twins made lazily; a closure as one function; other engines.
+- **Open problems:** a `call/cc` in tail position whose tail callee can't lead back (task 184; not
+  `ctak`); the libraries' twins out of a page's bundle (7,854 KB to 5,117, results §5.3); other
+  engines, last measured in late November, before regions.
 - **Links:** the paper (when it exists), the source (`src/compiler/emit.scm`,
-  `src/core/interpreter/unwind.js`), the announcement.
+  `src/compiler/escape.scm`, `src/core/interpreter/unwind.js`), the announcement.
 
 ---
 
 ## Before publishing
 
-- Regenerate the code excerpts from the current compiler; they come from
-  [../design.md](../design.md) §5–§6.
+- The code excerpts are design §5, §6, §8 and §31's, generated at `224bf8b`; regenerate if the
+  compiler moves before publishing.
 - The bake-off's variance is measured (20 processes, 2026-11-07); the draft quotes it.
 - Draw the two diagrams.
 

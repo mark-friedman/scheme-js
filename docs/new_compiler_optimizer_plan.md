@@ -225,7 +225,7 @@ Following the manifest rule in [manifest.js](../benchmarks/r7rs/manifest.js) (*n
 
 #### D1. Unified *"Fixing Letrec"* Across `letrec`, `letrec*`, and Internal `define`s
 - **Files:** [macros.scm](../src/core/scheme/macros.scm#L95-L110), [expander.scm](../src/core/scheme/expander.scm#L836-L995), [ir.scm](../src/compiler/ir.scm#L869-L921), [lift.scm](../src/compiler/lift.scm#L250-L332).
-- **Reference:** Waddell, Sarkar & Dybvig, *"Fixing Letrec"*, JFP 2005.
+- **References:** Waddell, Sarkar & Dybvig, *"Fixing Letrec"*, Higher-Order and Symbolic Computation 18(3–4), 2005; Ghuloum & Dybvig, *"Fixing Letrec (reloaded)"*, Scheme Workshop 2009 (the SCC partitioning).
 - **Problem:** `letrec*` still expands via `syntax-rules` into `(set! var init)`, boxing every binding and killing `ir-callable?` and contification. Internal `define`s ([lift.scm](../src/compiler/lift.scm#L310-L316)) box every defined variable mentioned by any nested lambda (even self-recursive `(define (loop i) ...)` and constant bindings) and never contify internal `define` loops—hurting both idiomatic code and `(let () (define ...) ...)` wrappers (`nboyer`, `sboyer`, `earley`).
 - **Design (100% Scheme):** Make `letrec*` a core form, normalize internal `define` blocks to `letrec*`, and run dependency-SCC partitioning: unassigned sequential bindings become `let`s; unassigned tail-only `lambda`s feed `inline-loop?` / `contify`; escaping unassigned `lambda`s in top-level thunks (`nboyer`, `sboyer`) hoist cleanly without `[0]` array boxes.
 
@@ -298,7 +298,7 @@ Following the manifest rule in [manifest.js](../benchmarks/r7rs/manifest.js) (*n
 
 #### F3. Novel Technique — Continuation-Safe Lazy-Clone TRMC, Zero-Alloc Trampoline & Clean Closures
 - **Files:** `src/compiler/trmc.scm`, [emit.scm](../src/compiler/emit.scm), [runtime.js](../src/compiler/runtime.js).
-- **References:** Bour, Basile & Scherer, *"Tail Modulo Cons"*, JFP 2021.
+- **References:** Bour, Clément & Scherer, *"Tail Modulo Cons"*, JFLA 2021 (arXiv 2102.09823).
 - **Design:**
   1. **Continuation-Safe Lazy-Clone TRMC:** Convert self-recursive `(cons <head> (<self> ...))` builders (`nboyer`'s `rewrite-args`/`apply-subst-lst`, `compiler.scm`'s `merge`/`split`, `map`/`list-copy`) into single-pass `N`-allocation loops (`const $c = new R.Cons($head, null); $tail.cdr = $c; $tail = $c;`). When `!can-unwind?(<head>)`, unconditionally sound; when `<head>` can unwind (`map` over unknown callbacks), `$head === $UNWIND` captures the accumulated prefix in `$S` and clones only if a saved frame resumes—preserving all multi-shot `map` continuation tests at zero fast-path cost.
   2. **Zero-Alloc Trampoline Registers:** Pass `0..6` trampoline arguments via `R.tcFn`, `R.tcArity`, `R.tc0..R.tc5` + `R.TAIL_SENTINEL` instead of `new TailCall(fn, [...])` (`cpstak`).
@@ -333,11 +333,11 @@ Following the manifest rule in [manifest.js](../benchmarks/r7rs/manifest.js) (*n
 
 | Classic Technique | Origin | Why It Fails on JS VMs (Evidence) |
 |---|---|---|
-| **Full CPS Conversion / Cheney on the M.T.A.** | Appel (1992); Chicken; Spock | Destroys the native JS stack (breaking Chrome DevTools stepping/stack traces and CPU return-address branch predictors) and allocates every continuation frame on the JS heap. Loses 3x–7x on V8. |
+| **Full CPS Conversion / Cheney on the M.T.A.** | CPS: Appel (1992); Cheney on the M.T.A.: Baker (1995); Chicken; Spock | Destroys the native JS stack (breaking Chrome DevTools stepping/stack traces and CPU return-address branch predictors) and allocates every continuation frame on the JS heap. Loses 3x–7x on V8. |
 | **Explicit Heap Stack + Virtual Registers** | Gambit GVM (`gambit-js`); Hoot `tailify`; Stage 2a Convention A | Hiding locals in a JS `stack[]` array blinds V8's Maglev/TurboFan SSA allocator, turning register reads into bounds-checked memory loads (`gambit-js`, Stage 2a bake-off). |
 | **Size-Blind Procedure Inlining or Loop Unrolling** | Native C/Fortran/Scheme backends | V8 enforces hard Ignition bytecode limits (~460 B for inlining, plus OSR cliffs). `R154` & `R174` proved bytecode bloat triggers severe regressions (`-12%` on `earley` and `mbrotZ`). Keep `cp0` strictly size-bounded. |
 | **Lazy Basic Block Versioning (LBBV)** | Chevalier-Boisvert & Feeley (2015); Saleil & Feeley (2015) | Duplicates basic blocks at Scheme level for type tests that V8's Maglev/TurboFan *already* hoist once slow-path calls stay out of hot loops (Tasks 124, 141; `R162`, `R165`). |
-| **Whole-Program `0CFA`/`kCFA` Monomorphization** | Wright & Jagannathan; Stalin | Breaks separate R7RS libraries, live `sjs-tier` compilation, and browser bundle size. Unit-level `cp0` + cross-library summaries (`E1`–`E3`) + local contification (`F1`) capture the wins cleanly. |
+| **Whole-Program `0CFA`/`kCFA` Monomorphization** | k-CFA (0CFA is k = 0): Shivers (1991); polyvariant flow analysis by polymorphic splitting: Wright & Jagannathan (1998); whole-program flow analysis for closure conversion: Stalin (Siskind, 1999) | Breaks separate R7RS libraries, live `sjs-tier` compilation, and browser bundle size. Unit-level `cp0` + cross-library summaries (`E1`–`E3`) + local contification (`F1`) capture the wins cleanly. |
 
 ---
 
@@ -430,13 +430,13 @@ flowchart LR
 ## 8. Key References for Implementers
 
 1. **Waddell & Dybvig (1997)** — *"Fast and Effective Procedure Inlining"*, SAS 1997 (LNCS 1302) (`cp0` online simplification, size-bounded polyvariant inlining, combinator specialization — Phase 5 / `P5.1`).
-2. **Waddell, Sarkar & Dybvig (2005)** — *"Fixing Letrec: A Faithful Yet Efficient Implementation of Scheme's Recursive Binding Construct"*, JFP 15(4) (unifying `letrec`, `letrec*`, and internal `define`s via Tarjan SCC partitioning — Phase 4 / `P4.1`).
+2. **Waddell, Sarkar & Dybvig (2005)** — *"Fixing Letrec: A Faithful Yet Efficient Implementation of Scheme's Recursive Binding Construct"*, Higher-Order and Symbolic Computation 18(3–4) (a `letrec`'s bindings classed as unreferenced, simple, lambda or complex, the lambdas bound together — Phase 4 / `P4.1`); the SCC partitioning `P4.1` builds, for lambdas only, is **Ghuloum & Dybvig (2009)** — *"Fixing Letrec (reloaded)"*, Scheme Workshop 2009 (bindings partitioned into strongly connected components by Tarjan's algorithm).
 3. **Fluet & Weeks (2001)** — *"Contification Using Dominators"*, ICFP 2001 (turning mutually tail-calling local procedures into single loops — Phase 6 / `P6.1`).
-4. **Bruggeman, Waddell & Dybvig (1996)** — *"Representing Control in the Presence of One-Shot Continuations"*, PLDI 1996 (upward-escape control specialization — Phase 6 / `P6.2`).
+4. **Bruggeman, Waddell & Dybvig (1996)** — *"Representing Control in the Presence of One-Shot Continuations"*, PLDI 1996 (one-shot continuations, `call/1cc`, which the programmer chooses, on segmented stacks; it has no analysis of how a continuation is used, and observes only that a continuation used for a nonlocal exit while control is still within the `call/cc` could be a pointer into the stack, the observation `P6.2`'s escape regions build on — Phase 6 / `P6.2`).
 5. **Ashley & Dybvig (1994)** — *"An Efficient Implementation of Multiple Return Values in Scheme"*, LFP 1994 (zero-allocation producer/consumer fusion and register-passed multiple values — Phase 4 / `P4.2`).
-6. **Bour, Basile & Scherer (2021)** — *"Tail Modulo Cons"*, JFP 31 (TRMC transformation, extended here with Convention B `$UNWIND` lazy prefix cloning — Phase 6 / `P6.3`).
+6. **Bour, Clément & Scherer (2021)** — *"Tail Modulo Cons"*, JFLA 2021 (arXiv 2102.09823) (TRMC transformation, extended here with Convention B `$UNWIND` lazy prefix cloning — Phase 6 / `P6.3`).
 7. **Clinger (2006)** — *"Rapid Case Dispatch in Scheme"*, Scheme & Functional Programming Workshop 2006 (`switch` jump tables and range tests for `case` — Phase 2 / `P2.4`).
 8. **Maranget (2008)** — *"Compiling Pattern Matching to Good Decision Trees"*, ML Workshop 2008 (decision-tree compilation for `match` — Phase 4 / `P4.4`; measured by hand and not built, R209).
-9. **Flatt (2019)** — *"Rebuilding Racket on Chez Scheme"*, ICFP 2019 (`schemify` cross-module summary extraction and closed-unit specialization — Phase 5 / `P5.2`).
+9. **Flatt et al. (2019)** — *"Rebuilding Racket on Chez Scheme (Experience Report)"*, PACMPL 3(ICFP), article 78 (Racket CS, whose cross-module optimization the paper says in one sentence is done by `schemify`, without describing how; the closer precedent for cross-library summaries is Chez Scheme's `enable-cross-library-optimization`, *Chez Scheme Version 10 User's Guide* §12.6 — Phase 5 / `P5.2`).
 10. **SRFI 45 (van Tonder, 2004) & R7RS §4.2.5 / §7.3** — *Primitives for Expressing Iterative Lazy Algorithms* (box-relinking iterative `delay-force` — Phase 1 / `P1.3`).
 11. **Feeley & Lapalme (1987)** — *"Using Closures for Code Generation"*, Computer Languages 12(1) (closure-threaded interpretation — Phase 7 / `P7.2`).

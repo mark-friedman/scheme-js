@@ -19364,6 +19364,11 @@ lowering it, after Waddell, Sarkar and Dybvig's *Fixing Letrec* (JFP 2005):
   tell from assigning it.
 - Every other definition stays a definition, where it is.
 
+*Annotated 2026-12-08:* *Fixing Letrec* appeared in *Higher-Order and Symbolic Computation* 18(3–4), 2005,
+not JFP. It binds a `letrec`'s lambdas together in one group; the partition into strongly connected
+components is Ghuloum and Dybvig's, "Fixing Letrec (reloaded)" (Scheme Workshop 2009), which this follows
+for lambdas only.
+
 A `letrec` group is what the rest of the compiler already makes fast: a name boxed only where a sibling
 refers to it, a reference to itself free, a single loop entered by the body's tail call placed inline
 (`inline-loop?`). `letrec*` is now a body of definitions (`src/core/scheme/macros.scm`), so it is arranged

@@ -17,6 +17,23 @@ page and section pointers:
 [sources/verification_techniques_and_software.md](sources/verification_techniques_and_software.md)
 (compiler techniques, macros, VMs, benchmarks, specifications and software).
 
+**Verified 2026-12-08.** The optimizer arc of 2026-12-03 to 2026-12-07 (P0.1–P7.2 of
+[../new_compiler_optimizer_plan.md](../new_compiler_optimizer_plan.md)) named papers the bibliography
+did not have. Searched: that plan in full, findings R169–R223, `CHANGES.md` from 2026-11-07 on,
+`docs/compiler_plan.md`, and every line added under `src/`, `scripts/`, `benchmarks/` and `tests/` since
+`4f6d37d`, generated tables excluded. Twenty entries were added (two more, `vardoulakis2011pushdown` and `chez-release-notes-v10`, for [novelty.md](novelty.md)), each checked through Crossref for its
+DOI and, where a copy was reachable, against the paper: Dybvig's papers through a mirror of his
+publications page, since `legacy.cs.indiana.edu` did not resolve (Fixing Letrec 2005 as the author's
+preprint, Fixing Letrec (reloaded), TR 484 of Fast and Effective Procedure Inlining, Ashley and Dybvig
+1994, Bruggeman et al. 1996, Dybvig and Hieb 1990, Dybvig 1987); Clinger 2006 from schemeworkshop.org;
+Flatt et al. 2019 from the Utah PLT site; Siskind's report from Purdue; Baker 1995 from Baker's
+archive; Tail Modulo Cons through HAL and arXiv; the SRFIs at srfi.schemers.org; the Chez Scheme
+User's Guide (Version 10) online. Page numbers quoted from a preprint are the preprint's. Tags were
+set by what each phase did with its reference: built, `adopted` or `adapted`; closed at its gate,
+`rejected`, with the finding. On that rule `feeley1987closures` and `flatt2019rebuilding` became
+`rejected` and `dybvig1987three` `adopted`; `hoot` keeps `rejected` and has been compared as well since
+2026-11-24. The check found items 15–21 below.
+
 **Tags** (see [README.md](README.md)): `adopted`, `adapted`, `rejected`, `consulted`, `compared`,
 `recalled`, `related-new`. Only the first five are influences. A `recalled` reference was named during
 the work but not read then. A `related-new` reference was found while writing this dossier. Cite either
@@ -24,14 +41,14 @@ as related work, never as an influence.
 
 | tag | entries |
 |---|---|
-| `adopted` | 18 |
-| `adapted` | 1 |
-| `rejected` | 9 |
+| `adopted` | 25 |
+| `adapted` | 3 |
+| `rejected` | 14 |
 | `consulted` | 40 |
 | `compared` | 8 |
-| `recalled` | 11 |
-| `related-new` | 56 |
-| **total** | **143** |
+| `recalled` | 14 |
+| `related-new` | 61 |
+| **total** | **165** |
 
 ## Corrections to how the project cites its sources
 
@@ -56,6 +73,15 @@ dossier's first drafts.
 - **Items 11 and the rest of 14** concern sources the repository doesn't cite wrongly.
   - The SRFI 121 reference in `src/extras/scheme/bitwise.scm` is correct as it stands, since SRFI 151
     itself defines `make-bitwise-generator` as returning a SRFI 121 generator.
+
+**Corrected on 2026-12-08 (items 15–21):**
+
+- **Rewritten**, being rewritable: `docs/new_compiler_optimizer_plan.md` (§D1, §F3, §5's table, §8)
+  and `docs/compiler_design.md`.
+- **Comment corrected:** `src/compiler/ir.scm`. Its generated copies, `benchmarks/r7rs/src/sjscompiler.scm`
+  (by `npm run build:sjscompiler`) and `src/packaging/compiler_sources.js`, follow when rebuilt.
+- **Annotated, not rewritten**, in the append-only `CHANGES.md` (P4.1's entry). The findings log and
+  `docs/compiler_plan_completed.md` cite none of these sources wrongly.
 
 The list stands as the record of what was wrong, for anyone reading an older copy or a passage only
 annotated.
@@ -159,6 +185,60 @@ annotated.
       Dynamic Languages to the Java VM", USENIX 1998 FREENIX (`bothner1998kawa`).
     - **WebAssembly.** The project's statements all hold: stack switching is at phase 3, JSPI at phase
       5, and GC and tail calls are in Wasm 3.0. JSPI shipped in Node 25.0.0 per Node's changelog.
+15. **Fixing Letrec is in *Higher-Order and Symbolic Computation*, not JFP** (`waddell2005fixing`). It is
+    HOSC 18(3–4):299–326, December 2005. No source was found for the "15(4)" the project gave it. Cited
+    as JFP at `src/compiler/ir.scm:1690` ("JFP 15(4), 2005"), `docs/new_compiler_optimizer_plan.md:228`
+    ("JFP 2005") and `:433` ("JFP 15(4)"), `docs/compiler_design.md:546` ("JFP 2005") and
+    `CHANGES.md:19351` ("JFP 2005"). The generated copy at `benchmarks/r7rs/src/sjscompiler.scm:2233`
+    carries the comment until it is rebuilt.
+16. **P4.1's partition into strongly connected components is Ghuloum and Dybvig's, not Waddell, Sarkar
+    and Dybvig's** (`ghuloum2009fixing`, `waddell2005fixing`).
+    - The 2005 paper sorts a `letrec`'s bindings into unreferenced, simple, lambda and complex, and binds
+      all the lambdas in one `fix` (§2.1, pp. 4–5 of the preprint). It uses a topological sort only to
+      prepare one benchmark by hand (`nucleic-sorted`, §4).
+    - "Fixing Letrec (reloaded)" (Scheme Workshop 2009, pp. 57–65) partitions the bindings into minimal
+      mutually dependent groups by Tarjan's algorithm (§1, §5–6). It was written for R6RS making internal
+      definitions `letrec*`, as R7RS's are (5.3.2), which is P4.1's situation.
+    - `docs/new_compiler_optimizer_plan.md:433` said the 2005 paper unifies the forms "via Tarjan SCC
+      partitioning". `src/compiler/ir.scm:1690`, `docs/compiler_design.md:546` and `CHANGES.md:19351`
+      presented P4.1's groups as after the 2005 paper. What P4.1 built, one `letrec` group per component
+      of the lambda definitions, is the 2009 paper's partition restricted to lambdas. The 2005 paper is
+      still right for the simple and lambda classes, and `ir.scm`'s remark that its simple bindings are
+      more than literals is accurate.
+17. **Tail Modulo Cons: wrong authors and venue** (`bour2021tmc`).
+    `docs/new_compiler_optimizer_plan.md:301` ("Bour, Basile & Scherer, JFP 2021") and `:437` ("Bour,
+    Basile & Scherer (2021), JFP 31"). Basile is Basile Clément's given name: the authors are Frédéric
+    Bour, Basile Clément and Gabriel Scherer, at JFLA 2021 (arXiv 2102.09823). No JFP version was found.
+    The peer-reviewed successor is Allain et al., POPL 2025 (`allain2025tmc`); the one such paper in JFP
+    is Leijen and Lorenzen's (`leijen2023trmc`), a different paper.
+18. **Bruggeman, Waddell and Dybvig 1996 has no escape-only analysis** (`bruggeman1996oneshot`).
+    `docs/new_compiler_optimizer_plan.md:435` cited it for P6.2 as "upward-escape control
+    specialization". The paper introduces `call/1cc`, a continuation the programmer chooses to invoke at
+    most once, and a segmented stack that avoids copying for it (§2–3). Its §2 notes that a continuation
+    used for a nonlocal exit, while control is still within the `call/cc`, could be a pointer into the
+    stack, as `setjmp`/`longjmp` is: the observation P6.2 builds on, not a technique. What P6.2 built
+    (`src/compiler/escape.scm`) has no verified prior-art citation yet.
+19. **Flatt et al. 2019 gives schemify's cross-module optimization one sentence** (`flatt2019rebuilding`).
+    `docs/new_compiler_optimizer_plan.md:440` cited "Flatt (2019) ... ICFP 2019 (`schemify` cross-module
+    summary extraction and closed-unit specialization)".
+    - The paper has eight authors, and is *Proceedings of the ACM on Programming Languages* 3(ICFP),
+      article 78.
+    - §3 (p. 78:4) says only that cross-module optimization in Racket CS is done by the schemify layer;
+      p. 78:5, that Racket CS's own layers are compiled together with whole-program optimization. Neither
+      describes how summaries are extracted.
+    - A closer, documented precedent for the plan's cross-library summaries (§E2) is Chez Scheme's
+      `enable-cross-library-optimization` (`chez-csug-cp0`).
+20. **Cheney on the M.T.A. is Baker's, not Appel's** (`baker1995cheney`, `appel1992compiling`).
+    `docs/new_compiler_optimizer_plan.md:336` gave the origin of "Full CPS Conversion / Cheney on the
+    M.T.A." as "Appel (1992); Chicken; Spock". Baker's paper (1995; a draft circulated in February 1994)
+    proposes the technique, credits an unpublished suggestion of Appel's as a related alternative, and
+    likens it to SML/NJ's implementation. Appel 1992 is the source for the CPS half of the row. The row's
+    "Loses 3x–7x on V8" agrees with Thivierge and Feeley's 2.9–6.8 against Spock (item 9).
+21. **The origins of "Whole-Program 0CFA/kCFA Monomorphization" were loose**
+    (`docs/new_compiler_optimizer_plan.md:340`). k-CFA, with 0CFA as k = 0, is Shivers 1991
+    (`shivers1991cfa`). Wright and Jagannathan's polymorphic splitting (`wright1998polymorphic`) is another
+    polyvariant flow analysis, and Stalin (`siskind1999flow`) a whole-program compiler that uses flow
+    analysis for closure conversion; neither is monomorphization. The row's conclusion is unaffected.
 
 ## Named during the work, without an entry
 
@@ -177,6 +257,9 @@ by its own documentation, if at all.
 | Common Lisp's branch cuts | consulted for the complex `asin` and `acos` of a worktree session; not part of the compiler |
 | Mark Dickinson's integer square root (Python's `math.isqrt`) | the algorithm behind task 42's fix (R119); cite Python's source if the fix is described |
 | FNV-1a | the hash behind prebuilt tables' source fingerprints (`src/compiler/prebuilt.js`); a standard algorithm |
+| Racket's `call/ec`; Common Lisp's `block` and `return-from` | the language-level precedents for P6.2's escape-only `call/cc` (`src/compiler/escape.scm`). No paper on recognizing escape-only continuations at compile time was verified on 2026-12-08; cite their manuals if at all |
+| Stalin | named in the optimizer plan's §5; never run. Its paper has an entry (`siskind1999flow`), the compiler none |
+| Baker's sharing CONS, Tarjan's union-find, Clinger's copyright | in comments the plain-JavaScript benchmark programs inherit from their originals (`benchmarks/r7rs/plain_js/sboyer.js:562`, `maze.js:81`, `parsing.js:5`); not the project's citations |
 
 ## The entries
 
@@ -201,8 +284,8 @@ by its own documentation, if at all.
 | `belanger2021ffi` | Marc-André Bélanger and Marc Feeley. *A Scheme Foreign Function Interface to JavaScript Based on an Infix Extension*. Proceedings of the 14th European Lisp Symposium (ELS '21). 2021. | `related-new` | Gambit's JavaScript FFI | [doi:10.5281/zenodo.4711425](https://doi.org/10.5281/zenodo.4711425) |
 | `yoo2013whalesong` | Danny Yoo and Shriram Krishnamurthi. *Whalesong: Running Racket in the Browser*. Proceedings of the 9th Symposium on Dynamic Languages (DLS '13). 2013. | `recalled` | self-hosting argument, 2026-09-19 | [doi:10.1145/2508168.2508172](https://doi.org/10.1145/2508168.2508172) |
 | `winkelmann_spock` | Felix L. Winkelmann. *Spock: a compiler and runtime system for translating most of R5RS Scheme into JavaScript*. CHICKEN Scheme egg, documentation. 2011. | `recalled` | the CPS option, via Thivierge and Feeley | [link](http://wiki.call-cc.org/eggref/5/spock) |
-| `baker1995cheney` | Henry G. Baker. *CONS Should Not CONS Its Arguments, Part II: Cheney on the M.T.A.*. ACM SIGPLAN Notices. 1995. | `related-new` | Spock's strategy | [doi:10.1145/214448.214454](https://doi.org/10.1145/214448.214454) |
-| `hoot` | Spritely Institute. *Guile Hoot: a Scheme to WebAssembly compiler backend for Guile*. Software and manual, version 0.10.0. 2026. | `rejected` | the WebAssembly route (assessments 2026-09-26 §4.1, 2026-10-18 §D); size comparison | [link](https://spritely.institute/news/hoot-0-10-0-released.html) |
+| `baker1995cheney` | Henry G. Baker. *CONS Should Not CONS Its Arguments, Part II: Cheney on the M.T.A.*. ACM SIGPLAN Notices. 1995. | `related-new` | Spock's strategy; the origin of Cheney on the M.T.A., which the optimizer plan's §5 gave to Appel (item 20) | [doi:10.1145/214448.214454](https://doi.org/10.1145/214448.214454) |
+| `hoot` | Spritely Institute. *Guile Hoot: a Scheme to WebAssembly compiler backend for Guile*. Software and manual, version 0.10.0. 2026. | `rejected` | the WebAssembly route (assessments 2026-09-26 §4.1, 2026-10-18 §D); size comparison; compared as well, a stocktake column since 2026-11-24 | [link](https://spritely.institute/news/hoot-0-10-0-released.html) |
 | `wingo2021tailify` | Andy Wingo. *Add tailify pass*. Commit to GNU Guile (branch wip-tailify), announced on guile-commits. 2021. | `related-new` | Hoot's continuation strategy | [link](https://lists.gnu.org/archive/html/guile-commits/2021-10/msg00010.html) |
 | `vouillon2014jsoo` | Jér^ome Vouillon and Vincent Balat. *From Bytecode to JavaScript: the Js_of_ocaml Compiler*. Software: Practice and Experience. 2014. | `related-new` | related work: direct style with source maps | [doi:10.1002/spe.2187](https://doi.org/10.1002/spe.2187) |
 | `jsoo_effects` | Ocsigen / js_of_ocaml developers. *Effect handlers (js_of_ocaml 6.4.1 manual)*. Software documentation. 2026. | `consulted` | assessment 2026-10-18 §D and *Sources* | [link](https://ocaml.org/p/js_of_ocaml/6.4.1/doc/effects.html) |
@@ -213,21 +296,35 @@ by its own documentation, if at all.
 
 | key | reference | tag | used for | link |
 |---|---|---|---|---|
-| `waddell2005fixing` | Oscar Waddell, Dipanwita Sarkar and R. Kent Dybvig. *Fixing Letrec: A Faithful Yet Efficient Implementation of Scheme's Recursive Binding Construct*. Higher-Order and Symbolic Computation. 2005. | `adopted` | `letrec` as a core form; `src/core/scheme/macros.scm:80`, `expander.scm:936`; findings around line 1192 | [doi:10.1007/s10990-005-4878-3](https://doi.org/10.1007/s10990-005-4878-3) |
+| `waddell2005fixing` | Oscar Waddell, Dipanwita Sarkar and R. Kent Dybvig. *Fixing Letrec: A Faithful Yet Efficient Implementation of Scheme's Recursive Binding Construct*. Higher-Order and Symbolic Computation. 2005. | `adopted` | `letrec` as a core form; `src/core/scheme/macros.scm:80`, `expander.scm:999`; findings around line 1192; P4.1's simple and lambda classes, `src/compiler/ir.scm:1690` (items 15, 16) | [doi:10.1007/s10990-005-4878-3](https://doi.org/10.1007/s10990-005-4878-3) |
 | `waddell1997fast` | Oscar Waddell and R. Kent Dybvig. *Fast and Effective Procedure Inlining*. Static Analysis, 4th International Symposium (SAS '97), LNCS 1302, pp. 35–52. 1997. | `recalled` | the name of `src/compiler/cp0.scm`, after Chez Scheme's pass (P5.1, 2026-12-06), which rewrites library procedures only | [doi:10.1007/BFb0032732](https://doi.org/10.1007/BFb0032732) |
-| `ghuloum2009fixing` | Abdulaziz Ghuloum and R. Kent Dybvig. *Fixing Letrec (reloaded)*. Proceedings of the 2009 Workshop on Scheme and Functional Programming. 2009. | `related-new` | cited by Guile's `fix-letrec` pass | [link](https://legacy.cs.indiana.edu/~dyb/pubs/letrec-reloaded-abstract.html) |
+| `ghuloum2009fixing` | Abdulaziz Ghuloum and R. Kent Dybvig. *Fixing Letrec (reloaded)*. Proceedings of the 2009 Workshop on Scheme and Functional Programming. 2009. | `related-new` | cited by Guile's `fix-letrec` pass; its partition into strongly connected components is what P4.1 built for lambdas, without having read it; cited at `src/compiler/ir.scm:1692` since 2026-12-08 (item 16) | [link](https://legacy.cs.indiana.edu/~dyb/pubs/letrec-reloaded-abstract.html) |
 | `guile-tree-il-fix` | . *GNU Guile Reference Manual: Tree-IL (the texttt<fix> node)*. | `recalled` | "Guile's `<fix>` node", 2026-09-19 | [link](https://www.gnu.org/software/guile/manual/html_node/Tree_002dIL.html) |
 | `adams2008efficient` | Michael D. Adams and R. Kent Dybvig. *Efficient Nondestructive Equality Checking for Trees and Graphs*. Proceedings of the 13th ACM SIGPLAN International Conference on Functional Programming (ICFP '08). 2008. | `adopted` | `equal?`, `src/core/scheme/equality.scm:6`; the printer; task 117 | [doi:10.1145/1411204.1411230](https://doi.org/10.1145/1411204.1411230) |
 | `johnsson1985lambda` | Thomas Johnsson. *Lambda Lifting: Transforming Programs to Recursive Equations*. Functional Programming Languages and Computer Architecture (FPCA 1985). 1985. | `related-new` | the name "lambda lifting"; what `lift.scm` builds is flat closures from factories | [doi:10.1007/3-540-15975-4_37](https://doi.org/10.1007/3-540-15975-4_37) |
 | `cardelli1984compiling` | Luca Cardelli. *Compiling a Functional Language*. Proceedings of the 1984 ACM Symposium on LISP and Functional Programming (LFP '84). 1984. | `related-new` | flat closures, closer to what `lift.scm` builds | [doi:10.1145/800055.802037](https://doi.org/10.1145/800055.802037) |
 | `flanagan1993essence` | Cormac Flanagan et al. *The Essence of Compiling with Continuations*. Proceedings of the ACM SIGPLAN 1993 Conference on Programming Language Design and Implementation (PLDI '93). 1993. | `rejected` | ANF, from the original Stage 2b plan; walked back by R16 | [doi:10.1145/155090.155113](https://doi.org/10.1145/155090.155113) |
 | `kranz1986orbit` | David Kranz et al. *ORBIT: An Optimizing Compiler for Scheme*. Proceedings of the 1986 SIGPLAN Symposium on Compiler Construction. 1986. | `related-new` | assignment conversion (phase 3 of 9); the standard source | [doi:10.1145/12276.13333](https://doi.org/10.1145/12276.13333) |
-| `dybvig1987three` | R. Kent Dybvig. *Three Implementation Models for Scheme*. University of North Carolina at Chapel Hill. 1987. | `related-new` | assignment conversion (§4.5) and flat closures (§4.4); gives R14's own reason | [link](https://techreports.cs.unc.edu/papers/87-011.pdf) |
+| `dybvig1987three` | R. Kent Dybvig. *Three Implementation Models for Scheme*. University of North Carolina at Chapel Hill. 1987. | `adopted` | P7.2's locals in slots, a reference compiled to a depth and a slot (§3.5), named by the optimizer plan's §G2 (`src/core/interpreter/environment.js`, which does not cite it); assignment conversion (§4.5) and flat closures (§4.4); gives R14's own reason | [link](https://techreports.cs.unc.edu/papers/87-011.pdf) |
 | `petrofsky2001letrecsyntax` | Al Petrofsky and Oleg Kiselyov. *Implementing letrec-syntax using only let-syntax and syntax-rules*. Usenet thread, comp.lang.scheme. 2001. | `rejected` | the list-based `letrec` once in `macros.scm` (by Kiselyov in this thread, credited to Petrofsky in the code); removed | [link](https://groups.google.com/g/comp.lang.scheme/c/FB1HgUx5d2s) |
 | `miller-r5rs-pitfalls` | Scott G. Miller. *r5rs_pitfall.scm: R5RS Pitfalls Test Suite*. SISC project. | `adopted` | `tests/core/scheme/r7rs-pitfalls.scm`; pitfall 8.1 (Petrofsky) | [link](https://www.sisc-scheme.org/r5rs_pitfall.php) |
 | `scheme-surveys-petrofsky-let` | . *Petrofsky let*. Scheme Surveys. | `consulted` | source of a pitfall; see the entry's note | [link](https://docs.scheme.org/surveys/petrofsky-let/) |
 | `reynolds1972definitional` | John C. Reynolds. *Definitional Interpreters for Higher-Order Programming Languages*. Proceedings of the ACM Annual Conference (ACM '72). 1972. | `recalled` | defunctionalization, `docs/continuation_implementation_techniques.md` | [doi:10.1145/800194.805852](https://doi.org/10.1145/800194.805852) |
 | `reynolds1998definitional` | John C. Reynolds. *Definitional Interpreters for Higher-Order Programming Languages*. Higher-Order and Symbolic Computation. 1998. | `recalled` | the HOSC reprint of the above | [doi:10.1023/A:1010027404223](https://doi.org/10.1023/A:1010027404223) |
+| `tarjan1972depth` | Robert Tarjan. *Depth-First Search and Linear Graph Algorithms*. SIAM Journal on Computing 1(2):146–160. 1972. | `adopted` | P4.1's `strongly-connected-components`, `src/compiler/ir.scm:2023` (cited there) | [doi:10.1137/0201010](https://doi.org/10.1137/0201010) |
+| `ashley1994efficient` | J. Michael Ashley and R. Kent Dybvig. *An Efficient Implementation of Multiple Return Values in Scheme*. Proceedings of the 1994 ACM Conference on LISP and Functional Programming (LFP '94), pp. 140–149. 1994. | `adapted` | P4.2: `call-with-values` of lambdas run in place (§3.1), `src/compiler/ir.scm:1081-1150`, uncited there; its value registers (§3.2–3.3) not built (`CHANGES.md:19583`) | [doi:10.1145/182409.156784](https://doi.org/10.1145/182409.156784) |
+| `clinger2006rapid` | William D. Clinger. *Rapid Case Dispatch in Scheme*. Proceedings of the 2006 Scheme and Functional Programming Workshop, pp. 63–68. 2006. | `adapted` | P2.4's case dispatch, `src/compiler/emit.scm:1774`, uncited there: a `switch` on a code point or integer, and for many symbols a map to a clause index, then a `switch` | [link](https://www.schemeworkshop.org/2006/07-clinger.pdf) |
+| `fluet2001contification` | Matthew Fluet and Stephen Weeks. *Contification Using Dominators*. Proceedings of the Sixth ACM SIGPLAN International Conference on Functional Programming (ICFP '01), pp. 2–13. 2001. | `rejected` | P6.1, closed at its gate (R216) | [doi:10.1145/507635.507639](https://doi.org/10.1145/507635.507639) |
+| `maranget2008compiling` | Luc Maranget. *Compiling Pattern Matching to Good Decision Trees*. Proceedings of the 2008 ACM SIGPLAN Workshop on ML (ML '08), pp. 35–46. 2008. | `rejected` | P4.4's decision trees for `match`, measured by hand and not built (R209) | [doi:10.1145/1411304.1411311](https://doi.org/10.1145/1411304.1411311) |
+| `bour2021tmc` | Frédéric Bour, Basile Clément and Gabriel Scherer. *Tail Modulo Cons*. JFLA 2021 – Journées Francophones des Langages Applicatifs. 2021. | `rejected` | P6.3, closed at its gate (R220); task 185's tail-filling `map`, not kept (R223); item 17 | [link](https://inria.hal.science/hal-03146495) |
+| `allain2025tmc` | Clément Allain, Frédéric Bour, Basile Clément, François Pottier and Gabriel Scherer. *Tail Modulo Cons, OCaml, and Relational Separation Logic*. Proceedings of the ACM on Programming Languages 9(POPL):2337–2363. 2025. | `related-new` | the peer-reviewed successor of the above | [doi:10.1145/3704915](https://doi.org/10.1145/3704915) |
+| `leijen2023trmc` | Daan Leijen and Anton Lorenzen. *Tail Recursion Modulo Context: An Equational Approach*. Proceedings of the ACM on Programming Languages 7(POPL):1152–1181. 2023. | `related-new` | the same transformation for any context; its extended version is the JFP paper on the subject (item 17) | [doi:10.1145/3571233](https://doi.org/10.1145/3571233) |
+| `appel1992compiling` | Andrew W. Appel. *Compiling with Continuations*. Cambridge University Press. 1992. | `recalled` | the optimizer plan's §5, as the origin of "Full CPS Conversion / Cheney on the M.T.A."; right for CPS only (item 20) | [doi:10.1017/CBO9780511609619](https://doi.org/10.1017/CBO9780511609619) |
+| `wright1998polymorphic` | Andrew K. Wright and Suresh Jagannathan. *Polymorphic Splitting: An Effective Polyvariant Flow Analysis*. ACM Transactions on Programming Languages and Systems 20(1):166–207. 1998. | `recalled` | the optimizer plan's §5, row "Whole-Program 0CFA/kCFA Monomorphization" (item 21) | [doi:10.1145/271510.271523](https://doi.org/10.1145/271510.271523) |
+| `siskind1999flow` | Jeffrey Mark Siskind. *Flow-Directed Lightweight Closure Conversion*. NEC Research Institute, Technical Report 99-190R. 1999. | `recalled` | "Stalin" in the same row (item 21) | [link](https://engineering.purdue.edu/~qobi/papers/fdlcc.pdf) |
+| `shivers1991cfa` | Olin Shivers. *Control-Flow Analysis of Higher-Order Languages, or Taming Lambda*. Carnegie Mellon University (PhD thesis, CMU-CS-91-145). 1991. | `related-new` | the origin of 0CFA/k-CFA, which the same row names (item 21) | [link](https://khoury.northeastern.edu/~shivers/papers/diss.pdf) |
+| `vardoulakis2011pushdown` | Dimitrios Vardoulakis and Olin Shivers. *Pushdown Flow Analysis of First-Class Control*. Proceedings of the 16th ACM SIGPLAN International Conference on Functional Programming (ICFP '11), pp. 69–80. 2011. | `related-new` | the nearest prior work for P6.2's escape regions ([novelty.md](novelty.md) §11): its §2.2 names not copying the stack for a continuation that does not escape upward as an application, without a compiler that does it | [doi:10.1145/2034773.2034785](https://doi.org/10.1145/2034773.2034785) |
+| `dybvig1990variable` | R. Kent Dybvig and Robert Hieb. *A New Approach to Procedures with Variable Arity*. Lisp and Symbolic Computation 3(3):229–244. 1990. | `related-new` | the ancestor of `case-lambda` (its form is written `lambda*`); beside P4.3's compiled `case-lambda`, measured and not built (R207) | [doi:10.1007/BF01806099](https://doi.org/10.1007/BF01806099) |
 
 ### Macros, hygiene and macro debugging
 
@@ -256,7 +353,7 @@ by its own documentation, if at all.
 | `saleil2015type` | Baptiste Saleil and Marc Feeley. *Type Check Removal Using Lazy Interprocedural Code Versioning*. Proceedings of the 2015 Scheme and Functional Programming Workshop. 2015. | `rejected` | assessment 2026-10-18 §C and *Sources* | [link](https://www.schemeworkshop.org/2015/sfpw4-2015-saleil-feeley.pdf) |
 | `saleil2017interprocedural` | Baptiste Saleil and Marc Feeley. *Interprocedural Specialization of Higher-Order Dynamic Languages Without Static Analysis*. 31st European Conference on Object-Oriented Programming (ECOOP 2017). 2017. | `related-new` | the peer-reviewed version of the above | [doi:10.4230/LIPIcs.ECOOP.2017.23](https://doi.org/10.4230/LIPIcs.ECOOP.2017.23) |
 | `melancon2024static` | Olivier Melanccon, Marc Feeley and Manuel Serrano. *Static Basic Block Versioning*. 38th European Conference on Object-Oriented Programming (ECOOP 2024). 2024. | `rejected` | assessment 2026-10-18 §C | [doi:10.4230/LIPIcs.ECOOP.2024.28](https://doi.org/10.4230/LIPIcs.ECOOP.2024.28) |
-| `feeley1987closures` | Marc Feeley and Guy Lapalme. *Using Closures for Code Generation*. Computer Languages. 1987. | `consulted` | assessment 2026-10-18 §F; task 125, deferred | [doi:10.1016/0096-0551(87)90012-9](https://doi.org/10.1016/0096-0551(87)90012-9) |
+| `feeley1987closures` | Marc Feeley and Guy Lapalme. *Using Closures for Code Generation*. Computer Languages 12(1):47–66. 1987. | `rejected` | assessment 2026-10-18 §F; task 125, deferred; P7.2's closure-threaded interpreter, not built: after P7.2's three steps a profile showed the trampoline's dispatch, which closures would keep (optimizer plan §6, P7.2) | [doi:10.1016/0096-0551(87)90012-9](https://doi.org/10.1016/0096-0551(87)90012-9) |
 | `wurthinger2012self` | Thomas Würthinger et al. *Self-Optimizing AST Interpreters*. Proceedings of the 8th Symposium on Dynamic Languages (DLS '12). 2012. | `consulted` | assessment 2026-10-18 §F; task 125, deferred | [doi:10.1145/2384577.2384587](https://doi.org/10.1145/2384577.2384587) |
 | `humer2014dsl` | Christian Humer et al. *A Domain-Specific Language for Building Self-Optimizing AST Interpreters*. Proceedings of the 2014 International Conference on Generative Programming: Concepts and Experiences (GPCE '14). 2014. | `consulted` | the source the assessment used for the above | [doi:10.1145/2658761.2658776](https://doi.org/10.1145/2658761.2658776) |
 | `v8-cl-2680313002` | jarin@chromium.org. *Count closures using the feedback vector cell map, specialize if count==1*. V8 code review 2680313002; V8 commit 36ed494784706c3c573c7d5fdd61d93a33dcb91a, commit position 43108 on master. 2017. | `consulted` | function context specialization; task 137, R163 | [link](https://codereview.chromium.org/2680313002) |
@@ -287,11 +384,13 @@ by its own documentation, if at all.
 | `gambit` | Marc Feeley. *Gambit Scheme*. Software. 2026. | `compared` | stocktake columns `gsi`, `gsc`, `gsc -target js`; closed-unit precedent (`block`) | [link](https://github.com/gambit/gambit) |
 | `biwascheme` | Yutaka Hara. *BiwaScheme: a Scheme interpreter written in JavaScript*. Software, version 0.8.3. 2025. | `compared` | stocktake column (0.7.5); size comparison | [link](https://github.com/biwascheme/biwascheme) |
 | `lips` | Jakub T. Jankiewicz. *LIPS: Scheme based powerful Lisp interpreter in JavaScript*. Software, version 1.0.0-beta.23.1. 2026. | `compared` | stocktake column (1.0.0-beta.23.1) | [link](https://github.com/jcubic/lips) |
-| `feeley1990parallel` | Marc Feeley and James S. Miller. *A Parallel Virtual Machine for Efficient Scheme Compilation*. Proceedings of the 1990 ACM Conference on LISP and Functional Programming (LFP '90). 1990. | `related-new` | Gambit's canonical paper | [doi:10.1145/91556.91606](https://doi.org/10.1145/91556.91606) |
+| `feeley1990parallel` | Marc Feeley and James S. Miller. *A Parallel Virtual Machine for Efficient Scheme Compilation*. Proceedings of the 1990 ACM Conference on LISP and Functional Programming (LFP '90). 1990. | `related-new` | Gambit's canonical paper; its machine is the PVM, the GVM's predecessor | [doi:10.1145/91556.91606](https://doi.org/10.1145/91556.91606) |
 | `chezscheme` | R. Kent Dybvig and others. *Chez Scheme*. Software, version 10.4.1 used. | `compared` | stocktake columns (Chez and Petite, 10.4.1); closed-unit precedent | [link](https://cisco.github.io/ChezScheme/) |
+| `chez-csug-cp0` | R. Kent Dybvig. *Chez Scheme Version 10 User's Guide, Section 12.6: Compiler Controls*. Cisco Systems. | `related-new` | `cp0`'s controls; `enable-cross-library-optimization`, the closer precedent for the optimizer plan's cross-library summaries (§E2; item 19) | [link](https://cisco.github.io/ChezScheme/csug/system.html) |
+| `chez-release-notes-v10` | Cisco Systems. *Chez Scheme Version 10.0 Release Notes, Section 2.4: Compiler improvements (10.0.0)*. 2024. | `related-new` | Chez's local unboxing of floating-point operations, prior art for raw doubles ([novelty.md](novelty.md) §14); the stable copy of the 9.9.9 notes' §2.3 | [link](https://cisco.github.io/ChezScheme/release_notes/v10.0/release_notes.html) |
 | `dybvig2006development` | R. Kent Dybvig. *The Development of Chez Scheme*. Proceedings of the 11th ACM SIGPLAN International Conference on Functional Programming (ICFP '06). 2006. | `related-new` | Chez Scheme's canonical paper | [doi:10.1145/1159803.1159805](https://doi.org/10.1145/1159803.1159805) |
 | `racket` | PLT. *Racket*. Software, version 8.6 [cs] used. | `compared` | stocktake columns (Racket CS 8.6, three modes); closed-unit precedent | [link](https://racket-lang.org/) |
-| `flatt2019rebuilding` | Matthew Flatt et al. *Rebuilding Racket on Chez Scheme (Experience Report)*. Proceedings of the ACM on Programming Languages. 2019. | `related-new` | Racket CS's canonical paper | [doi:10.1145/3341642](https://doi.org/10.1145/3341642) |
+| `flatt2019rebuilding` | Matthew Flatt et al. *Rebuilding Racket on Chez Scheme (Experience Report)*. Proceedings of the ACM on Programming Languages 3(ICFP), article 78. 2019. | `rejected` | Racket CS's canonical paper; the optimizer plan's reference for P5.2's cross-library summaries, not built (R214; item 19) | [doi:10.1145/3341642](https://doi.org/10.1145/3341642) |
 | `chibi` | Alex Shinn. *Chibi-Scheme*. Software, version 0.12.0 ``magnesium'' used. | `compared` | stocktake column (0.12.0); its R7RS tests in `npm test`; macro-phase precedent | [link](https://github.com/ashinn/chibi-scheme) |
 | `guile` | GNU Project. *GNU Guile*. Software, version 3.0.11 used. | `compared` | stocktake column (3.0.11); macro-phase precedent; declarative modules | [link](https://www.gnu.org/software/guile/) |
 | `kawa` | Per Bothner. *Kawa*. Software, version 3.1.1 used (on OpenJDK 26.0.1). | `compared` | stocktake column (3.1.1, `--full-tailcalls`) | [link](https://www.gnu.org/software/kawa/) |
@@ -319,13 +418,17 @@ by its own documentation, if at all.
 | key | reference | tag | used for | link |
 |---|---|---|---|---|
 | `srfi1` | Olin Shivers. *SRFI 1: List Library*. Scheme Requests for Implementation. 1999. | `adopted` | implemented in full | [link](https://srfi.schemers.org/srfi-1/srfi-1.html) |
+| `srfi2` | Oleg Kiselyov. *SRFI 2: AND-LET\*: an AND with local bindings, a guarded LET\* special form*. Scheme Requests for Implementation. 1999. | `adopted` | implemented, `src/extras/scheme/2.sld` (2026-12-03); `and-let*` in the project's Scheme | [link](https://srfi.schemers.org/srfi-2/srfi-2.html) |
 | `srfi13` | Olin Shivers. *SRFI 13: String Libraries*. Scheme Requests for Implementation. 2000. | `consulted` | corpus (decline studies) | [link](https://srfi.schemers.org/srfi-13/srfi-13.html) |
 | `srfi14` | Olin Shivers. *SRFI 14: Character-set Library*. Scheme Requests for Implementation. 2000. | `consulted` | corpus | [link](https://srfi.schemers.org/srfi-14/srfi-14.html) |
 | `srfi22` | Martin Gasbichler and Michael Sperber. *SRFI 22: Running Scheme Scripts on Unix*. Scheme Requests for Implementation. 2002. | `consulted` | referred to in the source | [link](https://srfi.schemers.org/srfi-22/srfi-22.html) |
+| `srfi26` | Sebastian Egner. *SRFI 26: Notation for Specializing Parameters without Currying*. Scheme Requests for Implementation. 2002. | `adopted` | implemented, `src/extras/scheme/26.sld` (2026-12-03); `cut` and `cute` in the project's Scheme | [link](https://srfi.schemers.org/srfi-26/srfi-26.html) |
 | `srfi35` | Richard Kelsey and Michael Sperber. *SRFI 35: Conditions*. Scheme Requests for Implementation. 2002. | `consulted` | corpus | [link](https://srfi.schemers.org/srfi-35/srfi-35.html) |
 | `srfi39` | Marc Feeley. *SRFI 39: Parameter objects*. Scheme Requests for Implementation. 2003. | `consulted` | referred to in the source | [link](https://srfi.schemers.org/srfi-39/srfi-39.html) |
 | `srfi41` | Philip L. Bewig. *SRFI 41: Streams*. Scheme Requests for Implementation. 2008. | `consulted` | corpus | [link](https://srfi.schemers.org/srfi-41/srfi-41.html) |
+| `srfi45` | André van Tonder. *SRFI 45: Primitives for Expressing Iterative Lazy Algorithms*. Scheme Requests for Implementation. 2004. | `adopted` | P1.3: `delay-force` in bounded space, `src/core/scheme/lazy.scm:3,40` | [link](https://srfi.schemers.org/srfi-45/srfi-45.html) |
 | `srfi48` | Ken Dickey. *SRFI 48: Intermediate Format Strings*. Scheme Requests for Implementation. 2004. | `consulted` | corpus | [link](https://srfi.schemers.org/srfi-48/srfi-48.html) |
+| `srfi60` | Aubrey Jaffer. *SRFI 60: Integers as Bits*. Scheme Requests for Implementation. 2005. | `consulted` | other Schemes' glue for the `sjscompiler` benchmark, `benchmarks/r7rs/sjscompiler/make.scm:542` | [link](https://srfi.schemers.org/srfi-60/srfi-60.html) |
 | `srfi64` | Per Bothner. *SRFI 64: A Scheme API for test suites*. Scheme Requests for Implementation. 2006. | `consulted` | corpus test framework | [link](https://srfi.schemers.org/srfi-64/srfi-64.html) |
 | `srfi69` | Panu Kalliokoski. *SRFI 69: Basic hash tables*. Scheme Requests for Implementation. 2005. | `consulted` | referred to in the source | [link](https://srfi.schemers.org/srfi-69/srfi-69.html) |
 | `srfi113` | John Cowan. *SRFI 113: Sets and bags*. Scheme Requests for Implementation. 2014. | `consulted` | corpus | [link](https://srfi.schemers.org/srfi-113/srfi-113.html) |
@@ -333,11 +436,13 @@ by its own documentation, if at all.
 | `srfi125` | John Cowan and Will Clinger. *SRFI 125: Intermediate hash tables*. Scheme Requests for Implementation. 2016. | `adopted` | implemented in full (task 15) | [link](https://srfi.schemers.org/srfi-125/srfi-125.html) |
 | `srfi128` | John Cowan. *SRFI 128: Comparators (reduced)*. Scheme Requests for Implementation. 2016. | `adopted` | implemented in full (task 15) | [link](https://srfi.schemers.org/srfi-128/srfi-128.html) |
 | `srfi130` | John Cowan. *SRFI 130: Cursor-based string library*. Scheme Requests for Implementation. 2016. | `consulted` | corpus | [link](https://srfi.schemers.org/srfi-130/srfi-130.html) |
+| `srfi133` | John Cowan. *SRFI 133: Vector Library (R7RS-compatible)*. Scheme Requests for Implementation. 2016. | `adopted` | implemented, `src/extras/scheme/133.sld` (2026-12-03); `vector-fold` rewritten by `src/compiler/cp0.scm` | [link](https://srfi.schemers.org/srfi-133/srfi-133.html) |
 | `srfi135` | William D. Clinger. *SRFI 135: Immutable Texts*. Scheme Requests for Implementation. 2016. | `consulted` | corpus | [link](https://srfi.schemers.org/srfi-135/srfi-135.html) |
 | `srfi146` | Arthur A. Gleckler and Marc Nieper-Wißkirchen. *SRFI 146: Mappings*. Scheme Requests for Implementation. 2018. | `consulted` | corpus | [link](https://srfi.schemers.org/srfi-146/srfi-146.html) |
 | `srfi151` | John Cowan. *SRFI 151: Bitwise Operations*. Scheme Requests for Implementation. 2017. | `adopted` | implemented in full; the compiler's liveness (task 80) | [link](https://srfi.schemers.org/srfi-151/srfi-151.html) |
 | `srfi152` | John Cowan. *SRFI 152: String Library (reduced)*. Scheme Requests for Implementation. 2017. | `adopted` | implemented in full | [link](https://srfi.schemers.org/srfi-152/srfi-152.html) |
 | `srfi158` | Shiro Kawai, John Cowan and Thomas Gilray. *SRFI 158: Generators and Accumulators*. Scheme Requests for Implementation. 2017. | `consulted` | corpus | [link](https://srfi.schemers.org/srfi-158/srfi-158.html) |
+| `srfi241` | Marc Nieper-Wißkirchen. *SRFI 241: Match — Simple Pattern-Matching Syntax to Express Catamorphisms on Scheme Data*. Scheme Requests for Implementation. 2023. | `adopted` | implemented, `src/extras/scheme/241.sld` and `match.scm` (2026-12-03); P4.4's clause chain (R209) | [link](https://srfi.schemers.org/srfi-241/srfi-241.html) |
 
 ### Prior art for convention B, found while writing
 
@@ -349,7 +454,7 @@ by its own documentation, if at all.
 | `schinz2001tail` | Michel Schinz and Martin Odersky. *Tail Call Elimination on the Java Virtual Machine*. Electronic Notes in Theoretical Computer Science. 2001. | `related-new` | bounded direct tail calls | [doi:10.1016/S1571-0661(05)80459-1](https://doi.org/10.1016/S1571-0661(05)80459-1) |
 | `clinger1999strategies` | William D. Clinger, Anne H. Hartheimer and Eric M. Ost. *Implementation Strategies for First-Class Continuations*. Higher-Order and Symbolic Computation. 1999. | `related-new` | stack/heap strategies; Gambit-JS's capture | [doi:10.1023/A:1010016816429](https://doi.org/10.1023/A:1010016816429) |
 | `hieb1990representing` | Robert Hieb, R. Kent Dybvig and Carl Bruggeman. *Representing Control in the Presence of First-Class Continuations*. Proceedings of the ACM SIGPLAN 1990 Conference on Programming Language Design and Implementation (PLDI '90). 1990. | `related-new` | segmented stacks, one-shot vs multi-shot | [doi:10.1145/93548.93554](https://doi.org/10.1145/93548.93554) |
-| `bruggeman1996oneshot` | Carl Bruggeman, Oscar Waddell and R. Kent Dybvig. *Representing Control in the Presence of One-Shot Continuations*. Proceedings of the ACM SIGPLAN 1996 Conference on Programming Language Design and Implementation (PLDI '96). 1996. | `related-new` | one-shot continuations | [doi:10.1145/249069.231395](https://doi.org/10.1145/249069.231395) |
+| `bruggeman1996oneshot` | Carl Bruggeman, Oscar Waddell and R. Kent Dybvig. *Representing Control in the Presence of One-Shot Continuations*. Proceedings of the ACM SIGPLAN 1996 Conference on Programming Language Design and Implementation (PLDI '96). 1996. | `related-new` | one-shot continuations; cited by the optimizer plan for P6.2's escape-only `call/cc`, which it does not describe (item 18) | [doi:10.1145/249069.231395](https://doi.org/10.1145/249069.231395) |
 | `flatt2020marks` | Matthew Flatt and R. Kent Dybvig. *Compiler and Runtime Support for Continuation Marks*. Proceedings of the 41st ACM SIGPLAN Conference on Programming Language Design and Implementation (PLDI '20). 2020. | `related-new` | continuation marks in Racket CS | [doi:10.1145/3385412.3385981](https://doi.org/10.1145/3385412.3385981) |
 | `srinivasan2008kilim` | Sriram Srinivasan and Alan Mycroft. *Kilim: Isolation-Typed Actors for Java*. ECOOP 2008 – Object-Oriented Programming. 2008. | `related-new` | a flag tested after each call (JVM) | [doi:10.1007/978-3-540-70592-5_6](https://doi.org/10.1007/978-3-540-70592-5_6) |
 | `stadler2009lazy` | Lukas Stadler et al. *Lazy Continuations for Java Virtual Machines*. Proceedings of the 7th International Conference on Principles and Practice of Programming in Java (PPPJ '09). 2009. | `related-new` | lazy continuations on the JVM | [doi:10.1145/1596655.1596679](https://doi.org/10.1145/1596655.1596679) |

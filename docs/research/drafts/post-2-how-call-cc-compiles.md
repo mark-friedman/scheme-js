@@ -10,6 +10,8 @@ JavaScript calls, so the JavaScript stack *is* the Scheme stack. When a program 
 continuation, each frame on the stack saves itself as it returns, signalled by a special return
 value, and later resumes in a second, state-machine copy of its procedure. I built this design and
 the obvious alternative side by side, and the one that keeps the stack visible was also the faster one.
+And when a continuation is only used to jump out of something, which is most of the time, the
+compiler notices and no frame saves anything at all.
 
 ## What `call/cc` asks for
 
@@ -171,51 +173,68 @@ Every procedure is compiled twice. The first copy, the fast form, is what normal
 compiler's output for `fib`, built ahead of time, with some repetition cut out where it says `/* … */`:
 
 ```javascript
+let C2 = R.UNRESOLVED;
+const G2 = () => (C2 === R.UNRESOLVED ? (C2 = R.globalCell(E, "fib")) : C2).v;
 function $S0(n) { this.n = n; }
 function $S1($t5) { this.$t5 = $t5; }
 const $proc = { "fib": function (n) {
   let $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11;
   if (arguments.length !== 1) R.wrongArity("fib", 1, false, arguments.length);
   const $d = $stack.room - 21;
-  if ($d < 0 && $stack.flushable) return $flush($proc$js, [n]);
+  if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [n]);
   $t0 = ((typeof n === 'number' && "number" === 'number') ? n < 2 : $lt(n, 2));
   if ($t0 !== false) {
     return n;
   } else {
     $t1 = (C2.v ?? G2());
-    $t2 = (((typeof n === 'number' && (n | 0) === n) || (typeof n === 'number' && (!Number.isInteger((n - 1)) || (Number.isSafeInteger((n - 1)) && Number.isInteger(n))))) ? (n - 1) : $sub(n, 1));
+    $t2 = ((typeof n === 'number' && (((n | 0) === n) || ((!Number.isInteger((n - 1)) || (Number.isSafeInteger((n - 1)) && Number.isInteger(n)))))) ? (n - 1) : $sub(n, 1));
     $t3 = $t1;
     if (typeof $t3 !== 'function') $notProc($t3);
     $t4 = $t3[$RAW];
     $stack.room = $d;
-    $t5 = $t4 === undefined ? ($t3[$PRIM] === true ? $t3($t2) : $foreign($t3, [$t2])) : $t4($t2);
-    while ($t5 instanceof $TailCall) { $stack.room = $d; $t5 = $step($t5); }
-    if ($t5 === $UNWIND) { R.reify($proc$r, 3, new $S0(n)); return $UNWIND; }
-    /* … (fib (- n 2)): the same shape, saving new $S1($t5) at site 4 … */
+    $t5 = $t4 === undefined ? ($t3[$PRIM] ? $t3($t2) : $foreign($t3, [$t2])) : $t4($t2);
+    if ($stack.unsettled) { $t5 = $settle($t5, $d); if ($t5 === $UNWIND) { R.reify($proc$r, 1, new $S0(n)); return $UNWIND; } }
+    /* … (fib (- n 2)): the same shape, saving new $S1($t5) at site 2 … */
     $t11 = /* … inline (+ $t5 $t10), as for (- n 1) above … */;
     return $t11;
   }
 } }["fib"];
 ```
 
-<!-- design.md §5, node repl.js --build fib.scm -o fib.mjs -->
+<!-- design.md §5, node repl.js --build fib.scm -o fib.mjs at 224bf8b -->
 
 There's a lot here, because Scheme is doing things JavaScript isn't: checking arity, keeping exact and
-inexact numbers apart, letting you redefine `fib`. But look at the shape. `(fib (- n 1))` is a
-JavaScript call, `$t4($t2)`. The function is named `fib`, because it's created as a property keyed by
-the Scheme name, which is how the engine knows what to call the frame.
+inexact numbers apart, letting you redefine `fib`. That last one is the `C2` and `G2` at the top: the
+global `fib` lives in a cell that the environment keeps current, looked up the first time it's read.
+<!-- design.md §16 --> But look at the shape. `(fib (- n 1))` is a JavaScript call, `$t4($t2)`. The
+function is named `fib`, because it's created as a property keyed by the Scheme name, which is how the
+engine knows what to call the frame.
+
+### The line after every call
 
 The line that matters for continuations comes right after the call:
 
 ```javascript
-if ($t5 === $UNWIND) { R.reify($proc$r, 3, new $S0(n)); return $UNWIND; }
+if ($stack.unsettled) { $t5 = $settle($t5, $d); if ($t5 === $UNWIND) { R.reify($proc$r, 1, new $S0(n)); return $UNWIND; } }
 ```
 
-`$UNWIND` is a JavaScript `Symbol`, so no Scheme value can ever be mistaken for it.
-<!-- design.md §6 --> If the call returned it, a capture is under way. `fib` saves what it will need
-later (only `n`, the one local still live after this call), names the place to resume (site 3) and
-the code to resume in (`$proc$r`), and returns `$UNWIND` to its own caller. If nothing captures, the
-cost is that one comparison.
+A call can come back with something other than a value. It can be a tail call the callee didn't have
+room to make (more on that below), or it can be `$UNWIND`, a JavaScript `Symbol` that no Scheme value
+can be mistaken for, which means a capture is under way. <!-- design.md §6 --> Whatever produces one
+of those also sets a single boolean, `$stack.unsettled`. So a call site normally reads one boolean and
+moves on. Only when it's set does `$settle` look at the value, finishing any pending tail call. If
+what's left is `$UNWIND`, `fib` saves what it will need later (only `n`, the one local still live
+after this call), names the place to resume (site 1) and the code to resume in (`$proc$r`), and
+returns `$UNWIND` to its own caller.
+
+This line used to look different. Until December, every call site checked the value itself, twice: a
+loop while it was an `instanceof` the tail-call class, then a comparison with `$UNWIND`. Those tests
+meet values of every type, and V8 keeps them in their general, slower form. Taking both out, which
+breaks programs, made 27 benchmark programs 1.107 times faster, which was the most the change could
+give. The boolean got 1.074 of it, and made the generated code 2.7 to 3.7% smaller.
+<!-- design.md §33; R215 --> If that sounds like Stopify's flag, it is close to it. The difference is
+that here the flag sits beside the returned sentinel rather than replacing it, and it also stands for
+pending tail calls.
 
 ### The resumable form
 
@@ -228,21 +247,24 @@ const $proc$r = { "fib": function ($pc, $f, $r) {
   ({ $t0, $t1, $t2, $t3, $t4, $t5, $t6, $t7, $t8, $t9, $t10, $t11, n } = $f);
   const $d = $stack.room - 21;
   for (;;) switch ($pc) {
-      /* … case 0: the test (< n 2), going to case 1 (return n) or case 2 … */
-      case 2:
-        /* … the first call, as in the fast form … */
-        if ($t5 === $UNWIND) { R.reify($proc$r, 3, new $S0(n)); return $UNWIND; }
-        $r = $t5;
-        $pc = 3; continue;
-      case 3:
+      case 0:
+        $t0 = ((typeof n === 'number' && "number" === 'number') ? n < 2 : $lt(n, 2));
+        if ($t0 !== false) { $pc = 3; continue; } $pc = 4; continue;
+      case 1:
         $t5 = $r;
-        /* … the second call … */
+        /* … the second call, as in the fast form, saving new $S1($t5) at site 2 … */
         $r = $t10;
-        $pc = 4; continue;
-      case 4:
+        $pc = 2; continue;
+      case 2:
         $t10 = $r;
-        /* … $t11 = (+ $t5 $t10) … */
+        $t11 = /* … inline (+ $t5 $t10) … */;
         return $t11;
+      case 3:
+        return n;
+      case 4:
+        /* … the first call, as in the fast form, saving new $S0(n) at site 1 … */
+        $r = $t5;
+        $pc = 1; continue;
       default: throw new Error('$proc$r: bad resume point ' + $pc);
   }
 } }["fib"];
@@ -252,9 +274,10 @@ const $proc$r = { "fib": function ($pc, $f, $r) {
 
 It takes three arguments: `$pc` is the block to resume at, `$f` the saved frame, and `$r` the value
 the suspended call finally returned. It unpacks the frame into its locals and jumps into the `switch`.
-Resuming at 3 means "the first recursive call just returned `$r`", so case 3 stores that in `$t5` and
-carries on to the second call. A local the frame didn't save comes out `undefined`, which is safe
-because it's dead at that point. <!-- design.md §5 -->
+The resume points come first, numbered as the fast form numbered its call sites. Resuming at 1 means
+"the first recursive call just returned `$r`", so case 1 stores that in `$t5` and carries on to the
+second call. A local the frame didn't save comes out `undefined`, which is safe because it's dead at
+that point. <!-- design.md §5 -->
 
 This is the two-version scheme Loitsch proposed in 2007. Keeping the restore logic out of the fast form
 means the code that runs almost all the time is plain JavaScript, with nothing in it about resuming.
@@ -275,19 +298,22 @@ means the code that runs almost all the time is plain JavaScript, with nothing i
 The compiler's output for `inner`:
 
 ```javascript
+/* … the cell and assigner of the global k … */
 function $S0(x) { this.x = x; }
+const $fn0$i = R.compiledLambda("anonymous", E);
 function $mk$fn0() {
   const $fn0 = { "anonymous": function (c) {
     if (arguments.length !== 1) R.wrongArity("anonymous", 1, false, arguments.length);
-    E.set("k", c);
+    (S1 ?? A1())(c);
     return 1;
   } }["anonymous"];
-  /* … $fn0$js = R.markProcedure($fn0, …), its twin, $fn0$js.$resume = $fn0$r; return $fn0$js; … */
+  $fn0[$RAW] = $fn0; $fn0[$PRIM] = $fn0$i;
+  return $fn0;
 }
 const $proc = { "inner": function (x) {
   let $t1;
   if (arguments.length !== 1) R.wrongArity("inner", 1, false, arguments.length);
-  $t1 = $mk$fn0();
+  $t1 = ($mk$fn0.$one ??= $mk$fn0());
   R.capture($t1);
   R.reify($proc$r, 1, new $S0(x)); return $UNWIND;
 } }["inner"];
@@ -299,25 +325,38 @@ const $proc$r = { "inner": function ($pc, $f, $r) {
         return $t3;
 ```
 
-<!-- design.md §6, node repl.js --build callcc.scm -o callcc.mjs -->
+<!-- design.md §6, node repl.js --build callcc.scm -o callcc.mjs at 224bf8b -->
 
-When `(outer 5)` runs, the JavaScript stack holds `outer`, `middle` and `inner`, three real frames.
-Then:
+The receiver has no free variables, so it's made once and kept (`$mk$fn0.$one`). `middle` and `outer`
+don't appear: they're small enough that the compiler copied them into the top-level form that calls
+them, which calls `inner(5)` itself and does the doubling and the adding inline:
+
+```javascript
+$t3 = $t2 === undefined ? ($t1[$PRIM] ? $t1(5) : $foreign($t1, [5])) : $t2(5);
+if ($stack.unsettled) { $t3 = $settle($t3, $d); if ($t3 === $UNWIND) { R.reify($proc$r, 1, new $S0($t0)); return $UNWIND; } }
+$t4 = /* … inline (* 2 $t3) … */;
+$t5 = /* … inline (+ 100 $t4) … */;
+```
+
+<!-- design.md §6, the same build -->
+
+When the top-level form runs, the JavaScript stack holds it and `inner`, two real frames. Then:
 
 1. `R.capture` records the receiver, the `lambda` that will be handed the continuation.
-2. `inner` saves `{x}` and its resume point, 1, and returns `$UNWIND`.
-3. `middle` sees `$UNWIND` after its call to `inner`, saves itself, and returns `$UNWIND`. `outer` does
-   the same.
-4. The runtime now holds the three saved frames, innermost first. They are the continuation. It calls
-   the receiver with it, which stores it in `k` and returns 1.
+2. `inner` saves `{x}` and its resume point, 1, and returns `$UNWIND`, setting the boolean as it goes.
+3. The top-level form sees the boolean after its call to `inner`, finds `$UNWIND`, saves itself, and
+   returns `$UNWIND`. Had `middle` and `outer` stayed procedures, each would have done the same in
+   turn.
+4. The runtime now holds the saved frames, innermost first. They are the continuation. It calls the
+   receiver with it, which stores it in `k` and returns 1.
 5. To deliver that 1, or any later value passed to `k`, the runtime calls each saved frame's twin at
-   its resume point, innermost first. `inner`'s twin adds `x`, `middle`'s doubles the result, and
-   `outer`'s adds 100.
+   its resume point, innermost first. `inner`'s twin adds `x`, and the top-level form's twin doubles
+   the result and adds 100.
 
 <!-- design.md §6 -->
 
-[TODO: diagram. The three frames saving themselves as `$UNWIND` passes up the stack, then being
-re-entered through their twins from the saved list.]
+[TODO: diagram. The frames saving themselves as `$UNWIND` passes up the stack, then being re-entered
+through their twins from the saved list.]
 
 A capture made by compiled code throws nothing. The unwind is all returns. Everything after the
 capture in `inner` is emitted once, in the twin, and serves every invocation of `k`.
@@ -330,8 +369,8 @@ Two copies of every procedure sounds like a maintenance problem. If the fast for
 forms come from one emitter with a mode, and only control flow differs between them: `if`, calls,
 captures and loop heads. Every expression goes through the same code. Each form counts its temporaries
 from zero and both walk the same IR in the same order, and after emitting, a check
-(`check-temporaries!`) confirms they agree. The twin is generated first, because it decides where each
-call site resumes and what a frame saves there, which the fast form then has to save.
+(`check-temporaries!`) confirms they agree. The fast form is generated first: it numbers its call
+sites and works out what a frame has to save at each, and the twin resumes at exactly those points.
 <!-- design.md §5 -->
 
 ## Getting multi-shot right
@@ -357,10 +396,107 @@ first step of Marshall's 2009 transformation; Pettyjohn et al.'s paper doesn't i
 **Liveness decides what a frame saves.** Saving every local at every call site is quadratic in the size
 of a procedure: before liveness analysis, frame literals were 57% of all the generated code for the
 corpus of other people's Scheme I test against. <!-- design.md §6 --> The analysis is ordinary backward
-dataflow, with one twist. It runs over the twin's own statements, not the compiler's IR, because what
-must survive a capture includes temporaries the IR never names. In `(list (one) (capturer))`, the
-result of `(one)` has to be saved when `(capturer)` captures, and the IR has no variable for it.
-<!-- design.md §6 -->
+dataflow, with one twist. It runs over the statements the emitter produces, not the compiler's IR,
+because what must survive a capture includes temporaries the IR never names. In
+`(list (one) (capturer))`, the result of `(one)` has to be saved when `(capturer)` captures, and the IR
+has no variable for it. <!-- design.md §5, §6 -->
+
+## Most continuations only escape
+
+Everything so far is the general case: a continuation that might be called after its `call/cc` has
+returned, possibly many times. Most real continuations aren't like that. They're called once, if at
+all, to jump out of something. In the corpus of other people's code, 98% of the procedures the
+compiler once declined for a control form were declined at `call/cc`, and nearly all of those were
+escapes. <!-- design.md §6 --> And every R7RS `guard` is one, because `guard` is `call/cc` wrapped
+around `with-exception-handler`. So every `guard` in compiled code, whether anything was raised or
+not, saved every frame beneath it and resumed each one afterwards. <!-- design.md §31 -->
+
+The textbook fix on JavaScript is to compile such a `call/cc` as a `try` and the escape `(k v)` as a
+`throw`. The plan I was following proposed exactly that, so before building it I measured it, by
+editing the generated JavaScript for `fibc` by hand. It was 8 times *slower*: 3.76 s against 0.47 s.
+On V8 a throw caught one frame up, in compiled Scheme, cost 840 ns for the first 200,000 throws and
+4,280 ns from then on, at every tier of the engine, where the full capture it replaced cost about
+460 ns. The same program written in plain JavaScript showed the same step, from 325 ns to 790. I never
+found out why. <!-- R217 --> Doing the escape by *return* instead, also by hand, made `fibc` 14 times
+faster and `ctak` 18 times.
+
+So that's what got built. The compiler finds a `(call/cc (lambda (k) body))` where `k` is only ever
+called, or passed to the program's own procedures that only call it, and where every lambda that can
+see `k` runs before the `call/cc` returns: a nested `call/cc`'s receiver, a handler or thunk given to
+`with-exception-handler`, a thunk given to `dynamic-wind`, a local procedure that's only called. Such
+a site becomes a *region*. <!-- design.md §31 --> Here's one:
+
+```scheme
+(define (first-negative xs)
+  (call/cc (lambda (return)
+             (for-each (lambda (x) (if (< x 0) (return x))) xs)
+             #f)))
+```
+
+`first-negative`'s fast form calls the runtime's `callWithEscape` instead of capturing:
+
+```javascript
+const $d = $stack.room - 11;
+if ($d < 0 && $stack.flushable && $stack.room < $stack.limit) return $flush($proc$js, [xs]);
+$t1 = $mk$fn0(xs);
+$stack.room = $d;
+$t2 = R.callWithEscape($t1);
+if ($stack.unsettled) { $t2 = $settle($t2, $d); if ($t2 === $UNWIND) { R.reify($proc$r, 1, new $S1()); return $UNWIND; } }
+return $t2;
+```
+
+and inside the receiver, in the loop the compiler wrote for `for-each`, `return` (spelled `return_`,
+since `return` is taken in JavaScript) is called like any other procedure:
+
+```javascript
+x = $t4;
+$t5 = ((typeof x === 'number' && "number" === 'number') ? x < 0 : $lt(x, 0));
+if ($t5 !== false) {
+  $t7 = return_;
+  if (typeof $t7 !== 'function') $notProc($t7);
+  $t8 = $t7[$RAW];
+  $stack.room = $d;
+  $t9 = $t8 === undefined ? ($t7[$PRIM] ? $t7(x) : $foreign($t7, [x])) : $t8(x);
+  if ($stack.unsettled) { $t9 = $settle($t9, $d); if ($t9 === $UNWIND) { R.reify($fn0$r, 1, new $S0(l, return_)); return $UNWIND; } }
+}
+```
+
+<!-- design.md §31, node repl.js --build esc.scm -o esc.mjs at 224bf8b -->
+
+`callWithEscape` makes a token for the region, recording which `dynamic-wind`s and handlers are in
+force, and calls the receiver with an escape procedure. Calling `return_` leaves any `dynamic-wind`
+entered since, puts the region's handlers back, records the token and the value, sets the boolean and
+returns `$UNWIND`. From there it's the ordinary line after every call. Each compiled frame in between
+sees `$UNWIND` and returns it, and its `R.reify` does nothing, because the runtime knows an escape is
+in flight. When it reaches `callWithEscape`, the token matches and the value is the region's answer.
+No frame was saved and none is resumed, and the call sites paid for no test they weren't already
+making. <!-- design.md §31 -->
+
+Two awkward cases. A region may not be on the stack any more when its escape is called, because
+something inside it captured a full continuation or the stack got deep enough to move to the heap.
+Then the region is saved as a frame of its own, between its body's frames and its caller's, and the
+escape finds it there by its token. And if ordinary JavaScript, which can't pass `$UNWIND` on, sits
+between the escape and the region (say, a callback from a JavaScript library), the escape is thrown
+past it. <!-- design.md §31 -->
+
+Built ahead of time, `fibc` ran 9.84 times faster and `ctak` 2.44 times. A `guard` whose body returns
+normally got 1.72 times faster, one that raises 8.41 times, and an `async-lambda` call that doesn't
+wait 4.99 times, since it uses a `guard` inside. <!-- results.md §3.3, P6.2; novelty.md §11 -->
+`ctak` didn't get the 18 times of my hand-built version, and the reason was the hand-built version's
+fault. R7RS says `call/cc` calls its receiver in tail position. One of `ctak`'s four `call/cc`s is
+itself in tail position, and its receiver ends by calling back round to it. A region keeps a frame of
+its own, so a loop through that site would grow the stack without limit. The hand version ignored
+that. The compiler keeps that one site a capture, and the other three are regions.
+<!-- R219 -->
+
+The idea isn't new. Dimitrios Vardoulakis and Olin Shivers list it in 2011, among the uses of their
+analysis of first-class control: a continuation that doesn't escape upward needn't have its stack
+copied. Racket and Guile have `call/ec`, which lets the programmer ask for an escape-only continuation
+directly. Chez Scheme's optimizer drops a `call/cc` whose receiver never uses its continuation, and in
+Chez a capture is cheap anyway, because its stack is segmented. <!-- novelty.md §11;
+related_work.md §4 --> What's particular here is doing it on JavaScript by reusing the return-based
+unwind the compiler already had, after measuring that the throw everyone reaches for first is the
+slow part.
 
 ## Tail calls and deep stacks
 
@@ -377,10 +513,10 @@ its frame's size on entry (that's the `const $d = $stack.room - 21;` in `fib`) a
 before each call. A tail call then looks like this:
 
 ```javascript
-if ($d > 0 && ($t3 = $t2?.[$RAW] ?? $t2)?.[$PRIM] === true) { $stack.room = $d; return $t3($t1, xs); } return $tailCall($t2, [$t1, xs]);
+if ($d > 0 && ($t3 = $t2?.[$RAW] ?? $t2)?.[$PRIM] !== undefined) { $stack.room = $d; return $t3($t1, v); } return $tailCall($t2, [$t1, v]);
 ```
 
-<!-- design.md §8 -->
+<!-- design.md §8, regenerated at 224bf8b -->
 
 My first version counted depth instead, adding one before each call and subtracting one after. That
 cost 5 to 12% on call-heavy programs. Storing the room left and comparing with zero costs 1 to 4%.
@@ -399,6 +535,11 @@ itself and its arguments as a pending call and returns `$UNWIND` (the `$flush` l
 onto the interpreter's heap-allocated frame stack. The pending call then runs on an empty JavaScript
 stack, and each moved frame finishes later in its twin. Now compiled `map` handles a million elements
 in 0.8 s. <!-- design.md §7 -->
+
+How big the budget should be turned out to be another wrong guess. I'd fixed it at half of V8's
+default stack. Then the benchmarks ran in Firefox's engine and in a Chrome Worker, whose stacks are
+much smaller, and `cpstak` ran out. Now the runtime measures the stack as it loads, which takes about
+a millisecond, and gives compiled code three quarters of it. <!-- design.md §7; R190; task 170 -->
 
 Pyret and Stopify move frames off the JavaScript stack in a similar way. The difference here is where
 they go: into the frame stack of the interpreter that Scheme-JS keeps beneath its compiler. That's what
@@ -439,22 +580,27 @@ switching the whole program took 1.6 s. <!-- design.md §19 -->
 ## The bill
 
 **Code size.** Twins are about half the generated code: 47% of the shipped libraries' and 49% of the
-compiler's. <!-- R132 -->
+compiler's, when I last measured it in October. <!-- R132 -->
 
-**Compile time.** When the compiler runs as a tier while the program runs, generating twins is about
-half of compiling, and compiling is most of a short program's first run. <!-- R167 --> The fix I plan
-is to generate a twin only when one of its frames is first saved.
+**Compile time.** When the compiler runs as a tier while the program runs, generating twins was about
+half of compiling, and compiling is most of a short program's first run. <!-- R167 --> So under the
+tier a twin is now made only when one of its frames is first resumed, which for most procedures is
+never. Programs run once, as a page runs them, got 1.06 to 1.18 times faster. Libraries shipped
+precompiled and programs built ahead of time still carry every twin. <!-- design.md §5; task 143 -->
 
-**Continuations.** A capture makes every compiled frame beneath it save itself as an object, where a
-native Scheme keeps its frames in place. On the R7RS benchmark suite's continuation programs, Scheme-JS
-built ahead of time takes 31.7 times Chez Scheme's time. Gambit's JavaScript backend, which is
-convention A on the same engine, is a little slower: Scheme-JS takes 0.78 of its time.
-<!-- results.md §4.1, §4.6; stocktake of 2026-11-07 -->
+**Continuations.** A capture still makes every compiled frame beneath it save itself as an object,
+where a native Scheme keeps its frames in place. On the R7RS benchmark suite's continuation programs,
+Scheme-JS built ahead of time takes 7.32 times Chez Scheme's time, down from 31.7 a month earlier, most
+of the latest drop from the regions above. Gambit's JavaScript backend, which is convention A on the
+same engine, is slower: Scheme-JS takes 0.18 of its time, and 0.044 of Hoot's.
+<!-- results.md §4.1, §4.4, §4.7; stocktake of 2026-12-07; the fourth stocktake's 31.7 is results.md §3.4.1 -->
+What's left is mostly `ctak`, at 14.3 times Chez's time, for the reason above. <!-- results.md §4.7 -->
 
-**Everything else.** On the other classes the same build takes 2.05 to 6.04 times Chez's time, less
-than Chez on bignums, and less than Gambit's JavaScript backend in every class. <!-- results.md §4.1 -->
-The full report is [stock-2026-11-07.md](https://github.com/mark-friedman/scheme-js-4/blob/main/benchmarks/results/stock-2026-11-07.md), with charts in
-[stock-2026-11-07.html](https://github.com/mark-friedman/scheme-js-4/blob/main/benchmarks/results/stock-2026-11-07.html).
+**Everything else.** On five of the other classes the same build takes 1.53 to 3.59 times Chez's
+time. It takes less than Chez on floating point (0.59) and bignums (0.86), and less than Gambit's
+JavaScript backend in every class. <!-- results.md §4.1 -->
+The full report is [stock-2026-12-07.md](https://github.com/mark-friedman/scheme-js-4/blob/main/benchmarks/results/stock-2026-12-07.md), with charts in
+[stock-2026-12-07.html](https://github.com/mark-friedman/scheme-js-4/blob/main/benchmarks/results/stock-2026-12-07.html).
 
 ## Was it worth it?
 
@@ -468,10 +614,15 @@ native continuations, at the price of a boundary on every call into JavaScript a
 WebAssembly frames instead of Scheme. <!-- considered_and_rejected.md §1.2 --> If it ships, I'll try
 a few kernels and a page's interop before deciding anything.
 
-Three problems are open. Twins should be generated lazily. A nested closure could be one function
-instead of two plus its twin, whose ceiling measured 1.08 times on list programs.
-<!-- results.md §6, task 139 --> And I haven't run any of this on SpiderMonkey or JavaScriptCore.
+Some problems are open. A `call/cc` in tail position whose receiver ends in a call that can't lead
+back to it could be a region too, and isn't yet; I don't know how often that shape turns up outside
+benchmarks, and it wouldn't help `ctak`. <!-- compiler_plan.md, task 184 --> The libraries' twins
+could stay out of a page's bundle until needed, which would take it from 7,854 KB to 5,117.
+<!-- results.md §5.3 --> And everything since November has been measured on V8 only: I ran the
+benchmarks on SpiderMonkey and JavaScriptCore and in Firefox and Safari in late November, before
+regions existed, and need to again. <!-- results.md §5.5 -->
 
-If you want to read the code, the emitter is `src/compiler/emit.scm` and the capture protocol is
-`src/core/interpreter/unwind.js`. [TODO: repository URL.] [TODO: link to the announcement post.]
-[TODO: link to the paper, when it exists.]
+If you want to read the code, the emitter is `src/compiler/emit.scm`, the escape analysis is
+`src/compiler/escape.scm`, and the capture protocol is `src/core/interpreter/unwind.js`.
+[TODO: repository URL.] [TODO: link to the announcement post.] [TODO: link to the paper, when it
+exists.]

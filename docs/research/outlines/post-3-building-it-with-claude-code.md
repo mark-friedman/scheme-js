@@ -1,13 +1,13 @@
-# Post 3 — Building a compiler with Claude Code
+# Post 3: building a compiler with Claude Code
 
 **Type.** A first-person account of building hard software with an AI coding assistant. Written by
 Mark, in his own voice.
 
-**Length.** 2,000–3,500 words. One table of numbers, three to five short excerpts from the project's
+**Length.** 2,000 to 3,500 words. One table of numbers, three to five short excerpts from the project's
 records (findings entries, a plan row), links to the logs, perhaps one chart of activity by week.
 
 **Working titles.**
-- *31 days, 271 commits, 168 things we got wrong: building a Scheme compiler with Claude Code*
+- *433 commits and 223 things we got wrong: building a Scheme compiler with Claude Code*
 - *The most useful document was the list of what turned out false*
 - *What it took to trust a compiler an AI helped me write*
 
@@ -36,18 +36,19 @@ post's distinctive material.
 
 **Points to make:**
 - **The scale:**
-  - 31 days (2026-09-18 to 10-18);
-  - 271 commits;
-  - a self-hosted compiler of about 11.5k lines, in Scheme;
-  - tests from 2,021 to about 10,000;
-  - within 2.05–6.04 times Chez's time on most classes.
-- **The lesson, stated at once:** the most valuable file was an append-only list of 168 things we
-  believed that turned out to be false.
+  - 31 days (2026-09-18 to 10-18), 271 commits, tests from 2,021 to about 10,000;
+  - then two more weeks (2026-11-24 to 12-08): 433 commits and 12,779 tests by the end;
+  - a self-hosted compiler of 16,851 lines of Scheme and 3,749 of JavaScript;
+  - built ahead of time, 1.53 to 3.59 times Chez's time on five classes, faster than Chez on floats
+    and bignums, 7.32 times on continuations (ninth stocktake, 2026-12-07).
+- **The lesson, stated at once:** the most valuable file was an append-only list of things we
+  believed that turned out to be false: 167 after the first month, 223 now.
 
-**Evidence:** [../ai_assisted_process.md](../ai_assisted_process.md) §1; [../results.md](../results.md) §4.1.
+**Evidence:** [../ai_assisted_process.md](../ai_assisted_process.md) §1; [../method.md](../method.md) §6,
+§11; [../results.md](../results.md) §4.1.
 
 **State numbers exactly and consistently** (Hashimoto's count mismatch is the cautionary tale): sessions,
-tool calls, compactions, commits.
+tool calls, compactions, commits. The transcript counts are the first month's only; say so.
 
 ### 2. The question I asked (a short quote and a paraphrase)
 
@@ -72,13 +73,14 @@ tool calls, compactions, commits.
   - set the constraints;
   - asked "how do we know these are the right benchmarks?", which led to R20;
   - asked why the compiler was in JavaScript, which led to the move to Scheme;
-  - chose among options: 64 structured questions;
+  - chose among options: 64 structured questions in the first month;
   - stopped the evaluator port;
+  - in December, kept the old `map` (185) and asked for a faster interpreter (P7.2);
   - asked for the log, the plan and its bounded "completed" list;
   - read commits;
   - approved downloads.
 - **What the assistant did:**
-  - the literature search, every measurement and harness;
+  - the literature search, every measurement and benchmark runner;
   - the implementation and its tests;
   - the documents;
   - proposals with a recommended option;
@@ -104,11 +106,12 @@ interesting than either answer.
 2. **One plan, ranked only by evidence.**
    - **Why it exists.** It was born after a context compaction made the assistant change course.
    - **How it works.** Every row cites the finding that puts it there, and it is read at every task.
-   - **What it cost.** It grew sixfold.
+   - **What it cost.** It grew sixfold in the first month, to 1,130 lines by December, and since
+     2026-12-03 it has not been the only ranking.
    - **Evidence:** [../method.md](../method.md) §7.
 3. **Measure the ceiling before building.**
    - **How.** Emit the code without the thing you want to remove, unsoundly, and see what it would buy.
-   - **What it showed.** Most ideas measured 1.0–1.1 times and were not built. Example: direct calls to
+   - **What it showed.** Most ideas measured 1.0 to 1.1 times and were not built. Example: direct calls to
      known procedures, 1.03 times.
    - **Evidence:** [../results.md](../results.md) §6.
 4. **Documents with lifetimes,** so context survives compaction: living, append-only, rewritable;
@@ -119,12 +122,13 @@ interesting than either answer.
    - "Write new code in Scheme" was broken while written down.
    - A hook that shows the rule as the edit happens, plus an audit that counts each language's lines,
      fixed it.
-   - The hook fired 42 times.
+   - The hook fired 42 times in the first month's transcripts.
    - **Evidence:** [../method.md](../method.md) §11.
 
 ### 5. What went wrong (a table, then two stories)
 
-**The table:** [../ai_assisted_process.md](../ai_assisted_process.md) §6, cut to six rows.
+**The table:** [../ai_assisted_process.md](../ai_assisted_process.md) §6, cut to seven rows, the
+seventh a benchmark of the optimizer arc's own that measured its error path (R208).
 
 **Story 1, measurement:**
 - every early speedup was measured in an unsound configuration (R28);
@@ -155,19 +159,43 @@ interesting than either answer.
 - **The evaluator port** (task 68), built and stopped: 1.23 times slower, 0.7 MB more, "not a big gain".
 - **The first benchmarks** being the wrong ones.
 
-**Which to use:** whichever Mark remembers as the moment he doubted the approach.
+**Which to use:** whichever Mark remembers as the moment he doubted the approach. If it is the
+evaluator port, end it with P7.2: in December the JavaScript evaluator was made faster instead, ten
+programs interpreted 1.41 to 3.08 times faster.
+
+### 7b. Taking a plan from outside
+
+**Points to make, in Mark's voice:**
+- **Where it came from:** `[TODO: Mark: ...]`. Only he can say who wrote the optimizer plan, with what
+  and why, and what he thought reading it ([../notes_for_writing.md](../notes_for_writing.md),
+  questions 10 to 12). Don't guess.
+- **What arrived** on 2026-12-03 in one commit: 431 lines, eight phases of milestones with estimated
+  gains and gates, a thesis about whole-unit simplification; nothing measured.
+- **Its first rule mattered most:** "Estimated speedups are hypotheses, not pre-measured ceilings",
+  with a ceiling or prototype before each big step and a keep bar. The project's method, restated.
+- **What happened:** 28 beliefs contradicted, 15 held, 6 partly or untested; two milestones closed at
+  their gates; the `call/cc` escape by `throw` 8x slower, the one built 9.84x faster on `fibc`; the
+  thesis measured as not the lever; floats faster than Chez anyway.
+- **Its own mistakes:** six; tell two (R208's benchmark measuring its error path, R212's baseline).
+- **Decisions that stayed mine:** the old `map` kept; P7.1 set aside, P7.2 asked for. `[TODO: Mark:
+  why.]`
+- **The commit record:** the first fifteen commits of the run carry no `Co-Authored-By` line, the
+  next 42 do. `[TODO: Mark: how the fifteen were made.]`
+
+**Evidence:** [../method.md](../method.md) §14; [../ai_assisted_process.md](../ai_assisted_process.md)
+§9; [../results.md](../results.md) §3.3.
 
 ### 8. What I'd tell someone starting
 
-The eight lessons of [../ai_assisted_process.md](../ai_assisted_process.md) §7, cut to five, each in
-one sentence.
+The nine lessons of [../ai_assisted_process.md](../ai_assisted_process.md) §7, cut to six, each in
+one sentence; the sixth is lesson 8, a plan from outside as hypotheses.
 
 ### 9. Limits, and some unease (Carlini's ending)
 
 **Limits:**
 - one project, one person;
 - no baseline for "how long without the assistant";
-- the models change monthly;
+- the models change monthly (Claude Opus 5 and 5.5, September to December 2026);
 - no outside users yet.
 
 **The unease.** I read much of the code but not all of it. What I trust is the record of
@@ -177,6 +205,7 @@ measurements, not the code itself. Say this honestly if it is true.
 - the findings log;
 - the plan;
 - the dossier;
+- the optimizer plan, if Mark decides it may be published;
 - the transcripts, or excerpts of them, if you decide to publish them.
 
 ---
@@ -188,8 +217,11 @@ measurements, not the code itself. Say this honestly if it is true.
 - Give the cost, if known. Carlini gave dollars, and readers will ask.
 - Check every count against [../ai_assisted_process.md](../ai_assisted_process.md) §1 so the post is
   internally consistent.
+- Answer [../notes_for_writing.md](../notes_for_writing.md) questions 10 to 12 before publishing
+  beat 7b.
 
 ## Claims to avoid
 
 - A productivity multiplier. There is no baseline.
 - General claims about AI coding. Keep it to what this record shows.
+- Who wrote the optimizer plan, or made the fifteen unattributed commits, until Mark says.

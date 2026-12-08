@@ -2230,7 +2230,11 @@
 ;; called through the box, where the same loop written as a named `let` is
 ;; placed inline in its procedure (`inline-loop?`).
 ;;
-;; Waddell, Sarkar and Dybvig's "Fixing Letrec" (JFP 15(4), 2005) is the cure.
+;; "Fixing Letrec" is the cure. Waddell, Sarkar and Dybvig's (Higher-Order and
+;; Symbolic Computation 18(3-4), 2005) binds a `letrec`'s lambdas together;
+;; Ghuloum and Dybvig's "Fixing Letrec (reloaded)" (Scheme Workshop 2009)
+;; partitions the bindings into strongly connected components, which is what is
+;; done here, for lambdas only.
 ;; A definition whose value is a lambda and whose name is never assigned can be
 ;; bound before it is reached, since making a closure has no effect anything
 ;; could observe. Such definitions are bound as `letrec` groups, one for each

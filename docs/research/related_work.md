@@ -11,19 +11,30 @@ Scheme-JS are from its code ([design.md](design.md)) and its measurements ([resu
 
 Where a system's behaviour could not be confirmed from its sources, this file says "unconfirmed".
 
+**Snapshot.** Brought to HEAD `224bf8b`, 2026-12-08. §1–§5 were written from the reading of
+2026-11-06, and the measurements in them are from the fourth stocktake (2026-11-07). The updates of
+2026-12-08, each marked where it is made, bring in:
+
+- the fifth to ninth stocktakes (2026-11-24 to 2026-12-07; the ninth at `d2f8d86`), which added Hoot,
+  the faithful plain-JavaScript translations, and the SpiderMonkey and JavaScriptCore engines;
+- the prior work for the techniques of the optimizer arc of 2026-12-03 to 2026-12-07 (§4, *The
+  optimizer arc's techniques*).
+
+Figures from different stocktakes are not comparable unless the text says so.
+
 ---
 
 ## 1. The comparison at a glance
 
 | system | continuations | multi-shot | tail calls | JS stack shows the source's frames | a source procedure is a plain JS function | compiler self-hosted | interpreter beneath | numeric tower |
 |---|---|---|---|---|---|---|---|---|
-| **Scheme-JS** (2026) | native stack; lazy capture by a **returned sentinel** through every compiled frame; re-entry through a **separate resumable state machine** per procedure; continuation shared with the interpreter's frames | yes | trampoline, made **directly while there is stack room** | **yes**, one live Scheme frame per JS frame; source maps with scopes | yes | yes (Scheme, compiled by itself) | **yes, permanent**; the compiler is a tier; deep frames **move to the interpreter's heap stack** | full R7RS |
+| **Scheme-JS** (2026) | native stack; lazy capture by a **returned sentinel** through every compiled frame, which a call site detects by testing **one boolean** (since 2026-12-06); re-entry through a **separate resumable state machine** per procedure; continuation shared with the interpreter's frames; a `call/cc` used only to escape is compiled as a **region**, with no capture (since 2026-12-06) | yes | trampoline, made **directly while there is stack room** | **yes**, one live Scheme frame per JS frame; source maps with scopes | yes | yes (Scheme, compiled by itself) | **yes, permanent**; the compiler is a tier; deep frames **move to the interpreter's heap stack** | full R7RS |
 | Gambit-JS (Thivierge and Feeley 2012) `thivierge2012efficient` | explicit stack in a JS array; heapify on capture, underflow on return | yes | trampoline over one function per basic block; branch-destination calls bounded by polling | no | no (parameterless, through GVM registers) | yes | Gambit's interpreter shares the GVM representation (for JS, unconfirmed) | full |
 | Scheme2Js (Loitsch 2007) `loitsch2007exceptional` | native stack; lazy capture by **exceptions**; restore by a global flag and switch-based jumps inside **one instrumented body** | yes (`call/cc`) | trampolines (proper tail calls per Loitsch and Serrano) | yes | yes (no arity checks) | yes (in Bigloo, on the server) | no | JS numbers only |
 | Spock (Winkelmann) `winkelmann_spock` | CPS + Cheney on the M.T.A. | yes, except captures over the top level | all calls are tail calls after CPS | no | no (a continuation argument first) | runs inside CHICKEN | no | JS floats |
 | Whalesong (Yoo and Krishnamurthi 2013) `yoo2013whalesong` | explicit VM control stack; delimited continuations by slicing it | yes | trampoline; a counter throws back to it | no (Racket-level traces from continuation marks) | no (explicit coercion) | no (Racket's compiler on a server) | no | full |
 | Stopify (Baxter et al. 2018) `baxter2018stopify` | native stack; lazy **checked-return** capture (a global mode flag tested after each call), or exceptions, or an eager shadow stack; restore branches inside **one body** | unstated | preserved (not instrumented); trampolines where needed | yes, with source maps; breakpoints and stepping | yes (signatures unchanged) | n/a (instruments other compilers' JS) | no | n/a |
-| Guile Hoot (Spritely) `hoot` | WebAssembly; the **tailify** pass and an explicit stack until stack switching ships | Guile's delimited continuations (Hoot's: unconfirmed) | Wasm `return_call` | no (Wasm frames) | no (`procedure->external` wraps) | yes (Guile) | an interpreter in the runtime | unconfirmed |
+| Guile Hoot (Spritely) `hoot` | WebAssembly; the **tailify** pass and an explicit stack until stack switching ships | Guile's delimited continuations (Hoot's: unconfirmed) | Wasm `return_call` | no (Wasm frames) | no (`procedure->external` wraps) | yes (Guile) | an interpreter in the runtime | runs all 52 canonical programs; bignums are JavaScript `BigInt`s, reached by a call out of WebAssembly for each operation ([../r7rs_benchmark_results.md](../r7rs_benchmark_results.md), 2026-11-25) |
 | BiwaScheme `biwascheme` | VM after Dybvig's stack-based model; `call/cc` copies the stack | yes | VM stack shifting | no | no | no (written in JS) | it is an interpreter | no bignums; partial rationals |
 | LIPS `lips` | an interpreter; re-entrant `call/cc` since 1.0.0-beta.22 | yes, per its docs | TCO since 1.0.0-beta.22 | no | interop-first | no | it is an interpreter | unconfirmed |
 | js_of_ocaml `vouillon2014jsoo` | direct style; OCaml 5 effects by selective CPS, or by **double translation** (a direct and a CPS version of each function) | one-shot (effects) | self tail calls as loops; direct mutual tail calls up to a depth of 50, then a trampoline | **yes**, with source maps | yes | yes (OCaml) | no | OCaml's |
@@ -36,14 +47,43 @@ Where a system's behaviour could not be confirmed from its sources, this file sa
 - **Stopify.** Its checked-return strategy measured CPS about 3 times and generators about 2 times
   slower than itself (§3). Median slowdowns on instrumented compilers' output ranged from 1.3 times
   (Octane) to 41 times (Kraken) (§6).
-- **Hoot.** No published benchmarks found.
-- **Scheme-JS** (stocktake of 2026-11-07, built ahead of time; [results.md](results.md) §4):
+- **Hoot.** No published benchmarks found. It has been a column of the stocktake since 2026-11-24.
+- **Scheme-JS** (stocktake of 2026-11-07, built ahead of time; [results.md](results.md) §3.4):
   - against Gambit's own JavaScript backend, 0.015–0.78 of its time in every class;
   - against Chez, 2.05–6.04 times its time on calls, small integers, floats, lists, vectors and strings;
   - 31.7 times Chez on continuations.
 
   These are different suites on different machines and years, so set them beside the published
   figures only with that caveat.
+- **Scheme-JS at the ninth stocktake** (2026-12-07, `d2f8d86`, built ahead, canonical programs, ours
+  over theirs by class; [../r7rs_benchmark_results.md](../r7rs_benchmark_results.md)). *Added
+  2026-12-08.*
+
+  | class | Gambit-JS | Hoot | plain JS | Chez | Racket CS | Gambit-C |
+  |---|---|---|---|---|---|---|
+  | call | 0.40 | 0.28 | 1.57 | 3.59 | 2.91 | 2.96 |
+  | fixnum | 0.14 | 0.23 | 1.63 | 1.56 | 1.38 | 1.56 |
+  | bignum | 0.014 | 0.0084 | 1.43 | 0.86 | 0.72 | 0.64 |
+  | flonum | 0.048 | 0.17 | 2.63 | 0.59 | 0.49 | 0.66 |
+  | list | 0.17 | 0.15 | 2.54 | 3.58 | 2.19 | 2.81 |
+  | vector | 0.12 | 0.17 | 1.88 | 2.55 | 1.54 | 1.11 |
+  | string | 0.066 | 0.013 | 2.70 | 1.53 | 0.59 | 1.64 |
+  | continuation | 0.18 | 0.044 | — | 7.32 | 1.72 | 2.40 |
+
+  - **Gambit-JS.** Between the fourth and fifth stocktakes it moved from 4.9.5 to 4.9.8, with its
+    SRFIs linked as Gambit builds them, so the ratios against it do not compare across that change.
+  - **Hoot.** It is faster on one program only, `cpstak`: 0.39 ms against our 1.24.
+  - **Plain JS.** This column is the faithful plain-JavaScript translations of 44 programs
+    (`benchmarks/r7rs/plain_js/README.md`), measured within the stocktake for the first time. It does
+    not compare with the fourth stocktake's seven hand-written kernels, which the translations
+    outrun by 1.30–1.74 times on the programs they share.
+- **Other engines** (2026-11-24 and 2026-11-29; [../r7rs_benchmark_results.md](../r7rs_benchmark_results.md),
+  *On three engines, 2026-11-24* and *2026-11-29*). *Added 2026-12-08.*
+  - **Gambit-JS.** Ours built ahead was faster than Gambit-JS in every class on V8, and in every class
+    but continuations on SpiderMonkey and JavaScriptCore.
+  - **Hoot.** Ours was faster in every class on all three engines.
+  - **Off V8.** Ours compiled loses more on SpiderMonkey than Gambit-JS does, so part of our speed
+    on V8 is V8's. Our interpreter runs about twice as fast on JavaScriptCore as on V8.
 
 ---
 
@@ -139,7 +179,9 @@ The project's PDF is a February 2009 preprint with the shorter title.
     not on every variable access and call;
   - its JavaScript stack shows Scheme frames;
   - its procedures are plain JavaScript functions.
-- **Gambit-JS today.** It is a column of the stocktake: Gambit 4.9.5's `gsc -target js`.
+- **Gambit-JS today.** It is a column of the stocktake: Gambit's `gsc -target js`, 4.9.5 to the
+  fourth stocktake and 4.9.8 from the fifth (2026-11-24), with its SRFIs linked as Gambit builds them.
+  At the ninth stocktake, ours built ahead takes 0.014–0.40 of its time by class (§1).
 
 ### Stopify (Baxter, Nigam, Politz, Krishnamurthi and Guha 2018) — `baxter2018stopify`
 
@@ -203,6 +245,23 @@ stack. Hoot's manual says this costs significant run time and space, and plans s
 it ships everywhere. This is the WebAssembly route [considered_and_rejected.md](considered_and_rejected.md)
 §1.2 records, with the condition for revisiting it.
 
+*Added 2026-12-08.* Hoot 0.10.0 has been a stocktake column since 2026-11-24, and it runs all 52
+canonical programs on V8, SpiderMonkey and JavaScriptCore.
+
+- **The fifth stocktake.** Ours built ahead was faster in every class, but Hoot was faster on four
+  programs: `cpstak`, `mbrotZ`, `fft` and `simplex`. The diagnosis of those four
+  (`benchmarks/results/hoot-wins-2026-11-25/`) led to tasks 142, 148, 149 and 88:
+  - WebAssembly's tail calls grow no stack;
+  - our closures were costly to make;
+  - complex arithmetic went through the tower's generic path;
+  - nested loops were made as closures on each outer turn;
+  - integral inexacts were boxed.
+- **The ninth stocktake.** Hoot is faster only on `cpstak`.
+- **On SpiderMonkey,** Hoot's continuations take 5.4 times their V8 time.
+
+Its bignums call out of WebAssembly to JavaScript's `BigInt` for each operation. On bignums, ours
+take 0.0084 of its time.
+
 ### BiwaScheme and LIPS — `biwascheme`, `lips`
 
 Interpreters written in JavaScript, and the stocktake's JavaScript-hosted columns.
@@ -211,7 +270,10 @@ Interpreters written in JavaScript, and the stocktake's JavaScript-hosted column
   ran 0.7.5; 0.8.3 is current.
 - **LIPS** gained continuations and tail calls with a new interpreter in 1.0.0-beta.22.
 - **Against Scheme-JS:** its interpreter alone takes 0.41–0.74 of BiwaScheme's time and 0.0013–0.098
-  of LIPS's (stocktake of 2026-11-07; [results.md](results.md) §4.3).
+  of LIPS's (stocktake of 2026-11-07; [results.md](results.md) §3.4.3).
+  - *Updated 2026-12-08.* At the ninth stocktake, after P7.2's faster interpreter, the program
+    interpreted (`sjs-interp`) takes 0.15–0.48 of BiwaScheme's time by class, and with nothing
+    compiled (`sjs-pure`) 0.17–0.60 ([../r7rs_benchmark_results.md](../r7rs_benchmark_results.md)).
 
 ### js_of_ocaml and wasm_of_ocaml — `vouillon2014jsoo`, `jsoo_effects`, `jsoo_tailcall`
 
@@ -302,6 +364,97 @@ The other parts of the design also have neighbours, which a paper's related work
   JavaScript numbers. That was measured against boxing every inexact and against keeping `BigInt`
   (task 43).
 
+### The optimizer arc's techniques
+
+*Added 2026-12-08.* The optimizer plan of 2026-12-03
+([../new_compiler_optimizer_plan.md](../new_compiler_optimizer_plan.md)) named most of these sources.
+Its milestones built some of the techniques and rejected others. "Cited in code" means a comment in
+`src/` names the source; the rest were found by this dossier
+([influences.md](influences.md) §3, §9).
+
+- **Library procedures written at the call site (P5.1, P5.2).**
+  - *Prior work.* Waddell and Dybvig 1997 (`waddell1997fast`), Chez Scheme's `cp0`, and the Chez
+    manual's account of it (`chez-csug-cp0`). At optimize level 3, `cp0.ss` rewrites `for-each`,
+    `fold-left`, `fold-right` and the vector and string iterators as loops.
+  - *Where Scheme-JS differs.* Its cp0.scm is named after Chez's pass (cited in code, for the name
+    only). It has no online scoring, no effort counters and no constant folding. It rewrites in safe
+    code, keeping the library's tests, order and errors, and it gives `map` a loop. It copies only
+    small bodies (8 forms, 3 deep), and falls back to interpreted closures when a later expansion
+    assigns the name ([novelty.md](novelty.md) §13).
+- **`letrec` (P4.1).**
+  - *Prior work.* Waddell, Sarkar and Dybvig 2005 (`waddell2005fixing`) classify bindings as simple,
+    lambda or complex. Ghuloum and Dybvig 2009 (`ghuloum2009fixing`) partition them into strongly
+    connected components with Tarjan's algorithm (`tarjan1972depth`).
+  - *Where Scheme-JS differs.* It binds a body's lambda definitions as one `letrec` group per strongly
+    connected component, which is the 2009 paper's partition. P4.1 arrived at it without having read
+    that paper. Until 2026-12-08 the comment in ir.scm cited only the 2005 paper, giving its venue wrongly
+    as JFP 15(4), and Tarjan for the components; on 2026-12-08 it was corrected to give the venue
+    and the 2009 paper (`src/compiler/ir.scm`, around line 1690).
+- **`call-with-values` without allocation (P4.2).**
+  - *Prior work.* Ashley and Dybvig 1994 (`ashley1994efficient`), §3.1, where a `call-with-values`
+    of two known lambdas is compiled in place.
+  - *Where Scheme-JS differs.* `lower-values-in-place` in ir.scm does the same; it does not cite
+    them. The plan's other half, registers for multiple values (`R.MV`), was not built
+    ([considered_and_rejected.md](considered_and_rejected.md) §11.3).
+- **`case` as a jump table (P2.4).**
+  - *Prior work.* Clinger 2006 (`clinger2006rapid`), a three-level dispatch: on the key's type, then
+    through a map for that type to a clause index, then on the index.
+  - *Where Scheme-JS differs.* It follows the same plan in JavaScript: a `switch` on a code point or
+    small integer, and, for 24 symbols or more, a `Map` from symbol to clause index followed by a
+    `switch` (`plan-case-dispatch`, `src/compiler/emit.scm`). Not cited in code.
+- **Pattern matching (P4.4).**
+  - *Prior work.* Maranget 2008 (`maranget2008compiling`), decision trees for matching.
+  - *Where Scheme-JS differs.* Proposed and not built. The cost was a closure made for each clause
+    tried, not tests repeated across clauses. The clauses are now a chain in which a failure is a jump
+    (R209; [considered_and_rejected.md](considered_and_rejected.md) §11.5).
+- **Tail modulo cons (P6.3, task 185).**
+  - *Prior work.* Bour, Clément and Scherer 2021 (`bour2021tmc`), its successor by Allain et al. 2025
+    (`allain2025tmc`), and Leijen and Lorenzen 2023 (`leijen2023trmc`): a call in tail position under
+    a constructor compiled as a loop that fills a hole.
+  - *Where Scheme-JS differs.* Not kept, for two reasons.
+    - A list filled in place and copied only at resume fails task 176's multi-shot test (R220).
+    - Built under R7RS's weaker guarantee, with a test at each element, the library's `map` gained
+      1.05–1.15x and `deriv` 1.04x, while `deriv` with nothing compiled ran 1.32x slower (R223).
+
+    See [considered_and_rejected.md](considered_and_rejected.md) §11.11.
+- **Contification (P6.1).**
+  - *Prior work.* Fluet and Weeks 2001 (`fluet2001contification`).
+  - *Where Scheme-JS differs.* Not built. Merging `parsing`'s 31 mutually tail-calling states into
+    one `switch` by hand ran level (R216; [considered_and_rejected.md](considered_and_rejected.md)
+    §11.9).
+- **Escape-only continuations (P6.2).**
+  - *Prior work.*
+    - Bruggeman, Waddell and Dybvig 1996 (`bruggeman1996oneshot`): one-shot continuations, which the
+      plan cited.
+    - Vardoulakis and Shivers 2011 (ICFP, doi:10.1145/2034773.2034785; not yet in
+      [references.bib](references.bib)). Among the applications of their analysis, they name that a
+      continuation which does not escape upward need not be copied to the heap.
+    - The escape forms a programmer chooses: `call/ec`, `bind-exit`, and `block` with `return-from`.
+  - *Where Scheme-JS differs.* The compiler finds the escape-only sites itself and compiles each as a
+    region. Its escape returns the sentinel rather than throwing ([novelty.md](novelty.md) §11).
+- **Promises (P1.3).**
+  - *Prior work.* SRFI 45 (`srfi45`).
+  - *Where Scheme-JS differs.* Its iterative `force` is SRFI 45's, and is cited in code
+    (`src/core/scheme/lazy.scm`).
+- **The interpreter (P7.2).**
+  - *Prior work.* Dybvig 1987 (`dybvig1987three`) §3.5 addresses variables by depth and slot. Feeley
+    and Lapalme 1987 (`feeley1987closures`) generate closures for an evaluator.
+  - *Where Scheme-JS differs.* P7.2 built variables in slots, primitives applied in place, and a `let`
+    that makes no procedure, and its code cites neither paper. The closure generation was proposed and
+    not built, because a profile of each step pointed elsewhere
+    ([considered_and_rejected.md](considered_and_rejected.md) §8.1).
+- **Unboxed floats (P6.4).**
+  - *Prior work.* Chez Scheme's local unboxing of floating-point operations (release notes 9.9.9,
+    §2.3; 10.0, §2.4, `chez-release-notes-v10`), and speculative number types in JIT compilers.
+  - *Where Scheme-JS differs.* Its entries on raw doubles are reached across procedures, its loop
+    copies hold complex numbers as their parts, and it moves vector reads above writes
+    ([novelty.md](novelty.md) §14).
+- **Whole-program flow analysis (rejected).**
+  - *Prior work.* Shivers 1991 (`shivers1991cfa`), Wright and Jagannathan 1998
+    (`wright1998polymorphic`), and Stalin (`siskind1999flow`).
+  - *Where Scheme-JS differs.* Argued against rather than measured: it would close separately loaded
+    libraries and the live tier ([considered_and_rejected.md](considered_and_rejected.md) §11.15).
+
 ---
 
 ## 5. Citation priority
@@ -345,7 +498,7 @@ Prior art for particular elements, and the systems compared against.
 | 15 | Guile Hoot, and the WebAssembly proposals | `hoot`, `wingo2021tailify`, `wasm_stackswitching`, `wasm_jspi`, `rossberg2025wasm3` | The WebAssembly route, and why it was not taken |
 | 16 | The implementations measured: Gambit, Chez, Racket CS, plus Chibi, Guile, Kawa, BiwaScheme, LIPS as software | `feeley2015multilanguage`, `gambit`, `dybvig2006development`, `flatt2019rebuilding`, `chibi`, `guile`, `bothner1998kawa`, `biwascheme`, `lips` | The evaluation's columns; Gambit, Racket and Chez also as the closed-unit precedent |
 | 17 | The benchmark suite and its lineage | `ecraven-r7rs-benchmarks`, `gabriel1985performance`, `larceny` | The evaluation's programs |
-| 18 | The techniques the system uses | `waddell2005fixing`, `adams2008efficient`, `flatt2016binding`, `dybvig1993syntactic`, `clinger1991hygienic` | Credit for what is implemented, with no claim |
+| 18 | The techniques the system uses | `waddell2005fixing`, `adams2008efficient`, `flatt2016binding`, `dybvig1993syntactic`, `clinger1991hygienic`; *added 2026-12-08, from the optimizer arc:* `ghuloum2009fixing`, `tarjan1972depth`, `ashley1994efficient`, `clinger2006rapid`, `srfi45`, `waddell1997fast`, `chez-csug-cp0` | Credit for what is implemented, with no claim (§4, *The optimizer arc's techniques*) |
 
 ### Could cite
 
@@ -360,10 +513,12 @@ Broader context, for a longer paper or a related-work section with room.
 | 23 | Orbit; Dybvig 1987; Cardelli 1984; Johnsson 1985 | `kranz1986orbit`, `dybvig1987three`, `cardelli1984compiling`, `johnsson1985lambda` | Assignment conversion and closure representation |
 | 24 | Lazy basic block versioning; Feeley and Lapalme; Würthinger et al. | `chevalierboisvert2015simple`, `chevalierboisvert2016interprocedural`, `saleil2015type`, `melancon2024static`, `feeley1987closures`, `wurthinger2012self` | Only if the paper discusses the alternatives for type tests or for the evaluator |
 | 25 | Loitsch and Serrano 2007 (Hop); Feeley's universal backend; Bélanger and Feeley 2021 | `loitsch2007hop`, `feeley2015multilanguage`, `belanger2021ffi` | More on the Scheme→JavaScript systems compared |
+| 26 | *Added 2026-12-08.* The optimizer plan's techniques that were measured and not built: contification, decision trees, tail modulo cons, whole-program flow analysis | `fluet2001contification`, `maranget2008compiling`, `bour2021tmc`, `allain2025tmc`, `leijen2023trmc`, `shivers1991cfa`, `wright1998polymorphic`, `siskind1999flow` | A section on what was rejected and why ([considered_and_rejected.md](considered_and_rejected.md) §11) |
+| 27 | *Added 2026-12-08.* Vardoulakis and Shivers 2011, with Bruggeman et al. 1996 | no key yet (doi:10.1145/2034773.2034785); `bruggeman1996oneshot` | The nearest prior work for escape regions ([novelty.md](novelty.md) §11) |
 
 **Leave out of a design paper:**
 - V8's blog posts, Node's release notes, and the code review on closure counting. Cite them in a
-  measurement paper ([novelty.md](novelty.md) §8).
+  measurement paper ([novelty.md](novelty.md) §8, §15).
 - RacketScript, as software, only if the paper contrasts interop-first designs.
 - The SRFIs not implemented.
 - The size yardsticks: Pyodide, Brython, try.scheme.org.
