@@ -21169,3 +21169,45 @@ in Scheme and compiled, beside it, went from 1.08x the interpreter's time to 2.5
 JavaScript added, `npm run audit:languages -- 206835d`: +752/-52, the evaluator (`environment.js`,
 `ast_nodes.js`, `frames.js`, `assembler.js`, the shape a closure carries in `values.js`), much of it
 comments. Scheme: none.
+
+# Taking stock, ninth time, after Phases 5 and 6 and P7.2 (2026-12-07)
+
+Every program of the suite under every column of `benchmarks/lib/r7rs_columns.js`, at commit `d2f8d86`,
+after task 179, Phases 5 and 6 and P7.2 of `docs/new_compiler_optimizer_plan.md`. It ran from 21:33 on
+2026-12-07 for four hours and forty minutes, on mains power and awake throughout; the one-minute load
+was 1.5 at the median run's end and 2.2 or less for nine runs in ten. The canonical 52 and the modern
+five are reported apart and then together, as on 2026-12-05. Records, report and charts are
+`benchmarks/results/stock-2026-12-07.{jsonl,md,html}`; the section *Taking stock, 2026-12-07* at the
+top of `docs/r7rs_benchmark_results.md` has every table.
+
+- **Every other Scheme within 3% of 2026-12-05** in every class, but Kawa's strings 1.09 and its
+  modern fixnum program 0.94; `main`'s interpreter and plain JavaScript within 1-2%. So the machine did
+  not change, and what moved is ours.
+- **Interpreted, 1.4-2.8 times faster in every class:** P7.2. With nothing compiled, as `--no-compile`,
+  the REPL and the debugger run, ours takes 0.17-0.60 of BiwaScheme's time by class (from 0.42-0.79) and
+  4.7-12.7 times Gambit's interpreter's (from 9.3-18.2). `equal` now runs with nothing compiled, in
+  124 s.
+- **Compiled, of the canonical programs, by class:** floats 2.25-2.30 times faster (P6.4: `ray`
+  8.6-9.4, `mbrotZ` 6.6-7.4, `fft` 5.1, `nucleic` 2.5), continuations 2.7-3.2 (P6.2: `fibc` about 10,
+  `ctak` 1.6 and built ahead 2.45), calls, fixnums and lists 1.25-1.38 (179, P5.1-P5.3: `diviter` 2.3,
+  `deriv` 1.6-1.75, `conform` 1.5-1.8). The modern programs 1.09-1.32, `modular-adt` 1.53-1.56.
+- **The groups:** built ahead of time is now faster than Racket, Chez and Gambit's C on floats,
+  0.49-0.66 of their time, from 1.10-1.49, and closer to them in every other class (calls 2.91-3.59 from
+  3.99-4.92, continuations 1.72-7.32 from 5.43-23.2). Under the tier ours is faster than Racket's JIT on
+  floats (0.46 from 1.06) and closer on calls, fixnums, lists and continuations. Faster than Gambit's
+  JavaScript and Hoot in every class, and Hoot now faster on one program, `cpstak`, not four. Against
+  plain JavaScript's faithful translations, 1.43-2.70 by class, from 1.47-5.83 on 2026-12-06.
+- **The modern programs, built ahead of time:** `hash-text` faster than Chez (0.92), `values-pipeline`
+  1.22 times Chez's time and faster than Racket and Gambit's C, `modular-adt` 9.4 from 14.4. Under the
+  tier `symbolic-rewriter` is faster than Racket's JIT (0.91).
+- **Two things in two states.** `diviter` up front ran 3.0 µs an iteration in every process, against
+  1.6 under the tier and built ahead, which alone makes the call class's tier over up front 0.92: task
+  182, whose row now has these figures. `ctak` is bimodal by process with nothing compiled (0.078 or
+  0.105 s an iteration, four processes of ten and six) and under the tier and up front (0.011 or
+  0.0153), where on 2026-12-05 every process was in one state; each cell reported is the slower.
+- **Measured again:** `pi`, `chudnovsky` and `peval`, whose runs saw load to 5.1-5.4, and `ctak`,
+  which saw `slatex`'s load to 16. All four came back within 0.2% at the median over the 22 columns.
+
+Every cell ran or failed as on 2026-12-05 but two that now run: `equal` with nothing compiled, and
+LIPS's `mbrot`, in 177 s, inside the budget. The ROADMAP's compiler row now gives this stocktake's
+standings. Code: none.
