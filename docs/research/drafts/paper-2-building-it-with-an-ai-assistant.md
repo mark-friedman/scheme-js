@@ -668,7 +668,9 @@ ai_assisted_process.md §9, "A plan written outside the project's own process". 
 The plan came from outside the project's sessions with the assistant. I had it written in Google's
 Antigravity, by Google's Gemini Carbon model, for two reasons: I suspected that Claude Code might be
 too conservative, or too limited, in the optimizations it was willing to try, and I wanted to try
-Google's new Gemini model. Antigravity then made the first fifteen commits of the plan's run: the
+Gemini Carbon, which was new. Reading the plan, I was excited: it appeared to find opportunities
+for significant optimizations that Claude Opus had not discovered or considered.
+<!-- Mark, 2026-12-08 --> Antigravity then made the first fifteen commits of the plan's run: the
 plan itself, a commit that added rules for modern, idiomatic Scheme and four SRFIs for them, the
 eleven milestones of phases 0 to 2, a commit that wrote up the change log and the other documents
 for the commits before it, and a checkpoint that closed phase 2. When my quota on Antigravity ran

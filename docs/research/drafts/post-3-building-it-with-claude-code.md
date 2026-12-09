@@ -298,8 +298,10 @@ plan before it had grown out of our own findings. This one hadn't, and none of i
 been measured. <!-- method.md §14.1 -->
 
 It came from a different AI, on purpose. I suspected that Claude Code might be too conservative, or
-too limited, in the optimizations it was willing to try, and I wanted to try Google's new Gemini
-model. So I had Gemini Carbon write the plan, in Google's Antigravity.
+too limited, in the optimizations it was willing to try, and I wanted to try Google's new model,
+Gemini Carbon. So I had it write the plan, in Google's Antigravity. When I first read the plan, I was
+excited: there still seemed to be opportunities for significant optimizations that Claude Opus
+hadn't found or considered. <!-- Mark, 2026-12-08 -->
 
 Before committing it, I put the same big question to Claude Fable 5.2 in a Claude Code session:
 had we considered the full range of Scheme optimization techniques? Then I showed it Gemini's draft,
@@ -322,8 +324,6 @@ and this one, after its review, wrote its guesses down where a measurement could
 <!-- notes_for_writing.md, questions 10-12 (answered and corrected 2026-12-08); session d1fc3204; git log 19cae2e^..224bf8b: 19cae2e to 576f5f8 (the plan, 6c00dcc's modern-Scheme rules
 and SRFIs, P0.1-P2.4, 203f84d, the Phase 2 checkpoint) with no Co-Authored-By line, a44cba9 (P3.1) on
 with Claude Opus 5.5 -->
-
-[TODO: Mark: what you thought when you first read it.]
 
 The rules it gained from the review turned out to matter most: "Estimated speedups are hypotheses,
 not pre-measured ceilings." Before a big milestone, build an unsound ceiling or a small prototype and time it. Keep a

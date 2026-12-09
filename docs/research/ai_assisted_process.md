@@ -441,15 +441,17 @@ list. The repository does not record who wrote it or with what tool. Mark's answ
 corrected on 2026-12-08 ([notes_for_writing.md](notes_for_writing.md), question 10): "The plan was
 written by Gemini Carbon and then provided with comments by Claude Fable 5.2." He used Google
 Antigravity because he "suspected that Claude Code might be being too conservative or limited in
-trying potential optimizations", and to try Google's new Gemini model; the work came back to Claude
+trying potential optimizations", and to try Gemini Carbon, then new. Reading the plan, he "was
+excited that there still appeared to be more opportunities for significant optimizations that Claude
+Opus hadn't discovered or considered". The work came back to Claude
 Code at P3.1 when Antigravity's quota ran out.
 
 **The review before the commit.** The comments are in the record, in Claude Code session `d1fc3204`,
 run in a worktree on `claude-fable-5-2` from 2026-12-02T21:50Z to 2026-12-03T00:53Z, eighteen hours
 before `19cae2e` (18:49Z). Mark first asked Fable 5.2 the big-picture question he had put to Gemini,
 whether the full range of Scheme optimization techniques had been considered, and it made its own
-recommendations. He then gave it Gemini's document, a draft of 517 lines dated 2026-12-02 that is
-not in the repository, and asked what it thought of the reasoning. Fable 5.2 called it "a good
+recommendations. He then gave it Gemini's document, a draft of 517 lines dated 2026-12-02, kept
+verbatim since 2026-12-08 in [sources/optimizer_plan_draft_2026-12-02.md](sources/optimizer_plan_draft_2026-12-02.md), and asked what it thought of the reasoning. Fable 5.2 called it "a good
 inventory and a poor plan":
 - about a dozen of its claims about the code checked, all but one held; the one that failed said
   long `delay-force` chains overflow the stack, and a chain of a million forced;

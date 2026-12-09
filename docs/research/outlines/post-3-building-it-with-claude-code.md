@@ -169,10 +169,13 @@ programs interpreted 1.41 to 3.08 times faster.
 **Points to make, in Mark's voice:**
 - **Where it came from, and why:** Gemini Carbon wrote the optimizer plan in Google's Antigravity,
   because Mark suspected Claude Code might be too conservative or limited in the optimizations it
-  tried, and wanted to try Google's new Gemini model. Antigravity made the first fifteen commits (the
+  tried, and wanted to try Gemini Carbon, Google's new model. Antigravity made the first fifteen commits (the
   plan through P2.4, with the modern-Scheme rules and SRFIs 2, 26, 133 and 241); when its quota ran
   out, Claude Code made the 42 from P3.1 on ([../notes_for_writing.md](../notes_for_writing.md), questions 10 to 12, answered and corrected 2026-12-08; session `d1fc3204`). Mark tells it because judging how
-  AI-generated plans and designs hold up is useful. `[TODO: Mark: what he thought reading the plan.]`
+  AI-generated plans and designs hold up is useful. On first reading he was excited
+  that there still appeared to be opportunities for significant optimizations Claude Opus hadn't
+  discovered or considered (Mark, 2026-12-08). The draft is kept in
+  [../sources/optimizer_plan_draft_2026-12-02.md](../sources/optimizer_plan_draft_2026-12-02.md).
 - **The review:** before the commit, Claude Fable 5.2, in a Claude Code session, called Gemini's
   517-line draft "a good inventory and a poor plan": gains with no experiment behind them, an unsound
   `call/cc` escape design, an argument our own findings had answered. Its one rule (an unsound ceiling

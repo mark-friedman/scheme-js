@@ -47,6 +47,7 @@ Nothing was committed between 2026-10-19 and 2026-11-06, nor between 2026-11-08 
 | [drafts/](drafts/README.md) | first drafts of all seven pieces, for Mark to rewrite, with the style guide they follow |
 | [notes_for_writing.md](notes_for_writing.md) | possible articles and venues, negative results, threats to validity, open problems, figures, reproducibility, open questions for Mark |
 | [sources/transcript_harvest.md](sources/transcript_harvest.md) | the references recovered from the session transcripts, with dates and excerpts |
+| [sources/optimizer_plan_draft_2026-12-02.md](sources/optimizer_plan_draft_2026-12-02.md) | the optimizer plan as Gemini Carbon wrote it, before Claude Fable 5.2's review: a verbatim copy of the 2026-12-02 draft, for comparison with the plan as committed |
 | [sources/plan_beliefs.md](sources/plan_beliefs.md) | the optimizer plan read as a list of beliefs, each judged by what was measured: the list behind method.md §14.4's counts |
 | [sources/web_lookups.md](sources/web_lookups.md) | every web search and fetch made during the work |
 | [sources/verification_continuations_and_js.md](sources/verification_continuations_and_js.md), [sources/verification_techniques_and_software.md](sources/verification_techniques_and_software.md) | the two verification reports behind the bibliography and the related-work comparison, with page and section pointers |

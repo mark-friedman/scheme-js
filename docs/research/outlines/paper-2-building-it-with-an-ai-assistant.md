@@ -246,7 +246,10 @@ out of a finding, a ceiling or an assessment asked for in a session.
 **Points to make:**
 - **Where it came from:** Google's Gemini Carbon wrote it, in Google's Antigravity. Mark chose
   Antigravity because he suspected Claude Code "might be being too conservative or limited in trying
-  potential optimizations", and to try Google's new Gemini model. Antigravity made the first fifteen
+  potential optimizations", and to try Gemini Carbon, then new. On first reading he was excited that
+  there still appeared to be opportunities for significant optimizations Claude Opus hadn't discovered
+  or considered. The draft the review read is
+  [../sources/optimizer_plan_draft_2026-12-02.md](../sources/optimizer_plan_draft_2026-12-02.md). Antigravity made the first fifteen
   commits of the run (the plan, `6c00dcc`'s modern-Scheme rules and SRFIs 2, 26, 133 and 241, P0.1
   to P2.4, `203f84d`'s docs catch-up and the Phase 2 checkpoint; Mark did not name their model).
   Claude Code made the 42 from P3.1 on, after Antigravity's quota ran out ([../notes_for_writing.md](../notes_for_writing.md), questions 10 to 12, answered and corrected 2026-12-08; session `d1fc3204`).

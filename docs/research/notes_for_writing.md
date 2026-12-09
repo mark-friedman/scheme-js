@@ -492,11 +492,13 @@ These are things the record can't settle, and an article should.
     provided with comments by Claude Fable 5.2." He thought the comments came before the first commit,
     and the record agrees: the review is Claude Code session `d1fc3204` (a worktree, `claude-fable-5-2`,
     2026-12-02T21:50Z to 2026-12-03T00:53Z), and the draft it reviewed, 517 lines dated 2026-12-02,
-    survives outside the repository on Mark's machine. What the review said and what changed between
+    is kept verbatim in [sources/optimizer_plan_draft_2026-12-02.md](sources/optimizer_plan_draft_2026-12-02.md). What the review said and what changed between
     the draft and the commit are in [ai_assisted_process.md](ai_assisted_process.md), section 9.
     *Why Antigravity, and why back* (Mark, 2026-12-08): he "suspected that Claude Code might be being too
     conservative or limited in trying potential optimizations", and wanted to try Google's new Gemini
-    model; he switched back to Claude Code at P3.1 when he "ran out of quota on Antigravity".
+    model, Gemini Carbon; he switched back to Claude Code at P3.1 when he "ran out of quota on
+    Antigravity". On first reading the plan he "was excited that there still appeared to be more
+    opportunities for significant optimizations that Claude Opus hadn't discovered or considered".
 11. **The fifteen commits without a trailer.** `19cae2e` through `576f5f8` (2026-12-03 18:49Z to
     2026-12-04 20:52Z) carry no `Co-Authored-By` line; from `a44cba9` on, every commit of the arc does.
     The repository does not say who or what made the first fifteen; the gap in session records above

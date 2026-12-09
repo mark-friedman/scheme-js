@@ -15,7 +15,7 @@ First drafts of the seven pieces outlined in [../outlines/](../outlines/README.m
 | [paper-3-what-v8-rewards.md](paper-3-what-v8-rewards.md) | measurement and negative results | about 11,100 | 19 |
 | [post-1-announcement.md](post-1-announcement.md) | announcement | about 2,000 | 15 |
 | [post-2-how-call-cc-compiles.md](post-2-how-call-cc-compiles.md) | technical explainer | about 4,700 | 4 |
-| [post-3-building-it-with-claude-code.md](post-3-building-it-with-claude-code.md) | personal process post | about 3,700 | 15 |
+| [post-3-building-it-with-claude-code.md](post-3-building-it-with-claude-code.md) | personal process post | about 3,700 | 14 |
 | [post-4-v8-cliffs.md](post-4-v8-cliffs.md) | V8 measurement post, now eight cliffs | about 5,400 | 17 |
 
 ## Checks run on 2026-11-07
