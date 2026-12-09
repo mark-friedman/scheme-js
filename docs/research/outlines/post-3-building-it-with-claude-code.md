@@ -150,6 +150,7 @@ seventh a benchmark of the optimizer arc's own that measured its error path (R20
 - **What each caught.** The reviewer found that 27 tasks had reached no user. The main session then
   found a design error in the review.
 - **The lesson.** Reviews are useful, and must be verified.
+- **Again in December:** Claude Fable 5.2 reviewed the optimizer plan's draft (beat 7b); useful again.
 
 **Evidence:** [../ai_assisted_process.md](../ai_assisted_process.md) §2; [../method.md](../method.md) §8.
 
@@ -166,16 +167,20 @@ programs interpreted 1.41 to 3.08 times faster.
 ### 7b. Taking a plan from another AI
 
 **Points to make, in Mark's voice:**
-- **Where it came from:** Google's Antigravity, running the Fable model, wrote the optimizer plan, and
-  it was revised on comments from Claude Code. Antigravity made the first fifteen commits (the plan
-  through P2.4, with the modern-Scheme rules and SRFIs 2, 26, 133 and 241), Claude Code the 42 from
-  P3.1 on ([../notes_for_writing.md](../notes_for_writing.md), questions 10 to 12, answered
-  2026-12-08). Mark tells it because judging how AI-generated plans and designs hold up is useful.
-  `[TODO: Mark: why Antigravity, why the move to Claude Code at P3.1, and what he thought reading
-  the plan.]`
+- **Where it came from, and why:** Gemini Carbon wrote the optimizer plan in Google's Antigravity,
+  because Mark suspected Claude Code might be too conservative or limited in the optimizations it
+  tried, and wanted to try Google's new Gemini model. Antigravity made the first fifteen commits (the
+  plan through P2.4, with the modern-Scheme rules and SRFIs 2, 26, 133 and 241); when its quota ran
+  out, Claude Code made the 42 from P3.1 on ([../notes_for_writing.md](../notes_for_writing.md), questions 10 to 12, answered and corrected 2026-12-08; session `d1fc3204`). Mark tells it because judging how
+  AI-generated plans and designs hold up is useful. `[TODO: Mark: what he thought reading the plan.]`
+- **The review:** before the commit, Claude Fable 5.2, in a Claude Code session, called Gemini's
+  517-line draft "a good inventory and a poor plan": gains with no experiment behind them, an unsound
+  `call/cc` escape design, an argument our own findings had answered. Its one rule (an unsound ceiling
+  and a cancelling figure before any big task) is in the committed plan, and it expected "a good
+  share of Phases 5 and 6" cancelled, which happened. Its tail-filling idea, Gemini's too, failed.
 - **What arrived** on 2026-12-03 in one commit: 431 lines, eight phases of milestones with estimated
   gains and gates, a thesis about whole-unit simplification; nothing measured.
-- **Its first rule mattered most:** "Estimated speedups are hypotheses, not pre-measured ceilings",
+- **The rules it gained from the review mattered most:** "Estimated speedups are hypotheses, not pre-measured ceilings",
   with a ceiling or prototype before each big step and a keep bar. The project's method, restated.
 - **What happened:** 28 beliefs contradicted, 15 held, 6 partly or untested; two milestones closed at
   their gates; the `call/cc` escape by `throw` 8x slower, the one built 9.84x faster on `fibc`; the
@@ -201,8 +206,9 @@ one sentence; the sixth is lesson 8, a plan from outside (another AI's included)
 **Limits:**
 - one project, one person;
 - no baseline for "how long without the assistant";
-- the models change monthly (Claude Opus 5 and 5.5, September to December 2026, and the Fable
-  model in Google's Antigravity for the optimizer plan and its first fifteen commits);
+- the models change monthly (Claude Opus 5 and 5.5, September to December 2026; Claude Fable 5.1
+  and 5.2 for the two reviews; Gemini Carbon in Google's Antigravity for the optimizer plan, and
+  Antigravity for its first fifteen commits);
 - no outside users yet.
 
 **The unease.** I read much of the code but not all of it. What I trust is the record of
@@ -224,14 +230,14 @@ measurements, not the code itself. Say this honestly if it is true.
 - Give the cost, if known. Carlini gave dollars, and readers will ask.
 - Check every count against [../ai_assisted_process.md](../ai_assisted_process.md) §1 so the post is
   internally consistent.
-- Questions 10 to 12 of [../notes_for_writing.md](../notes_for_writing.md) are answered
-  (2026-12-08); beat 7b still wants Mark's reasons for Antigravity and for the move at P3.1, if he
-  wants to give them.
+- Questions 10 to 12 of [../notes_for_writing.md](../notes_for_writing.md) are answered and
+  corrected (2026-12-08), reasons included; the optimizer plan is in the repository and is published
+  with it.
 
 ## Claims to avoid
 
 - A productivity multiplier. There is no baseline.
 - General claims about AI coding. Keep it to what this record shows.
-- Anything about the optimizer plan's origin beyond what Mark said: no version for Fable, nothing on
-  how Claude Code's comments were given or what they changed, no date for its writing but its
-  commit's.
+- Anything about the optimizer plan's origin beyond what Mark said and session `d1fc3204` shows: no
+  model for Antigravity's fifteen commits, and no claim about who made the edits between the
+  reviewed draft and the committed plan.

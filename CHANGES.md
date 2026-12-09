@@ -21310,3 +21310,11 @@ source on Safari's proper tail calls, the V8 version the runs used, and annotati
 
 JavaScript added: none. The only change under `src/` was a comment in `src/compiler/ir.scm`, with the
 compiler's prebuilt tables regenerated for it.
+
+*Annotated 2026-12-08:* "written by Google Antigravity, using the Fable model, and revised on Claude
+Code's comments" above is superseded. Mark corrected it the same day: Gemini Carbon wrote the plan, in
+Antigravity, and Claude Fable 5.2 commented on it, in Claude Code session `d1fc3204` the day before
+the plan's commit. He chose Antigravity because he suspected Claude Code was too conservative in
+trying optimizations, and to try Google's new Gemini model, and came back to Claude Code at P3.1 when
+Antigravity's quota ran out. The committed plan's ceiling rule and keep bar answer that review
+(`docs/research/ai_assisted_process.md`, section 9).

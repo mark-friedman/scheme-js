@@ -19,9 +19,9 @@ dependable was not the model's competence but a set of written disciplines:
 - rules enforced at the moment of the edit.
 
 The developer's short questions caught much of what those disciplines did not. The same disciplines
-held when a design plan written by a second AI agent (Google's Antigravity, running the Fable model,
-revised on Claude Code's comments) arrived from outside the project's process (2026-12-03): run as
-hypotheses, 28 of its beliefs were contradicted, and they ended as findings and closed gates, not as
+held when a design plan written by another AI model (Google's Gemini Carbon, in Google's
+Antigravity) and reviewed by a third (Claude Fable 5.2) arrived from outside the project's process
+(2026-12-03): run as hypotheses, 28 of its beliefs were contradicted, and they ended as findings and closed gates, not as
 code.
 
 **Audience.** Programming-languages and software-engineering readers who want evidence, not
@@ -71,7 +71,7 @@ pages, cut elsewhere, most easily in §4b's subsections.
 2. **The assistant was wrong often, and the record caught it.** 223 entries record beliefs that
    turned out false. Most were the assistant's own: estimates from appearances, instruments that
    claimed more than they checked, a document drifting after compaction. Eighteen of the last 32 were
-   beliefs written in the optimizer plan, which another AI agent wrote.
+   beliefs written in the optimizer plan, which another AI model wrote.
 3. **The developer's role was questions, choices and stops,** not code.
    - "How do we know the benchmarks are the right ones?" produced R20.
    - A question about `call` in `lowering.js` reordered the plan.
@@ -88,8 +88,10 @@ pages, cut elsewhere, most easily in §4b's subsections.
    - the Scheme-first rule was broken while written down, until a hook and an audit;
    - an outside review by a second model caught an ordering error, and the main line caught a design
      error in the review.
-6. **An AI-written plan, run as hypotheses.** The optimizer plan, written by Antigravity and carried
-   out by Antigravity to P2.4 and by Claude Code from P3.1, said its own estimates were hypotheses and asked for a ceiling before each large milestone. Run that way, 28 of its beliefs
+6. **An AI-written plan, reviewed by another AI, run as hypotheses.** The optimizer plan, written
+   by Gemini Carbon, reviewed by Claude Fable 5.2 before its commit, and carried out by Antigravity
+   to P2.4 and by Claude Code from P3.1, said its own estimates were hypotheses and asked for a
+   ceiling before each large milestone, the rule the review proposed. Run that way, 28 of its beliefs
    were contradicted, 15 held and 6 were partly held or untested; two milestones closed at their
    gates and one design was replaced at its gate. Its own instruments were wrong six times. The
    decisions that mattered stayed with the developer.
@@ -109,7 +111,8 @@ pages, cut elsewhere, most easily in §4b's subsections.
   - the division of labour;
   - the disciplines and why each exists;
   - the failure modes, with how each was caught;
-  - how a plan written by another AI agent fared when its estimates were run as hypotheses;
+  - how a plan written by another AI model, and reviewed by a third, fared when its estimates were
+    run as hypotheses;
   - nine lessons, stated as what this record supports rather than as general findings.
 - **The honesty clause.** One project, one developer, one assistant family (apart from the optimizer
   plan and its first fifteen commits, Antigravity's), one month and two later weeks.
@@ -143,8 +146,9 @@ prompt*; [../results.md](../results.md) §2, §3.4.1 and §4.1; [../ai_assisted_
   findings, tasks and the compiler's lines in both.
 - **Weekly activity:** W38 to W42 tool calls, typed messages and commits.
 - **Models.** Claude Opus 5 → 5.5; Fable 5.1 for the first assessment; Sonnet 5 in one side session;
-  Claude Opus 5.5 in every attributed commit after the first month; the Fable model in Google's
-  Antigravity for the optimizer plan and the first fifteen commits of its run (no version recorded).
+  Claude Opus 5.5 in every attributed commit after the first month; Fable 5.2 for the review of the
+  optimizer plan's draft (session `d1fc3204`); Gemini Carbon in Google's Antigravity for the plan;
+  Antigravity for the first fifteen commits of its run (Mark did not name their model).
 - **Who committed.** After the first month every commit carries the assistant's attribution but the
   fifteen that open the optimizer plan's run, which Antigravity made (§4c).
 - **Evidence:** [../ai_assisted_process.md](../ai_assisted_process.md) §1.
@@ -191,7 +195,7 @@ the paper is built around it. Do the same with the findings log.
 
 Columns give how each was found: a measurement, Mark's question, a benchmark correctness check, a unit
 test, the review, reading code. Further columns say who held the belief: the assistant, Mark, or,
-since 2026-12-03, the text of the optimizer plan, which Antigravity wrote.
+since 2026-12-03, the text of the optimizer plan, which Gemini Carbon wrote.
 
 R192-R223 are already sorted by what they contradict ([../method.md](../method.md) §14.5): 18 a belief
 in the plan's text, 6 an artifact the arc made itself, 8 a belief met while building. R169-R191 are
@@ -227,12 +231,12 @@ strongest part of the report.
 | **Scheme first, with a hook and an audit** | the rule was broken while written down; a third of a branch's JavaScript belonged in Scheme | the hook fired 42 times on 31 paths in the first month's transcripts; every task and milestone lists the JavaScript it added; compiler Scheme 8,942 then 16,851 lines, JavaScript 2,520 then 3,749 | the hook sees only `Edit` and `Write`; it reminds, never blocks |
 | **Bake-offs and prototypes, kept or reverted** | the plan's prior about the calling convention | R10 reversed the prior; task 43 kept; task 68 closed | effort spent on paths not taken |
 | **Measuring on more than kernels** | microbenchmarks overfitted (R20); kernels pointed the tier's policy the wrong way (task 80) | corpus and page sets in every policy decision; five modern and two host-interop programs from P0.2 | the sets are small: 23 corpus programs, 3 synthetic, and the seven new programs written for the purpose |
-| **A second model as reviewer** | 27 tasks in, the tier had reached no user | the reviewer caught the ordering; the main line caught the reviewer's exception-handling design; in December a second agent read each plain-JavaScript translation against its Scheme | one session |
+| **A second model as reviewer** | 27 tasks in, the tier had reached no user | the reviewer caught the ordering; the main line caught the reviewer's exception-handling design; in December Fable 5.2's review of the optimizer plan's draft gave it the ceiling rule that cancelled most of its work, and one of its own ideas (tail-filling lists) failed; a second agent read each plain-JavaScript translation against its Scheme | one session |
 | **Memory files** | lost provenance ("what is the running log?"); facts specific to the machine | 15 files in the first month, 20 by 2026-12-08; standing decisions not re-asked; during the arc, lessons went into the repository instead | memory goes stale too |
 
 **Evidence:** [../method.md](../method.md) §3 to §11 and §13; [../ai_assisted_process.md](../ai_assisted_process.md) §3, §5.
 
-### 4c. An AI-written plan, run as hypotheses (about 1 page)
+### 4c. An AI-written plan, reviewed by another AI, run as hypotheses (about 1 page)
 
 **The case.** On 2026-12-03 `19cae2e` added [../../new_compiler_optimizer_plan.md](../../new_compiler_optimizer_plan.md)
 whole: 431 lines, a diagnosis, phases P0 to P7 with estimated gains, effort sizes and gates, designs,
@@ -240,15 +244,25 @@ an anti-patterns table, a playbook, eleven references. Unlike every earlier rank
 out of a finding, a ceiling or an assessment asked for in a session.
 
 **Points to make:**
-- **Where it came from:** Google's Antigravity, running the Fable model, wrote it, and it was revised
-  on comments from Claude Code. Antigravity made the first fifteen commits of the run (the plan,
-  `6c00dcc`'s modern-Scheme rules and SRFIs 2, 26, 133 and 241, P0.1 to P2.4, `203f84d`'s docs
-  catch-up and the Phase 2 checkpoint), Claude Code the 42 from P3.1 on
-  ([../notes_for_writing.md](../notes_for_writing.md), questions 10 to 12, answered 2026-12-08). Say
-  plainly that the section tests an AI-written plan, and that Mark allows it to be described because
-  judging how AI-generated plans and designs succeed is useful. Give no version for Fable and say
-  nothing of how Claude Code's comments were given or what they changed: the record has neither.
-  `[TODO: Mark: why Antigravity, and why the move to Claude Code at P3.1, if the paper should say.]`
+- **Where it came from:** Google's Gemini Carbon wrote it, in Google's Antigravity. Mark chose
+  Antigravity because he suspected Claude Code "might be being too conservative or limited in trying
+  potential optimizations", and to try Google's new Gemini model. Antigravity made the first fifteen
+  commits of the run (the plan, `6c00dcc`'s modern-Scheme rules and SRFIs 2, 26, 133 and 241, P0.1
+  to P2.4, `203f84d`'s docs catch-up and the Phase 2 checkpoint; Mark did not name their model).
+  Claude Code made the 42 from P3.1 on, after Antigravity's quota ran out ([../notes_for_writing.md](../notes_for_writing.md), questions 10 to 12, answered and corrected 2026-12-08; session `d1fc3204`).
+- **Its review, before the commit:** Claude Code session `d1fc3204` (a worktree, 2026-12-02T21:50Z to
+  2026-12-03T00:53Z). Mark asked Claude Fable 5.2 the same big-picture question, got its own review,
+  then gave it Gemini's 517-line draft. "A good inventory and a poor plan": about a dozen code claims
+  checked, all but one held (a million-long `delay-force` chain forced fine); the "coupled-ceiling
+  trap" contradicted by R153's 1.31x; gains ("8-12x", "5-20x") with no experiment; F2 unsound if the
+  stack is flushed inside the `try`; the protocol measured only after building. One rule proposed:
+  before any M or L task, an unsound ceiling and the figure that would cancel it; "a good share of
+  Phases 5 and 6" expected cancelled. The committed plan (431 lines) adopts it: "engineering
+  hypotheses", the spike/ceiling rule and keep bar, §2.2 conceding 1.31x, F2 "Stack-Flush Safe". Don't
+  say who made the edits.
+- **The framing:** a design by one AI, reviewed by a second, built first in the first one's tool and
+  then by Claude Code (Opus 5.5), and measured. Mark allows it to be described because judging how
+  AI-generated plans and designs succeed is useful. The review's ceiling rule cancelled the most work.
 - **Its rules** (PLAN:31-45): estimates are hypotheses; a ceiling or a Scheme prototype before every
   M or L milestone; a keep bar (a targeted class 5% or targeted benchmarks 15%, or smaller bundles or
   compile latency, or an R7RS or tier gap closed, nothing on V8 slower; otherwise revert and record);
@@ -256,8 +270,10 @@ out of a finding, a ceiling or an assessment asked for in a session.
 - **How measurement treated it:** 28 beliefs contradicted, 15 held, 6 partly held or untested (24 of
   the 28 answered by findings). P6.1 and P6.3 closed at their gates; P6.2's design replaced (the
   planned `throw` 8x slower; built, `fibc` 9.84x); P5.3 built as one boolean (ceiling 1.107x, built
-  1.074x); parts of seven milestones not built on a measurement. The thesis's three levers were each
-  measured as not the lever; floats closed by other means (0.49 to 0.66 of the native compilers' time
+  1.074x, against the plan's 1.4-2.5x and Fable's prediction of under 1.31x); cross-library
+  summaries and effect bits closed (R214, R215); parts of seven milestones not built on a
+  measurement; the idea both models proposed, tail-filling lists (F3, the review's item 3), failed
+  twice (R220, R223). The thesis's three levers were each measured as not the lever; floats closed by other means (0.49 to 0.66 of the native compilers' time
   at the ninth stocktake, from 1.10 to 1.49). Where built, gains came in below the estimates, and
   JavaScript above them.
 - **A table of six instructive beliefs,** with what caught each: R212 (the next stocktake and a
@@ -372,10 +388,10 @@ Say this rather than imply a multiplier.
 - **Models and tools change fast;** name the versions.
 - **The transcripts' limits:** only 26% of reasoning was stored, message classification is
   approximate, and the statistics stop at 2026-10-19; the later weeks rest on git and the documents.
-- **Two agents, and an origin stated rather than recorded:** that Antigravity wrote the optimizer
-  plan and made the first fifteen commits is Mark's account, not the repository's; the counts judge a
-  plan written by one agent and revised on another's comments; comparisons between the two spans
-  confound agent, model and phase.
+- **Two agents, and an origin partly stated rather than recorded:** the review is in the record
+  (session `d1fc3204`); that Gemini Carbon wrote the plan and Antigravity made the first fifteen
+  commits is Mark's account; the counts judge a plan written by one model and changed where another's
+  review pointed; comparisons between the two spans confound agent, model and phase.
 - **No control condition.** The report can't say how long it would have taken without the assistant.
 - **What "built" means.** Not production with outside users.
 
@@ -404,10 +420,10 @@ Say this rather than imply a multiplier.
   ([../method.md](../method.md) §14.5).
 - **The belief-by-belief list behind §4c's counts** (28 contradicted, 15 held, 6 partly or untested),
   [../sources/plan_beliefs.md](../sources/plan_beliefs.md).
-- **Answers to [../notes_for_writing.md](../notes_for_writing.md) questions 10 to 12,** given on
-  2026-12-08: Antigravity with the Fable model wrote the plan, revised on Claude Code's comments, and
-  made the fifteen commits without a trailer; the plan and its outcomes may be described. Still
-  wanted: why Antigravity, and why the move to Claude Code at P3.1.
+- **Answers to [../notes_for_writing.md](../notes_for_writing.md) questions 10 to 12,** given and
+  corrected on 2026-12-08: Gemini Carbon wrote the plan in Antigravity, Claude Fable 5.2 reviewed it
+  before the commit, Antigravity made the fifteen commits without a trailer, and the plan and its
+  outcomes may be described. The plan is in the repository, so it is released with it.
 
 ## Claims to avoid
 
@@ -415,9 +431,10 @@ Say this rather than imply a multiplier.
 - Don't generalize from one model family.
 - Don't attribute to the assistant what the developer's question caused, or the reverse. Cite the
   timestamped message.
-- Say who wrote the optimizer plan and made the first fifteen commits as Mark stated it (Antigravity
-  with the Fable model, revised on Claude Code's comments), and nothing more: no version for Fable, no
-  account of what Claude Code's comments changed, no date for the plan's writing beyond its commit.
+- Say who wrote, reviewed and began the optimizer plan as Mark stated it and session `d1fc3204`
+  shows (Gemini Carbon in Antigravity; Claude Fable 5.2; Antigravity's fifteen commits), and nothing
+  more: no model for the fifteen commits, and no claim about who made the edits between the reviewed
+  draft and the committed plan.
 - Don't blend the first month's transcript counts with the later weeks' git counts in one figure.
 
 ## Model papers and borrowed structure

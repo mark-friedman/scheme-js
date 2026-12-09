@@ -11,11 +11,11 @@ First drafts of the seven pieces outlined in [../outlines/](../outlines/README.m
 | draft | kind | words (prose, 2026-12-08) | lines with TODOs |
 |---|---|---|---|
 | [paper-1-continuations-and-the-debugger.md](paper-1-continuations-and-the-debugger.md) | systems paper, pandoc Markdown with `[@key]` citations | about 9,900 | 8 |
-| [paper-2-building-it-with-an-ai-assistant.md](paper-2-building-it-with-an-ai-assistant.md) | experience report (ICFP framing) | about 9,700, long for ICFP's 12 pages | 27 |
+| [paper-2-building-it-with-an-ai-assistant.md](paper-2-building-it-with-an-ai-assistant.md) | experience report (ICFP framing) | about 9,700, long for ICFP's 12 pages | 26 |
 | [paper-3-what-v8-rewards.md](paper-3-what-v8-rewards.md) | measurement and negative results | about 11,100 | 19 |
 | [post-1-announcement.md](post-1-announcement.md) | announcement | about 2,000 | 15 |
 | [post-2-how-call-cc-compiles.md](post-2-how-call-cc-compiles.md) | technical explainer | about 4,700 | 4 |
-| [post-3-building-it-with-claude-code.md](post-3-building-it-with-claude-code.md) | personal process post | about 3,700 | 16 |
+| [post-3-building-it-with-claude-code.md](post-3-building-it-with-claude-code.md) | personal process post | about 3,700 | 15 |
 | [post-4-v8-cliffs.md](post-4-v8-cliffs.md) | V8 measurement post, now eight cliffs | about 5,400 | 17 |
 
 ## Checks run on 2026-11-07
@@ -56,15 +56,24 @@ First drafts of the seven pieces outlined in [../outlines/](../outlines/README.m
   tables, so they read a little differently from the first counts. STYLE.md's check gives 0 for every
   draft and outline.
 
-- **2026-12-08, later: who wrote the optimizer plan.** Mark answered questions 10 to 12. Google's
-  Antigravity, running the Fable model, wrote the optimizer plan, and it was revised on comments from
-  Claude Code. Antigravity made the first fifteen commits of the run (`19cae2e` to `576f5f8`, the plan
-  through P2.4), and Claude Code the 42 from P3.1 on. The plan and its outcomes may be described in a
-  paper, because judging AI-generated plans and designs is useful. Paper 2 (its Section 6 is now "An
-  AI-written plan, run as hypotheses") and post 3 now say this, treat the run as two agents' work and
-  keep the counts of the plan's beliefs, and their outlines match. The answers give no reasons, so
-  why the plan was written in Antigravity and why the work moved to Claude Code at P3.1 stay as
-  TODOs for Mark. The drafts give no version for the Fable model, since nothing records one.
+- **2026-12-08, later: who wrote the optimizer plan.** Mark answered questions 10 to 12. The drafts
+  first said Google's Antigravity, running "the Fable model", wrote the plan, revised on Claude Code's
+  comments. Mark corrected that the same day (next entry), and no draft or outline says it now.
+  Antigravity made the first fifteen commits of the run (`19cae2e` to `576f5f8`, the plan through
+  P2.4), and Claude Code the 42 from P3.1 on. The plan and its outcomes may be described in a paper,
+  because judging AI-generated plans and designs is useful.
+
+- **2026-12-08, corrected: Gemini Carbon wrote it, Claude Fable 5.2 reviewed it.** Mark's correction:
+  Google's Gemini Carbon wrote the plan in Antigravity, and Claude Fable 5.2 commented on it before
+  the first commit. The review is in the record, Claude Code session `d1fc3204` (2026-12-02T21:50Z to
+  2026-12-03T00:53Z): Fable 5.2 called Gemini's 517-line draft "a good inventory and a poor plan" and
+  proposed the ceiling rule the committed plan adopts. Mark also gave his reasons: he suspected Claude
+  Code might be too conservative in the optimizations it tried and wanted to try the new Gemini, and
+  he went back to Claude Code at P3.1 when Antigravity's quota ran out. Paper 2's Section 6 (now "An
+  AI-written plan, run as hypotheses", with the review, its predictions and how they fared) and post
+  3 say this, the two "why" TODOs are gone, and paper 2 notes that both outside reviews, Fable 5.1's
+  in September and Fable 5.2's, were useful. The outlines match. The drafts name no model for
+  Antigravity's fifteen commits, since Mark named none.
 
 ## What the drafts need before they are Mark's
 

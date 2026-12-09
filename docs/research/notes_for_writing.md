@@ -183,7 +183,7 @@ Each is in [considered_and_rejected.md](considered_and_rejected.md) with its evi
   correction, and say that the corrections exist.
 - *(Added.)* **Two kinds of commits, two agents.** The arc's first 15 commits carry no
   `Co-Authored-By` trailer and the next 42 do ([ai_assisted_process.md](ai_assisted_process.md),
-  section 9). Mark says the first 15 were made by Google Antigravity, which also wrote the plan, and
+  section 9). Mark says the first 15 were made by Google Antigravity, in which Gemini Carbon wrote the plan, and
   the 42 by Claude Code (question 11 below). A process paper describes two agents, and the trailer is
   the only mark of the difference in the repository: say that the attribution rests on Mark's word.
 - *(Added.)* **Programs written for the purpose.** The five modern and two host-JavaScript programs
@@ -487,15 +487,23 @@ These are things the record can't settle, and an article should.
     2026-12-05T00:22Z. An article on the plan as hypotheses
     (piece 7) needs to say where it came from.
     *Answered 2026-12-08:* "The optimizer plan was originally developed by the Google Antigravity
-    (using the Fable model) and modified based on comments from Claude Code." The Claude Code session
-    whose comments revised it is not among the session files on this machine, so what the comments
-    changed is not recorded.
+    (using the Fable model) and modified based on comments from Claude Code."
+    *Corrected by Mark the same day:* "I misspoke. The plan was written by Gemini Carbon and then
+    provided with comments by Claude Fable 5.2." He thought the comments came before the first commit,
+    and the record agrees: the review is Claude Code session `d1fc3204` (a worktree, `claude-fable-5-2`,
+    2026-12-02T21:50Z to 2026-12-03T00:53Z), and the draft it reviewed, 517 lines dated 2026-12-02,
+    survives outside the repository on Mark's machine. What the review said and what changed between
+    the draft and the commit are in [ai_assisted_process.md](ai_assisted_process.md), section 9.
+    *Why Antigravity, and why back* (Mark, 2026-12-08): he "suspected that Claude Code might be being too
+    conservative or limited in trying potential optimizations", and wanted to try Google's new Gemini
+    model; he switched back to Claude Code at P3.1 when he "ran out of quota on Antigravity".
 11. **The fifteen commits without a trailer.** `19cae2e` through `576f5f8` (2026-12-03 18:49Z to
     2026-12-04 20:52Z) carry no `Co-Authored-By` line; from `a44cba9` on, every commit of the arc does.
     The repository does not say who or what made the first fifteen; the gap in session records above
     covers them. A process article has to describe them one way or the other.
     *Answered 2026-12-08:* they are by Google Antigravity. The arc therefore had two agents: Antigravity
-    wrote the plan and built P0.1-P2.4, and Claude Code built P3.1-P7.2.
+    wrote the plan, with Gemini Carbon, and built P0.1-P2.4, and Claude Code built P3.1-P7.2. Mark did
+    not say which model Antigravity ran for the fifteen commits.
 12. **May the plan and its outcomes be described in a paper?** In particular the count of its beliefs
     that measurement contradicted (method.md, section 14.4), which reads as a judgement of the plan's
     author.

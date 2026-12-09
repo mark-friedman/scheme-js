@@ -261,7 +261,8 @@ found the review had understated one problem and got another wrong: its design f
 would not have worked for `guard`, `dynamic-wind` and their relatives.
 <!-- method.md §8 -->
 Each caught something the other missed. The review's proposal of a differential fuzzer was built, and
-that fuzzer found the operand-order bug.
+that fuzzer found the operand-order bug. I did the same thing again in December, with Claude Fable
+5.2 and a plan from another AI, and it was useful again (below).
 
 ## The one I stopped
 
@@ -296,24 +297,36 @@ Chez came from compiling one procedure at a time, with no simplification across 
 plan before it had grown out of our own findings. This one hadn't, and none of its estimates had
 been measured. <!-- method.md §14.1 -->
 
-It came from a different AI. Google's Antigravity, running the Fable model, wrote it, and it was
-revised on comments from Claude Code. Antigravity then made the first fifteen commits of the run,
-through the plan's first three phases (they're numbered 0 to 2), including the rules for modern
-Scheme the code now follows. Claude Code took over at phase 3 and made the other 42. So this part of
-the story is about a plan written by one AI and carried out by two, and that's why I'm telling it: I
-think it's useful to be able to judge how well AI-generated plans and designs hold up, and this one
-wrote its guesses down where a measurement could check them.
-<!-- notes_for_writing.md, questions 10-12 (answered 2026-12-08); git log 19cae2e^..224bf8b: 19cae2e to
-576f5f8 (the plan, 6c00dcc's modern-Scheme rules and SRFIs, P0.1-P2.4, 203f84d, the Phase 2 checkpoint)
-with no Co-Authored-By line, a44cba9 (P3.1) on with Claude Opus 5.5 -->
+It came from a different AI, on purpose. I suspected that Claude Code might be too conservative, or
+too limited, in the optimizations it was willing to try, and I wanted to try Google's new Gemini
+model. So I had Gemini Carbon write the plan, in Google's Antigravity.
 
-[TODO: Mark: why the plan was written in Antigravity, and why you moved the work to Claude Code at
-phase 3, if you want to say.]
+Before committing it, I put the same big question to Claude Fable 5.2 in a Claude Code session:
+had we considered the full range of Scheme optimization techniques? Then I showed it Gemini's draft,
+517 lines. It called the draft "a good inventory and a poor plan". Most of the draft's claims about
+the code checked out. But its gains, like "8-12x" and "5-20x", had no experiment behind them, its
+design for escaping from `call/cc` broke if the stack was flushed inside the `try`, and one of its
+arguments had already been answered by one of our own findings. Fable's fix was a single rule:
+before any big task, measure an unsound ceiling and write down the number that would cancel the
+task. The plan that was committed has that rule.
+<!-- notes_for_writing.md, questions 10-12 (answered and corrected 2026-12-08); session d1fc3204 (2026-12-02T21:50Z to 2026-12-03T00:53Z, the evening before 19cae2e); the argument was the
+"coupled-ceiling trap", answered by R153's 1.31x; ai_assisted_process.md §9, "The review before the
+commit" -->
+
+Antigravity then made the first fifteen commits of the run, through the plan's first three phases
+(they're numbered 0 to 2), including the rules for modern Scheme the code now follows. When I ran
+out of quota on Antigravity, Claude Code took over at phase 3 and made the other 42. So this part of
+the story is about a plan one AI wrote, a second reviewed and two carried out, and that's why I'm
+telling it: I think it's useful to be able to judge how well AI-generated plans and designs hold up,
+and this one, after its review, wrote its guesses down where a measurement could check them.
+<!-- notes_for_writing.md, questions 10-12 (answered and corrected 2026-12-08); session d1fc3204; git log 19cae2e^..224bf8b: 19cae2e to 576f5f8 (the plan, 6c00dcc's modern-Scheme rules
+and SRFIs, P0.1-P2.4, 203f84d, the Phase 2 checkpoint) with no Co-Authored-By line, a44cba9 (P3.1) on
+with Claude Opus 5.5 -->
 
 [TODO: Mark: what you thought when you first read it.]
 
-Its first rule turned out to matter most: "Estimated speedups are hypotheses, not pre-measured
-ceilings." Before a big milestone, build an unsound ceiling or a small prototype and time it. Keep a
+The rules it gained from the review turned out to matter most: "Estimated speedups are hypotheses,
+not pre-measured ceilings." Before a big milestone, build an unsound ceiling or a small prototype and time it. Keep a
 change only if it clears a bar, 5% on a class or 15% on targeted benchmarks with nothing slower on V8,
 and otherwise revert it and write down why. That is our own method, restated with numbers.
 <!-- method.md §14.1, "Its rules" -->
@@ -326,6 +339,9 @@ made it 9.84 times faster. The thesis didn't survive either. Whole-unit simplifi
 and effect analysis were each measured as not where the time went. Some gaps closed anyway, by other
 means: by the ninth stocktake, compiled code was faster than Chez, Racket and Gambit's C on floating
 point. <!-- method.md §14.3, §14.4; results.md §3.3 (P6.2), §4.1 -->
+Fable 5.2 had expected its rule to cancel "a good share of Phases 5 and 6", and it did. It was wrong
+once too: building lists by filling in their tails, an idea it and Gemini had each come up with on
+their own, failed twice. <!-- notes_for_writing.md, questions 10-12 (answered and corrected 2026-12-08); session d1fc3204; R214, R215, R216, R220, R223 -->
 [TODO: link the belief-by-belief list behind the 28, 15 and 6 (../sources/plan_beliefs.md) once it
 is published.]
 
@@ -352,7 +368,7 @@ fifteen and found in the 42. I wouldn't read much into the comparison, though. T
 differ in tool, in model and in which phases of the plan they ran, and I can't separate those.
 <!-- method.md §14.7; ai_assisted_process.md §9; git log 19cae2e^..224bf8b; 203f84d backfilled CHANGES.md
 for 6c00dcc and P0.1-P1.5; R192 against R193-R223; R206, R208, R212 made on 2026-12-03 (method.md §14.5);
-who made the fifteen: notes_for_writing.md, questions 10-12 (answered 2026-12-08) -->
+who made the fifteen: notes_for_writing.md, questions 10-12 (answered and corrected 2026-12-08); session d1fc3204 -->
 
 ## What I'd tell someone starting
 
@@ -370,10 +386,11 @@ who made the fifteen: notes_for_writing.md, questions 10-12 (answered 2026-12-08
 
 This is one project and one person. I have no baseline for how long it would have taken without the
 assistant, so I won't offer a multiplier. The models change monthly. These were Claude Opus 5 and
-5.5 in Claude Code from September to December 2026, and for the optimizer plan and its first fifteen
-commits, the Fable model in Google's Antigravity. And the compiler has no outside users yet.
+5.5 in Claude Code from September to December 2026, Claude Fable 5.1 and 5.2 for the two reviews,
+and Gemini Carbon in Google's Antigravity for the optimizer plan, with Antigravity making the run's
+first fifteen commits. And the compiler has no outside users yet.
 <!-- ai_assisted_process.md §1, "Models" and "At 224bf8b": the attributed commits after 4f6d37d name Claude Opus 5.5;
-Antigravity and Fable: notes_for_writing.md, questions 10-12 (answered 2026-12-08); no version of Fable is recorded -->
+Gemini Carbon, Fable 5.2 and Antigravity: notes_for_writing.md, questions 10-12 (answered and corrected 2026-12-08); session d1fc3204 -->
 
 The unease is this. I read a lot of the code, but not all of it. What I trust is the record of
 measurements: the benchmark programs that check their own answers, the comparisons against Chez and

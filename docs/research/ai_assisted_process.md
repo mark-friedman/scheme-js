@@ -437,11 +437,41 @@ from R0, from findings, from ceilings, from assessments Mark asked for in a sess
 plan did not. Commit `19cae2e` (2026-12-03 10:49) added
 [new_compiler_optimizer_plan.md](../new_compiler_optimizer_plan.md) whole, 431 lines and one file,
 with estimates no finding had measured, phases P0-P7, gates, an anti-patterns table and a reference
-list. The repository does not record who wrote it or with what tool. Mark's answer, given on
-2026-12-08 ([notes_for_writing.md](notes_for_writing.md), question 10): it "was originally developed
-by the Google Antigravity (using the Fable model) and modified based on comments from Claude Code".
-The plan is therefore an AI-written design, revised on a second AI's review, run by the project as a
-list of hypotheses; [method.md](method.md) §14.4 and [sources/plan_beliefs.md](sources/plan_beliefs.md)
+list. The repository does not record who wrote it or with what tool. Mark's answer, given and
+corrected on 2026-12-08 ([notes_for_writing.md](notes_for_writing.md), question 10): "The plan was
+written by Gemini Carbon and then provided with comments by Claude Fable 5.2." He used Google
+Antigravity because he "suspected that Claude Code might be being too conservative or limited in
+trying potential optimizations", and to try Google's new Gemini model; the work came back to Claude
+Code at P3.1 when Antigravity's quota ran out.
+
+**The review before the commit.** The comments are in the record, in Claude Code session `d1fc3204`,
+run in a worktree on `claude-fable-5-2` from 2026-12-02T21:50Z to 2026-12-03T00:53Z, eighteen hours
+before `19cae2e` (18:49Z). Mark first asked Fable 5.2 the big-picture question he had put to Gemini,
+whether the full range of Scheme optimization techniques had been considered, and it made its own
+recommendations. He then gave it Gemini's document, a draft of 517 lines dated 2026-12-02 that is
+not in the repository, and asked what it thought of the reasoning. Fable 5.2 called it "a good
+inventory and a poor plan":
+- about a dozen of its claims about the code checked, all but one held; the one that failed said
+  long `delay-force` chains overflow the stack, and a chain of a million forced;
+- its "coupled-ceiling trap", that the closed-world levers had been tried only one at a time, was
+  contradicted by R153, which had measured them together at 1.31x;
+- its gains ("8-12x", "5-20x", P5.3's "1.4-2.5x") had no experiment behind them;
+- its escape-only `call/cc` design (F2) broke if the stack was flushed inside the `try`;
+- its verification protocol measured only after building. Asked whether that protocol was enough,
+  Fable 5.2 proposed one rule: before any task marked M or L, measure an unsound ceiling and write
+  down the figure that would cancel the task, expecting "a good share of Phases 5 and 6" to be
+  cancelled by it.
+
+The committed plan, 431 lines, differs from the draft where the review pointed: its gains are
+"engineering hypotheses prior to implementation"; it has a spike/ceiling rule and a keep bar; its
+§2.2 concedes R153's combined 1.31x; F2 became "Stack-Flush Safe". The record does not say who made
+the edits. What followed bore the review out: P5.3 measured 1.074x built ahead, against the plan's
+1.4-2.5x; P6.1 and P6.3 closed at the ceiling rule, and the cross-library summaries and effect bits
+with them (R214, R215). Both models had proposed one idea independently, building lists by filling
+their tails (the plan's F3, the review's third item), and it failed twice (R220, R223).
+
+The plan is therefore a design by one AI, reviewed by a second, built for eleven milestones by the
+first one's tool and from P3.1 by Claude Code, and run by the project as a list of hypotheses; [method.md](method.md) §14.4 and [sources/plan_beliefs.md](sources/plan_beliefs.md)
 count how its beliefs fared, and Mark wants that judgement made, since "it's useful to be able to
 judge the success of AI generated plans and designs" (question 12).
 
@@ -449,7 +479,7 @@ judge the success of AI generated plans and designs" (question 12).
 
 | span | commits | dates (local) | attribution | what |
 |---|---|---|---|---|
-| `19cae2e`..`576f5f8` | 15 | 2026-12-03 10:49 to 2026-12-04 12:52 | no `Co-Authored-By` trailer; Google Antigravity, by Mark's account | the plan; the modern-Scheme rules and SRFIs 2, 26, 133, 241 (`6c00dcc`); P0.1-P1.5; a docs catch-up (`203f84d`); P2.1-P2.4; the Phase 2 checkpoint |
+| `19cae2e`..`576f5f8` | 15 | 2026-12-03 10:49 to 2026-12-04 12:52 | no `Co-Authored-By` trailer; Google Antigravity, by Mark's account (model not stated) | the plan; the modern-Scheme rules and SRFIs 2, 26, 133, 241 (`6c00dcc`); P0.1-P1.5; a docs catch-up (`203f84d`); P2.1-P2.4; the Phase 2 checkpoint |
 | `a44cba9`..`224bf8b` | 42 | 2026-12-04 17:17 to 2026-12-08 12:28 | `Co-Authored-By: Claude Opus 5.5`; Claude Code | P3.1-P7.2, tasks 177-179 and 185, merges, the eighth and ninth stocktakes, the plain-JavaScript translations, this dossier's bibliography additions |
 
 What differs between the spans in the record, beyond the trailer: in the first, the `CHANGES.md`

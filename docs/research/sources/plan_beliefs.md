@@ -7,10 +7,11 @@ item per distinct belief stated in its text (§1 to §4, and the §6 gates as fi
 edited), each judged by what the record measured. "Contradicted" requires a measurement in the record;
 the finding is given where one exists ([../../compiler_findings.md](../../compiler_findings.md)).
 Compiled on 2026-12-08 from the plan, findings R192 to R223, `compiler_plan_completed.md` and
-`CHANGES.md`, at `224bf8b`. The plan was written by Google Antigravity, using the Fable model, and
-revised on Claude Code's comments, by Mark's account the same day
-([../notes_for_writing.md](../notes_for_writing.md), questions 10 to 12), so this is a list of an
-AI-written design's beliefs.
+`CHANGES.md`, at `224bf8b`. The plan was written by Gemini Carbon in Google Antigravity and revised
+on Claude Fable 5.2's review, by Mark's account the same day
+([../notes_for_writing.md](../notes_for_writing.md), questions 10 to 12;
+[../ai_assisted_process.md](../ai_assisted_process.md) §9), so this is a list of an AI-written design's
+beliefs, as committed after that review.
 
 **References.** `PLAN:n` is line *n* of the plan at `224bf8b` (its corrections of 2026-12-08 changed no
 line count), `PLAN0:n` line *n* as first committed (`19cae2e`), `CH:n` line *n* of `CHANGES.md`, `CP:n`
