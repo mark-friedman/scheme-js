@@ -332,7 +332,7 @@ skills) and `.agent/workflows/` (5 workflows) date from before the compiler (the
 `99024c5`).
 
 **Changes after `4f6d37d`.** The rules file gained, in `6c00dcc` (2026-12-03, one of the optimizer
-arc's unattributed commits), a rule to commit "after completing a verified milestone or significant
+arc's commits made by Google Antigravity, which carry no trailer), a rule to commit "after completing a verified milestone or significant
 task", a section on "Modern, Idiomatic Scheme" (libraries, records, SRFI 241 `match`, SRFI 2, SRFI 26,
 `case-lambda`, multiple values, the shipped SRFIs; boot files exempt), with SRFIs 2, 26, 133 and 241
 shipped in the same commit, and the optimizer plan as a *living* document in the lifetimes
@@ -437,15 +437,20 @@ from R0, from findings, from ceilings, from assessments Mark asked for in a sess
 plan did not. Commit `19cae2e` (2026-12-03 10:49) added
 [new_compiler_optimizer_plan.md](../new_compiler_optimizer_plan.md) whole, 431 lines and one file,
 with estimates no finding had measured, phases P0-P7, gates, an anti-patterns table and a reference
-list. The repository does not record who wrote it or with what tool; the question is open
-([notes_for_writing.md](notes_for_writing.md), questions for Mark).
+list. The repository does not record who wrote it or with what tool. Mark's answer, given on
+2026-12-08 ([notes_for_writing.md](notes_for_writing.md), question 10): it "was originally developed
+by the Google Antigravity (using the Fable model) and modified based on comments from Claude Code".
+The plan is therefore an AI-written design, revised on a second AI's review, run by the project as a
+list of hypotheses; [method.md](method.md) §14.4 and [sources/plan_beliefs.md](sources/plan_beliefs.md)
+count how its beliefs fared, and Mark wants that judgement made, since "it's useful to be able to
+judge the success of AI generated plans and designs" (question 12).
 
 **Two kinds of commits.** All 57 commits from `19cae2e` to `224bf8b` are authored by Mark Friedman.
 
 | span | commits | dates (local) | attribution | what |
 |---|---|---|---|---|
-| `19cae2e`..`576f5f8` | 15 | 2026-12-03 10:49 to 2026-12-04 12:52 | no `Co-Authored-By` trailer | the plan; the modern-Scheme rules and SRFIs 2, 26, 133, 241 (`6c00dcc`); P0.1-P1.5; a docs catch-up (`203f84d`); P2.1-P2.4; the Phase 2 checkpoint |
-| `a44cba9`..`224bf8b` | 42 | 2026-12-04 17:17 to 2026-12-08 12:28 | `Co-Authored-By: Claude Opus 5.5` | P3.1-P7.2, tasks 177-179 and 185, merges, the eighth and ninth stocktakes, the plain-JavaScript translations, this dossier's bibliography additions |
+| `19cae2e`..`576f5f8` | 15 | 2026-12-03 10:49 to 2026-12-04 12:52 | no `Co-Authored-By` trailer; Google Antigravity, by Mark's account | the plan; the modern-Scheme rules and SRFIs 2, 26, 133, 241 (`6c00dcc`); P0.1-P1.5; a docs catch-up (`203f84d`); P2.1-P2.4; the Phase 2 checkpoint |
+| `a44cba9`..`224bf8b` | 42 | 2026-12-04 17:17 to 2026-12-08 12:28 | `Co-Authored-By: Claude Opus 5.5`; Claude Code | P3.1-P7.2, tasks 177-179 and 185, merges, the eighth and ninth stocktakes, the plain-JavaScript translations, this dossier's bibliography additions |
 
 What differs between the spans in the record, beyond the trailer: in the first, the `CHANGES.md`
 entries for the SRFIs and P0.1-P1.5 were backfilled in one commit (`203f84d`, "Docs catch-up:
@@ -453,7 +458,11 @@ backfill CHANGES.md, compiler_plan, ..."), the rest written with their milestone
 ([CHANGES.md:18332-18697](../../CHANGES.md#L18332)); `compiler_plan.md` has no dated note for the first span but 171's
 ([compiler_plan.md:704](../compiler_plan.md#L704)); from the eighth stocktake on it has one per
 milestone. The first span recorded one finding (R192, with P1.5); the second, R193-R223. The record
-does not say how the first span's commits were made, and this file does not guess.
+does not say how the first span's commits were made; Mark's answer is that Google Antigravity made
+them ([notes_for_writing.md](notes_for_writing.md), question 11, 2026-12-08). The differences above
+are then differences between two agents' habits under the same rules: Antigravity backfilled most
+of its `CHANGES.md` entries in one commit and recorded one finding in its eleven milestones (P0.1,
+P0.2, P1.1-P1.5, P2.1-P2.4); Claude Code wrote each entry with its milestone and recorded R193-R223.
 
 **What the assistant did with the plan's estimates,** in the attributed span:
 

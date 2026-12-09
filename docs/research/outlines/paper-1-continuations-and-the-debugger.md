@@ -117,7 +117,7 @@ procedure names, the source pane on the `.scm` file. Taking it is a to-do (see *
     neither mutated nor cloned at capture (R6).
   - Proper tail calls.
 - **What JavaScript offers.** A native stack with no reification. Exceptions that are costly to
-  throw: on V8, 840 ns caught one frame up in compiled Scheme, 4,280 ns after 200,000 throws (R217). ES2015 proper tail calls, which only Safari implements. No stack switching outside WebAssembly
+  throw: on V8, 840 ns caught one frame up in compiled Scheme, 4,280 ns after 200,000 throws (R217). ES2015 proper tail calls, which only JavaScriptCore implements (`saboff2016ptc`, `compattable_es6`); V8 built them and held them back for the debugger's sake (`v8team2016modern`). No stack switching outside WebAssembly
   proposals.
 - **The design space,** as a table: approach / normal-path cost / capture cost / stack visible to the
   debugger / examples. Rows: CPS everywhere (Spock); explicit frame stack (Gambit-JS, Whalesong);

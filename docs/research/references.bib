@@ -1756,3 +1756,47 @@
   url          = {https://journal.stuffwithstuff.com/2015/02/01/what-color-is-your-function/},
   keywords     = {provenance-related-new}
 }
+
+@misc{saboff2016ptc,
+  author       = {Michael Saboff},
+  title        = {{ECMAScript} 6 Proper Tail Calls in {WebKit}},
+  howpublished = {WebKit blog},
+  month        = may,
+  year         = {2016},
+  day          = {23},
+  url          = {https://webkit.org/blog/6240/ecmascript-6-proper-tail-calls-in-webkit/},
+  note         = {Cowritten with Saam Barati. JavaScriptCore's implementation of ES2015 proper tail calls, then in Safari Technology Preview 4, and ShadowChicken, the shadow stack that lets Web Inspector show frames a tail call removed. Names no shipping Safari version. Verified: fetched 2026-12-08.},
+  keywords     = {provenance-related-new}
+}
+
+@misc{v8team2016modern,
+  author       = {{V8 team}},
+  title        = {{ES2015}, {ES2016}, and beyond},
+  howpublished = {V8 blog},
+  month        = apr,
+  year         = {2016},
+  day          = {29},
+  url          = {https://v8.dev/blog/modern-javascript},
+  note         = {Says proper tail calls were implemented in V8 but not shipped, pending a TC39 discussion of a syntactic opt-in, because removing frames loses the information a debugger shows. An update says the flags that enabled them have been removed. Verified: fetched 2026-12-08.},
+  keywords     = {provenance-related-new}
+}
+
+@misc{tc39_ptcsyntax,
+  author       = {Brian Terlson and Eric Faust},
+  title        = {Updates to Tail Calls to include an explicit syntactic opt-in},
+  howpublished = {TC39 proposal repository},
+  year         = {2016},
+  url          = {https://github.com/tc39/proposal-ptc-syntax},
+  note         = {Syntactic tail calls. Listed among TC39's inactive proposals (https://github.com/tc39/proposals/blob/main/inactive-proposals.md) as abandoned; meeting notes 2016-03 and 2016-05. Verified: fetched 2026-12-08.},
+  keywords     = {provenance-related-new}
+}
+
+@misc{compattable_es6,
+  author       = {Juriy Zaytsev and Leon Arnott and Denis Pushkarev},
+  title        = {{ECMAScript} 6 compatibility table},
+  howpublished = {Web page},
+  year         = {2026},
+  url          = {https://compat-table.github.io/compat-table/es6/},
+  note         = {Row "proper tail calls (tail call optimisation)", read 2026-12-08: of the current platforms, Safari 18.6 and 26.4 and iOS 18 and 26 pass both tests; Chrome 154, Edge 154, Firefox 115 to 159, Node 20 to 25 and Deno 1.36 pass none.},
+  keywords     = {provenance-related-new}
+}

@@ -113,10 +113,11 @@ problem, not the *model*." Its profile of `fib(25)`: `AppFrame.step` 23.2%, mega
 - **No lexical addressing — then** (R4). Environments were a chain of `Map`s from renamed names to
   values; a lookup walked the chain, one hash probe per frame. Profiling after the other Stage 1 changes
   put all variable lookup at about 15%, worth about 1.17x if removed, so it was skipped. P7.2 built it
-  (below) and measured more than R4 predicted; no entry of the findings log records that.
+  (below) and measured more than R4 predicted; R4 is annotated with that since 2026-12-08.
 - **The floor** (R7): the gap to Gambit's `gsi` closed from about 26x to about 8x; "the remaining ~55%
   is frame machinery that cannot be removed without changing the model". Changing the model is the
-  compiler. P7.2 removed much of that machinery without changing the model (below).
+  compiler. P7.2 removed much of that machinery without changing the model (below); R7 is annotated
+  with that since 2026-12-08.
 
 ### P7.2 (2026-12-07): locals in slots, primitives applied in place, a `let` made no procedure
 
@@ -203,8 +204,9 @@ it at about 1.17x; P7.2's profile put name lookup at 5–23%, and slots alone to
 applying primitives in place removed much of it within the model, since it only declines to make frames
 where nothing can capture. R4 had priced addressing at reworking `SyntacticEnv`, the environment
 representation, `StateInspector` and the REPL's `:eval`; P7.2 left the expander alone, laid the slots out
-in the assembler, and kept every reader by name working through `ownValue`. Neither entry is annotated,
-and no R-number records the contradiction.
+in the assembler, and kept every reader by name working through `ownValue`. Both entries carry an
+annotation dated 2026-12-08 that says so ([compiler_findings.md](../compiler_findings.md), R4 and R7);
+no new R-number was made, since the contradiction is the annotation's.
 
 **Not built.** The other half of what P7.2 named, a closure-threaded interpreter (Feeley and Lapalme,
 `feeley1987closures`), in which each node is compiled to a JavaScript closure. After the three steps a
@@ -864,9 +866,10 @@ its reason (R181).
     [exception.js:30-36](../../src/core/primitives/exception.js#L30)), though since P1.4 a program reaches
     `(scheme core)`'s Scheme ones (§5). The interpreter carries both mechanisms — `WindFrame`s and the
     winds list in a continuation's jump, the handler frames and the handler list in a raise.
-11. **R4 and R7, contradicted by P7.2 and not annotated.** R4's "worth ~1.17x" and R7's "cannot be removed
-    without changing the model" stand unannotated in the findings log; P7.2's slots alone were 1.1–2.0x
-    and applying primitives in place removed frames within the model (§2). No R-number records either.
+11. **R4 and R7, contradicted by P7.2 -- annotated 2026-12-08.** R4's "worth ~1.17x" and R7's "cannot be
+    removed without changing the model" now carry annotations in the findings log: P7.2's slots alone
+    were 1.1–2.0x, and applying primitives in place removed frames within the model (§2). R7's floor
+    stands in part: after P7.2 the profile is the trampoline's own dispatch.
 12. **Paths for a closure with no shape.** `applyValues` enters a closure whose `shape` is null with a
     frame of `Map` bindings, `this` a frame of its own, and `LetRecNode.step` binds a `letrec` with none
     in a `Map` ([frames.js:721-781](../../src/core/interpreter/frames.js#L721);

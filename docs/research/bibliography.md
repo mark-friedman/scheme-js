@@ -47,8 +47,8 @@ as related work, never as an influence.
 | `consulted` | 40 |
 | `compared` | 8 |
 | `recalled` | 14 |
-| `related-new` | 61 |
-| **total** | **165** |
+| `related-new` | 65 |
+| **total** | **169** |
 
 ## Corrections to how the project cites its sources
 
@@ -412,6 +412,10 @@ by its own documentation, if at all.
 | `ecma426` | Ecma International. *ECMA-426: Source map format specification*. Ecma International, TC39-TG4. 2024. | `adopted` | `src/compiler/sourcemap.scm` | [link](https://ecma-international.org/publications-and-standards/standards/ecma-426/) |
 | `tc39-scopes-proposal` | Holger Benl and Simon Zünd. *Proposal for adding information about scopes and their bindings to source maps*. TC39-TG4 proposal, stage 3. | `adopted` | `src/compiler/sourcemap.scm:237`, `scopes.scm:4`; the format written has since changed (see the entry) | [link](https://github.com/tc39/ecma426/blob/main/proposals/scopes.md) |
 | `chromedevtools-scopes-codec` | Chrome DevTools. *source-map-scopes-codec*. GitHub repository. | `consulted` | read 2026-10-08 | [link](https://github.com/ChromeDevTools/source-map-scopes-codec) |
+| `saboff2016ptc` | Michael Saboff (with Saam Barati). *ECMAScript 6 Proper Tail Calls in WebKit*. WebKit blog. 2016. | `related-new` | the source for JavaScriptCore having ES2015 proper tail calls (paper 1 §2, post 2) | [link](https://webkit.org/blog/6240/ecmascript-6-proper-tail-calls-in-webkit/) |
+| `v8team2016modern` | The V8 team. *ES2015, ES2016, and beyond*. V8 blog. 2016. | `related-new` | V8 implemented proper tail calls and did not ship them, for the debugger's sake | [link](https://v8.dev/blog/modern-javascript) |
+| `tc39_ptcsyntax` | Brian Terlson and Eric Faust. *Updates to Tail Calls to include an explicit syntactic opt-in*. TC39 proposal, inactive (abandoned). 2016. | `related-new` | why the other engines stopped: the proposed opt-in was abandoned | [link](https://github.com/tc39/proposal-ptc-syntax) |
+| `compattable_es6` | Juriy Zaytsev, Leon Arnott and Denis Pushkarev. *ECMAScript 6 compatibility table*. Web page, read 2026-12-08. | `related-new` | the current status by engine: Safari and iOS pass, Chrome, Edge, Firefox, Node and Deno do not | [link](https://compat-table.github.io/compat-table/es6/) |
 
 ### SRFIs
 

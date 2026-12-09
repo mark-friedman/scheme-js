@@ -21274,3 +21274,39 @@ three views; the columns' order; the index read as stocktakes; the repetition-co
 12,792 passed, 0 failed; the browser suite 12,145 passed, 0 failed.
 
 JavaScript added: under `benchmarks/` and the skill, none under `src/`.
+
+# The research dossier brought to the optimizer arc, and Mark's answers on the plan (2026-12-08)
+
+## What was asked
+
+To update the research dossier under `docs/research/`, its drafts and outlines included, for the work
+done from `docs/new_compiler_optimizer_plan.md`: what was built, what was closed at its gate or
+reverted, and the references the plan named. Then, on reading the result, Mark answered the dossier's
+three questions about the plan, put off re-running SpiderMonkey and JavaScriptCore, and asked for a
+source on Safari's proper tail calls, the V8 version the runs used, and annotations on R4 and R7.
+
+## What was done
+
+- **The dossier at `224bf8b`** (commit `a586bc5`): sections on the arc in the design, interpreter,
+  rejected-ideas, novelty, related-work, influences, results, timeline, method and process documents;
+  `sources/plan_beliefs.md`, the plan's beliefs judged by measurement (28 contradicted, 15 held, 6 partly
+  held or untested); the plan's references verified, with seven citation corrections made where the
+  plan, `compiler_design.md` and a comment in `ir.scm` cited them; all seven drafts and their outlines.
+- **The plan's origin.** Mark: the plan was written by Google Antigravity, using the Fable model, and
+  revised on Claude Code's comments; the arc's first fifteen commits, without a `Co-Authored-By`
+  trailer, are Antigravity's; the plan and how it fared may be described in a paper, since judging AI-
+  written plans and designs is useful. The dossier, drafts and outlines now say so.
+- **Proper tail calls.** Four sources in the bibliography: WebKit's account of JavaScriptCore's (Saboff,
+  2016), the V8 team's reason for not shipping V8's (2016), TC39's abandoned syntactic opt-in, and the
+  ES6 compatibility table, read 2026-12-08: Safari 18.6 and 26.4 pass, Chrome 154, Edge 154, Firefox 159
+  and Node 20 to 25 do not. Paper 1 and post 2 cite them.
+- **The V8 version.** 13.6.233.10-node.28, the V8 of Node v24.11.1, which all 35 session records name.
+- **R4 and R7 annotated** with what P7.2 measured: lexical addressing, priced by R4 at about 1.17x, was
+  1.1-2.0x and needed none of the rework R4 listed; the frame machinery R7 said could not be removed
+  without changing the model was partly removed within it, by applying primitives in place. R7's floor
+  stands in part.
+- **Deferred:** re-running SpiderMonkey, JavaScriptCore and the browsers after the arc; the drafts keep
+  the November figures, labelled.
+
+JavaScript added: none. The only change under `src/` was a comment in `src/compiler/ir.scm`, with the
+compiler's prebuilt tables regenerated for it.

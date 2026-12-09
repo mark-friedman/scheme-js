@@ -4,7 +4,7 @@ author: Mark Friedman
 affiliation: "[TODO]"
 abstract: |
   We report what decided the speed of a self-hosted compiler from R7RS Scheme to JavaScript, measured
-  on V8 as shipped in Node v24.11.1 on one Apple M1 Pro. Before building an optimization we measured
+  on V8 13.6 as shipped in Node v24.11.1 on one Apple M1 Pro. Before building an optimization we measured
   its ceiling: an unsound version that leaves out whatever the optimization would remove, so that no
   sound version can gain more. Of the 47 alternatives in the project's record, 45 were measured this
   way or built and timed. Most classic optimizations had low ceilings. Direct calls to known
@@ -56,11 +56,10 @@ between about 1.1 and 8 times on the code they touched, all invisible in the com
 representation. <!-- R189 (`triangl` 1.08-1.11x) to R217 (`fibc` 8x) --> The other thing that
 decided our conclusions was how often our own measurements were wrong.
 
-Every number in this paper is V8's, as shipped in Node v24.11.1, on one Apple M1 Pro with 10 cores
+Every number in this paper is V8's, version 13.6.233.10 as shipped in Node v24.11.1, on one Apple M1 Pro with 10 cores
 and 16 GB of memory, running macOS (Darwin 25.6.0), unless it is marked as another engine's.
-<!-- results.md §1.1 --> The V8 version is [TODO: confirm the V8 version; `node -p
-process.versions.v8` on the measuring machine printed 13.6.233.10-node.28 on 2026-11-07, which is not
-recorded in the dossier]. We also ran the suite on SpiderMonkey and JavaScriptCore and in three
+<!-- results.md §1.1 --> <!-- V8 version: results.md §1.1, from Node's version in every run
+record --> We also ran the suite on SpiderMonkey and JavaScriptCore and in three
 browsers, each Scheme against itself on V8. Those runs are reported where they changed the code
 (§4.10), but the engine behaviours of §4.1 to §4.9 were diagnosed on V8 alone. <!-- results.md §5.5 -->
 

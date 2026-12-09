@@ -19,8 +19,10 @@ dependable was not the model's competence but a set of written disciplines:
 - rules enforced at the moment of the edit.
 
 The developer's short questions caught much of what those disciplines did not. The same disciplines
-held when a design plan arrived from outside the project's process (2026-12-03): run as hypotheses,
-28 of its beliefs were contradicted, and they ended as findings and closed gates, not as code.
+held when a design plan written by a second AI agent (Google's Antigravity, running the Fable model,
+revised on Claude Code's comments) arrived from outside the project's process (2026-12-03): run as
+hypotheses, 28 of its beliefs were contradicted, and they ended as findings and closed gates, not as
+code.
 
 **Audience.** Programming-languages and software-engineering readers who want evidence, not
 anecdote, about AI-assisted work on hard software.
@@ -52,8 +54,8 @@ venue:
 
 Every claim can point at it. Few experience reports have this.
 
-**Length.** The section on the outside plan (§4c) adds about a page. For ICFP's 12 pages, cut
-elsewhere, most easily in §4b's subsections.
+**Length.** The section on the AI-written optimizer plan (§4c) adds about a page. For ICFP's 12
+pages, cut elsewhere, most easily in §4b's subsections.
 
 ---
 
@@ -69,7 +71,7 @@ elsewhere, most easily in §4b's subsections.
 2. **The assistant was wrong often, and the record caught it.** 223 entries record beliefs that
    turned out false. Most were the assistant's own: estimates from appearances, instruments that
    claimed more than they checked, a document drifting after compaction. Eighteen of the last 32 were
-   beliefs written in an outside plan.
+   beliefs written in the optimizer plan, which another AI agent wrote.
 3. **The developer's role was questions, choices and stops,** not code.
    - "How do we know the benchmarks are the right ones?" produced R20.
    - A question about `call` in `lowering.js` reordered the plan.
@@ -86,8 +88,8 @@ elsewhere, most easily in §4b's subsections.
    - the Scheme-first rule was broken while written down, until a hook and an audit;
    - an outside review by a second model caught an ordering error, and the main line caught a design
      error in the review.
-6. **A plan from outside, run as hypotheses.** The optimizer plan said its own estimates were
-   hypotheses and asked for a ceiling before each large milestone. Run that way, 28 of its beliefs
+6. **An AI-written plan, run as hypotheses.** The optimizer plan, written by Antigravity and carried
+   out by Antigravity to P2.4 and by Claude Code from P3.1, said its own estimates were hypotheses and asked for a ceiling before each large milestone. Run that way, 28 of its beliefs
    were contradicted, 15 held and 6 were partly held or untested; two milestones closed at their
    gates and one design was replaced at its gate. Its own instruments were wrong six times. The
    decisions that mattered stayed with the developer.
@@ -107,10 +109,10 @@ elsewhere, most easily in §4b's subsections.
   - the division of labour;
   - the disciplines and why each exists;
   - the failure modes, with how each was caught;
-  - how an outside plan fared when its estimates were run as hypotheses;
+  - how a plan written by another AI agent fared when its estimates were run as hypotheses;
   - nine lessons, stated as what this record supports rather than as general findings.
-- **The honesty clause.** One project, one developer, one assistant family, one month and two later
-  weeks.
+- **The honesty clause.** One project, one developer, one assistant family (apart from the optimizer
+  plan and its first fifteen commits, Antigravity's), one month and two later weeks.
 
 **Evidence:** [../ai_assisted_process.md](../ai_assisted_process.md) §1, §7; the
 [../timeline.md](../timeline.md).
@@ -141,9 +143,10 @@ prompt*; [../results.md](../results.md) §2, §3.4.1 and §4.1; [../ai_assisted_
   findings, tasks and the compiler's lines in both.
 - **Weekly activity:** W38 to W42 tool calls, typed messages and commits.
 - **Models.** Claude Opus 5 → 5.5; Fable 5.1 for the first assessment; Sonnet 5 in one side session;
-  Claude Opus 5.5 in every attributed commit after the first month.
+  Claude Opus 5.5 in every attributed commit after the first month; the Fable model in Google's
+  Antigravity for the optimizer plan and the first fifteen commits of its run (no version recorded).
 - **Who committed.** After the first month every commit carries the assistant's attribution but the
-  fifteen that open the optimizer plan's run (§4c).
+  fifteen that open the optimizer plan's run, which Antigravity made (§4c).
 - **Evidence:** [../ai_assisted_process.md](../ai_assisted_process.md) §1.
 
 **3.2 Division of labour.**
@@ -188,7 +191,7 @@ the paper is built around it. Do the same with the findings log.
 
 Columns give how each was found: a measurement, Mark's question, a benchmark correctness check, a unit
 test, the review, reading code. Further columns say who held the belief: the assistant, Mark, or,
-since 2026-12-03, the text of the outside plan.
+since 2026-12-03, the text of the optimizer plan, which Antigravity wrote.
 
 R192-R223 are already sorted by what they contradict ([../method.md](../method.md) §14.5): 18 a belief
 in the plan's text, 6 an artifact the arc made itself, 8 a belief met while building. R169-R191 are
@@ -229,7 +232,7 @@ strongest part of the report.
 
 **Evidence:** [../method.md](../method.md) §3 to §11 and §13; [../ai_assisted_process.md](../ai_assisted_process.md) §3, §5.
 
-### 4c. An outside plan, run as hypotheses (about 1 page)
+### 4c. An AI-written plan, run as hypotheses (about 1 page)
 
 **The case.** On 2026-12-03 `19cae2e` added [../../new_compiler_optimizer_plan.md](../../new_compiler_optimizer_plan.md)
 whole: 431 lines, a diagnosis, phases P0 to P7 with estimated gains, effort sizes and gates, designs,
@@ -237,8 +240,15 @@ an anti-patterns table, a playbook, eleven references. Unlike every earlier rank
 out of a finding, a ceiling or an assessment asked for in a session.
 
 **Points to make:**
-- **Where it came from:** a `[TODO: Mark: ...]`. The record does not say who wrote it or with what
-  ([../notes_for_writing.md](../notes_for_writing.md), questions 10 and 12). Don't guess.
+- **Where it came from:** Google's Antigravity, running the Fable model, wrote it, and it was revised
+  on comments from Claude Code. Antigravity made the first fifteen commits of the run (the plan,
+  `6c00dcc`'s modern-Scheme rules and SRFIs 2, 26, 133 and 241, P0.1 to P2.4, `203f84d`'s docs
+  catch-up and the Phase 2 checkpoint), Claude Code the 42 from P3.1 on
+  ([../notes_for_writing.md](../notes_for_writing.md), questions 10 to 12, answered 2026-12-08). Say
+  plainly that the section tests an AI-written plan, and that Mark allows it to be described because
+  judging how AI-generated plans and designs succeed is useful. Give no version for Fable and say
+  nothing of how Claude Code's comments were given or what they changed: the record has neither.
+  `[TODO: Mark: why Antigravity, and why the move to Claude Code at P3.1, if the paper should say.]`
 - **Its rules** (PLAN:31-45): estimates are hypotheses; a ceiling or a Scheme prototype before every
   M or L milestone; a keep bar (a targeted class 5% or targeted benchmarks 15%, or smaller bundles or
   compile latency, or an R7RS or tier gap closed, nothing on V8 slower; otherwise revert and record);
@@ -254,18 +264,21 @@ out of a finding, a ceiling or an assessment asked for in a session.
   bisection), R217 (a gate's ceiling), R216, R214, R215, R209.
 - **The arc's own errors:** six (R206, R208, R212 made on its first day; R219, R222, R223 in its last
   two, each found by the next step within about a day), and the rule of measurement each left.
-- **What the assistant did, in the attributed commits:** ran the ceilings and let them decide; named
+- **What the assistant did, in the attributed commits (P3.1 on):** ran the ceilings and let them decide; named
   the plan's section in each finding (18 of R192-R223); rewrote the plan's rows into outcomes;
-  corrected a reference; found the first span's faults and task 177's wrong error.
+  corrected a reference; found the faults made in Antigravity's span (R206, R208, R212) and task
+  177's wrong error.
 - **What stayed with Mark:** 178's error, 185's `map` kept, P7.1 set aside and P7.2 asked for, and
   what comes after the plan. `[TODO: Mark: why.]`
-- **The commit record, git only:** 57 commits authored by Mark; 15 (`19cae2e`..`576f5f8`) with no
-  `Co-Authored-By`, 42 (`a44cba9`..`224bf8b`) with it; the first span's `CHANGES.md` entries mostly
-  backfilled in `203f84d`, one finding against 31. `[TODO: Mark: how the fifteen were made.]`
+- **The commit record, two agents:** 57 commits authored by Mark; 15 (`19cae2e`..`576f5f8`),
+  Antigravity's, with no `Co-Authored-By`, 42 (`a44cba9`..`224bf8b`), Claude Code's, with it; the
+  first span's `CHANGES.md` entries mostly backfilled in `203f84d`, one finding against 31. Git shows
+  only the missing trailer; who made the fifteen is Mark's account. The spans differ in agent, model
+  and phase, so don't put the differences down to any one of them.
 
-**Before writing:** settle question 12 (whether the plan may be described), and put the
-belief-by-belief list behind the 28/15/6 counts ([../sources/plan_beliefs.md](../sources/plan_beliefs.md))
-where a reader can check it.
+**Before writing:** put the belief-by-belief list behind the 28/15/6 counts
+([../sources/plan_beliefs.md](../sources/plan_beliefs.md)) where a reader can check it. Question 12
+is settled: the plan and its outcomes may be described.
 
 **Evidence:** [../method.md](../method.md) §14; [../ai_assisted_process.md](../ai_assisted_process.md)
 §9; [../results.md](../results.md) §3.3, §4.1; [../bibliography.md](../bibliography.md), items 14 to 21.
@@ -359,8 +372,10 @@ Say this rather than imply a multiplier.
 - **Models and tools change fast;** name the versions.
 - **The transcripts' limits:** only 26% of reasoning was stored, message classification is
   approximate, and the statistics stop at 2026-10-19; the later weeks rest on git and the documents.
-- **An origin the record does not hold:** the optimizer plan's, and the first fifteen commits of its
-  run.
+- **Two agents, and an origin stated rather than recorded:** that Antigravity wrote the optimizer
+  plan and made the first fifteen commits is Mark's account, not the repository's; the counts judge a
+  plan written by one agent and revised on another's comments; comparisons between the two spans
+  confound agent, model and phase.
 - **No control condition.** The report can't say how long it would have taken without the assistant.
 - **What "built" means.** Not production with outside users.
 
@@ -389,9 +404,10 @@ Say this rather than imply a multiplier.
   ([../method.md](../method.md) §14.5).
 - **The belief-by-belief list behind §4c's counts** (28 contradicted, 15 held, 6 partly or untested),
   [../sources/plan_beliefs.md](../sources/plan_beliefs.md).
-- **Answers to [../notes_for_writing.md](../notes_for_writing.md) questions 10 to 12:** who wrote the
-  optimizer plan and with what; how the fifteen unattributed commits were made; whether the plan and
-  its outcomes may be described.
+- **Answers to [../notes_for_writing.md](../notes_for_writing.md) questions 10 to 12,** given on
+  2026-12-08: Antigravity with the Fable model wrote the plan, revised on Claude Code's comments, and
+  made the fifteen commits without a trailer; the plan and its outcomes may be described. Still
+  wanted: why Antigravity, and why the move to Claude Code at P3.1.
 
 ## Claims to avoid
 
@@ -399,8 +415,9 @@ Say this rather than imply a multiplier.
 - Don't generalize from one model family.
 - Don't attribute to the assistant what the developer's question caused, or the reverse. Cite the
   timestamped message.
-- Don't say who wrote the optimizer plan or made the fifteen unattributed commits until Mark does.
-  Describe only what git shows.
+- Say who wrote the optimizer plan and made the first fifteen commits as Mark stated it (Antigravity
+  with the Fable model, revised on Claude Code's comments), and nothing more: no version for Fable, no
+  account of what Claude Code's comments changed, no date for the plan's writing beyond its commit.
 - Don't blend the first month's transcript counts with the later weeks' git counts in one figure.
 
 ## Model papers and borrowed structure

@@ -279,6 +279,19 @@ has one binding per frame, against one runtime frame per lambda), the environmen
 which structures *looked* expensive rather than from measuring where time went after each change.
 Stage 2's gates should require a profile between changes, not only at the end.
 
+*Annotated 2026-12-08:* the price put on lexical addressing here is superseded by P7.2 (2026-12-07),
+which built it. Its profile of ten canonical programs, interpreted, put looking names up through
+frames that were maps at 5-23% of their time, and locals in slots alone made those programs 1.1-2.0x
+faster (`earley` 3.39 s to 1.69 s, `deriv` 2.10 s to 1.86 s), more on the larger figures than
+removing lookup's share could give. The change did more than lookup: a call's frame became the array
+its operator and operands were evaluated into, so binding its arguments allocates nothing, where a
+map of bindings had been made for each call. Nor did it need the rework listed above. The expander's
+`SyntacticEnv` was left alone, the assembler lays out each frame's slots, and whatever reads a frame
+by name -- `set!` and `define`, the debugger's `:eval` and its locals, compiled code reading a
+closure's variables -- reads a frame of slots through `ownValue`, `hasOwn` and `setOwn`. The
+consequence drawn above stands, and P7.2 followed it: each of its three changes was chosen by a
+profile of the last.
+
 **R5. A technique not in the original plan produced most of Stage 1's gain.**
 **A literal or a variable reference cannot capture a continuation.** There is therefore no
 suspension point inside one, so it can be evaluated in place instead of being suspended into a frame
@@ -308,6 +321,18 @@ a floor meaningfully above a bytecode interpreter like `gsi`. Closing the last ~
 execution model, which is Stage 2. Primitive work rose from 2.8% of runtime to 8.5% across Stage 1,
 so the work-to-overhead ratio improved about 3x; the remaining ~55% is frame machinery that cannot
 be removed without changing the model.
+
+*Annotated 2026-12-08:* "cannot be removed without changing the model" is contradicted by P7.2
+(2026-12-07). An operand, or an `if`'s test, that applies a primitive to literals, variables and
+other such applications is now applied inside the step that needs its value, with no frame of its
+own and no bounce through the trampoline: R5's distinction carried one level further, since nothing
+in such an application can capture a continuation. That change alone made ten canonical programs,
+interpreted, up to 2.3x faster (`nqueens`; `conform` unchanged), and with locals in slots and a
+`let` applied as its lambda, 1.41-3.08x. The model stayed: a trampoline over heap frames, the frame
+stack copied by `call/cc`. The floor itself stands in part. After P7.2 a profile is the
+trampoline's own dispatch, which the closure-threaded interpreter it set aside would keep, and in
+the ninth stocktake (2026-12-07, `d2f8d86`) Scheme-JS with nothing compiled took 4.7-12.7 times
+Gambit's interpreter's time by workload class, from 9.3-18.2 in the stocktake before.
 
 **R8. The Stage 1 gate was missed on its own yardstick too, not just on the suite average.**
 An earlier draft of this log claimed `fib` had landed inside the gate's predicted 250–650 ms band

@@ -181,10 +181,11 @@ Each is in [considered_and_rejected.md](considered_and_rejected.md) with its evi
   before `7b21f5a` measured an error path, P1.3's heap figures used a column that is not allocation,
   P1.1's comparison used a baseline that was not its parent's. Use only figures recorded after each
   correction, and say that the corrections exist.
-- *(Added.)* **Two kinds of commits.** The arc's first 15 commits carry no `Co-Authored-By` trailer
-  and the next 42 do; the record does not say how the first were made
-  ([ai_assisted_process.md](ai_assisted_process.md), section 9). A process paper should not attribute
-  them either way without Mark's answer (question 11 below).
+- *(Added.)* **Two kinds of commits, two agents.** The arc's first 15 commits carry no
+  `Co-Authored-By` trailer and the next 42 do ([ai_assisted_process.md](ai_assisted_process.md),
+  section 9). Mark says the first 15 were made by Google Antigravity, which also wrote the plan, and
+  the 42 by Claude Code (question 11 below). A process paper describes two agents, and the trailer is
+  the only mark of the difference in the repository: say that the attribution rests on Mark's word.
 - *(Added.)* **Programs written for the purpose.** The five modern and two host-JavaScript programs
   were written for the plan, one or two per class, and the plain-JavaScript translations by the same
   project; one of the modern programs measured its own error path for two days (R208).
@@ -485,11 +486,20 @@ These are things the record can't settle, and an article should.
     431 lines, and no session file on this machine has a record from 2026-12-03T00:53Z to
     2026-12-05T00:22Z. An article on the plan as hypotheses
     (piece 7) needs to say where it came from.
+    *Answered 2026-12-08:* "The optimizer plan was originally developed by the Google Antigravity
+    (using the Fable model) and modified based on comments from Claude Code." The Claude Code session
+    whose comments revised it is not among the session files on this machine, so what the comments
+    changed is not recorded.
 11. **The fifteen commits without a trailer.** `19cae2e` through `576f5f8` (2026-12-03 18:49Z to
     2026-12-04 20:52Z) carry no `Co-Authored-By` line; from `a44cba9` on, every commit of the arc does.
     The repository does not say who or what made the first fifteen; the gap in session records above
     covers them. A process article has to describe them one way or the other.
+    *Answered 2026-12-08:* they are by Google Antigravity. The arc therefore had two agents: Antigravity
+    wrote the plan and built P0.1-P2.4, and Claude Code built P3.1-P7.2.
 12. **May the plan and its outcomes be described in a paper?** In particular the count of its beliefs
     that measurement contradicted (method.md, section 14.4), which reads as a judgement of the plan's
     author.
+    *Answered 2026-12-08:* yes. "It's useful to be able to judge the success of AI generated plans and
+    designs." The count is then the point, not a hazard: it measures how an AI-written plan held up
+    against measurement ([sources/plan_beliefs.md](sources/plan_beliefs.md)).
 

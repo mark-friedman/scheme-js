@@ -44,13 +44,16 @@ in its records.
 
 Every recorded result was taken on one machine: an Apple M1 Pro, 10 cores, 16 GB, macOS (Darwin 25.6.0),
 Node v24.11.1 ([stock-2026-11-07.md:3](../../benchmarks/results/stock-2026-11-07.md#L3),
-[performance_baseline.md:7](../performance_baseline.md#L7)). Each stocktake's records open with a
+[performance_baseline.md:7](../performance_baseline.md#L7)). Node v24.11.1 carries V8
+13.6.233.10-node.28 (`node -p process.versions.v8`, run on the machine 2026-12-08). The records name
+Node's version, not V8's, but a Node release ships one V8, and all 35 `session` lines in
+`benchmarks/results/*.jsonl`, 2026-10-12 to 2026-12-07, name v24.11.1. Each stocktake's records open with a
 `session` line naming the machine, load, commit and every implementation's version
 ([compare_r7rs.js:58](../../benchmarks/compare_r7rs.js#L58)).
 
 | implementation | version (2026-10-16, 2026-10-17 and 2026-11-07 sessions) | source |
 |---|---|---|
-| Node (runs ours, Gambit's JavaScript, BiwaScheme, LIPS, plain JavaScript) | v24.11.1 | [stock-2026-11-07.md:6](../../benchmarks/results/stock-2026-11-07.md#L6) |
+| Node (runs ours, Gambit's JavaScript, BiwaScheme, LIPS, plain JavaScript) | v24.11.1, V8 13.6.233.10-node.28 | [stock-2026-11-07.md:6](../../benchmarks/results/stock-2026-11-07.md#L6) |
 | Gambit | 4.9.5, Homebrew, configured for `gcc-13`, run with a `gcc-13 -> gcc-16` shim | [stock-2026-11-07.md:7](../../benchmarks/results/stock-2026-11-07.md#L7), [L3](../../benchmarks/results/stock-2026-11-07.md#L3) |
 | Racket CS | 8.6, with the `r7rs` package at `dfe5a96` | [stock-2026-11-07.md:8-9](../../benchmarks/results/stock-2026-11-07.md#L8) |
 | Chez Scheme / Petite Chez | 10.4.1 | [stock-2026-11-07.md:10](../../benchmarks/results/stock-2026-11-07.md#L10) |

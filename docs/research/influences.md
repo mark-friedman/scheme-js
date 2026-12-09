@@ -515,8 +515,10 @@ does not appear.
   Optimization Design & Implementation Plan for Scheme-JS".
   - It is dated 2026-12-03, with the seventh stocktake and task 176 as its baseline.
   - It ran to 431 lines as committed, and has 442 at `224bf8b`.
-  - Mark committed it in `19cae2e` on 2026-12-03 at 10:49, as an external design document. The
-    record does not say otherwise who wrote it, and this file does not guess.
+  - Mark committed it in `19cae2e` on 2026-12-03 at 10:49, as an external design document. By
+    Mark's account (2026-12-08, [notes_for_writing.md](notes_for_writing.md) question 10) it "was
+    originally developed by the Google Antigravity (using the Fable model) and modified based on
+    comments from Claude Code"; the repository itself records only the commit.
   - Fifty-five minutes later, `6c00dcc` made it a living document in the project's rules, and shipped
     SRFIs 2, 26, 133 and 241 with the rules for modern Scheme.
 - **What it proposed.**

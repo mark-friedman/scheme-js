@@ -15,10 +15,8 @@ thing to take from it is to measure what an optimization could buy before buildi
 
 ## The setup
 
-Everything here was measured with V8 as shipped in Node v24.11.1, on one Apple M1 Pro laptop (10
-cores, 16 GB, macOS). <!-- results.md §1.1 --> The V8 version is [TODO: confirm; `node -p
-process.versions.v8` printed 13.6.233.10-node.28 on that machine on 2026-11-07, but the dossier does
-not record it]. We ran our benchmark suite on SpiderMonkey and JavaScriptCore too, and in Chrome,
+Everything here was measured with V8 13.6.233.10, as shipped in Node v24.11.1, on one Apple M1 Pro laptop (10
+cores, 16 GB, macOS). <!-- results.md §1.1 --> <!-- V8 version: results.md §1.1 --> We ran our benchmark suite on SpiderMonkey and JavaScriptCore too, and in Chrome,
 Firefox and Safari, but every cliff below was diagnosed on V8, and none of the reproductions has been
 run elsewhere yet. <!-- results.md §5.5 --> Read every number as "V8 on this code", not as a law about
 JavaScript.

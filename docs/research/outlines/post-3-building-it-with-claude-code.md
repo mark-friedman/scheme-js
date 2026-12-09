@@ -163,12 +163,16 @@ seventh a benchmark of the optimizer arc's own that measured its error path (R20
 evaluator port, end it with P7.2: in December the JavaScript evaluator was made faster instead, ten
 programs interpreted 1.41 to 3.08 times faster.
 
-### 7b. Taking a plan from outside
+### 7b. Taking a plan from another AI
 
 **Points to make, in Mark's voice:**
-- **Where it came from:** `[TODO: Mark: ...]`. Only he can say who wrote the optimizer plan, with what
-  and why, and what he thought reading it ([../notes_for_writing.md](../notes_for_writing.md),
-  questions 10 to 12). Don't guess.
+- **Where it came from:** Google's Antigravity, running the Fable model, wrote the optimizer plan, and
+  it was revised on comments from Claude Code. Antigravity made the first fifteen commits (the plan
+  through P2.4, with the modern-Scheme rules and SRFIs 2, 26, 133 and 241), Claude Code the 42 from
+  P3.1 on ([../notes_for_writing.md](../notes_for_writing.md), questions 10 to 12, answered
+  2026-12-08). Mark tells it because judging how AI-generated plans and designs hold up is useful.
+  `[TODO: Mark: why Antigravity, why the move to Claude Code at P3.1, and what he thought reading
+  the plan.]`
 - **What arrived** on 2026-12-03 in one commit: 431 lines, eight phases of milestones with estimated
   gains and gates, a thesis about whole-unit simplification; nothing measured.
 - **Its first rule mattered most:** "Estimated speedups are hypotheses, not pre-measured ceilings",
@@ -179,8 +183,10 @@ programs interpreted 1.41 to 3.08 times faster.
 - **Its own mistakes:** six; tell two (R208's benchmark measuring its error path, R212's baseline).
 - **Decisions that stayed mine:** the old `map` kept; P7.1 set aside, P7.2 asked for. `[TODO: Mark:
   why.]`
-- **The commit record:** the first fifteen commits of the run carry no `Co-Authored-By` line, the
-  next 42 do. `[TODO: Mark: how the fifteen were made.]`
+- **The commit record:** the first fifteen commits of the run, Antigravity's, carry no
+  `Co-Authored-By` line, and Claude Code's 42 do; most of the fifteen's change-log entries were
+  backfilled in one commit, and they recorded one finding against the 42's 31. Both mistakes told
+  above were made in the fifteen. Don't read much into it: tool, model and phase all differ.
 
 **Evidence:** [../method.md](../method.md) §14; [../ai_assisted_process.md](../ai_assisted_process.md)
 §9; [../results.md](../results.md) §3.3.
@@ -188,14 +194,15 @@ programs interpreted 1.41 to 3.08 times faster.
 ### 8. What I'd tell someone starting
 
 The nine lessons of [../ai_assisted_process.md](../ai_assisted_process.md) §7, cut to six, each in
-one sentence; the sixth is lesson 8, a plan from outside as hypotheses.
+one sentence; the sixth is lesson 8, a plan from outside (another AI's included) as hypotheses.
 
 ### 9. Limits, and some unease (Carlini's ending)
 
 **Limits:**
 - one project, one person;
 - no baseline for "how long without the assistant";
-- the models change monthly (Claude Opus 5 and 5.5, September to December 2026);
+- the models change monthly (Claude Opus 5 and 5.5, September to December 2026, and the Fable
+  model in Google's Antigravity for the optimizer plan and its first fifteen commits);
 - no outside users yet.
 
 **The unease.** I read much of the code but not all of it. What I trust is the record of
@@ -205,7 +212,7 @@ measurements, not the code itself. Say this honestly if it is true.
 - the findings log;
 - the plan;
 - the dossier;
-- the optimizer plan, if Mark decides it may be published;
+- the optimizer plan, as first committed and as it stands;
 - the transcripts, or excerpts of them, if you decide to publish them.
 
 ---
@@ -217,11 +224,14 @@ measurements, not the code itself. Say this honestly if it is true.
 - Give the cost, if known. Carlini gave dollars, and readers will ask.
 - Check every count against [../ai_assisted_process.md](../ai_assisted_process.md) §1 so the post is
   internally consistent.
-- Answer [../notes_for_writing.md](../notes_for_writing.md) questions 10 to 12 before publishing
-  beat 7b.
+- Questions 10 to 12 of [../notes_for_writing.md](../notes_for_writing.md) are answered
+  (2026-12-08); beat 7b still wants Mark's reasons for Antigravity and for the move at P3.1, if he
+  wants to give them.
 
 ## Claims to avoid
 
 - A productivity multiplier. There is no baseline.
 - General claims about AI coding. Keep it to what this record shows.
-- Who wrote the optimizer plan, or made the fifteen unattributed commits, until Mark says.
+- Anything about the optimizer plan's origin beyond what Mark said: no version for Fable, nothing on
+  how Claude Code's comments were given or what they changed, no date for its writing but its
+  commit's.

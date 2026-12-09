@@ -10,13 +10,13 @@ First drafts of the seven pieces outlined in [../outlines/](../outlines/README.m
 
 | draft | kind | words (prose, 2026-12-08) | lines with TODOs |
 |---|---|---|---|
-| [paper-1-continuations-and-the-debugger.md](paper-1-continuations-and-the-debugger.md) | systems paper, pandoc Markdown with `[@key]` citations | about 9,900 | 9 |
-| [paper-2-building-it-with-an-ai-assistant.md](paper-2-building-it-with-an-ai-assistant.md) | experience report (ICFP framing) | about 9,700, long for ICFP's 12 pages | 29 |
-| [paper-3-what-v8-rewards.md](paper-3-what-v8-rewards.md) | measurement and negative results | about 11,100 | 20 |
+| [paper-1-continuations-and-the-debugger.md](paper-1-continuations-and-the-debugger.md) | systems paper, pandoc Markdown with `[@key]` citations | about 9,900 | 8 |
+| [paper-2-building-it-with-an-ai-assistant.md](paper-2-building-it-with-an-ai-assistant.md) | experience report (ICFP framing) | about 9,700, long for ICFP's 12 pages | 27 |
+| [paper-3-what-v8-rewards.md](paper-3-what-v8-rewards.md) | measurement and negative results | about 11,100 | 19 |
 | [post-1-announcement.md](post-1-announcement.md) | announcement | about 2,000 | 15 |
-| [post-2-how-call-cc-compiles.md](post-2-how-call-cc-compiles.md) | technical explainer | about 4,700 | 5 |
-| [post-3-building-it-with-claude-code.md](post-3-building-it-with-claude-code.md) | personal process post | about 3,700 | 17 |
-| [post-4-v8-cliffs.md](post-4-v8-cliffs.md) | V8 measurement post, now eight cliffs | about 5,400 | 18 |
+| [post-2-how-call-cc-compiles.md](post-2-how-call-cc-compiles.md) | technical explainer | about 4,700 | 4 |
+| [post-3-building-it-with-claude-code.md](post-3-building-it-with-claude-code.md) | personal process post | about 3,700 | 16 |
+| [post-4-v8-cliffs.md](post-4-v8-cliffs.md) | V8 measurement post, now eight cliffs | about 5,400 | 17 |
 
 ## Checks run on 2026-11-07
 
@@ -50,11 +50,21 @@ First drafts of the seven pieces outlined in [../outlines/](../outlines/README.m
   arc's gate decisions, the throw-cost step, per-caller type records, ARM64 context slots, the other
   engines, and four new measurement errors; paper 2 and post 3 gain the optimizer plan as an outside
   plan run as hypotheses, with the belief-by-belief list in
-  [../sources/plan_beliefs.md](../sources/plan_beliefs.md), and say nothing of who wrote it or made
-  its first fifteen commits (questions 10 to 12 in [../notes_for_writing.md](../notes_for_writing.md)).
-  Each outline was updated to match its draft. The word counts above exclude comments, code blocks and
+  [../sources/plan_beliefs.md](../sources/plan_beliefs.md), and said nothing of who wrote it or made
+  its first fifteen commits until Mark answered questions 10 to 12 in
+  [../notes_for_writing.md](../notes_for_writing.md) (next entry). Each outline was updated to match its draft. The word counts above exclude comments, code blocks and
   tables, so they read a little differently from the first counts. STYLE.md's check gives 0 for every
   draft and outline.
+
+- **2026-12-08, later: who wrote the optimizer plan.** Mark answered questions 10 to 12. Google's
+  Antigravity, running the Fable model, wrote the optimizer plan, and it was revised on comments from
+  Claude Code. Antigravity made the first fifteen commits of the run (`19cae2e` to `576f5f8`, the plan
+  through P2.4), and Claude Code the 42 from P3.1 on. The plan and its outcomes may be described in a
+  paper, because judging AI-generated plans and designs is useful. Paper 2 (its Section 6 is now "An
+  AI-written plan, run as hypotheses") and post 3 now say this, treat the run as two agents' work and
+  keep the counts of the plan's beliefs, and their outlines match. The answers give no reasons, so
+  why the plan was written in Antigravity and why the work moved to Claude Code at P3.1 stay as
+  TODOs for Mark. The drafts give no version for the Fable model, since nothing records one.
 
 ## What the drafts need before they are Mark's
 
@@ -77,7 +87,8 @@ First drafts of the seven pieces outlined in [../outlines/](../outlines/README.m
   too, by whether the belief was in the optimizer plan's text);
 - write the six minimal JavaScript reproductions for paper 3 and post 4;
 - re-run SpiderMonkey, JavaScriptCore and the browsers: they were measured in November 2026, before
-  the optimizer arc, and the drafts label those figures so.
+  the optimizer arc, and the drafts label those figures so. Put off by Mark on 2026-12-08; until
+  then the November figures stand, labelled.
 
 **Citations.** The model papers and posts the drafts name are now in
 [../references.bib](../references.bib): `barrett2017warmup`, `marr2016fastyet`, `serrano2025wasm`,
@@ -86,10 +97,12 @@ First drafts of the seven pieces outlined in [../outlines/](../outlines/README.m
 bibliography]" notes can be replaced with those keys.
 
 **Open questions the drafts flag:**
-- **Proper tail calls in Safari.** "Only Safari implements ES2015 proper tail calls" has no source in
-  the dossier.
-- **V8 version.** It was read on this machine (13.6.233.10-node.28 under Node v24.11.1) and needs
-  confirming against the runs.
+- **Proper tail calls in Safari** -- settled 2026-12-08. Paper 1 and post 2 cite WebKit's account
+  (`saboff2016ptc`), the compatibility table read that day (`compattable_es6`: Safari and iOS pass,
+  Chrome, Edge, Firefox, Node and Deno don't), V8's reason for not shipping them (`v8team2016modern`)
+  and the abandoned opt-in (`tc39_ptcsyntax`).
+- **V8 version** -- settled 2026-12-08: 13.6.233.10-node.28, the V8 of Node v24.11.1, which every run
+  record names (results.md §1.1).
 - **R7RS gap.** The second R7RS gap is worded two ways in the dossier.
 - **The compiler as a benchmark.** Its ratio to Chez is given as 4.94 times per iteration compiled up
   front, 3.1 times past the first iteration.

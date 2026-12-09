@@ -108,7 +108,8 @@ independently valuable, each gated on measurement"
 10-30x, and `fib(30)` at 1,650 ms against a 250-650 ms band -- and "the gate's own instruction was
 followed": re-profiling found that the remaining ~55% of runtime was frame machinery an AST-walking
 interpreter cannot shed ([compiler_findings.md:3100-3115](../compiler_findings.md#L3100), R4, R7,
-R8). The plan's item list had been wrong about what mattered: lexical addressing, named "probably
+R8). Eleven weeks later, P7.2 shed much of it without changing the model; R4 and R7 are annotated to
+say so. The plan's item list had been wrong about what mattered: lexical addressing, named "probably
 the biggest single win", was worth at most ~1.17x, and most of the gain came from a technique not
 in the plan, evaluating subexpressions that cannot capture a continuation in place (R4, R5).
 Stage 3 was never run as a stage; it was "folded into 'code generation, for the first time'"
@@ -877,7 +878,7 @@ and §F4.
 These restate the project's existing method (ceiling and profile first, section 4; two gates for code
 generation and side-by-side copies, section 5), with two additions: the keep bar's numbers, and
 prototypes as the ceiling for structural changes. Its invariant 4 was reworded a day in, in the
-unattributed docs catch-up `203f84d`, to "V8-First JIT Harmony" (PLAN:29).
+docs catch-up `203f84d`, one of the commits Google Antigravity made, to "V8-First JIT Harmony" (PLAN:29).
 
 ### 14.2 The harness it asked for first
 
@@ -939,7 +940,10 @@ held** in direction, and **6 partly held or not tested**. Of the 28, 24 are answ
 findings, several findings answering more than one belief, and four by figures recorded only in the
 checklist (P1.3's "~3x" gate, `$self` methods, `R.MV` registers, the closure-threaded interpreter).
 (Counted for this dossier, belief by belief; the list is
-[sources/plan_beliefs.md](sources/plan_beliefs.md).) The most instructive:
+[sources/plan_beliefs.md](sources/plan_beliefs.md).) The plan was written by an AI agent, Google
+Antigravity using the Fable model, and revised on Claude Code's comments (§14.7), so the counts are a
+measure of how an AI-written design's beliefs fared against measurement; Mark asked that they be
+reported as such ([notes_for_writing.md](notes_for_writing.md), question 12). The most instructive:
 
 | plan's belief | what was measured | finding |
 |---|---|---|
@@ -1029,7 +1033,10 @@ All 57 commits from `19cae2e` to `224bf8b` are authored by Mark Friedman. The fi
 (the plan) to `576f5f8` (the Phase 2 checkpoint, 2026-12-04 12:52) -- the plan, the SRFIs and modern
 Scheme rules, P0.1-P2.4 and a docs catch-up -- carry no `Co-Authored-By` trailer; the remaining 42,
 from `a44cba9` (P3.1, 2026-12-04 17:17) on, carry `Co-Authored-By: Claude Opus 5.5`. The record says
-nothing about how the first span was made. What it shows of the first span: the `CHANGES.md` entries
+nothing about how the first span was made; Mark says Google Antigravity made it, and wrote the plan,
+which was then revised on Claude Code's comments ([notes_for_writing.md](notes_for_writing.md),
+questions 10 and 11, 2026-12-08). So the plan was AI-written, and its first eleven milestones were
+built by the agent that wrote it. What it shows of the first span: the `CHANGES.md` entries
 for the SRFIs and P0.1-P1.5 were backfilled in one commit (`203f84d`, "Docs catch-up"), the others
 written with each milestone ([CHANGES.md:18332-18697](../../CHANGES.md#L18332)); and
 `compiler_plan.md` has no dated note for its milestones but 171's. The first span recorded one finding, R192, with

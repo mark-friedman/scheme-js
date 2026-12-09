@@ -130,8 +130,11 @@ than a return: Marshall measured a throw on the CLR 2.0 at 3,837 times a return
 [@marshall2009unexceptional]. <!-- marshall2009 preprint, Appendix B; related_work.md §2 --> On V8 we
 measured a throw caught one frame up, in compiled Scheme, at 840 ns for the first 200,000 throws and
 4,280 ns after them, at every tier of the engine (§3.6). <!-- R217 --> ES2015's
-proper tail calls are implemented only in Safari. <!-- outline §2 only --> [TODO: a citation for
-Safari being the only engine with ES2015 proper tail calls.] Stack switching exists only as a WebAssembly
+proper tail calls are implemented only in JavaScriptCore, Safari's engine [@saboff2016ptc;
+@compattable_es6]. V8 implemented them and did not ship them, because a frame a tail call removes is
+one the debugger can no longer show [@v8team2016modern], and the syntactic opt-in proposed instead
+was abandoned [@tc39_ptcsyntax]. <!-- compat table read 2026-12-08: Safari 18.6 and 26.4 pass,
+Chrome 154, Edge 154, Firefox 159, Node 20-25 fail; bibliography.md --> Stack switching exists only as a WebAssembly
 proposal, at phase 3 and behind a flag [@wasm_stackswitching]. <!-- design.md §2; bibliography.md
 correction 14 -->
 

@@ -50,7 +50,7 @@ are not V8's.
 ### 2. Setup
 
 **Points to make:**
-- **Engine and code.** Node v24.11.1, V8 version (look it up), Apple M1 Pro; what the generated code
+- **Engine and code.** Node v24.11.1, V8 13.6.233.10-node.28 (results.md §1.1), Apple M1 Pro; what the generated code
   looks like, in two sentences. The suite ran on SpiderMonkey, JavaScriptCore and three browsers too,
   but the cliffs were diagnosed on V8 only.
 - **How we measure:**

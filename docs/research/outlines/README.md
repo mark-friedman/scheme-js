@@ -14,7 +14,7 @@ from the calls for papers; check them again before submitting.
 | # | piece | kind | thesis in brief | strongest evidence |
 |---|---|---|---|---|
 | P1 | [paper-1-continuations-and-the-debugger.md](paper-1-continuations-and-the-debugger.md) | systems paper | Native JavaScript frames, so the browser's debugger shows Scheme, *and* full multi-shot `call/cc`; faster overall than the explicit stack | the bake-off (R10 to R13); the stocktake against the other implementations; escape regions (P6.2) |
-| P2 | [paper-2-building-it-with-an-ai-assistant.md](paper-2-building-it-with-an-ai-assistant.md) | experience report | A self-hosted compiler built with an AI assistant, made trustworthy by written disciplines and the human's questions; an outside plan run as hypotheses | 223 findings; the transcripts (first month); 433 commits; the plan's history; [../sources/plan_beliefs.md](../sources/plan_beliefs.md) |
+| P2 | [paper-2-building-it-with-an-ai-assistant.md](paper-2-building-it-with-an-ai-assistant.md) | experience report | A self-hosted compiler built with an AI assistant, made trustworthy by written disciplines and the human's questions; a plan written by another AI agent, run as hypotheses | 223 findings; the transcripts (first month); 433 commits; the plan's history; [../sources/plan_beliefs.md](../sources/plan_beliefs.md) |
 | P3 | [paper-3-what-v8-rewards.md](paper-3-what-v8-rewards.md) | measurement and negative results | On V8, most classic optimizations weren't worth building; engine behaviours and measurement errors decided more | the ceilings, with the optimizer arc's gate decisions; the engine behaviours, each with its mechanism |
 | B1 | [post-1-announcement.md](post-1-announcement.md) | announcement | Scheme in the browser, compiled, with `call/cc` and DevTools | the stocktake chart; a DevTools screenshot |
 | B2 | [post-2-how-call-cc-compiles.md](post-2-how-call-cc-compiles.md) | technical explainer | How it works, and why the native stack beat the explicit stack | generated code; the bake-off |
@@ -48,7 +48,8 @@ from the calls for papers; check them again before submitting.
    `DevToolsSourceMapScopesInSourcesPanel` on. Needed by P1, B1 and B2
    ([../bibliography.md](../bibliography.md), correction 12).
 4. **Re-run the other engines** (SpiderMonkey, JavaScriptCore, the browsers): measured in November
-   2026, before the optimizer arc; P3's reproductions on them are still untried.
+   2026, before the optimizer arc; P3's reproductions on them are still untried. Put off on
+   2026-12-08: the pieces use the November figures, labelled as before the arc.
 5. **Decide whether transcript excerpts may be published.** Needed by P2 and B3
    ([../notes_for_writing.md](../notes_for_writing.md), question 5).
 6. **Tag the findings by kind and by how each was found** (223 now; R192 to R223 are sorted by origin). P2's central table; a day's work.

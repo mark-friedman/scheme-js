@@ -744,7 +744,8 @@ as of the snapshot.
 
 - **Source.** [../new_compiler_optimizer_plan.md](../new_compiler_optimizer_plan.md), a design document
   of 431 lines committed by Mark on 2026-12-03 (`19cae2e`), dated that day and based on task 176 and the
-  seventh stocktake. Who wrote it is not recorded beyond the commit (see [influences.md](influences.md)
+  seventh stocktake. The repository records only the commit; Mark says Google Antigravity wrote it,
+  using the Fable model, and it was revised on Claude Code's comments (see [influences.md](influences.md)
   §9). It set out eight phases, P0–P7, with gains it called "engineering hypotheses", and a rule: an
   unsound ceiling by hand before building any milestone where one takes about twenty minutes. Its §8
   names eleven references, and its §5 five techniques to avoid.

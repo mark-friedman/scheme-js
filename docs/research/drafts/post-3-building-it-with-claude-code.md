@@ -288,17 +288,27 @@ Scheme first is still the rule. The primitives and the evaluator are its measure
 December I asked for the JavaScript evaluator to be made faster instead, and it now runs ten
 programs interpreted 1.41 to 3.08 times faster. <!-- results.md §3.3, P7.2; method.md §14.6 -->
 
-## Taking a plan from outside
-
-[TODO: Mark: how the optimizer plan came to be: who wrote it, with what, and why it came from outside
-the sessions. The repository doesn't record any of it (notes_for_writing.md, questions 10 and 11). And
-whether the plan may be described in public at all (question 12).]
+## Taking a plan from another AI
 
 On 3 December a plan for the optimizer landed in the repository in one commit: 431 lines, eight
 phases of milestones, each with an estimated gain and a gate, and a thesis that the remaining gaps to
 Chez came from compiling one procedure at a time, with no simplification across a whole unit. Every
 plan before it had grown out of our own findings. This one hadn't, and none of its estimates had
 been measured. <!-- method.md §14.1 -->
+
+It came from a different AI. Google's Antigravity, running the Fable model, wrote it, and it was
+revised on comments from Claude Code. Antigravity then made the first fifteen commits of the run,
+through the plan's first three phases (they're numbered 0 to 2), including the rules for modern
+Scheme the code now follows. Claude Code took over at phase 3 and made the other 42. So this part of
+the story is about a plan written by one AI and carried out by two, and that's why I'm telling it: I
+think it's useful to be able to judge how well AI-generated plans and designs hold up, and this one
+wrote its guesses down where a measurement could check them.
+<!-- notes_for_writing.md, questions 10-12 (answered 2026-12-08); git log 19cae2e^..224bf8b: 19cae2e to
+576f5f8 (the plan, 6c00dcc's modern-Scheme rules and SRFIs, P0.1-P2.4, 203f84d, the Phase 2 checkpoint)
+with no Co-Authored-By line, a44cba9 (P3.1) on with Claude Opus 5.5 -->
+
+[TODO: Mark: why the plan was written in Antigravity, and why you moved the work to Claude Code at
+phase 3, if you want to say.]
 
 [TODO: Mark: what you thought when you first read it.]
 
@@ -316,8 +326,8 @@ made it 9.84 times faster. The thesis didn't survive either. Whole-unit simplifi
 and effect analysis were each measured as not where the time went. Some gaps closed anyway, by other
 means: by the ninth stocktake, compiled code was faster than Chez, Racket and Gambit's C on floating
 point. <!-- method.md §14.3, §14.4; results.md §3.3 (P6.2), §4.1 -->
-[TODO: link the belief-by-belief list behind the 28, 15 and 6 (../sources/plan_beliefs.md, once
-published) or drop the counts.]
+[TODO: link the belief-by-belief list behind the 28, 15 and 6 (../sources/plan_beliefs.md) once it
+is published.]
 
 The work made its own mistakes too, six of them. One was a new benchmark, written for the plan, that
 raised and caught an unbound-variable error on every iteration for two days, so a 4.03 times speedup
@@ -333,10 +343,16 @@ production bundle aside and asked for the faster interpreter above, the one I ha
 to keep in JavaScript. <!-- method.md §14.6; results.md §3.3: 185, P7.1, P7.2 -->
 [TODO: Mark: why you made these two choices. The record has the decisions, not the reasons.]
 
-There is one thing in the record I have to explain. All 57 commits of the plan's run are under my
-name, but the first fifteen, from the plan itself to the end of its second phase, carry no
-`Co-Authored-By` line, and every one after them does. [TODO: Mark: say how those fifteen commits
-were made.] <!-- method.md §14.7; ai_assisted_process.md §9; git log 19cae2e^..224bf8b -->
+The handover shows in the commit record. All 57 commits of the plan's run are under my name. The
+first fifteen, Antigravity's, carry no `Co-Authored-By` line, and every one of Claude Code's after
+them does. The bookkeeping differs too: the change-log entries for eight of Antigravity's commits
+were written afterwards in a single catch-up commit, and its fifteen commits recorded one finding where
+Claude Code's 42 recorded 31. Both mistakes I described above, and a third, were made in those
+fifteen and found in the 42. I wouldn't read much into the comparison, though. The two stretches
+differ in tool, in model and in which phases of the plan they ran, and I can't separate those.
+<!-- method.md §14.7; ai_assisted_process.md §9; git log 19cae2e^..224bf8b; 203f84d backfilled CHANGES.md
+for 6c00dcc and P0.1-P1.5; R192 against R193-R223; R206, R208, R212 made on 2026-12-03 (method.md §14.5);
+who made the fifteen: notes_for_writing.md, questions 10-12 (answered 2026-12-08) -->
 
 ## What I'd tell someone starting
 
@@ -345,17 +361,19 @@ were made.] <!-- method.md §14.7; ai_assisted_process.md §9; git log 19cae2e^.
 3. If a rule matters, enforce it at the moment of the edit, because written rules get broken.
 4. When a tool reports "all passed", ask what it actually checked.
 5. Ask short questions, especially "how do we know?"
-6. If a plan comes from outside, write into it that its estimates are hypotheses, and measure a
-   ceiling before each big step.
+6. If a plan comes from outside, another AI's included, write into it that its estimates are
+   hypotheses, and measure a ceiling before each big step.
 
 <!-- ai_assisted_process.md §7, cut to six (items 1, 2, 3, 4, 6 and 8) -->
 
 ## Limits, and some unease
 
 This is one project and one person. I have no baseline for how long it would have taken without the
-assistant, so I won't offer a multiplier. The models change monthly; these were Claude Opus 5 and 5.5,
-from September to December 2026. And the compiler has no outside users yet.
-<!-- ai_assisted_process.md §1, "Models" and "At 224bf8b": the attributed commits after 4f6d37d name Claude Opus 5.5 -->
+assistant, so I won't offer a multiplier. The models change monthly. These were Claude Opus 5 and
+5.5 in Claude Code from September to December 2026, and for the optimizer plan and its first fifteen
+commits, the Fable model in Google's Antigravity. And the compiler has no outside users yet.
+<!-- ai_assisted_process.md §1, "Models" and "At 224bf8b": the attributed commits after 4f6d37d name Claude Opus 5.5;
+Antigravity and Fable: notes_for_writing.md, questions 10-12 (answered 2026-12-08); no version of Fable is recorded -->
 
 The unease is this. I read a lot of the code, but not all of it. What I trust is the record of
 measurements: the benchmark programs that check their own answers, the comparisons against Chez and
@@ -374,6 +392,6 @@ Links:
 
 - [TODO: the findings log]
 - [TODO: the plan and its completed file]
-- [TODO: the optimizer plan, if Mark decides it may be published]
+- [TODO: the optimizer plan, as first committed and as it stands]
 - [TODO: the research dossier]
 - [TODO: the experience report, once it has a home]

@@ -500,8 +500,12 @@ slow part.
 
 ## Tail calls and deep stacks
 
-Scheme requires proper tail calls, and JavaScript engines, except Safari's, don't provide them.
-<!-- outline beat 2 of paper 1 --> [TODO: confirm the Safari claim and link a source.] A
+Scheme requires proper tail calls, and JavaScript engines, except Safari's, don't provide them,
+though ES2015 requires them ([the compatibility table](https://compat-table.github.io/compat-table/es6/),
+[WebKit's account](https://webkit.org/blog/6240/ecmascript-6-proper-tail-calls-in-webkit/)). V8
+built them and held them back because the frames they remove are ones a debugger wants to show
+([the V8 team, 2016](https://v8.dev/blog/modern-javascript)). <!-- bibliography.md: saboff2016ptc,
+compattable_es6, v8team2016modern; table read 2026-12-08 --> A
 compiled tail call can always be returned to a trampoline as a `TailCall` object, but that costs an
 allocation and a return every time. Making every tail call a plain JavaScript call, without any limit,
 was worth 1.2 to 1.4 times on six programs, and it overflowed the stack on programs whose tail calls

@@ -14,8 +14,8 @@ abstract: |
   commits, 166 completed planned tasks and 27 milestones of an optimizer plan, and an append-only log
   of 223 beliefs that turned out to be false. I report how the work was divided between me and the
   assistant, the disciplines that carried context across compactions and kept the measurements
-  honest, how a design plan written outside the project's own process fared when its estimates were
-  run as hypotheses, the failure modes and how each was caught, and what the project says about
+  honest, how an optimizer plan written by a second AI agent fared when its estimates were run as
+  hypotheses, the failure modes and how each was caught, and what the project says about
   Scheme as a language for writing its own compiler. The evidence is one developer's, and the claims
   are scoped to it.
 bibliography: ../references.bib
@@ -46,9 +46,12 @@ the code and ran every measurement. I set the question and the constraints, aske
 among options and stopped work that was not paying.
 
 From 24 November to 8 December I worked on it again: first measuring it on other JavaScript engines
-and in the browsers, then, for five days, running an optimizer plan that had been written outside
-the project's own process and arrived in one commit (Section 6).
-<!-- README.md: no commits 2026-11-08 to 2026-11-23; method.md §13 (2026-11-24 to 2026-12-02) and §14 (2026-12-03 to 2026-12-08) -->
+and in the browsers, then, for five days, running an optimizer plan that arrived in one commit. That
+plan was written by a second AI agent, Google's Antigravity running the Fable model, and revised on
+comments from Claude Code. Antigravity also made the first fifteen commits of its run, and the
+assistant made the rest (Section 6).
+<!-- README.md: no commits 2026-11-08 to 2026-11-23; method.md §13 (2026-11-24 to 2026-12-02) and §14 (2026-12-03 to 2026-12-08);
+the plan's authorship and the fifteen commits: notes_for_writing.md, questions 10-12 (answered 2026-12-08) -->
 
 The assistant was wrong often. Most of what follows is about how that was caught. Early in the
 first day I asked for a document that would record where measurements changed the plan, and it
@@ -67,15 +70,16 @@ The report offers:
 - the division of labour, as the records show it;
 - the falsified beliefs, classified by kind and by how each was found;
 - the disciplines, each with the failure that prompted it, the evidence it worked, and its cost;
-- an outside design plan run as a set of hypotheses: its rules, what measurement made of its
-  estimates, the errors of its own instruments, and the decisions that stayed with me;
+- an optimizer plan written by another AI agent and run as a set of hypotheses: its rules, what
+  measurement made of its estimates, the errors of its own instruments, and the decisions that
+  stayed with me;
 - the failure modes, and how each was caught;
 - nine lessons, stated as what this record supports rather than as general findings;
 - what the project says about Scheme as the language of its own compiler.
 
-The evidence is one project, one developer and one family of models over one month and two later
-weeks, and I am both the developer and the author. Section 10 takes up what that means for the
-claims.
+The evidence is one project and one developer, with one family of models apart from the optimizer
+plan and its first fifteen commits, over one month and two later weeks, and I am both the developer
+and the author. Section 10 takes up what that means for the claims.
 
 # The system and the starting point
 
@@ -213,16 +217,20 @@ Commits were few and large in the first week, and carry no attribution to the as
 September I asked the assistant to "commit and push" after each task and to continue "with as many tasks as
 possible until you need my input". From then on most commits are the assistant's, with attribution.
 After the first month every commit carries it except fifteen, the first fifteen of the optimizer
-plan's run (Section 6).
-<!-- ai_assisted_process.md §1, "Who committed": fde7a519, 2026-09-27T04:53Z; "After it, every commit to 224bf8b carries the attribution but the 15 that open the optimizer arc" -->
+plan's run, which were made by another agent (Section 6).
+<!-- ai_assisted_process.md §1, "Who committed": fde7a519, 2026-09-27T04:53Z; "After it, every commit to 224bf8b carries the attribution but the 15 that open the optimizer arc";
+who made the fifteen: notes_for_writing.md, questions 10-12 (answered 2026-12-08) -->
 
 Three long sessions carried the plan in the first month: one of 12 active days from the founding
 question, a one-day session that reordered the plan, and one of 20 active days that ran to its end,
 with 10,411 tool calls and 20 compactions. The model was Claude Opus 5 until 23 September and Claude
 Opus 5.5 from then on, and every attributed commit after the first month names Claude Opus 5.5. A
 different model, Claude Fable 5.1, wrote the first outside assessment (Section 5.8), and Claude
-Sonnet 5 answered part of one side session.
-<!-- ai_assisted_process.md §1, "Three long sessions" and "Models"; "At 224bf8b": of the 162 commits since 4f6d37d, 147 carry Claude Opus 5.5 and 15 none -->
+Sonnet 5 answered part of one side session. One other tool took part. Google's Antigravity, running
+the Fable model, wrote the optimizer plan of Section 6 and made the fifteen commits after the first
+month that carry no attribution.
+<!-- ai_assisted_process.md §1, "Three long sessions" and "Models"; "At 224bf8b": of the 162 commits since 4f6d37d, 147 carry Claude Opus 5.5 and 15 none;
+Antigravity: notes_for_writing.md, questions 10-12 (answered 2026-12-08). No version of the Fable model is recorded. -->
 
 ## Division of labour
 
@@ -324,13 +332,13 @@ Following the experience report on rebuilding Racket on Chez Scheme [@flatt2019r
 is organized around one table classifying every mismatch it met, this section is meant to be built
 around one classification of the log. Table 4 is that classification's skeleton. Its rows are kinds
 of belief. Its columns are how each was found, and who held it. Since December a belief can also be
-held by neither of us: it can be written in the outside plan of Section 6, so the table has a column
-for that.
+written in the optimizer plan of Section 6, which another agent wrote, so the table has a column for
+that.
 
 [TODO: tag the 223 findings. Fill Table 4 with counts; then rewrite this section's prose around the
 distribution. Until then the table shows only its intended rows and columns.]
 
-| kind of belief | measurement | my question | whole-program correctness check | unit test | outside review | reading code | held by the assistant | held by me | written in the outside plan | total |
+| kind of belief | measurement | my question | whole-program correctness check | unit test | outside review | reading code | held by the assistant | held by me | written in the optimizer plan | total |
 |---|---|---|---|---|---|---|---|---|---|---|
 | an estimate from appearances | [TODO] | [TODO] | [TODO] | [TODO] | [TODO] | [TODO] | [TODO] | [TODO] | [TODO] | [TODO] |
 | an instrument claiming more than it checked | [TODO] | [TODO] | [TODO] | [TODO] | [TODO] | [TODO] | [TODO] | [TODO] | [TODO] | [TODO] |
@@ -369,7 +377,7 @@ provisional until the tagging is done.
 | document or process | writing code in JavaScript now and porting it later is free | nothing written in JavaScript to be ported was ever ported | [TODO: check when tagging] |
 | document or process | the project's documents cited their sources correctly | five attributions were wrong | verification while preparing this report |
 : Table 5. Example entries for each row of Table 4. Examples only. Examples of beliefs written in
-the outside plan are in Table 6.
+the optimizer plan are in Table 6.
 <!-- method.md §6, "Representative entries": R4, R148, R20, R28, R85, R142, R61, R45, R111, R162, R81
 (method.md §5), R56, R168 (bibliography.md). "How it was found" for R4, R20, R28, R85, R142, R61, R45,
 R111, R81: method.md §4, §5, §6 and ai_assisted_process.md §6. R162's, R148's and R56's columns
@@ -479,7 +487,7 @@ local procedures had a ceiling of 1.03 times and were not built; compiling a clo
 1.08 times. <!-- method.md §8: tasks 138, 139 -->
 A ceiling for a closed-world rule, measured before building it, demoted four planned tasks to "worth
 their smaller code only". <!-- method.md §4: R153, tasks 119-122 -->
-In December the outside plan's own version of the rule decided more of its milestones than its
+In December the optimizer plan's own version of the rule decided more of its milestones than its
 estimates did (Section 6). <!-- method.md §14.3 -->
 
 **Cost.** A ceiling bounds the gain, and it is not a forecast. The ceiling for an evaluator in Scheme
@@ -633,7 +641,7 @@ asked again, and the records do not count how often that worked.
 branch absent from this one, and the running log's pointer to the founding plan names a file that no
 longer exists. <!-- ai_assisted_process.md §3 -->
 
-# An outside plan, run as hypotheses
+# An AI-written plan, run as hypotheses
 
 Every ranking of the work until December grew inside the project: from the founding analysis, from
 findings, from ceilings, and from assessments I asked for in a session. On 3 December one commit
@@ -648,10 +656,25 @@ of its estimates.
 <!-- method.md §14.1: 19cae2e, 2026-12-03 10:49; 431 lines as first committed (PLAN0); the thesis at PLAN:13;
 ai_assisted_process.md §9, "A plan written outside the project's own process". -->
 
-[TODO: Mark: say where the plan came from: who wrote it, with what tool, and why it was written
-outside the sessions. The repository does not record it, and this draft does not guess
-(notes_for_writing.md, questions 10 and 11). Decide too whether the plan, and the count below of its
-beliefs that measurement contradicted, may be described in a paper at all (question 12).]
+The plan came from outside the project's sessions with the assistant. Google's Antigravity agent,
+running the Fable model, wrote it, and it was revised on comments from Claude Code. Antigravity then
+made the first fifteen commits of its run: the plan itself, a commit that added rules for modern, idiomatic Scheme and four
+SRFIs for them, the eleven milestones of phases 0 to 2, a commit that wrote up the change log and the
+other documents for the commits before it, and a checkpoint that closed phase 2. The assistant made
+every commit from phase 3 on.
+<!-- notes_for_writing.md, questions 10-12 (answered 2026-12-08). git log 19cae2e^..576f5f8: 19cae2e (the
+plan), 6c00dcc (rules and SRFIs 2, 26, 133, 241), 230fe51..5313774 (P0.1, P0.2, P1.1-P1.5, P2.1-P2.4),
+203f84d (docs catch-up), 576f5f8 (Phase 2 checkpoint); a44cba9 (P3.1) is the first with Co-Authored-By:
+Claude Opus 5.5. -->
+
+What follows is therefore a test of a plan written by an AI, carried out first by the agent that
+wrote it and then by another. I describe the plan, and count the beliefs in it that measurement
+contradicted, because it is useful to be able to judge how well AI-generated plans and designs
+succeed, and this plan stated its estimates in a form a measurement could judge.
+[TODO: Mark: why the plan was written in Antigravity, and why the work moved to Claude Code at phase
+3, if the paper should say. The answers of 2026-12-08 do not give reasons.]
+<!-- notes_for_writing.md, question 12 (answered 2026-12-08): the plan and its outcomes may be described
+in a paper, because judging AI-generated plans and designs is useful -->
 
 ## Its rules
 
@@ -669,7 +692,8 @@ copies (Section 5.7), with two additions: the keep bar's numbers, and a prototyp
 a structural change. The plan was adopted as a living checklist beside the project's plan, and the
 rules file listed it as a living document the same day. Its first phase built measurement before any
 optimization: a differential runner over three tiers that hashes each program's generated code and
-times only the programs whose code changed, and the seven new programs of Section 5.7.
+times only the programs whose code changed, and the seven new programs of Section 5.7. Antigravity
+built both.
 <!-- method.md §14.1, "How it was adopted" (rules.md:89, added in 6c00dcc, 2026-12-03 11:44); §14.2, P0.1 and P0.2 -->
 
 ## How measurement treated it
@@ -678,7 +702,7 @@ Read belief by belief, the plan's text holds 28 beliefs that a measurement contr
 held in direction, and 6 that held in part or were not tested. Of the 28, 24 are answered by entries
 in the findings log and four by figures recorded only in the plan's checklist.
 <!-- method.md §14.4; the list: sources/plan_beliefs.md -->
-[TODO: include the belief-by-belief list (../sources/plan_beliefs.md) in the artifact before quoting the counts.]
+[TODO: include the belief-by-belief list (../sources/plan_beliefs.md) in the artifact, so that a reader can check the counts.]
 
 The rule of measuring first decided more milestones than the estimates did. Two milestones, one for
 contification and one for tail-filling list builders, registers for the trampoline and lighter
@@ -729,8 +753,8 @@ was measured (R212 "bisected over eleven commits"; R209 trees 14.2-15.8 ms, a ch
 
 ## Errors of its own making
 
-Six things the work made for itself were wrong as well. Three were made on the plan's first day and
-found later:
+Six things the work made for itself were wrong as well. Three were made on the plan's first day, in
+Antigravity's commits, and found later by the assistant:
 
 - a column of heap use, read as allocation, which rose from 1.0 to 10.9 MB while a milestone cut a
   program's allocation, counted from the garbage collector's trace, from 2,382 to 414 MB, and the
@@ -760,13 +784,13 @@ modes seen in the arc"; results.md §3.3, P1.4 (4.03x voided by R208) -->
 
 ## What the assistant did, and what stayed with me
 
-In the commits that carry the assistant's attribution, it ran the ceilings before the designs and
-let them decide, recorded each contradiction as a finding that names the section of the plan it
-contradicts, and rewrote the plan as it went. Each checklist row grew into a record of the outcome,
-superseded figures were annotated where they stood, a design section was rewritten after its gate,
-and a wrong venue in the plan's references was corrected. It also found the three faults of the
-plan's first day listed above, and a wrong error message already present at the end of the first
-fifteen commits (below).
+From phase 3 on, in the commits that carry its attribution, the assistant ran the ceilings before
+the designs and let them decide, recorded each contradiction as a finding that names the section of
+the plan it contradicts, and rewrote the plan as it went. Each checklist row grew into a record of
+the outcome, superseded figures were annotated where they stood, a design section was rewritten after
+its gate, and a wrong venue in the plan's references was corrected. It also found the three faults
+made in Antigravity's commits on the plan's first day, listed above, and a wrong error message
+already present at the end of the first fifteen commits (below).
 <!-- ai_assisted_process.md §9, "What the assistant did with the plan's estimates": PLAN:372-414; §F2
 rewritten after R217; Waddell and Dybvig ICFP corrected to SAS in b476025; task 177, control_tests wrong
 at both 576f5f8 and a44cba9 (compiler_plan_completed.md:190) -->
@@ -788,20 +812,22 @@ bundle. The record has the decisions, not the reasons.]
 
 ## The commit record
 
-The git record of the plan's run has two parts. All 57 commits from the plan's own to the last one
-these notes count, on 8 December, carry me as author. The first fifteen, from the plan through the
-second phase's checkpoint on 4 December, carry no co-author line, and the other 42 carry the
-assistant's. The record does not say how the first fifteen were made. It does show that the
-change-log entries for the eight commits after the plan's were written later, in one commit, that
-the project's plan has a dated note for only one of their milestones, and that they recorded one
-finding where the 42 after them recorded 31. Three of the six wrong instruments and figures above
-were made in the first fifteen and found in the 42.
+The git record of the plan's run has two parts, one for each agent. All 57 commits from the plan's
+own to the last one these notes count, on 8 December, carry me as author. The first fifteen, from
+the plan through the checkpoint that closed phase 2 on 4 December, are Antigravity's and carry no
+co-author line. The other 42 are the assistant's and carry its. That the fifteen are Antigravity's
+is my statement, since `git` shows only that the line is missing. The record also shows that the
+change-log entries for the eight commits after the plan's were written later, in one commit of
+Antigravity's own, that the project's plan has a dated note for only one of their milestones, and
+that the fifteen recorded one finding where the 42 after them recorded 31. Three of the six wrong
+instruments and figures above were made in the first fifteen and found in the 42. The two parts
+differ in agent, in model and in the phases of the plan they ran, so these differences cannot be put
+down to any one of the three.
 <!-- method.md §14.7; ai_assisted_process.md §9, "Two kinds of commits": 19cae2e..576f5f8, 15 commits,
 2026-12-03 10:49 to 2026-12-04 12:52, no Co-Authored-By trailer; a44cba9..224bf8b, 42, Co-Authored-By:
 Claude Opus 5.5. 203f84d backfilled CHANGES.md for 6c00dcc and P0.1-P1.5; compiler_plan.md:704, 171's
-note; R192 against R193-R223. Re-checked with git log 19cae2e^..224bf8b on 2026-12-08. -->
-[TODO: Mark: describe how the first fifteen commits were made. This draft states only what git shows
-(notes_for_writing.md, question 11).]
+note; R192 against R193-R223. Re-checked with git log 19cae2e^..224bf8b on 2026-12-08. Who made the
+fifteen: notes_for_writing.md, questions 10-12 (answered 2026-12-08). -->
 
 # What went wrong
 
@@ -885,10 +911,10 @@ seems specific to working with an AI assistant or true of any long project.
 7. **Parallel sessions need conventions.** Worktrees started from the wrong base, concurrent
    benchmarks disturbed each other, and a stale report about another checkout led to lost files.
    Specific to running several assistant sessions on one machine.
-8. **Treat a plan from outside as hypotheses, and say so in the plan.** The optimizer plan's own rule
-   that its estimates were hypotheses, with a ceiling or prototype before each large milestone, is
-   what let its contradicted beliefs end as findings, and two of its milestones end closed at their
-   gates, rather than as code. Eighteen of the 32 entries written while it ran name a belief of the plan's text.
+8. **Treat a plan from outside as hypotheses, and say so in the plan.** The optimizer plan was
+   written by another AI agent. Its own rule that its estimates were hypotheses, with a ceiling or
+   prototype before each large milestone, is what let its contradicted beliefs end as findings, and
+   two of its milestones end closed at their gates, rather than as code. Eighteen of the 32 entries written while it ran name a belief of the plan's text.
    General: it holds for any plan handed to a team. With an assistant it matters more, because the
    assistant will otherwise carry out a confident estimate as readily as a measured one.
    <!-- ai_assisted_process.md §7, item 8; method.md §14.5 --> [TODO: Mark: the last sentence is a
@@ -947,10 +973,11 @@ rational arithmetic and unwinding.
 <!-- method.md §11: 19cae2e..224bf8b, Scheme +9,839/-1,347, JavaScript +3,857/-419 (npm run audit:languages
 -- 19cae2e); largest JavaScript additions runtime.js +1,083/-38, frames.js +358/-18, rational.js +347/-53,
 unwind.js +309/-29; ai_assisted_process.md §9, "Guardrails in the arc" -->
-On the plan's first day the rules file gained a section requiring modern, idiomatic R7RS for new
-code (libraries, records, pattern matching with `match`, `case-lambda`, multiple values and the
-shipped SRFIs), and four SRFIs were shipped in the same commit so that the code could use them.
-<!-- ai_assisted_process.md §5, "Changes after 4f6d37d": 6c00dcc, SRFIs 2, 26, 133 and 241 -->
+On the plan's first day Antigravity added a section to the rules file requiring modern, idiomatic
+R7RS for new code (libraries, records, pattern matching with `match`, `case-lambda`, multiple values
+and the shipped SRFIs), and shipped four SRFIs in the same commit so that the code could use them.
+<!-- ai_assisted_process.md §5, "Changes after 4f6d37d": 6c00dcc, SRFIs 2, 26, 133 and 241; 6c00dcc is one of
+Antigravity's fifteen commits: notes_for_writing.md, questions 10-12 (answered 2026-12-08) -->
 
 The lowering pass, the emitter and the passes beside it, the compiler's driver and the tier's
 policies, the macro expander, the reader, the library system and the debugger's logic are now Scheme. <!-- timeline.md, 2026-09-21 to 2026-10-05 -->
@@ -1007,8 +1034,9 @@ the assistant.
 
 **The tools change.** The models were Claude Opus 5 and 5.5, with Fable 5.1 for one assessment, in
 Claude Code in September and October 2026, and Claude Opus 5.5 by the commits' attribution in
-November and December. Models and tools change monthly. [TODO: Claude Code version numbers for the
-period.]
+November and December. The optimizer plan and the first fifteen commits of its run were made in
+Google's Antigravity with the Fable model, whose version the record does not give. Models and tools
+change monthly. [TODO: Claude Code version numbers for the period.]
 
 **The transcripts' limits.** Only 26% of reasoning blocks were stored with their text (7,659 of
 29,154), and the classification of my messages is approximate. The transcript statistics stop at 19
@@ -1016,10 +1044,17 @@ October. The later weeks are counted from `git` and the documents, so what this 
 rests on the commits, the logs and the plans, not on what was said in the sessions.
 <!-- sources/transcript_harvest.md, "Limits"; ai_assisted_process.md, "Sources and conventions" and §1 -->
 
-**An origin the record does not hold.** The optimizer plan of Section 6 arrived whole in one commit,
-and fifteen commits carry no record of how they were made. Section 6 describes only what `git`
-shows of them. [TODO: Mark: once the plan's origin is stated in Section 6, say here what it changes
-for the claims, if anything.]
+**Two agents, and an origin stated rather than recorded.** The optimizer plan of Section 6 arrived
+whole in one commit, and no Claude Code session on my machine has a record from the hours in which
+that commit and the next fourteen were made. That Antigravity wrote the plan and made those commits
+is my account, not something the repository records. It changes the claims in two ways. The counts
+of the plan's beliefs judge a plan written by one agent and revised on another's comments, not either
+agent alone.
+And Section 6's comparisons between the first fifteen commits and the 42 after them compare two
+agents, two models and different phases of the plan at once, so they say nothing about which of
+these mattered.
+<!-- notes_for_writing.md, question 10 ("no session file on this machine has a record from 2026-12-03T00:53Z
+to 2026-12-05T00:22Z") and questions 10-12 (answered 2026-12-08) -->
 
 **What "built" means.** The compiler passes its suites and runs the canonical benchmarks, but it has
 no outside users. The broader benchmark sets are small, the seven programs added in December were
@@ -1056,11 +1091,10 @@ ran the measurements, and it was wrong often, and often about its own instrument
 result trustworthy was writing each wrong belief down with the measurement that disproved it,
 keeping one ranked plan that every task read, measuring the best case before building, and enforcing
 rules at the moment of the edit. My short questions caught much of the rest. The same disciplines
-held when a plan arrived from outside them: run as hypotheses, 28 of its beliefs were contradicted at
-a gate or by a finding, and they ended as findings and closed gates rather than as code. This report
-cannot say how much
-of that depends on the developer. A second project with the same disciplines, run by someone else, is
-the evidence that would answer it.
+held when a plan written by another AI agent arrived from outside them: run as hypotheses, 28 of its
+beliefs were contradicted at a gate or by a finding, and they ended as findings and closed gates
+rather than as code. This report cannot say how much of that depends on the developer. A second
+project with the same disciplines, run by someone else, is the evidence that would answer it.
 
 # Artifact and data availability
 
@@ -1068,8 +1102,10 @@ the evidence that would answer it.
 completed file, the benchmark records, and the transcript statistics script (now in a scratch
 directory; move it into the repository if the paper relies on it).]
 
-[TODO: Mark: whether to release the optimizer plan as first committed and as it stands, with the
-belief-by-belief list behind Section 6's counts (../sources/plan_beliefs.md; notes_for_writing.md, question 12).]
+The optimizer plan is part of the repository, as first committed and as it stands, and may be
+described and judged (Section 6). [TODO: release the belief-by-belief list behind Section 6's counts
+with it (../sources/plan_beliefs.md).]
+<!-- notes_for_writing.md, questions 10-12 (answered 2026-12-08) -->
 
 [TODO: the decision on publishing transcripts or excerpts.]
 
@@ -1081,5 +1117,6 @@ Readers will ask.]
 # Disclosure of AI use
 
 [TODO: an AI-disclosure statement as the venue requires. It should cover the use of Claude Code to
-build the system, and also that this report's first draft, and the research notes it was written
+build the system and of Google's Antigravity, with the Fable model, to write the optimizer plan and
+make the first fifteen commits of its run, and also that this report's first draft, and the research notes it was written
 from, were prepared with an AI assistant (Claude) and then rewritten by me. Decide how to word that.]
